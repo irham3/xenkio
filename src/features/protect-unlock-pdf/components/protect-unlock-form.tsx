@@ -14,6 +14,7 @@ import { processPdfSecurity } from '../lib/pdf-security';
 import { PdfPermissions, SecurityAction } from '../types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 
 const PERMISSION_LABELS: { key: keyof PdfPermissions; label: string }[] = [
     { key: 'printing', label: 'Allow Printing' },
@@ -229,7 +230,7 @@ export function ProtectUnlockForm() {
                                                 <div className="flex items-center space-x-2 text-xs text-slate-500 mt-1">
                                                     <span className="bg-slate-200 px-2 py-0.5 rounded text-slate-700 font-medium uppercase tracking-wider">PDF</span>
                                                     <span>•</span>
-                                                    <span>{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                                                    <span>{formatSize(file.size)}</span>
                                                 </div>
                                             </div>
                                         </div>

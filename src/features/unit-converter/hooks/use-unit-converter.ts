@@ -40,6 +40,8 @@ export function useUnitConverter() {
             Array.isArray(storedHistory)
                 ? storedHistory.filter(
                       (item) =>
+                          Number.isFinite(item?.fromValue) &&
+                          Number.isFinite(item.toValue) &&
                           getUnitById(item.category, item.fromUnit) &&
                           getUnitById(item.category, item.toUnit)
                   )

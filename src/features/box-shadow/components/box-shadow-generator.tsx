@@ -2,11 +2,11 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, Plus, Trash, Shuffle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { ColorField, hexToRgba } from './css-fields';
 
 interface ShadowLayer {
   id: string;
@@ -42,14 +42,7 @@ function createLayer(overrides?: Partial<Omit<ShadowLayer, 'id'>>): ShadowLayer 
   };
 }
 
-function hexToRgba(hex: string, opacity: number): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${(opacity / 100).toFixed(2)})`;
-}
-
-function buildShadowCss(layers: ShadowLayer[]): string {
+function buildShadowCss(layers: Omit<ShadowLayer, 'id'>[]): string {
   if (layers.length === 0) return 'none';
   return layers
     .map((layer) => {
@@ -203,65 +196,19 @@ export function BoxShadowGenerator() {
 
         <div className="grid lg:grid-cols-5 gap-0">
           {/* LEFT PANEL: Controls */}
-          <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+          <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
             <div className="space-y-6">
               {/* Colors */}
               <div className="space-y-3">
                 <Label className="text-sm font-semibold text-gray-800">Colors</Label>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <span className="text-xs text-gray-500">Background</span>
-                    <div className="flex items-center gap-2">
-                      <div className="relative shrink-0">
-                        <div
-                          className="w-8 h-8 rounded-md border border-gray-200 cursor-pointer"
-                          style={{ backgroundColor: bgColor }}
-                        />
-                        <input
-                          type="color"
-                          value={bgColor}
-                          onChange={(e) => setBgColor(e.target.value)}
-                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                          aria-label="Background color"
-                        />
-                      </div>
-                      <Input
-                        value={bgColor.toUpperCase()}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (/^#[0-9A-Fa-f]{0,6}$/.test(val)) setBgColor(val);
-                        }}
-                        className="h-8 font-mono text-xs uppercase bg-gray-50"
-                        maxLength={7}
-                      />
-                    </div>
+                    <ColorField label="Background color" value={bgColor} onChange={setBgColor} size="sm" />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <span className="text-xs text-gray-500">Box</span>
-                    <div className="flex items-center gap-2">
-                      <div className="relative shrink-0">
-                        <div
-                          className="w-8 h-8 rounded-md border border-gray-200 cursor-pointer"
-                          style={{ backgroundColor: boxColor }}
-                        />
-                        <input
-                          type="color"
-                          value={boxColor}
-                          onChange={(e) => setBoxColor(e.target.value)}
-                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                          aria-label="Box color"
-                        />
-                      </div>
-                      <Input
-                        value={boxColor.toUpperCase()}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (/^#[0-9A-Fa-f]{0,6}$/.test(val)) setBoxColor(val);
-                        }}
-                        className="h-8 font-mono text-xs uppercase bg-gray-50"
-                        maxLength={7}
-                      />
-                    </div>
+                    <ColorField label="Box color" value={boxColor} onChange={setBoxColor} size="sm" />
                   </div>
                 </div>
               </div>
@@ -302,12 +249,10 @@ export function BoxShadowGenerator() {
                       <div
                         className="w-8 h-8 rounded-md bg-white"
                         style={{
-                          boxShadow: buildShadowCss(
-                            preset.layers.map((l) => ({ ...l, id: '' }))
-                          ),
+                          boxShadow: buildShadowCss(preset.layers),
                         }}
                       />
-                      <div className="absolute inset-x-0 bottom-0 bg-black/50 px-1 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="absolute inset-x-0 bottom-0 bg-black/50 px-1 py-0.5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
                         <span className="text-white text-[10px] font-medium truncate block text-center">
                           {preset.name}
                         </span>
@@ -320,7 +265,7 @@ export function BoxShadowGenerator() {
           </div>
 
           {/* RIGHT PANEL: Shadow Layers & CSS Output */}
-          <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50">
+          <div className="min-w-0 lg:col-span-3 p-5 lg:p-6 bg-gray-50/50">
             <div className="space-y-6">
               {/* Shadow Layers */}
               <div className="space-y-3">
@@ -342,6 +287,7 @@ export function BoxShadowGenerator() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => updateLayer(layer.id, { inset: !layer.inset })}
+                            aria-pressed={layer.inset}
                             className={cn(
                               'px-2 py-1 text-xs rounded-md border transition-all',
                               layer.inset
@@ -360,7 +306,7 @@ export function BoxShadowGenerator() {
                                 ? 'text-gray-300 cursor-not-allowed'
                                 : 'text-gray-400 hover:text-red-500 hover:bg-red-50'
                             )}
-                            aria-label="Remove shadow layer"
+                            aria-label={`Remove shadow layer ${index + 1}`}
                           >
                             <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                           </button>
@@ -368,32 +314,14 @@ export function BoxShadowGenerator() {
                       </div>
 
                       {/* Color & Opacity */}
-                      <div className="flex items-center gap-2">
-                        <div className="relative shrink-0">
-                          <div
-                            className="w-9 h-9 rounded-md border border-gray-200 cursor-pointer"
-                            style={{ backgroundColor: layer.color }}
-                          />
-                          <input
-                            type="color"
-                            value={layer.color}
-                            onChange={(e) => updateLayer(layer.id, { color: e.target.value })}
-                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                            aria-label={`Shadow color for layer ${index + 1}`}
-                          />
-                        </div>
-                        <Input
-                          value={layer.color.toUpperCase()}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            if (/^#[0-9A-Fa-f]{0,6}$/.test(val)) {
-                              updateLayer(layer.id, { color: val });
-                            }
-                          }}
-                          className="h-9 w-24 font-mono text-xs uppercase bg-gray-50"
-                          maxLength={7}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ColorField
+                          label={`Shadow color for layer ${index + 1}`}
+                          value={layer.color}
+                          onChange={(color) => updateLayer(layer.id, { color })}
+                          inputClassName="w-24"
                         />
-                        <div className="flex items-center gap-1 flex-1 min-w-0">
+                        <div className="flex items-center gap-1 flex-1 basis-40 min-w-0">
                           <span className="text-xs text-gray-500 shrink-0">Opacity</span>
                           <input
                             type="range"
@@ -402,7 +330,7 @@ export function BoxShadowGenerator() {
                             value={layer.opacity}
                             onChange={(e) => updateLayer(layer.id, { opacity: parseInt(e.target.value) })}
                             aria-label={`Opacity for layer ${index + 1}`}
-                            className="flex-1 h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                            className="flex-1 min-w-0 h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
                           />
                           <span className="text-xs text-gray-500 w-8 text-right tabular-nums">
                             {layer.opacity}%

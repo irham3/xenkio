@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { getFFmpeg, ffmpegFetchFile, FFmpegInstance, isFFmpegLoaded } from '@/lib/ffmpeg-engine'
+import { getFFmpeg, fetchFile, FFmpeg, isFFmpegLoaded, terminateFFmpeg, runFFmpeg, deleteFiles } from '@/features/video-compressor/lib/ffmpeg'
 
 export interface GifSettings {
     fps: number
@@ -50,7 +50,7 @@ interface ProgressPhase {
 export function useVideoToGif() {
     const [loaded, setLoaded] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
-    const ffmpegRef = useRef<FFmpegInstance | null>(null)
+    const ffmpegRef = useRef<FFmpeg | null>(null)
     const cancelRef = useRef<(() => void) | null>(null)
     const phaseRef = useRef<ProgressPhase>({ offset: 0, span: 100, scale: 1 })
     const [progress, setProgress] = useState(0)
@@ -78,18 +78,7 @@ export function useVideoToGif() {
         }
 
         try {
-            // The bundled ffmpeg core is multi-threaded and needs a cross-origin isolated page.
-            if (typeof SharedArrayBuffer === 'undefined') {
-                throw new Error('SharedArrayBuffer unavailable')
-            }
             const ffmpeg = await getFFmpeg()
-
-            ffmpeg.setProgress(({ ratio }: { ratio: number }) => {
-                const { offset, span, scale } = phaseRef.current
-                const clamped = Math.max(0, Math.min(1, ratio * scale))
-                setProgress(Math.round(offset + clamped * span))
-            })
-
             ffmpegRef.current = ffmpeg
             setDownloadProgress({ label: 'Ready', overallPercent: 100 })
             setLoaded(true)
@@ -107,10 +96,14 @@ export function useVideoToGif() {
         load()
     }, [load])
 
-    const runCommand = (ffmpeg: FFmpegInstance, args: string[]): Promise<void> =>
+    const runCommand = (ffmpeg: FFmpeg, args: string[]): Promise<void> =>
         new Promise<void>((resolve, reject) => {
             cancelRef.current = () => reject(new CancelledError())
-            ffmpeg.run(...args).then(resolve, reject)
+            runFFmpeg(ffmpeg, args, ratio => {
+                const { offset, span, scale } = phaseRef.current
+                const clamped = Math.max(0, Math.min(1, ratio * scale))
+                setProgress(Math.round(offset + clamped * span))
+            }).then(resolve, reject)
         }).finally(() => {
             cancelRef.current = null
         })
@@ -120,15 +113,10 @@ export function useVideoToGif() {
         const ffmpeg = ffmpegRef.current
         if (!abort || !ffmpeg) return
         abort()
-        try {
-            ffmpeg.exit()
-        } catch {
-            // ffmpeg 0.10 throws ExitStatus while terminating its worker threads
-        }
-        // shortcut: the shared 0.10 engine cannot be reloaded after exit(), so a page reload is needed; upgrade with a resettable engine in src/lib
+        terminateFFmpeg()
+        // Dropping `loaded` makes the load effect start a fresh engine for the next clip
         ffmpegRef.current = null
         setLoaded(false)
-        setError('Conversion cancelled. Reload the page to convert another clip.')
     }, [])
 
     // Stop a running conversion when the user leaves the page
@@ -158,8 +146,7 @@ export function useVideoToGif() {
         const outputFileName = `output_${ts}.gif`
 
         try {
-            const ffmpegFile = await ffmpegFetchFile(file)
-            ffmpeg.FS('writeFile', inputFileName, ffmpegFile)
+            await ffmpeg.writeFile(inputFileName, await fetchFile(file))
 
             // Never upscale beyond the source width
             const filters = `fps=${settings.fps},scale=min(${settings.width}\\,iw):-1:flags=lanczos`
@@ -189,7 +176,7 @@ export function useVideoToGif() {
                 '-y', outputFileName,
             ])
 
-            const data = ffmpeg.FS('readFile', outputFileName)
+            const data = await ffmpeg.readFile(outputFileName)
             if (!(data instanceof Uint8Array) || data.length === 0) {
                 throw new Error('Conversion produced an empty file.')
             }
@@ -208,9 +195,7 @@ export function useVideoToGif() {
             console.error('GIF conversion failed', err)
             throw new Error('Conversion failed. Try a shorter clip or lower resolution.')
         } finally {
-            for (const name of [inputFileName, paletteFileName, outputFileName]) {
-                try { ffmpeg.FS('unlink', name) } catch { /* engine exited or file missing */ }
-            }
+            await deleteFiles(ffmpeg, [inputFileName, paletteFileName, outputFileName])
             setIsConverting(false)
         }
     }

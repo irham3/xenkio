@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { CompressionSettings, CompressionResult } from '../types'
-import { getFFmpeg, ffmpegFetchFile, FFmpegInstance, isFFmpegLoaded } from '@/lib/ffmpeg-engine'
+import { getFFmpeg, fetchFile, FFmpeg, isFFmpegLoaded, terminateFFmpeg, runFFmpeg, deleteFiles } from '../lib/ffmpeg'
 
 export interface DownloadProgress {
     label: string
@@ -66,7 +66,7 @@ function scaleFilter(resolution: string): string {
 export function useVideoCompressor() {
     const [loaded, setLoaded] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
-    const ffmpegRef = useRef<FFmpegInstance | null>(null)
+    const ffmpegRef = useRef<FFmpeg | null>(null)
     const cancelRef = useRef<(() => void) | null>(null)
     const [progress, setProgress] = useState(0)
     const [isCompressing, setIsCompressing] = useState(false)
@@ -95,17 +95,7 @@ export function useVideoCompressor() {
         }
 
         try {
-            // The bundled ffmpeg core is multi-threaded and needs a cross-origin isolated page.
-            if (typeof SharedArrayBuffer === 'undefined') {
-                throw new Error('SharedArrayBuffer unavailable')
-            }
             const ffmpeg = await getFFmpeg()
-
-            ffmpeg.setProgress(({ ratio }: { ratio: number }) => {
-                const clamped = Math.max(0, Math.min(1, ratio))
-                setProgress(Math.round(clamped * 100))
-            })
-
             ffmpegRef.current = ffmpeg
             setDownloadProgress({ label: 'Ready', overallPercent: 100 })
             setLoaded(true)
@@ -125,10 +115,12 @@ export function useVideoCompressor() {
     }, [load])
 
     /** Run one ffmpeg command; rejects with CancelledError if cancel() is called meanwhile. */
-    const runCommand = (ffmpeg: FFmpegInstance, args: string[]): Promise<void> =>
+    const runCommand = (ffmpeg: FFmpeg, args: string[]): Promise<void> =>
         new Promise<void>((resolve, reject) => {
             cancelRef.current = () => reject(new CancelledError())
-            ffmpeg.run(...args).then(resolve, reject)
+            runFFmpeg(ffmpeg, args, ratio => {
+                setProgress(Math.round(Math.max(0, Math.min(1, ratio)) * 100))
+            }).then(resolve, reject)
         }).finally(() => {
             cancelRef.current = null
         })
@@ -138,16 +130,10 @@ export function useVideoCompressor() {
         const ffmpeg = ffmpegRef.current
         if (!abort || !ffmpeg) return
         abort()
-        try {
-            ffmpeg.exit()
-        } catch {
-            // ffmpeg 0.10 throws ExitStatus while terminating its worker threads
-        }
-        // shortcut: the shared 0.10 engine cannot be reloaded after exit(), so a page reload is needed; upgrade with a resettable engine in src/lib
+        terminateFFmpeg()
+        // Dropping `loaded` makes the load effect start a fresh engine for the next video
         ffmpegRef.current = null
         setLoaded(false)
-        setHasFailed(true)
-        setError('Compression cancelled. Reload the page to compress another video.')
     }, [])
 
     // Stop a running encode when the user leaves the page
@@ -158,7 +144,7 @@ export function useVideoCompressor() {
      * Returns null if encoding fails or produces empty output.
      */
     const runEncode = async (
-        ffmpeg: FFmpegInstance,
+        ffmpeg: FFmpeg,
         file: File,
         targetKbps: number,
         resolution: string,
@@ -172,8 +158,7 @@ export function useVideoCompressor() {
         const outputFileName = `out_${ts}.mp4`
 
         try {
-            const ffmpegFile = await ffmpegFetchFile(file)
-            ffmpeg.FS('writeFile', inputFileName, ffmpegFile)
+            await ffmpeg.writeFile(inputFileName, await fetchFile(file))
 
             const args = ['-i', inputFileName, '-c:v', 'libx264', '-preset', 'fast']
 
@@ -201,7 +186,7 @@ export function useVideoCompressor() {
 
             let data: Uint8Array
             try {
-                const out = ffmpeg.FS('readFile', outputFileName)
+                const out = await ffmpeg.readFile(outputFileName)
                 if (!(out instanceof Uint8Array)) return null
                 data = out
             } catch {
@@ -216,8 +201,7 @@ export function useVideoCompressor() {
             console.error('[VideoCompressor] Encode failed:', err)
             return null
         } finally {
-            try { ffmpeg.FS('unlink', inputFileName) } catch { /* engine exited or file missing */ }
-            try { ffmpeg.FS('unlink', outputFileName) } catch { /* engine exited or file missing */ }
+            await deleteFiles(ffmpeg, [inputFileName, outputFileName])
         }
     }
 

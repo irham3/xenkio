@@ -2,14 +2,15 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useTimestampConverter } from '../hooks/use-timestamp-converter';
-import { COMMON_TIMEZONES, QUICK_TIMESTAMPS } from '../constants';
-import { parseDateString, formatTimestampDisplay } from '../lib/timestamp-utils';
+import { listTimeZones, QUICK_TIMESTAMPS } from '../constants';
+import { formatTimestampDisplay, parseDateString, parseTimestamp, toDateTimeLocal } from '../lib/timestamp-utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, CaretDown, Clock, Calendar, ArrowsLeftRight, Lightning, ArrowsClockwise, Globe, Timer } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, CaretDown, Clock, Calendar, ArrowsLeftRight, Lightning, ArrowsClockwise, Globe, Timer, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'sonner';
 
 type TabMode = 'timestamp-to-date' | 'date-to-timestamp';
 
@@ -29,6 +30,7 @@ function CopyButton({ text, field, copiedField, onCopy }: CopyButtonProps) {
         copiedField === field ? "text-success-600 bg-success-50" : "text-gray-400 hover:text-gray-600"
       )}
       title="Copy"
+      aria-label="Copy"
     >
       {copiedField === field ? <Check className="w-3.5 h-3.5"  weight="duotone"/> : <Copy className="w-3.5 h-3.5"  weight="duotone"/>}
     </button>
@@ -40,6 +42,8 @@ export function TimestampConverter() {
     options,
     result,
     liveTimestamp,
+    localZone,
+    timezone,
     updateOption,
     setToNow,
     setTimestamp,
@@ -76,15 +80,21 @@ export function TimestampConverter() {
   }, [dateInput]);
 
   const handleCopy = useCallback(async (text: string, field: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopiedField(field);
-    setTimeout(() => setCopiedField(null), 2000);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      toast.error('Failed to copy');
+    }
   }, []);
 
   const handleSetNowDate = useCallback(() => {
-    const now = new Date();
-    setDateInput(now.toISOString().slice(0, 16));
+    setDateInput(toDateTimeLocal(new Date()));
   }, []);
+
+  const timeZones = useMemo(() => listTimeZones(localZone), [localZone]);
+  const detectedUnit = parseTimestamp(options.timestamp)?.unit;
 
   return (
     <div className="w-full">
@@ -98,7 +108,7 @@ export function TimestampConverter() {
             <div>
               <p className="text-xs text-gray-500 font-medium mb-0.5">Current Unix Timestamp</p>
               <p className="text-xl font-bold text-gray-900 font-mono tracking-tight">
-                {formatTimestampDisplay(liveTimestamp)}
+                {liveTimestamp ? formatTimestampDisplay(liveTimestamp) : '...'}
               </p>
             </div>
           </div>
@@ -181,7 +191,7 @@ export function TimestampConverter() {
                         type="text"
                         inputMode="numeric"
                         value={options.timestamp}
-                        onChange={(e) => updateOption('timestamp', e.target.value.replace(/[^0-9-]/g, ''))}
+                        onChange={(e) => updateOption('timestamp', e.target.value.replace(/[^0-9.-]/g, ''))}
                         placeholder={options.unit === 'seconds' ? '1706620800' : '1706620800000'}
                         className="font-mono text-base pr-20 bg-gray-50 focus:bg-white h-12"
                       />
@@ -194,6 +204,9 @@ export function TimestampConverter() {
                         Now
                       </Button>
                     </div>
+                    {detectedUnit && (
+                      <p className="text-xs text-gray-500">Read as {detectedUnit}.</p>
+                    )}
                   </div>
 
                   {/* Quick Timestamps */}
@@ -220,13 +233,14 @@ export function TimestampConverter() {
                     </Label>
                     <div className="relative">
                       <select
-                        value={options.timezone}
+                        value={timezone}
+                        aria-label="Timezone"
                         onChange={(e) => updateOption('timezone', e.target.value)}
                         className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
                       >
-                        {COMMON_TIMEZONES.map((tz) => (
-                          <option key={tz.id} value={tz.id}>
-                            {tz.name} ({tz.offset})
+                        {timeZones.map((zone) => (
+                          <option key={zone} value={zone}>
+                            {zone === localZone ? `${zone} (local)` : zone}
                           </option>
                         ))}
                       </select>
@@ -260,12 +274,13 @@ export function TimestampConverter() {
                     <Input
                       id="date-input"
                       type="datetime-local"
-                      value={dateInput}
+                      step="1"
+                      value={/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(dateInput) ? dateInput : ''}
                       onChange={(e) => setDateInput(e.target.value)}
                       className="bg-gray-50 focus:bg-white h-12 text-base"
                     />
                     <p className="text-xs text-gray-500">
-                      Or enter any date format (ISO 8601, RFC 2822, etc.)
+                      Times without a zone are read as local time; a date alone is read as UTC.
                     </p>
                   </div>
 
@@ -421,7 +436,7 @@ export function TimestampConverter() {
                         <div className="p-3 bg-white rounded-lg border border-gray-200">
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-[11px] text-gray-500 uppercase tracking-wider font-semibold">
-                              {options.timezone}
+                              {timezone}
                             </span>
                             <CopyButton text={result.formatted.full} field="full" copiedField={copiedField} onCopy={handleCopy} />
                           </div>
@@ -433,7 +448,8 @@ export function TimestampConverter() {
 
                       {result.error && (
                         <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded-lg">
-                          ⚠️ {result.error}
+                          <WarningCircle className="inline w-4 h-4 mr-1 align-text-bottom" weight="duotone"/>
+                          {result.error}
                         </p>
                       )}
                     </div>

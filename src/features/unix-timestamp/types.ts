@@ -1,18 +1,12 @@
 export type TimestampUnit = 'seconds' | 'milliseconds';
 
-export type DateFormat = 
-  | 'iso' 
-  | 'utc' 
-  | 'local' 
-  | 'relative'
-  | 'custom';
+export type DetectedUnit = TimestampUnit | 'microseconds' | 'nanoseconds';
 
 export interface TimestampOptions {
   timestamp: string;
-  dateString: string;
   unit: TimestampUnit;
+  /** Empty means the visitor's own time zone. */
   timezone: string;
-  customFormat: string;
 }
 
 export interface ConversionResult {

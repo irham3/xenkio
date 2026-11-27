@@ -1,29 +1,23 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { TimestampOptions, ConversionResult, TimestampUnit } from '../types';
-import { convertTimestamp, parseDateString, getCurrentTimestamp, parseTimestamp } from '../lib/timestamp-utils';
+import { convertTimestamp, fromMilliseconds, parseTimestamp } from '../lib/timestamp-utils';
 import { DEFAULT_OPTIONS } from '../constants';
 
+const subscribeClock = (onTick: () => void) => {
+  const interval = setInterval(onTick, 1000);
+  return () => clearInterval(interval);
+};
+const currentSecond = () => Math.floor(Date.now() / 1000);
+const localTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export function useTimestampConverter() {
-  const [options, setOptions] = useState<TimestampOptions>({
-    timestamp: '',
-    dateString: '',
-    unit: DEFAULT_OPTIONS.unit,
-    timezone: DEFAULT_OPTIONS.timezone,
-    customFormat: DEFAULT_OPTIONS.customFormat,
-  });
+  const [options, setOptions] = useState<TimestampOptions>(DEFAULT_OPTIONS);
 
-  const [liveTimestamp, setLiveTimestamp] = useState<number>(getCurrentTimestamp('seconds'));
+  // The server snapshots keep the static render free of the build machine's clock and zone.
+  const liveTimestamp = useSyncExternalStore(subscribeClock, currentSecond, () => 0);
+  const localZone = useSyncExternalStore(subscribeClock, localTimeZone, () => 'UTC');
+  const timezone = options.timezone || localZone;
 
-  // Update live timestamp every second
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setLiveTimestamp(getCurrentTimestamp('seconds'));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Compute result from timestamp input (using useMemo instead of useEffect)
   const result: ConversionResult | null = useMemo(() => {
     if (!options.timestamp.trim()) {
       return null;
@@ -44,12 +38,8 @@ export function useTimestampConverter() {
       };
     }
 
-    return convertTimestamp(
-      parsed.value,
-      parsed.unit,
-      options.timezone
-    );
-  }, [options.timestamp, options.timezone]);
+    return convertTimestamp(parsed.ms, timezone);
+  }, [options.timestamp, timezone]);
 
   const updateOption = useCallback(<K extends keyof TimestampOptions>(
     key: K,
@@ -58,56 +48,33 @@ export function useTimestampConverter() {
     setOptions(prev => ({ ...prev, [key]: value }));
   }, []);
 
-  const setTimestampFromDate = useCallback((dateString: string) => {
-    const parsed = parseDateString(dateString);
-    if (parsed.isValid) {
-      const timestamp = options.unit === 'seconds'
-        ? Math.floor(parsed.ms / 1000)
-        : parsed.ms;
-      updateOption('timestamp', timestamp.toString());
-    }
+  const setTime = useCallback((ms: number) => {
+    updateOption('timestamp', String(fromMilliseconds(ms, options.unit)));
   }, [options.unit, updateOption]);
 
-  const setToNow = useCallback(() => {
-    const now = getCurrentTimestamp(options.unit);
-    updateOption('timestamp', now.toString());
-  }, [options.unit, updateOption]);
+  const setToNow = useCallback(() => setTime(Date.now()), [setTime]);
 
-  const setTimestamp = useCallback((value: number) => {
-    const timestamp = options.unit === 'seconds'
-      ? value
-      : value * 1000;
-    updateOption('timestamp', timestamp.toString());
-  }, [options.unit, updateOption]);
+  const setTimestamp = useCallback((seconds: number) => setTime(seconds * 1000), [setTime]);
 
   const toggleUnit = useCallback(() => {
-    const newUnit: TimestampUnit = options.unit === 'seconds' ? 'milliseconds' : 'seconds';
-    
-    // Convert current timestamp to new unit
-    if (options.timestamp.trim()) {
-      const parsed = parseTimestamp(options.timestamp);
-      if (parsed) {
-        const newValue = newUnit === 'seconds'
-          ? Math.floor(parsed.value / 1000)
-          : parsed.value * 1000;
-        setOptions(prev => ({
-          ...prev,
-          unit: newUnit,
-          timestamp: newValue.toString(),
-        }));
-        return;
-      }
-    }
-    
-    updateOption('unit', newUnit);
-  }, [options.timestamp, options.unit, updateOption]);
+    setOptions(prev => {
+      const unit: TimestampUnit = prev.unit === 'seconds' ? 'milliseconds' : 'seconds';
+      const parsed = parseTimestamp(prev.timestamp);
+      return {
+        ...prev,
+        unit,
+        timestamp: parsed ? String(fromMilliseconds(parsed.ms, unit)) : prev.timestamp,
+      };
+    });
+  }, []);
 
   return {
     options,
     result,
     liveTimestamp,
+    localZone,
+    timezone,
     updateOption,
-    setTimestampFromDate,
     setToNow,
     setTimestamp,
     toggleUnit,

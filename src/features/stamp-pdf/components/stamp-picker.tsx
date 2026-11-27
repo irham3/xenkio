@@ -17,6 +17,7 @@ export function StampPicker({ onSelect }: StampPickerProps) {
             <div className="grid grid-cols-2 gap-2">
                 {STAMP_TEMPLATES.map((template) => (
                     <button
+                        type="button"
                         key={template.id}
                         onClick={() => onSelect(template)}
                         className={cn(

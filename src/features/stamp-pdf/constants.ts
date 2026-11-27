@@ -1,11 +1,11 @@
 import { CheckCircle, XCircle, Clock, ShieldWarning, SealCheck, Calendar, ListChecks, NotePencil, Money } from '@phosphor-icons/react/dist/ssr';
 import { StampTemplate } from './types';
 
-export const MAX_PDF_SIZE = 20 * 1024 * 1024; // 20MB
-export const PDF_PREVIEW_SCALE = 1.5;
+/** Template sizes and font sizes are written in layout units; this many make one PDF point. */
+export const STAMP_UNITS_PER_POINT = 1.5;
 
-export const DEFAULT_STAMP_WIDTH = 220;
-export const DEFAULT_STAMP_HEIGHT = 100;
+/** Smallest stamp size in layout units. */
+export const MIN_STAMP_SIZE = { width: 80, height: 40 };
 
 export const STAMP_COLORS = {
     green: { color: '#16a34a', bg: '#f0fdf4', border: '#86efac' },
@@ -114,7 +114,6 @@ export const STAMP_TEMPLATES: StampTemplate[] = [
         icon: Calendar,
         defaultConfig: {
             dateLabel: 'Date',
-            date: new Date().toISOString().split('T')[0],
             color: STAMP_COLORS.gray.color,
             backgroundColor: STAMP_COLORS.gray.bg,
             borderColor: STAMP_COLORS.gray.border,

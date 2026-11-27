@@ -18,7 +18,7 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
     if (type === 'minify') {
       output = minifyJs(e.data.js);
     } else {
-      output = beautifyJs(e.data.js, e.data.indentSize);
+      output = beautifyJs(e.data.js, ' '.repeat(e.data.indentSize));
     }
 
     const executionTime = performance.now() - startTime;
@@ -34,7 +34,7 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
     };
     self.postMessage(response);
   } catch (err) {
-    const js = (e.data as { js: string }).js;
+    const { js } = e.data;
     const response: WorkerResponse = {
       type: 'error',
       message: err instanceof Error ? err.message : `${type === 'minify' ? 'Minification' : 'Beautification'} failed`,

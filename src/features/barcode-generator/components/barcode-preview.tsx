@@ -6,116 +6,69 @@ import { BarcodeConfig } from '../types';
 import { Button } from '@/components/ui/button';
 import { DownloadSimple, FileCode, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { getBarcodeError, normalizeBarcodeValue, toJsBarcodeOptions } from '../lib/barcode-validation';
+
+function triggerDownload(href: string, fileName: string) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
 
 interface BarcodePreviewProps {
     config: BarcodeConfig;
 }
 
+function safeFileName(value: string): string {
+    return value.replace(/[^a-zA-Z0-9-_]+/g, '_').slice(0, 40) || 'barcode';
+}
+
 export function BarcodePreview({ config }: BarcodePreviewProps) {
     const svgRef = useRef<SVGSVGElement>(null);
-    const [error, setError] = useState<string | null>(null);
+    const [renderError, setRenderError] = useState<string | null>(null);
+
+    const value = normalizeBarcodeValue(config.format, config.value);
+    const inputError = getBarcodeError(config.format, value);
+    const error = inputError ?? renderError;
 
     useEffect(() => {
-        // Use a timeout to avoid synchronous state updates during render
-        const timeoutId = setTimeout(() => {
-            if (!svgRef.current) return;
+        const svg = svgRef.current;
+        if (!svg) return;
+        svg.replaceChildren();
 
-            // Clear previous states
-            setError(null);
-            svgRef.current.innerHTML = '';
-
+        let failure: string | null = null;
+        if (!inputError) {
             try {
-                // Remove all whitespace
-                const safeValue = config.value.replace(/\s/g, '');
-
-                if (!safeValue) {
-                    setError("Please enter a value.");
-                    return;
-                }
-
-                JsBarcode(svgRef.current, safeValue, {
-                    format: config.format,
-                    width: config.width,
-                    height: config.height,
-                    displayValue: config.displayValue,
-                    text: safeValue,
-                    fontOptions: config.fontOptions,
-                    font: config.font,
-                    textAlign: config.textAlign,
-                    textPosition: config.textPosition,
-                    textMargin: config.textMargin,
-                    fontSize: config.fontSize,
-                    background: config.background,
-                    lineColor: config.lineColor,
-                    margin: config.margin,
+                JsBarcode(svg, value, {
+                    ...toJsBarcodeOptions(config),
                     valid: (valid) => {
-                        if (!valid) {
-                            let msg = `Invalid value for ${config.format}.`;
-                            const len = safeValue.length;
-
-                            // Detailed feedback for common strict formats
-                            if (config.format === 'EAN13') {
-                                if (!/^\d+$/.test(safeValue)) msg = "EAN-13 requires only digits (0-9).";
-                                else if (len !== 12 && len !== 13) msg = `EAN-13 must be exactly 12 or 13 digits (Current: ${len}).`;
-                                else msg = "EAN-13: Invalid check digit or sequence.";
-                            } else if (config.format === 'EAN8') {
-                                if (!/^\d+$/.test(safeValue)) msg = "EAN-8 requires only digits (0-9).";
-                                else if (len !== 7 && len !== 8) msg = `EAN-8 must be 7 or 8 digits (Current: ${len}).`;
-                                else msg = "EAN-8: Invalid check digit.";
-                            } else if (config.format === 'UPC') {
-                                if (!/^\d+$/.test(safeValue)) msg = "UPC requires only digits (0-9).";
-                                else if (len !== 11 && len !== 12) msg = `UPC requires 11 or 12 digits (Current: ${len}).`;
-                                else msg = "UPC: Invalid check digit.";
-                            } else if (config.format === 'CODE128C') {
-                                if (!/^\d+$/.test(safeValue)) msg = "CODE128C requires only digits (0-9).";
-                                else if (len % 2 !== 0) msg = `CODE128C requires an even amount of digits (Current: ${len}).`;
-                            } else if (config.format === 'ITF14') {
-                                if (!/^\d+$/.test(safeValue)) msg = "ITF-14 requires only digits (0-9).";
-                                else if (len !== 13) msg = `ITF-14 requires exactly 13 digits (Current: ${len}).`;
-                            }
-
-                            setError(msg);
-                        } else {
-                            setError(null);
-                        }
-                    }
+                        if (!valid) failure = `Invalid value for ${config.format}.`;
+                    },
                 });
             } catch (err) {
-                setError(err instanceof Error ? err.message : 'Invalid value for this format');
+                failure = err instanceof Error ? err.message : 'Invalid value for this format';
             }
-        }, 0);
-
-        return () => clearTimeout(timeoutId);
-    }, [config]);
+        }
+        // Deferred so the effect does not set state synchronously.
+        const rafId = requestAnimationFrame(() => setRenderError(failure));
+        return () => cancelAnimationFrame(rafId);
+    }, [config, value, inputError]);
 
     const downloadPng = () => {
         try {
             const canvas = document.createElement('canvas');
-            const safeValue = config.value.replace(/\s/g, '');
-            JsBarcode(canvas, safeValue, {
-                format: config.format,
-                width: config.width,
-                height: config.height,
-                displayValue: config.displayValue,
-                text: safeValue,
-                fontOptions: config.fontOptions,
-                font: config.font,
-                textAlign: config.textAlign,
-                textPosition: config.textPosition,
-                textMargin: config.textMargin,
-                fontSize: config.fontSize,
-                background: config.background,
-                lineColor: config.lineColor,
-                margin: config.margin,
-            });
-
-            const url = canvas.toDataURL('image/png');
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `barcode-${safeValue}.png`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            JsBarcode(canvas, value, toJsBarcodeOptions(config));
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    toast.error('Failed to generate PNG.');
+                    return;
+                }
+                const url = URL.createObjectURL(blob);
+                triggerDownload(url, `barcode-${safeFileName(value)}.png`);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }, 'image/png');
         } catch {
             toast.error('Failed to generate PNG. Please check input value.');
         }
@@ -126,16 +79,9 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
 
         try {
             const svgData = new XMLSerializer().serializeToString(svgRef.current);
-            const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const safeValue = config.value.replace(/\s/g, '');
-
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `barcode-${safeValue}.svg`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            const url = URL.createObjectURL(new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' }));
+            triggerDownload(url, `barcode-${safeFileName(value)}.svg`);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch {
             toast.error('Failed to download SVG.');
         }
@@ -146,7 +92,7 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
             {/* Visual Preview Area */}
             <div className="w-full flex items-center justify-center bg-gray-50 border border-gray-200 rounded-xl p-8 min-h-75 overflow-hidden relative">
                 {error && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gray-50/95 text-red-500 p-4 text-center">
+                    <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gray-50/95 text-red-500 p-4 text-center">
                         <WarningCircle className="w-8 h-8 mb-2"  weight="duotone"/>
                         <p className="font-medium text-lg">Invalid Data</p>
                         <p className="text-sm">{error}</p>
@@ -155,7 +101,7 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
                         </p>
                     </div>
                 )}
-                <svg ref={svgRef} className="max-w-full h-auto shadow-sm" />
+                <svg ref={svgRef} className="max-w-full h-auto shadow-sm" role="img" aria-label={`${config.format} barcode for ${value}`} />
             </div>
 
             {/* Action Buttons */}

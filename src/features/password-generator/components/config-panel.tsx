@@ -57,14 +57,14 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                             <input
                                 type="range"
                                 min="6"
-                                max="50"
+                                max="128"
                                 value={config.length}
                                 onChange={(e) => updateConfig({ length: parseInt(e.target.value) })}
                                 className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                             />
                             <div className="flex justify-between text-xs text-gray-400 font-medium px-1">
                                 <span>Short (6)</span>
-                                <span>Long (50)</span>
+                                <span>Long (128)</span>
                             </div>
                         </div>
 
@@ -74,7 +74,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                 { id: 'includeLowercase', label: 'abc', sub: 'Lowercase', state: config.includeLowercase },
                                 { id: 'includeNumbers', label: '123', sub: 'Numbers', state: config.includeNumbers },
                                 { id: 'includeSymbols', label: '#$&', sub: 'Symbols', state: config.includeSymbols },
-                            ].map((option) => (
+                            ].map((option, _, options) => (
                                 <label
                                     key={option.id}
                                     className={cn(
@@ -87,7 +87,9 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                     <input
                                         type="checkbox"
                                         checked={option.state}
-                                        onChange={(e) => updateConfig({ [option.id]: (e.target as HTMLInputElement).checked })}
+                                        // The last selected character set cannot be turned off.
+                                        disabled={option.state && options.filter(o => o.state).length === 1}
+                                        onChange={(e) => updateConfig({ [option.id]: e.target.checked })}
                                         className="absolute top-3 right-3 w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500 transition-colors"
                                     />
                                     <span className="text-xl font-bold mb-1">{option.label}</span>
@@ -109,13 +111,13 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                 </div>
                                 <input
                                     type="checkbox"
-                                    className="hidden"
+                                    className="sr-only"
                                     checked={config.excludeAmbiguous}
                                     onChange={(e) => updateConfig({ excludeAmbiguous: e.target.checked })}
                                 />
                                 <div className="flex flex-col">
                                     <span className="text-sm font-medium text-gray-900 group-hover:text-primary-700 transition-colors">Exclude Ambiguous Characters</span>
-                                    <span className="text-xs text-gray-500">No I, l, 1, O, 0</span>
+                                    <span className="text-xs text-gray-500">No I, l, 1, O, o, 0, |</span>
                                 </div>
                             </label>
                         </div>

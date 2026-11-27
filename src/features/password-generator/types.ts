@@ -20,7 +20,7 @@ export interface PasswordHistoryItem {
   id: string;
   password: string;
   generatedAt: number;
-  copied: boolean;
+  strength: PasswordStrength;
 }
 
 export type StrengthLevel = 'weak' | 'fair' | 'good' | 'strong';
@@ -28,5 +28,6 @@ export type StrengthLevel = 'weak' | 'fair' | 'good' | 'strong';
 export interface PasswordStrength {
   score: number; // 0-4
   level: StrengthLevel;
+  bits: number;
   feedback: string[];
 }

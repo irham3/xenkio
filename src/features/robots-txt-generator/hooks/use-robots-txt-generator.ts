@@ -20,7 +20,6 @@ export function useRobotsTxtGenerator() {
             ...prev,
             rules: [...prev.rules, newRule],
         }));
-        return newRule.id;
     }, []);
 
     const removeRule = useCallback((ruleId: string) => {
@@ -91,17 +90,12 @@ export function useRobotsTxtGenerator() {
         }));
     }, []);
 
-    const setHost = useCallback((host: string) => {
-        setConfig(prev => ({ ...prev, host }));
-    }, []);
-
     const applyPreset = useCallback((presetConfig: RobotsTxtConfig) => {
-        const newRules = presetConfig.rules.map(r => ({ ...r, id: generateId() }));
-        setConfig({
-            ...presetConfig,
-            rules: newRules,
-        });
-        return newRules.map(r => r.id);
+        // Presets only define rules; the user's sitemap URLs are kept.
+        setConfig(prev => ({
+            rules: presetConfig.rules.map(r => ({ ...r, id: generateId() })),
+            sitemaps: prev.sitemaps,
+        }));
     }, []);
 
     const resetConfig = useCallback(() => {
@@ -130,7 +124,6 @@ export function useRobotsTxtGenerator() {
         addSitemap,
         updateSitemap,
         removeSitemap,
-        setHost,
         applyPreset,
         resetConfig,
         downloadFile,

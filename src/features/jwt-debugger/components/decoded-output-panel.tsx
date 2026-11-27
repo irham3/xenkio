@@ -31,6 +31,22 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
             <div className="flex-1 space-y-6">
                 {isDecode ? (
                     <>
+                        {result.timing && (
+                            <p
+                                role="status"
+                                className={cn(
+                                    "text-xs font-semibold rounded-lg border px-3 py-2",
+                                    result.timing.isActive
+                                        ? "border-green-200 bg-green-50 text-green-700"
+                                        : "border-red-200 bg-red-50 text-red-700"
+                                )}
+                            >
+                                {result.timing.message}
+                            </p>
+                        )}
+                        {result.verificationError && result.decodedHeader && (
+                            <p className="text-xs text-red-600">{result.verificationError}</p>
+                        )}
                         {/* Header */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">

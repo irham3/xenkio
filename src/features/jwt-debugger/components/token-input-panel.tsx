@@ -5,9 +5,11 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { ClearButton } from '@/components/shared/clear-button';
 import { CopyButton } from '@/components/shared/copy-button';
-import { JwtOptions, JWT_ALGORITHMS } from '../types';
+import { JwtOptions } from '../types';
+import { decodeToken, JWT_ALGORITHMS, normalizeToken, usesSharedSecret } from '../lib/jwt';
 import { CaretDown, Lock, ArrowsCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 import {
     TooltipProvider,
@@ -19,11 +21,21 @@ import { STANDARD_CLAIMS } from '../types';
 interface TokenInputPanelProps {
     options: JwtOptions;
     updateOption: <K extends keyof JwtOptions>(key: K, value: JwtOptions[K]) => void;
-    onTrigger: () => void;
 }
 
-export function TokenInputPanel({ options, updateOption, onTrigger }: TokenInputPanelProps) {
+/** The key field follows the token's own algorithm when decoding. */
+function activeAlgorithm({ mode, token, algorithm }: JwtOptions): string {
+    if (mode === 'encode') return algorithm;
+    try {
+        return decodeToken(normalizeToken(token)).header.alg ?? algorithm;
+    } catch {
+        return algorithm;
+    }
+}
+
+export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps) {
     const isDecode = options.mode === 'decode';
+    const isSharedSecret = usesSharedSecret(activeAlgorithm(options));
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const highlightRef = useRef<HTMLDivElement>(null);
 
@@ -42,20 +54,18 @@ export function TokenInputPanel({ options, updateOption, onTrigger }: TokenInput
         }
     };
 
+    // Signing is live, so re-signing only has to move the timestamps, keeping the lifetime.
     const handleReSign = () => {
         try {
-            // Force update iat to show change
-            const currentPayload = JSON.parse(options.payload);
-            const newPayload = {
-                ...currentPayload,
-                iat: Math.floor(Date.now() / 1000)
-            };
-            updateOption('payload', JSON.stringify(newPayload, null, 2));
-            // Trigger will happen via useEffect when payload changes, but we call it explicitly just in case custom logic changes later
-            setTimeout(onTrigger, 0);
+            const current = JSON.parse(options.payload);
+            const iat = Math.floor(Date.now() / 1000);
+            const lifetime = typeof current.exp === 'number' && typeof current.iat === 'number'
+                ? current.exp - current.iat
+                : null;
+            const next = { ...current, iat, ...(lifetime === null ? {} : { exp: iat + lifetime }) };
+            updateOption('payload', JSON.stringify(next, null, 2));
         } catch {
-            // If payload is invalid JSON, just trigger verify
-            onTrigger();
+            toast.error('Fix the payload JSON first.');
         }
     };
 
@@ -164,31 +174,58 @@ export function TokenInputPanel({ options, updateOption, onTrigger }: TokenInput
             )}
 
             <div className="space-y-3">
-                <Label className="text-sm font-semibold text-gray-900 uppercase tracking-tight">
-                    Secret / Private Key
+                <Label htmlFor="jwt-key" className="text-sm font-semibold text-gray-900 uppercase tracking-tight">
+                    {isSharedSecret ? 'Shared Secret' : isDecode ? 'Public Key' : 'Private Key'}
                 </Label>
-                <div className="relative group">
-                    <div className="absolute left-3 top-0 bottom-0 flex items-center justify-center text-gray-400 pointer-events-none">
-                        <Lock className="w-4 h-4"  weight="duotone"/>
-                    </div>
-                    <input
-                        type="text"
+                {isSharedSecret ? (
+                    <>
+                        <div className="relative group">
+                            <div className="absolute left-3 top-0 bottom-0 flex items-center justify-center text-gray-400 pointer-events-none">
+                                <Lock className="w-4 h-4"  weight="duotone"/>
+                            </div>
+                            <input
+                                id="jwt-key"
+                                type="text"
+                                value={options.secret}
+                                onChange={(e) => updateOption('secret', e.target.value)}
+                                placeholder="your-256-bit-secret"
+                                autoComplete="off"
+                                spellCheck={false}
+                                className="w-full h-11 p-3 pl-10 pr-12 text-sm font-mono bg-white border border-gray-200 rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                            />
+                            {options.secret && (
+                                <div className="absolute right-2 top-0 bottom-0 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+                                    <CopyButton
+                                        value={options.secret}
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-8 w-8 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg bg-transparent"
+                                    />
+                                </div>
+                            )}
+                        </div>
+                        <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={options.isBase64Secret}
+                                onChange={(e) => updateOption('isBase64Secret', e.target.checked)}
+                                className="w-4 h-4 rounded border-gray-300"
+                            />
+                            Secret is Base64 encoded
+                        </label>
+                    </>
+                ) : (
+                    <textarea
+                        id="jwt-key"
                         value={options.secret}
                         onChange={(e) => updateOption('secret', e.target.value)}
-                        placeholder="your-256-bit-secret"
-                        className="w-full h-11 p-3 pl-10 pr-12 text-sm font-mono bg-white border border-gray-200 rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                        placeholder={isDecode
+                            ? '-----BEGIN PUBLIC KEY----- or a public JWK'
+                            : '-----BEGIN PRIVATE KEY----- or a private JWK'}
+                        spellCheck={false}
+                        className="w-full h-32 p-3 text-xs font-mono bg-white border border-gray-200 rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-y"
                     />
-                    {options.secret && (
-                        <div className="absolute right-2 top-0 bottom-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                            <CopyButton
-                                value={options.secret}
-                                size="icon"
-                                variant="ghost"
-                                className="h-8 w-8 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg bg-transparent"
-                            />
-                        </div>
-                    )}
-                </div>
+                )}
                 <p className="text-[11px] text-gray-400 italic font-medium">
                     {isDecode ? 'Used to verify the token signature' : 'Used to sign the generated token'}
                 </p>

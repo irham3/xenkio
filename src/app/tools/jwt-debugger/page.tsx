@@ -35,12 +35,12 @@ export default function JwtDebuggerPage() {
             "price": "0",
             "priceCurrency": "USD"
         },
-        "description": "Professional tool to encode (sign), decode, and verify JSON Web Tokens. Supports signature verification with secret keys.",
+        "description": "Professional tool to encode (sign), decode, and verify JSON Web Tokens. Verifies signatures with a shared secret, public key or JWK.",
         "featureList": [
             "JWT Signature Verification",
             "JWT Encoding/Signing",
             "JWT Decoding",
-            "HS256/384/512 Support",
+            "HS, RS, PS, ES and EdDSA algorithms",
             "Formatted JSON Output",
             "Secure Client-Side Processing"
         ]

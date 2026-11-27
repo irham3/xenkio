@@ -90,14 +90,11 @@ export function calculateResult(permissions: ChmodPermissions): ChmodResult {
 }
 
 export function octalToPermissions(octalStr: string): ChmodPermissions | null {
-  const cleaned = octalStr.replace(/^0+/, '') || '0';
+  const match = /^0*([0-7]{1,4})$/.exec(octalStr);
 
-  if (!/^\d{1,4}$/.test(cleaned)) return null;
+  if (!match) return null;
 
-  const padded = cleaned.padStart(4, '0');
-  const [special, owner, group, others] = padded.split('').map(Number);
-
-  if ([special, owner, group, others].some((n) => n > 7)) return null;
+  const [special, owner, group, others] = match[1].padStart(4, '0').split('').map(Number);
 
   return {
     setuid: (special & 4) !== 0,
@@ -119,6 +116,45 @@ export function octalToPermissions(octalStr: string): ChmodPermissions | null {
       execute: (others & 1) !== 0,
     },
   };
+}
+
+/** Accepts `rwxr-xr-x`, optionally as printed by `ls -l` (leading file type, trailing `.`, `+` or `@`). */
+export function symbolicToPermissions(input: string): ChmodPermissions | null {
+  const match = /^[-dlbcps]?([r-][w-][xsS-])([r-][w-][xsS-])([r-][w-][xtT-])[.+@]?$/.exec(input);
+  if (!match) return null;
+
+  const [, owner, group, others] = match;
+  const toBit = (triplet: string): PermissionBit => ({
+    read: triplet[0] === 'r',
+    write: triplet[1] === 'w',
+    execute: 'xst'.includes(triplet[2]),
+  });
+
+  return {
+    setuid: /s/i.test(owner[2]),
+    setgid: /s/i.test(group[2]),
+    sticky: /t/i.test(others[2]),
+    owner: toBit(owner),
+    group: toBit(group),
+    others: toBit(others),
+  };
+}
+
+export function parsePermissionInput(input: string): ChmodPermissions | null {
+  const value = input.trim();
+  return octalToPermissions(value) ?? symbolicToPermissions(value);
+}
+
+/** The `chmod` symbolic mode that sets exactly these permissions, e.g. `u=rwx,g=rx,o=rx`. */
+export function permissionsToSymbolicMode(permissions: ChmodPermissions): string {
+  const clause = (who: string, bit: PermissionBit, special: string) =>
+    `${who}=${bit.read ? 'r' : ''}${bit.write ? 'w' : ''}${bit.execute ? 'x' : ''}${special}`;
+
+  return [
+    clause('u', permissions.owner, permissions.setuid ? 's' : ''),
+    clause('g', permissions.group, permissions.setgid ? 's' : ''),
+    clause('o', permissions.others, permissions.sticky ? 't' : ''),
+  ].join(',');
 }
 
 export const COMMON_PRESETS: { label: string; octal: string; description: string }[] = [

@@ -3,7 +3,7 @@ import MyIpAddressClient from './client';
 
 export const metadata: Metadata = {
     title: 'My IP Address — What Is My IP? | Xenkio',
-    description: 'Instantly find out your public IP address, geolocation, ISP, timezone, and hostname. Free online tool — no sign-up required.',
+    description: 'Find your public IPv4 and IPv6 address, approximate location, ISP and timezone using third-party IP lookup services. Free, no sign-up.',
     keywords: [
         'what is my ip',
         'my ip address',
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     ],
     openGraph: {
         title: 'My IP Address — What Is My IP? | Xenkio',
-        description: 'Instantly find your public IP address, geolocation, ISP, and timezone. Free, private, no sign-up.',
+        description: 'Find your public IP address, approximate location, ISP, and timezone. Free, no sign-up.',
         type: 'website',
         images: [
             {
@@ -51,12 +51,12 @@ export default function MyIpAddressPage() {
             priceCurrency: 'USD',
         },
         description:
-            'Find your public IP address, geolocation (city, region, country), ISP, hostname, and timezone instantly.',
+            'Find your public IP address, approximate location (city, region, country), ISP and timezone through third-party IP lookup services.',
         featureList: [
-            'Public IP address detection',
+            'Public IPv4 and IPv6 address detection',
             'Geolocation (city, region, country)',
             'ISP and ASN lookup',
-            'Hostname resolution',
+            'Hostname, when the lookup service provides one',
             'Timezone detection',
             'One-click copy',
         ],
@@ -77,7 +77,7 @@ export default function MyIpAddressPage() {
                             My IP Address
                         </h1>
                         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            Instantly detect your public IP address, location, ISP, and network details
+                            See your public IP address, approximate location, ISP, and network details
                         </p>
                     </div>
                 </div>

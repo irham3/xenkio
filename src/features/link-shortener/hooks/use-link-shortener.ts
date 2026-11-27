@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useReducer } from 'react';
-import type { LinkShortenerState, ShortenerProvider, ShortenedLink } from '../types';
-import { shortenUrl, isValidUrl, isValidAlias, generateId } from '../lib/link-shortener-utils';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
+import type { LinkShortenerState, ShortenedLink } from '../types';
+import { shortenUrl, isValidUrl, isValidAlias, parseHistory } from '../lib/link-shortener-utils';
 
 const HISTORY_KEY = 'link-shortener-history';
 const MAX_HISTORY = 20;
@@ -10,9 +10,8 @@ const MAX_HISTORY = 20;
 type Action =
     | { type: 'SET_URL'; payload: string }
     | { type: 'SET_ALIAS'; payload: string }
-    | { type: 'SET_PROVIDER'; payload: ShortenerProvider }
     | { type: 'SHORTEN_START' }
-    | { type: 'SHORTEN_SUCCESS'; payload: { shortUrl: string; entry: ShortenedLink } }
+    | { type: 'SHORTEN_SUCCESS'; payload: ShortenedLink }
     | { type: 'SHORTEN_ERROR'; payload: string }
     | { type: 'RESET_FORM' }
     | { type: 'DELETE_HISTORY'; payload: string }
@@ -25,69 +24,62 @@ function reducer(state: LinkShortenerState, action: Action): LinkShortenerState 
             return { ...state, url: action.payload, error: null, result: null };
         case 'SET_ALIAS':
             return { ...state, alias: action.payload, error: null };
-        case 'SET_PROVIDER':
-            return { ...state, provider: action.payload };
         case 'SHORTEN_START':
             return { ...state, status: 'loading', error: null, result: null };
-        case 'SHORTEN_SUCCESS': {
-            const newHistory = [action.payload.entry, ...state.history].slice(0, MAX_HISTORY);
+        case 'SHORTEN_SUCCESS':
             return {
                 ...state,
                 status: 'success',
                 result: action.payload.shortUrl,
-                history: newHistory,
+                history: [action.payload, ...state.history].slice(0, MAX_HISTORY),
                 alias: '',
             };
-        }
         case 'SHORTEN_ERROR':
             return { ...state, status: 'error', error: action.payload };
         case 'RESET_FORM':
             return { ...state, url: '', alias: '', status: 'idle', error: null, result: null };
-        case 'DELETE_HISTORY': {
-            const updated = state.history.filter((item) => item.id !== action.payload);
-            return { ...state, history: updated };
-        }
+        case 'DELETE_HISTORY':
+            return { ...state, history: state.history.filter((item) => item.id !== action.payload) };
         case 'CLEAR_HISTORY':
             return { ...state, history: [] };
         case 'LOAD_HISTORY':
-            return { ...state, history: action.payload };
-        default:
-            return state;
+            return { ...state, history: action.payload, historyLoaded: true };
     }
 }
 
 const initialState: LinkShortenerState = {
     url: '',
     alias: '',
-    provider: 'vgd',
     status: 'idle',
     error: null,
     result: null,
     history: [],
+    historyLoaded: false,
 };
 
 export function useLinkShortener() {
     const [state, dispatch] = useReducer(reducer, initialState);
+    const abortRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
+        let stored: string | null = null;
         try {
-            const stored = localStorage.getItem(HISTORY_KEY);
-            if (stored) {
-                const parsed: ShortenedLink[] = JSON.parse(stored);
-                dispatch({ type: 'LOAD_HISTORY', payload: parsed });
-            }
+            stored = localStorage.getItem(HISTORY_KEY);
         } catch {
-            // ignore parse errors
+            // Storage blocked: history stays in memory only.
         }
+        dispatch({ type: 'LOAD_HISTORY', payload: parseHistory(stored) });
+        return () => abortRef.current?.abort();
     }, []);
 
     useEffect(() => {
+        if (!state.historyLoaded) return;
         try {
             localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
         } catch {
-            // ignore storage errors
+            // Storage blocked or full: history stays in memory only.
         }
-    }, [state.history]);
+    }, [state.history, state.historyLoaded]);
 
     const setUrl = useCallback((url: string) => {
         dispatch({ type: 'SET_URL', payload: url });
@@ -97,47 +89,44 @@ export function useLinkShortener() {
         dispatch({ type: 'SET_ALIAS', payload: alias });
     }, []);
 
-    const setProvider = useCallback((provider: ShortenerProvider) => {
-        dispatch({ type: 'SET_PROVIDER', payload: provider });
-    }, []);
-
     const shorten = useCallback(async () => {
-        const trimmedUrl = state.url.trim();
-        const trimmedAlias = state.alias.trim();
+        if (state.status === 'loading') return;
+        const url = state.url.trim();
+        const alias = state.alias.trim();
 
-        if (!trimmedUrl) {
-            dispatch({ type: 'SHORTEN_ERROR', payload: 'Please enter a URL to shorten.' });
+        if (!isValidUrl(url)) {
+            dispatch({
+                type: 'SHORTEN_ERROR',
+                payload: 'Enter a full http:// or https:// URL without a username or password in it.',
+            });
             return;
         }
 
-        if (!isValidUrl(trimmedUrl)) {
-            dispatch({ type: 'SHORTEN_ERROR', payload: 'Please enter a valid URL (starting with http:// or https://).' });
-            return;
-        }
-
-        if (trimmedAlias && !isValidAlias(trimmedAlias)) {
-            dispatch({ type: 'SHORTEN_ERROR', payload: 'Custom alias must be 4–30 characters and contain only letters, numbers, hyphens, or underscores.' });
+        if (alias && !isValidAlias(alias)) {
+            dispatch({
+                type: 'SHORTEN_ERROR',
+                payload: 'Custom alias must be 5 to 30 characters: letters, numbers or underscore.',
+            });
             return;
         }
 
         dispatch({ type: 'SHORTEN_START' });
+        const controller = new AbortController();
+        abortRef.current = controller;
 
         try {
-            const shortUrl = await shortenUrl(trimmedUrl, state.provider, trimmedAlias || undefined);
-            const entry: ShortenedLink = {
-                id: generateId(),
-                originalUrl: trimmedUrl,
-                shortUrl,
-                alias: trimmedAlias || undefined,
-                provider: state.provider,
-                createdAt: Date.now(),
-            };
-            dispatch({ type: 'SHORTEN_SUCCESS', payload: { shortUrl, entry } });
+            const shortUrl = await shortenUrl(url, alias, controller.signal);
+            if (controller.signal.aborted) return;
+            dispatch({
+                type: 'SHORTEN_SUCCESS',
+                payload: { id: crypto.randomUUID(), originalUrl: url, shortUrl, createdAt: Date.now() },
+            });
         } catch (err) {
-            const message = err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.';
+            if (controller.signal.aborted) return;
+            const message = err instanceof Error ? err.message : 'Shortening failed. Please try again.';
             dispatch({ type: 'SHORTEN_ERROR', payload: message });
         }
-    }, [state.url, state.alias, state.provider]);
+    }, [state.status, state.url, state.alias]);
 
     const resetForm = useCallback(() => {
         dispatch({ type: 'RESET_FORM' });
@@ -151,14 +140,5 @@ export function useLinkShortener() {
         dispatch({ type: 'CLEAR_HISTORY' });
     }, []);
 
-    return {
-        state,
-        setUrl,
-        setAlias,
-        setProvider,
-        shorten,
-        resetForm,
-        deleteHistory,
-        clearHistory,
-    };
+    return { state, setUrl, setAlias, shorten, resetForm, deleteHistory, clearHistory };
 }

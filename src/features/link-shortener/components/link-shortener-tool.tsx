@@ -4,7 +4,6 @@ import { Link, ArrowCounterClockwise, Scissors, Trash, ArrowSquareOut, Clock, Wa
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
-import { PROVIDERS } from '../lib/link-shortener-utils';
 import { useLinkShortener } from '../hooks/use-link-shortener';
 
 function formatDate(ts: number): string {
@@ -44,11 +43,12 @@ export function LinkShortenerTool() {
 
                 {/* URL Input */}
                 <div className="space-y-2">
-                    <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <label htmlFor="long-url" className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
                         Long URL <span className="text-red-500">*</span>
                     </label>
                     <div className="flex gap-2">
                         <input
+                            id="long-url"
                             type="url"
                             value={state.url}
                             onChange={(e) => setUrl(e.target.value)}
@@ -60,41 +60,37 @@ export function LinkShortenerTool() {
                     </div>
                 </div>
 
-                {/* Provider + Alias row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                        <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                            Provider
-                        </label>
-                        <div className="h-10 rounded-xl border border-primary-200 bg-primary-50/60 px-3 flex items-center text-sm font-semibold text-primary-700">
-                            v.gd
-                        </div>
-                        <p className="text-xs text-gray-400">
-                            {PROVIDERS[state.provider].supportsAlias ? 'Custom aliases supported' : 'No custom alias support'}
-                        </p>
+                {/* Alias */}
+                <div className="space-y-2 sm:max-w-sm">
+                    <label htmlFor="alias" className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Custom Alias <span className="text-gray-400 font-normal">(optional)</span>
+                    </label>
+                    <div className="flex items-center h-10 bg-gray-50 border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-500/20 focus-within:border-primary-400 transition-all">
+                        <span className="px-3 text-xs text-gray-400 font-mono shrink-0">
+                            v.gd/
+                        </span>
+                        <input
+                            id="alias"
+                            type="text"
+                            value={state.alias}
+                            onChange={(e) => setAlias(e.target.value)}
+                            disabled={isLoading}
+                            className="flex-1 h-full bg-transparent text-sm font-mono focus:outline-none pr-3 disabled:opacity-50"
+                            placeholder="my_alias"
+                            maxLength={30}
+                        />
                     </div>
-
-                    <div className="space-y-2">
-                        <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                            Custom Alias <span className="text-gray-400 font-normal">(optional)</span>
-                        </label>
-                        <div className="flex items-center h-10 bg-gray-50 border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-500/20 focus-within:border-primary-400 transition-all">
-                            <span className="px-3 text-xs text-gray-400 font-mono shrink-0">
-                                v.gd/
-                            </span>
-                            <input
-                                type="text"
-                                value={state.alias}
-                                onChange={(e) => setAlias(e.target.value)}
-                                disabled={isLoading}
-                                className="flex-1 h-full bg-transparent text-sm font-mono focus:outline-none pr-3 disabled:opacity-50"
-                                placeholder="my-alias"
-                                maxLength={30}
-                            />
-                        </div>
-                        <p className="text-xs text-gray-400">4–30 chars: letters, numbers, -, _</p>
-                    </div>
+                    <p className="text-xs text-gray-400">5 to 30 characters: letters, numbers, underscore</p>
                 </div>
+
+                <p className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
+                    Shorten sends your long URL and alias to <strong>v.gd</strong>, an outside service, which also sees
+                    your IP address. v.gd stores the link, you cannot edit or delete it, and anyone who guesses the short
+                    URL can open it. Do not shorten private links. See the v.gd{' '}
+                    <a href="https://v.gd/terms.php" target="_blank" rel="noopener noreferrer" className="underline">terms</a>
+                    {' '}and{' '}
+                    <a href="https://v.gd/privacy.php" target="_blank" rel="noopener noreferrer" className="underline">privacy policy</a>.
+                </p>
 
                 {/* Actions */}
                 <div className="flex items-center gap-3">
@@ -118,6 +114,7 @@ export function LinkShortenerTool() {
                         variant="outline"
                         disabled={isLoading}
                         className="h-11 rounded-xl border-gray-200 hover:bg-gray-50 cursor-pointer"
+                        aria-label="Reset form"
                     >
                         <ArrowCounterClockwise className="h-4 w-4"  weight="duotone"/>
                     </Button>
@@ -125,7 +122,7 @@ export function LinkShortenerTool() {
 
                 {/* Error */}
                 {state.status === 'error' && state.error && (
-                    <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                    <div role="alert" className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
                         <WarningCircle className="h-4 w-4 mt-0.5 shrink-0"  weight="duotone"/>
                         <p>{state.error}</p>
                     </div>
@@ -220,16 +217,9 @@ export function LinkShortenerTool() {
                 </div>
             )}
 
-            {/* Info */}
-            <div className="grid grid-cols-1 gap-4">
-                <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-2">
-                    <h3 className="text-sm font-bold text-gray-900">v.gd</h3>
-                    <p className="text-xs text-gray-500 leading-relaxed">
-                        A free and reliable URL shortener with custom alias support.
-                        Links are fast to create and easy to share.
-                    </p>
-                </div>
-            </div>
+            <p className="text-xs text-gray-500 leading-relaxed">
+                History is saved only in this browser. Removing an entry here does not remove the short link from v.gd.
+            </p>
         </div>
     );
 }

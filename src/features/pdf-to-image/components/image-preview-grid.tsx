@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { DownloadSimple, MagnifyingGlassPlus } from '@phosphor-icons/react/dist/ssr';
 import { PagePreview } from '../types';
 import { Button } from '@/components/ui/button';

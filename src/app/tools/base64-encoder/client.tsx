@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from "@/components/ui/label";
 import { ArrowsLeftRight, DownloadSimple, FileCode, FileText, Lightning, UploadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { CopyButton, ClearButton } from '@/components/shared';
 
 export default function Base64EncoderClient() {

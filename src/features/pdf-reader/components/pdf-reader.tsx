@@ -11,7 +11,7 @@ import { PdfViewer } from './pdf-viewer';
 import { PdfControls } from './pdf-controls';
 import { GestureOverlay } from './gesture-overlay';
 import { GestureGuide } from './gesture-guide';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 
 const GUIDE_SEEN_KEY = 'xenkio-gesture-guide-seen';
 

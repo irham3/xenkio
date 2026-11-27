@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { ArrowsLeftRight, Copy, Check, ClockCounterClockwise, Trash, CaretDown, Ruler, Scales, Thermometer, Drop, Square, Gauge, ArrowDown, Lightning, BatteryFull, HardDrive, Clock, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

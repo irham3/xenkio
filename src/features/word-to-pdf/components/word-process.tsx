@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress"
 import { Card } from "@/components/ui/card"
 import { FileText, DownloadSimple, ArrowsCounterClockwise, WarningCircle, CheckCircle, ArrowRight, Printer } from '@phosphor-icons/react/dist/ssr';
 import { WordFile, ConversionStatus } from "../types"
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 
 interface WordProcessProps {
     file: WordFile

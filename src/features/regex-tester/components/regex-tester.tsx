@@ -9,7 +9,7 @@ import { CopyButton } from '@/components/shared';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, CaretDown, Lightning, WarningCircle, BracketsAngle, Sparkle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 
 // Longer replacement output is cut off in the preview; the copy button still gets all of it.
 const PREVIEW_LIMIT = 100_000;

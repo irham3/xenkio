@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { MagnifyingGlass, X, ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { useRouter } from 'next/navigation';
 import { TOOLS } from '@/data/tools';

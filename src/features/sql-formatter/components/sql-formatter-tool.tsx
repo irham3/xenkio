@@ -5,7 +5,7 @@ import { Sparkle, WarningCircle, CaretDown, Lightning, FileCode, DownloadSimple 
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { SAMPLE_SQL, SQL_LANGUAGES, KEYWORD_CASES, INDENT_STYLES, INDENTATIONS } from '../constants';
 import type { SqlFormatterOptions, SqlFormatterResult, SqlFormatterStats } from '../types';
 import { CopyButton, ClearButton } from '@/components/shared';

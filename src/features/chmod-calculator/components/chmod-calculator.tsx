@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react';
 import { Copy, Check, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {

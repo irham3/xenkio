@@ -2,7 +2,7 @@
 
 import { Shield, ClockCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import type { PasswordHistoryItem } from '../types';
 import { CopyButton } from '@/components/shared';
 

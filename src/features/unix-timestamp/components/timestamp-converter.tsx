@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, CaretDown, Clock, Calendar, ArrowsLeftRight, Lightning, ArrowsClockwise, Globe, Timer, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 
 type TabMode = 'timestamp-to-date' | 'date-to-timestamp';

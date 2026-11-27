@@ -3,7 +3,7 @@
 import { Clock, Sparkle, TerminalWindow, ArrowCounterClockwise, WarningCircle, CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { CopyButton } from '@/components/shared';
 import { useCrontabGenerator } from '../hooks/use-crontab-generator';
 import { CronFieldEditor } from './cron-field-editor';

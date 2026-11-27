@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { CircleNotch, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { CompareViewMode } from '@/features/compare-pdf/types';
 import { usePdfCompare } from '@/features/compare-pdf/hooks/use-pdf-compare';

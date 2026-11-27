@@ -3,7 +3,7 @@ import type { Person } from '../types';
 import { Button } from '@/components/ui/button';
 import { UserPlus, UserMinus, Users } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface PeopleManagerProps {
     people: Person[];

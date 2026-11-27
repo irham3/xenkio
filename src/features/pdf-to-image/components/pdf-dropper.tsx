@@ -2,7 +2,7 @@ import { useDropzone } from 'react-dropzone';
 import { FileText, Plus } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { toast } from 'sonner';
 
 interface PdfDropperProps {

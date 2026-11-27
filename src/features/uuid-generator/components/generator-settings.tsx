@@ -3,7 +3,7 @@
 import { Cpu, Hash, Info, Sliders, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { isNameBased, NAMESPACES } from '../lib/uuid-utils';
 import { type UUIDConfig } from '../types';
 import { CopyButton } from '@/components/shared';

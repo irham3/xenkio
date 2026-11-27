@@ -20,7 +20,7 @@ import { usePersistentState } from '../lib/storage';
 import { isSavedState, projectFromLegacy } from '../lib/saved-state';
 import { FileImport, useFileImport } from './file-import';
 import { toast } from 'sonner';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { saveAs } from 'file-saver';
 import { Checkbox } from '@/components/ui/checkbox';

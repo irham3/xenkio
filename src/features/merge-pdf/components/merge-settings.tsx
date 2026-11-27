@@ -1,7 +1,7 @@
 "use client"
 
 import { Sliders, DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"

@@ -4,7 +4,7 @@ import { Sparkle, WarningCircle, CaretDown, SortDescending, Lightning } from '@p
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { HIGHLIGHT_LIMIT, INDENT_SIZES, INDENT_TYPES, SAMPLE_JSON } from '../constants';
 import { type JsonFormatterOptions } from '../types';
 import { ClearButton } from '@/components/shared';

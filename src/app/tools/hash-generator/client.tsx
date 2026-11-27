@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { HashGenerate } from '@/features/hash-generator/components/hash-generate';
 import { HashVerify } from '@/features/hash-generator/components/hash-verify';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 type TabMode = 'generate' | 'verify';
 

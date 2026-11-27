@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react"
 import { useDropzone, type FileRejection } from "react-dropzone"
 import imageCompression from "browser-image-compression"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence } from "motion/react"
 import Image from "next/image"
 import { UploadSimple, X, DownloadSimple, Sliders, ArrowsClockwise, Archive } from '@phosphor-icons/react/dist/ssr';
 import JSZip from "jszip"

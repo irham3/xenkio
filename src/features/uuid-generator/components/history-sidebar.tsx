@@ -1,7 +1,7 @@
 'use client';
 
 import { ClockCounterClockwise, Cpu } from '@phosphor-icons/react/dist/ssr';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { type UUIDItem } from '../types';
 import { CopyButton, ClearButton } from '@/components/shared';
 

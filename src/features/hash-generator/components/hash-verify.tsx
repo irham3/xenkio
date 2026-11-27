@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { CaretDown, ShieldCheck, ShieldSlash, Lightning, CheckCircle, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 export function HashVerify() {
     const [verifyText, setVerifyText] = useState('');

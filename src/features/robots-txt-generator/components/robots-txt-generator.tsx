@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { Robot, Plus, Trash, DownloadSimple, ArrowCounterClockwise, Sparkle, Globe, CaretDown, CaretUp, Warning, X } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { CopyButton } from '@/components/shared';
 import { useRobotsTxtGenerator } from '../hooks/use-robots-txt-generator';
 import { PRESETS, COMMON_USER_AGENTS, COMMON_PATHS, getWarnings } from '../lib/robots-txt-utils';

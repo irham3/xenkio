@@ -3,7 +3,7 @@
 import { ArrowsClockwise, ShieldWarning } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { CopyButton } from '@/components/shared';
 
 interface PasswordDisplayProps {

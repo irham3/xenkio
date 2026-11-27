@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/**",
     ".open-next/**",
+    // Parallel session checkouts
+    ".claude/**",
   ]),
 ]);
 

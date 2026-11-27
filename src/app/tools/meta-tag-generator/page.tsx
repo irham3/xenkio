@@ -6,22 +6,25 @@ import MetaTagGeneratorClient from './client';
 const slug = 'meta-tag-generator';
 
 export const metadata: Metadata = {
-    title: 'Meta Tag Generator - Create SEO Meta Tags Instantly | Xenkio',
-    description: 'Generate SEO-optimized meta tags for your website including Open Graph, Twitter Card, and basic SEO tags. Free, fast, and privacy-focused — no data sent anywhere.',
+    title: 'Meta Tag Generator: SEO, Open Graph & Twitter Card Tags | Xenkio',
+    description: 'Generate HTML meta tags, Open Graph tags and Twitter/X Card tags in one place, with Google, Facebook and X previews. Free and runs in your browser.',
     keywords: [
         'meta tag generator',
         'seo meta tags',
         'open graph generator',
         'twitter card generator',
+        'twitter card meta tags',
+        'x card generator',
         'og tags generator',
+        'facebook link preview',
         'meta description generator',
         'html meta tags',
         'seo tools',
         'social media meta tags',
     ],
     openGraph: {
-        title: 'Meta Tag Generator | Xenkio',
-        description: 'Generate SEO-optimized meta tags for your website including Open Graph, Twitter Card, and basic SEO. Free, fast, and privacy-focused.',
+        title: 'Meta Tag, Open Graph & Twitter Card Generator | Xenkio',
+        description: 'Create SEO meta tags, Open Graph tags and Twitter/X Card tags with search and social previews.',
         type: 'website',
         images: [
             {
@@ -57,12 +60,11 @@ export default function MetaTagGeneratorPage() {
         'featureList': [
             'SEO meta tag generation',
             'Open Graph tags for Facebook and LinkedIn',
-            'Twitter Card tags for X',
-            'Google search preview',
-            'Character count with SEO recommendations',
+            'Twitter/X summary, large image, player and app cards',
+            'Google, Facebook and X previews',
+            'Character counts and required field checks',
             'Quick presets for common page types',
-            'Instant copy and download',
-            'Real-time preview',
+            'Copy and download',
         ],
     };
 
@@ -76,11 +78,11 @@ export default function MetaTagGeneratorPage() {
             {/* Tool Header */}
             <div className="text-center mb-16">
                 <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Meta Tag Generator
+                    Meta Tag, Open Graph &amp; Twitter Card Generator
                 </h1>
                 <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Generate SEO-optimized meta tags for your website. Includes Open Graph,
-                    Twitter Card, and essential SEO tags with a live Google preview.
+                    Write your page title, description and social tags once, check the Google,
+                    Facebook and X previews, then copy the HTML into your page head.
                 </p>
             </div>
 

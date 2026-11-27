@@ -17,26 +17,7 @@ export function useMetaTagGenerator() {
     }, []);
 
     const applyPreset = useCallback((presetConfig: Partial<MetaTagConfig>) => {
-        setConfig(prev => ({
-            ...getDefaultConfig(),
-            title: prev.title,
-            description: prev.description,
-            keywords: prev.keywords,
-            author: prev.author,
-            canonical: prev.canonical,
-            ogTitle: prev.ogTitle,
-            ogDescription: prev.ogDescription,
-            ogImage: prev.ogImage,
-            ogUrl: prev.ogUrl,
-            ogSiteName: prev.ogSiteName,
-            twitterSite: prev.twitterSite,
-            twitterCreator: prev.twitterCreator,
-            twitterTitle: prev.twitterTitle,
-            twitterDescription: prev.twitterDescription,
-            twitterImage: prev.twitterImage,
-            themeColor: prev.themeColor,
-            ...presetConfig,
-        }));
+        setConfig(prev => ({ ...prev, ...presetConfig }));
     }, []);
 
     const resetConfig = useCallback(() => {

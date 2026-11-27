@@ -89,6 +89,8 @@ export function useMatrixCalculator() {
 
     /** Fills the grid from the given cell; returns false for a single value. */
     const pasteCells = (name: MatrixName, row: number, col: number, text: string) => {
+        // A lone number, including "2,5", is left to the normal paste.
+        if (parseEntry(text) !== null) return false;
         const pasted = splitPastedMatrix(text);
         const width = Math.max(0, ...pasted.map((line) => line.length));
         if (pasted.length < 2 && width < 2) return false;

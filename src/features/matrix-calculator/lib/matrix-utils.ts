@@ -183,10 +183,11 @@ export function matrixPower(matrix: Matrix, n: number): Matrix {
 
 /** Splits text copied from a spreadsheet or typed as rows into cell strings. */
 export function splitPastedMatrix(text: string): string[][] {
-    const delimiter = /[\t;]/.test(text) ? /[\t;]/ : /[\s,]+/;
+    // With tabs or semicolons between cells, a comma is a decimal mark.
+    const isTable = /[\t;]/.test(text);
     return text
         .split(/\r\n|\r|\n/)
         .filter((line) => line.trim() !== '')
-        .map((line) => (delimiter.source.includes(';') ? line : line.trim()).split(delimiter))
+        .map((line) => (isTable ? line.split(/[\t;]/) : line.trim().split(/[\s,]+/)))
         .map((row) => row.map((cell) => cell.trim()));
 }

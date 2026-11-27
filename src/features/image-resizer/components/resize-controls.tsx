@@ -1,5 +1,11 @@
 
-import { ResizeConfig } from '../types';
+import { ResizeConfig, ImageFormat } from '../types';
+
+const FORMATS: { value: ImageFormat; label: string }[] = [
+    { value: 'png', label: 'PNG' },
+    { value: 'jpeg', label: 'JPEG' },
+    { value: 'webp', label: 'WEBP' },
+];
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Lock, LockOpen } from '@phosphor-icons/react/dist/ssr';
@@ -34,18 +40,22 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
             </div>
             <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                    <Label>Width (px)</Label>
+                    <Label htmlFor="resize-width">Width (px)</Label>
                     <Input
+                        id="resize-width"
                         type="number"
+                        min={1}
                         value={config.width || ''}
                         onChange={(e) => onChange({ width: Number(e.target.value) })}
                         disabled={disabled}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label>Height (px)</Label>
+                    <Label htmlFor="resize-height">Height (px)</Label>
                     <Input
+                        id="resize-height"
                         type="number"
+                        min={1}
                         value={config.height || ''}
                         onChange={(e) => onChange({ height: Number(e.target.value) })}
                         disabled={disabled}
@@ -60,6 +70,7 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     className="h-8 px-2 text-xs"
                     onClick={() => onChange({ maintainAspectRatio: !config.maintainAspectRatio })}
                     disabled={disabled}
+                    aria-pressed={config.maintainAspectRatio}
                 >
                     {config.maintainAspectRatio ? (
                         <Lock className="w-3 h-3 mr-1 text-primary-500"  weight="duotone"/>
@@ -72,12 +83,13 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
 
             <div className="space-y-3 pt-4 border-t border-gray-100">
                 <div className="flex justify-between items-center">
-                    <Label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Quick Resize</Label>
+                    <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-500 uppercase tracking-wider">Quick Resize</Label>
                     <span className="text-xs font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-md min-w-12 text-center">
                         {percentage}%
                     </span>
                 </div>
                 <input
+                    id="resize-percent"
                     type="range"
                     min="1"
                     max="200"
@@ -103,26 +115,31 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
             </div>
 
             <div className="space-y-3 pt-4 border-t border-gray-100">
-                <Label>Format</Label>
+                <Label htmlFor="resize-format">Format</Label>
                 <select
+                    id="resize-format"
                     className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     value={config.format}
-                    onChange={(e) => onChange({ format: e.target.value as 'png' | 'jpeg' | 'webp' })}
+                    onChange={(e) => {
+                        const match = FORMATS.find((f) => f.value === e.target.value);
+                        if (match) onChange({ format: match.value });
+                    }}
                     disabled={disabled}
                 >
-                    <option value="png">PNG</option>
-                    <option value="jpeg">JPEG</option>
-                    <option value="webp">WEBP</option>
+                    {FORMATS.map((f) => (
+                        <option key={f.value} value={f.value}>{f.label}</option>
+                    ))}
                 </select>
             </div>
 
             {(config.format === 'jpeg' || config.format === 'webp') && (
                 <div className="space-y-3">
                     <div className="flex justify-between text-sm">
-                        <Label>Quality</Label>
+                        <Label htmlFor="resize-quality">Quality</Label>
                         <span className="text-gray-500">{config.quality}%</span>
                     </div>
                     <input
+                        id="resize-quality"
                         type="range"
                         min="1"
                         max="100"

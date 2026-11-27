@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Copy, DownloadSimple, Trash, Check } from '@phosphor-icons/react/dist/ssr';
 import { toast } from "sonner";
+import { toSrt } from "../lib/srt";
+import type { TranscriptChunk } from "../types";
 
 interface TranscriptEditorProps {
     transcript: string;
@@ -12,6 +14,8 @@ interface TranscriptEditorProps {
     onChange: (value: string) => void;
     onClear: () => void;
     isListening: boolean;
+    /** Timestamped segments from on-device transcription, enables subtitle export. */
+    chunks?: TranscriptChunk[];
 }
 
 export function TranscriptEditor({
@@ -20,6 +24,7 @@ export function TranscriptEditor({
     onChange,
     onClear,
     isListening,
+    chunks = [],
 }: TranscriptEditorProps) {
     const [value, setValue] = useState(transcript);
     const [copied, setCopied] = useState(false);
@@ -40,15 +45,12 @@ export function TranscriptEditor({
         }
     };
 
-    const handleDownload = () => {
-        const blob = new Blob([value], { type: "text/plain" });
-        const url = URL.createObjectURL(blob);
+    const download = (content: string, extension: "txt" | "srt") => {
+        const url = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
         const a = document.createElement("a");
         a.href = url;
-        a.download = `transcript-${new Date().toISOString()}.txt`;
-        document.body.appendChild(a);
+        a.download = `transcript-${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}.${extension}`;
         a.click();
-        document.body.removeChild(a);
         URL.revokeObjectURL(url);
         toast.success("Transcript downloaded");
     };
@@ -78,12 +80,18 @@ export function TranscriptEditor({
                     <Button
                         variant="outline"
                         size="sm"
-                        onClick={handleDownload}
+                        onClick={() => download(value, "txt")}
                         disabled={!value}
                     >
                         <DownloadSimple className="h-4 w-4 mr-2"  weight="duotone"/>
                         Export
                     </Button>
+                    {chunks.length > 0 && (
+                        <Button variant="outline" size="sm" onClick={() => download(toSrt(chunks), "srt")}>
+                            <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
+                            SRT
+                        </Button>
+                    )}
                     <Button
                         variant="ghost"
                         size="sm"
@@ -105,6 +113,7 @@ export function TranscriptEditor({
                         onChange(e.target.value);
                     }}
                     placeholder="Your speech will appear here..."
+                    aria-label="Transcript"
                     className="min-h-[300px] text-lg leading-relaxed resize-none p-4 font-normal"
                 />
                 {isListening && interimTranscript && (

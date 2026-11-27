@@ -32,6 +32,10 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
     // Background Tools
     const [bgType, setBgType] = useState<BackgroundType>('transparent')
     const [bgValue, setBgValue] = useState<string>('') // Hex, Gradient ID, or URL
+    const uploadedBgUrlRef = useRef<string | null>(null)
+    useEffect(() => () => {
+        if (uploadedBgUrlRef.current) URL.revokeObjectURL(uploadedBgUrlRef.current)
+    }, [])
     const [bgImageFile, setBgImageFile] = useState<HTMLImageElement | null>(null) // Loaded image for drawing
 
     // Zoom & Pan
@@ -246,7 +250,9 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
     const handleBgUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
+            if (uploadedBgUrlRef.current) URL.revokeObjectURL(uploadedBgUrlRef.current)
             const url = URL.createObjectURL(file)
+            uploadedBgUrlRef.current = url
             setBgType('image')
             setBgValue(url)
         }

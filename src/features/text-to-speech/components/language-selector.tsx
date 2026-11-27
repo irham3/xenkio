@@ -22,17 +22,17 @@ export function LanguageSelector({
 }: LanguageSelectorProps) {
     return (
         <div className="w-full">
-            <label className="text-sm font-medium mb-1.5 block">
+            <label id="tts-language-label" className="text-sm font-medium mb-1.5 block">
                 Language
             </label>
             <Select value={value} onValueChange={onChange} disabled={disabled}>
-                <SelectTrigger className="bg-background">
+                <SelectTrigger className="bg-background" aria-labelledby="tts-language-label">
                     <SelectValue placeholder="Select language" />
                 </SelectTrigger>
                 <SelectContent className="bg-white text-slate-950 border shadow-xl z-[100] min-w-[200px]">
                     {SUPPORTED_LANGUAGES.map((lang) => (
                         <SelectItem key={lang.code} value={lang.code}>
-                            <span className="mr-2">{lang.flag}</span>
+                            <span className="mr-2" aria-hidden="true">{lang.flag}</span>
                             {lang.name}
                         </SelectItem>
                     ))}

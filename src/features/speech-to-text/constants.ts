@@ -16,3 +16,8 @@ export const SUPPORTED_LANGUAGES = [
 ] as const;
 
 export const DEFAULT_LANGUAGE = 'id-ID';
+
+// Whisper base (74M params, multilingual): ~80 MB at 8-bit, a good accuracy/size balance for the
+// 14 languages above. Runs fully on-device through transformers.js (WebGPU, WASM fallback).
+export const WHISPER_MODEL = 'onnx-community/whisper-base';
+export const WHISPER_SAMPLE_RATE = 16000;

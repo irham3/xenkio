@@ -9,6 +9,8 @@ export async function canvasPreview(
     crop: PixelCrop,
     scale = 1,
     rotate = 0,
+    pixelRatio = window.devicePixelRatio || 1,
+    background?: string,
 ) {
     const ctx = canvas.getContext('2d');
 
@@ -18,15 +20,14 @@ export async function canvasPreview(
 
     const scaleX = image.naturalWidth / image.width;
     const scaleY = image.naturalHeight / image.height;
-    // devicePixelRatio slightly increases sharpness on retina devices
-    // at the expense of slightly slower render times and needing to
-    // size the image back down if you want to download/upload and be
-    // true to the images natural size.
-    const pixelRatio = window.devicePixelRatio || 1;
+    // pixelRatio > 1 sharpens the on-screen preview; exports pass 1 to keep the natural size.
+    canvas.width = Math.max(1, Math.floor(crop.width * scaleX * pixelRatio));
+    canvas.height = Math.max(1, Math.floor(crop.height * scaleY * pixelRatio));
 
-    canvas.width = Math.floor(crop.width * scaleX * pixelRatio);
-    canvas.height = Math.floor(crop.height * scaleY * pixelRatio);
-
+    if (background) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     ctx.scale(pixelRatio, pixelRatio);
     ctx.imageSmoothingQuality = 'high';
 
@@ -65,34 +66,29 @@ export async function canvasPreview(
 }
 
 /**
- * Helper to download the cropped image
+ * Download the crop at the image's natural resolution in the given format
  */
 export async function downloadCrop(
     image: HTMLImageElement,
     crop: PixelCrop,
-    fileName = 'cropped-image.png',
+    fileName: string,
+    mimeType: string,
     scale = 1,
     rotate = 0,
-    quality = 0.9
+    quality = 0.92
 ) {
     const canvas = document.createElement('canvas');
-    await canvasPreview(image, canvas, crop, scale, rotate); // Ensure wait if async logic added later
+    // JPEG has no alpha: fill white so rotated corners do not turn black
+    await canvasPreview(image, canvas, crop, scale, rotate, 1, mimeType === 'image/jpeg' ? '#ffffff' : undefined);
 
-    // Determine mime type based on filename extension or default to png
-    const mimeType = fileName.endsWith('.jpg') || fileName.endsWith('.jpeg') ? 'image/jpeg' : 'image/png';
-
-    canvas.toBlob((blob) => {
-        if (!blob) {
-            console.error('Canvas is empty');
-            return;
-        }
-        const previewUrl = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.download = fileName;
-        anchor.href = previewUrl;
-        anchor.click();
-        URL.revokeObjectURL(previewUrl);
-    }, mimeType, quality);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType, quality));
+    if (!blob) throw new Error('Canvas is empty');
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.download = fileName;
+    anchor.href = url;
+    anchor.click();
+    URL.revokeObjectURL(url);
 }
 
 /**

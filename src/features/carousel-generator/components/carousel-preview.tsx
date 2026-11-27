@@ -11,11 +11,12 @@ interface CarouselPreviewProps {
   onChange: (updates: Partial<CarouselConfig>) => void;
   selectedImageId: string | null;
   onSelectImage: (id: string | null) => void;
+  onDeleteImage: (id: string) => void;
 }
 
 type InteractionMode = 'none' | 'move' | 'resize' | 'rotate';
 
-export function CarouselPreview({ config, onChange, selectedImageId, onSelectImage }: CarouselPreviewProps) {
+export function CarouselPreview({ config, onChange, selectedImageId, onSelectImage, onDeleteImage }: CarouselPreviewProps) {
   const { width, height } = INSTAGRAM_SIZES[config.size];
   const [zoom, setZoom] = useState(0.25);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -93,7 +94,9 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
     }
     else if (interactionMode === 'rotate') {
       const sensitivity = 0.5;
-      updates = { rotation: (initialImgState.current.rotation + rawDx * sensitivity) % 360 };
+      // Keep within the -180..180 range used by the rotation slider
+      const raw = initialImgState.current.rotation + rawDx * sensitivity;
+      updates = { rotation: ((((raw + 180) % 360) + 360) % 360) - 180 };
     }
 
     const newImages = config.images.map(i =>
@@ -111,8 +114,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
 
   const handleDelete = (id: string, e: React.MouseEvent | React.TouchEvent) => {
     e.stopPropagation();
-    onChange({ images: config.images.filter(img => img.id !== id) });
-    if (selectedImageId === id) onSelectImage(null);
+    onDeleteImage(id);
   };
 
   return (
@@ -138,6 +140,8 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
         <div className="flex items-center gap-2">
           <div className="flex items-center bg-gray-800/50 rounded-lg border border-gray-700/50 p-0.5">
             <button
+              type="button"
+              aria-label="Zoom out"
               className="p-1.5 hover:bg-gray-700 text-gray-400 hover:text-white rounded-md transition-colors"
               onClick={() => setZoom(z => Math.max(0.05, z - 0.05))}
             >
@@ -147,6 +151,8 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
               {Math.round(zoom * 100)}%
             </span>
             <button
+              type="button"
+              aria-label="Zoom in"
               className="p-1.5 hover:bg-gray-700 text-gray-400 hover:text-white rounded-md transition-colors"
               onClick={() => setZoom(z => Math.min(1.5, z + 0.05))}
             >
@@ -245,6 +251,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
                       <div
                         className="absolute -top-10 left-1/2 -translate-x-1/2 w-8 h-8 bg-white border border-gray-200 rounded-full shadow-lg z-50 flex items-center justify-center cursor-ew-resize hover:scale-105 hover:border-primary-500 hover:text-primary-600 transition-all text-gray-500"
                         onMouseDown={(e) => handleStart(e, img.id, 'rotate')}
+                        onTouchStart={(e) => handleStart(e, img.id, 'rotate')}
                       >
                         <ArrowClockwise size={14}  weight="duotone"/>
                       </div>
@@ -254,9 +261,12 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
 
                       {/* Delete Button */}
                       <button
+                        type="button"
+                        aria-label="Delete image"
                         className="absolute -top-3 -right-3 bg-red-500 text-white w-6 h-6 flex items-center justify-center rounded-full shadow-lg hover:bg-red-600 hover:scale-110 transition-all z-50"
                         onClick={(e) => handleDelete(img.id, e)}
                         onMouseDown={(e) => e.stopPropagation()}
+                        onTouchStart={(e) => e.stopPropagation()}
                       >
                         <Trash size={12}  weight="duotone"/>
                       </button>

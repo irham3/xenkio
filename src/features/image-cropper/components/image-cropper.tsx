@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import ReactCrop, {
     centerCrop,
     makeAspectCrop,
+    convertToPixelCrop,
     Crop,
     PixelCrop,
 } from 'react-image-crop';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, type FileRejection } from 'react-dropzone';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +23,12 @@ import { Label } from '@/components/ui/label';
 import { ArrowClockwise, DownloadSimple, UploadSimple, Trash, Crop as CropIcon, MagnifyingGlassPlus, Monitor, DeviceMobile, Square, Sliders, Plus } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { canvasPreview, downloadCrop } from '../lib/crop-utils';
+
+const OUTPUT_EXT: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+};
 import { cn } from '@/lib/utils';
 import 'react-image-crop/dist/ReactCrop.css';
 
@@ -69,51 +77,56 @@ export default function ImageCropper() {
     const [rotate, setRotate] = useState(0);
     const [aspect, setAspect] = useState<number | undefined>(undefined);
     const [fileName, setFileName] = useState('cropped-image');
+    const [mimeType, setMimeType] = useState('image/png');
+    // natural / displayed size, to report the real output dimensions
+    const [pixelScale, setPixelScale] = useState({ x: 1, y: 1 });
+
+    // Revoke the object URL when it is replaced or on unmount
+    useEffect(() => {
+        if (!imgSrc) return;
+        return () => URL.revokeObjectURL(imgSrc);
+    }, [imgSrc]);
 
     const onSelectFile = (file: File) => {
-        if (!file) return;
-
         setFileName(file.name.replace(/\.[^/.]+$/, ""));
-
-        const reader = new FileReader();
-        reader.addEventListener('load', () => {
-            const imageElement = new Image();
-            const imageUrl = reader.result?.toString() || '';
-            imageElement.src = imageUrl;
-
-            imageElement.addEventListener('load', (e) => {
-                if (aspect) {
-                    const { naturalWidth: width, naturalHeight: height } = e.currentTarget as HTMLImageElement;
-                    const crop = centerAspectCrop(width, height, aspect);
-                    setCrop(crop);
-                }
-            });
-
-            setImgSrc(imageUrl);
-            setScale(1);
-            setRotate(0);
-        });
-        reader.readAsDataURL(file);
+        setMimeType(OUTPUT_EXT[file.type] ? file.type : 'image/png');
+        setCrop(undefined);
+        setCompletedCrop(undefined);
+        setScale(1);
+        setRotate(0);
+        setImgSrc(URL.createObjectURL(file));
     };
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop: (acceptedFiles) => {
-            if (acceptedFiles?.[0]) {
+        onDrop: (acceptedFiles: File[], rejected: FileRejection[]) => {
+            if (acceptedFiles[0]) {
                 onSelectFile(acceptedFiles[0]);
+            } else if (rejected.length > 0) {
+                toast.error('Please choose a PNG, JPG or WebP image');
             }
         },
         accept: {
-            'image/*': ['.png', '.jpg', '.jpeg', '.webp']
+            'image/png': ['.png'],
+            'image/jpeg': ['.jpg', '.jpeg'],
+            'image/webp': ['.webp'],
         },
         multiple: false
     });
 
-    // Handle Image Load
+    // Apply a crop and mark it complete so the preview and download work without a drag
+    const applyCrop = (next: Crop, width: number, height: number) => {
+        setCrop(next);
+        setCompletedCrop(convertToPixelCrop(next, width, height));
+    };
+
     function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
-        if (aspect) {
-            const { width, height } = e.currentTarget;
-            setCrop(centerAspectCrop(width, height, aspect));
-        }
+        const { width, height, naturalWidth, naturalHeight } = e.currentTarget;
+        setPixelScale({ x: naturalWidth / width, y: naturalHeight / height });
+        applyCrop(
+            aspect ? centerAspectCrop(width, height, aspect) : { unit: '%', x: 5, y: 5, width: 90, height: 90 },
+            width,
+            height,
+        );
     }
 
     // Effect for updating preview canvas
@@ -145,10 +158,10 @@ export default function ImageCropper() {
             await downloadCrop(
                 imgRef.current,
                 completedCrop,
-                `${fileName}-cropped.png`,
+                `${fileName}-cropped.${OUTPUT_EXT[mimeType]}`,
+                mimeType,
                 scale,
                 rotate,
-                0.9 // Default quality
             );
             toast.success('Image downloaded successfully!');
         } catch (e) {
@@ -165,7 +178,7 @@ export default function ImageCropper() {
             setAspect(val);
             if (imgRef.current) {
                 const { width, height } = imgRef.current;
-                setCrop(centerAspectCrop(width, height, val));
+                applyCrop(centerAspectCrop(width, height, val), width, height);
             }
         }
     };
@@ -235,14 +248,18 @@ export default function ImageCropper() {
                             aspect={aspect}
                             className="max-h-[600px]"
                         >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
+                            {/* width/height are required by next/image; w-auto h-auto keeps the natural size */}
+                            <Image
                                 ref={imgRef}
-                                alt="Crop me"
+                                alt={`${fileName} (crop area)`}
                                 src={imgSrc}
+                                width={0}
+                                height={0}
+                                unoptimized
+                                loading="eager"
                                 style={{ transform: `scale(${scale}) rotate(${rotate}deg)` }}
                                 onLoad={onImageLoad}
-                                className="max-w-full max-h-[600px] object-contain shadow-lg rounded-sm"
+                                className="w-auto h-auto max-w-full max-h-[600px] object-contain shadow-lg rounded-sm"
                             />
                         </ReactCrop>
                     </div>
@@ -253,7 +270,7 @@ export default function ImageCropper() {
             <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-5 sticky top-6 h-fit lg:col-span-1">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-100">
                     <Sliders className="w-5 h-5 text-primary-600"  weight="duotone"/>
-                    <h2 className="font-semibold">Gear</h2>
+                    <h2 className="font-semibold">Settings</h2>
 
                     {imgSrc && (
                         <Button
@@ -262,6 +279,7 @@ export default function ImageCropper() {
                             onClick={reset}
                             className="ml-auto h-6 w-6 text-gray-400 hover:text-red-500 hover:bg-red-50 cursor-pointer"
                             title="Reset all"
+                            aria-label="Remove image and reset"
                         >
                             <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                         </Button>
@@ -280,9 +298,12 @@ export default function ImageCropper() {
                                     width: completedCrop?.width ? Math.round(completedCrop.width) : 'auto',
                                     height: completedCrop?.height ? Math.round(completedCrop.height) : 'auto',
                                 }}
+                                aria-label="Crop preview"
                             />
                             <p className="text-[10px] text-gray-400 font-mono">
-                                {completedCrop ? `${Math.round(completedCrop.width)} x ${Math.round(completedCrop.height)} px` : ''}
+                                {completedCrop
+                                    ? `${Math.floor(completedCrop.width * pixelScale.x)} x ${Math.floor(completedCrop.height * pixelScale.y)} px`
+                                    : ''}
                             </p>
                         </div>
                     </div>
@@ -291,9 +312,9 @@ export default function ImageCropper() {
                 <div className="space-y-4">
                     {/* Aspect Ratio */}
                     <div className="space-y-2">
-                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Aspect Ratio</Label>
+                        <Label htmlFor="crop-aspect" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Aspect Ratio</Label>
                         <Select value={aspect?.toString() || "0"} onValueChange={handleAspectChange}>
-                            <SelectTrigger className="w-full cursor-pointer bg-gray-50/50 border-gray-200">
+                            <SelectTrigger id="crop-aspect" className="w-full cursor-pointer bg-gray-50/50 border-gray-200">
                                 <SelectValue placeholder="Select ratio" />
                             </SelectTrigger>
                             <SelectContent>

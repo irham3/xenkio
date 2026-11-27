@@ -60,7 +60,7 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
             <div className="absolute inset-0 w-full h-full">
                 <Image
                     src={modified}
-                    alt="Modified"
+                    alt="Background removed"
                     fill
                     className="object-contain pointer-events-none bg-[url('/transparent-bg.png')] bg-repeat"
                     unoptimized
@@ -102,7 +102,7 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
                 Original
             </div>
             <div className="absolute bottom-4 right-4 bg-black/50 text-white text-xs px-2 py-1 rounded backdrop-blur-sm pointer-events-none z-20">
-                Removed Info
+                Background removed
             </div>
         </div>
     );

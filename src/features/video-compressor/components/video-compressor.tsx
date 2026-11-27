@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { UploadSimple, DownloadSimple, FileVideo, Sliders, Lightning, Shield, WarningCircle, CheckCircle, FilmStrip, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button'
@@ -10,8 +10,8 @@ import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
-import { useVideoCompressor } from '../hooks/use-video-compressor'
-import { CompressionSettings } from '../types'
+import { useVideoCompressor, isCancelledError } from '../hooks/use-video-compressor'
+import { CompressionSettings, CompressionResult } from '../types'
 import { DEFAULT_SETTINGS, QUALITY_PRESETS, RESOLUTION_OPTIONS } from '../constants'
 
 interface VideoFileState {
@@ -37,11 +37,16 @@ function formatTime(ms: number): string {
 }
 
 export function VideoCompressor() {
-    const { loaded, isLoading, isCompressing, progress, error: hookError, compressVideo, downloadProgress } = useVideoCompressor()
+    const { loaded, isLoading, isCompressing, progress, error: hookError, compressVideo, cancel, downloadProgress } = useVideoCompressor()
     const [file, setFile] = useState<VideoFileState | null>(null)
-    const [result, setResult] = useState<ReturnType<typeof compressVideo> extends Promise<infer T> ? T : never>(null)
+    const [result, setResult] = useState<CompressionResult | null>(null)
     const [settings, setSettings] = useState<CompressionSettings>(DEFAULT_SETTINGS)
     const [activeQualityPreset, setActiveQualityPreset] = useState<number>(1) // 0=high, 1=balanced, 2=small, 3=tiny
+
+    // Release the previous result's blob URL when it is replaced or the tool unmounts
+    useEffect(() => () => {
+        if (result) URL.revokeObjectURL(result.url)
+    }, [result])
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         const video = acceptedFiles[0]
@@ -66,51 +71,43 @@ export function VideoCompressor() {
         onDrop,
         accept: { 'video/*': ['.mp4', '.webm', '.mov', '.mkv', '.avi'] },
         maxFiles: 1,
+        multiple: false,
         disabled: isCompressing,
+        onDropRejected: () => toast.error('Please drop a single MP4, WebM, MOV, MKV, or AVI file.'),
     })
 
     const handleCompress = async () => {
         if (!file || !loaded) return
         try {
             const res = await compressVideo(file.file, settings)
-            if (res) {
-                setResult(res)
-                const pctSaved = Math.round(((file.size - res.size) / file.size) * 100)
-                if (pctSaved > 0) {
-                    toast.success(`Compressed! ${pctSaved}% smaller in ${formatTime(res.timeTaken)}`)
-                } else {
-                    toast.info('Compression complete.')
-                }
+            setResult(res)
+            const pctSaved = Math.round(((file.size - res.size) / file.size) * 100)
+            if (pctSaved > 0) {
+                toast.success(`Compressed! ${pctSaved}% smaller in ${formatTime(res.timeTaken)}`)
+            } else {
+                toast.info('Compression complete.')
             }
-        } catch {
-            toast.error('Compression failed. Please try again.')
+        } catch (err) {
+            if (isCancelledError(err)) {
+                toast.info('Compression cancelled.')
+                return
+            }
+            toast.error(err instanceof Error ? err.message : 'Compression failed. Please try again.')
         }
     }
 
     const handleDownload = () => {
-        if (!result || !result.url || !result.blob || result.blob.size === 0) {
-            toast.error('Download not available — file may be corrupted.')
+        if (!result || result.size === 0) {
+            toast.error('Download not available, the file may be corrupted.')
             return
         }
-
-        // Re-create blob URL fresh to avoid stale/revoked URL issues
-        const freshUrl = URL.createObjectURL(result.blob)
         const a = document.createElement('a')
-        a.href = freshUrl
+        a.href = result.url
         a.download = result.fileName
-        a.style.display = 'none'
-        document.body.appendChild(a)
         a.click()
-
-        // Cleanup after a short delay so the browser has time to start the download
-        setTimeout(() => {
-            document.body.removeChild(a)
-            URL.revokeObjectURL(freshUrl)
-        }, 1000)
     }
 
     const handleReset = () => {
-        if (result?.url) URL.revokeObjectURL(result.url)
         setFile(null)
         setResult(null)
         setSettings(DEFAULT_SETTINGS)
@@ -156,9 +153,6 @@ export function VideoCompressor() {
                             <p className="font-semibold text-gray-900">Downloading Video Engine</p>
                             <p className="text-sm text-gray-500">
                                 {downloadProgress.label}
-                                {downloadProgress.total > 0 && (
-                                    <> | {formatSize(downloadProgress.loaded)} / {formatSize(downloadProgress.total)}</>
-                                )}
                             </p>
                         </div>
                     </div>
@@ -177,7 +171,7 @@ export function VideoCompressor() {
                     <div className="flex items-start gap-3">
                         <WarningCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5"  weight="duotone"/>
                         <div>
-                            <p className="font-medium text-red-700">Engine Error</p>
+                            <p className="font-medium text-red-700">Video engine unavailable</p>
                             <p className="text-sm text-red-600 mt-1">{hookError}</p>
                         </div>
                     </div>
@@ -267,6 +261,9 @@ export function VideoCompressor() {
                                 <p className="text-xs text-gray-400 text-center">
                                     This may take a while depending on file size and settings.
                                 </p>
+                                <Button variant="outline" size="sm" onClick={cancel} className="w-full">
+                                    Cancel
+                                </Button>
                             </div>
                         ) : (
                             <Button
@@ -298,6 +295,8 @@ export function VideoCompressor() {
                                 {QUALITY_PRESETS.map((preset, idx) => (
                                     <button
                                         key={preset.ratio}
+                                        type="button"
+                                        aria-pressed={activeQualityPreset === idx}
                                         onClick={() => handlePresetClick(idx)}
                                         className={cn(
                                             'w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all',

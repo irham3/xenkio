@@ -1,75 +1,60 @@
 
 import { FaviconSettings } from '../types';
 
-export const FAVICON_SIZES = [
-    { name: 'favicon-16x16.png', size: 16, type: 'png' as const },
-    { name: 'favicon-32x32.png', size: 32, type: 'png' as const },
-    { name: 'apple-touch-icon.png', size: 180, type: 'png' as const },
-    { name: 'android-chrome-192x192.png', size: 192, type: 'png' as const },
-    { name: 'android-chrome-512x512.png', size: 512, type: 'png' as const },
+export type IconGroup = 'core' | 'apple' | 'android';
+
+export const FAVICON_SIZES: { name: string; size: number; group: IconGroup }[] = [
+    { name: 'favicon-16x16.png', size: 16, group: 'core' },
+    { name: 'favicon-32x32.png', size: 32, group: 'core' },
+    { name: 'apple-touch-icon.png', size: 180, group: 'apple' },
+    { name: 'android-chrome-192x192.png', size: 192, group: 'android' },
+    { name: 'android-chrome-512x512.png', size: 512, group: 'android' },
 ];
 
+/** Sizes packed into favicon.ico */
+export const ICO_SIZES = [16, 32, 48];
+
 /**
- * Creates a resized version of an image on a canvas with optional padding and border radius.
+ * Renders the image centered (aspect preserved) on a square canvas with optional
+ * padding, rounded corners and background.
  */
 export async function processIcon(
     originalImage: HTMLImageElement,
     size: number,
-    settings: FaviconSettings
+    settings: FaviconSettings,
+    forceOpaque = false
 ): Promise<Blob> {
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not get canvas context');
+    ctx.imageSmoothingQuality = 'high';
 
-    // Calculate dimensions with padding
-    const padding = (settings.padding / 100) * size;
-    const drawSize = size - padding * 2;
-    const x = padding;
-    const y = padding;
-
-    // Draw background if specified (if the icon has transparency)
-    if (settings.backgroundColor && settings.backgroundColor !== 'transparent') {
-        ctx.fillStyle = settings.backgroundColor;
-        if (settings.borderRadius > 0) {
-            const radius = (settings.borderRadius / 100) * size;
-            ctx.beginPath();
-            ctx.moveTo(radius, 0);
-            ctx.lineTo(size - radius, 0);
-            ctx.quadraticCurveTo(size, 0, size, radius);
-            ctx.lineTo(size, size - radius);
-            ctx.quadraticCurveTo(size, size, size - radius, size);
-            ctx.lineTo(radius, size);
-            ctx.quadraticCurveTo(0, size, 0, size - radius);
-            ctx.lineTo(0, radius);
-            ctx.quadraticCurveTo(0, 0, radius, 0);
-            ctx.closePath();
-            ctx.fill();
-        } else {
-            ctx.fillRect(0, 0, size, size);
-        }
-    }
-
-    // Clip for border radius if not using background (or even if using it)
+    // Clip the whole icon to the rounded shape
     if (settings.borderRadius > 0) {
-        const radius = (settings.borderRadius / 100) * size;
         ctx.beginPath();
-        ctx.moveTo(radius + x, y);
-        ctx.lineTo(drawSize - radius + x, y);
-        ctx.quadraticCurveTo(drawSize + x, y, drawSize + x, radius + y);
-        ctx.lineTo(drawSize + x, drawSize - radius + y);
-        ctx.quadraticCurveTo(drawSize + x, drawSize + y, drawSize - radius + x, drawSize + y);
-        ctx.lineTo(radius + x, drawSize + y);
-        ctx.quadraticCurveTo(x, drawSize + y, x, drawSize - radius + y);
-        ctx.lineTo(x, radius + y);
-        ctx.quadraticCurveTo(x, y, radius + x, y);
-        ctx.closePath();
+        ctx.roundRect(0, 0, size, size, (settings.borderRadius / 100) * size);
         ctx.clip();
     }
 
-    // Draw the image
-    ctx.drawImage(originalImage, x, y, drawSize, drawSize);
+    // iOS renders transparent touch icons on black, so those get a white fallback
+    const background = settings.backgroundColor !== 'transparent'
+        ? settings.backgroundColor
+        : forceOpaque ? '#ffffff' : null;
+    if (background) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, size, size);
+    }
+
+    // Fit inside the padded box without stretching (SVGs without intrinsic size report 0)
+    const box = size - 2 * (settings.padding / 100) * size;
+    const w = originalImage.naturalWidth || 1;
+    const h = originalImage.naturalHeight || 1;
+    const scale = box / Math.max(w, h);
+    const dw = w * scale;
+    const dh = h * scale;
+    ctx.drawImage(originalImage, (size - dw) / 2, (size - dh) / 2, dw, dh);
 
     return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => {
@@ -80,47 +65,35 @@ export async function processIcon(
 }
 
 /**
- * Basic ICO encoder. Creates a 32x32 ICO file from a PNG blob.
- * For a truly "best" tool, we should support multiple sizes in one ICO,
- * but a single 32x32 is often sufficient and highly compatible.
+ * Multi-size ICO encoder. Each entry stores a PNG, which every browser and Windows Vista+ accept.
  */
-export async function createIco(pngBlob32: Blob): Promise<Blob> {
-    const arrayBuffer = await pngBlob32.arrayBuffer();
-    const pngData = new Uint8Array(arrayBuffer);
+export async function createIco(images: { size: number; png: Blob }[]): Promise<Blob> {
+    const datas = await Promise.all(images.map(async (i) => new Uint8Array(await i.png.arrayBuffer())));
+    const headerSize = 6 + 16 * images.length;
+    const total = headerSize + datas.reduce((sum, d) => sum + d.length, 0);
+    const buffer = new ArrayBuffer(total);
+    const view = new DataView(buffer);
+    const bytes = new Uint8Array(buffer);
 
-    // Header (6 bytes): 0, 0, 1 (type: ico), 0, 1 (count: 1), 0
-    const header = new Uint8Array([0, 0, 1, 0, 1, 0]);
+    // ICONDIR
+    view.setUint16(0, 0, true); // Reserved
+    view.setUint16(2, 1, true); // Type: icon
+    view.setUint16(4, images.length, true);
 
-    // Directory Entry (16 bytes):
-    // Width (1), Height (1), Colors (1), Reserved (1), Planes (2), BitsPerPixel (2), SizeBytes (4), Offset (4)
-    const entry = new Uint8Array(16);
-    entry[0] = 32; // Width
-    entry[1] = 32; // Height
-    entry[2] = 0;  // Palette colors (0 for >= 8bpp)
-    entry[3] = 0;  // Reserved
-    entry[4] = 1;  // Planes
-    entry[5] = 0;
-    entry[6] = 32; // Bits per pixel (usually 32 for modern icons)
-    entry[7] = 0;
+    let offset = headerSize;
+    images.forEach(({ size }, i) => {
+        const entry = 6 + 16 * i;
+        view.setUint8(entry, size >= 256 ? 0 : size); // Width (0 = 256)
+        view.setUint8(entry + 1, size >= 256 ? 0 : size); // Height
+        view.setUint8(entry + 2, 0); // Palette colors
+        view.setUint8(entry + 3, 0); // Reserved
+        view.setUint16(entry + 4, 1, true); // Planes
+        view.setUint16(entry + 6, 32, true); // Bits per pixel
+        view.setUint32(entry + 8, datas[i].length, true); // Data size
+        view.setUint32(entry + 12, offset, true); // Data offset
+        bytes.set(datas[i], offset);
+        offset += datas[i].length;
+    });
 
-    // Data size (4 bytes, little endian)
-    const size = pngData.length;
-    entry[8] = size & 0xFF;
-    entry[9] = (size >> 8) & 0xFF;
-    entry[10] = (size >> 16) & 0xFF;
-    entry[11] = (size >> 24) & 0xFF;
-
-    // Data offset (4 bytes, little endian) - Offset is 6 (header) + 16 (1 entry) = 22
-    const offset = 22;
-    entry[12] = offset & 0xFF;
-    entry[13] = (offset >> 8) & 0xFF;
-    entry[14] = (offset >> 16) & 0xFF;
-    entry[15] = (offset >> 24) & 0xFF;
-
-    const icoData = new Uint8Array(header.length + entry.length + pngData.length);
-    icoData.set(header, 0);
-    icoData.set(entry, header.length);
-    icoData.set(pngData, header.length + entry.length);
-
-    return new Blob([icoData], { type: 'image/x-icon' });
+    return new Blob([buffer], { type: 'image/x-icon' });
 }

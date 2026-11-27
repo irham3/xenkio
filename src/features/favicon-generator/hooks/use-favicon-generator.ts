@@ -1,16 +1,28 @@
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, type SetStateAction } from 'react';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
+import { toast } from 'sonner';
 import { FaviconFile, FaviconSettings, FaviconResult } from '../types';
-import { FAVICON_SIZES, processIcon, createIco } from '../lib/icon-utils';
+import { FAVICON_SIZES, ICO_SIZES, processIcon, createIco } from '../lib/icon-utils';
+
+function buildHeadSnippet(files: FaviconFile[], hasManifest: boolean): string {
+    const names = new Set(files.map((f) => f.name));
+    const lines: string[] = [];
+    if (names.has('favicon.ico')) lines.push('<link rel="icon" href="/favicon.ico" sizes="48x48">');
+    if (names.has('favicon-32x32.png')) lines.push('<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">');
+    if (names.has('favicon-16x16.png')) lines.push('<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">');
+    if (names.has('apple-touch-icon.png')) lines.push('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
+    if (hasManifest) lines.push('<link rel="manifest" href="/site.webmanifest">');
+    return lines.join('\n') + '\n';
+}
 
 export function useFaviconGenerator() {
     const [file, setFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [result, setResult] = useState<FaviconResult | null>(null);
-    const [settings, setSettings] = useState<FaviconSettings>({
+    const [settings, setSettingsState] = useState<FaviconSettings>({
         borderRadius: 0,
         padding: 0,
         backgroundColor: 'transparent',
@@ -19,58 +31,61 @@ export function useFaviconGenerator() {
         includeMS: true,
     });
 
+    // Revoke object URLs when they are replaced or on unmount
+    useEffect(() => {
+        if (!previewUrl) return;
+        return () => URL.revokeObjectURL(previewUrl);
+    }, [previewUrl]);
+    useEffect(() => {
+        if (!result) return;
+        return () => result.files.forEach((f) => URL.revokeObjectURL(f.url));
+    }, [result]);
+
+    // Any settings change makes the generated pack stale
+    const setSettings = useCallback((next: SetStateAction<FaviconSettings>) => {
+        setSettingsState(next);
+        setResult(null);
+    }, []);
+
     const handleFileChange = useCallback((selectedFile: File) => {
         setFile(selectedFile);
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
         setPreviewUrl(URL.createObjectURL(selectedFile));
         setResult(null);
-    }, [previewUrl]);
+    }, []);
 
     const generateFavicons = useCallback(async () => {
         if (!file) return;
 
         setIsProcessing(true);
+        const src = URL.createObjectURL(file);
         try {
             const img = new Image();
-            img.src = URL.createObjectURL(file);
-            await new Promise((resolve) => {
-                img.onload = resolve;
-            });
+            img.src = src;
+            await img.decode();
 
             const generatedFiles: FaviconFile[] = [];
+            const addFile = (name: string, blob: Blob, size: number, type: FaviconFile['type']) => {
+                generatedFiles.push({ name, blob, width: size, height: size, type, url: URL.createObjectURL(blob) });
+            };
 
-            // Generate PNGs
-            for (const item of FAVICON_SIZES) {
-                const blob = await processIcon(img, item.size, settings);
-                generatedFiles.push({
-                    name: item.name,
-                    blob,
-                    width: item.size,
-                    height: item.size,
-                    type: 'png',
-                });
+            const wanted = FAVICON_SIZES.filter((item) =>
+                item.group === 'core'
+                || (item.group === 'apple' && settings.includeApple)
+                || (item.group === 'android' && settings.includeAndroid));
+            for (const item of wanted) {
+                addFile(item.name, await processIcon(img, item.size, settings, item.group === 'apple'), item.size, 'png');
             }
 
-            // Generate ICO (32x32 based)
-            const ico32 = generatedFiles.find(f => f.width === 32)?.blob;
-            if (ico32) {
-                const icoBlob = await createIco(ico32);
-                generatedFiles.push({
-                    name: 'favicon.ico',
-                    blob: icoBlob,
-                    width: 32,
-                    height: 32,
-                    type: 'ico',
-                });
+            if (settings.includeMS) {
+                const icoImages = await Promise.all(ICO_SIZES.map(async (size) => ({ size, png: await processIcon(img, size, settings) })));
+                addFile('favicon.ico', await createIco(icoImages), Math.max(...ICO_SIZES), 'ico');
             }
 
-            // Create ZIP
             const zip = new JSZip();
             generatedFiles.forEach(f => {
                 zip.file(f.name, f.blob);
             });
 
-            // Add instructions/manifests if needed
             if (settings.includeAndroid) {
                 const manifest = {
                     name: "App Name",
@@ -85,6 +100,7 @@ export function useFaviconGenerator() {
                 };
                 zip.file('site.webmanifest', JSON.stringify(manifest, null, 2));
             }
+            zip.file('head-snippet.html', buildHeadSnippet(generatedFiles, settings.includeAndroid));
 
             const zipBlob = await zip.generateAsync({ type: 'blob' });
 
@@ -92,11 +108,11 @@ export function useFaviconGenerator() {
                 files: generatedFiles,
                 zipBlob,
             });
-
-            URL.revokeObjectURL(img.src);
         } catch (error) {
             console.error('Favicon generation failed:', error);
+            toast.error('Could not generate favicons from this image');
         } finally {
+            URL.revokeObjectURL(src);
             setIsProcessing(false);
         }
     }, [file, settings]);
@@ -108,10 +124,9 @@ export function useFaviconGenerator() {
 
     const reset = useCallback(() => {
         setFile(null);
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
         setPreviewUrl(null);
         setResult(null);
-    }, [previewUrl]);
+    }, []);
 
     return {
         file,

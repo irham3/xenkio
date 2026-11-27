@@ -1,18 +1,30 @@
 
-import { useState } from 'react';
-import { encodeMessage, decodeMessage } from '../lib/steganography-utils';
+import { useEffect, useState } from 'react';
+import { encodeMessage, decodeMessage, getCapacity } from '../lib/steganography-utils';
 import { toast } from 'sonner';
 
 export type SteganographyMode = 'encode' | 'decode';
 
+/** Object URL that is revoked when replaced or on unmount. */
+function useObjectUrl(): [string | null, (blob: Blob | null) => void] {
+    const [url, setUrl] = useState<string | null>(null);
+    useEffect(() => {
+        if (!url) return;
+        return () => URL.revokeObjectURL(url);
+    }, [url]);
+    const set = (blob: Blob | null) => setUrl(blob ? URL.createObjectURL(blob) : null);
+    return [url, set];
+}
+
 export function useSteganography() {
     const [mode, setMode] = useState<SteganographyMode>('encode');
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+    const [selectedImageUrl, setSelectedImage] = useObjectUrl();
     const [message, setMessage] = useState('');
-    const [outputImageUrl, setOutputImageUrl] = useState<string | null>(null);
+    const [outputImageUrl, setOutputImage] = useObjectUrl();
     const [decodedMessage, setDecodedMessage] = useState<string | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [capacity, setCapacity] = useState<number | null>(null);
 
     const handleFileSelect = (file: File) => {
         if (!file.type.startsWith('image/')) {
@@ -26,56 +38,54 @@ export function useSteganography() {
             return;
         }
 
-        const reader = new FileReader();
-        reader.onload = (e) => setSelectedImageUrl(e.target?.result as string);
-        reader.readAsDataURL(file);
-
+        setSelectedImage(file);
         setSelectedFile(file);
-        setOutputImageUrl(null);
+        setOutputImage(null);
         setDecodedMessage(null);
+        setCapacity(null);
+        getCapacity(file)
+            .then(setCapacity)
+            .catch(() => toast.error('Could not read this image'));
     };
 
     const handleProcess = async () => {
         if (!selectedFile) return;
 
-        setIsProcessing(true);
-        let result;
-
         if (mode === 'encode') {
             if (!message) {
                 toast.error('Please enter a message to hide');
-                setIsProcessing(false);
                 return;
             }
-            result = await encodeMessage(selectedFile, message);
-            if (result.dataUrl) {
-                setOutputImageUrl(result.dataUrl);
+            setIsProcessing(true);
+            const result = await encodeMessage(selectedFile, message);
+            setIsProcessing(false);
+            if (result.blob) {
+                setOutputImage(result.blob);
                 toast.success('Message hidden successfully!');
+            } else if (result.error) {
+                toast.error(result.error);
             }
         } else {
-            result = await decodeMessage(selectedFile);
+            setIsProcessing(true);
+            const result = await decodeMessage(selectedFile);
+            setIsProcessing(false);
             if (result.message) {
                 setDecodedMessage(result.message);
                 toast.success('Message revealed successfully!');
-            } else if (result.error) {
-                toast.error(result.error);
+            } else {
                 setDecodedMessage(null);
+                toast.error(result.error ?? 'No hidden message found.');
             }
         }
-
-        if (result.error && mode === 'encode') {
-            toast.error(result.error);
-        }
-
-        setIsProcessing(false);
     };
 
     const reset = () => {
         setSelectedFile(null);
-        setSelectedImageUrl(null);
+        setSelectedImage(null);
         setMessage('');
-        setOutputImageUrl(null);
+        setOutputImage(null);
         setDecodedMessage(null);
+        setCapacity(null);
     };
 
     return {
@@ -88,6 +98,7 @@ export function useSteganography() {
         outputImageUrl,
         decodedMessage,
         isProcessing,
+        capacity,
         handleFileSelect,
         handleProcess,
         reset

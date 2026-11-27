@@ -1,6 +1,7 @@
-
-import { useRef } from 'react';
+import Image from 'next/image';
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
+import { useDropzone } from 'react-dropzone';
+import { toast } from 'sonner';
 import 'react-image-crop/dist/ReactCrop.css';
 import { Button } from '@/components/ui/button';
 import { UploadSimple, X, Crop as CropIcon } from '@phosphor-icons/react/dist/ssr';
@@ -31,31 +32,44 @@ export function ImageEditor({
     setIsCropping,
     previewUrl
 }: ImageEditorProps) {
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        onDrop: (accepted) => {
+            if (accepted[0]) onFileSelect(accepted[0]);
+            else toast.error('Please choose a JPG, PNG or WebP image');
+        },
+        accept: {
+            'image/jpeg': ['.jpg', '.jpeg'],
+            'image/png': ['.png'],
+            'image/webp': ['.webp'],
+        },
+        multiple: false,
+        disabled: !!imageState.src,
+    });
+
+    // ReactCrop reports display pixels; store the crop in the image's natural pixels
+    const handleCropComplete = (c: PixelCrop) => {
+        const img = imgRef.current;
+        if (!img || !img.width || !img.height) return;
+        const sx = img.naturalWidth / img.width;
+        const sy = img.naturalHeight / img.height;
+        setCompletedCrop({ unit: 'px', x: c.x * sx, y: c.y * sy, width: c.width * sx, height: c.height * sy });
+    };
 
     if (!imageState.src) {
         return (
             <div
-                onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-gray-200 rounded-xl p-12 flex flex-col items-center justify-center cursor-pointer hover:border-primary-500 hover:bg-primary-50 transition-all duration-200 group h-[400px]"
+                {...getRootProps()}
+                className={`border-2 border-dashed rounded-xl p-12 flex flex-col items-center justify-center cursor-pointer hover:border-primary-500 hover:bg-primary-50 transition-all duration-200 group h-[400px] ${isDragActive ? 'border-primary-500 bg-primary-50' : 'border-gray-200'}`}
             >
                 <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4 group-hover:bg-primary-100 transition-colors">
                     <UploadSimple className="w-8 h-8 text-gray-400 group-hover:text-primary-600"  weight="duotone"/>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">Upload an Image</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">{isDragActive ? 'Drop the image here' : 'Upload or drop an image'}</h3>
                 <p className="text-sm text-gray-500 mb-4">JPG, PNG or WEBP</p>
                 <Button variant="outline" className="pointer-events-none">
                     Select File
                 </Button>
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                        if (e.target.files?.[0]) onFileSelect(e.target.files[0]);
-                    }}
-                    className="hidden"
-                />
+                <input {...getInputProps()} aria-label="Upload image" />
             </div>
         );
     }
@@ -96,33 +110,41 @@ export function ImageEditor({
                     <ReactCrop
                         crop={crop}
                         onChange={(_, percentCrop) => setCrop(percentCrop)}
-                        onComplete={(c) => setCompletedCrop(c)}
+                        onComplete={handleCropComplete}
                         aspect={undefined} // Free crop by default
                         className="max-h-[600px]"
                     >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <Image
                             ref={imgRef}
-                            alt="Crop me"
+                            alt="Image being cropped"
                             src={imageState.src}
-                            style={{ maxHeight: '600px', maxWidth: '100%', objectFit: 'contain' }}
+                            width={imageState.originalWidth}
+                            height={imageState.originalHeight}
+                            unoptimized
+                            loading="eager"
+                            style={{ width: 'auto', height: 'auto', maxHeight: '600px', maxWidth: '100%', objectFit: 'contain' }}
                         />
                     </ReactCrop>
                 ) : (
                     <div className="relative max-h-[600px] w-full flex items-center justify-center">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <Image
                             src={previewUrl || imageState.src}
-                            alt="Preview"
-                            className="max-h-[600px] max-w-full object-contain rounded-md shadow-sm"
+                            alt="Resized preview"
+                            width={imageState.originalWidth}
+                            height={imageState.originalHeight}
+                            unoptimized
+                            className="max-h-[600px] max-w-full w-auto h-auto object-contain rounded-md shadow-sm"
                         />
                         {/* Hidden img ref for resizing operations even when not cropping */}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <Image
                             ref={imgRef}
                             src={imageState.src}
+                            width={imageState.originalWidth}
+                            height={imageState.originalHeight}
+                            unoptimized
                             className="hidden"
-                            alt="hidden-source"
+                            alt=""
+                            aria-hidden="true"
                         />
                     </div>
                 )}

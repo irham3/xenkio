@@ -3,7 +3,7 @@
 
 import { useCallback } from 'react';
 import { useSteganography } from '../hooks/use-steganography';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, type FileRejection } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -24,16 +24,22 @@ export function SteganographyTool() {
         outputImageUrl,
         decodedMessage,
         isProcessing,
+        capacity,
         handleFileSelect,
         handleProcess,
         reset
     } = useSteganography();
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
+    const onDrop = useCallback((acceptedFiles: File[], rejected: FileRejection[]) => {
         if (acceptedFiles.length > 0) {
             handleFileSelect(acceptedFiles[0]);
+        } else if (rejected.length > 0) {
+            toast.error('Please choose a single PNG, JPG or WebP image');
         }
     }, [handleFileSelect]);
+
+    const messageBytes = new TextEncoder().encode(message).length;
+    const overCapacity = capacity !== null && messageBytes > capacity;
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -50,17 +56,21 @@ export function SteganographyTool() {
         if (outputImageUrl) {
             const link = document.createElement('a');
             link.href = outputImageUrl;
-            link.download = `secret-image-${Date.now()}.png`;
+            const base = selectedFile?.name.replace(/\.[^/.]+$/, '') || 'image';
+            link.download = `${base}-hidden.png`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
         }
     };
 
-    const handleCopy = () => {
-        if (decodedMessage) {
-            navigator.clipboard.writeText(decodedMessage);
+    const handleCopy = async () => {
+        if (!decodedMessage) return;
+        try {
+            await navigator.clipboard.writeText(decodedMessage);
             toast.success('Message copied to clipboard');
+        } catch {
+            toast.error('Could not copy to clipboard');
         }
     };
 
@@ -68,12 +78,8 @@ export function SteganographyTool() {
         <div className="max-w-5xl mx-auto space-y-8 p-6">
 
             <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden relative min-h-[600px] flex flex-col">
-                {/* Background Decoration */}
-                <div className="absolute top-0 left-0 w-96 h-96 bg-primary-50/50 rounded-full blur-3xl -z-10 opacity-60 transform -translate-x-1/2 -translate-y-1/2" />
-                <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-50/50 rounded-full blur-3xl -z-10 opacity-60 transform translate-x-1/2 translate-y-1/2" />
-
                 <div className="border-b border-gray-100 bg-white/50 backdrop-blur-sm p-4 sticky top-0 z-10">
-                    <Tabs value={mode} onValueChange={(v) => { reset(); setMode(v as 'encode' | 'decode'); }} className="w-full max-w-md mx-auto">
+                    <Tabs value={mode} onValueChange={(v) => { reset(); setMode(v === 'decode' ? 'decode' : 'encode'); }} className="w-full max-w-md mx-auto">
                         <TabsList className="grid w-full grid-cols-2 h-12 bg-gray-100/80 p-1 rounded-xl">
                             <TabsTrigger value="encode" className="rounded-lg text-sm font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all duration-300">
                                 <Lock weight="duotone" className="w-4 h-4 mr-2" /> Hide Message
@@ -89,7 +95,7 @@ export function SteganographyTool() {
                     {/* Left Column: Input */}
                     <div className="space-y-6 flex flex-col">
                         <div className="space-y-2">
-                            <Label className="text-sm font-semibold text-gray-700">1. UploadSimple Image</Label>
+                            <Label htmlFor="steg-upload" className="text-sm font-semibold text-gray-700">1. Upload Image</Label>
                             <div
                                 {...getRootProps()}
                                 className={cn(
@@ -98,13 +104,13 @@ export function SteganographyTool() {
                                     selectedImageUrl ? "border-solid border-gray-200 p-0 bg-transparent" : ""
                                 )}
                             >
-                                <input {...getInputProps()} />
+                                <input {...getInputProps({ id: 'steg-upload' })} />
 
                                 {selectedImageUrl ? (
                                     <div className="relative w-full h-full">
                                         <Image
                                             src={selectedImageUrl}
-                                            alt="Selected"
+                                            alt={selectedFile ? `Selected image ${selectedFile.name}` : 'Selected image'}
                                             fill
                                             className="object-contain"
                                             unoptimized/>
@@ -130,15 +136,20 @@ export function SteganographyTool() {
 
                         {mode === 'encode' && (
                             <div className="space-y-2 flex-1 flex flex-col">
-                                <Label className="text-sm font-semibold text-gray-700">2. Enter Secret Message</Label>
+                                <Label htmlFor="steg-message" className="text-sm font-semibold text-gray-700">2. Enter Secret Message</Label>
                                 <Textarea
+                                    id="steg-message"
+                                    aria-invalid={overCapacity}
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
                                     placeholder="Type the secret message you want to hide inside the image..."
                                     className="flex-1 min-h-[150px] resize-none border-gray-200 bg-gray-50/50 focus:ring-primary-500 font-normal p-4 rounded-xl text-base"
                                 />
-                                <div className="text-right text-xs text-gray-400">
-                                    {message.length} characters
+                                <div className={cn("text-right text-xs", overCapacity ? "text-red-600" : "text-gray-400")} aria-live="polite">
+                                    {capacity !== null
+                                        ? `${messageBytes.toLocaleString()} / ${capacity.toLocaleString()} bytes`
+                                        : `${messageBytes.toLocaleString()} bytes`}
+                                    {overCapacity && ' (too long for this image)'}
                                 </div>
                             </div>
                         )}
@@ -146,7 +157,7 @@ export function SteganographyTool() {
                             <div className="flex-1 flex items-center justify-center text-center p-8 border border-gray-100 rounded-xl bg-gray-50/30">
                                 <div className="max-w-xs space-y-2 text-gray-500">
                                     <Eye weight="duotone" className="w-8 h-8 mx-auto text-gray-300" />
-                                    <p className="text-sm">UploadSimple the image containing the secret message to reveal it.</p>
+                                    <p className="text-sm">Upload the PNG containing the secret message to reveal it.</p>
                                 </div>
                             </div>
                         )}
@@ -154,10 +165,10 @@ export function SteganographyTool() {
                         <Button
                             size="lg"
                             onClick={() => handleProcess()}
-                            disabled={!selectedFile || (mode === 'encode' && !message) || isProcessing}
+                            disabled={!selectedFile || (mode === 'encode' && (!message || overCapacity)) || isProcessing}
                             className="w-full h-14 text-base font-bold shadow-primary rounded-xl bg-primary-600 hover:bg-primary-700 transition-all active:scale-[0.99]"
                         >
-                            {isProcessing ? 'Processing...' : (mode === 'encode' ? 'Encrypt & Hide Message' : 'Decrypt & Reveal Message')}
+                            {isProcessing ? 'Processing...' : (mode === 'encode' ? 'Hide Message in Image' : 'Reveal Hidden Message')}
                         </Button>
                     </div>
 
@@ -185,7 +196,7 @@ export function SteganographyTool() {
                             {mode === 'encode' && outputImageUrl && (
                                 <div className="relative w-full h-full p-4 flex flex-col items-center justify-center space-y-4 animate-in fade-in zoom-in-95 duration-500">
                                     <div className="relative w-full flex-1 min-h-[200px] rounded-lg overflow-hidden shadow-sm border border-gray-100">
-                                        <Image src={outputImageUrl} alt="Result" fill className="object-contain" unoptimized/>
+                                        <Image src={outputImageUrl} alt="Image with the hidden message" fill className="object-contain" unoptimized/>
                                     </div>
                                     <div className="w-full space-y-2">
                                         <p className="text-xs text-center text-green-600 font-medium bg-green-50 py-1 rounded-full px-3 inline-block mx-auto w-full">
@@ -195,7 +206,7 @@ export function SteganographyTool() {
                                             <DownloadSimple className="mr-2 h-4 w-4"  weight="duotone"/> Download Image
                                         </Button>
                                         <p className="text-[10px] text-center text-gray-400">
-                                            *Download this PNG to keep the message. Converting to JPG will destroy the data.
+                                            *Download this PNG to keep the message. Converting, resizing or compressing it will destroy the data. The message is hidden, not encrypted.
                                         </p>
                                     </div>
                                 </div>
@@ -211,8 +222,9 @@ export function SteganographyTool() {
                                         <Button
                                             size="icon"
                                             variant="ghost"
-                                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/80 backdrop-blur"
+                                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity bg-white/80"
                                             onClick={handleCopy}
+                                            aria-label="Copy message"
                                         >
                                             <Copy weight="duotone" size={16} />
                                         </Button>

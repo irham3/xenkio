@@ -1,3 +1,22 @@
+import type { BgModelId } from './types';
+
+// RMBG-1.4: best size/quality trade-off for general photos (44 MB int8 on CPU, 88 MB fp16 on GPU).
+// Its weights are licensed by BRIA for non-commercial use.
+// BiRefNet-lite (MIT): finer hair and edge detail, 123 MB fp16, WebGPU only. The onnx-community
+// export fails on ONNX Runtime WebGPU, so this uses a graph rewritten for WebGPU (same weights),
+// pinned to a commit because it is a small community repo.
+export const BG_MODELS: Record<BgModelId, { repo: string; revision: string; label: string; size: string; requiresWebGpu: boolean }> = {
+    standard: { repo: 'briaai/RMBG-1.4', revision: 'main', label: 'Standard', size: '44–88 MB', requiresWebGpu: false },
+    detailed: {
+        repo: 'wonfy/BiRefNet_lite-ONNX-webgpu',
+        revision: 'c40eaa22fb1af9edcf75c7b79d25ed8a8e901140',
+        label: 'High detail',
+        size: '123 MB',
+        requiresWebGpu: true,
+    },
+};
+
+export const BG_MODEL_IDS: BgModelId[] = ['standard', 'detailed'];
 
 export const SOLID_COLORS = [
     '#ffffff', '#000000', '#f3f4f6', '#e5e7eb', '#d1d5db',

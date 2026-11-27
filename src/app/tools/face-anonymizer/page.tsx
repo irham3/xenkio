@@ -98,7 +98,7 @@ export default function FaceAnonymizerPage() {
                             {
                                 Icon: UserFocus,
                                 title: 'AI-Powered Detection',
-                                body: 'BlazeFace model detects every face in the photo automatically — no manual regions needed.',
+                                body: 'The YuNet face detector scans the photo in tiles, so small and turned faces in group shots are found too. Drag over any face it misses to cover it by hand.',
                             },
                             {
                                 Icon: Shield,

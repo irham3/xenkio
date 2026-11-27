@@ -1,166 +1,123 @@
 
 export interface SteganographyResult {
-    dataUrl?: string; // For encoding
+    blob?: Blob; // For encoding (always PNG)
     message?: string; // For decoding
     error?: string;
 }
 
-const MAGIC_SIGNATURE = "XNK_STEG"; // 8 chars
+const MAGIC_SIGNATURE = "XNK_STEG"; // 8 ASCII bytes
+const HEADER_BITS = (MAGIC_SIGNATURE.length + 4) * 8; // signature + 32-bit byte length
+
+async function loadPixels(file: File): Promise<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; imageData: ImageData }> {
+    const url = URL.createObjectURL(file);
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) throw new Error('Could not get canvas context');
+        ctx.drawImage(img, 0, 0);
+        return { canvas, ctx, imageData: ctx.getImageData(0, 0, canvas.width, canvas.height) };
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+/**
+ * Number of R, G, B bytes that can carry data. Canvas stores pixels premultiplied,
+ * so any pixel with alpha < 255 does not round-trip its exact RGB values and is skipped.
+ */
+function countSlots(data: Uint8ClampedArray): number {
+    let n = 0;
+    for (let i = 3; i < data.length; i += 4) {
+        if (data[i] === 255) n += 3;
+    }
+    return n;
+}
+
+/** Calls fn with the byte index of each usable channel, in order, for the first `count` slots. */
+function forEachSlot(data: Uint8ClampedArray, count: number, fn: (byteIndex: number, slot: number) => void) {
+    let slot = 0;
+    for (let i = 0; i < data.length && slot < count; i += 4) {
+        if (data[i + 3] !== 255) continue;
+        for (let c = 0; c < 3 && slot < count; c++) fn(i + c, slot++);
+    }
+}
+
+/** Maximum message size in UTF-8 bytes this image can carry. */
+export function capacityBytes(data: Uint8ClampedArray): number {
+    return Math.max(0, Math.floor((countSlots(data) - HEADER_BITS) / 8));
+}
+
+export async function getCapacity(file: File): Promise<number> {
+    const { imageData } = await loadPixels(file);
+    return capacityBytes(imageData.data);
+}
+
 
 export async function encodeMessage(imageFile: File, message: string): Promise<SteganographyResult> {
-    return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-                try {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) throw new Error('Could not get canvas context');
+    try {
+        const { canvas, ctx, imageData } = await loadPixels(imageFile);
+        const data = imageData.data;
+        const payload = new TextEncoder().encode(message);
+        const length = new Uint8Array(4);
+        new DataView(length.buffer).setUint32(0, payload.length);
 
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    ctx.drawImage(img, 0, 0);
+        const bytes = new Uint8Array([...new TextEncoder().encode(MAGIC_SIGNATURE), ...length, ...payload]);
+        const bitCount = bytes.length * 8;
+        if (bitCount > countSlots(data)) {
+            return { error: `Message too long. This image holds up to ${capacityBytes(data)} bytes.` };
+        }
 
-                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    const data = imageData.data;
+        // Most significant bit first
+        forEachSlot(data, bitCount, (idx, i) => {
+            const bit = (bytes[i >> 3] >> (7 - (i & 7))) & 1;
+            data[idx] = (data[idx] & 0xFE) | bit;
+        });
 
-                    // Prepare binary message: Signature + Length + Message
-                    // Signature
-                    let binaryMessage = stringToBinary(MAGIC_SIGNATURE);
-                    // Length (32 bits)
-                    const lengthBin = message.length.toString(2).padStart(32, '0');
-                    binaryMessage += lengthBin;
-                    // Message
-                    binaryMessage += stringToBinary(message);
-
-                    // Check capacity
-                    // Each pixel has 4 channels (RGBA), we use R, G, B channels -> 3 bits per pixel
-                    const maxBits = (data.length / 4) * 3;
-                    if (binaryMessage.length > maxBits) {
-                        resolve({ error: `Message too long. Max capacity: ${Math.floor(maxBits / 8)} characters.` });
-                        return;
-                    }
-
-                    let dataIndex = 0;
-                    let msgIndex = 0;
-
-                    while (msgIndex < binaryMessage.length && dataIndex < data.length) {
-                        // Skip Alpha channel (every 4th byte: 3, 7, 11...)
-                        if ((dataIndex + 1) % 4 === 0) {
-                            dataIndex++;
-                            continue;
-                        }
-
-                        // Modify LSB
-                        const bit = binaryMessage[msgIndex];
-                        const originalByte = data[dataIndex];
-
-                        // Clear LSB (byte & 254) then OR with bit
-                        // 254 is 11111110 binary
-                        data[dataIndex] = (originalByte & 0xFE) | parseInt(bit, 10);
-
-                        dataIndex++;
-                        msgIndex++;
-                    }
-
-                    ctx.putImageData(imageData, 0, 0);
-                    resolve({ dataUrl: canvas.toDataURL('image/png') }); // Must be PNG to be lossless
-                } catch {
-                    resolve({ error: 'Failed to encode message.' });
-                }
-            };
-            img.onerror = () => resolve({ error: 'Failed to load image.' });
-            img.src = e.target?.result as string;
-        };
-        reader.readAsDataURL(imageFile);
-    });
+        ctx.putImageData(imageData, 0, 0);
+        // Must be PNG to stay lossless
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+        return blob ? { blob } : { error: 'Failed to encode message.' };
+    } catch {
+        return { error: 'Failed to load image.' };
+    }
 }
 
 export async function decodeMessage(imageFile: File): Promise<SteganographyResult> {
-    return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-                try {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) throw new Error('Could not get canvas context');
+    try {
+        const { imageData } = await loadPixels(imageFile);
+        const data = imageData.data;
+        const slots = countSlots(data);
 
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    ctx.drawImage(img, 0, 0);
-
-                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    const data = imageData.data;
-
-                    // We need to read enough bits for Signature (8 chars * 8 bits = 64) + Length (32 bits) = 96 bits
-                    // But we don't know message length yet. We read progressively.
-
-                    // Read header first.
-
-                    const readBits = (count: number, startIndex: number): { bits: string, nextIndex: number } => {
-                        let bits = '';
-                        let idx = startIndex;
-                        let bitsRead = 0;
-                        while (bitsRead < count && idx < data.length) {
-                            if ((idx + 1) % 4 === 0) {
-                                idx++;
-                                continue;
-                            }
-                            // Read LSB
-                            bits += (data[idx] & 1).toString();
-                            idx++;
-                            bitsRead++;
-                        }
-                        return { bits, nextIndex: idx };
-                    };
-
-                    // 1. Read Signature (64 bits)
-                    const sigResult = readBits(64, 0);
-                    const signature = binaryToString(sigResult.bits);
-
-                    if (signature !== MAGIC_SIGNATURE) {
-                        resolve({ error: 'No hidden message found (Invalid signature).' });
-                        return;
-                    }
-
-                    // 2. Read Length (32 bits)
-                    const lenResult = readBits(32, sigResult.nextIndex);
-                    const msgLength = parseInt(lenResult.bits, 2);
-
-                    if (msgLength <= 0 || msgLength > 1000000) { // Sanity check
-                        resolve({ error: 'Invalid message length detected.' });
-                        return;
-                    }
-
-                    // 3. Read Message
-                    const msgBitsCount = msgLength * 8;
-                    const msgResult = readBits(msgBitsCount, lenResult.nextIndex);
-                    const message = binaryToString(msgResult.bits);
-
-                    resolve({ message });
-
-                } catch {
-                    resolve({ error: 'Failed to decode message.' });
-                }
-            };
-            img.onerror = () => resolve({ error: 'Failed to load image.' });
-            img.src = e.target?.result as string;
+        const readBytes = (byteCount: number): Uint8Array => {
+            const out = new Uint8Array(byteCount);
+            forEachSlot(data, byteCount * 8, (idx, i) => {
+                out[i >> 3] = (out[i >> 3] << 1) | (data[idx] & 1);
+            });
+            return out;
         };
-        reader.readAsDataURL(imageFile);
-    });
-}
 
-function stringToBinary(str: string): string {
-    return str.split('').map(char => {
-        return char.charCodeAt(0).toString(2).padStart(8, '0');
-    }).join('');
-}
+        if (slots < HEADER_BITS) {
+            return { error: 'No hidden message found (Invalid signature).' };
+        }
+        const header = readBytes(MAGIC_SIGNATURE.length + 4);
+        const signature = new TextDecoder().decode(header.subarray(0, MAGIC_SIGNATURE.length));
+        if (signature !== MAGIC_SIGNATURE) {
+            return { error: 'No hidden message found (Invalid signature).' };
+        }
 
-function binaryToString(bin: string): string {
-    return bin.match(/.{1,8}/g)?.map(byte => {
-        return String.fromCharCode(parseInt(byte, 2));
-    }).join('') || '';
+        const msgLength = new DataView(header.buffer).getUint32(MAGIC_SIGNATURE.length);
+        if (msgLength === 0 || HEADER_BITS + msgLength * 8 > slots) {
+            return { error: 'Invalid message length detected.' };
+        }
+
+        const message = new TextDecoder('utf-8', { fatal: true }).decode(readBytes(MAGIC_SIGNATURE.length + 4 + msgLength).subarray(MAGIC_SIGNATURE.length + 4));
+        return { message };
+    } catch {
+        return { error: 'Failed to decode message.' };
+    }
 }

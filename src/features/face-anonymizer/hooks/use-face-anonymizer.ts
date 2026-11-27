@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { DetectedFace, AnonymizationMode, ApplyMode, FaceAnonymizerStatus } from '../types';
-import { loadBlazeFace, detectFaces } from '../lib/face-detection';
+import { toast } from 'sonner';
+import { loadFaceDetector, detectFaces } from '../lib/face-detection';
 import { applyAnonymization, renderToBlob, type FaceRegion } from '../lib/anonymizer';
 import {
     DEFAULT_BLUR_INTENSITY,
@@ -22,7 +23,7 @@ export function useFaceAnonymizer() {
     const [applyTo, setApplyTo] = useState<ApplyMode>('all');
     const [intensity, setIntensity] = useState(DEFAULT_BLUR_INTENSITY);
     const [status, setStatus] = useState<FaceAnonymizerStatus>({
-        isModelLoading: true,
+        isModelLoading: false,
         isDetecting: false,
         modelReady: false,
         error: null,
@@ -30,24 +31,22 @@ export function useFaceAnonymizer() {
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const imageElRef = useRef<HTMLImageElement | null>(null);
+    const imageUrlRef = useRef<string | null>(null);
 
-    // Preload model when hook mounts
-    useEffect(() => {
-        loadBlazeFace()
-            .then(() => setStatus((s) => ({ ...s, isModelLoading: false, modelReady: true })))
-            .catch((err: unknown) => {
-                const msg = err instanceof Error ? err.message : 'Failed to load detection model';
-                setStatus((s) => ({ ...s, isModelLoading: false, error: msg }));
-            });
+    useEffect(() => () => {
+        if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
     }, []);
 
-    // Run detection when a new image is loaded
     const runDetection = useCallback(async (imgEl: HTMLImageElement) => {
-        setStatus((s) => ({ ...s, isDetecting: true, error: null }));
+        setStatus((s) => ({ ...s, isDetecting: true, isModelLoading: !s.modelReady, error: null }));
         setFaces([]);
 
         try {
+            await loadFaceDetector();
+            setStatus((s) => ({ ...s, isModelLoading: false, modelReady: true }));
             const rawFaces = await detectFaces(imgEl);
+            // A newer image replaced this one while detection was running.
+            if (imageElRef.current !== imgEl) return;
 
             const detected: DetectedFace[] = rawFaces.map((f) => {
                 const x1 = f.topLeft[0];
@@ -59,26 +58,21 @@ export function useFaceAnonymizer() {
                 const padX = w * FACE_PADDING_RATIO;
                 const padY = h * FACE_PADDING_RATIO;
 
-                return {
-                    id: crypto.randomUUID(),
-                    topLeft: [
-                        Math.max(0, x1 - padX),
-                        Math.max(0, y1 - padY),
-                    ] as [number, number],
-                    bottomRight: [
-                        Math.min(imgEl.naturalWidth, x2 + padX),
-                        Math.min(imgEl.naturalHeight, y2 + padY),
-                    ] as [number, number],
-                    probability: f.probability,
-                    selected: true,
-                };
+                const topLeft: [number, number] = [Math.max(0, x1 - padX), Math.max(0, y1 - padY)];
+                const bottomRight: [number, number] = [
+                    Math.min(imgEl.naturalWidth, x2 + padX),
+                    Math.min(imgEl.naturalHeight, y2 + padY),
+                ];
+                return { id: crypto.randomUUID(), topLeft, bottomRight, probability: f.probability, selected: true };
             });
 
             setFaces(detected);
             setStatus((s) => ({ ...s, isDetecting: false }));
+            if (detected.length === 0) toast.info('No faces found in this image');
         } catch (err) {
             const msg = err instanceof Error ? err.message : 'Face detection failed';
-            setStatus((s) => ({ ...s, isDetecting: false, error: msg }));
+            setStatus((s) => ({ ...s, isDetecting: false, isModelLoading: false, error: msg }));
+            toast.error('Face detection failed', { description: msg });
         }
     }, []);
 
@@ -113,20 +107,23 @@ export function useFaceAnonymizer() {
 
     const handleImageUpload = useCallback(
         async (file: File) => {
-            // Cleanup previous URL
-            if (imageUrl) URL.revokeObjectURL(imageUrl);
+            if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
 
             const url = URL.createObjectURL(file);
+            imageUrlRef.current = url;
             setImageFile(file);
             setImageUrl(url);
             setFaces([]);
 
-            // Load image and compute display dimensions
             const img = new Image();
-            img.src = url;
-            await new Promise<void>((resolve) => {
-                img.onload = () => resolve();
-            });
+            try {
+                img.src = url;
+                await img.decode();
+            } catch {
+                toast.error('This image could not be opened');
+                return;
+            }
+            if (imageUrlRef.current !== url) return;
             imageElRef.current = img;
 
             // Scale to fit within display constraints
@@ -135,27 +132,15 @@ export function useFaceAnonymizer() {
                 MAX_DISPLAY_HEIGHT / img.naturalHeight,
                 1,
             );
-            const displayW = Math.round(img.naturalWidth * ratio);
-            const displayH = Math.round(img.naturalHeight * ratio);
-            setImageDimensions({ width: displayW, height: displayH });
+            setImageDimensions({
+                width: Math.round(img.naturalWidth * ratio),
+                height: Math.round(img.naturalHeight * ratio),
+            });
             setNaturalDimensions({ width: img.naturalWidth, height: img.naturalHeight });
 
-            // Run detection once model is ready
-            if (status.modelReady) {
-                await runDetection(img);
-            } else {
-                // Wait for model then detect
-                const waitAndDetect = async () => {
-                    await loadBlazeFace();
-                    await runDetection(img);
-                };
-                waitAndDetect().catch((err: unknown) => {
-                    const msg = err instanceof Error ? err.message : 'Detection failed';
-                    setStatus((s) => ({ ...s, error: msg }));
-                });
-            }
+            await runDetection(img);
         },
-        [imageUrl, runDetection, status.modelReady],
+        [runDetection],
     );
 
     const toggleFaceSelection = useCallback((id: string) => {
@@ -196,19 +181,28 @@ export function useFaceAnonymizer() {
             URL.revokeObjectURL(url);
         } catch (err) {
             const msg = err instanceof Error ? err.message : 'Download failed';
-            setStatus((s) => ({ ...s, error: msg }));
+            toast.error('Download failed', { description: msg });
         }
     }, [faces, applyTo, mode, intensity, imageFile]);
 
     const reset = useCallback(() => {
-        if (imageUrl) URL.revokeObjectURL(imageUrl);
+        if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
+        imageUrlRef.current = null;
         setImageFile(null);
         setImageUrl(null);
         setImageDimensions(null);
         setNaturalDimensions(null);
         setFaces([]);
         imageElRef.current = null;
-    }, [imageUrl]);
+    }, []);
+
+    /** Adds a region the detector missed, in natural-image pixels. */
+    const addManualFace = useCallback((x: number, y: number, width: number, height: number) => {
+        setFaces((prev) => [
+            ...prev,
+            { id: crypto.randomUUID(), topLeft: [x, y], bottomRight: [x + width, y + height], probability: 1, selected: true },
+        ]);
+    }, []);
 
     const selectAllFaces = useCallback(() => {
         setFaces((prev) => prev.map((f) => ({ ...f, selected: true })));
@@ -231,6 +225,7 @@ export function useFaceAnonymizer() {
         canvasRef,
         handleImageUpload,
         toggleFaceSelection,
+        addManualFace,
         selectAllFaces,
         deselectAllFaces,
         handleModeChange,

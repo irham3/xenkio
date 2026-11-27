@@ -1,7 +1,7 @@
-
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 import { QrReaderResult } from "../types"
 import { Button } from "@/components/ui/button"
 import { Copy, Check, ArrowSquareOut, ArrowsClockwise, Trash, Globe, FileText, Calendar, Info } from '@phosphor-icons/react/dist/ssr';
@@ -23,15 +23,22 @@ interface QrResultProps {
 
 export function QrResult({ result, onClear, onRescan }: QrResultProps) {
     const [copied, setCopied] = useState(false);
+    const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const isUrl = isValidUrl(result.data);
+
+    useEffect(() => () => {
+        if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    }, []);
 
     const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(result.data);
             setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            if (copiedTimer.current) clearTimeout(copiedTimer.current);
+            copiedTimer.current = setTimeout(() => setCopied(false), 2000);
         } catch (err) {
             console.error('Failed to copy:', err);
+            toast.error('Could not copy to clipboard');
         }
     };
 
@@ -148,7 +155,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                     )}>
                         <p className="text-xs font-bold text-gray-400 uppercase tracking-widest pl-1">Decoded Data</p>
                         <div className="relative group/text h-full">
-                            <div className="absolute top-3 right-3 z-10 opacity-100 sm:opacity-0 sm:group-hover/text:opacity-100 transition-opacity duration-200">
+                            <div className="absolute top-3 right-3 z-10 opacity-100 sm:opacity-0 sm:group-hover/text:opacity-100 sm:focus-within:opacity-100 transition-opacity duration-200">
                                 <Button
                                     size="sm"
                                     variant="secondary"
@@ -175,7 +182,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                         <Button
                             size="lg"
                             className="w-full sm:w-auto rounded-xl px-8 bg-primary-600 hover:bg-primary-700 shadow-primary hover:shadow-primary-lg transition-all cursor-pointer"
-                            onClick={() => window.open(result.data, '_blank')}
+                            onClick={() => window.open(result.data, '_blank', 'noopener,noreferrer')}
                         >
                             <ArrowSquareOut className="w-4 h-4 mr-2"  weight="duotone"/>
                             Open Link

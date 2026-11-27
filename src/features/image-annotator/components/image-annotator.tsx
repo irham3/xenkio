@@ -16,14 +16,8 @@ import { cn } from '@/lib/utils';
 import type {
     Annotation,
     AnnotationTool,
-    ArrowAnnotation,
-    EllipseAnnotation,
-    FreehandAnnotation,
-    LineAnnotation,
     Point,
-    RectangleAnnotation,
     TextAnnotation,
-    SensorAnnotation,
 } from '../types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -122,14 +116,20 @@ function renderAnnotation(ctx: CanvasRenderingContext2D, ann: Annotation, imageE
             const h = Math.abs(ann.end.y - ann.start.y);
             if (w < 1 || h < 1) break;
             
+            // Pixelate instead of ctx.filter blur: Safari ignores canvas filters and would leave the area readable.
+            // Canvas coordinates equal the image's natural pixels.
+            const block = Math.max(10, Math.min(w, h) / 4, Math.max(ctx.canvas.width, ctx.canvas.height) / 80);
+            const tiny = document.createElement('canvas');
+            tiny.width = Math.max(1, Math.ceil(w / block));
+            tiny.height = Math.max(1, Math.ceil(h / block));
+            const tctx = tiny.getContext('2d');
+            if (!tctx) break;
+            tctx.drawImage(imageEl, x, y, w, h, 0, 0, tiny.width, tiny.height);
             ctx.save();
-            ctx.beginPath();
-            ctx.rect(x, y, w, h);
-            ctx.clip();
-            ctx.filter = 'blur(15px)';
-            ctx.drawImage(imageEl, 0, 0, ctx.canvas.width, ctx.canvas.height);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(tiny, 0, 0, tiny.width, tiny.height, x, y, w, h);
             ctx.restore();
-            
+
             ctx.save();
             ctx.strokeStyle = 'rgba(0,0,0,0.1)';
             ctx.lineWidth = 1;
@@ -169,15 +169,24 @@ const TOOLS: { id: AnnotationTool; label: string; icon: React.ElementType; curso
     { id: 'line', label: 'Line', icon: LineIcon, cursor: 'crosshair' },
     { id: 'text', label: 'Text', icon: TextT, cursor: 'text' },
     { id: 'freehand', label: 'Freehand', icon: Pencil, cursor: 'crosshair' },
-    { id: 'sensor', label: 'Sensor / Blur', icon: EyeSlash, cursor: 'crosshair' },
+    { id: 'sensor', label: 'Censor (pixelate)', icon: EyeSlash, cursor: 'crosshair' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Text input overlay component
 // ─────────────────────────────────────────────────────────────────────────────
 
+interface TextInputState {
+    canvasX: number;
+    canvasY: number;
+    screenX: number;
+    screenY: number;
+    /** CSS pixels per canvas pixel inside the zoomed wrapper */
+    scale: number;
+}
+
 interface TextInputOverlayProps {
-    position: { canvasX: number; canvasY: number; screenX: number; screenY: number };
+    position: TextInputState;
     color: string;
     fontSize: number;
     onSubmit: (text: string) => void;
@@ -216,7 +225,7 @@ function TextInputOverlay({ position, color, fontSize, onSubmit, onCancel }: Tex
                 left: position.screenX,
                 top: position.screenY,
                 color,
-                fontSize,
+                fontSize: fontSize * position.scale,
                 fontFamily: 'sans-serif',
                 fontWeight: 'bold',
                 lineHeight: 1.25,
@@ -226,6 +235,7 @@ function TextInputOverlay({ position, color, fontSize, onSubmit, onCancel }: Tex
             }}
             rows={1}
             placeholder="Type here..."
+            aria-label="Annotation text"
         />
     );
 }
@@ -299,12 +309,8 @@ export default function ImageAnnotator() {
     const [previewAnnotation, setPreviewAnnotation] = useState<Annotation | null>(null);
 
     // ── text input state ─────────────────────────────────────────────────────
-    const [textInput, setTextInput] = useState<{
-        canvasX: number;
-        canvasY: number;
-        screenX: number;
-        screenY: number;
-    } | null>(null);
+    const [textInput, setTextInput] = useState<TextInputState | null>(null);
+    const [fileName, setFileName] = useState('image');
 
     // ── selection state ──────────────────────────────────────────────────────
     const [selectedAnnotationId, setSelectedAnnotationId] = useState<string | null>(null);
@@ -380,8 +386,18 @@ export default function ImageAnnotator() {
     // Image loading
     // ─────────────────────────────────────────────────────────────────────────
 
+    // Revoke the object URL when the image is replaced or on unmount
+    useEffect(() => {
+        if (!imageSrc) return;
+        return () => URL.revokeObjectURL(imageSrc);
+    }, [imageSrc]);
+
     const loadImage = useCallback((src: string) => {
         const img = new Image();
+        img.onerror = () => {
+            toast.error('Could not load this image.');
+            setImageSrc(null);
+        };
         img.onload = () => {
             setImageEl(img);
             const canvas = canvasRef.current;
@@ -392,6 +408,8 @@ export default function ImageAnnotator() {
             setHistory([[]]);
             setHistoryIdx(0);
             setPreviewAnnotation(null);
+            setSelectedAnnotationId(null);
+            setTextInput(null);
             setZoom(1);
         };
         img.src = src;
@@ -403,13 +421,10 @@ export default function ImageAnnotator() {
                 toast.error('Please upload a valid image file.');
                 return;
             }
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const src = e.target?.result as string;
-                setImageSrc(src);
-                loadImage(src);
-            };
-            reader.readAsDataURL(file);
+            const src = URL.createObjectURL(file);
+            setFileName(file.name.replace(/\.[^/.]+$/, '') || 'image');
+            setImageSrc(src);
+            loadImage(src);
         },
         [loadImage],
     );
@@ -434,10 +449,21 @@ export default function ImageAnnotator() {
     // Keyboard handlers
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            const tag = document.activeElement?.tagName.toLowerCase();
+            if (tag === 'input' || tag === 'textarea') return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                if (e.shiftKey) redo();
+                else undo();
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                e.preventDefault();
+                redo();
+                return;
+            }
             if (e.key === 'Delete' || e.key === 'Backspace') {
                 if (activeTool === 'select' && selectedAnnotationId) {
-                    const tag = document.activeElement?.tagName.toLowerCase();
-                    if (tag === 'input' || tag === 'textarea') return;
 
                     const newAnns = annotations.filter(a => a.id !== selectedAnnotationId);
                     pushHistory(newAnns);
@@ -447,10 +473,13 @@ export default function ImageAnnotator() {
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [activeTool, selectedAnnotationId, annotations, pushHistory]);
+    }, [activeTool, selectedAnnotationId, annotations, pushHistory, undo, redo]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop: (files) => { if (files[0]) handleFile(files[0]); },
+        onDrop: (files) => {
+            if (files[0]) handleFile(files[0]);
+            else toast.error('Please upload a valid image file.');
+        },
         accept: { 'image/*': [] },
         multiple: false,
         noClick: !!imageSrc,
@@ -462,7 +491,7 @@ export default function ImageAnnotator() {
     // ─────────────────────────────────────────────────────────────────────────
 
     const getCanvasPoint = useCallback((e: React.PointerEvent<HTMLCanvasElement>): Point => {
-        const canvas = canvasRef.current!;
+        const canvas = e.currentTarget;
         const rect = canvas.getBoundingClientRect();
         return {
             x: ((e.clientX - rect.left) / rect.width) * canvas.width,
@@ -470,14 +499,16 @@ export default function ImageAnnotator() {
         };
     }, []);
 
-    const getScreenPoint = useCallback((e: React.PointerEvent<HTMLCanvasElement>): { screenX: number; screenY: number } => {
-        const canvas = canvasRef.current!;
+    // Position inside the zoomed wrapper (its CSS pixels are scaled by `zoom`)
+    const getScreenPoint = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
+        const canvas = e.currentTarget;
         const rect = canvas.getBoundingClientRect();
         return {
-            screenX: e.clientX - rect.left,
-            screenY: e.clientY - rect.top,
+            screenX: (e.clientX - rect.left) / zoom,
+            screenY: (e.clientY - rect.top) / zoom,
+            scale: rect.width / zoom / canvas.width,
         };
-    }, []);
+    }, [zoom]);
 
     // ─────────────────────────────────────────────────────────────────────────
     // Annotation ID
@@ -504,16 +535,14 @@ export default function ImageAnnotator() {
                 e.currentTarget.setPointerCapture(e.pointerId);
                 isDrawing.current = true;
                 drawStart.current = pt;
-                const initial = annotations.find((a) => a.id === hitId);
-                draggedAnnotationInitial.current = initial ? JSON.parse(JSON.stringify(initial)) : null;
+                draggedAnnotationInitial.current = annotations.find((a) => a.id === hitId) ?? null;
             }
             return;
         }
 
         if (activeTool === 'text') {
             const pt = getCanvasPoint(e);
-            const { screenX, screenY } = getScreenPoint(e);
-            setTextInput({ canvasX: pt.x, canvasY: pt.y, screenX, screenY });
+            setTextInput({ canvasX: pt.x, canvasY: pt.y, ...getScreenPoint(e) });
             return;
         }
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -537,24 +566,22 @@ export default function ImageAnnotator() {
                 const initial = draggedAnnotationInitial.current;
                 
                 const shiftPoint = (p: Point) => ({ x: p.x + dx, y: p.y + dy });
-                const moved = JSON.parse(JSON.stringify(initial)) as Annotation;
-
-                switch (moved.type) {
+                let moved: Annotation;
+                switch (initial.type) {
                     case 'arrow':
                     case 'line':
                     case 'rectangle':
                     case 'sensor':
-                        (moved as ArrowAnnotation | LineAnnotation | RectangleAnnotation | SensorAnnotation).start = shiftPoint((initial as ArrowAnnotation | LineAnnotation | RectangleAnnotation | SensorAnnotation).start);
-                        (moved as ArrowAnnotation | LineAnnotation | RectangleAnnotation | SensorAnnotation).end = shiftPoint((initial as ArrowAnnotation | LineAnnotation | RectangleAnnotation | SensorAnnotation).end);
+                        moved = { ...initial, start: shiftPoint(initial.start), end: shiftPoint(initial.end) };
                         break;
                     case 'ellipse':
-                        (moved as EllipseAnnotation).center = shiftPoint((initial as EllipseAnnotation).center);
+                        moved = { ...initial, center: shiftPoint(initial.center) };
                         break;
                     case 'freehand':
-                        (moved as FreehandAnnotation).points = (initial as FreehandAnnotation).points.map(shiftPoint);
+                        moved = { ...initial, points: initial.points.map(shiftPoint) };
                         break;
                     case 'text':
-                        (moved as TextAnnotation).position = shiftPoint((initial as TextAnnotation).position);
+                        moved = { ...initial, position: shiftPoint(initial.position) };
                         break;
                 }
                 
@@ -567,27 +594,27 @@ export default function ImageAnnotator() {
 
         switch (activeTool) {
             case 'arrow':
-                preview = { id: '__preview__', type: 'arrow', color: activeColor, strokeWidth, start, end: pt } as ArrowAnnotation;
+                preview = { id: '__preview__', type: 'arrow', color: activeColor, strokeWidth, start, end: pt };
                 break;
             case 'rectangle':
-                preview = { id: '__preview__', type: 'rectangle', color: activeColor, strokeWidth, start, end: pt, fill: fillShape, fillOpacity } as RectangleAnnotation;
+                preview = { id: '__preview__', type: 'rectangle', color: activeColor, strokeWidth, start, end: pt, fill: fillShape, fillOpacity };
                 break;
             case 'ellipse': {
                 const cx = (start.x + pt.x) / 2;
                 const cy = (start.y + pt.y) / 2;
-                preview = { id: '__preview__', type: 'ellipse', color: activeColor, strokeWidth, center: { x: cx, y: cy }, radiusX: Math.abs(pt.x - start.x) / 2, radiusY: Math.abs(pt.y - start.y) / 2, fill: fillShape, fillOpacity } as EllipseAnnotation;
+                preview = { id: '__preview__', type: 'ellipse', color: activeColor, strokeWidth, center: { x: cx, y: cy }, radiusX: Math.abs(pt.x - start.x) / 2, radiusY: Math.abs(pt.y - start.y) / 2, fill: fillShape, fillOpacity };
                 break;
             }
             case 'line':
-                preview = { id: '__preview__', type: 'line', color: activeColor, strokeWidth, start, end: pt } as LineAnnotation;
+                preview = { id: '__preview__', type: 'line', color: activeColor, strokeWidth, start, end: pt };
                 break;
             case 'freehand': {
                 currentFreehand.current.push(pt);
-                preview = { id: '__preview__', type: 'freehand', color: activeColor, strokeWidth, points: [...currentFreehand.current] } as FreehandAnnotation;
+                preview = { id: '__preview__', type: 'freehand', color: activeColor, strokeWidth, points: [...currentFreehand.current] };
                 break;
             }
             case 'sensor':
-                preview = { id: '__preview__', type: 'sensor', color: activeColor, strokeWidth, start, end: pt } as SensorAnnotation;
+                preview = { id: '__preview__', type: 'sensor', color: activeColor, strokeWidth, start, end: pt };
                 break;
             default:
                 break;
@@ -618,14 +645,14 @@ export default function ImageAnnotator() {
                 const dx = pt.x - start.x;
                 const dy = pt.y - start.y;
                 if (Math.hypot(dx, dy) < 5) break;
-                newAnn = { id: nextId(), type: 'arrow', color: activeColor, strokeWidth, start, end: pt } as ArrowAnnotation;
+                newAnn = { id: nextId(), type: 'arrow', color: activeColor, strokeWidth, start, end: pt };
                 break;
             }
             case 'rectangle': {
                 const w = Math.abs(pt.x - start.x);
                 const h = Math.abs(pt.y - start.y);
                 if (w < 4 || h < 4) break;
-                newAnn = { id: nextId(), type: 'rectangle', color: activeColor, strokeWidth, start, end: pt, fill: fillShape, fillOpacity } as RectangleAnnotation;
+                newAnn = { id: nextId(), type: 'rectangle', color: activeColor, strokeWidth, start, end: pt, fill: fillShape, fillOpacity };
                 break;
             }
             case 'ellipse': {
@@ -634,19 +661,19 @@ export default function ImageAnnotator() {
                 if (rx < 4 || ry < 4) break;
                 const cx = (start.x + pt.x) / 2;
                 const cy = (start.y + pt.y) / 2;
-                newAnn = { id: nextId(), type: 'ellipse', color: activeColor, strokeWidth, center: { x: cx, y: cy }, radiusX: rx, radiusY: ry, fill: fillShape, fillOpacity } as EllipseAnnotation;
+                newAnn = { id: nextId(), type: 'ellipse', color: activeColor, strokeWidth, center: { x: cx, y: cy }, radiusX: rx, radiusY: ry, fill: fillShape, fillOpacity };
                 break;
             }
             case 'line': {
                 const dx = pt.x - start.x;
                 const dy = pt.y - start.y;
                 if (Math.hypot(dx, dy) < 5) break;
-                newAnn = { id: nextId(), type: 'line', color: activeColor, strokeWidth, start, end: pt } as LineAnnotation;
+                newAnn = { id: nextId(), type: 'line', color: activeColor, strokeWidth, start, end: pt };
                 break;
             }
             case 'freehand': {
                 if (currentFreehand.current.length < 2) break;
-                newAnn = { id: nextId(), type: 'freehand', color: activeColor, strokeWidth, points: [...currentFreehand.current] } as FreehandAnnotation;
+                newAnn = { id: nextId(), type: 'freehand', color: activeColor, strokeWidth, points: [...currentFreehand.current] };
                 currentFreehand.current = [];
                 break;
             }
@@ -654,7 +681,7 @@ export default function ImageAnnotator() {
                 const w = Math.abs(pt.x - start.x);
                 const h = Math.abs(pt.y - start.y);
                 if (w < 4 || h < 4) break;
-                newAnn = { id: nextId(), type: 'sensor', color: activeColor, strokeWidth, start, end: pt } as SensorAnnotation;
+                newAnn = { id: nextId(), type: 'sensor', color: activeColor, strokeWidth, start, end: pt };
                 break;
             }
             default:
@@ -665,6 +692,18 @@ export default function ImageAnnotator() {
             pushHistory([...annotations, newAnn]);
         }
     }, [activeTool, activeColor, strokeWidth, fillShape, fillOpacity, getCanvasPoint, nextId, pushHistory, annotations]);
+
+    const handlePointerCancel = useCallback(() => {
+        isDrawing.current = false;
+        currentFreehand.current = [];
+        setPreviewAnnotation(null);
+        const initial = draggedAnnotationInitial.current;
+        if (initial) {
+            // Undo an interrupted move
+            setAnnotations((prev) => prev.map((a) => (a.id === initial.id ? initial : a)));
+            draggedAnnotationInitial.current = null;
+        }
+    }, []);
 
     // Text submission
     const handleTextSubmit = useCallback((text: string) => {
@@ -693,6 +732,8 @@ export default function ImageAnnotator() {
 
     const resetImage = useCallback(() => {
         setImageSrc(null);
+        setSelectedAnnotationId(null);
+        setTextInput(null);
         setImageEl(null);
         setAnnotations([]);
         setHistory([[]]);
@@ -708,13 +749,23 @@ export default function ImageAnnotator() {
     const handleDownload = useCallback(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const url = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.download = 'annotated-image.png';
-        link.href = url;
-        link.click();
-        toast.success('Annotated image downloaded!');
-    }, []);
+        // Render once without the selection outline so it does not end up in the file
+        renderCanvas(annotations, null, null);
+        canvas.toBlob((blob) => {
+            renderCanvas(annotations, previewAnnotation, selectedAnnotationId);
+            if (!blob) {
+                toast.error('Could not export the image.');
+                return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = `${fileName}-annotated.png`;
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+            toast.success('Annotated image downloaded!');
+        }, 'image/png');
+    }, [renderCanvas, annotations, previewAnnotation, selectedAnnotationId, fileName]);
 
     // ─────────────────────────────────────────────────────────────────────────
     // Cursor
@@ -738,7 +789,7 @@ export default function ImageAnnotator() {
                             : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50',
                     )}
                 >
-                    <input {...getInputProps()} />
+                    <input {...getInputProps()} aria-label="Upload image" />
                     <div className="flex flex-col items-center justify-center text-center space-y-6">
                         <div className={cn(
                             'w-20 h-20 rounded-2xl flex items-center justify-center transition-all',
@@ -781,7 +832,10 @@ export default function ImageAnnotator() {
                 {TOOLS.map((t) => (
                     <button
                         key={t.id}
+                        type="button"
                         title={t.label}
+                        aria-label={t.label}
+                        aria-pressed={activeTool === t.id}
                         onClick={() => { setActiveTool(t.id); setTextInput(null); setSelectedAnnotationId(null); }}
                         className={cn(
                             'w-10 h-10 rounded-xl flex items-center justify-center border transition-all cursor-pointer',
@@ -798,7 +852,9 @@ export default function ImageAnnotator() {
 
                 {/* Undo */}
                 <button
-                    title="Undo"
+                    type="button"
+                    title="Undo (Ctrl+Z)"
+                    aria-label="Undo"
                     onClick={undo}
                     disabled={historyIdx === 0}
                     className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all"
@@ -808,7 +864,9 @@ export default function ImageAnnotator() {
 
                 {/* Redo */}
                 <button
-                    title="Redo"
+                    type="button"
+                    title="Redo (Ctrl+Shift+Z)"
+                    aria-label="Redo"
                     onClick={redo}
                     disabled={historyIdx >= history.length - 1}
                     className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all"
@@ -818,7 +876,9 @@ export default function ImageAnnotator() {
 
                 {/* Zoom In */}
                 <button
+                    type="button"
                     title="Zoom In"
+                    aria-label="Zoom in"
                     onClick={() => setZoom((z) => Math.min(z + 0.25, 4))}
                     className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition-all"
                 >
@@ -827,7 +887,9 @@ export default function ImageAnnotator() {
 
                 {/* Zoom Out */}
                 <button
+                    type="button"
                     title="Zoom Out"
+                    aria-label="Zoom out"
                     onClick={() => setZoom((z) => Math.max(z - 0.25, 0.25))}
                     className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition-all"
                 >
@@ -847,8 +909,11 @@ export default function ImageAnnotator() {
                         onPointerDown={handlePointerDown}
                         onPointerMove={handlePointerMove}
                         onPointerUp={handlePointerUp}
+                        onPointerCancel={handlePointerCancel}
                         className="block shadow-xl rounded-sm"
-                        style={{ cursor, maxWidth: '100%' }}
+                        style={{ cursor, maxWidth: '100%', touchAction: 'none' }}
+                        role="img"
+                        aria-label={`Annotation canvas for ${fileName}, ${annotations.length} annotations`}
                     />
                     {textInput && (
                         <TextInputOverlay
@@ -868,7 +933,9 @@ export default function ImageAnnotator() {
                     <Gear className="w-5 h-5 text-primary-600"  weight="duotone"/>
                     <h2 className="font-semibold text-sm">Settings</h2>
                     <button
+                        type="button"
                         title="New image"
+                        aria-label="Remove image and start over"
                         onClick={resetImage}
                         className="ml-auto p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 cursor-pointer transition-all"
                     >
@@ -883,8 +950,11 @@ export default function ImageAnnotator() {
                         {COLOR_PRESETS.map((c) => (
                             <button
                                 key={c}
+                                type="button"
                                 onClick={() => setActiveColor(c)}
                                 title={c}
+                                aria-label={`Color ${c}`}
+                                aria-pressed={activeColor.toLowerCase() === c.toLowerCase()}
                                 className={cn(
                                     'w-7 h-7 rounded-full border-2 cursor-pointer transition-all',
                                     activeColor === c ? 'border-primary-500 scale-110 shadow-md' : 'border-transparent hover:scale-105',
@@ -899,6 +969,7 @@ export default function ImageAnnotator() {
                         onChange={(e) => setActiveColor(e.target.value)}
                         className="w-full h-8 rounded cursor-pointer border border-gray-200"
                         title="Custom color"
+                        aria-label="Custom color"
                     />
                 </div>
 
@@ -934,8 +1005,12 @@ export default function ImageAnnotator() {
                 {(activeTool === 'rectangle' || activeTool === 'ellipse') && (
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Fill Shape</Label>
+                            <Label id="annotator-fill-label" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Fill Shape</Label>
                             <button
+                                type="button"
+                                role="switch"
+                                aria-checked={fillShape}
+                                aria-labelledby="annotator-fill-label"
                                 onClick={() => setFillShape((f) => !f)}
                                 className={cn(
                                     'w-10 h-5 rounded-full transition-colors cursor-pointer relative',

@@ -1,7 +1,7 @@
-
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { toast } from "sonner"
 import { useQrReader } from "../hooks/use-qr-reader"
 import { QrUploader } from "./qr-uploader"
 import { QrScanner } from "./qr-scanner"
@@ -12,6 +12,24 @@ import { Camera, UploadSimple, WarningCircle } from '@phosphor-icons/react/dist/
 export function QrReader() {
     const { result, isScanning, error, scanImage, clearResult, setResult } = useQrReader();
     const [mode, setMode] = useState<'upload' | 'camera' | null>(null);
+
+    // Paste an image (Ctrl/Cmd+V) anywhere on the page to scan it.
+    useEffect(() => {
+        if (result) return;
+        const onPaste = (e: ClipboardEvent) => {
+            const items = Array.from(e.clipboardData?.items ?? []);
+            const file = items.find((item) => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile();
+            if (!file) {
+                if (items.some((item) => item.kind === 'file')) toast.error('Pasted file is not an image.');
+                return;
+            }
+            e.preventDefault();
+            setMode('upload');
+            scanImage(file);
+        };
+        document.addEventListener('paste', onPaste);
+        return () => document.removeEventListener('paste', onPaste);
+    }, [result, scanImage]);
 
     const handleCameraScan = (data: string) => {
         setResult({
@@ -25,7 +43,7 @@ export function QrReader() {
     return (
         <div className="w-full space-y-8">
             {error && (mode === 'upload' || !mode) && (
-                <div className="max-w-4xl mx-auto p-4 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-3 text-red-700 animate-in fade-in slide-in-from-top-2 duration-300">
+                <div role="alert" className="max-w-4xl mx-auto p-4 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-3 text-red-700 animate-in fade-in slide-in-from-top-2 duration-300">
                     <WarningCircle className="w-5 h-5 shrink-0"  weight="duotone"/>
                     <p className="text-sm font-medium">{error}</p>
                 </div>
@@ -37,6 +55,7 @@ export function QrReader() {
                     {!mode && (
                         <div className="grid sm:grid-cols-2 gap-6">
                             <button
+                                type="button"
                                 onClick={() => setMode('camera')}
                                 className="group p-8 rounded-3xl border-2 border-dashed border-gray-200 bg-white hover:border-primary-500 hover:bg-primary-50/50 transition-all duration-300 cursor-pointer text-center space-y-4"
                             >
@@ -50,6 +69,7 @@ export function QrReader() {
                             </button>
 
                             <button
+                                type="button"
                                 onClick={() => setMode('upload')}
                                 className="group p-8 rounded-3xl border-2 border-dashed border-gray-200 bg-white hover:border-primary-500 hover:bg-primary-50/50 transition-all duration-300 cursor-pointer text-center space-y-4"
                             >
@@ -58,7 +78,7 @@ export function QrReader() {
                                 </div>
                                 <div className="space-y-1">
                                     <h3 className="font-bold text-gray-900 group-hover:text-primary-700">Upload Image</h3>
-                                    <p className="text-sm text-gray-500">Scan QR codes from saved images or screenshots</p>
+                                    <p className="text-sm text-gray-500">Scan QR codes from saved images or screenshots, or paste one</p>
                                 </div>
                             </button>
                         </div>

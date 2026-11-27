@@ -20,6 +20,7 @@ import {
     useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 
 interface ImageGridProps {
@@ -70,7 +71,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             </div>
 
             {/* Remove Button */}
-            <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                 <Button
                     variant="destructive"
                     size="icon"
@@ -80,18 +81,21 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
                         onRemove(image.id);
                     }}
                     onPointerDown={(e) => e.stopPropagation()} // Prevent drag start
+                    onKeyDown={(e) => e.stopPropagation()} // Keep Enter/Space from starting a keyboard drag
+                    aria-label={`Remove ${image.name}`}
                 >
                     <Trash className="w-3 h-3"  weight="duotone"/>
                 </Button>
             </div>
 
             {/* Image Preview */}
-            <div className="w-full h-full p-3 flex items-center justify-center bg-gray-50/50">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+            <div className="relative w-full h-full bg-gray-50/50">
+                <Image
                     src={image.preview}
                     alt={image.name}
-                    className="w-full h-full object-contain shadow-sm rounded-sm"
+                    fill
+                    unoptimized
+                    className="object-contain p-3"
                 />
             </div>
 

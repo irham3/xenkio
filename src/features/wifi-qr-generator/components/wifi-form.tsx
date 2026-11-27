@@ -1,6 +1,6 @@
 'use client';
 
-import { WifiConfig, WifiEncryption } from '../types';
+import { WifiConfig } from '../types';
 import { ENCRYPTION_OPTIONS } from '../constants';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -28,6 +28,8 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
                         value={wifi.ssid}
                         onChange={(e) => onChange({ ssid: e.target.value })}
                         placeholder="Enter WiFi network name"
+                        maxLength={32}
+                        autoComplete="off"
                         className="pl-10"
                     />
                 </div>
@@ -35,17 +37,18 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
 
             {/* Encryption Type */}
             <div className="space-y-2">
-                <Label>Security Type</Label>
-                <div className="grid grid-cols-3 gap-2">
+                <Label id="wifi-security-label">Security Type</Label>
+                <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="wifi-security-label">
                     {ENCRYPTION_OPTIONS.map((option) => (
                         <button
                             key={option.value}
-                            onClick={() => {
-                                onChange({ encryption: option.value as WifiEncryption });
-                                if (option.value === 'nopass') {
-                                    onChange({ encryption: option.value, password: '' });
-                                }
-                            }}
+                            type="button"
+                            aria-pressed={wifi.encryption === option.value}
+                            onClick={() => onChange(
+                                option.value === 'nopass'
+                                    ? { encryption: option.value, password: '' }
+                                    : { encryption: option.value }
+                            )}
                             className={cn(
                                 "px-3 py-2 text-sm rounded-md border transition-all",
                                 wifi.encryption === option.value
@@ -70,11 +73,14 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
                             value={wifi.password}
                             onChange={(e) => onChange({ password: e.target.value })}
                             placeholder="Enter WiFi password"
+                            maxLength={63}
+                            autoComplete="off"
                             className="pr-10"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                         >
                             {showPassword ? (

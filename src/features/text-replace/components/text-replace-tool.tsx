@@ -1,80 +1,14 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Copy, Check, Trash, Play, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { countWords } from '@/features/word-counter/lib/text-stats';
+import type { ReplaceRequest, ReplaceResponse } from '../lib/replace';
 
-function countWords(text: string): number {
-  if (!text.trim()) return 0;
-  return text.trim().split(/\s+/).length;
-}
-
-function performReplace(
-  text: string,
-  search: string,
-  replace: string,
-  useRegex: boolean,
-  caseSensitive: boolean,
-  replaceAll: boolean
-): { result: string; count: number } {
-  if (!text || !search) return { result: text, count: 0 };
-
-  let count = 0;
-
-  if (useRegex) {
-    try {
-      let flags = '';
-      if (replaceAll) flags += 'g';
-      if (!caseSensitive) flags += 'i';
-      const regex = new RegExp(search, flags);
-      const result = text.replace(regex, () => {
-        count++;
-        return replace;
-      });
-      return { result, count };
-    } catch (e) {
-      const message = e instanceof Error ? e.message : 'Invalid regex pattern';
-      toast.error(`Invalid regex: ${message}`);
-      return { result: text, count: 0 };
-    }
-  }
-
-  if (!replaceAll) {
-    const index = caseSensitive
-      ? text.indexOf(search)
-      : text.toLowerCase().indexOf(search.toLowerCase());
-
-    if (index === -1) return { result: text, count: 0 };
-
-    return {
-      result: text.slice(0, index) + replace + text.slice(index + search.length),
-      count: 1,
-    };
-  }
-
-  // Replace all without regex
-  let result = '';
-  let remaining = text;
-  const searchLen = search.length;
-
-  while (remaining.length > 0) {
-    const index = caseSensitive
-      ? remaining.indexOf(search)
-      : remaining.toLowerCase().indexOf(search.toLowerCase());
-
-    if (index === -1) {
-      result += remaining;
-      break;
-    }
-
-    result += remaining.slice(0, index) + replace;
-    remaining = remaining.slice(index + searchLen);
-    count++;
-  }
-
-  return { result, count };
-}
+// A pattern with catastrophic backtracking never finishes, so the worker gets a deadline.
+const TIMEOUT_MS = 5000;
 
 export function TextReplaceTool() {
   const [input, setInput] = useState<string>('');
@@ -86,9 +20,31 @@ export function TextReplaceTool() {
   const [caseSensitive, setCaseSensitive] = useState<boolean>(true);
   const [replaceAll, setReplaceAll] = useState<boolean>(true);
   const [matchCount, setMatchCount] = useState<number>(0);
+  const [error, setError] = useState<string>('');
+  const [isRunning, setIsRunning] = useState<boolean>(false);
+  const jobRef = useRef<{ worker: Worker; timer: number } | null>(null);
+
+  const stopJob = useCallback((): void => {
+    const job = jobRef.current;
+    if (!job) return;
+    window.clearTimeout(job.timer);
+    job.worker.terminate();
+    jobRef.current = null;
+    setIsRunning(false);
+  }, []);
+
+  useEffect(() => stopJob, [stopJob]);
+
+  const fail = useCallback((message: string): void => {
+    stopJob();
+    setError(message);
+    setOutput('');
+    setMatchCount(0);
+    toast.error(message);
+  }, [stopJob]);
 
   const handleReplace = useCallback((): void => {
-    if (!input.trim()) {
+    if (!input) {
       toast.error('Please enter some text first');
       return;
     }
@@ -96,22 +52,44 @@ export function TextReplaceTool() {
       toast.error('Please enter a search term');
       return;
     }
-    const { result, count } = performReplace(
-      input,
-      searchText,
-      replaceText,
+    stopJob();
+    setError('');
+    setIsRunning(true);
+
+    const worker = new Worker(new URL('../lib/replace.worker.ts', import.meta.url));
+    const timer = window.setTimeout(
+      () => fail('Stopped after 5 seconds. Simplify the pattern (nested quantifiers like (a+)+ are the usual cause) or use less text.'),
+      TIMEOUT_MS
+    );
+    jobRef.current = { worker, timer };
+
+    worker.onmessage = (event: MessageEvent<ReplaceResponse>) => {
+      const response = event.data;
+      if (!response.ok) {
+        fail(response.error);
+        return;
+      }
+      stopJob();
+      setOutput(response.result);
+      setMatchCount(response.count);
+      if (response.count > 0) {
+        toast.success(`Replaced ${response.count} occurrence${response.count > 1 ? 's' : ''}`);
+      } else {
+        toast.info('No matches found');
+      }
+    };
+    worker.onerror = () => fail('Replace failed. The text may be too large for this browser.');
+
+    const request: ReplaceRequest = {
+      text: input,
+      search: searchText,
+      replacement: replaceText,
       useRegex,
       caseSensitive,
-      replaceAll
-    );
-    setOutput(result);
-    setMatchCount(count);
-    if (count > 0) {
-      toast.success(`Replaced ${count} occurrence${count > 1 ? 's' : ''}`);
-    } else {
-      toast.info('No matches found');
-    }
-  }, [input, searchText, replaceText, useRegex, caseSensitive, replaceAll]);
+      replaceAll,
+    };
+    worker.postMessage(request);
+  }, [input, searchText, replaceText, useRegex, caseSensitive, replaceAll, stopJob, fail]);
 
   const handleCopy = useCallback(async (): Promise<void> => {
     if (!output) return;
@@ -126,12 +104,14 @@ export function TextReplaceTool() {
   }, [output]);
 
   const handleClear = useCallback((): void => {
+    stopJob();
+    setError('');
     setInput('');
     setSearchText('');
     setReplaceText('');
     setOutput('');
     setMatchCount(0);
-  }, []);
+  }, [stopJob]);
 
   return (
     <div className="w-full">
@@ -180,10 +160,21 @@ export function TextReplaceTool() {
               />
             </div>
           </div>
+          {error && (
+            <p role="alert" className="mt-2 text-xs text-error-600 break-words">
+              {error}
+            </p>
+          )}
+          {useRegex && (
+            <p className="mt-2 text-xs text-gray-500">
+              Use $1 or $&amp; for matched groups and \n or \t in the replacement. ^ and $ match at line breaks.
+            </p>
+          )}
           {/* Toggle Options */}
           <div className="flex flex-wrap gap-2 mt-3">
             <button
               onClick={() => setCaseSensitive(!caseSensitive)}
+              aria-pressed={caseSensitive}
               className={cn(
                 'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
                 caseSensitive
@@ -195,6 +186,7 @@ export function TextReplaceTool() {
             </button>
             <button
               onClick={() => setReplaceAll(!replaceAll)}
+              aria-pressed={replaceAll}
               className={cn(
                 'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
                 replaceAll
@@ -206,6 +198,7 @@ export function TextReplaceTool() {
             </button>
             <button
               onClick={() => setUseRegex(!useRegex)}
+              aria-pressed={useRegex}
               className={cn(
                 'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
                 useRegex
@@ -255,16 +248,16 @@ export function TextReplaceTool() {
             </div>
             <button
               onClick={handleReplace}
-              disabled={!input.trim() || !searchText}
+              disabled={!input || !searchText || isRunning}
               className={cn(
                 'w-full mt-3 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200',
-                input.trim() && searchText
+                input && searchText && !isRunning
                   ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
                   : 'bg-gray-100 text-gray-400 cursor-not-allowed'
               )}
             >
               <Play className="w-4 h-4"  weight="duotone"/>
-              Replace
+              {isRunning ? 'Replacing...' : 'Replace'}
             </button>
           </div>
 

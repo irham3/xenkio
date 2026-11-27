@@ -36,7 +36,7 @@ async function createEngine(): Promise<PyodideInterface> {
     const micropip = pyodide.pyimport('micropip');
     await micropip.install(['pdfminer.six==20260107', 'Pillow', 'python-docx', 'pypdf']);
     // pdfplumber also depends on pypdfium2, which has no WebAssembly wheel and is not needed here.
-    await micropip.install(['pdfplumber==0.11.11'], { deps: false });
+    await micropip.install.callKwargs(['pdfplumber==0.11.11'], { deps: false });
 
     const response = await fetch('/scripts/pdf-to-word/converter.py');
     if (!response.ok) throw new Error(`Could not load the converter script (${response.status}).`);

@@ -17,7 +17,11 @@ export interface ConversionResult {
 export type ConversionStatus = 'loading' | 'ready' | 'processing' | 'completed' | 'error';
 
 export interface MicropipInterface {
-    install: (pkg: string[], kwargs?: { deps: boolean }) => Promise<void>;
+    install: {
+        (pkg: string[]): Promise<void>;
+        /** Python keyword arguments: a plain second argument would be read positionally. */
+        callKwargs: (pkg: string[], kwargs: { deps: boolean }) => Promise<void>;
+    };
 }
 
 export interface PyodideInterface {

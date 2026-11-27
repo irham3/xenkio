@@ -2,8 +2,10 @@
 
 import { Play, Pause, ArrowCounterClockwise, ArrowLeft, ArrowsOut, ArrowsIn, Plus, Minus, CaretRight, CaretLeft, Clock } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useEffect, useRef, useMemo } from 'react';
+import { useShortcuts } from '@/features/timer/lib/shortcuts';
+import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
 import { TeleprompterConfig, TeleprompterState } from '../types';
-import { FONT_FAMILIES, estimateDuration } from '../lib/teleprompter-utils';
+import { FONT_FAMILIES, formatDuration, pxPerSecond } from '../lib/teleprompter-utils';
 
 interface TeleprompterDisplayProps {
     config: TeleprompterConfig;
@@ -12,8 +14,7 @@ interface TeleprompterDisplayProps {
     onTogglePlay: () => void;
     onReset: () => void;
     onBack: () => void;
-    onScroll: () => void;
-    onToggleFullscreen: (el: HTMLElement | null) => void;
+    onUserScroll: () => void;
     onFontSizeChange: (delta: number) => void;
     onSpeedChange: (delta: number) => void;
 }
@@ -25,57 +26,42 @@ export function TeleprompterDisplay({
     onTogglePlay,
     onReset,
     onBack,
-    onScroll,
-    onToggleFullscreen,
+    onUserScroll,
     onFontSizeChange,
     onSpeedChange,
 }: TeleprompterDisplayProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const progressBarRef = useRef<HTMLDivElement>(null);
+    const timeLeftRef = useRef<HTMLSpanElement>(null);
+    const fullscreen = useFullscreen(containerRef);
 
-    // Handle scroll progress
-    const handleScroll = useCallback(() => {
-        onScroll(); // Call hook's onScroll
-        if (scrollRef.current && progressBarRef.current) {
-            const { scrollTop, scrollHeight, clientHeight } = scrollRef.current;
-            const progress = (scrollTop / Math.max(1, scrollHeight - clientHeight)) * 100;
-            progressBarRef.current.style.width = `${Math.min(100, Math.max(0, progress))}%`;
-        }
-    }, [onScroll, scrollRef]);
-
-    // Keyboard shortcuts
-    const handleKeyDown = useCallback(
-        (e: KeyboardEvent) => {
-            // Avoid hijacking when user is typing in an input/textarea
-            const tag = (e.target as HTMLElement).tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-
-            if (e.key === ' ') {
-                e.preventDefault();
-                onTogglePlay();
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                onSpeedChange(1);
-            } else if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                onSpeedChange(-1);
-            } else if (e.key === '=' || e.key === '+') {
-                onFontSizeChange(4);
-            } else if (e.key === '-' || e.key === '_') {
-                onFontSizeChange(-4);
-            } else if (e.key === 'r' || e.key === 'R') {
-                onReset();
-            } else if (e.key === 'f' || e.key === 'F') {
-                onToggleFullscreen(containerRef.current);
-            }
-        },
-        [onTogglePlay, onSpeedChange, onFontSizeChange, onReset, onToggleFullscreen],
-    );
+    // Written straight to the DOM: this runs on every scrolled frame.
+    const updateReadout = useCallback(() => {
+        const el = scrollRef.current;
+        if (!el || !progressBarRef.current || !timeLeftRef.current) return;
+        const max = Math.max(0, el.scrollHeight - el.clientHeight);
+        const progress = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0;
+        progressBarRef.current.style.width = `${progress * 100}%`;
+        timeLeftRef.current.textContent = `${formatDuration((max - el.scrollTop) / pxPerSecond(config.scrollSpeed))} left`;
+    }, [scrollRef, config.scrollSpeed]);
 
     useEffect(() => {
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [handleKeyDown]);
+        updateReadout();
+        window.addEventListener('resize', updateReadout);
+        return () => window.removeEventListener('resize', updateReadout);
+    }, [updateReadout, config.fontSize, config.lineSpacing, config.script, fullscreen.isFullscreen]);
+
+    useShortcuts({
+        ' ': onTogglePlay,
+        arrowup: () => onSpeedChange(1),
+        arrowdown: () => onSpeedChange(-1),
+        '=': () => onFontSizeChange(4),
+        '+': () => onFontSizeChange(4),
+        '-': () => onFontSizeChange(-4),
+        _: () => onFontSizeChange(-4),
+        r: onReset,
+        f: fullscreen.toggle,
+    });
 
     // Format the script into individually wrapped words for highlighting
     const contentNodes = useMemo(() => {
@@ -85,11 +71,7 @@ export function TeleprompterDisplay({
                 return <span key={index}>{token}</span>;
             }
             return (
-                <span
-                    key={index}
-                    className="tele-word transition-all duration-200"
-                    style={{ opacity: 1 }}
-                >
+                <span key={index} className="tele-word">
                     {token}
                 </span>
             );
@@ -101,15 +83,12 @@ export function TeleprompterDisplay({
         if (!scrollRef.current) return;
         const observer = new IntersectionObserver(
             (entries) => {
+                // Text shadow only: changing size or display would reflow the script mid-scroll.
                 entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        (entry.target as HTMLElement).style.textShadow = '0 0 1px currentColor, 0 0 2px currentColor';
-                        // Add a subtle scaling without disrupting line flow
-                        (entry.target as HTMLElement).style.transform = 'scale(1.05)';
-                        (entry.target as HTMLElement).style.display = 'inline-block';
-                    } else {
-                        (entry.target as HTMLElement).style.textShadow = 'none';
-                        (entry.target as HTMLElement).style.transform = 'scale(1)';
+                    if (entry.target instanceof HTMLElement) {
+                        entry.target.style.textShadow = entry.isIntersecting
+                            ? '0 0 1px currentColor, 0 0 2px currentColor'
+                            : '';
                     }
                 });
             },
@@ -139,13 +118,11 @@ export function TeleprompterDisplay({
         maxWidth: '100%',
     };
 
-    const estimatedTime = estimateDuration(config.script, config.scrollSpeed);
-
     return (
         <div
             ref={containerRef}
-            className="relative w-full flex flex-col"
-            style={{ backgroundColor: config.backgroundColor, minHeight: '100vh' }}
+            className="fixed inset-0 z-[100] flex flex-col"
+            style={{ backgroundColor: config.backgroundColor }}
         >
             {/* Top controls bar */}
             <div
@@ -162,13 +139,13 @@ export function TeleprompterDisplay({
                 </button>
 
                 <div className="flex items-center gap-2">
-                    {/* Estimated time */}
+                    {/* Scroll time left */}
                     <div
                         className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl"
                         style={{ border: `1.5px solid ${config.textColor}22`, color: `${config.textColor}88` }}
                     >
                         <Clock className="w-3.5 h-3.5"  weight="duotone"/>
-                        <span className="text-xs font-mono">{estimatedTime}</span>
+                        <span ref={timeLeftRef} className="text-xs font-mono" />
                     </div>
 
                     {/* Font size controls */}
@@ -181,6 +158,7 @@ export function TeleprompterDisplay({
                             className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                             title="Decrease font size (–)"
+                            aria-label="Decrease font size"
                         >
                             <Minus className="w-3.5 h-3.5"  weight="duotone"/>
                         </button>
@@ -195,6 +173,7 @@ export function TeleprompterDisplay({
                             className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                             title="Increase font size (+)"
+                            aria-label="Increase font size"
                         >
                             <Plus className="w-3.5 h-3.5"  weight="duotone"/>
                         </button>
@@ -210,6 +189,7 @@ export function TeleprompterDisplay({
                             className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                             title="Slow down (↓)"
+                            aria-label="Slow down"
                         >
                             <Minus className="w-3.5 h-3.5"  weight="duotone"/>
                         </button>
@@ -224,6 +204,7 @@ export function TeleprompterDisplay({
                             className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                             title="Speed up (↑)"
+                            aria-label="Speed up"
                         >
                             <Plus className="w-3.5 h-3.5"  weight="duotone"/>
                         </button>
@@ -235,23 +216,27 @@ export function TeleprompterDisplay({
                         className="p-2 rounded-xl hover:opacity-70 transition-opacity"
                         style={{ color: config.textColor, border: `1.5px solid ${config.textColor}33` }}
                         title="Restart (R)"
+                        aria-label="Restart"
                     >
                         <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
                     </button>
 
                     {/* Fullscreen */}
-                    <button
-                        onClick={() => onToggleFullscreen(containerRef.current)}
-                        className="p-2 rounded-xl hover:opacity-70 transition-opacity"
-                        style={{ color: config.textColor, border: `1.5px solid ${config.textColor}33` }}
-                        title={state.isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
-                    >
-                        {state.isFullscreen ? (
-                            <ArrowsIn className="w-4 h-4"  weight="duotone"/>
-                        ) : (
-                            <ArrowsOut className="w-4 h-4"  weight="duotone"/>
-                        )}
-                    </button>
+                    {fullscreen.isSupported && (
+                        <button
+                            onClick={fullscreen.toggle}
+                            className="p-2 rounded-xl hover:opacity-70 transition-opacity"
+                            style={{ color: config.textColor, border: `1.5px solid ${config.textColor}33` }}
+                            title={fullscreen.isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
+                            aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                        >
+                            {fullscreen.isFullscreen ? (
+                                <ArrowsIn className="w-4 h-4"  weight="duotone"/>
+                            ) : (
+                                <ArrowsOut className="w-4 h-4"  weight="duotone"/>
+                            )}
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -270,7 +255,7 @@ export function TeleprompterDisplay({
                     className="text-center text-xs py-1.5 flex-shrink-0 font-semibold tracking-wide"
                     style={{ backgroundColor: `${config.textColor}18`, color: `${config.textColor}cc` }}
                 >
-                    ⟺ MIRROR MODE — text appears reversed. Use a physical mirror or reflective glass to read correctly.
+                    Mirror mode: text appears reversed. Read it through a mirror or beam splitter glass.
                 </div>
             )}
 
@@ -278,19 +263,21 @@ export function TeleprompterDisplay({
             {state.countdown !== null && (
                 <div className="absolute inset-x-0 inset-y-0 z-50 flex items-center justify-center pointer-events-none mt-20">
                     <div
-                        className="text-9xl font-bold animate-pulse drop-shadow-2xl bg-black/40 backdrop-blur px-8 py-4 rounded-3xl"
+                        className="text-9xl font-bold motion-safe:animate-pulse drop-shadow-2xl bg-black/40 backdrop-blur px-8 py-4 rounded-3xl"
                         style={{ color: config.textColor }}
                     >
-                        {state.countdown > 0 ? state.countdown : 'GO!'}
+                        {state.countdown}
                     </div>
                 </div>
             )}
 
             {/* Scrollable text area */}
             <div
-                ref={scrollRef as React.RefObject<HTMLDivElement>}
-                onScroll={handleScroll}
-                className="flex-1 overflow-y-auto overflow-x-hidden px-8 md:px-16 lg:px-32"
+                ref={scrollRef}
+                onScroll={updateReadout}
+                onWheel={onUserScroll}
+                onTouchMove={onUserScroll}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain overflow-x-hidden px-8 md:px-16 lg:px-32"
                 style={{ scrollBehavior: 'auto' }}
             >
                 {/* Top spacer so text starts at bottom */}
@@ -347,8 +334,8 @@ export function TeleprompterDisplay({
                     )}
                 </button>
                 {/* Keyboard shortcut hint */}
-                {!state.isFullscreen && (
-                    <p className="text-xs" style={{ color: `${config.textColor}44` }}>
+                {!fullscreen.isFullscreen && (
+                    <p className="hidden md:block text-xs" style={{ color: `${config.textColor}44` }}>
                         Space: play/pause · ↑↓: speed · +−: font · R: restart · F: fullscreen
                     </p>
                 )}

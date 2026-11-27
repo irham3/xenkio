@@ -5,10 +5,14 @@ import { useTeleprompter } from '@/features/teleprompter/hooks/use-teleprompter'
 import { TeleprompterSetup } from '@/features/teleprompter/components/teleprompter-setup';
 import { TeleprompterDisplay } from '@/features/teleprompter/components/teleprompter-display';
 import { ReadingDisplay } from '@/features/teleprompter/components/reading-display';
+import { FONT_SIZE, SCROLL_SPEED } from '@/features/teleprompter/lib/storage';
+
+const clamp = (value: number, { min, max }: { min: number; max: number }) => Math.min(max, Math.max(min, value));
 
 export default function TeleprompterClient() {
     const {
         config,
+        mode,
         state,
         scrollRef,
         updateConfig,
@@ -16,28 +20,27 @@ export default function TeleprompterClient() {
         startReading,
         backToSetup,
         togglePlay,
+        pause,
         resetScroll,
-        onScroll,
         goNext,
         goPrev,
-        toggleFullscreen,
     } = useTeleprompter();
 
     const handleFontSizeChange = useCallback(
         (delta: number) => {
-            updateConfig({ fontSize: Math.min(120, Math.max(20, config.fontSize + delta)) });
+            updateConfig({ fontSize: clamp(config.fontSize + delta, FONT_SIZE) });
         },
         [config.fontSize, updateConfig],
     );
 
     const handleSpeedChange = useCallback(
         (delta: number) => {
-            updateConfig({ scrollSpeed: Math.min(10, Math.max(1, config.scrollSpeed + delta)) });
+            updateConfig({ scrollSpeed: clamp(config.scrollSpeed + delta, SCROLL_SPEED) });
         },
         [config.scrollSpeed, updateConfig],
     );
 
-    if (config.mode === 'teleprompter') {
+    if (mode === 'teleprompter') {
         return (
             <TeleprompterDisplay
                 config={config}
@@ -46,15 +49,14 @@ export default function TeleprompterClient() {
                 onTogglePlay={togglePlay}
                 onReset={resetScroll}
                 onBack={backToSetup}
-                onScroll={onScroll}
-                onToggleFullscreen={toggleFullscreen}
+                onUserScroll={pause}
                 onFontSizeChange={handleFontSizeChange}
                 onSpeedChange={handleSpeedChange}
             />
         );
     }
 
-    if (config.mode === 'reading') {
+    if (mode === 'reading') {
         return (
             <ReadingDisplay
                 config={config}
@@ -62,7 +64,6 @@ export default function TeleprompterClient() {
                 onNext={goNext}
                 onPrev={goPrev}
                 onBack={backToSetup}
-                onToggleFullscreen={toggleFullscreen}
                 onFontSizeChange={handleFontSizeChange}
             />
         );

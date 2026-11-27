@@ -1,6 +1,8 @@
 'use client';
 
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef } from 'react';
+import { useShortcuts } from '@/features/timer/lib/shortcuts';
+import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
 import { CaretLeft, CaretRight, ArrowLeft, ArrowsOut, ArrowsIn, Plus, Minus } from '@phosphor-icons/react/dist/ssr';
 import { TeleprompterConfig, TeleprompterState } from '../types';
 import { FONT_FAMILIES } from '../lib/teleprompter-utils';
@@ -11,7 +13,6 @@ interface ReadingDisplayProps {
     onNext: () => void;
     onPrev: () => void;
     onBack: () => void;
-    onToggleFullscreen: (el: HTMLElement | null) => void;
     onFontSizeChange: (delta: number) => void;
 }
 
@@ -21,7 +22,6 @@ export function ReadingDisplay({
     onNext,
     onPrev,
     onBack,
-    onToggleFullscreen,
     onFontSizeChange,
 }: ReadingDisplayProps) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -32,24 +32,20 @@ export function ReadingDisplay({
     const isLast = segments.length === 0 || currentSegmentIndex >= segments.length - 1;
     const progress = segments.length > 0 ? ((currentSegmentIndex + 1) / segments.length) * 100 : 0;
 
-    // Keyboard navigation
-    const handleKeyDown = useCallback(
-        (e: KeyboardEvent) => {
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
-                e.preventDefault();
-                if (!isLast) onNext();
-            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                if (!isFirst) onPrev();
-            }
-        },
-        [isLast, isFirst, onNext, onPrev],
-    );
+    const fullscreen = useFullscreen(containerRef);
+    const dotStart = Math.max(0, Math.min(currentSegmentIndex - 4, segments.length - 10));
 
-    useEffect(() => {
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [handleKeyDown]);
+    // PageUp and PageDown are what presentation clickers send.
+    useShortcuts({
+        arrowright: onNext,
+        arrowdown: onNext,
+        pagedown: onNext,
+        ' ': onNext,
+        arrowleft: onPrev,
+        arrowup: onPrev,
+        pageup: onPrev,
+        f: fullscreen.toggle,
+    });
 
     // Touch/swipe support
     const touchStartX = useRef<number | null>(null);
@@ -88,8 +84,8 @@ export function ReadingDisplay({
     return (
         <div
             ref={containerRef}
-            className="relative w-full flex flex-col select-none"
-            style={{ backgroundColor: config.backgroundColor, minHeight: '100vh' }}
+            className="fixed inset-0 z-[100] flex flex-col select-none"
+            style={{ backgroundColor: config.backgroundColor }}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
         >
@@ -123,6 +119,7 @@ export function ReadingDisplay({
                     >
                         <button
                             onClick={() => onFontSizeChange(-4)}
+                            aria-label="Decrease font size"
                             className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                         >
@@ -136,6 +133,7 @@ export function ReadingDisplay({
                         </span>
                         <button
                             onClick={() => onFontSizeChange(4)}
+                            aria-label="Increase font size"
                             className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                         >
@@ -144,17 +142,21 @@ export function ReadingDisplay({
                     </div>
 
                     {/* Fullscreen */}
-                    <button
-                        onClick={() => onToggleFullscreen(containerRef.current)}
-                        className="p-2 rounded-xl hover:opacity-70 transition-opacity"
-                        style={{ color: config.textColor, border: `1.5px solid ${config.textColor}33` }}
-                    >
-                        {state.isFullscreen ? (
-                            <ArrowsIn className="w-4 h-4"  weight="duotone"/>
-                        ) : (
-                            <ArrowsOut className="w-4 h-4"  weight="duotone"/>
-                        )}
-                    </button>
+                    {fullscreen.isSupported && (
+                        <button
+                            onClick={fullscreen.toggle}
+                            className="p-2 rounded-xl hover:opacity-70 transition-opacity"
+                            style={{ color: config.textColor, border: `1.5px solid ${config.textColor}33` }}
+                            title={fullscreen.isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
+                            aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                        >
+                            {fullscreen.isFullscreen ? (
+                                <ArrowsIn className="w-4 h-4"  weight="duotone"/>
+                            ) : (
+                                <ArrowsOut className="w-4 h-4"  weight="duotone"/>
+                            )}
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -171,7 +173,7 @@ export function ReadingDisplay({
             </div>
 
             {/* Text content */}
-            <div className={`flex-1 flex flex-col overflow-y-auto overflow-x-hidden px-8 md:px-16 lg:px-32 ${config.mirror ? '-scale-x-100' : ''}`}>
+            <div key={currentSegmentIndex} className={`flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain overflow-x-hidden px-8 md:px-16 lg:px-32 ${config.mirror ? '-scale-x-100' : ''}`}>
                 <div className="m-auto w-full max-w-5xl py-12">
                     <p style={textStyle}>{currentSegment}</p>
                 </div>
@@ -185,6 +187,7 @@ export function ReadingDisplay({
                 <button
                     onClick={onPrev}
                     disabled={isFirst}
+                    aria-label="Previous"
                     className="flex items-center gap-2 px-6 py-4 rounded-2xl text-base font-bold transition-all hover:scale-105 active:scale-95 disabled:opacity-30 disabled:hover:scale-100 disabled:cursor-not-allowed"
                     style={{
                         backgroundColor: `${config.textColor}22`,
@@ -198,19 +201,22 @@ export function ReadingDisplay({
 
                 {/* Dot indicators (max 10 shown) */}
                 <div className="flex items-center gap-1.5 overflow-hidden max-w-[200px]">
-                    {segments.slice(0, 10).map((_, i) => (
-                        <div
-                            key={i}
-                            className="rounded-full flex-shrink-0 transition-all"
-                            style={{
-                                width: i === currentSegmentIndex ? 10 : 6,
-                                height: i === currentSegmentIndex ? 10 : 6,
-                                backgroundColor: config.textColor,
-                                opacity: i === currentSegmentIndex ? 0.9 : 0.3,
-                            }}
-                        />
-                    ))}
-                    {segments.length > 10 && (
+                    {segments.slice(dotStart, dotStart + 10).map((_, offset) => {
+                        const i = dotStart + offset;
+                        return (
+                            <div
+                                key={i}
+                                className="rounded-full flex-shrink-0 transition-all"
+                                style={{
+                                    width: i === currentSegmentIndex ? 10 : 6,
+                                    height: i === currentSegmentIndex ? 10 : 6,
+                                    backgroundColor: config.textColor,
+                                    opacity: i === currentSegmentIndex ? 0.9 : 0.3,
+                                }}
+                            />
+                        );
+                    })}
+                    {segments.length > dotStart + 10 && (
                         <span className="text-xs ml-1" style={{ color: config.textColor, opacity: 0.5 }}>
                             …
                         </span>
@@ -220,6 +226,7 @@ export function ReadingDisplay({
                 <button
                     onClick={onNext}
                     disabled={isLast}
+                    aria-label="Next"
                     className="flex items-center gap-2 px-6 py-4 rounded-2xl text-base font-bold transition-all hover:scale-105 active:scale-95 disabled:opacity-30 disabled:hover:scale-100 disabled:cursor-not-allowed"
                     style={{
                         backgroundColor: config.textColor,
@@ -232,7 +239,7 @@ export function ReadingDisplay({
             </div>
 
             {/* Keyboard hint */}
-            {!state.isFullscreen && (
+            {!fullscreen.isFullscreen && (
                 <p
                     className="text-center text-xs pb-4 flex-shrink-0"
                     style={{ color: config.textColor, opacity: 0.4 }}

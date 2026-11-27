@@ -40,10 +40,11 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                             {isDragActive ? "Drop your document here" : "Select document to convert"}
                         </h3>
                         <p className="text-gray-500">
-                            or drag and drop your file here (PDF, Word, Excel, PPTX, etc.)
+                            or drag and drop your file here (PDF, DOCX, XLSX, PPTX, HTML, CSV and more)
                         </p>
                     </div>
-                    <Button size="lg" className="mt-4" onClick={openDialog} type="button">
+                    {/* The click bubbles to the drop area, which opens the file dialog once. */}
+                    <Button size="lg" className="mt-4" type="button">
                         <FileText className="w-4 h-4 mr-2"  weight="duotone"/>
                         Choose File
                     </Button>
@@ -59,14 +60,15 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                         <h4 className="text-sm font-medium text-gray-900">Dependency Loading Strategy</h4>
                         <p className="text-xs text-gray-500">
                             {strategy === 'preload' 
-                                ? "Preloads MarkItDown (~50MB) for instant conversions." 
-                                : "Dynamically downloads tiny parsers per format. Saves bandwidth."}
+                                ? "Downloads MarkItDown up front. Needed for EPUB and ZIP." 
+                                : "Downloads a small parser per format when needed."}
                         </p>
                     </div>
                 </div>
                 <select 
+                    aria-label="Dependency loading strategy"
                     value={strategy}
-                    onChange={(e) => onStrategyChange(e.target.value as LoadingStrategy)}
+                    onChange={(e) => onStrategyChange(e.target.value === 'lazy' ? 'lazy' : 'preload')}
                     className="text-sm border border-gray-200 bg-white rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
                 >
                     <option value="preload">Preload All (Recommended)</option>

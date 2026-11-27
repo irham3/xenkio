@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useSyncExternalStore } from "react"
 import { useDropzone } from "react-dropzone"
 import { DocumentUploader } from "@/features/doc-to-md/components/document-uploader"
 import { ConversionPanel } from "@/features/doc-to-md/components/conversion-panel"
@@ -9,24 +9,35 @@ import { DocFileState, LoadingStrategy } from "@/features/doc-to-md/types"
 import { toast } from "sonner"
 import { v4 as uuidv4 } from "uuid"
 
+const STRATEGY_KEY = "docToMdStrategy"
+
+function readStoredStrategy(): LoadingStrategy {
+    try {
+        return localStorage.getItem(STRATEGY_KEY) === "lazy" ? "lazy" : "preload"
+    } catch {
+        return "preload"
+    }
+}
+
+const subscribeToNothing = () => () => {}
+
 export function DocToMdClient({ title, description }: { title?: string, description?: string }) {
     const [files, setFiles] = useState<DocFileState[]>([])
-    const [strategy, setStrategy] = useState<LoadingStrategy>(() => {
-        if (typeof window !== 'undefined') {
-            const saved = localStorage.getItem('docToMdStrategy')
-            if (saved === 'preload' || saved === 'lazy') {
-                return saved
-            }
-        }
-        return 'preload'
-    })
+    // The server snapshot keeps hydration consistent; the stored choice applies right after.
+    const storedStrategy = useSyncExternalStore<LoadingStrategy>(subscribeToNothing, readStoredStrategy, () => "preload")
+    const [chosenStrategy, setChosenStrategy] = useState<LoadingStrategy | null>(null)
+    const strategy = chosenStrategy ?? storedStrategy
 
     const handleStrategyChange = (newStrategy: LoadingStrategy) => {
-        setStrategy(newStrategy)
-        localStorage.setItem('docToMdStrategy', newStrategy)
+        setChosenStrategy(newStrategy)
+        try {
+            localStorage.setItem(STRATEGY_KEY, newStrategy)
+        } catch {
+            // Storage is blocked: the choice lasts for this visit only.
+        }
     }
 
-    const { pyodideStatus, pyodideError, convertFile } = useDocToMd(strategy)
+    const { engineStatus, engineError, convertFile } = useDocToMd(strategy)
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         if (acceptedFiles.length > 0) {
@@ -57,6 +68,10 @@ export function DocToMdClient({ title, description }: { title?: string, descript
     const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
         onDrop,
         noClick: true,
+        noKeyboard: true,
+        onDropRejected: (rejections) => {
+            toast.error(`Could not add ${rejections.length} unsupported ${rejections.length === 1 ? "file" : "files"}.`)
+        },
         accept: {
             // PDF
             'application/pdf': ['.pdf'],
@@ -130,8 +145,8 @@ export function DocToMdClient({ title, description }: { title?: string, descript
                 <ConversionPanel
                     files={files}
                     setFiles={setFiles}
-                    pyodideStatus={pyodideStatus}
-                    pyodideError={pyodideError}
+                    engineStatus={engineStatus}
+                    engineError={engineError}
                     convertFile={convertFile}
                     onReset={handleReset}
                     onAddFiles={open}

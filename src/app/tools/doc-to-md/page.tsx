@@ -7,11 +7,11 @@ const slug = 'doc-to-md';
 
 export const metadata: Metadata = {
     title: 'Document to Markdown Converter Online - Convert PDF, Word, Excel to MD',
-    description: 'Convert PDF, Microsoft Word (DOCX), Excel (XLSX), PPTX and more to Markdown (MD) online. Free, private, and secure browser-based conversion without uploading files.',
+    description: 'Convert PDF, Microsoft Word (DOCX), Excel (XLSX), PPTX and more to Markdown (MD) online. Free browser-based conversion without uploading files.',
     keywords: ['document to markdown', 'pdf to md', 'word to md', 'docx to markdown', 'excel to markdown', 'markdown converter'],
     openGraph: {
         title: 'Document to Markdown Converter | Xenkio',
-        description: 'Convert any document to Markdown instantly. 100% private and runs securely in your browser.',
+        description: 'Convert documents to Markdown in your browser. Your files are not uploaded.',
         type: 'website',
       images: [
         {

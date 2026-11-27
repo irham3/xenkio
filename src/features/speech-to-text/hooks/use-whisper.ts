@@ -1,0 +1,135 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { WHISPER_SAMPLE_RATE } from '../constants';
+import type { TranscriptChunk, WhisperRequest, WhisperResponse } from '../types';
+
+export type WhisperPhase = 'idle' | 'loading-model' | 'recording' | 'decoding' | 'transcribing';
+
+interface WhisperResult {
+    text: string;
+    chunks: TranscriptChunk[];
+}
+
+/** Decodes any audio/video file the browser can play into 16 kHz mono samples for Whisper. */
+async function decodeToMono16k(blob: Blob): Promise<Float32Array> {
+    const context = new AudioContext({ sampleRate: WHISPER_SAMPLE_RATE });
+    try {
+        const buffer = await context.decodeAudioData(await blob.arrayBuffer());
+        if (buffer.numberOfChannels === 1) return buffer.getChannelData(0);
+        const mono = new Float32Array(buffer.length);
+        for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+            const data = buffer.getChannelData(channel);
+            for (let i = 0; i < data.length; i++) mono[i] += data[i] / buffer.numberOfChannels;
+        }
+        return mono;
+    } finally {
+        void context.close();
+    }
+}
+
+/** On-device speech recognition with Whisper running in a Web Worker. Audio never leaves the tab. */
+export function useWhisper(language: string, onResult: (result: WhisperResult) => void) {
+    const [phase, setPhase] = useState<WhisperPhase>('idle');
+    const [progress, setProgress] = useState(0);
+    const [device, setDevice] = useState<'webgpu' | 'wasm' | null>(null);
+
+    const workerRef = useRef<Worker | null>(null);
+    const fileProgressRef = useRef(new Map<string, { loaded: number; total: number }>());
+    const recorderRef = useRef<MediaRecorder | null>(null);
+    const streamRef = useRef<MediaStream | null>(null);
+    const onResultRef = useRef(onResult);
+
+    useEffect(() => {
+        onResultRef.current = onResult;
+    }, [onResult]);
+
+    const stopStream = useCallback(() => {
+        streamRef.current?.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+    }, []);
+
+    useEffect(() => {
+        const worker = new Worker(new URL('../lib/whisper.worker.ts', import.meta.url), { type: 'module' });
+        worker.onmessage = (event: MessageEvent<WhisperResponse>) => {
+            const message = event.data;
+            switch (message.type) {
+                case 'progress': {
+                    const files = fileProgressRef.current;
+                    files.set(message.file, { loaded: message.loaded, total: message.total });
+                    let loaded = 0;
+                    let total = 0;
+                    files.forEach(file => { loaded += file.loaded; total += file.total; });
+                    setProgress(total > 0 ? Math.round((loaded / total) * 100) : 0);
+                    break;
+                }
+                case 'ready':
+                    setDevice(message.device);
+                    setPhase(current => (current === 'loading-model' ? 'transcribing' : current));
+                    break;
+                case 'result':
+                    setPhase('idle');
+                    if (!message.text) toast.info('No speech was recognised in this audio');
+                    else onResultRef.current(message);
+                    break;
+                case 'error':
+                    setPhase('idle');
+                    toast.error('Transcription failed', { description: message.error });
+                    break;
+            }
+        };
+        workerRef.current = worker;
+        return () => {
+            worker.terminate();
+            recorderRef.current?.stop();
+            stopStream();
+        };
+    }, [stopStream]);
+
+    const transcribe = useCallback(async (blob: Blob) => {
+        setPhase('decoding');
+        let audio: Float32Array;
+        try {
+            audio = await decodeToMono16k(blob);
+        } catch {
+            setPhase('idle');
+            toast.error('This file has no audio track the browser can decode');
+            return;
+        }
+        setPhase(device ? 'transcribing' : 'loading-model');
+        const request: WhisperRequest = { type: 'transcribe', audio, language: language.split('-')[0] };
+        workerRef.current?.postMessage(request, [audio.buffer]);
+    }, [device, language]);
+
+    const startRecording = useCallback(async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            streamRef.current = stream;
+            const recorder = new MediaRecorder(stream);
+            const parts: Blob[] = [];
+            recorder.ondataavailable = event => parts.push(event.data);
+            recorder.onstop = () => {
+                stopStream();
+                recorderRef.current = null;
+                void transcribe(new Blob(parts, { type: recorder.mimeType }));
+            };
+            recorderRef.current = recorder;
+            recorder.start();
+            setPhase('recording');
+            // Start downloading the model while the user speaks.
+            const load: WhisperRequest = { type: 'load' };
+            workerRef.current?.postMessage(load);
+        } catch (error) {
+            stopStream();
+            const denied = error instanceof DOMException && error.name === 'NotAllowedError';
+            toast.error(denied
+                ? 'Microphone access is blocked. Allow it in the address bar, then try again.'
+                : 'Could not start the microphone');
+        }
+    }, [stopStream, transcribe]);
+
+    const stopRecording = useCallback(() => {
+        recorderRef.current?.stop();
+    }, []);
+
+    return { phase, progress, device, startRecording, stopRecording, transcribe };
+}

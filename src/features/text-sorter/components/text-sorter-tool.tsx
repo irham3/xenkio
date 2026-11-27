@@ -18,20 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-
-type SortMode =
-  | 'alpha-asc'
-  | 'alpha-desc'
-  | 'natural-asc'
-  | 'natural-desc'
-  | 'numeric-asc'
-  | 'numeric-desc'
-  | 'length-asc'
-  | 'length-desc'
-  | 'reverse'
-  | 'shuffle';
-
-type Delimiter = 'line' | 'comma' | 'semicolon' | 'space' | 'tab' | 'pipe';
+import { DELIMITERS, sortText, splitItems, type Delimiter, type SortMode } from '../lib/sort-utils';
 
 interface ModeOption {
   id: SortMode;
@@ -68,13 +55,13 @@ const MODES: ModeOption[] = [
   {
     id: 'numeric-asc',
     label: 'Numeric ↑',
-    description: 'Parse each line as a number, smallest first.',
+    description: 'Sort by the first number in each entry, smallest first.',
     icon: <Hash className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'numeric-desc',
     label: 'Numeric ↓',
-    description: 'Parse each line as a number, largest first.',
+    description: 'Sort by the first number in each entry, largest first.',
     icon: <Hash className="w-4 h-4" weight="duotone" />,
   },
   {
@@ -103,104 +90,6 @@ const MODES: ModeOption[] = [
   },
 ];
 
-const DELIMITERS: { id: Delimiter; label: string; split: RegExp | string; join: string }[] = [
-  { id: 'line', label: 'New line', split: /\r?\n/, join: '\n' },
-  { id: 'comma', label: 'Comma', split: ',', join: ', ' },
-  { id: 'semicolon', label: 'Semicolon', split: ';', join: '; ' },
-  { id: 'space', label: 'Space', split: /\s+/, join: ' ' },
-  { id: 'tab', label: 'Tab', split: '\t', join: '\t' },
-  { id: 'pipe', label: 'Pipe', split: '|', join: ' | ' },
-];
-
-function splitByDelimiter(input: string, d: RegExp | string): string[] {
-  return typeof d === 'string' ? input.split(d) : input.split(d);
-}
-
-function compareNatural(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-}
-
-function compareAlpha(a: string, b: string, caseSensitive: boolean): number {
-  if (caseSensitive) return a < b ? -1 : a > b ? 1 : 0;
-  return a.localeCompare(b, undefined, { sensitivity: 'base' });
-}
-
-function parseNumber(s: string): number {
-  // Extract first numeric token; fallback to NaN → pushed to the end
-  const match = s.match(/-?\d+(?:\.\d+)?/);
-  return match ? parseFloat(match[0]) : NaN;
-}
-
-function fisherYates<T>(arr: T[]): T[] {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-interface SortOptions {
-  mode: SortMode;
-  caseSensitive: boolean;
-  removeDuplicates: boolean;
-  trimItems: boolean;
-  removeEmpty: boolean;
-}
-
-function applySort(items: string[], options: SortOptions): string[] {
-  let work = items.slice();
-
-  if (options.trimItems) work = work.map((s) => s.trim());
-  if (options.removeEmpty) work = work.filter((s) => s.length > 0);
-  if (options.removeDuplicates) {
-    const seen = new Set<string>();
-    work = work.filter((s) => {
-      const key = options.caseSensitive ? s : s.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
-
-  switch (options.mode) {
-    case 'alpha-asc':
-      return work.sort((a, b) => compareAlpha(a, b, options.caseSensitive));
-    case 'alpha-desc':
-      return work.sort((a, b) => compareAlpha(b, a, options.caseSensitive));
-    case 'natural-asc':
-      return work.sort(compareNatural);
-    case 'natural-desc':
-      return work.sort((a, b) => compareNatural(b, a));
-    case 'numeric-asc':
-      return work.sort((a, b) => {
-        const na = parseNumber(a);
-        const nb = parseNumber(b);
-        if (isNaN(na) && isNaN(nb)) return 0;
-        if (isNaN(na)) return 1;
-        if (isNaN(nb)) return -1;
-        return na - nb;
-      });
-    case 'numeric-desc':
-      return work.sort((a, b) => {
-        const na = parseNumber(a);
-        const nb = parseNumber(b);
-        if (isNaN(na) && isNaN(nb)) return 0;
-        if (isNaN(na)) return 1;
-        if (isNaN(nb)) return -1;
-        return nb - na;
-      });
-    case 'length-asc':
-      return work.sort((a, b) => a.length - b.length || compareAlpha(a, b, options.caseSensitive));
-    case 'length-desc':
-      return work.sort((a, b) => b.length - a.length || compareAlpha(a, b, options.caseSensitive));
-    case 'reverse':
-      return work.reverse();
-    case 'shuffle':
-      return fisherYates(work);
-  }
-}
-
 export function TextSorterTool() {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
@@ -222,17 +111,17 @@ export function TextSorterTool() {
       toast.error('Please enter some text first');
       return;
     }
-    const parts = splitByDelimiter(input, activeDelim.split);
-    const sorted = applySort(parts, {
+    const result = sortText(input, {
       mode,
+      delimiter,
       caseSensitive,
       removeDuplicates,
       trimItems,
       removeEmpty,
     });
-    setOutput(sorted.join(activeDelim.join));
-    toast.success(`Sorted ${sorted.length} ${sorted.length === 1 ? 'item' : 'items'}`);
-  }, [input, mode, caseSensitive, removeDuplicates, trimItems, removeEmpty, activeDelim]);
+    setOutput(result.output);
+    toast.success(`Sorted ${result.count} ${result.count === 1 ? 'item' : 'items'}`);
+  }, [input, mode, delimiter, caseSensitive, removeDuplicates, trimItems, removeEmpty]);
 
   const handleCopy = useCallback(async () => {
     if (!output) return;
@@ -251,13 +140,11 @@ export function TextSorterTool() {
     setOutput('');
   }, []);
 
-  const charCount = input.length;
-  const itemCount = useMemo(() => {
-    if (!input) return 0;
-    return splitByDelimiter(input, activeDelim.split)
-      .map((s) => (trimItems ? s.trim() : s))
-      .filter((s) => (removeEmpty ? s.length > 0 : true)).length;
-  }, [input, activeDelim, trimItems, removeEmpty]);
+  const charCount = input.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ' ').length;
+  const itemCount = useMemo(
+    () => (input ? splitItems(input, { delimiter, trimItems, removeEmpty }).length : 0),
+    [input, delimiter, trimItems, removeEmpty]
+  );
 
   return (
     <div className="w-full">
@@ -269,6 +156,8 @@ export function TextSorterTool() {
             {MODES.map((m) => (
               <button
                 key={m.id}
+                type="button"
+                aria-pressed={mode === m.id}
                 onClick={() => setMode(m.id)}
                 className={cn(
                   'inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 border',
@@ -296,6 +185,8 @@ export function TextSorterTool() {
               {DELIMITERS.map((d) => (
                 <button
                   key={d.id}
+                  type="button"
+                  aria-pressed={delimiter === d.id}
                   onClick={() => setDelimiter(d.id)}
                   className={cn(
                     'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-200 border',
@@ -375,6 +266,7 @@ export function TextSorterTool() {
                 </Button>
               </div>
               <textarea
+                aria-label="Input text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
@@ -425,6 +317,7 @@ export function TextSorterTool() {
                 </Button>
               </div>
               <textarea
+                aria-label="Sorted output"
                 value={output}
                 readOnly
                 placeholder="Sorted text will appear here..."

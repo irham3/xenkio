@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xenkio-cache-v2';
+const CACHE_NAME = 'xenkio-cache-v3';
 const STATIC_ASSETS = [
     '/',
     '/favicon.svg',
@@ -34,6 +34,9 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+    // Third-party requests (speed test, lookups) must reach the network untouched.
+    if (new URL(event.request.url).origin !== self.location.origin) return;
+
     // Navigation requests (HTML)
     if (event.request.mode === 'navigate') {
         event.respondWith(

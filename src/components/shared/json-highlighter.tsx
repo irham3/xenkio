@@ -12,7 +12,7 @@ interface JsonHighlighterProps {
 export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps) {
     // Split using capturing group so that delimiters (tokens) are included
     // The parts between tokens (even indices) are "unknown" or "invalid" text
-    const parts = json.split(/(".*?"|true|false|null|-?\d+\.?\d*|[:,{}\[\]]|\s+)/g);
+    const parts = json.split(/("(?:[^"\\]|\\.)*"|true|false|null|-?\d+\.?\d*|[:,{}\[\]]|\s+)/g);
 
     return (
         <>
@@ -68,7 +68,7 @@ export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps
                 }
 
                 if (token.startsWith('"')) return <span key={i} className="text-green-600 font-medium">{token}</span>;
-                if (/^true|false$/.test(token)) return <span key={i} className="text-purple-600 font-semibold">{token}</span>;
+                if (/^(?:true|false)$/.test(token)) return <span key={i} className="text-purple-600 font-semibold">{token}</span>;
                 if (/^-?\d+\.?\d*$/.test(token)) return <span key={i} className="text-orange-600 font-medium">{token}</span>;
                 if (token === 'null') return <span key={i} className="text-gray-500 italic">{token}</span>;
 

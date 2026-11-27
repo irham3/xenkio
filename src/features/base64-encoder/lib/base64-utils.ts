@@ -1,64 +1,49 @@
 import { Base64Options, Base64Result } from '../types';
 
-export function processBase64(options: Base64Options): Base64Result {
-  const startTime = performance.now();
-  let output = '';
+export function encodeBytes(bytes: Uint8Array, urlSafe: boolean): string {
+  // Chunked so large files do not overflow the argument limit of String.fromCharCode.
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  const base64 = btoa(binary);
+  return urlSafe ? base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : base64;
+}
 
-  try {
-    const { mode, input } = options;
+/** Accepts standard and URL-safe Base64, with or without padding, line breaks or a data: prefix. */
+export function decodeBase64(input: string) {
+  const mimeType = /^\s*data:([^;,]*)[^,]*;base64,/i.exec(input);
+  const body = (mimeType ? input.slice(mimeType[0].length) : input)
+    .replace(/\s+/g, '')
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+  const bytes = Uint8Array.from(atob(body), (char) => char.charCodeAt(0));
+  return { bytes, mimeType: mimeType?.[1] || 'application/octet-stream' };
+}
 
-    if (!input) {
-      return {
-        output: '',
-        mode,
-        inputLength: 0,
-        outputLength: 0,
-        executionTime: performance.now() - startTime,
-      };
-    }
+export function processBase64({ mode, input, urlSafe }: Base64Options): Base64Result {
+  const base = { output: '', mode, inputLength: input.length, outputLength: 0 };
 
-    if (mode === 'encode') {
-      // Handle UTF-8 characters properly by encoding to UTF-8 bytes first
-      const encoder = new TextEncoder();
-      const bytes = encoder.encode(input);
-      const binaryString = Array.from(bytes)
-        .map((byte) => String.fromCharCode(byte))
-        .join('');
-      output = btoa(binaryString);
-    } else {
-      // Decode Base64 to UTF-8 text
-      try {
-        const binaryString = atob(input);
-        const bytes = Uint8Array.from(binaryString, (char) => char.charCodeAt(0));
-        const decoder = new TextDecoder();
-        output = decoder.decode(bytes);
-      } catch {
-        return {
-          output: '',
-          mode,
-          inputLength: input.length,
-          outputLength: 0,
-          executionTime: performance.now() - startTime,
-          error: 'Invalid Base64 string. Please check your input.',
-        };
-      }
-    }
-  } catch (err: unknown) {
-    return {
-      output: '',
-      mode: options.mode,
-      inputLength: options.input.length,
-      outputLength: 0,
-      executionTime: performance.now() - startTime,
-      error: err instanceof Error ? err.message : 'Unknown error occurred',
-    };
+  if (mode === 'encode') {
+    const output = encodeBytes(new TextEncoder().encode(input), urlSafe);
+    return { ...base, output, outputLength: output.length };
   }
 
-  return {
-    output,
-    mode: options.mode,
-    inputLength: options.input.length,
-    outputLength: output.length,
-    executionTime: performance.now() - startTime,
-  };
+  let decoded: ReturnType<typeof decodeBase64>;
+  try {
+    decoded = decodeBase64(input);
+  } catch {
+    return { ...base, error: 'Invalid Base64 string. Please check your input.' };
+  }
+
+  try {
+    const output = new TextDecoder('utf-8', { fatal: true }).decode(decoded.bytes);
+    return { ...base, output, outputLength: output.length, file: decoded };
+  } catch {
+    return {
+      ...base,
+      file: decoded,
+      error: 'This is binary data, not UTF-8 text. Download it as a file instead.',
+    };
+  }
 }

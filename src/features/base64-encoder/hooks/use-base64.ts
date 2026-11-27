@@ -1,71 +1,55 @@
 import { useState, useCallback } from 'react';
 import { Base64Options, Base64Result, Base64Mode } from '../types';
-import { processBase64 } from '../lib/base64-utils';
-import { DEFAULT_OPTIONS } from '../constants';
+import { encodeBytes, processBase64 } from '../lib/base64-utils';
+import { DEFAULT_OPTIONS, MAX_FILE_BYTES } from '../constants';
 
 export function useBase64() {
-  const [options, setOptions] = useState<Base64Options>({
-    mode: DEFAULT_OPTIONS.mode,
-    input: DEFAULT_OPTIONS.input,
-  });
-
+  const [options, setOptions] = useState<Base64Options>(DEFAULT_OPTIONS);
   const [result, setResult] = useState<Base64Result | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const process = useCallback(() => {
-    if (!options.input) {
-      setResult(null);
-      return;
-    }
-
-    setIsProcessing(true);
-    try {
-      const res = processBase64(options);
-      setResult(res);
-    } catch (error) {
-      console.error('Base64 processing failed', error);
-      setResult({
-        output: '',
-        mode: options.mode,
-        inputLength: options.input.length,
-        outputLength: 0,
-        executionTime: 0,
-        error: 'Processing failed',
-      });
-    } finally {
-      setIsProcessing(false);
-    }
+    setResult(options.input ? processBase64(options) : null);
   }, [options]);
 
   const updateOption = useCallback(<K extends keyof Base64Options>(key: K, value: Base64Options[K]) => {
     setOptions(prev => ({ ...prev, [key]: value }));
+    // A shown result must never belong to different input or settings.
+    setResult(null);
   }, []);
+
+  const encodeFile = useCallback(async (file: File) => {
+    const failed = { output: '', mode: 'encode' as const, inputLength: file.size, outputLength: 0 };
+    if (file.size > MAX_FILE_BYTES) {
+      setResult({ ...failed, error: 'The file is larger than 5 MB.' });
+      return;
+    }
+    try {
+      const output = encodeBytes(new Uint8Array(await file.arrayBuffer()), options.urlSafe);
+      setResult({ ...failed, output, outputLength: output.length });
+    } catch {
+      setResult({ ...failed, error: 'The file could not be read.' });
+    }
+  }, [options.urlSafe]);
 
   const swapInputOutput = useCallback(() => {
     if (result?.output && !result.error) {
-      const newMode: Base64Mode = options.mode === 'encode' ? 'decode' : 'encode';
-      setOptions({
-        mode: newMode,
-        input: result.output,
-      });
+      const newMode: Base64Mode = result.mode === 'encode' ? 'decode' : 'encode';
+      setOptions(prev => ({ ...prev, mode: newMode, input: result.output }));
       setResult(null);
     }
-  }, [options.mode, result]);
+  }, [result]);
 
   const clear = useCallback(() => {
-    setOptions({
-      mode: options.mode,
-      input: '',
-    });
+    setOptions(prev => ({ ...prev, input: '' }));
     setResult(null);
-  }, [options.mode]);
+  }, []);
 
   return {
     options,
     result,
-    isProcessing,
     updateOption,
     process,
+    encodeFile,
     swapInputOutput,
     clear,
   };

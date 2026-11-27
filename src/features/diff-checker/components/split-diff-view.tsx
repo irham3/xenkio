@@ -18,7 +18,7 @@ export function SplitDiffView({ changes }: SplitDiffViewProps) {
         } else if (change.added) {
             rightContent.push({ value: change.value, type: 'added' });
         } else {
-            leftContent.push({ value: change.value, type: 'unchanged' });
+            leftContent.push({ value: change.original ?? change.value, type: 'unchanged' });
             rightContent.push({ value: change.value, type: 'unchanged' });
         }
     }

@@ -15,6 +15,13 @@ export function useDiffChecker() {
   const [viewMode, setViewMode] = useState<DiffViewMode>(DEFAULT_OPTIONS.viewMode);
   const [result, setResult] = useState<DiffResult | null>(null);
   const [isComparing, setIsComparing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // A result no longer matching the inputs or options is discarded.
+  const discardResult = () => {
+    setResult(null);
+    setError(null);
+  };
 
   const compare = useCallback(() => {
     if (!options.originalText && !options.modifiedText) {
@@ -23,6 +30,7 @@ export function useDiffChecker() {
     }
 
     setIsComparing(true);
+    setError(null);
 
     // Use setTimeout to allow UI to update before computation
     setTimeout(() => {
@@ -30,8 +38,8 @@ export function useDiffChecker() {
         const diffResult = computeDiff(options);
         setResult(diffResult);
       } catch (error) {
-        console.error('Diff computation failed', error);
         setResult(null);
+        setError(error instanceof Error ? error.message : 'Comparison failed');
       } finally {
         setIsComparing(false);
       }
@@ -40,10 +48,12 @@ export function useDiffChecker() {
 
   const updateOption = <K extends keyof DiffOptions>(key: K, value: DiffOptions[K]) => {
     setOptions(prev => ({ ...prev, [key]: value }));
+    discardResult();
   };
 
   const updateDiffType = (diffType: DiffType) => {
     setOptions(prev => ({ ...prev, diffType }));
+    discardResult();
   };
 
   const clearAll = useCallback(() => {
@@ -55,6 +65,7 @@ export function useDiffChecker() {
       ignoreWhitespace: DEFAULT_OPTIONS.ignoreWhitespace,
     });
     setResult(null);
+    setError(null);
   }, []);
 
   const swapTexts = useCallback(() => {
@@ -64,12 +75,14 @@ export function useDiffChecker() {
       modifiedText: prev.originalText,
     }));
     setResult(null);
+    setError(null);
   }, []);
 
   return {
     options,
     viewMode,
     result,
+    error,
     isComparing,
     updateOption,
     updateDiffType,

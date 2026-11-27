@@ -6,7 +6,7 @@ import { SplitPdfClient } from './client';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-    title: 'Split PDF Online Free - Extract Pages from PDF | Xenkio',
+    title: 'Split PDF Online Free - Extract Pages from PDF',
     description: 'Split PDF files online for free. Extract specific pages or split PDF by ranges. Fast, secure, and easy to use PDF splitter tool.',
     keywords: ['split pdf', 'extract pdf pages', 'separate pdf', 'cut pdf', 'pdf splitter', 'free pdf splitter', 'online pdf tool'],
     openGraph: {

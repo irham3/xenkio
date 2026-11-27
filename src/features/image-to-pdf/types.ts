@@ -4,18 +4,18 @@ export interface ImageFile {
     name: string
     size: number
     preview: string
-    width: number
-    height: number
 }
 
 export type PageSizeMode = "original" | "standard"
 export type StandardPageSize = "A4" | "LETTER" | "LEGAL"
-export type Orientation = "portrait" | "landscape"
+export type Orientation = "auto" | "portrait" | "landscape"
+export type MarginSize = "none" | "small" | "large"
 export type OutputMode = "single" | "multiple"
 
 export interface ConversionOptions {
     pageMode: PageSizeMode
     standardSize: StandardPageSize
     orientation: Orientation
+    margin: MarginSize
     outputMode: OutputMode
 }

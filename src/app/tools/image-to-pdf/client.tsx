@@ -1,285 +1,141 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
-import { useDropzone } from "react-dropzone"
-import { PDFDocument, PageSizes } from "pdf-lib"
+import { useState, useCallback, useEffect, useRef } from "react"
+import { useDropzone, FileRejection } from "react-dropzone"
+import { toast } from "sonner"
 import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import JSZip from "jszip"
 import { Button } from "@/components/ui/button"
-import { ConversionOptions, ImageFile, StandardPageSize, Orientation } from "@/features/image-to-pdf/types"
+import { cn } from "@/lib/utils"
+import { ConversionOptions, ImageFile } from "@/features/image-to-pdf/types"
 import { ImageUploader } from "@/features/image-to-pdf/components/image-uploader"
 import { ImageGrid } from "@/features/image-to-pdf/components/image-grid"
 import { ImageSettings } from "@/features/image-to-pdf/components/image-settings"
+import { createPdfFromImages } from "@/features/image-to-pdf/lib/convert"
+import { downloadBlob, pdfBlob } from "@/features/merge-pdf/lib/pdf-utils"
+
+const DEFAULT_OPTIONS: ConversionOptions = {
+  pageMode: "original",
+  standardSize: "A4",
+  orientation: "auto",
+  margin: "none",
+  outputMode: "single",
+}
+
+/** Creates a preview entry, rejecting files the browser cannot decode. */
+async function loadImage(file: File): Promise<ImageFile> {
+  const preview = URL.createObjectURL(file)
+  const probe = new window.Image()
+  probe.src = preview
+  try {
+    await probe.decode()
+  } catch (error) {
+    URL.revokeObjectURL(preview)
+    throw error
+  }
+  return { id: crypto.randomUUID(), file, name: file.name, size: file.size, preview }
+}
+
+const revokePreviews = (images: ImageFile[]) => images.forEach((image) => URL.revokeObjectURL(image.preview))
+
+async function convertAndDownload(images: ImageFile[], options: ConversionOptions): Promise<void> {
+  const pdfName = (image: ImageFile) => image.name.replace(/\.[^/.]+$/, "")
+
+  if (options.outputMode === "single" || images.length === 1) {
+    const filename = options.outputMode === "single" ? "images" : pdfName(images[0])
+    downloadBlob(pdfBlob(await createPdfFromImages(images, options)), `${filename}.pdf`)
+    return
+  }
+
+  const zip = new JSZip()
+  const used = new Set<string>()
+  for (const image of images) {
+    // photo.jpg and photo.png must not overwrite each other in the archive.
+    let name = pdfName(image)
+    for (let copy = 2; used.has(name.toLowerCase()); copy++) name = `${pdfName(image)}-${copy}`
+    used.add(name.toLowerCase())
+    zip.file(`${name}.pdf`, await createPdfFromImages([image], options))
+  }
+  downloadBlob(await zip.generateAsync({ type: "blob" }), "converted_images.zip")
+}
 
 export function ImageToPdfClient() {
   const [images, setImages] = useState<ImageFile[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
-  const [options, setOptions] = useState<ConversionOptions>({
-    pageMode: "original",
-    standardSize: "A4",
-    orientation: "portrait",
-    outputMode: "single"
-  })
+  const [pendingLoads, setPendingLoads] = useState(0)
+  const [options, setOptions] = useState<ConversionOptions>(DEFAULT_OPTIONS)
+  // Bumped on reset and unmount so images still decoding are discarded.
+  const listVersion = useRef(0)
+  const imagesRef = useRef(images)
 
-  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    imagesRef.current = images
+  }, [images])
 
-  const loadImageInfo = async (file: File): Promise<ImageFile> => {
-    return new Promise((resolve, reject) => {
-      const img = document.createElement("img")
-      const url = URL.createObjectURL(file)
+  // Previews are only released on removal or when leaving the page.
+  useEffect(() => () => {
+    listVersion.current += 1
+    revokePreviews(imagesRef.current)
+  }, [])
 
-      img.onload = () => {
-        resolve({
-          id: crypto.randomUUID(),
-          file,
-          name: file.name,
-          size: file.size,
-          preview: url,
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-        })
-      }
+  const onDrop = useCallback(async (acceptedFiles: File[], rejections: FileRejection[]) => {
+    const failures = rejections.map(({ file }) => file.name)
+    const version = listVersion.current
+    setPendingLoads((count) => count + 1)
 
-      img.onerror = () => {
-        URL.revokeObjectURL(url)
-        reject(new Error(`Failed to load image: ${file.name}`))
-      }
-
-      img.src = url
-    })
-  }
-
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
-    setError(null)
-    const validImages: ImageFile[] = []
-    const failedFiles: string[] = []
-
+    const loaded: ImageFile[] = []
     for (const file of acceptedFiles) {
       try {
-        const imageInfo = await loadImageInfo(file)
-        validImages.push(imageInfo)
-      } catch (err) {
-        console.warn(`Failed to load image: ${file.name}`, err)
-        failedFiles.push(file.name)
+        loaded.push(await loadImage(file))
+      } catch (error) {
+        console.warn(`Failed to load image: ${file.name}`, error)
+        failures.push(file.name)
       }
     }
 
-    if (failedFiles.length > 0) {
-      setError(`Failed to load: ${failedFiles.join(", ")}`)
+    setPendingLoads((count) => count - 1)
+    if (version !== listVersion.current) {
+      revokePreviews(loaded)
+      return
     }
-
-    if (validImages.length > 0) {
-      setImages((prev) => [...prev, ...validImages])
-    }
+    if (failures.length > 0) toast.error(`Not a supported image: ${failures.join(", ")}`)
+    if (loaded.length > 0) setImages((prev) => [...prev, ...loaded])
   }, [])
 
   const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = useDropzone({
     onDrop,
     accept: {
-      "image/*": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"],
+      "image/jpeg": [".jpg", ".jpeg"],
+      "image/png": [".png"],
+      "image/webp": [".webp"],
+      "image/gif": [".gif"],
+      "image/bmp": [".bmp"],
     },
     noClick: images.length > 0, // Disable click on container when images exist (to allow button click)
     noKeyboard: true
   })
 
-  // Cleanup previews
-  useEffect(() => {
-    return () => {
-      images.forEach((img) => URL.revokeObjectURL(img.preview))
-    }
-  }, [images])
-
   const removeImage = (id: string) => {
-    setImages((prev) => {
-      const newImages = prev.filter((img) => img.id !== id)
-      // Cleanup preview provided it's not being used anymore (though strict mode might double invoke, usually safe to let useEffect handle or do it here)
-      const removed = prev.find(img => img.id === id)
-      if (removed) URL.revokeObjectURL(removed.preview)
-      return newImages
-    })
+    revokePreviews(images.filter((image) => image.id === id))
+    setImages((prev) => prev.filter((image) => image.id !== id))
   }
 
   const handleReset = () => {
-    images.forEach(img => URL.revokeObjectURL(img.preview));
-    setImages([]);
-    setOptions({
-      pageMode: "original",
-      standardSize: "A4",
-      orientation: "portrait",
-      outputMode: "single"
-    });
-    setError(null);
-  }
-
-  const getPageSize = (size: StandardPageSize, orient: Orientation): [number, number] => {
-    let dimensions: [number, number]
-    switch (size) {
-      case "A4": dimensions = PageSizes.A4; break;
-      case "LETTER": dimensions = PageSizes.Letter; break;
-      case "LEGAL": dimensions = PageSizes.Legal; break;
-      default: dimensions = PageSizes.A4;
-    }
-
-    // PageSizes are in portrait mode by default (width < height)
-    if (orient === "landscape") {
-      return [dimensions[1], dimensions[0]]
-    }
-    return dimensions
-  }
-
-  const createPdfFromImages = async (imagesToConvert: ImageFile[]): Promise<Uint8Array> => {
-    const pdfDoc = await PDFDocument.create()
-
-    for (const imageFile of imagesToConvert) {
-      const imageBytes = await imageFile.file.arrayBuffer()
-      let embeddedImage
-      const mimeType = imageFile.file.type.toLowerCase()
-
-      try {
-        if (mimeType === "image/png") {
-          embeddedImage = await pdfDoc.embedPng(imageBytes)
-        } else if (mimeType === "image/jpeg" || mimeType === "image/jpg") {
-          embeddedImage = await pdfDoc.embedJpg(imageBytes)
-        } else {
-          // Fallback via canvas
-          const canvas = document.createElement("canvas")
-          const ctx = canvas.getContext("2d")
-          if (!ctx) throw new Error("Could not get canvas context")
-
-          const img = document.createElement("img")
-          await new Promise<void>((resolve, reject) => {
-            img.onload = () => resolve()
-            img.onerror = () => reject(new Error("Failed to load image"))
-            img.src = imageFile.preview
-          })
-
-          canvas.width = img.naturalWidth
-          canvas.height = img.naturalHeight
-          ctx.drawImage(img, 0, 0)
-
-          const pngDataUrl = canvas.toDataURL("image/png")
-          const pngBase64 = pngDataUrl.split(",")[1]
-          const pngBytes = Uint8Array.from(atob(pngBase64), c => c.charCodeAt(0))
-          embeddedImage = await pdfDoc.embedPng(pngBytes)
-        }
-      } catch (embedError) {
-        console.warn(`Direct image embedding failed, using canvas fallback:`, embedError)
-        // Canvas fallback logic again if direct embed failed
-        const canvas = document.createElement("canvas")
-        const ctx = canvas.getContext("2d")
-        if (!ctx) throw new Error("Could not get canvas context")
-
-        const img = document.createElement("img")
-        await new Promise<void>((resolve, reject) => {
-          img.onload = () => resolve()
-          img.onerror = () => reject(new Error("Failed to load image"))
-          img.src = imageFile.preview
-        })
-
-        canvas.width = img.naturalWidth
-        canvas.height = img.naturalHeight
-        ctx.drawImage(img, 0, 0)
-
-        const jpegDataUrl = canvas.toDataURL("image/jpeg", 0.95)
-        const jpegBase64 = jpegDataUrl.split(",")[1]
-        const jpegBytes = Uint8Array.from(atob(jpegBase64), c => c.charCodeAt(0))
-        embeddedImage = await pdfDoc.embedJpg(jpegBytes)
-      }
-
-      const imgWidth = embeddedImage.width
-      const imgHeight = embeddedImage.height
-
-      if (options.pageMode === "original") {
-        const page = pdfDoc.addPage([imgWidth, imgHeight])
-        page.drawImage(embeddedImage, {
-          x: 0,
-          y: 0,
-          width: imgWidth,
-          height: imgHeight,
-        })
-      } else {
-        const [pageWidth, pageHeight] = getPageSize(options.standardSize, options.orientation)
-        const page = pdfDoc.addPage([pageWidth, pageHeight])
-
-        const scaleX = pageWidth / imgWidth
-        const scaleY = pageHeight / imgHeight
-        const scale = Math.min(scaleX, scaleY)
-
-        const scaledWidth = imgWidth * scale
-        const scaledHeight = imgHeight * scale
-
-        const xOffset = (pageWidth - scaledWidth) / 2
-        const yOffset = (pageHeight - scaledHeight) / 2
-
-        page.drawImage(embeddedImage, {
-          x: xOffset,
-          y: yOffset,
-          width: scaledWidth,
-          height: scaledHeight,
-        })
-      }
-    }
-
-    return await pdfDoc.save()
+    listVersion.current += 1
+    revokePreviews(images)
+    setImages([])
+    setOptions(DEFAULT_OPTIONS)
   }
 
   const convertToPdf = async () => {
     if (images.length === 0) return
     setIsProcessing(true)
-    setError(null)
 
     try {
-      if (options.outputMode === "single") {
-        const pdfBytes = await createPdfFromImages(images)
-        const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" })
-        const url = URL.createObjectURL(blob)
-        const link = document.createElement("a")
-        link.href = url
-        link.download = "images.pdf"
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        URL.revokeObjectURL(url)
-      } else {
-        if (images.length === 1) {
-          const pdfBytes = await createPdfFromImages([images[0]])
-          const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" })
-          const url = URL.createObjectURL(blob)
-          const link = document.createElement("a")
-          link.href = url
-          link.download = `${images[0].name.replace(/\.[^/.]+$/, "")}.pdf`
-          document.body.appendChild(link)
-          link.click()
-          document.body.removeChild(link)
-          URL.revokeObjectURL(url)
-        } else {
-          const zip = new JSZip()
-          // const folder = zip.folder("pdfs") // put directly in root or folder? SplitPdf uses root.
-
-          for (let i = 0; i < images.length; i++) {
-            const image = images[i];
-            const pdfBytes = await createPdfFromImages([image])
-            // Ensure unique names if needed, but for now just use original name + index if needed?
-            // SplitPdf uses "part-{index}.pdf". Here we can use original names.
-            const fileName = `${image.name.replace(/\.[^/.]+$/, "")}.pdf`
-            zip.file(fileName, pdfBytes) // Handle duplicate names? JSZip overwrites. Better safe than sorry?
-            // Maybe append index if duplicate? Leaving as is for now matching previous logic
-          }
-
-          const content = await zip.generateAsync({ type: "blob" })
-          const url = URL.createObjectURL(content)
-          const link = document.createElement("a")
-          link.href = url
-          link.download = "converted_images.zip"
-          document.body.appendChild(link)
-          link.click()
-          document.body.removeChild(link)
-          URL.revokeObjectURL(url)
-        }
-      }
-    } catch (err) {
-      console.error("Conversion failed:", err)
-      setError("Failed to convert images to PDF. Please check if all files are valid.")
+      await convertAndDownload(images, options)
+    } catch (error) {
+      console.error("Conversion failed:", error)
+      toast.error(error instanceof Error ? error.message : "Failed to convert images to PDF.")
     } finally {
       setIsProcessing(false)
     }
@@ -333,8 +189,11 @@ export function ImageToPdfClient() {
   // Active Workspace View
   return (
     <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
-      {/* Left: Preview Grid */}
-      <div className="space-y-4 lg:col-span-3">
+      {/* Left: Preview Grid, also the drop target for more images */}
+      <div
+        {...getRootProps({ className: cn("space-y-4 lg:col-span-3 rounded-2xl", isDragActive && "ring-2 ring-primary-500 ring-offset-4") })}
+      >
+        <input {...getInputProps()} />
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold text-gray-900">
             Preview & Reorder
@@ -344,7 +203,7 @@ export function ImageToPdfClient() {
               <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
               Add Images
             </Button>
-            <Button variant="ghost" size="sm" onClick={handleReset} className="text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">
+            <Button variant="ghost" size="sm" onClick={handleReset} disabled={isProcessing} className="text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">
               <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
               Clear All
             </Button>
@@ -358,12 +217,9 @@ export function ImageToPdfClient() {
         />
 
         {/* Helper text */}
-        <p className="text-sm text-center text-gray-400 mt-2">
-          Drag and drop images to reorder.
+        <p role="status" className="text-sm text-center text-gray-400 mt-2">
+          {pendingLoads > 0 ? "Reading images..." : "Drag to reorder. Drop more images here to add them."}
         </p>
-
-        {/* Hidden Input for generic add button usage if needed, but openFileDialog handles it via useDropzone context */}
-        <input {...getInputProps()} className="hidden" />
       </div>
 
       {/* Right: Gear Panel */}
@@ -374,22 +230,8 @@ export function ImageToPdfClient() {
         onReset={handleReset}
         onConvert={convertToPdf}
         isProcessing={isProcessing}
+        isLoading={pendingLoads > 0}
       />
-
-      {/* Error Toast/Alert */}
-      {error && (
-        <div className="fixed bottom-4 right-4 bg-red-50 text-red-600 p-4 rounded-lg shadow-lg border border-red-200 z-50 animate-in slide-in-from-bottom-5">
-          {error}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="ml-2 h-6 w-6 p-0 rounded-full hover:bg-red-100"
-            onClick={() => setError(null)}
-          >
-            <Trash className="w-3 h-3"  weight="duotone"/>
-          </Button>
-        </div>
-      )}
     </div>
   )
 }

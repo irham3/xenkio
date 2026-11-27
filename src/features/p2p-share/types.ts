@@ -1,31 +1,32 @@
-export type TransferMode = 'send' | 'receive';
-
 export type ConnectionStatus =
-    | 'idle'
-    | 'initializing'
+    | 'off'
+    | 'starting'
     | 'ready'
+    | 'incoming'
     | 'connecting'
+    | 'awaiting'
     | 'connected'
-    | 'error'
-    | 'disconnected';
+    | 'error';
 
-export type DataType = 'text' | 'file';
+/** Control messages, sent as JSON strings. File bytes travel as separate binary messages. */
+export type PeerMessage =
+    | { t: 'welcome' | 'decline' | 'busy' }
+    | { t: 'text'; text: string }
+    | { t: 'offer'; id: string; name: string; size: number; sha256: string }
+    | { t: 'accept' | 'cancel'; id: string }
+    | { t: 'result'; id: string; ok: boolean };
 
-export interface TransferFile {
-    name: string;
-    mimeType: string;
-    size: number;
-    data: ArrayBuffer;
-}
+export type TransferStage = 'preparing' | 'offered' | 'transferring' | 'verifying';
 
-export interface TransferPayload {
-    type: DataType;
-    text?: string;
-    file?: TransferFile;
-}
-
-export interface ReceivedItem {
+export interface Transfer {
+    direction: 'send' | 'receive';
     id: string;
-    payload: TransferPayload;
-    timestamp: number;
+    name: string;
+    size: number;
+    bytes: number;
+    stage: TransferStage;
 }
+
+export type ReceivedItem =
+    | { id: string; timestamp: number; kind: 'text'; text: string }
+    | { id: string; timestamp: number; kind: 'file'; name: string; blob: Blob };

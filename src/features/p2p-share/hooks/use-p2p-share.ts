@@ -2,234 +2,518 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataConnection, Peer as PeerType } from 'peerjs';
-import type { ConnectionStatus, ReceivedItem, TransferMode, TransferPayload } from '../types';
+import { toast } from 'sonner';
+import type { ConnectionStatus, PeerMessage, ReceivedItem, Transfer } from '../types';
+import {
+    CHUNK_BYTES,
+    CUSTOM_PEER_ID_REGEX,
+    MAX_FILE_BYTES,
+    MAX_RETAINED_BYTES,
+    MAX_TEXT_LENGTH,
+    PEER_ID_REGEX,
+    formatFileSize,
+    generatePeerId,
+    parseMessage,
+    sha256Hex,
+} from '../lib/peer-utils';
 
-const generatePeerId = () => `xk-${Math.random().toString(36).slice(2, 8)}`;
-const CUSTOM_PEER_ID_REGEX = /^[a-z0-9-]{4,20}$/;
+/** STUN only. The TURN hosts in the PeerJS defaults no longer resolve. */
+const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }];
+const CONNECT_TIMEOUT_MS = 20_000;
+const REJECT_CLOSE_MS = 1_000;
+const MAX_RECONNECTS = 3;
+const MAX_ITEMS = 100;
+const READ_BLOCK_BYTES = 64 * CHUNK_BYTES;
+const BUFFER_HIGH_BYTES = 1024 * 1024;
+const BUFFER_LOW_BYTES = 256 * 1024;
+const PROGRESS_INTERVAL_MS = 150;
 
-const createItemId = () => {
-    if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.randomUUID === 'function') {
-        return globalThis.crypto.randomUUID();
+type ActiveTransfer =
+    | (Transfer & { direction: 'send'; file: File })
+    | (Transfer & { direction: 'receive'; sha256: string; chunks: ArrayBuffer[] });
+
+/** Lets the data channel empty its send buffer before more is queued. */
+function waitForDrain(channel: RTCDataChannel): Promise<void> {
+    if (channel.readyState !== 'open' || channel.bufferedAmount <= BUFFER_HIGH_BYTES) return Promise.resolve();
+    channel.bufferedAmountLowThreshold = BUFFER_LOW_BYTES;
+    return new Promise((resolve) => {
+        const done = () => {
+            channel.removeEventListener('bufferedamountlow', done);
+            channel.removeEventListener('close', done);
+            resolve();
+        };
+        channel.addEventListener('bufferedamountlow', done);
+        channel.addEventListener('close', done);
+    });
+}
+
+/** Tells an unwanted connection why, then closes it. */
+function rejectConnection(conn: DataConnection, reason: 'busy' | 'decline'): void {
+    const refuse = () => {
+        conn.send(JSON.stringify({ t: reason }));
+        setTimeout(() => conn.close(), REJECT_CLOSE_MS);
+    };
+    if (conn.open) refuse();
+    else {
+        conn.on('open', refuse);
+        setTimeout(() => conn.close(), CONNECT_TIMEOUT_MS);
     }
-
-    return `item-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-};
+}
 
 export function useP2PShare() {
     const peerRef = useRef<PeerType | null>(null);
     const connRef = useRef<DataConnection | null>(null);
+    /** True once both people agreed to the connection. Nothing else is processed before that. */
+    const approvedRef = useRef(false);
+    const transferRef = useRef<ActiveTransfer | null>(null);
+    const connectTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const lastProgressRef = useRef(0);
+    const retainedRef = useRef(0);
 
+    /** Null while sharing is off. A new object restarts the peer. */
+    const [session, setSession] = useState<{ customId: string | null } | null>(null);
     const [peerId, setPeerId] = useState<string | null>(null);
-    const [remotePeerId, setRemotePeerId] = useState('');
-    const [status, setStatus] = useState<ConnectionStatus>('idle');
-    const [mode, setMode] = useState<TransferMode>('receive');
-    const [customPeerId, setCustomPeerId] = useState<string | null>(null);
+    const [remoteId, setRemoteId] = useState<string | null>(null);
+    const [status, setStatus] = useState<ConnectionStatus>('off');
+    const [transfer, setTransfer] = useState<Transfer | null>(null);
     const [receivedItems, setReceivedItems] = useState<ReceivedItem[]>([]);
     const [sentCount, setSentCount] = useState(0);
     const [error, setError] = useState<string | null>(null);
 
-    const bindConn = useCallback((conn: DataConnection) => {
+    const publishTransfer = useCallback(() => {
+        const active = transferRef.current;
+        setTransfer(active && {
+            direction: active.direction,
+            id: active.id,
+            name: active.name,
+            size: active.size,
+            bytes: active.bytes,
+            stage: active.stage,
+        });
+    }, []);
+
+    const publishProgress = useCallback(() => {
+        const now = performance.now();
+        if (now - lastProgressRef.current < PROGRESS_INTERVAL_MS) return;
+        lastProgressRef.current = now;
+        publishTransfer();
+    }, [publishTransfer]);
+
+    const setActiveTransfer = useCallback((next: ActiveTransfer | null) => {
+        transferRef.current = next;
+        publishTransfer();
+    }, [publishTransfer]);
+
+    const sendMessage = useCallback((message: PeerMessage): boolean => {
+        const conn = connRef.current;
+        if (!conn?.open || !approvedRef.current) return false;
+        conn.send(JSON.stringify(message));
+        return true;
+    }, []);
+
+    /** Forgets the current connection and everything in flight on it. */
+    const dropConnection = useCallback((reason: string | null) => {
+        clearTimeout(connectTimerRef.current);
+        const conn = connRef.current;
+        connRef.current = null;
+        approvedRef.current = false;
+        conn?.close();
+        setActiveTransfer(null);
+        setRemoteId(null);
+        setStatus(peerRef.current ? 'ready' : 'off');
+        setError(reason);
+    }, [setActiveTransfer]);
+
+    const addItem = useCallback((item: ReceivedItem) => {
+        if (item.kind === 'file') retainedRef.current += item.blob.size;
+        setReceivedItems((prev) => [item, ...prev].slice(0, MAX_ITEMS));
+    }, []);
+
+    const finishReceive = useCallback(async (active: Extract<ActiveTransfer, { direction: 'receive' }>) => {
+        active.stage = 'verifying';
+        publishTransfer();
+        // Always saved as opaque bytes, whatever type the sender claims.
+        const blob = new Blob(active.chunks, { type: 'application/octet-stream' });
+        const ok = await sha256Hex(blob).then((hash) => hash === active.sha256, () => false);
+        if (transferRef.current !== active) return;
+
+        sendMessage({ t: 'result', id: active.id, ok });
+        if (ok) {
+            addItem({ id: crypto.randomUUID(), timestamp: Date.now(), kind: 'file', name: active.name, blob });
+        } else {
+            setError(`"${active.name}" failed the integrity check and was discarded.`);
+        }
+        setActiveTransfer(null);
+    }, [addItem, publishTransfer, sendMessage, setActiveTransfer]);
+
+    const receiveChunk = useCallback((chunk: ArrayBuffer) => {
+        const active = transferRef.current;
+        // Chunks still in flight after a cancel are ignored.
+        if (active?.direction !== 'receive' || active.stage !== 'transferring') return;
+
+        // Fixed chunk sizes also stop a flood of tiny chunks from exhausting memory.
+        if (chunk.byteLength !== Math.min(CHUNK_BYTES, active.size - active.bytes)) {
+            sendMessage({ t: 'cancel', id: active.id });
+            setActiveTransfer(null);
+            setError('The sender’s data did not match the announced file. It was discarded.');
+            return;
+        }
+        active.chunks.push(chunk);
+        active.bytes += chunk.byteLength;
+        if (active.bytes === active.size) void finishReceive(active);
+        else publishProgress();
+    }, [finishReceive, publishProgress, sendMessage, setActiveTransfer]);
+
+    const pumpFile = useCallback(async (active: Extract<ActiveTransfer, { direction: 'send' }>) => {
+        const conn = connRef.current;
+        if (!conn) return;
+        const isCurrent = () => transferRef.current === active && connRef.current === conn && conn.open;
+        active.stage = 'transferring';
+        publishTransfer();
+
+        try {
+            for (let start = 0; start < active.size; start += READ_BLOCK_BYTES) {
+                const block = await active.file.slice(start, start + READ_BLOCK_BYTES).arrayBuffer();
+                for (let offset = 0; offset < block.byteLength; offset += CHUNK_BYTES) {
+                    await waitForDrain(conn.dataChannel);
+                    if (!isCurrent()) return;
+                    const chunk = block.slice(offset, offset + CHUNK_BYTES);
+                    conn.send(chunk);
+                    active.bytes += chunk.byteLength;
+                    publishProgress();
+                }
+            }
+        } catch {
+            if (!isCurrent()) return;
+            sendMessage({ t: 'cancel', id: active.id });
+            setActiveTransfer(null);
+            setError(`Could not read "${active.name}". The transfer was cancelled.`);
+            return;
+        }
+        active.stage = 'verifying';
+        publishTransfer();
+    }, [publishProgress, publishTransfer, sendMessage, setActiveTransfer]);
+
+    const handleMessage = useCallback((message: PeerMessage) => {
+        const active = transferRef.current;
+        switch (message.t) {
+            case 'text':
+                addItem({ id: crypto.randomUUID(), timestamp: Date.now(), kind: 'text', text: message.text });
+                break;
+            case 'offer':
+                if (active) {
+                    sendMessage({ t: 'cancel', id: message.id });
+                } else if (retainedRef.current + message.size > MAX_RETAINED_BYTES) {
+                    sendMessage({ t: 'cancel', id: message.id });
+                    setError(`Declined "${message.name}": clear the received items to free memory first.`);
+                } else {
+                    setActiveTransfer({
+                        direction: 'receive',
+                        id: message.id,
+                        name: message.name,
+                        size: message.size,
+                        sha256: message.sha256,
+                        bytes: 0,
+                        chunks: [],
+                        stage: 'offered',
+                    });
+                }
+                break;
+            case 'accept':
+                if (active?.direction === 'send' && active.id === message.id && active.stage === 'offered') {
+                    void pumpFile(active);
+                }
+                break;
+            case 'result':
+                if (active?.direction !== 'send' || active.id !== message.id) break;
+                if (message.ok) {
+                    setSentCount((n) => n + 1);
+                    toast.success(`"${active.name}" delivered and verified`);
+                } else {
+                    setError(`"${active.name}" arrived damaged. Send it again.`);
+                }
+                setActiveTransfer(null);
+                break;
+            case 'cancel':
+                if (active?.id !== message.id) break;
+                setActiveTransfer(null);
+                setError(`The transfer of "${active.name}" was declined or cancelled by the other side.`);
+                break;
+        }
+    }, [addItem, pumpFile, sendMessage, setActiveTransfer]);
+
+    /** `dialled` is true when this device started the connection. */
+    const bindConnection = useCallback((conn: DataConnection, dialled: boolean) => {
         connRef.current = conn;
-        setStatus('connected');
+        approvedRef.current = false;
+        setRemoteId(conn.peer);
         setError(null);
 
         conn.on('data', (data) => {
-            setReceivedItems((prev) => [
-                {
-                    id: createItemId(),
-                    payload: data as TransferPayload,
-                    timestamp: Date.now(),
-                },
-                ...prev,
-            ]);
+            if (connRef.current !== conn) return;
+            if (data instanceof ArrayBuffer) {
+                if (approvedRef.current) receiveChunk(data);
+                return;
+            }
+            const message = typeof data === 'string' ? parseMessage(data) : null;
+            if (!message) return;
+            if (message.t === 'decline') dropConnection('The other device declined the connection.');
+            else if (message.t === 'busy') dropConnection('The other device is busy with another connection.');
+            else if (approvedRef.current) handleMessage(message);
+            // Only the dialling side may be approved remotely; the other side needs a click.
+            else if (message.t === 'welcome' && dialled) {
+                approvedRef.current = true;
+                setStatus('connected');
+            }
         });
-
         conn.on('close', () => {
-            connRef.current = null;
-            setStatus('ready');
+            if (connRef.current === conn) dropConnection('The connection was closed.');
         });
-
         conn.on('error', (err) => {
-            setError(err.message);
+            if (connRef.current === conn) dropConnection(`Connection error: ${err.message}`);
         });
-    }, []);
-
-    const applyCustomPeerId = useCallback((nextPeerId: string) => {
-        const normalized = nextPeerId.trim().toLowerCase();
-
-        if (!normalized) {
-            setCustomPeerId(null);
-            return { ok: true as const, mode: 'random' as const };
-        }
-
-        if (!CUSTOM_PEER_ID_REGEX.test(normalized)) {
-            return {
-                ok: false as const,
-                error: 'Peer ID must be 4-20 characters and use only a-z, 0-9, or -',
-            };
-        }
-
-        setCustomPeerId(normalized);
-        return { ok: true as const, mode: 'custom' as const, value: normalized };
-    }, []);
+    }, [dropConnection, handleMessage, receiveChunk]);
 
     useEffect(() => {
-        setStatus('initializing');
-        setError(null);
-        setPeerId(null);
+        if (!session) return;
         let disposed = false;
+        let opened = false;
+        let reconnects = 0;
+        let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+
+        const fail = (message: string) => {
+            setError(message);
+            setStatus('error');
+        };
 
         import('peerjs')
             .then(({ default: Peer }) => {
-                const initPeer = (attempt = 0, forceRandom = false) => {
-                    if (disposed) return;
+                if (disposed) return;
+                const peer = new Peer(session.customId ?? generatePeerId(), {
+                    config: { iceServers: ICE_SERVERS },
+                });
+                peerRef.current = peer;
 
-                    const targetId = !forceRandom && customPeerId ? customPeerId : generatePeerId();
-                    const peer = new Peer(targetId);
-                    peerRef.current = peer;
+                peer.on('open', (id) => {
+                    reconnects = 0;
+                    setPeerId(id);
+                    if (!opened) setStatus('ready');
+                    else setError(null);
+                    opened = true;
+                });
 
-                    peer.on('open', (id) => {
-                        setPeerId(id);
-                        if (id !== targetId) {
-                            setCustomPeerId(null);
+                peer.on('connection', (conn) => {
+                    // Other serializations reassemble data inside PeerJS without limits.
+                    if (conn.serialization !== 'raw' || !conn.reliable) {
+                        conn.close();
+                        return;
+                    }
+                    // One partner at a time, so a stranger cannot take over a session.
+                    if (connRef.current) {
+                        rejectConnection(conn, 'busy');
+                        return;
+                    }
+                    bindConnection(conn, false);
+                    setStatus('incoming');
+                });
+
+                peer.on('error', (err) => {
+                    if (err.type === 'peer-unavailable' && !approvedRef.current) {
+                        dropConnection('No device with that ID is online. Check the ID and try again.');
+                    } else if (err.type === 'unavailable-id' && !opened) {
+                        if (session.customId) {
+                            toast.error(`"${session.customId}" is already in use. Switched to a random ID.`);
                         }
-                        setStatus('ready');
-                    });
-
-                    peer.on('connection', (conn) => {
-                        bindConn(conn);
-                    });
-
-                    peer.on('error', (err) => {
-                        const errType = (err as { type?: string }).type;
-
-                        // Fallback to random ID when custom ID is unavailable.
-                        if (errType === 'unavailable-id' && !forceRandom && customPeerId) {
-                            peer.destroy();
-                            setError(`Peer ID "${customPeerId}" is unavailable. Switched to random ID.`);
-                            setCustomPeerId(null);
-                            initPeer(0, true);
-                            return;
-                        }
-
-                        // Retry with another short random ID when current one is unavailable.
-                        if (errType === 'unavailable-id' && attempt < 4) {
-                            peer.destroy();
-                            initPeer(attempt + 1, true);
-                            return;
-                        }
-
+                        setSession({ customId: null });
+                    } else if (!opened) {
+                        fail(`Could not start sharing: ${err.message}`);
+                    } else {
                         setError(err.message);
-                        setStatus('error');
-                    });
+                    }
+                });
 
-                    peer.on('disconnected', () => {
-                        if (!peer.destroyed) {
-                            setStatus('ready');
-                        }
-                    });
-                };
-
-                initPeer();
+                // Only the broker link dropped; an open data connection keeps working.
+                peer.on('disconnected', () => {
+                    if (!opened || peer.destroyed) return;
+                    if (reconnects >= MAX_RECONNECTS) {
+                        setError('Lost contact with the PeerJS broker. Stop sharing and start again to accept new connections.');
+                        return;
+                    }
+                    reconnects += 1;
+                    reconnectTimer = setTimeout(() => {
+                        if (!peer.destroyed && peer.disconnected) peer.reconnect();
+                    }, 2000 * reconnects);
+                });
             })
-            .catch((err: Error) => {
-                setError('Failed to load PeerJS: ' + err.message);
-                setStatus('error');
+            .catch(() => {
+                if (!disposed) fail('Could not load the sharing library. Reload the page and try again.');
             });
 
         return () => {
             disposed = true;
+            clearTimeout(reconnectTimer);
+            clearTimeout(connectTimerRef.current);
             connRef.current = null;
+            approvedRef.current = false;
+            transferRef.current = null;
             peerRef.current?.destroy();
             peerRef.current = null;
         };
-    }, [bindConn, customPeerId]);
+    }, [session, bindConnection, dropConnection]);
 
-    const connect = useCallback(
-        (targetId: string) => {
-            if (!peerRef.current || status !== 'ready') return;
-            setStatus('connecting');
-            setError(null);
+    const resetView = useCallback((nextStatus: ConnectionStatus) => {
+        setPeerId(null);
+        setRemoteId(null);
+        setTransfer(null);
+        setError(null);
+        setStatus(nextStatus);
+    }, []);
 
-            const conn = peerRef.current.connect(targetId, { reliable: true });
+    /** Starts (or restarts) sharing. Returns an error message for an unusable custom ID. */
+    const start = useCallback((requestedId: string): string | null => {
+        const customId = requestedId.trim().toLowerCase();
+        if (customId && !CUSTOM_PEER_ID_REGEX.test(customId)) {
+            return 'Custom ID must be 4 to 20 characters: a-z, 0-9 and single hyphens between them.';
+        }
+        resetView('starting');
+        setSession({ customId: customId || null });
+        return null;
+    }, [resetView]);
 
-            conn.on('open', () => {
-                bindConn(conn);
-            });
+    const stop = useCallback(() => {
+        resetView('off');
+        setSession(null);
+    }, [resetView]);
 
-            conn.on('error', (err) => {
-                setError(err.message);
-                setStatus('ready');
-            });
-        },
-        [status, bindConn],
-    );
+    const connect = useCallback((targetId: string) => {
+        const peer = peerRef.current;
+        if (!peer || connRef.current) return;
+        if (peer.disconnected) {
+            setError('Not connected to the broker yet. Wait a moment or restart sharing.');
+            return;
+        }
+        if (!PEER_ID_REGEX.test(targetId) || targetId === peer.id) {
+            setError('Enter the other device’s ID, not your own.');
+            return;
+        }
+
+        const conn = peer.connect(targetId, { reliable: true, serialization: 'raw' });
+        bindConnection(conn, true);
+        setStatus('connecting');
+        conn.on('open', () => {
+            if (connRef.current !== conn) return;
+            clearTimeout(connectTimerRef.current);
+            if (!approvedRef.current) setStatus('awaiting');
+        });
+        connectTimerRef.current = setTimeout(() => {
+            if (connRef.current === conn && !conn.open) {
+                dropConnection('Could not reach that device. Strict networks or firewalls can block direct connections.');
+            }
+        }, CONNECT_TIMEOUT_MS);
+    }, [bindConnection, dropConnection]);
+
+    const acceptConnection = useCallback(() => {
+        const conn = connRef.current;
+        if (!conn) return;
+        const welcome = () => {
+            if (connRef.current !== conn) return;
+            approvedRef.current = true;
+            sendMessage({ t: 'welcome' });
+            setStatus('connected');
+        };
+        if (conn.open) welcome();
+        else conn.on('open', welcome);
+    }, [sendMessage]);
+
+    const declineConnection = useCallback(() => {
+        const conn = connRef.current;
+        if (!conn) return;
+        connRef.current = null;
+        rejectConnection(conn, 'decline');
+        dropConnection(null);
+    }, [dropConnection]);
+
+    const disconnect = useCallback(() => dropConnection(null), [dropConnection]);
 
     const sendText = useCallback((text: string): boolean => {
-        if (!connRef.current?.open) return false;
-        const payload: TransferPayload = { type: 'text', text };
-        connRef.current.send(payload);
+        if (text.length > MAX_TEXT_LENGTH || !sendMessage({ t: 'text', text })) return false;
         setSentCount((n) => n + 1);
         return true;
-    }, []);
+    }, [sendMessage]);
 
-    const sendFile = useCallback((file: File): Promise<boolean> => {
-        return new Promise((resolve) => {
-            if (!connRef.current?.open) {
-                resolve(false);
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const result = e.target?.result;
-                if (!(result instanceof ArrayBuffer)) {
-                    resolve(false);
-                    return;
-                }
-                const payload: TransferPayload = {
-                    type: 'file',
-                    file: {
-                        name: file.name,
-                        mimeType: file.type,
-                        size: file.size,
-                        data: result,
-                    },
-                };
-                connRef.current?.send(payload);
-                setSentCount((n) => n + 1);
-                resolve(true);
-            };
-            reader.onerror = () => resolve(false);
-            reader.readAsArrayBuffer(file);
-        });
-    }, []);
+    /** Offers a file; its bytes are sent only after the receiver accepts. */
+    const sendFile = useCallback(async (file: File) => {
+        if (!approvedRef.current || transferRef.current) return;
+        if (file.size > MAX_FILE_BYTES) {
+            setError(`"${file.name}" is larger than the ${formatFileSize(MAX_FILE_BYTES)} limit.`);
+            return;
+        }
+        setError(null);
+        const active: ActiveTransfer = {
+            direction: 'send',
+            id: crypto.randomUUID(),
+            name: file.name,
+            size: file.size,
+            bytes: 0,
+            stage: 'preparing',
+            file,
+        };
+        setActiveTransfer(active);
+        // False once the transfer was cancelled or the connection dropped.
+        const isCurrent = () => transferRef.current === active;
 
-    const disconnect = useCallback(() => {
-        connRef.current?.close();
-        connRef.current = null;
-        setStatus('ready');
-    }, []);
+        try {
+            const sha256 = await sha256Hex(file);
+            if (!isCurrent()) return;
+            active.stage = 'offered';
+            publishTransfer();
+            sendMessage({ t: 'offer', id: active.id, name: file.name, size: file.size, sha256 });
+        } catch {
+            if (!isCurrent()) return;
+            setActiveTransfer(null);
+            setError(`Could not read "${file.name}".`);
+        }
+    }, [publishTransfer, sendMessage, setActiveTransfer]);
+
+    const acceptFile = useCallback(() => {
+        const active = transferRef.current;
+        if (active?.direction !== 'receive' || active.stage !== 'offered') return;
+        active.stage = 'transferring';
+        publishTransfer();
+        sendMessage({ t: 'accept', id: active.id });
+        if (active.size === 0) void finishReceive(active);
+    }, [finishReceive, publishTransfer, sendMessage]);
+
+    const cancelTransfer = useCallback(() => {
+        const active = transferRef.current;
+        if (!active) return;
+        sendMessage({ t: 'cancel', id: active.id });
+        setActiveTransfer(null);
+    }, [sendMessage, setActiveTransfer]);
 
     const clearReceived = useCallback(() => {
+        retainedRef.current = 0;
         setReceivedItems([]);
     }, []);
 
     return {
         peerId,
-        customPeerId,
-        remotePeerId,
-        setRemotePeerId,
+        remoteId,
         status,
-        mode,
-        setMode,
+        transfer,
         receivedItems,
         sentCount,
         error,
-        applyCustomPeerId,
+        start,
+        stop,
         connect,
+        acceptConnection,
+        declineConnection,
+        disconnect,
         sendText,
         sendFile,
-        disconnect,
+        acceptFile,
+        cancelTransfer,
         clearReceived,
     };
 }

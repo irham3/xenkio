@@ -37,8 +37,8 @@ async function loadKey(algorithm: string, { key, isBase64Secret }: KeyInput, pur
     const text = key.trim();
     if (usesSharedSecret(algorithm)) {
         // Verifying HMAC with a public key as the secret is the classic algorithm confusion attack.
-        if (text.startsWith('-----BEGIN')) {
-            throw new Error(`The token uses ${algorithm}, which needs a shared secret, not a PEM key.`);
+        if (text.startsWith('-----BEGIN') || /"kty"\s*:\s*"(RSA|EC|OKP)"/.test(text)) {
+            throw new Error(`The token uses ${algorithm}, which needs a shared secret, not a public or private key.`);
         }
         return isBase64Secret ? base64url.decode(text.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''))
             : new TextEncoder().encode(key);

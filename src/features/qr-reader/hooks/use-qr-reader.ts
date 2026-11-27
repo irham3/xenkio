@@ -1,5 +1,4 @@
-
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { QrReaderResult } from '../types';
 import { decodeQrFromImage } from '../lib/qr-utils';
 
@@ -8,28 +7,29 @@ export function useQrReader() {
     const [isScanning, setIsScanning] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    // The preview image is an object URL; revoke it once the result is replaced or unmounted.
+    const imageUrl = result?.imageUrl;
+    useEffect(() => {
+        if (!imageUrl) return;
+        return () => URL.revokeObjectURL(imageUrl);
+    }, [imageUrl]);
+
     const scanImage = useCallback(async (file: File) => {
         setIsScanning(true);
         setError(null);
         try {
             const data = await decodeQrFromImage(file);
-            if (data) {
-                const imageUrl = await new Promise<string>((resolve) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => resolve(reader.result as string);
-                    reader.readAsDataURL(file);
-                });
-
+            if (data !== null) {
                 setResult({
                     data,
                     type: 'image',
                     timestamp: Date.now(),
-                    imageUrl,
+                    imageUrl: URL.createObjectURL(file),
                     fileName: file.name,
                     fileSize: file.size
                 });
             } else {
-                setError('No QR code found in this image. Please try another one.');
+                setError('No QR code found in this image. Try a sharper or closer image.');
             }
         } catch (err) {
             console.error('QR Scan error:', err);

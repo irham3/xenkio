@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import UserAgentCheckerClient from './client';
 
 export const metadata: Metadata = {
-    title: 'User Agent Checker — What Is My User Agent? | Xenkio',
+    title: 'User Agent Checker: What Is My User Agent?',
     description: 'Instantly detect and parse your browser user agent string. Find browser name, version, OS, device type, rendering engine, and CPU architecture. Free online tool.',
     keywords: [
         'user agent checker',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
         'device type checker',
     ],
     openGraph: {
-        title: 'User Agent Checker — What Is My User Agent? | Xenkio',
+        title: 'User Agent Checker: What Is My User Agent?',
         description: 'Instantly detect and parse your browser user agent. Free, private, no sign-up.',
         type: 'website',
         images: [
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'User Agent Checker — What Is My User Agent?',
+        title: 'User Agent Checker: What Is My User Agent?',
         description: 'Detect browser, OS, device type, and engine from any user agent string.',
         images: ['/og-image.jpg'],
     },

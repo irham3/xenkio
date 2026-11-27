@@ -31,6 +31,7 @@ export interface ParsedUserAgent {
     device: DeviceInfo;
     engine: EngineInfo;
     cpu: CpuInfo;
+    notes: string[];
     isBot: boolean;
     isMobile: boolean;
     isTablet: boolean;

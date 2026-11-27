@@ -1,43 +1,31 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useMemo, useCallback, useSyncExternalStore } from 'react';
 import { parseUserAgent } from '../lib/ua-parser';
-import type { ParsedUserAgent } from '../types';
+
+// The browser's identity does not change while the page is open.
+const subscribe = () => () => {};
 
 export function useUserAgent() {
-    const [parsed, setParsed] = useState<ParsedUserAgent | null>(() => {
-        if (typeof navigator !== 'undefined') {
-            return parseUserAgent(navigator.userAgent);
-        }
-        return null;
-    });
-    const [customUa, setCustomUa] = useState(() =>
-        typeof navigator !== 'undefined' ? navigator.userAgent : ''
+    // Empty on the server and during hydration, then the real values.
+    const ownUa = useSyncExternalStore(subscribe, () => navigator.userAgent, () => '');
+    const touchPoints = useSyncExternalStore(subscribe, () => navigator.maxTouchPoints, () => 0);
+    const [customUa, setCustomUa] = useState<string | null>(null);
+
+    const isCustomMode = customUa !== null;
+    const ua = customUa ?? ownUa;
+    const parsed = useMemo(
+        () => (ua.trim() ? parseUserAgent(ua.trim(), isCustomMode ? 0 : touchPoints) : null),
+        [ua, isCustomMode, touchPoints]
     );
-    const [isCustomMode, setIsCustomMode] = useState(false);
 
-    const detectFromBrowser = useCallback(() => {
-        const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-        setParsed(parseUserAgent(ua));
-        setCustomUa(ua);
-        setIsCustomMode(false);
-    }, []);
-
-    const parseCustom = useCallback((ua: string) => {
-        setCustomUa(ua);
-        setIsCustomMode(true);
-        if (ua.trim()) {
-            setParsed(parseUserAgent(ua));
-        } else {
-            setParsed(null);
-        }
-    }, []);
+    const detectFromBrowser = useCallback(() => setCustomUa(null), []);
 
     return {
         parsed,
-        customUa,
+        ua,
         isCustomMode,
         detectFromBrowser,
-        parseCustom,
+        parseCustom: setCustomUa,
     };
 }

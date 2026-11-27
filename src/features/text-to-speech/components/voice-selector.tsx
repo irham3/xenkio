@@ -41,23 +41,23 @@ export function VoiceSelector({
 
     return (
         <div className="w-full">
-            <label className="text-sm font-medium mb-1.5 block">
+            <label id="tts-voice-label" className="text-sm font-medium mb-1.5 block">
                 Voice
             </label>
             <Select
-                value={selectedVoice?.name ?? ""}
-                onValueChange={(name) => {
-                    const voice = voices.find((v) => v.name === name) ?? null;
+                value={selectedVoice?.voiceURI ?? ""}
+                onValueChange={(uri) => {
+                    const voice = voices.find((v) => v.voiceURI === uri) ?? null;
                     onChange(voice);
                 }}
                 disabled={disabled}
             >
-                <SelectTrigger className="bg-background">
+                <SelectTrigger className="bg-background" aria-labelledby="tts-voice-label">
                     <SelectValue placeholder="Default voice" />
                 </SelectTrigger>
                 <SelectContent className="bg-white text-slate-950 border shadow-xl z-[100] min-w-[200px] max-h-[300px]">
                     {displayVoices.map((voice) => (
-                        <SelectItem key={voice.name} value={voice.name}>
+                        <SelectItem key={voice.voiceURI} value={voice.voiceURI}>
                             {voice.name}
                             {voice.default && " (Default)"}
                         </SelectItem>

@@ -2,43 +2,80 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { TextToSpeechState, TextToSpeechOptions } from '../types';
 import { DEFAULT_LANGUAGE, DEFAULT_RATE, DEFAULT_PITCH, DEFAULT_VOLUME } from '../constants';
 
+// Chrome silently stops utterances that run longer than ~15s, so long text is spoken in chunks.
+const MAX_CHUNK_LENGTH = 160;
+
+/** Splits text into sentence-sized chunks no longer than MAX_CHUNK_LENGTH. */
+export function splitIntoChunks(text: string): string[] {
+    const sentences = text.match(/[^.!?。！？\n]+[.!?。！？]*\s*|\n+/g) ?? [text];
+    const chunks: string[] = [];
+    let current = '';
+
+    const pushWords = (sentence: string) => {
+        for (const word of sentence.split(/(\s+)/)) {
+            if ((current + word).length > MAX_CHUNK_LENGTH && current.trim()) {
+                chunks.push(current.trim());
+                current = '';
+            }
+            current += word;
+        }
+    };
+
+    for (const sentence of sentences) {
+        if ((current + sentence).length <= MAX_CHUNK_LENGTH) {
+            current += sentence;
+            continue;
+        }
+        if (current.trim()) chunks.push(current.trim());
+        current = '';
+        if (sentence.length <= MAX_CHUNK_LENGTH) {
+            current = sentence;
+        } else {
+            pushWords(sentence);
+        }
+    }
+    if (current.trim()) chunks.push(current.trim());
+    return chunks;
+}
+
 export function useTextToSpeech(options: TextToSpeechOptions = {}) {
+    // Assume support until checked on the client, so the first render matches the server
     const [state, setState] = useState<TextToSpeechState>({
         isSpeaking: false,
         isPaused: false,
-        isSupported: false,
+        isSupported: true,
         error: null,
-        currentCharIndex: 0,
         voices: [],
     });
 
-    const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+    // Keeps queued utterances referenced; Chrome may garbage-collect them and drop their events.
+    const queueRef = useRef<SpeechSynthesisUtterance[]>([]);
 
-    // Check browser support and load voices
     useEffect(() => {
-        const isSupported = 'speechSynthesis' in window;
-        const rafId = requestAnimationFrame(() => {
-            setState(prev => ({ ...prev, isSupported }));
-        });
-
-        if (!isSupported) {
+        if (!('speechSynthesis' in window)) {
+            const rafId = requestAnimationFrame(() => {
+                setState(prev => ({ ...prev, isSupported: false }));
+            });
             return () => cancelAnimationFrame(rafId);
         }
 
+        const synth = window.speechSynthesis;
         const loadVoices = () => {
-            const availableVoices = window.speechSynthesis.getVoices();
+            const availableVoices = synth.getVoices();
             if (availableVoices.length > 0) {
                 setState(prev => ({ ...prev, voices: availableVoices }));
             }
         };
 
-        loadVoices();
-        window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+        // Voices load asynchronously in Chrome; voiceschanged fires once they are ready
+        const rafId = requestAnimationFrame(loadVoices);
+        synth.addEventListener('voiceschanged', loadVoices);
 
         return () => {
             cancelAnimationFrame(rafId);
-            window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
-            window.speechSynthesis.cancel();
+            synth.removeEventListener('voiceschanged', loadVoices);
+            queueRef.current = [];
+            synth.cancel();
         };
     }, []);
 
@@ -48,60 +85,70 @@ export function useTextToSpeech(options: TextToSpeechOptions = {}) {
             return;
         }
 
-        // Cancel any ongoing speech
-        window.speechSynthesis.cancel();
+        const synth = window.speechSynthesis;
+        queueRef.current = [];
+        synth.cancel();
 
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = options.lang ?? DEFAULT_LANGUAGE;
-        utterance.rate = options.rate ?? DEFAULT_RATE;
-        utterance.pitch = options.pitch ?? DEFAULT_PITCH;
-        utterance.volume = options.volume ?? DEFAULT_VOLUME;
+        const chunks = splitIntoChunks(text);
+        const utterances = chunks.map((chunk, index) => {
+            const utterance = new SpeechSynthesisUtterance(chunk);
+            utterance.lang = options.voice?.lang ?? options.lang ?? DEFAULT_LANGUAGE;
+            utterance.rate = options.rate ?? DEFAULT_RATE;
+            utterance.pitch = options.pitch ?? DEFAULT_PITCH;
+            utterance.volume = options.volume ?? DEFAULT_VOLUME;
+            if (options.voice) utterance.voice = options.voice;
 
-        if (options.voice) {
-            utterance.voice = options.voice;
-        }
+            utterance.onstart = () => {
+                if (index === 0) {
+                    setState(prev => ({ ...prev, isSpeaking: true, isPaused: false, error: null }));
+                }
+            };
 
-        utterance.onstart = () => {
-            setState(prev => ({ ...prev, isSpeaking: true, isPaused: false, error: null }));
-        };
+            if (index === chunks.length - 1) {
+                utterance.onend = () => {
+                    if (queueRef.current !== utterances) return;
+                    queueRef.current = [];
+                    setState(prev => ({ ...prev, isSpeaking: false, isPaused: false }));
+                };
+            }
 
-        utterance.onend = () => {
-            setState(prev => ({ ...prev, isSpeaking: false, isPaused: false, currentCharIndex: 0 }));
-        };
+            utterance.onerror = (event) => {
+                // cancel() reports queued utterances as canceled/interrupted; that is not an error
+                if (event.error === 'canceled' || event.error === 'interrupted') return;
+                if (queueRef.current !== utterances) return;
+                queueRef.current = [];
+                synth.cancel();
+                setState(prev => ({
+                    ...prev,
+                    isSpeaking: false,
+                    isPaused: false,
+                    error: `Speech synthesis error: ${event.error}`,
+                }));
+            };
 
-        utterance.onerror = (event) => {
-            if (event.error === 'canceled') return;
-            setState(prev => ({
-                ...prev,
-                isSpeaking: false,
-                isPaused: false,
-                error: `Speech synthesis error: ${event.error}`,
-            }));
-        };
+            return utterance;
+        });
 
-        utterance.onboundary = (event) => {
-            setState(prev => ({ ...prev, currentCharIndex: event.charIndex }));
-        };
-
-        utteranceRef.current = utterance;
-        window.speechSynthesis.speak(utterance);
+        queueRef.current = utterances;
+        // Some engines skip onstart; mark speaking right away so the controls respond
+        setState(prev => ({ ...prev, isSpeaking: true, isPaused: false, error: null }));
+        for (const utterance of utterances) synth.speak(utterance);
     }, [options.lang, options.rate, options.pitch, options.volume, options.voice]);
 
     const pause = useCallback(() => {
-        if (!state.isSpeaking || state.isPaused) return;
         window.speechSynthesis.pause();
-        setState(prev => ({ ...prev, isPaused: true }));
-    }, [state.isSpeaking, state.isPaused]);
+        setState(prev => (prev.isSpeaking ? { ...prev, isPaused: true } : prev));
+    }, []);
 
     const resume = useCallback(() => {
-        if (!state.isPaused) return;
         window.speechSynthesis.resume();
         setState(prev => ({ ...prev, isPaused: false }));
-    }, [state.isPaused]);
+    }, []);
 
     const stop = useCallback(() => {
+        queueRef.current = [];
         window.speechSynthesis.cancel();
-        setState(prev => ({ ...prev, isSpeaking: false, isPaused: false, currentCharIndex: 0 }));
+        setState(prev => ({ ...prev, isSpeaking: false, isPaused: false }));
     }, []);
 
     return {

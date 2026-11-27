@@ -8,47 +8,8 @@ const Footer = dynamic(() => import("@/components/layout/footer").then(mod => mo
 });
 
 export const metadata: Metadata = {
-    title: "How Xenkio Works | 100% Browser-Based, Zero Uploads, GDPR Compliant",
-    description: "Unlike other tools, Xenkio processes everything in your browser using JavaScript and WebAssembly. Your files never leave your device | no uploads, no servers, no limits. Inherently GDPR compliant by design.",
-    keywords: [
-        "browser-based tools",
-        "local file processing",
-        "GDPR compliant tools",
-        "no upload file tools",
-        "privacy-first tools",
-        "offline tools",
-        "WebAssembly tools",
-        "client-side processing",
-        "data protection by design",
-        "HIPAA compliant",
-        "enterprise file tools",
-    ],
-    openGraph: {
-        title: "How Xenkio Works | Your Files Never Leave Your Device",
-        description: "Process files locally in your browser with JavaScript and WebAssembly. No uploads, no server processing, no limits. Inherently GDPR compliant.",
-        url: "https://xenkio.com/how-it-works",
-        siteName: "Xenkio",
-        locale: "en_US",
-        type: "website",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "How Xenkio Works | Your Files Never Leave Your Device",
-                type: "image/jpeg",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "How Xenkio Works | Your Files Never Leave Your Device",
-        description: "Process files locally in your browser with JavaScript and WebAssembly. No uploads, no server processing, no limits.",
-        images: ["/og-image.jpg"],
-    },
-    alternates: {
-        canonical: "https://xenkio.com/how-it-works",
-    },
+    title: "How Xenkio works: file tools that run in your browser",
+    description: "Xenkio processes files with JavaScript and WebAssembly inside your browser, so documents and images are not uploaded to a server.",
 };
 
 export default function HowItWorksPage() {

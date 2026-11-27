@@ -8,51 +8,30 @@ import { PwaRegister } from "@/components/pwa-register";
 const fontSans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
 const fontMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
+const SITE_DESCRIPTION =
+  "Free tools for PDFs, images, video and code that run in your browser. Files are processed on your device, with no upload and no sign-up.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://xenkio.com"),
   title: {
-    default: "Xenkio | Free Browser-Based Tools. No Uploads, No Limits.",
-    template: "%s | Xenkio"
+    default: "Xenkio: free browser tools for PDFs, images and code",
+    template: "%s | Xenkio",
   },
-  description: "Free online tools for PDFs, images, and developer utilities | everything runs locally in your browser. Your files never leave your device. No sign-up, no limits. GDPR compliant by design.",
-  keywords: ["browser-based tools", "local processing", "privacy tools", "pdf tools", "image compressor", "no upload", "free online tools", "offline tools", "xenkio", "GDPR compliant tools", "client-side processing", "no server upload", "data protection"],
+  description: SITE_DESCRIPTION,
   authors: [{ name: "Altruis" }],
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://xenkio.com",
-    title: "Xenkio | Free Browser-Based Tools. No Uploads, No Limits.",
-    description: "Process files locally in your browser. No uploads to servers, no file size limits, no sign-up. GDPR compliant by design | your files never leave your device.",
+    // Relative URLs resolve against each route, so every page points at itself.
+    url: "./",
     siteName: "Xenkio",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Xenkio | Free Browser-Based Tools",
-        type: "image/jpeg",
-      },
-    ],
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Xenkio: your files stay on your device", type: "image/jpeg" }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Xenkio | Free Browser-Based Tools",
-    description: "Your files never leave your device. Free tools for PDFs, images, and more | processed 100% in your browser.",
-    images: ["/og-image.jpg"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: "https://xenkio.com",
-  },
+  twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
+  robots: { index: true, follow: true },
+  alternates: { canonical: "./" },
   applicationName: "Xenkio",
-  appleWebApp: {
-    title: "Xenkio",
-    statusBarStyle: "default",
-    capable: true,
-  },
+  appleWebApp: { title: "Xenkio", statusBarStyle: "default", capable: true },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
@@ -63,9 +42,30 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: '#000000',
-  width: 'device-width',
+  themeColor: "#0284C7",
+  width: "device-width",
   initialScale: 1,
+};
+
+const SITE_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://xenkio.com/#organization",
+      name: "Xenkio",
+      url: "https://xenkio.com",
+      logo: "https://xenkio.com/icon-512.png",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://xenkio.com/#website",
+      name: "Xenkio",
+      url: "https://xenkio.com",
+      description: SITE_DESCRIPTION,
+      publisher: { "@id": "https://xenkio.com/#organization" },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -81,21 +81,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              "name": "Xenkio",
-              "alternateName": ["Xenkio Tools", "Xenkio Online"],
-              "url": "https://xenkio.com",
-              "description": "Free browser-based tools for PDFs, images, and developer utilities. Everything runs locally | your files never leave your device.",
-              "potentialAction": {
-                "@type": "SearchAction",
-                "target": "https://xenkio.com/tools?q={search_term_string}",
-                "query-input": "required name=search_term_string"
-              }
-            })
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_SCHEMA) }}
         />
         <Providers>
           {children}

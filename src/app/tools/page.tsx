@@ -4,30 +4,8 @@ import { Metadata } from "next";
 import { ToolsPageClient } from "./tools-client";
 
 export const metadata: Metadata = {
-  title: "All Tools | Free & Browser-Based | Xenkio",
-  description: "Browse all free tools for PDFs, images, security, and development. Everything runs locally in your browser | no uploads, no limits.",
-  openGraph: {
-    title: "All Tools | Free & Browser-Based | Xenkio",
-    description: "Browse all free tools for PDFs, images, security, and development. Everything runs locally in your browser.",
-    url: "https://xenkio.com/tools",
-    siteName: "Xenkio",
-    type: "website",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Xenkio | Free Browser-Based Tools",
-        type: "image/jpeg",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "All Tools | Free & Browser-Based | Xenkio",
-    description: "Browse all free tools for PDFs, images, security, and development. Everything runs locally in your browser.",
-    images: ["/og-image.jpg"],
-  },
+  title: "All free browser tools",
+  description: "Browse every Xenkio tool for PDFs, images, video, text and development. Free, with no sign-up.",
 };
 
 export default function ToolsPage() {

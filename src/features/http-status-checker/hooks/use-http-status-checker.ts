@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import type { HttpStatusCheckerState } from '../types';
-import { checkUrlStatus, isValidUrl, normalizeUrl } from '../lib/checker-utils';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import type { CheckMethod, HttpStatusCheckerState } from '../types';
+import { checkUrlStatus, parseTarget } from '../lib/checker-utils';
 
 const DEFAULT_STATE: HttpStatusCheckerState = {
-    url: '',
     result: null,
     status: 'idle',
     error: null,
@@ -13,54 +12,33 @@ const DEFAULT_STATE: HttpStatusCheckerState = {
 
 export function useHttpStatusChecker() {
     const [state, setState] = useState<HttpStatusCheckerState>(DEFAULT_STATE);
+    const abortRef = useRef<AbortController | null>(null);
 
-    const setUrl = useCallback((url: string) => {
-        setState(prev => ({ ...prev, url }));
-    }, []);
+    useEffect(() => () => abortRef.current?.abort(), []);
 
-    const check = useCallback(async (rawUrl?: string) => {
-        const targetUrl = (rawUrl ?? state.url).trim();
-
-        if (!targetUrl) {
-            setState(prev => ({ ...prev, error: 'Please enter a URL to check.', status: 'error' }));
-            return;
-        }
-
-        const normalized = normalizeUrl(targetUrl);
-
-        if (!isValidUrl(normalized)) {
-            setState(prev => ({
-                ...prev,
-                error: 'Invalid URL. Please enter a valid URL (e.g., https://example.com).',
-                status: 'error',
-            }));
-            return;
-        }
-
-        setState(prev => ({
-            ...prev,
-            url: targetUrl,
-            status: 'loading',
-            error: null,
-            result: null,
-        }));
+    const check = useCallback(async (rawUrl: string, method: CheckMethod) => {
+        // A newer check cancels the older one so a late answer cannot overwrite it.
+        abortRef.current?.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
 
         try {
-            const result = await checkUrlStatus(targetUrl);
-            setState(prev => ({ ...prev, result, status: 'success', error: null }));
+            const target = parseTarget(rawUrl);
+            setState({ result: null, status: 'loading', error: null });
+            const result = await checkUrlStatus(target, method, controller.signal);
+            if (controller.signal.aborted) return;
+            setState({ result, status: 'success', error: null });
         } catch (err) {
-            setState(prev => ({
-                ...prev,
-                result: null,
-                status: 'error',
-                error: err instanceof Error ? err.message : 'Failed to check URL status.',
-            }));
+            if (controller.signal.aborted) return;
+            const error = err instanceof Error ? err.message : 'Failed to check URL status.';
+            setState({ result: null, status: 'error', error });
         }
-    }, [state.url]);
+    }, []);
 
     const reset = useCallback(() => {
+        abortRef.current?.abort();
         setState(DEFAULT_STATE);
     }, []);
 
-    return { state, setUrl, check, reset };
+    return { state, check, reset };
 }

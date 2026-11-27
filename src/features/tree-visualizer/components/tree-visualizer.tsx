@@ -1,34 +1,47 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, type ReactNode } from 'react';
 import { useTreeVisualizer } from '../hooks/use-tree-visualizer';
 import { Button } from '@/components/ui/button';
-import { 
-    Play, Pause, SkipForward, SkipBack, 
-    RefreshCw, Download, Copy, Check,
-    ZoomIn, ZoomOut, Maximize, FlipHorizontal, Image as ImageIcon, Search, Plus
-} from 'lucide-react';
+import {
+    ArrowsClockwise, Check, Copy, CornersOut, DownloadSimple, FlipHorizontal,
+    Image as ImageIcon, MagnifyingGlass, MagnifyingGlassMinus, MagnifyingGlassPlus,
+    Pause, Play, Plus, SkipBack, SkipForward,
+} from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { layoutTree } from '../lib/tree-utils';
 import { TreeNode } from '../types';
+
+const MIN_ZOOM = 0.2;
+const MAX_ZOOM = 12;
+const clampZoom = (scale: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale));
+// Large canvases fail to encode in some browsers.
+const MAX_PNG_SIDE = 8192;
+
+function downloadBlob(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+}
 
 export function TreeSVG({ 
     root, 
-    width, 
-    height, 
     currentStep 
 }: { 
-    root: TreeNode | null; 
-    width: number; 
-    height: number;
+    root: TreeNode; 
     currentStep?: { visitedIds: string[], currentId: string | null };
 }) {
-    const visitedIds = currentStep?.visitedIds || [];
-    const currentId = currentStep?.currentId || null;
+    const visitedIds = new Set(currentStep?.visitedIds);
+    const currentId = currentStep?.currentId ?? null;
+    // Sets each node's position, so it must run before the nodes are drawn.
+    const { width, height } = layoutTree(root);
 
-    if (!root) return null;
-
-    const edges: React.ReactNode[] = [];
-    const nodes: React.ReactNode[] = [];
+    const edges: ReactNode[] = [];
+    const nodes: ReactNode[] = [];
 
     // Helper to generate SVG elements recursively
     const renderTree = (node: TreeNode, parentX?: number, parentY?: number) => {
@@ -40,7 +53,7 @@ export function TreeSVG({
                     y1={parentY} 
                     x2={node.x} 
                     y2={node.y} 
-                    stroke={visitedIds.includes(node.id) ? "#bae6fd" : "#e2e8f0"} // primary-200 or gray-200
+                    stroke={visitedIds.has(node.id) ? "#bae6fd" : "#e2e8f0"} // primary-200 or gray-200
                     strokeWidth="3"
                     className="transition-colors duration-300"
                 />
@@ -48,7 +61,7 @@ export function TreeSVG({
         }
 
         const isCurrent = node.id === currentId;
-        const isVisited = visitedIds.includes(node.id);
+        const isVisited = visitedIds.has(node.id);
 
         let fillColor = "#ffffff";
         let strokeColor = "#94a3b8"; // gray-400
@@ -77,13 +90,16 @@ Balance Factor: ${node.balanceFactor ?? 0}`}
                     fill={fillColor} 
                     stroke={strokeColor} 
                     strokeWidth={isCurrent ? "3" : "2"}
-                    className="transition-all duration-300 hover:stroke-indigo-400 hover:stroke-[4px]"
+                    className="transition-all duration-300 hover:stroke-primary-400 hover:stroke-[4px]"
                 />
                 <text 
                     textAnchor="middle" 
                     dy=".3em" 
                     fill={textColor}
-                    className="text-sm font-semibold font-mono pointer-events-none transition-colors duration-300"
+                    fontFamily="monospace"
+                    fontSize={Math.min(14, 56 / String(node.val).length)}
+                    fontWeight={600}
+                    className="pointer-events-none transition-colors duration-300"
                 >
                     {node.val}
                 </text>
@@ -98,8 +114,11 @@ Balance Factor: ${node.balanceFactor ?? 0}`}
 
     return (
         <svg 
-            width={width} 
-            height={height} 
+            viewBox={`0 0 ${width} ${height}`}
+            role="img"
+            aria-label="Binary tree diagram"
+            // Small trees keep their natural size, large ones shrink to fit.
+            style={{ maxWidth: width, maxHeight: height }}
             className="w-full h-full overflow-visible"
         >
             {edges}
@@ -116,16 +135,13 @@ export function TreeVisualizer() {
         playTraversal,
         togglePlay,
         setSpeed,
-        stepForward,
-        stepBackward,
-        updateDimensions,
+        step,
         invertCurrentTree,
         setMode,
         playBSTInsert,
         playBSTSearch
     } = useTreeVisualizer();
 
-    const containerRef = useRef<HTMLDivElement>(null);
     const svgWrapperRef = useRef<HTMLDivElement>(null);
     const [copied, setCopied] = useState(false);
     const [bstInputVal, setBstInputVal] = useState<string>('');
@@ -136,136 +152,126 @@ export function TreeVisualizer() {
     const dragStart = useRef({ x: 0, y: 0 });
 
     const handleResetView = () => setTransform({ x: 0, y: 0, scale: 1 });
-    const handleZoomIn = () => setTransform(p => ({ ...p, scale: Math.min(3, p.scale + 0.2) }));
-    const handleZoomOut = () => setTransform(p => ({ ...p, scale: Math.max(0.2, p.scale - 0.2) }));
+    const handleZoom = (factor: number) => setTransform(p => ({ ...p, scale: clampZoom(p.scale * factor) }));
 
     useEffect(() => {
         const el = svgWrapperRef.current;
         if (!el) return;
         const handleNativeWheel = (e: WheelEvent) => {
             e.preventDefault();
-            const delta = -e.deltaY * 0.0015;
-            setTransform(prev => ({ ...prev, scale: Math.min(Math.max(0.2, prev.scale + delta), 3) }));
+            const factor = Math.exp(-e.deltaY * 0.0015);
+            setTransform(prev => ({ ...prev, scale: clampZoom(prev.scale * factor) }));
         };
         el.addEventListener('wheel', handleNativeWheel, { passive: false });
         return () => el.removeEventListener('wheel', handleNativeWheel);
     }, []);
 
-    const handleMouseDown = (e: React.MouseEvent) => {
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.target instanceof Element && e.target.closest('button')) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
         setIsDragging(true);
         dragStart.current = { x: e.clientX - transform.x, y: e.clientY - transform.y };
     };
 
-    const handleMouseMove = (e: React.MouseEvent) => {
+    const handlePointerMove = (e: React.PointerEvent) => {
         if (!isDragging) return;
-        setTransform(prev => ({
-            ...prev,
-            x: e.clientX - dragStart.current.x,
-            y: e.clientY - dragStart.current.y
-        }));
+        const x = e.clientX - dragStart.current.x;
+        const y = e.clientY - dragStart.current.y;
+        setTransform(prev => ({ ...prev, x, y }));
     };
 
-    const handleMouseUp = () => setIsDragging(false);
-    const handleMouseLeave = () => setIsDragging(false);
+    const stopDragging = () => setIsDragging(false);
 
-    // Initial resize observer for SVG canvas
-    useEffect(() => {
-        if (!svgWrapperRef.current) return;
-        const resizeObserver = new window.ResizeObserver((entries) => {
-            const entry = entries[0];
-            if (entry) {
-                const { width, height } = entry.contentRect;
-                // Leave some padding
-                updateDimensions(width, Math.max(400, height));
-            }
-        });
-        resizeObserver.observe(svgWrapperRef.current);
-        return () => resizeObserver.disconnect();
-    }, [updateDimensions]);
+    const runBST = (operation: (value: number) => void) => {
+        const value = Number(bstInputVal);
+        if (!bstInputVal.trim() || !Number.isFinite(value)) {
+            toast.error('Enter a number first');
+            return;
+        }
+        operation(value);
+        setBstInputVal('');
+    };
 
-    // Download SVG
+    // A standalone copy of the drawing at its natural size.
+    const exportSvg = () => {
+        const svg = svgWrapperRef.current?.querySelector('svg[viewBox][role="img"]');
+        if (!(svg instanceof SVGSVGElement)) {
+            toast.error('There is no tree to export');
+            return null;
+        }
+        const { width, height } = svg.viewBox.baseVal;
+        const clone = svg.cloneNode(true);
+        if (!(clone instanceof SVGSVGElement)) return null;
+        clone.setAttribute('width', String(width));
+        clone.setAttribute('height', String(height));
+        clone.removeAttribute('style');
+        clone.removeAttribute('class');
+        const source = new XMLSerializer().serializeToString(clone);
+        return { blob: new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), width, height };
+    };
+
     const handleDownloadSVG = () => {
-        if (!svgWrapperRef.current) return;
-        const svgElement = svgWrapperRef.current.querySelector('svg');
-        if (!svgElement) return;
-
-        const serializer = new XMLSerializer();
-        let source = serializer.serializeToString(svgElement);
-        if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
-            source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
-        }
-
-        const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `tree-${Math.random().toString(36).substring(2,7)}.svg`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const exported = exportSvg();
+        if (exported) downloadBlob(exported.blob, 'tree.svg');
     };
 
-    // Download PNG
     const handleDownloadPNG = () => {
-        if (!svgWrapperRef.current) return;
-        const svgElement = svgWrapperRef.current.querySelector('svg');
-        if (!svgElement) return;
-
-        const serializer = new XMLSerializer();
-        let source = serializer.serializeToString(svgElement);
-        if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
-            source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
-        }
-
+        const exported = exportSvg();
+        if (!exported) return;
+        const { blob, width, height } = exported;
+        const url = URL.createObjectURL(blob);
         const img = new window.Image();
-        const svgBlob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
-        const url = URL.createObjectURL(svgBlob);
+        const fail = () => toast.error('Could not create the PNG');
 
         img.onload = () => {
-            const canvas = document.createElement("canvas");
-            canvas.width = svgElement.width.baseVal.value || 1200;
-            canvas.height = svgElement.height.baseVal.value || 600;
-            const ctx = canvas.getContext("2d");
-            if (ctx) {
-                ctx.fillStyle = "#f8fafc"; // bg-slate-50
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0);
-                URL.revokeObjectURL(url);
-
-                const imgURI = canvas.toDataURL("image/png");
-                const link = document.createElement("a");
-                link.href = imgURI;
-                link.download = `tree-${Math.random().toString(36).substring(2,7)}.png`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
+            URL.revokeObjectURL(url);
+            const scale = Math.min(2, MAX_PNG_SIDE / Math.max(width, height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.ceil(width * scale);
+            canvas.height = Math.ceil(height * scale);
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return fail();
+            ctx.fillStyle = '#f8fafc'; // bg-slate-50
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(png => (png ? downloadBlob(png, 'tree.png') : fail()), 'image/png');
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            fail();
         };
         img.src = url;
     };
 
     const currentStep = state.traversalSteps[state.currentStepIndex];
 
-    const copyOutput = () => {
+    const copyOutput = async () => {
         if (!currentStep) return;
-        const outputStr = `[${currentStep.outputVals.join(', ')}]`;
-        navigator.clipboard.writeText(outputStr).then(() => {
+        try {
+            await navigator.clipboard.writeText(`[${currentStep.outputVals.join(', ')}]`);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
-        });
+        } catch {
+            toast.error('Failed to copy');
+        }
     };
 
     return (
-        <div className="space-y-6 max-w-6xl mx-auto" ref={containerRef}>
+        <div className="space-y-6 max-w-6xl mx-auto">
             
             {/* Mode Settings Tab */}
             <div className="flex justify-center border-b border-gray-200">
                 <div className="flex gap-6">
                     <button 
-                        className={cn("px-4 py-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap", state.mode === 'array' ? "border-indigo-600 text-indigo-700" : "border-transparent text-gray-500 hover:text-gray-800")}
+                        type="button"
+                        aria-pressed={state.mode === 'array'}
+                        className={cn("px-4 py-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap", state.mode === 'array' ? "border-primary-600 text-primary-700" : "border-transparent text-gray-500 hover:text-gray-800")}
                         onClick={() => setMode('array')}
                     >Level-Order Array</button>
                     <button 
-                        className={cn("px-4 py-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap", state.mode === 'bst' ? "border-indigo-600 text-indigo-700" : "border-transparent text-gray-500 hover:text-gray-800")}
+                        type="button"
+                        aria-pressed={state.mode === 'bst'}
+                        className={cn("px-4 py-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap", state.mode === 'bst' ? "border-primary-600 text-primary-700" : "border-transparent text-gray-500 hover:text-gray-800")}
                         onClick={() => setMode('bst')}
                     >Binary Search Tree</button>
                 </div>
@@ -277,76 +283,77 @@ export function TreeVisualizer() {
                     
                     {state.mode === 'array' ? (
                         <div className="flex-1 space-y-2 w-full">
-                            <label className="text-sm font-semibold text-gray-700">
+                            <label htmlFor="tree-array" className="text-sm font-semibold text-gray-700">
                                 Tree Array Representation (Level-order)
                             </label>
                             <input
+                                id="tree-array"
                                 type="text"
+                                aria-invalid={state.error !== null}
                                 value={state.arrayInput}
                                 onChange={(e) => handleArrayInput(e.target.value)}
                                 placeholder="e.g. [1, 2, 3, null, 5]"
                                 className={cn(
                                     "w-full border rounded-lg px-4 py-2 font-mono text-sm",
-                                    "focus:outline-none focus:ring-2 focus:ring-indigo-300",
-                                    state.error ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-indigo-400"
+                                    "focus:outline-none focus:ring-2 focus:ring-primary-300",
+                                    state.error ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-primary-400"
                                 )}
                             />
-                            {state.error && <p className="text-xs text-red-500 mt-1">{state.error}</p>}
+                            {state.error && <p role="alert" className="text-xs text-red-500 mt-1">{state.error}</p>}
                             <p className="text-xs text-gray-500">
                                 Format: comma-separated values, LeetCode style.
                             </p>
                         </div>
                     ) : (
                         <div className="flex-1 space-y-2 w-full">
-                            <label className="text-sm font-semibold text-gray-700">
+                            <label htmlFor="tree-bst-value" className="text-sm font-semibold text-gray-700">
                                 Interactive BST Tracer Operations
                             </label>
                             <div className="flex gap-2">
                                 <input
+                                    id="tree-bst-value"
                                     type="number"
                                     value={bstInputVal}
                                     onChange={(e) => setBstInputVal(e.target.value)}
                                     placeholder="Enter a number..."
                                     onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            const v = parseInt(bstInputVal);
-                                            if (!isNaN(v)) { playBSTInsert(v); setBstInputVal(''); }
-                                        }
+                                        if (e.key === 'Enter') runBST(playBSTInsert);
                                     }}
-                                    className="flex-1 border border-gray-200 rounded-lg px-4 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400"
+                                    className="flex-1 border border-gray-200 rounded-lg px-4 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400"
                                 />
                                 <Button 
-                                    className="gap-1.5 bg-indigo-600 hover:bg-indigo-700" 
-                                    onClick={() => {
-                                        const v = parseInt(bstInputVal);
-                                        if (!isNaN(v)) { playBSTInsert(v); setBstInputVal(''); }
-                                    }}
+                                    className="gap-1.5 bg-primary-600 hover:bg-primary-700" 
+                                    onClick={() => runBST(playBSTInsert)}
                                 >
                                     <Plus className="w-4 h-4" /> Insert
                                 </Button>
                                 <Button 
                                     variant="secondary" 
                                     className="gap-1.5"
-                                    onClick={() => {
-                                        const v = parseInt(bstInputVal);
-                                        if (!isNaN(v)) { playBSTSearch(v); setBstInputVal(''); }
-                                    }}
+                                    onClick={() => runBST(playBSTSearch)}
                                 >
-                                    <Search className="w-4 h-4" /> Search
+                                    <MagnifyingGlass className="w-4 h-4" /> Search
                                 </Button>
                             </div>
+                            {state.error && <p role="alert" className="text-xs text-red-500">{state.error}</p>}
                             <p className="text-xs text-gray-500">
-                                Tracing animations for Insert and Search operations will play automatically.
+                                Values already on screen are reinserted as a search tree; duplicates are dropped.
                             </p>
                         </div>
                     )}
                     
                     <div className="flex flex-col gap-2 min-w-[140px]">
                         <Button onClick={generateRandom} variant="outline" className="w-full shrink-0 gap-2">
-                            <RefreshCw className="w-4 h-4" />
+                            <ArrowsClockwise className="w-4 h-4" />
                             Random Tree
                         </Button>
-                        <Button onClick={invertCurrentTree} variant="secondary" className="w-full shrink-0 gap-2">
+                        <Button
+                            onClick={invertCurrentTree}
+                            variant="secondary"
+                            className="w-full shrink-0 gap-2"
+                            disabled={state.mode === 'bst'}
+                            title={state.mode === 'bst' ? 'An inverted tree is no longer a search tree' : undefined}
+                        >
                             <FlipHorizontal className="w-4 h-4" />
                             Invert Tree
                         </Button>
@@ -359,11 +366,11 @@ export function TreeVisualizer() {
                 <div className="bg-gray-50 border-b border-gray-200 px-4 py-3 flex justify-between items-center">
                     <h3 className="font-semibold text-gray-700">Visualization</h3>
                     <div className="flex gap-2">
-                        <Button onClick={handleDownloadSVG} variant="ghost" size="sm" className="h-8 gap-1.5 text-gray-500">
-                            <Download className="w-4 h-4" />
+                        <Button onClick={handleDownloadSVG} aria-label="Download SVG" variant="ghost" size="sm" className="h-8 gap-1.5 text-gray-500">
+                            <DownloadSimple className="w-4 h-4" />
                             <span className="hidden sm:inline">SVG</span>
                         </Button>
-                        <Button onClick={handleDownloadPNG} variant="ghost" size="sm" className="h-8 gap-1.5 text-gray-500">
+                        <Button onClick={handleDownloadPNG} aria-label="Download PNG" variant="ghost" size="sm" className="h-8 gap-1.5 text-gray-500">
                             <ImageIcon className="w-4 h-4" />
                             <span className="hidden sm:inline">PNG</span>
                         </Button>
@@ -373,23 +380,23 @@ export function TreeVisualizer() {
                 <div 
                     ref={svgWrapperRef} 
                     className={cn(
-                        "w-full min-h-[400px] h-[500px] bg-slate-50 relative overflow-hidden flex items-center justify-center p-4",
+                        "w-full min-h-[400px] h-[500px] bg-slate-50 relative overflow-hidden flex items-center justify-center p-4 touch-pan-y",
                         isDragging ? "cursor-grabbing" : "cursor-grab"
                     )}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={handleMouseUp}
-                    onMouseLeave={handleMouseLeave}
+                    onPointerDown={handlePointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={stopDragging}
+                    onPointerCancel={stopDragging}
                 >
-                    <div className="absolute right-4 top-4 z-10 flex gap-2 bg-white/80 backdrop-blur border shadow-sm rounded-lg p-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={handleZoomIn} title="Zoom In">
-                            <ZoomIn className="w-4 h-4" />
+                    <div className="absolute right-4 top-4 z-10 flex gap-2 bg-white border shadow-sm rounded-lg p-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={() => handleZoom(1.25)} title="Zoom In" aria-label="Zoom in">
+                            <MagnifyingGlassPlus className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={handleResetView} title="Reset View">
-                            <Maximize className="w-4 h-4" />
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={handleResetView} title="Reset View" aria-label="Reset view">
+                            <CornersOut className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={handleZoomOut} title="Zoom Out">
-                            <ZoomOut className="w-4 h-4" />
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={() => handleZoom(0.8)} title="Zoom Out" aria-label="Zoom out">
+                            <MagnifyingGlassMinus className="w-4 h-4" />
                         </Button>
                     </div>
 
@@ -399,13 +406,11 @@ export function TreeVisualizer() {
                             transformOrigin: 'center',
                             transition: isDragging ? 'none' : 'transform 0.1s ease-out'
                         }} 
-                        className="w-full h-full flex items-center justify-center pointer-events-none"
+                        className="w-full h-full flex items-center justify-center"
                     >
                         {state.root ? (
                             <TreeSVG 
                                 root={state.root} 
-                                width={1200}
-                                height={600}
                                 currentStep={currentStep}
                             />
                         ) : (
@@ -448,13 +453,13 @@ export function TreeVisualizer() {
                     {state.traversalSteps.length > 0 && (
                         <div className="pt-4 border-t border-gray-100 space-y-4 mt-2">
                             <div className="flex items-center justify-center gap-2">
-                                <Button onClick={stepBackward} variant="outline" size="icon" className="h-8 w-8 rounded-full" disabled={state.currentStepIndex === 0}>
+                                <Button onClick={() => step(-1)} aria-label="Previous step" variant="outline" size="icon" className="h-8 w-8 rounded-full" disabled={state.currentStepIndex === 0}>
                                     <SkipBack className="w-4 h-4" />
                                 </Button>
-                                <Button onClick={togglePlay} className="h-10 w-10 rounded-full" size="icon">
+                                <Button onClick={togglePlay} aria-label={state.isPlaying ? 'Pause' : 'Play'} className="h-10 w-10 rounded-full" size="icon">
                                     {state.isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                                 </Button>
-                                <Button onClick={stepForward} variant="outline" size="icon" className="h-8 w-8 rounded-full" disabled={state.currentStepIndex >= state.traversalSteps.length - 1}>
+                                <Button onClick={() => step(1)} aria-label="Next step" variant="outline" size="icon" className="h-8 w-8 rounded-full" disabled={state.currentStepIndex >= state.traversalSteps.length - 1}>
                                     <SkipForward className="w-4 h-4" />
                                 </Button>
                             </div>
@@ -466,13 +471,13 @@ export function TreeVisualizer() {
                                 </div>
                                 <input
                                     type="range"
+                                    aria-label="Delay between steps in milliseconds"
                                     min="200"
                                     max="2000"
                                     step="100"
                                     value={state.speed}
                                     onChange={(e) => setSpeed(Number(e.target.value))}
-                                    className="w-full accent-indigo-600"
-                                    style={{ direction: 'rtl' }}
+                                    className="w-full accent-primary-600"
                                 />
                             </div>
                         </div>
@@ -490,14 +495,18 @@ export function TreeVisualizer() {
                             )}
                         </h3>
                         {currentStep && currentStep.outputVals.length > 0 && !['bst-insert', 'bst-search'].includes(state.traversalType) && (
-                            <button onClick={copyOutput} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-indigo-600 transition-colors">
+                            <button onClick={copyOutput} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary-600 transition-colors">
                                 {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                                 {copied ? 'Copied!' : 'Copy Array'}
                             </button>
                         )}
                     </div>
 
-                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex-1 font-mono text-lg flex flex-wrap gap-2 items-start content-start overflow-y-auto">
+                    {currentStep?.description && (
+                        <p role="status" className="mb-3 text-sm font-medium text-gray-800">{currentStep.description}</p>
+                    )}
+
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-80 flex-1 font-mono text-lg flex flex-wrap gap-2 items-start content-start overflow-y-auto">
                         {!currentStep || currentStep.outputVals.length === 0 ? (
                             <span className="text-gray-400 text-sm">Select an algorithm to start visualization</span>
                         ) : (
@@ -507,7 +516,7 @@ export function TreeVisualizer() {
                                     className={cn(
                                         "px-2 py-1 rounded-md border min-w-[2rem] text-center shadow-sm transition-all duration-300",
                                         idx === currentStep.outputVals.length - 1 && currentStep.currentId // if it's the very last appended and currently being processed
-                                            ? "bg-indigo-500 text-white border-indigo-600 scale-110" 
+                                            ? "bg-primary-500 text-white border-primary-600 scale-110" 
                                             : "bg-white text-gray-700 border-gray-200"
                                     )}
                                 >

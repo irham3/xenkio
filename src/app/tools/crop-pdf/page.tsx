@@ -6,7 +6,7 @@ import { CropPdfClient } from './client';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-    title: 'Crop PDF Online Free - Trim PDF Pages | Xenkio',
+    title: 'Crop PDF Online Free - Trim PDF Pages',
     description: 'Crop PDF pages online for free. Visually trim margins, remove headers/footers, or resize page area. All pages or per-page cropping. No upload required.',
     keywords: ['crop pdf', 'trim pdf', 'pdf cropper', 'remove pdf margins', 'resize pdf pages', 'cut pdf margins', 'free pdf crop tool'],
     openGraph: {

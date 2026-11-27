@@ -1,156 +1,94 @@
-import { useState, useCallback, useEffect } from 'react';
-import { SvgOptimizerOptions, SvgOptimizerResult, SvgOptimizerStats, SvgoPlugin } from '../types';
-import { calculateStats } from '../lib/svg-optimizer-utils';
-import { DEFAULT_OPTIONS } from '../constants';
+import { useState, useCallback, useRef } from 'react';
+import type { SvgOptimizerResult } from '../types';
+import { DEFAULT_PLUGINS } from '../constants';
+import { containsSvgElement } from '../lib/svg-optimizer-utils';
 
-type OptimizeFn = (
-  svg: string,
-  config: {
-    multipass?: boolean;
-    plugins?: (string | { name: string; params?: Record<string, unknown> })[];
-  }
-) => { data: string };
-
-let svgoLoadPromise: Promise<void> | null = null;
-
-declare global {
-  interface Window {
-    svgo?: {
-      optimize: OptimizeFn;
-    };
-  }
-}
+const byteLength = (text: string) => new Blob([text]).size;
 
 export function useSvgOptimizer() {
-  const [options, setOptions] = useState<SvgOptimizerOptions>(DEFAULT_OPTIONS);
+  const [svg, setSvg] = useState('');
+  const [multipass, setMultipass] = useState(true);
+  const [plugins, setPlugins] = useState(DEFAULT_PLUGINS);
   const [result, setResult] = useState<SvgOptimizerResult | null>(null);
-  const [stats, setStats] = useState<SvgOptimizerStats | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [svgoStatus, setSvgoStatus] = useState<'loading' | 'ready' | 'failed'>(() =>
-    typeof window !== 'undefined' && window.svgo ? 'ready' : 'loading'
-  );
+  // Bumped on every edit so a run started before it cannot publish a stale result.
+  const runRef = useRef(0);
 
-  useEffect(() => {
-    let isMounted = true;
-
-    if (!svgoLoadPromise) {
-      svgoLoadPromise = import('svgo/dist/svgo.browser.js')
-        .then((module) => {
-          window.svgo = { optimize: module.optimize as OptimizeFn };
-        });
-    }
-
-    svgoLoadPromise
-      .then(() => {
-        if (isMounted) setSvgoStatus('ready');
-      })
-      .catch(() => {
-        if (isMounted) setSvgoStatus('failed');
-      });
-
-    return () => {
-      isMounted = false;
-    };
+  const invalidate = useCallback(() => {
+    runRef.current++;
+    setResult(null);
+    setIsProcessing(false);
   }, []);
 
-  const optimize = useCallback(() => {
-    if (!options.svg.trim() || !window.svgo) return;
-
+  const optimize = async () => {
+    if (!svg.trim()) return;
+    const run = ++runRef.current;
     setIsProcessing(true);
 
+    let next: SvgOptimizerResult;
     try {
+      const svgo = await import('svgo/dist/svgo.browser.js');
+      // SVGO is synchronous; let the busy state paint first.
+      await new Promise((resolve) => setTimeout(resolve, 30));
       const startTime = performance.now();
-      const enabledPlugins = options.plugins
-        .filter((p) => p.enabled)
-        .map((p) => p.name);
-
-      const optimized = window.svgo.optimize(options.svg, {
-        multipass: options.multipass,
-        plugins: enabledPlugins,
+      const { data } = svgo.optimize(svg, {
+        multipass,
+        plugins: plugins.filter((p) => p.enabled).map((p) => p.name),
       });
-
-      const executionTime = performance.now() - startTime;
-
-      setResult({
-        output: optimized.data,
-        originalSize: new Blob([options.svg]).size,
-        resultSize: new Blob([optimized.data]).size,
-        executionTime,
-      });
-      setStats(calculateStats(options.svg, optimized.data));
+      if (!containsSvgElement(data)) throw new Error('The input is not a complete SVG document.');
+      next = {
+        output: data,
+        originalSize: byteLength(svg),
+        resultSize: byteLength(data),
+        executionTime: performance.now() - startTime,
+      };
     } catch (error) {
-      setResult({
-        output: '',
-        originalSize: new Blob([options.svg]).size,
-        resultSize: 0,
-        executionTime: 0,
-        error: error instanceof Error ? error.message : 'Optimization failed',
-      });
-      setStats(null);
-    } finally {
-      setIsProcessing(false);
+      next = { error: error instanceof Error ? error.message : 'Optimization failed' };
     }
-  }, [options]);
 
-  const updateSvg = useCallback((svg: string) => {
-    setOptions((prev) => ({ ...prev, svg }));
-    setResult(null);
-    setStats(null);
-  }, []);
+    if (run !== runRef.current) return;
+    setResult(next);
+    setIsProcessing(false);
+  };
 
-  const togglePlugin = useCallback((name: string) => {
-    setOptions((prev) => ({
-      ...prev,
-      plugins: prev.plugins.map((p: SvgoPlugin) =>
-        p.name === name ? { ...p, enabled: !p.enabled } : p
-      ),
-    }));
-  }, []);
+  const updateSvg = (value: string) => {
+    setSvg(value);
+    invalidate();
+  };
 
-  const enableAllPlugins = useCallback(() => {
-    setOptions((prev) => ({
-      ...prev,
-      plugins: prev.plugins.map((p: SvgoPlugin) => ({ ...p, enabled: true })),
-    }));
-  }, []);
+  const togglePlugin = (name: string) => {
+    setPlugins((prev) => prev.map((p) => (p.name === name ? { ...p, enabled: !p.enabled } : p)));
+    invalidate();
+  };
 
-  const disableAllPlugins = useCallback(() => {
-    setOptions((prev) => ({
-      ...prev,
-      plugins: prev.plugins.map((p: SvgoPlugin) => ({ ...p, enabled: false })),
-    }));
-  }, []);
+  const setAllPlugins = (enabled: boolean) => {
+    setPlugins((prev) => prev.map((p) => ({ ...p, enabled })));
+    invalidate();
+  };
 
-  const toggleMultipass = useCallback(() => {
-    setOptions((prev) => ({ ...prev, multipass: !prev.multipass }));
-  }, []);
+  const toggleMultipass = () => {
+    setMultipass((value) => !value);
+    invalidate();
+  };
 
-  const reset = useCallback(() => {
-    setOptions(DEFAULT_OPTIONS);
-    setResult(null);
-    setStats(null);
-  }, []);
-
-  const loadSample = useCallback((sample: string) => {
-    setOptions((prev) => ({ ...prev, svg: sample }));
-    setResult(null);
-    setStats(null);
-  }, []);
+  const reset = () => {
+    setSvg('');
+    setMultipass(true);
+    setPlugins(DEFAULT_PLUGINS);
+    invalidate();
+  };
 
   return {
-    options,
+    svg,
+    multipass,
+    plugins,
     result,
-    stats,
     isProcessing,
-    isSvgoLoaded: svgoStatus === 'ready',
-    isSvgoLoading: svgoStatus === 'loading',
     optimize,
     updateSvg,
     togglePlugin,
-    enableAllPlugins,
-    disableAllPlugins,
+    setAllPlugins,
     toggleMultipass,
     reset,
-    loadSample,
   };
 }

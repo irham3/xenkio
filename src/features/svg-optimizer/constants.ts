@@ -1,9 +1,6 @@
-import { SvgOptimizerOptions } from './types';
+import type { SvgoPlugin } from './types';
 
-export const SVGO_CDN_URL =
-  'https://cdn.jsdelivr.net/npm/svgo@3/dist/svgo.browser.js';
-
-export const DEFAULT_PLUGINS = [
+export const DEFAULT_PLUGINS: SvgoPlugin[] = [
   {
     name: 'removeDoctype',
     label: 'Remove DOCTYPE',
@@ -209,12 +206,6 @@ export const DEFAULT_PLUGINS = [
     enabled: true,
   },
 ];
-
-export const DEFAULT_OPTIONS: SvgOptimizerOptions = {
-  svg: '',
-  multipass: true,
-  plugins: DEFAULT_PLUGINS,
-};
 
 export const SAMPLE_SVG = `<?xml version="1.0" encoding="UTF-8"?>
 <!-- Inkscape SVG Export -->

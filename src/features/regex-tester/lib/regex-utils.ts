@@ -1,4 +1,6 @@
-import { RegexFlags, RegexMatch, RegexResult, RegexOptions } from '../types';
+import type { RegexFlags, RegexMatch, RegexResult, RegexOptions } from '../types';
+
+export const MAX_MATCHES = 1000;
 
 /**
  * Builds a flags string from the RegexFlags object
@@ -14,104 +16,59 @@ export function buildFlagsString(flags: RegexFlags): string {
   return flagStr;
 }
 
-/**
- * Validates a regex pattern and returns any error
- */
-export function validatePattern(pattern: string, flags: RegexFlags): string | null {
-  if (!pattern) return null;
-  
-  try {
-    const flagStr = buildFlagsString(flags);
-    new RegExp(pattern, flagStr);
-    return null;
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      return error.message;
-    }
-    return 'Invalid regular expression';
-  }
+export function failedResult(error: string, executionTime = 0): RegexResult {
+  return { isValid: false, matches: [], matchCount: 0, truncated: false, replaced: null, executionTime, error };
+}
+
+function toMatch(found: RegExpExecArray): RegexMatch {
+  const numbered = found.slice(1).map((value, index) => ({ label: String(index + 1), value }));
+  const named = Object.entries(found.groups ?? {}).map(([label, value]) => ({ label, value }));
+  return {
+    match: found[0],
+    index: found.index,
+    captures: [...numbered, ...named],
+    length: found[0].length,
+  };
 }
 
 /**
- * Executes regex matching and returns the result
+ * Executes regex matching and returns the result. A pathological pattern can run for
+ * a very long time, so call this from a worker that can be terminated.
  */
 export function executeRegex(options: RegexOptions): RegexResult {
-  const { pattern, testText, flags } = options;
+  const { pattern, testText, flags, replacement } = options;
   const startTime = performance.now();
-
-  // Empty pattern
-  if (!pattern) {
-    return {
-      isValid: true,
-      matches: [],
-      matchCount: 0,
-      executionTime: 0,
-    };
-  }
-
-  // Validate pattern first
-  const validationError = validatePattern(pattern, flags);
-  if (validationError) {
-    return {
-      isValid: false,
-      matches: [],
-      matchCount: 0,
-      executionTime: performance.now() - startTime,
-      error: validationError,
-    };
-  }
+  const elapsed = () => performance.now() - startTime;
 
   try {
-    const flagStr = buildFlagsString(flags);
-    const regex = new RegExp(pattern, flagStr);
+    const regex = new RegExp(pattern, buildFlagsString(flags));
     const matches: RegexMatch[] = [];
+    let truncated = false;
 
-    if (flags.global) {
-      let match: RegExpExecArray | null;
-      // Prevent infinite loops for zero-length matches
-      let lastIndex = -1;
-      while ((match = regex.exec(testText)) !== null) {
-        if (regex.lastIndex === lastIndex) {
-          regex.lastIndex++;
-          continue;
+    if (regex.global) {
+      // matchAll advances correctly past empty matches, including with the unicode flag.
+      for (const found of testText.matchAll(regex)) {
+        if (matches.length === MAX_MATCHES) {
+          truncated = true;
+          break;
         }
-        lastIndex = regex.lastIndex;
-        
-        matches.push({
-          match: match[0],
-          index: match.index,
-          groups: match.groups ? { ...match.groups } : null,
-          length: match[0].length,
-        });
-
-        // Safety limit to prevent too many matches
-        if (matches.length >= 1000) break;
+        matches.push(toMatch(found));
       }
     } else {
-      const match = regex.exec(testText);
-      if (match) {
-        matches.push({
-          match: match[0],
-          index: match.index,
-          groups: match.groups ? { ...match.groups } : null,
-          length: match[0].length,
-        });
-      }
+      const found = regex.exec(testText);
+      if (found) matches.push(toMatch(found));
+      regex.lastIndex = 0;
     }
 
     return {
       isValid: true,
       matches,
       matchCount: matches.length,
-      executionTime: performance.now() - startTime,
+      truncated,
+      replaced: replacement === null ? null : testText.replace(regex, replacement),
+      executionTime: elapsed(),
     };
   } catch (error) {
-    return {
-      isValid: false,
-      matches: [],
-      matchCount: 0,
-      executionTime: performance.now() - startTime,
-      error: error instanceof Error ? error.message : 'Unknown error occurred',
-    };
+    return failedResult(error instanceof Error ? error.message : 'Invalid regular expression', elapsed());
   }
 }

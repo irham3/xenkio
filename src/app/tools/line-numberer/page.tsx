@@ -100,7 +100,8 @@ export default function LineNumbererPage() {
                 <p>
                   <strong className="text-gray-800">Clean Blog Snippets</strong> | Strip common prefixes like
                   <code>1.</code>, <code>1)</code>, <code>[1]</code>, <code>A.</code>, <code>I.</code>, and <code>i.</code> from copied
-                  code without manually editing every line.
+                  code without manually editing every line. Letters, Roman numerals and bare numbers are removed only
+                  when they run in sequence, so ordinary words and values stay put.
                 </p>
                 <p>
                   <strong className="text-gray-800">Private by Default</strong> | All processing happens locally in your

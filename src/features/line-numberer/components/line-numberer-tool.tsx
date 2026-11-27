@@ -6,19 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-
-type LineNumberAction = 'add' | 'remove';
-type LineNumberFormat =
-  | 'decimal-dot'
-  | 'decimal-paren'
-  | 'decimal-colon'
-  | 'bracketed'
-  | 'pipe'
-  | 'padded-dot'
-  | 'upper-alpha'
-  | 'lower-alpha'
-  | 'upper-roman'
-  | 'lower-roman';
+import {
+  MAX_START,
+  getLineParts,
+  transformText,
+  type LineNumberAction,
+  type LineNumberFormat,
+  type TransformResult,
+} from '../lib/line-numbers';
 
 interface ActionOption {
   id: LineNumberAction;
@@ -33,12 +28,6 @@ interface NumberFormatOption {
   preview: string;
 }
 
-interface TransformResult {
-  output: string;
-  lineCount: number;
-  changedLines: number;
-}
-
 const ACTIONS: ActionOption[] = [
   {
     id: 'add',
@@ -49,7 +38,7 @@ const ACTIONS: ActionOption[] = [
   {
     id: 'remove',
     label: 'Remove Numbers',
-    description: 'Strip common prefixes like 1., 1), [1], A., I., or gutter numbers.',
+    description: 'Strip prefixes like 1., 1), [1], and lettered, Roman or gutter numbering that runs in sequence.',
     icon: <Eraser className="w-4 h-4" weight="duotone" />,
   },
 ];
@@ -67,134 +56,17 @@ const NUMBER_FORMATS: NumberFormatOption[] = [
   { id: 'lower-roman', label: 'Lower Roman', preview: 'i. Line' },
 ];
 
-function getLineParts(text: string) {
-  const hasTrailingNewline = /\r?\n$/.test(text);
-  const lines = text.split(/\r?\n/);
-
-  return {
-    lines: hasTrailingNewline ? lines.slice(0, -1) : lines,
-    hasTrailingNewline,
-  };
-}
-
-function joinLines(lines: string[], hasTrailingNewline: boolean) {
-  return `${lines.join('\n')}${hasTrailingNewline ? '\n' : ''}`;
-}
-
-function toAlphabeticNumber(value: number) {
-  let result = '';
-  let nextValue = value;
-
-  while (nextValue > 0) {
-    nextValue -= 1;
-    result = String.fromCharCode(65 + (nextValue % 26)) + result;
-    nextValue = Math.floor(nextValue / 26);
-  }
-
-  return result;
-}
-
-function toRomanNumeral(value: number) {
-  const numerals: [number, string][] = [
-    [1000, 'M'],
-    [900, 'CM'],
-    [500, 'D'],
-    [400, 'CD'],
-    [100, 'C'],
-    [90, 'XC'],
-    [50, 'L'],
-    [40, 'XL'],
-    [10, 'X'],
-    [9, 'IX'],
-    [5, 'V'],
-    [4, 'IV'],
-    [1, 'I'],
-  ];
-  let result = '';
-  let nextValue = value;
-
-  for (const [number, numeral] of numerals) {
-    while (nextValue >= number) {
-      result += numeral;
-      nextValue -= number;
-    }
-  }
-
-  return result;
-}
-
-function formatLinePrefix(index: number, totalLines: number, format: LineNumberFormat) {
-  const number = index + 1;
-
-  switch (format) {
-    case 'decimal-paren':
-      return `${number}) `;
-    case 'decimal-colon':
-      return `${number}: `;
-    case 'bracketed':
-      return `[${number}] `;
-    case 'pipe':
-      return `${number} | `;
-    case 'padded-dot':
-      return `${String(number).padStart(Math.max(2, String(totalLines).length), '0')}. `;
-    case 'upper-alpha':
-      return `${toAlphabeticNumber(number)}. `;
-    case 'lower-alpha':
-      return `${toAlphabeticNumber(number).toLowerCase()}. `;
-    case 'upper-roman':
-      return `${toRomanNumeral(number)}. `;
-    case 'lower-roman':
-      return `${toRomanNumeral(number).toLowerCase()}. `;
-    default:
-      return `${number}. `;
-  }
-}
-
-function stripLineNumberPrefix(line: string) {
-  const bracketed = line.match(/^\s*\[(?:\d+|[A-Za-z]{1,3}|(?=[MDCLXVI])M{0,4}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))\][ \t]?/i);
-  if (bracketed) return line.slice(bracketed[0].length);
-
-  const punctuated = line.match(/^\s*\d+[ \t]*(?:[.)\]:]|\|)[ \t]?/);
-  if (punctuated) return line.slice(punctuated[0].length);
-
-  const alphabetic = line.match(/^\s*(?:[A-Za-z]{1,3}|(?=[MDCLXVI])M{0,4}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))[ \t]*(?:[.)\]:]|\|)[ \t]?/i);
-  if (alphabetic) return line.slice(alphabetic[0].length);
-
-  const gutter = line.match(/^\s*\d+[ \t]{1,2}/);
-  return gutter ? line.slice(gutter[0].length) : line;
-}
-
-function transformText(input: string, action: LineNumberAction, format: LineNumberFormat): TransformResult {
-  const { lines, hasTrailingNewline } = getLineParts(input);
-  const outputLines =
-    action === 'add'
-      ? lines.map((line, index) => `${formatLinePrefix(index, lines.length, format)}${line}`)
-      : lines.map(stripLineNumberPrefix);
-  const changedLines =
-    action === 'add'
-      ? lines.length
-      : outputLines.filter((line, index) => line !== lines[index]).length;
-
-  return {
-    output: joinLines(outputLines, hasTrailingNewline),
-    lineCount: lines.length,
-    changedLines,
-  };
-}
-
-function countLines(text: string) {
-  if (!text) return 0;
-  return getLineParts(text).lines.length;
-}
-
 export function LineNumbererTool() {
   const [input, setInput] = useState('');
   const [selectedFormat, setSelectedFormat] = useState<LineNumberFormat>('decimal-dot');
   const [result, setResult] = useState<TransformResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [startAt, setStartAt] = useState('1');
+  const [skipBlank, setSkipBlank] = useState(false);
 
   const output = result?.output ?? '';
-  const lineCount = countLines(input);
+  const lineCount = input ? getLineParts(input).lines.length : 0;
+  const charCount = input.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ' ').length;
 
   const handleTransform = useCallback(
     (action: LineNumberAction) => {
@@ -203,19 +75,22 @@ export function LineNumbererTool() {
         return;
       }
 
-      const nextResult = transformText(input, action, selectedFormat);
+      const nextResult = transformText(input, action, selectedFormat, {
+        startAt: Number(startAt),
+        skipBlank,
+      });
       setResult(nextResult);
       setCopied(false);
 
       if (action === 'add') {
-        toast.success(`Added numbers to ${nextResult.lineCount} ${nextResult.lineCount === 1 ? 'line' : 'lines'}`);
+        toast.success(`Added numbers to ${nextResult.changedLines} ${nextResult.changedLines === 1 ? 'line' : 'lines'}`);
       } else if (nextResult.changedLines > 0) {
         toast.success(`Removed prefixes from ${nextResult.changedLines} ${nextResult.changedLines === 1 ? 'line' : 'lines'}`);
       } else {
         toast.info('No line number prefixes found');
       }
     },
-    [input, selectedFormat]
+    [input, selectedFormat, startAt, skipBlank]
   );
 
   const handleCopy = useCallback(async () => {
@@ -257,13 +132,14 @@ export function LineNumbererTool() {
                 </Button>
               </div>
               <textarea
+                aria-label="Input text"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 placeholder="Paste text or a numbered code snippet here..."
                 className="w-full h-56 lg:h-72 p-3 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-300 focus:ring-2 focus:ring-primary-100 text-sm text-gray-900 placeholder:text-gray-400 resize-none outline-none transition-all font-mono"
               />
               <div className="flex items-center gap-4 text-xs text-gray-500">
-                <span>{input.length} characters</span>
+                <span>{charCount} characters</span>
                 <span className="w-px h-3 bg-gray-200" />
                 <span>{lineCount} {lineCount === 1 ? 'line' : 'lines'}</span>
               </div>
@@ -289,6 +165,7 @@ export function LineNumbererTool() {
                 </Button>
               </div>
               <textarea
+                aria-label="Output text"
                 value={output}
                 readOnly
                 placeholder="Processed text will appear here..."
@@ -317,6 +194,8 @@ export function LineNumbererTool() {
                 return (
                   <button
                     key={format.id}
+                    type="button"
+                    aria-pressed={selectedFormat === format.id}
                     onClick={() => setSelectedFormat(format.id)}
                     className={cn(
                       'inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-200 border',
@@ -338,6 +217,28 @@ export function LineNumbererTool() {
                 );
               })}
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-700">
+              <label className="inline-flex items-center gap-2">
+                Start at
+                <input
+                  type="number"
+                  min={0}
+                  max={MAX_START}
+                  value={startAt}
+                  onChange={(event) => setStartAt(event.target.value)}
+                  className="h-8 w-24 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
+                />
+              </label>
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={skipBlank}
+                  onChange={(event) => setSkipBlank(event.target.checked)}
+                  className="rounded border-gray-300 text-primary-500 focus:ring-primary-300"
+                />
+                Skip blank lines
+              </label>
+            </div>
           </div>
 
           <div>
@@ -346,6 +247,7 @@ export function LineNumbererTool() {
               {ACTIONS.map((action) => (
                 <button
                   key={action.id}
+                  type="button"
                   onClick={() => handleTransform(action.id)}
                   disabled={!input}
                   className={cn(
@@ -363,7 +265,7 @@ export function LineNumbererTool() {
               ))}
             </div>
             <p className="text-xs text-gray-500 mt-2">
-              Add uses the selected format. Remove strips detected prefixes from pasted text.
+              Add uses the selected format. Remove keeps letters and bare numbers unless they run in sequence.
             </p>
           </div>
         </div>

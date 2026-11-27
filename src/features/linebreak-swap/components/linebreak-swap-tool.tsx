@@ -31,14 +31,19 @@ const MODES: ModeOption[] = [
   },
 ];
 
+// Horizontal whitespace, leaving non-breaking spaces alone.
+const SPACES = /[^\S\r\n\u2028\u2029\u00a0\u202f\ufeff]+/g;
+
 function applySwap(text: string, mode: SwapMode): string {
-  if (!text) return '';
+  const lines = text.split(/\r\n|\r|\n|\u2028|\u2029/);
 
   switch (mode) {
     case 'space-to-newline':
-      return text.replace(/[ \t]+/g, '\n');
+      // Blank lines and the final newline survive; edge spaces add no empty lines.
+      return lines.map((line) => line.split(SPACES).filter(Boolean).join('\n')).join('\n');
     case 'newline-to-space':
-      return text.replace(/\r?\n/g, ' ').replace(/  +/g, ' ');
+      // Only line edges are trimmed, so spacing inside a line is kept as typed.
+      return lines.map((line) => line.trim()).filter(Boolean).join(' ');
   }
 }
 
@@ -56,9 +61,9 @@ export function LinebreakSwapTool() {
     setOutput(applySwap(input, mode));
   }, [input, mode]);
 
-  const charCount = input.length;
+  const charCount = input.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ' ').length;
   const wordCount = input.trim() ? input.trim().split(/\s+/).length : 0;
-  const lineCount = input ? input.split('\n').length : 0;
+  const lineCount = input ? input.replace(/\n$/, '').split('\n').length : 0;
 
   const handleCopy = useCallback(async () => {
     if (!output) return;
@@ -87,6 +92,8 @@ export function LinebreakSwapTool() {
             {MODES.map((m) => (
               <button
                 key={m.id}
+                type="button"
+                aria-pressed={mode === m.id}
                 onClick={() => setMode(m.id)}
                 className={cn(
                   'inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 border',
@@ -124,6 +131,7 @@ export function LinebreakSwapTool() {
                 </Button>
               </div>
               <textarea
+                aria-label="Input text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Type or paste your text here..."
@@ -173,6 +181,7 @@ export function LinebreakSwapTool() {
                 </Button>
               </div>
               <textarea
+                aria-label="Converted output"
                 value={output}
                 readOnly
                 placeholder="Converted text will appear here..."

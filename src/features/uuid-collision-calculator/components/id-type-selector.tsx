@@ -14,13 +14,15 @@ interface IdTypeSelectorProps {
 export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange }: IdTypeSelectorProps) {
     return (
         <div className="space-y-4">
-            <label className="text-sm font-bold text-gray-700 uppercase tracking-tight">
+            <p className="text-sm font-bold text-gray-700 uppercase tracking-tight">
                 Identifier Type
-            </label>
+            </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {ID_TYPES.map((type) => (
                     <button
                         key={type.key}
+                        type="button"
+                        aria-pressed={value === type.key}
                         onClick={() => onChange(type.key)}
                         className={cn(
                             'flex flex-col items-start px-4 py-3 rounded-xl border-2 text-left transition-all cursor-pointer',
@@ -40,7 +42,7 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
             {value === 'custom' && (
                 <div className="pt-2 space-y-3">
                     <div className="flex justify-between items-center px-1">
-                        <label className="text-sm font-bold text-gray-700 uppercase tracking-tight">
+                        <label htmlFor="custom-bits" className="text-sm font-bold text-gray-700 uppercase tracking-tight">
                             Bits of Entropy
                         </label>
                         <span className="text-xs font-black text-primary-600 bg-primary-50 px-3 py-1 rounded-full">
@@ -48,6 +50,7 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
                         </span>
                     </div>
                     <input
+                        id="custom-bits"
                         type="range"
                         min="8"
                         max="256"
@@ -58,7 +61,7 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
                     />
                     <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">
                         <span>8</span>
-                        <span>128</span>
+                        <span>132</span>
                         <span>256</span>
                     </div>
                 </div>

@@ -44,6 +44,7 @@ export default function AsciiTableGeneratorPage() {
       'CSV, TSV, semicolon, and pipe input',
       'Automatic delimiter detection',
       'Header row support',
+      'ASCII, Unicode box, and Markdown table styles',
       'Column alignment options',
       'Long cell wrapping',
       'Copy and TXT download',
@@ -84,7 +85,8 @@ export default function AsciiTableGeneratorPage() {
                 <p>
                   <strong className="text-gray-800">ASCII Borders</strong> | Generate tables with
                   plus, dash, and pipe characters that render reliably in terminals, source comments,
-                  README files, and support tickets.
+                  README files, and support tickets. Switch to Unicode box borders or a Markdown table
+                  when the destination calls for it.
                 </p>
                 <p>
                   <strong className="text-gray-800">Column Wrapping</strong> | Keep wide content readable

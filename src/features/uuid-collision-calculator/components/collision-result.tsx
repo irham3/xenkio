@@ -2,7 +2,14 @@
 
 import { cn } from '@/lib/utils';
 import { CollisionResult, RiskLevel } from '../types';
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert, Zap } from 'lucide-react';
+import {
+    CheckCircle,
+    Info,
+    Lightning,
+    ShieldWarning,
+    Warning,
+} from '@phosphor-icons/react/dist/ssr';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 
 interface CollisionResultCardProps {
     result: CollisionResult;
@@ -14,7 +21,7 @@ const RISK_CONFIG: Record<RiskLevel, {
     bg: string;
     border: string;
     barColor: string;
-    Icon: React.ComponentType<{ className?: string; size?: number }>;
+    Icon: PhosphorIcon;
 }> = {
     negligible: {
         label: 'Negligible',
@@ -22,7 +29,7 @@ const RISK_CONFIG: Record<RiskLevel, {
         bg: 'bg-green-50',
         border: 'border-green-200',
         barColor: 'bg-green-500',
-        Icon: CheckCircle2,
+        Icon: CheckCircle,
     },
     low: {
         label: 'Low',
@@ -38,7 +45,7 @@ const RISK_CONFIG: Record<RiskLevel, {
         bg: 'bg-yellow-50',
         border: 'border-yellow-200',
         barColor: 'bg-yellow-500',
-        Icon: AlertTriangle,
+        Icon: Warning,
     },
     high: {
         label: 'High',
@@ -46,7 +53,7 @@ const RISK_CONFIG: Record<RiskLevel, {
         bg: 'bg-orange-50',
         border: 'border-orange-200',
         barColor: 'bg-orange-500',
-        Icon: ShieldAlert,
+        Icon: ShieldWarning,
     },
     critical: {
         label: 'Critical',
@@ -54,7 +61,7 @@ const RISK_CONFIG: Record<RiskLevel, {
         bg: 'bg-red-50',
         border: 'border-red-200',
         barColor: 'bg-red-500',
-        Icon: Zap,
+        Icon: Lightning,
     },
 };
 
@@ -77,17 +84,17 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
         <div className="space-y-6">
             {/* Main probability display */}
             <div className={cn('rounded-2xl border-2 p-6', risk.border, risk.bg)}>
-                <div className="flex items-start justify-between mb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-4" aria-live="polite">
                     <div>
                         <p className="text-xs font-black uppercase tracking-widest text-gray-500 mb-1">
                             Collision Probability
                         </p>
-                        <p className={cn('text-3xl font-black tracking-tight', risk.color)}>
+                        <p className={cn('break-all text-3xl font-black tracking-tight', risk.color)}>
                             {result.probabilityPct}
                         </p>
                     </div>
                     <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-widest', risk.bg, risk.color, 'border', risk.border)}>
-                        <Icon size={13} />
+                        <Icon size={13} weight="duotone" />
                         {risk.label} Risk
                     </div>
                 </div>

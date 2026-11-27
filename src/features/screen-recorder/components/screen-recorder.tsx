@@ -1,48 +1,26 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import {
-    MonitorUp,
-    Mic,
-    Volume2,
-    Settings2,
-    Circle,
+    Monitor,
+    Microphone,
+    SpeakerHigh,
+    SlidersHorizontal,
+    Record,
     Pause,
-    Square,
+    Stop,
     Play,
-    Download,
-    RotateCcw,
-    AlertCircle,
+    DownloadSimple,
+    ArrowCounterClockwise,
+    WarningCircle,
     Clock,
-    Film,
-    ChevronDown,
-    ChevronUp,
-} from 'lucide-react'
+    FilmStrip,
+    CaretDown,
+    CaretUp,
+} from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
-import {
-    useScreenRecorder,
-    RecordingSettings,
-    DEFAULT_SETTINGS,
-    RecordingStatus,
-} from '../hooks/use-screen-recorder'
-
-// ─── Helpers ───
-function formatSize(bytes: number): string {
-    if (bytes === 0) return '0 B'
-    const k = 1024
-    const sizes = ['B', 'KB', 'MB', 'GB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`
-}
-
-function formatDuration(seconds: number): string {
-    const h = Math.floor(seconds / 3600)
-    const m = Math.floor((seconds % 3600) / 60)
-    const s = seconds % 60
-    if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-}
+import { formatDuration, formatSize } from '@/features/sound-recorder/lib/format'
+import { useScreenRecorder, DEFAULT_SETTINGS, type RecordingSettings } from '../hooks/use-screen-recorder'
 
 // ─── Quality options ───
 const QUALITY_OPTIONS = [
@@ -58,16 +36,15 @@ const FORMAT_OPTIONS = [
 ] as const
 
 // ─── Status badge ───
-function StatusBadge({ status }: { status: RecordingStatus }) {
+function StatusBadge({ status }: { status: 'recording' | 'paused' }) {
     const config = {
-        idle: { label: 'Ready', color: 'bg-gray-100 text-gray-600' },
         recording: { label: 'Recording', color: 'bg-red-50 text-red-600' },
         paused: { label: 'Paused', color: 'bg-amber-50 text-amber-600' },
-        stopped: { label: 'Completed', color: 'bg-green-50 text-green-700' },
     }
     const { label, color } = config[status]
     return (
         <span
+            role="status"
             className={cn(
                 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
                 color
@@ -98,30 +75,28 @@ export function ScreenRecorder() {
 
     const [settings, setSettings] = useState<RecordingSettings>(DEFAULT_SETTINGS)
     const [showAdvanced, setShowAdvanced] = useState(false)
-    const videoRef = useRef<HTMLVideoElement>(null)
-
-    const handleStart = async (): Promise<void> => {
-        await startRecording(settings)
-    }
+    const [downloaded, setDownloaded] = useState(false)
 
     const handleDownload = (): void => {
         downloadRecording()
-        toast.success('Recording downloaded successfully')
+        setDownloaded(true)
     }
 
     const handleReset = (): void => {
+        if (!downloaded && !window.confirm('Discard this recording? It has not been downloaded.')) return
+        setDownloaded(false)
         resetRecording()
     }
 
     // ─── Idle / Settings View ───
-    if (status === 'idle' && !result) {
+    if (status === 'idle' || status === 'starting') {
         return (
             <div className="space-y-6">
                 {/* Start area */}
                 <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
                     <div className="p-8 md:p-12 flex flex-col items-center text-center">
                         <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mb-5">
-                            <MonitorUp className="w-8 h-8 text-primary-600" strokeWidth={1.5} />
+                            <Monitor className="w-8 h-8 text-primary-600" aria-hidden />
                         </div>
                         <h2 className="text-lg font-semibold text-gray-900 mb-1">
                             Record Your Screen
@@ -133,6 +108,8 @@ export function ScreenRecorder() {
                         {/* Audio toggles */}
                         <div className="flex flex-col sm:flex-row gap-3 mb-6 w-full max-w-sm">
                             <button
+                                type="button"
+                                aria-pressed={settings.includeAudio}
                                 onClick={() =>
                                     setSettings((s) => ({
                                         ...s,
@@ -146,10 +123,12 @@ export function ScreenRecorder() {
                                         : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                                 )}
                             >
-                                <Mic className="w-4 h-4" />
+                                <Microphone className="w-4 h-4" />
                                 Microphone
                             </button>
                             <button
+                                type="button"
+                                aria-pressed={settings.includeSystemAudio}
                                 onClick={() =>
                                     setSettings((s) => ({
                                         ...s,
@@ -163,31 +142,35 @@ export function ScreenRecorder() {
                                         : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                                 )}
                             >
-                                <Volume2 className="w-4 h-4" />
+                                <SpeakerHigh className="w-4 h-4" />
                                 System Audio
                             </button>
                         </div>
 
                         {/* Start button */}
                         <button
-                            onClick={handleStart}
-                            className="inline-flex items-center gap-2 px-8 py-3 rounded-lg bg-red-600 text-white font-medium text-sm hover:bg-red-700 transition-colors shadow-sm"
+                            type="button"
+                            onClick={() => startRecording(settings)}
+                            disabled={status === 'starting'}
+                            className="inline-flex items-center gap-2 px-8 py-3 rounded-lg bg-red-600 text-white font-medium text-sm hover:bg-red-700 transition-colors shadow-sm disabled:opacity-60"
                         >
-                            <Circle className="w-4 h-4 fill-current" />
-                            Start Recording
+                            <Record className="w-4 h-4" weight="fill" />
+                            {status === 'starting' ? 'Waiting for permission' : 'Start Recording'}
                         </button>
 
                         {/* Advanced settings */}
                         <button
+                            type="button"
+                            aria-expanded={showAdvanced}
                             onClick={() => setShowAdvanced(!showAdvanced)}
                             className="mt-4 inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600 transition-colors"
                         >
-                            <Settings2 className="w-3.5 h-3.5" />
+                            <SlidersHorizontal className="w-3.5 h-3.5" />
                             Advanced Settings
                             {showAdvanced ? (
-                                <ChevronUp className="w-3.5 h-3.5" />
+                                <CaretUp className="w-3.5 h-3.5" />
                             ) : (
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <CaretDown className="w-3.5 h-3.5" />
                             )}
                         </button>
                     </div>
@@ -198,13 +181,15 @@ export function ScreenRecorder() {
                             <div className="max-w-sm mx-auto space-y-4">
                                 {/* Format */}
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-600 mb-2">
+                                    <p className="text-xs font-medium text-gray-600 mb-2">
                                         Output Format
-                                    </label>
+                                    </p>
                                     <div className="flex gap-2">
                                         {FORMAT_OPTIONS.map((opt) => (
                                             <button
                                                 key={opt.value}
+                                                type="button"
+                                                aria-pressed={settings.format === opt.value}
                                                 onClick={() =>
                                                     setSettings((s) => ({
                                                         ...s,
@@ -225,13 +210,15 @@ export function ScreenRecorder() {
                                 </div>
                                 {/* Quality */}
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-600 mb-2">
+                                    <p className="text-xs font-medium text-gray-600 mb-2">
                                         Video Quality
-                                    </label>
+                                    </p>
                                     <div className="flex gap-2">
                                         {QUALITY_OPTIONS.map((opt) => (
                                             <button
                                                 key={opt.value}
+                                                type="button"
+                                                aria-pressed={settings.quality === opt.value}
                                                 onClick={() =>
                                                     setSettings((s) => ({
                                                         ...s,
@@ -262,8 +249,8 @@ export function ScreenRecorder() {
 
                 {/* Error */}
                 {error && (
-                    <div className="flex items-start gap-3 p-4 rounded-lg bg-red-50 border border-red-100">
-                        <AlertCircle className="w-5 h-5 text-red-500 mt-0.5 shrink-0" />
+                    <div role="alert" className="flex items-start gap-3 p-4 rounded-lg bg-red-50 border border-red-100">
+                        <WarningCircle className="w-5 h-5 text-red-500 mt-0.5 shrink-0" />
                         <p className="text-sm text-red-700">{error}</p>
                     </div>
                 )}
@@ -326,7 +313,7 @@ export function ScreenRecorder() {
                                 onClick={stopRecording}
                                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gray-900 text-white font-medium text-sm hover:bg-gray-800 transition-colors"
                             >
-                                <Square className="w-4 h-4 fill-current" />
+                                <Stop className="w-4 h-4" weight="fill" />
                                 Stop Recording
                             </button>
                         </div>
@@ -340,11 +327,12 @@ export function ScreenRecorder() {
     if (status === 'stopped' && result) {
         return (
             <div className="space-y-6">
+                {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+
                 {/* Video preview */}
                 <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
                     <div className="bg-gray-950 relative">
                         <video
-                            ref={videoRef}
                             src={result.url}
                             controls
                             className="w-full max-h-[480px] object-contain"
@@ -354,7 +342,7 @@ export function ScreenRecorder() {
                     {/* Info bar */}
                     <div className="p-4 border-t border-gray-100 flex flex-wrap items-center gap-4 text-sm text-gray-600">
                         <span className="inline-flex items-center gap-1.5">
-                            <Film className="w-4 h-4 text-gray-400" />
+                            <FilmStrip className="w-4 h-4 text-gray-400" />
                             {result.format.toUpperCase()}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
@@ -373,14 +361,14 @@ export function ScreenRecorder() {
                         onClick={handleDownload}
                         className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-primary-600 text-white font-medium text-sm hover:bg-primary-700 transition-colors shadow-sm"
                     >
-                        <Download className="w-4 h-4" />
+                        <DownloadSimple className="w-4 h-4" />
                         Download Recording
                     </button>
                     <button
                         onClick={handleReset}
                         className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-gray-200 text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors"
                     >
-                        <RotateCcw className="w-4 h-4" />
+                        <ArrowCounterClockwise className="w-4 h-4" />
                         New Recording
                     </button>
                 </div>

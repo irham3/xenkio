@@ -21,7 +21,7 @@ export const metadata: Metadata = {
         'screen recorder gratis',
     ],
     openGraph: {
-        title: 'Screen Recorder | Xenkio Tools',
+        title: 'Screen Recorder',
         description: 'Record your screen directly in the browser. No installation, no upload. 100% client-side and private.',
         type: 'website',
         images: [

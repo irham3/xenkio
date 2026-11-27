@@ -1,23 +1,17 @@
 'use client'
 
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useCallback } from 'react'
+import { toast } from 'sonner'
+import { useMediaRecorder, type CaptureSource } from '@/features/sound-recorder/hooks/use-media-recorder'
+import type { RecordingFormat } from '@/features/sound-recorder/types'
 
-export type RecordingStatus = 'idle' | 'recording' | 'paused' | 'stopped'
+export type VideoQuality = 'low' | 'medium' | 'high'
 
 export interface RecordingSettings {
     includeAudio: boolean
     includeSystemAudio: boolean
-    format: 'webm' | 'mp4'
-    quality: 'low' | 'medium' | 'high'
-}
-
-export interface RecordingResult {
-    url: string
-    blob: Blob
-    size: number
-    duration: number
-    fileName: string
-    format: string
+    format: RecordingFormat
+    quality: VideoQuality
 }
 
 export const DEFAULT_SETTINGS: RecordingSettings = {
@@ -27,233 +21,83 @@ export const DEFAULT_SETTINGS: RecordingSettings = {
     quality: 'high',
 }
 
-const QUALITY_MAP: Record<string, number> = {
+const BITRATES: Record<VideoQuality, number> = {
     low: 1_000_000,
     medium: 2_500_000,
     high: 5_000_000,
 }
 
-function getSupportedMimeType(format: string): string {
-    const candidates =
-        format === 'mp4'
-            ? [
-                  'video/mp4;codecs=h264,aac',
-                  'video/mp4;codecs=h264',
-                  'video/mp4',
-                  'video/webm;codecs=h264',
-                  'video/webm;codecs=vp9,opus',
-                  'video/webm;codecs=vp8,opus',
-                  'video/webm',
-              ]
-            : [
-                  'video/webm;codecs=vp9,opus',
-                  'video/webm;codecs=vp8,opus',
-                  'video/webm;codecs=vp9',
-                  'video/webm;codecs=vp8',
-                  'video/webm',
-              ]
+const WEBM_TYPES = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
 
-    for (const mime of candidates) {
-        if (MediaRecorder.isTypeSupported(mime)) return mime
+const MIME_TYPES: Record<RecordingFormat, string[]> = {
+    webm: [...WEBM_TYPES, 'video/mp4'],
+    mp4: ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', ...WEBM_TYPES],
+}
+
+function describeError(error: unknown): string {
+    if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        return 'Screen sharing was cancelled or denied.'
     }
-    return 'video/webm'
+    return 'Could not start screen recording. Mobile browsers and some older browsers do not support it.'
+}
+
+async function captureScreen({ includeAudio, includeSystemAudio }: RecordingSettings): Promise<CaptureSource> {
+    if (!navigator.mediaDevices?.getDisplayMedia) throw new DOMException('', 'NotSupportedError')
+    const display = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 30 } },
+        audio: includeSystemAudio,
+    })
+    const streams = [display]
+    let context: AudioContext | null = null
+    const release = () => {
+        streams.forEach((stream) => stream.getTracks().forEach((track) => track.stop()))
+        if (context && context.state !== 'closed') void context.close()
+    }
+
+    try {
+        if (includeSystemAudio && display.getAudioTracks().length === 0) {
+            toast.info('No system audio was shared. Recording continues without it.')
+        }
+        if (includeAudio) {
+            try {
+                streams.push(await navigator.mediaDevices.getUserMedia({ audio: true }))
+            } catch {
+                toast.warning('Microphone unavailable. Recording continues without it.')
+            }
+        }
+
+        const withAudio = streams.filter((stream) => stream.getAudioTracks().length > 0)
+        let audioTracks = withAudio.flatMap((stream) => stream.getAudioTracks())
+        // MediaRecorder keeps only one audio track, so system audio and microphone must be mixed.
+        if (withAudio.length > 1) {
+            context = new AudioContext()
+            const mix = context.createMediaStreamDestination()
+            for (const stream of withAudio) context.createMediaStreamSource(stream).connect(mix)
+            void context.resume()
+            audioTracks = mix.stream.getAudioTracks()
+        }
+
+        return { stream: new MediaStream([...display.getVideoTracks(), ...audioTracks]), release }
+    } catch (error) {
+        release()
+        throw error
+    }
 }
 
 export function useScreenRecorder() {
-    const [status, setStatus] = useState<RecordingStatus>('idle')
-    const [duration, setDuration] = useState(0)
-    const [result, setResult] = useState<RecordingResult | null>(null)
-    const [error, setError] = useState<string | null>(null)
+    const { startRecording, ...recorder } = useMediaRecorder()
 
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null)
-    const chunksRef = useRef<Blob[]>([])
-    const streamRef = useRef<MediaStream | null>(null)
-    const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-    const startTimeRef = useRef(0)
-    const pausedDurationRef = useRef(0)
-    const pauseStartRef = useRef(0)
-
-    const stopAllTracks = useCallback((): void => {
-        if (streamRef.current) {
-            streamRef.current.getTracks().forEach((t) => t.stop())
-            streamRef.current = null
-        }
-    }, [])
-
-    // Cleanup on unmount
-    useEffect(() => {
-        return () => {
-            stopAllTracks()
-            if (timerRef.current) clearInterval(timerRef.current)
-            if (result?.url) URL.revokeObjectURL(result.url)
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    const startTimer = useCallback((): void => {
-        timerRef.current = setInterval(() => {
-            const elapsed =
-                (Date.now() - startTimeRef.current - pausedDurationRef.current) / 1000
-            setDuration(Math.floor(elapsed))
-        }, 200)
-    }, [])
-
-    const stopTimer = useCallback((): void => {
-        if (timerRef.current) {
-            clearInterval(timerRef.current)
-            timerRef.current = null
-        }
-    }, [])
-
-    const startRecording = useCallback(
-        async (settings: RecordingSettings): Promise<void> => {
-            setError(null)
-
-            try {
-                // Request screen capture
-                const displayStream = await navigator.mediaDevices.getDisplayMedia({
-                    video: { frameRate: { ideal: 30 } },
-                    audio: settings.includeSystemAudio,
-                })
-
-                let combinedStream = displayStream
-
-                // Add microphone audio if requested
-                if (settings.includeAudio) {
-                    try {
-                        const micStream = await navigator.mediaDevices.getUserMedia({
-                            audio: true,
-                        })
-                        const tracks = [
-                            ...displayStream.getVideoTracks(),
-                            ...displayStream.getAudioTracks(),
-                            ...micStream.getAudioTracks(),
-                        ]
-                        combinedStream = new MediaStream(tracks)
-                    } catch {
-                        // Continue without mic if permission denied
-                    }
-                }
-
-                streamRef.current = combinedStream
-                chunksRef.current = []
-
-                const mimeType = getSupportedMimeType(settings.format)
-                const videoBitsPerSecond = QUALITY_MAP[settings.quality] ?? QUALITY_MAP.high
-
-                const recorder = new MediaRecorder(combinedStream, {
-                    mimeType,
-                    videoBitsPerSecond,
-                })
-
-                recorder.ondataavailable = (e: BlobEvent) => {
-                    if (e.data.size > 0) chunksRef.current.push(e.data)
-                }
-
-                recorder.onstop = () => {
-                    stopTimer()
-
-                    const actualMime = recorder.mimeType || mimeType
-                    const ext = actualMime.includes('mp4') ? 'mp4' : 'webm'
-                    const blob = new Blob(chunksRef.current, { type: actualMime })
-                    const url = URL.createObjectURL(blob)
-                    const elapsed =
-                        (Date.now() - startTimeRef.current - pausedDurationRef.current) / 1000
-
-                    setResult({
-                        url,
-                        blob,
-                        size: blob.size,
-                        duration: Math.round(elapsed),
-                        fileName: `screen-recording-${Date.now()}.${ext}`,
-                        format: ext,
-                    })
-                    setStatus('stopped')
-                    stopAllTracks()
-                }
-
-                // Handle user stopping share via browser UI
-                displayStream.getVideoTracks()[0].addEventListener('ended', () => {
-                    if (recorder.state !== 'inactive') {
-                        recorder.stop()
-                    }
-                })
-
-                recorder.start(1000) // collect data every 1s
-                mediaRecorderRef.current = recorder
-                startTimeRef.current = Date.now()
-                pausedDurationRef.current = 0
-                setDuration(0)
-                setStatus('recording')
-                startTimer()
-            } catch (err: unknown) {
-                const message =
-                    err instanceof DOMException && err.name === 'NotAllowedError'
-                        ? 'Screen sharing was cancelled or denied.'
-                        : 'Failed to start screen recording. Please ensure your browser supports this feature.'
-                setError(message)
-                stopAllTracks()
-            }
-        },
-        [startTimer, stopTimer, stopAllTracks]
+    const start = useCallback(
+        (settings: RecordingSettings) =>
+            startRecording({
+                capture: () => captureScreen(settings),
+                mimeTypes: MIME_TYPES[settings.format],
+                videoBitsPerSecond: BITRATES[settings.quality],
+                filePrefix: 'screen-recording',
+                describeError,
+            }),
+        [startRecording]
     )
 
-    const pauseRecording = useCallback((): void => {
-        if (mediaRecorderRef.current?.state === 'recording') {
-            mediaRecorderRef.current.pause()
-            pauseStartRef.current = Date.now()
-            stopTimer()
-            setStatus('paused')
-        }
-    }, [stopTimer])
-
-    const resumeRecording = useCallback((): void => {
-        if (mediaRecorderRef.current?.state === 'paused') {
-            pausedDurationRef.current += Date.now() - pauseStartRef.current
-            mediaRecorderRef.current.resume()
-            startTimer()
-            setStatus('recording')
-        }
-    }, [startTimer])
-
-    const stopRecording = useCallback((): void => {
-        if (
-            mediaRecorderRef.current &&
-            mediaRecorderRef.current.state !== 'inactive'
-        ) {
-            mediaRecorderRef.current.stop()
-        }
-    }, [])
-
-    const downloadRecording = useCallback((): void => {
-        if (!result) return
-        const a = document.createElement('a')
-        a.href = result.url
-        a.download = result.fileName
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-    }, [result])
-
-    const resetRecording = useCallback((): void => {
-        if (result?.url) URL.revokeObjectURL(result.url)
-        setResult(null)
-        setStatus('idle')
-        setDuration(0)
-        setError(null)
-        chunksRef.current = []
-    }, [result])
-
-    return {
-        status,
-        duration,
-        result,
-        error,
-        startRecording,
-        pauseRecording,
-        resumeRecording,
-        stopRecording,
-        downloadRecording,
-        resetRecording,
-    }
+    return { ...recorder, startRecording: start }
 }

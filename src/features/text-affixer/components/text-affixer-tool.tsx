@@ -12,6 +12,10 @@ interface AffixResult {
   affectedCount: number;
 }
 
+function countCharacters(text: string): number {
+  return text.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ' ').length;
+}
+
 function countWords(text: string): number {
   if (!text.trim()) return 0;
   return text.trim().split(/\s+/).length;
@@ -19,7 +23,7 @@ function countWords(text: string): number {
 
 function countLines(text: string): number {
   if (!text) return 0;
-  return text.split('\n').length;
+  return text.replace(/\n$/, '').split('\n').length;
 }
 
 function addAffixes(
@@ -37,7 +41,10 @@ function addAffixes(
   }
 
   let affectedCount = 0;
+  // The final newline ends the last line; it is not an empty line to affix.
+  const trailingNewline = text.endsWith('\n') ? '\n' : '';
   const output = text
+    .slice(0, text.length - trailingNewline.length)
     .split('\n')
     .map((line) => {
       if (skipEmptyLines && line.trim().length === 0) {
@@ -49,7 +56,7 @@ function addAffixes(
     })
     .join('\n');
 
-  return { output, affectedCount };
+  return { output: output + trailingNewline, affectedCount };
 }
 
 export function TextAffixerTool() {
@@ -102,6 +109,7 @@ export function TextAffixerTool() {
     setSuffix('');
     setOutput('');
     setAffectedCount(0);
+    setCopied(false);
   }, []);
 
   const canAffix = input.length > 0 && (prefix.length > 0 || suffix.length > 0);
@@ -147,6 +155,7 @@ export function TextAffixerTool() {
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
+              aria-pressed={mode === 'lines'}
               onClick={() => setMode('lines')}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200',
@@ -160,6 +169,7 @@ export function TextAffixerTool() {
             </button>
             <button
               type="button"
+              aria-pressed={mode === 'whole'}
               onClick={() => setMode('whole')}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200',
@@ -222,7 +232,7 @@ export function TextAffixerTool() {
               className="h-56 w-full resize-none rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-500/20"
             />
             <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-gray-400">
-              <span>{input.length} characters</span>
+              <span>{countCharacters(input)} characters</span>
               <span>{countWords(input)} words</span>
               <span>{countLines(input)} lines</span>
             </div>
@@ -283,7 +293,7 @@ export function TextAffixerTool() {
               className="h-56 w-full resize-none rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none placeholder:text-gray-400"
             />
             <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-gray-400">
-              <span>{output.length} characters</span>
+              <span>{countCharacters(output)} characters</span>
               <span>{countWords(output)} words</span>
               <span>{countLines(output)} lines</span>
             </div>

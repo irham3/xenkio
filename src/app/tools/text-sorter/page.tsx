@@ -114,7 +114,7 @@ export default function TextSorterPage() {
                 </p>
                 <p>
                   <strong className="text-gray-800">Reverse & Shuffle</strong> | Flip the current order instantly, or
-                  generate a cryptographically unbiased random arrangement via Fisher–Yates shuffle.
+                  generate a random arrangement with the unbiased Fisher–Yates shuffle.
                 </p>
               </div>
             </div>

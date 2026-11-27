@@ -2,27 +2,27 @@ import { ExifViewerClient } from "./client"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "EXIF Viewer | Xenkio Tools",
-  description: "View EXIF metadata from photos — camera model, settings, GPS location, date and more. 100% private, processed in your browser.",
+  title: "EXIF Viewer",
+  description: "View EXIF metadata from photos: camera model, settings, GPS location, date and more. Photos are read in your browser and never uploaded.",
 
   openGraph: {
-    title: "EXIF Viewer | Xenkio Tools",
-    description: "View EXIF metadata from photos — camera model, settings, GPS location, date and more. 100% private, processed in your browser.",
+    title: "EXIF Viewer",
+    description: "View EXIF metadata from photos: camera model, settings, GPS location, date and more. Photos are read in your browser and never uploaded.",
     type: "website",
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "EXIF Viewer | Xenkio Tools",
+        alt: "EXIF Viewer",
         type: "image/jpeg",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "EXIF Viewer | Xenkio Tools",
-    description: "View EXIF metadata from photos — camera model, settings, GPS location, date and more. 100% private, processed in your browser.",
+    title: "EXIF Viewer",
+    description: "View EXIF metadata from photos: camera model, settings, GPS location, date and more. Photos are read in your browser and never uploaded.",
     images: ["/og-image.jpg"],
   },
 }
@@ -40,7 +40,7 @@ export default function ExifViewerPage() {
       priceCurrency: "USD",
     },
     description:
-      "View EXIF metadata from photos — camera model, settings, GPS location, date and more. 100% private, processed in your browser.",
+      "View EXIF metadata from photos: camera model, settings, GPS location, date and more. Photos are read in your browser and never uploaded.",
     featureList: [
       "View EXIF metadata",
       "Camera & lens info",

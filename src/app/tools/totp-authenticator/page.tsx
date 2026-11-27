@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { TotpAuthenticatorClient } from './client';
-import { ShieldCheck, Clock, Smartphone } from 'lucide-react';
+import { ShieldCheck, Clock, QrCode } from '@phosphor-icons/react/dist/ssr';
 
 export const metadata: Metadata = {
     title: '2FA TOTP Authenticator | Generate Time-Based One-Time Passwords',
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
                 url: '/og-image.jpg',
                 width: 1200,
                 height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
+                alt: '2FA TOTP Authenticator',
                 type: 'image/jpeg',
             },
         ],
@@ -35,13 +35,13 @@ export default function TotpAuthenticatorPage() {
             priceCurrency: 'USD',
         },
         description:
-            'Generate and manage TOTP 2FA codes from secret keys or QR codes. Supports SHA1/SHA256/SHA512 and 6/8 digit codes. All processing is done locally.',
+            'Generate and manage TOTP 2FA codes from secret keys or QR codes. Supports SHA1/SHA256/SHA512 and 6 to 8 digit codes. All processing is done locally.',
         featureList: [
             'TOTP Code Generation',
             'QR Code Scanning',
             'Multiple Accounts',
             'SHA1 / SHA256 / SHA512 Support',
-            '6 and 8 Digit Codes',
+            '6 to 8 Digit Codes',
             'Export & Import Accounts',
             'Secure Client-Side Only',
         ],
@@ -80,7 +80,7 @@ export default function TotpAuthenticatorPage() {
                                 </div>
                                 <h3 className="font-bold text-gray-900">100% Private</h3>
                                 <p className="text-sm text-gray-500 leading-relaxed">
-                                    Your secret keys are stored only in your browser&apos;s localStorage and never transmitted to any server.
+                                    Your secret keys are never sent to a server. They are saved unencrypted in this browser&apos;s localStorage, so use it only on a device you trust.
                                 </p>
                             </div>
                             <div className="p-6 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
@@ -94,11 +94,11 @@ export default function TotpAuthenticatorPage() {
                             </div>
                             <div className="p-6 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
                                 <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto">
-                                    <Smartphone className="w-6 h-6 text-primary-600" />
+                                    <QrCode className="w-6 h-6 text-primary-600" />
                                 </div>
                                 <h3 className="font-bold text-gray-900">QR Code Support</h3>
                                 <p className="text-sm text-gray-500 leading-relaxed">
-                                    Import accounts by uploading, dragging, or pasting a QR code image from Google Authenticator, Authy, and more.
+                                    Add accounts by uploading, dragging, or pasting the setup QR code image a service shows you. Google Authenticator transfer codes are not supported.
                                 </p>
                             </div>
                         </div>
@@ -109,7 +109,7 @@ export default function TotpAuthenticatorPage() {
                                     How TOTP Works
                                 </h2>
                                 <p className="text-gray-600 leading-relaxed">
-                                    Time-Based One-Time Passwords (TOTP) are generated using a shared secret key and the current time. Every 30 seconds, a new 6 or 8 digit code is produced using HMAC-SHA1 (or SHA256/SHA512). The server and your authenticator independently compute the same code, so no network communication is needed to verify it.
+                                    Time-Based One-Time Passwords (TOTP) are generated using a shared secret key and the current time. Every 30 seconds, a new 6 to 8 digit code is produced using HMAC-SHA1 (or SHA256/SHA512). The server and your authenticator independently compute the same code, so no network communication is needed to verify it.
                                 </p>
                             </div>
 

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
         'online percentage calculator',
     ],
     openGraph: {
-        title: 'Percentage Calculator | Xenkio Tools',
+        title: 'Percentage Calculator',
         description:
             'Calculate percent of a value, percentage share, percent change, and add or subtract percentages instantly.',
         type: 'website',
@@ -60,7 +60,8 @@ export default function PercentageCalculatorPage() {
             'Find what percent one number is of another',
             'Calculate percentage increase or decrease',
             'Add or subtract a percentage from a value',
-            'Copy results and formulas instantly',
+            'Find the whole value from a part and its percentage',
+            'Copy results instantly',
         ],
     };
 
@@ -68,7 +69,6 @@ export default function PercentageCalculatorPage() {
         <div className="min-h-screen bg-white">
             <script
                 type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 

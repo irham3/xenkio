@@ -20,7 +20,7 @@ export const metadata: Metadata = {
         '9:16 calculator',
     ],
     openGraph: {
-        title: 'Aspect Ratio Calculator | Xenkio Tools',
+        title: 'Aspect Ratio Calculator',
         description:
             'Simplify ratios and calculate resized dimensions for images, videos, thumbnails, and layouts.',
         type: 'website',
@@ -68,7 +68,6 @@ export default function AspectRatioCalculatorPage() {
         <div className="min-h-screen bg-white">
             <script
                 type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 

@@ -6,7 +6,7 @@ import TreeVisualizerClient from './client';
 const slug = 'tree-visualizer';
 
 export const metadata: Metadata = {
-    title: 'Tree Visualizer - Xenkio',
+    title: 'Tree Visualizer | Binary Tree and BST Traversal Animation',
     description:
         'Online interactive Tree Visualizer: build binary trees from arrays, visualize BST insertions, and watch step-by-step traversal animations (inorder, preorder, postorder, BFS).',
     keywords: [
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
         'binary search tree'
     ],
     openGraph: {
-        title: 'Tree Visualizer | Xenkio',
+        title: 'Tree Visualizer | Binary Tree and BST Traversal Animation',
         description:
             'Interactive Tree Visualizer for binary trees and BSTs with traversal animations.',
         type: 'website',
@@ -62,7 +62,7 @@ export default function TreeVisualizerPage() {
             'Preorder Traversal Animation',
             'Postorder Traversal Animation',
             'Breadth-First Search (BFS) Animation',
-            'Export Tree as SVG'
+            'Export Tree as SVG or PNG'
         ],
     };
 

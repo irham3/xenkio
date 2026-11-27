@@ -21,7 +21,7 @@ export const metadata: Metadata = {
         'perekam suara gratis',
     ],
     openGraph: {
-        title: 'Sound Recorder | Xenkio Tools',
+        title: 'Sound Recorder',
         description: 'Record audio from your microphone in the browser. No installation, no upload. 100% client-side and private.',
         type: 'website',
         images: [

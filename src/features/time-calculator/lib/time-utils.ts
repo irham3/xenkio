@@ -1,5 +1,8 @@
 import type { TimeInput, TimeDifference, TimeAddSubtractResult, TimeUnit, TimeOperation } from '../types';
 
+const SECONDS_PER_DAY = 86_400;
+const SECONDS_PER_UNIT: Record<TimeUnit, number> = { hours: 3600, minutes: 60, seconds: 1 };
+
 export function timeToSeconds(t: TimeInput): number {
     return t.hours * 3600 + t.minutes * 60 + t.seconds;
 }
@@ -22,17 +25,12 @@ export function formatTime(t: TimeInput): string {
 }
 
 export function parseTimeInput(value: string): TimeInput | null {
-    const parts = value.split(':').map(Number);
-    if (parts.length < 2 || parts.length > 3) return null;
-    if (parts.some((p) => Number.isNaN(p) || p < 0)) return null;
+    const match = /^(\d{1,6}):([0-5]?\d)(?::([0-5]?\d))?$/.exec(value.trim());
+    if (!match) return null;
 
-    const hours = parts[0] ?? 0;
-    const minutes = parts[1] ?? 0;
-    const seconds = parts.length === 3 ? parts[2] : 0;
+    const [, hours, minutes, seconds = '0'] = match;
 
-    if (minutes >= 60 || seconds >= 60) return null;
-
-    return { hours, minutes, seconds };
+    return { hours: Number(hours), minutes: Number(minutes), seconds: Number(seconds) };
 }
 
 export function calculateTimeDifference(start: TimeInput, end: TimeInput): TimeDifference {
@@ -42,8 +40,12 @@ export function calculateTimeDifference(start: TimeInput, end: TimeInput): TimeD
     const isNegative = diff < 0;
     const time = secondsToTime(diff);
 
+    // For two clock times, an earlier end usually means it falls on the following day.
+    const isOvernight = isNegative && startSec < SECONDS_PER_DAY;
+
     return {
         ...time,
+        overnight: isOvernight ? formatTime(secondsToTime(diff + SECONDS_PER_DAY)) : null,
         totalSeconds: Math.abs(diff),
         totalMinutes: +(Math.abs(diff) / 60).toFixed(2),
         totalHours: +(Math.abs(diff) / 3600).toFixed(4),
@@ -58,24 +60,21 @@ export function addSubtractTime(
     unit: TimeUnit,
     operation: TimeOperation
 ): TimeAddSubtractResult {
-    let addSeconds = 0;
-    if (unit === 'hours') addSeconds = amount * 3600;
-    else if (unit === 'minutes') addSeconds = amount * 60;
-    else addSeconds = amount;
+    // Rounded to whole seconds so that 1.1 hours does not leave a float tail.
+    const delta = Math.round(amount * SECONDS_PER_UNIT[unit]);
 
     const baseSec = timeToSeconds(base);
-    const resultSec = operation === 'add' ? baseSec + addSeconds : baseSec - addSeconds;
-    const wrappedDays = Math.floor(Math.abs(resultSec) / 86400);
-    const normalizedSec = ((resultSec % 86400) + 86400) % 86400;
-    const result = secondsToTime(normalizedSec);
+    const resultSec = operation === 'add' ? baseSec + delta : baseSec - delta;
+    const dayOffset = Math.floor(resultSec / SECONDS_PER_DAY);
+    const result = secondsToTime(resultSec - dayOffset * SECONDS_PER_DAY);
 
     return {
         result,
         formatted: formatTime(result),
-        wrappedDays,
+        dayOffset,
     };
 }
 
 export function formatNumber(n: number): string {
-    return n.toLocaleString();
+    return n.toLocaleString('en-US');
 }

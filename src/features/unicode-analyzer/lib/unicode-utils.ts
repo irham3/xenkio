@@ -1,104 +1,19 @@
 import type { CharInfo, NormalizationInfo, UnicodeAnalysis, UnicodeStats } from '../types';
+import { UNICODE_BLOCKS } from './unicode-blocks';
 
-// Unicode block ranges (simplified but comprehensive)
+export const MAX_ANALYZED_CODE_POINTS = 100_000;
+
 function getUnicodeBlock(cp: number): string {
-    if (cp <= 0x007F) return 'Basic Latin';
-    if (cp <= 0x00FF) return 'Latin-1 Supplement';
-    if (cp <= 0x017F) return 'Latin Extended-A';
-    if (cp <= 0x024F) return 'Latin Extended-B';
-    if (cp <= 0x02AF) return 'IPA Extensions';
-    if (cp <= 0x02FF) return 'Spacing Modifier Letters';
-    if (cp <= 0x036F) return 'Combining Diacritical Marks';
-    if (cp <= 0x03FF) return 'Greek and Coptic';
-    if (cp <= 0x04FF) return 'Cyrillic';
-    if (cp <= 0x052F) return 'Cyrillic Supplement';
-    if (cp <= 0x058F) return 'Armenian';
-    if (cp <= 0x05FF) return 'Hebrew';
-    if (cp <= 0x06FF) return 'Arabic';
-    if (cp <= 0x074F) return 'Syriac';
-    if (cp <= 0x077F) return 'Arabic Supplement';
-    if (cp <= 0x07BF) return 'Thaana';
-    if (cp <= 0x07FF) return 'NKo';
-    if (cp <= 0x083F) return 'Samaritan';
-    if (cp <= 0x085F) return 'Mandaic';
-    if (cp <= 0x09FF) return 'Bengali / Devanagari';
-    if (cp <= 0x0A7F) return 'Gurmukhi';
-    if (cp <= 0x0AFF) return 'Gujarati';
-    if (cp <= 0x0B7F) return 'Oriya';
-    if (cp <= 0x0BFF) return 'Tamil';
-    if (cp <= 0x0C7F) return 'Telugu';
-    if (cp <= 0x0CFF) return 'Kannada';
-    if (cp <= 0x0D7F) return 'Malayalam';
-    if (cp <= 0x0DFF) return 'Sinhala';
-    if (cp <= 0x0E7F) return 'Thai';
-    if (cp <= 0x0EFF) return 'Lao';
-    if (cp <= 0x0FFF) return 'Tibetan';
-    if (cp <= 0x109F) return 'Myanmar';
-    if (cp <= 0x10FF) return 'Georgian';
-    if (cp <= 0x11FF) return 'Hangul Jamo';
-    if (cp <= 0x137F) return 'Ethiopic';
-    if (cp <= 0x177F) return 'Khmer / Cherokee';
-    if (cp <= 0x18AF) return 'Mongolian';
-    if (cp <= 0x1FFF) return 'Greek Extended';
-    if (cp <= 0x206F) return 'General Punctuation';
-    if (cp <= 0x209F) return 'Superscripts and Subscripts';
-    if (cp <= 0x20CF) return 'Currency Symbols';
-    if (cp <= 0x20FF) return 'Combining Diacritical Marks for Symbols';
-    if (cp <= 0x214F) return 'Letterlike Symbols';
-    if (cp <= 0x218F) return 'Number Forms';
-    if (cp <= 0x21FF) return 'Arrows';
-    if (cp <= 0x22FF) return 'Mathematical Operators';
-    if (cp <= 0x23FF) return 'Miscellaneous Technical';
-    if (cp <= 0x243F) return 'Control Pictures';
-    if (cp <= 0x245F) return 'Optical Character Recognition';
-    if (cp <= 0x24FF) return 'Enclosed Alphanumerics';
-    if (cp <= 0x25FF) return 'Box Drawing / Block Elements';
-    if (cp <= 0x26FF) return 'Miscellaneous Symbols';
-    if (cp <= 0x27BF) return 'Dingbats';
-    if (cp <= 0x2C5F) return 'Glagolitic';
-    if (cp <= 0x2FFF) return 'CJK Radicals';
-    if (cp <= 0x303F) return 'CJK Symbols and Punctuation';
-    if (cp <= 0x309F) return 'Hiragana';
-    if (cp <= 0x30FF) return 'Katakana';
-    if (cp <= 0x312F) return 'Bopomofo';
-    if (cp <= 0x318F) return 'Hangul Compatibility Jamo';
-    if (cp <= 0x31FF) return 'Katakana Phonetic Extensions';
-    if (cp <= 0x32FF) return 'Enclosed CJK Letters';
-    if (cp <= 0x33FF) return 'CJK Compatibility';
-    if (cp <= 0x4DBF) return 'CJK Unified Ideographs Extension A';
-    if (cp <= 0x9FFF) return 'CJK Unified Ideographs';
-    if (cp <= 0xA4CF) return 'Yi Syllables';
-    if (cp <= 0xA4FF) return 'Yi Radicals';
-    if (cp <= 0xA63F) return 'Vai';
-    if (cp <= 0xA69F) return 'Cyrillic Extended-B';
-    if (cp <= 0xA6FF) return 'Bamum';
-    if (cp <= 0xA71F) return 'Modifier Tone Letters';
-    if (cp <= 0xA7FF) return 'Latin Extended-D';
-    if (cp <= 0xA82F) return 'Syloti Nagri';
-    if (cp <= 0xABFF) return 'Meetei Mayek';
-    if (cp <= 0xD7FF) return 'Hangul Syllables';
-    if (cp <= 0xDBFF) return 'High Surrogates';
-    if (cp <= 0xDFFF) return 'Low Surrogates';
-    if (cp <= 0xF8FF) return 'Private Use Area';
-    if (cp <= 0xFAFF) return 'CJK Compatibility Ideographs';
-    if (cp <= 0xFB4F) return 'Alphabetic Presentation Forms';
-    if (cp <= 0xFDFF) return 'Arabic Presentation Forms-A';
-    if (cp <= 0xFE0F) return 'Variation Selectors';
-    if (cp <= 0xFE1F) return 'Vertical Forms';
-    if (cp <= 0xFE2F) return 'Combining Half Marks';
-    if (cp <= 0xFE4F) return 'CJK Compatibility Forms';
-    if (cp <= 0xFE6F) return 'Small Form Variants';
-    if (cp <= 0xFEFF) return 'Arabic Presentation Forms-B';
-    if (cp <= 0xFFEF) return 'Halfwidth and Fullwidth Forms';
-    if (cp <= 0xFFFF) return 'Specials';
-    if (cp <= 0x1007F) return 'Linear B Syllabary';
-    if (cp <= 0x1FFFF) return 'Supplementary Multilingual Plane';
-    if (cp <= 0x2A6DF) return 'CJK Unified Ideographs Extension B';
-    if (cp <= 0x2CEAF) return 'CJK Extension C/D';
-    if (cp <= 0x2EBEF) return 'CJK Extension E/F';
-    if (cp <= 0x2FA1F) return 'CJK Compatibility Ideographs Supplement';
-    if (cp <= 0xFFFFF) return 'Supplementary Private Use Area-A';
-    return 'Supplementary Private Use Area-B';
+    let low = 0;
+    let high = UNICODE_BLOCKS.length - 1;
+    while (low <= high) {
+        const mid = (low + high) >> 1;
+        const [first, last, name] = UNICODE_BLOCKS[mid];
+        if (cp < first) high = mid - 1;
+        else if (cp > last) low = mid + 1;
+        else return name;
+    }
+    return 'No Block';
 }
 
 interface CategoryResult {
@@ -135,6 +50,7 @@ function getCategory(char: string): CategoryResult {
     if (/\p{Zp}/u.test(char)) return { name: 'Paragraph Sep.', code: 'Zp', group: 'separator' };
     if (/\p{Cc}/u.test(char)) return { name: 'Control', code: 'Cc', group: 'control' };
     if (/\p{Cf}/u.test(char)) return { name: 'Format', code: 'Cf', group: 'control' };
+    if (/\p{Cs}/u.test(char)) return { name: 'Lone Surrogate', code: 'Cs', group: 'control' };
     if (/\p{Co}/u.test(char)) return { name: 'Private Use', code: 'Co', group: 'other' };
     return { name: 'Unassigned', code: 'Cn', group: 'other' };
 }
@@ -151,6 +67,13 @@ const SPECIAL_CHARS: Record<number, string> = {
     0x00A0: 'Non-Breaking Space',
     0x00AD: 'Soft Hyphen',
     0x034F: 'Combining Grapheme Joiner',
+    0x061C: 'Arabic Letter Mark',
+    0x115F: 'Hangul Choseong Filler',
+    0x1160: 'Hangul Jungseong Filler',
+    0x180E: 'Mongolian Vowel Separator',
+    0x2002: 'En Space',
+    0x2003: 'Em Space',
+    0x2009: 'Thin Space',
     0x200B: 'Zero Width Space',
     0x200C: 'Zero Width Non-Joiner',
     0x200D: 'Zero Width Joiner',
@@ -163,31 +86,41 @@ const SPECIAL_CHARS: Record<number, string> = {
     0x202C: 'Pop Directional Formatting',
     0x202D: 'Left-to-Right Override',
     0x202E: 'Right-to-Left Override',
+    0x202F: 'Narrow No-Break Space',
     0x2060: 'Word Joiner',
     0x2061: 'Function Application',
     0x2062: 'Invisible Times',
     0x2063: 'Invisible Separator',
     0x2064: 'Invisible Plus',
+    0x2066: 'Left-to-Right Isolate',
+    0x2067: 'Right-to-Left Isolate',
+    0x2068: 'First Strong Isolate',
+    0x2069: 'Pop Directional Isolate',
     0x206A: 'Inhibit Symmetric Swapping',
     0x206B: 'Activate Symmetric Swapping',
     0x206C: 'Inhibit Arabic Form Shaping',
     0x206D: 'Activate Arabic Form Shaping',
     0x206E: 'National Digit Shapes',
     0x206F: 'Nominal Digit Shapes',
+    0x3000: 'Ideographic Space',
+    0x3164: 'Hangul Filler',
+    0xFE0E: 'Variation Selector-15 (text)',
+    0xFE0F: 'Variation Selector-16 (emoji)',
     0xFEFF: 'Byte Order Mark / Zero Width No-Break Space',
+    0xFFA0: 'Halfwidth Hangul Filler',
     0xFFFD: 'Replacement Character',
 };
 
-function toUtf8Bytes(cp: number): number[] {
-    if (cp < 0x80) return [cp];
-    if (cp < 0x800) return [0xC0 | (cp >> 6), 0x80 | (cp & 0x3F)];
-    if (cp < 0x10000) return [0xE0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F)];
-    return [
-        0xF0 | (cp >> 18),
-        0x80 | ((cp >> 12) & 0x3F),
-        0x80 | ((cp >> 6) & 0x3F),
-        0x80 | (cp & 0x3F),
-    ];
+// Space, tab and line breaks are expected in any text, so they are not flagged.
+const ORDINARY_WHITESPACE = new Set([0x09, 0x0a, 0x0d, 0x20]);
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Cs}\p{Z}\p{Default_Ignorable_Code_Point}]/u;
+
+/** Short visible stand-in for characters that would render as nothing or reorder the page. */
+export function getDisplayChar(char: string): { text: string; isPlaceholder: boolean } {
+    const names: Record<string, string> = { ' ': 'SP', '\t': 'TAB', '\n': 'LF', '\r': 'CR' };
+    if (INVISIBLE.test(char)) return { text: names[char] ?? '·', isPlaceholder: true };
+    // Combining marks need a base to sit on.
+    return { text: /\p{M}/u.test(char) ? `◌${char}` : char, isPlaceholder: false };
 }
 
 function toUtf16Units(cp: number): number[] {
@@ -201,46 +134,60 @@ export function formatCodePoint(cp: number): string {
     return `U+${hex}`;
 }
 
-export function analyzeText(text: string): UnicodeAnalysis {
+function describeCodePoint(char: string): Omit<CharInfo, 'index'> {
+    const cp = char.codePointAt(0) ?? 0;
+    const cat = getCategory(char);
+    const name = SPECIAL_CHARS[cp] ?? '';
+    const isSpecial = !ORDINARY_WHITESPACE.has(cp) && (name !== '' || INVISIBLE.test(char));
+
+    return {
+        char,
+        codePoint: cp,
+        codePointHex: formatCodePoint(cp),
+        // TextEncoder writes a lone surrogate as U+FFFD, as any real UTF-8 encoder does.
+        utf8Bytes: Array.from(encoder.encode(char)),
+        utf16Units: toUtf16Units(cp),
+        category: cat.name,
+        categoryCode: cat.code,
+        categoryGroup: cat.group,
+        block: getUnicodeBlock(cp),
+        isASCII: cp <= 0x7f,
+        isSpecial,
+        specialNote: name || (isSpecial ? cat.name : ''),
+    };
+}
+
+const encoder = new TextEncoder();
+
+export function analyzeText(input: string): UnicodeAnalysis {
     const chars: CharInfo[] = [];
     const byCategory: Record<string, number> = {};
+    const cache = new Map<string, Omit<CharInfo, 'index'>>();
     let asciiCount = 0;
     let specialCount = 0;
+    let analyzedLength = 0;
 
     // Iterate over actual Unicode code points (handles surrogate pairs)
-    let index = 0;
-    const codePointIterator = text[Symbol.iterator]();
-    for (const char of codePointIterator) {
-        const cp = char.codePointAt(0)!;
-        const hex = cp.toString(16).toUpperCase().padStart(4, '0');
-        const cat = getCategory(char);
-        const utf8Bytes = toUtf8Bytes(cp);
-        const utf16Units = toUtf16Units(cp);
-        const isASCII = cp <= 0x7F;
-        const specialNote = SPECIAL_CHARS[cp] ?? '';
-        const isSpecial = specialNote !== '' || cat.group === 'control';
+    for (const char of input) {
+        if (chars.length === MAX_ANALYZED_CODE_POINTS) break;
 
-        chars.push({
-            index,
-            char,
-            codePoint: cp,
-            codePointHex: `U+${hex}`,
-            utf8Bytes,
-            utf16Units,
-            category: cat.name,
-            categoryCode: cat.code,
-            categoryGroup: cat.group,
-            block: getUnicodeBlock(cp),
-            isASCII,
-            isSpecial,
-            specialNote: isSpecial && specialNote ? specialNote : (cat.group === 'control' ? 'Control Character' : ''),
-        });
+        let info = cache.get(char);
+        if (!info) {
+            info = describeCodePoint(char);
+            cache.set(char, info);
+        }
 
-        byCategory[cat.group] = (byCategory[cat.group] ?? 0) + 1;
-        if (isASCII) asciiCount++;
-        if (isSpecial) specialCount++;
-        index++;
+        chars.push({ index: chars.length, ...info });
+        analyzedLength += char.length;
+        byCategory[info.categoryGroup] = (byCategory[info.categoryGroup] ?? 0) + 1;
+        if (info.isASCII) asciiCount++;
+        if (info.isSpecial) specialCount++;
     }
+
+    const text = input.slice(0, analyzedLength);
+    let graphemeCount = 0;
+    const graphemes = new Intl.Segmenter().segment(text)[Symbol.iterator]();
+    while (!graphemes.next().done) graphemeCount++;
 
     const uniqueCodePoints = new Set(chars.map((c) => c.codePoint)).size;
     const utf8ByteCount = chars.reduce((s, c) => s + c.utf8Bytes.length, 0);
@@ -248,6 +195,7 @@ export function analyzeText(text: string): UnicodeAnalysis {
 
     const stats: UnicodeStats = {
         totalCodePoints: chars.length,
+        graphemeCount,
         uniqueCodePoints,
         asciiCount,
         nonAsciiCount: chars.length - asciiCount,
@@ -268,7 +216,7 @@ export function analyzeText(text: string): UnicodeAnalysis {
         const result = text.normalize(form);
         const cps: string[] = [];
         for (const c of result) {
-            cps.push(formatCodePoint(c.codePointAt(0)!));
+            cps.push(formatCodePoint(c.codePointAt(0) ?? 0));
         }
         return {
             form,
@@ -282,7 +230,7 @@ export function analyzeText(text: string): UnicodeAnalysis {
 
     const isAlreadyNFC = text.normalize('NFC') === text;
 
-    return { input: text, chars, stats, normalizations, isAlreadyNFC };
+    return { input: text, chars, stats, normalizations, isAlreadyNFC, truncated: analyzedLength < input.length };
 }
 
 export function formatHexBytes(bytes: number[]): string {

@@ -20,10 +20,11 @@ export const metadata: Metadata = {
         'HH MM SS calculator',
     ],
     openGraph: {
-        title: 'Time Calculator | Xenkio Tools',
+        title: 'Time Calculator',
         description:
             'Calculate time differences, add or subtract hours, minutes, or seconds from any time. Free, fast, and private.',
         type: 'website',
+        images: [{ url: '/og-image.jpg', width: 1200, height: 630, type: 'image/jpeg' }],
     },
 };
 
@@ -50,7 +51,8 @@ export default function TimeCalculatorPage() {
             'Time difference in hours, minutes, and seconds',
             'Add or subtract hours, minutes, seconds',
             'Total seconds, minutes, hours between times',
-            'Day-wrap tracking for add/subtract',
+            'Next-day and previous-day tracking',
+            'Overnight difference when the end is before the start',
             'Instant results, no server needed',
         ],
     };
@@ -59,7 +61,6 @@ export default function TimeCalculatorPage() {
         <div className="min-h-screen bg-white">
             <script
                 type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 

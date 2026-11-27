@@ -7,7 +7,7 @@ import UUIDCollisionClient from './client';
 const slug = 'uuid-collision-calculator';
 
 export const metadata: Metadata = {
-    title: 'UUID Collision Probability Calculator - Xenkio',
+    title: 'UUID Collision Probability Calculator',
     description: 'Calculate the probability of UUID, ULID, NanoID, or any unique identifier collision using the Birthday Problem formula. Visualize collision risk for any identifier type.',
     keywords: [
         'uuid collision probability',
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
         'identifier space calculator',
     ],
     openGraph: {
-        title: 'UUID Collision Probability Calculator | Xenkio',
+        title: 'UUID Collision Probability Calculator',
         description: 'Instantly calculate collision probability for UUID, ULID, NanoID, and custom identifiers using the Birthday Problem.',
         type: 'website',
         images: [
@@ -73,13 +73,6 @@ export default function UUIDCollisionPage() {
 
             {/* Header */}
             <div className="text-center mb-16">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full bg-primary-50 border border-primary-100 text-primary-600 text-xs font-black uppercase tracking-widest animate-in fade-in slide-in-from-bottom-2 duration-700">
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-500" />
-                    </span>
-                    Security & Privacy
-                </div>
                 <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
                     UUID Collision Calculator
                 </h1>

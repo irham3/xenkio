@@ -1,35 +1,28 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import {
   ArrowsLeftRight,
   CodeSimple,
   FileText,
-  Lightning,
   WarningCircle,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { CopyButton, ClearButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
+import {
+  decodeBinaryToText,
+  encodeTextToBinary,
+  SEPARATORS,
+  type BinaryConversion,
+  type BinarySeparator,
+} from '../lib/binary-utils';
 
 type BinaryMode = 'encode' | 'decode';
-type BinarySeparator = 'space' | 'dash' | 'none';
 
-interface BinaryResult {
-  output: string;
-  inputLength: number;
-  outputLength: number;
-  byteCount: number;
-  executionTime: number;
-  error?: string;
-}
-
-interface BinaryConversion {
-  output: string;
-  byteCount: number;
-  error?: string;
-}
+// Longer output stays out of the DOM so the page keeps responding; Copy still takes all of it.
+const PREVIEW_LIMIT = 100_000;
 
 const MODES: { id: BinaryMode; name: string; description: string }[] = [
   {
@@ -44,135 +37,45 @@ const MODES: { id: BinaryMode; name: string; description: string }[] = [
   },
 ];
 
-const SEPARATORS: { id: BinarySeparator; label: string; value: string }[] = [
-  { id: 'space', label: 'Space', value: ' ' },
-  { id: 'dash', label: 'Dash', value: '-' },
-  { id: 'none', label: 'None', value: '' },
-];
-
-function encodeTextToBinary(input: string, separator: BinarySeparator): BinaryConversion {
-  const bytes = new TextEncoder().encode(input);
-  const separatorValue = SEPARATORS.find((item) => item.id === separator)?.value ?? ' ';
-  const output = Array.from(bytes, (byte) => byte.toString(2).padStart(8, '0')).join(separatorValue);
-
-  return { output, byteCount: bytes.length };
-}
-
-function getBinaryTokens(input: string) {
-  const trimmed = input.trim();
-
-  if (!trimmed) {
-    return { tokens: [] };
-  }
-
-  if (/[\s-]/.test(trimmed)) {
-    return { tokens: trimmed.split(/[\s-]+/).filter(Boolean) };
-  }
-
-  if (trimmed.length % 8 !== 0) {
-    return {
-      tokens: [],
-      error: 'Binary input without separators must be a multiple of 8 bits.',
-    };
-  }
-
-  return { tokens: trimmed.match(/.{8}/g) ?? [] };
-}
-
-function decodeBinaryToText(input: string): BinaryConversion {
-  const { tokens, error } = getBinaryTokens(input);
-
-  if (error) {
-    return { output: '', byteCount: 0, error };
-  }
-
-  const invalidToken = tokens.find((token) => !/^[01]{8}$/.test(token));
-
-  if (invalidToken) {
-    return {
-      output: '',
-      byteCount: 0,
-      error: `Invalid binary group "${invalidToken.slice(0, 16)}". Each group must contain exactly 8 bits.`,
-    };
-  }
-
-  try {
-    const bytes = new Uint8Array(tokens.map((token) => parseInt(token, 2)));
-    const output = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-
-    return { output, byteCount: bytes.length };
-  } catch {
-    return {
-      output: '',
-      byteCount: 0,
-      error: 'Could not decode the binary input as valid UTF-8 text.',
-    };
-  }
-}
-
 export function BinaryConverterTool() {
   const [mode, setMode] = useState<BinaryMode>('encode');
   const [separator, setSeparator] = useState<BinarySeparator>('space');
   const [input, setInput] = useState('');
-  const [result, setResult] = useState<BinaryResult | null>(null);
+  const deferredInput = useDeferredValue(input);
 
-  const activeMode = useMemo(() => MODES.find((item) => item.id === mode) ?? MODES[0], [mode]);
-  const hasInput = mode === 'encode' ? input.length > 0 : input.trim().length > 0;
+  const activeMode = MODES.find((item) => item.id === mode) ?? MODES[0];
 
-  const handleConvert = () => {
-    if (!hasInput) {
-      setResult(null);
-      return;
-    }
+  const result = useMemo<BinaryConversion | null>(() => {
+    const hasInput = mode === 'encode' ? deferredInput.length > 0 : deferredInput.trim().length > 0;
+    if (!hasInput) return null;
 
-    const startTime = performance.now();
-    const conversion = mode === 'encode' ? encodeTextToBinary(input, separator) : decodeBinaryToText(input);
+    return mode === 'encode'
+      ? encodeTextToBinary(deferredInput, separator)
+      : decodeBinaryToText(deferredInput);
+  }, [deferredInput, mode, separator]);
 
-    setResult({
-      output: conversion.output,
-      inputLength: input.length,
-      outputLength: conversion.output.length,
-      byteCount: conversion.byteCount,
-      executionTime: performance.now() - startTime,
-      error: conversion.error,
-    });
-  };
-
-  const handleModeChange = (nextMode: BinaryMode) => {
-    setMode(nextMode);
-    setResult(null);
-  };
-
-  const handleSeparatorChange = (nextSeparator: BinarySeparator) => {
-    setSeparator(nextSeparator);
-    setResult(null);
-  };
+  const inputLength = useMemo(() => Array.from(deferredInput).length, [deferredInput]);
+  const isTruncated = (result?.output.length ?? 0) > PREVIEW_LIMIT;
 
   const handleSwap = () => {
     if (!result?.output || result.error) return;
     setMode(mode === 'encode' ? 'decode' : 'encode');
     setInput(result.output);
-    setResult(null);
-  };
-
-  const handleClear = () => {
-    setInput('');
-    setResult(null);
   };
 
   return (
     <div className="w-full">
       <div
         className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200"
-        role="tablist"
+        role="group"
         aria-label="Binary converter mode selection"
       >
         {MODES.map((item) => (
           <button
             key={item.id}
-            role="tab"
-            aria-selected={mode === item.id}
-            onClick={() => handleModeChange(item.id)}
+            type="button"
+            aria-pressed={mode === item.id}
+            onClick={() => setMode(item.id)}
             className={cn(
               'flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200',
               mode === item.id
@@ -197,7 +100,9 @@ export function BinaryConverterTool() {
             {SEPARATORS.map((item) => (
               <button
                 key={item.id}
-                onClick={() => handleSeparatorChange(item.id)}
+                type="button"
+                aria-pressed={separator === item.id}
+                onClick={() => setSeparator(item.id)}
                 className={cn(
                   'px-3 py-1 text-xs rounded-lg border font-medium transition-all duration-150',
                   separator === item.id
@@ -220,11 +125,12 @@ export function BinaryConverterTool() {
                 <Label htmlFor="binary-input" className="text-sm font-semibold text-gray-800">
                   {mode === 'encode' ? 'Text Input' : 'Binary Input'}
                 </Label>
-                <span className="text-xs text-gray-400 font-medium tabular-nums">{input.length} chars</span>
+                <span className="text-xs text-gray-400 font-medium tabular-nums">{inputLength.toLocaleString('en-US')} chars</span>
               </div>
 
               <textarea
                 id="binary-input"
+                spellCheck={false}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 placeholder={
@@ -246,18 +152,7 @@ export function BinaryConverterTool() {
                   <ArrowsLeftRight className="w-4 h-4" weight="duotone" />
                   Swap
                 </Button>
-                <ClearButton onClick={handleClear} disabled={!input} className="flex-1" />
-              </div>
-
-              <div className="pt-2">
-                <Button
-                  onClick={handleConvert}
-                  disabled={!hasInput}
-                  className="w-full bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all"
-                >
-                  <Lightning className="w-4 h-4 mr-2" weight="duotone" />
-                  {mode === 'encode' ? 'Convert to Binary' : 'Convert to Text'}
-                </Button>
+                <ClearButton onClick={() => setInput('')} disabled={!input} className="flex-1" />
               </div>
 
               <p className="text-xs text-gray-500 leading-relaxed">{activeMode.description}</p>
@@ -267,18 +162,12 @@ export function BinaryConverterTool() {
           <div className="p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-75">
             <div className="flex flex-col h-auto">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-gray-800">
+                <h2 className="text-sm font-semibold text-gray-800">
                   {mode === 'encode' ? 'Binary Output' : 'Decoded Text'}
-                </h3>
-                {result?.executionTime !== undefined && !result.error && result.output && (
-                  <span className="flex items-center gap-1.5 text-[12px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                    <Lightning className="w-3 h-3" weight="duotone" />
-                    {result.executionTime.toFixed(1)}ms
-                  </span>
-                )}
+                </h2>
               </div>
 
-              <div className="flex-1 relative group" aria-live="polite" aria-label="Conversion result">
+              <div className="flex-1 relative group">
                 <div
                   className={cn(
                     'w-full min-h-50 p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap transition-all duration-300',
@@ -290,13 +179,13 @@ export function BinaryConverterTool() {
                   )}
                 >
                   {result?.error ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
+                    <div role="alert" className="flex flex-col items-center justify-center h-full gap-3 py-8">
                       <WarningCircle className="w-10 h-10 text-error-400" weight="duotone" />
                       <p className="font-semibold text-sm">Conversion Error</p>
                       <p className="text-xs opacity-80 text-center max-w-xs">{result.error}</p>
                     </div>
                   ) : result?.output ? (
-                    result.output
+                    result.output.slice(0, PREVIEW_LIMIT)
                   ) : (
                     <div className="flex flex-col items-center justify-center h-full gap-3 py-8 opacity-50">
                       {mode === 'encode' ? (
@@ -323,14 +212,15 @@ export function BinaryConverterTool() {
               {result?.output && !result.error && (
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-gray-500">
                   <span>
-                    Input: <strong className="text-gray-700">{result.inputLength}</strong> chars
+                    Input: <strong className="text-gray-700">{inputLength.toLocaleString('en-US')}</strong> chars
                   </span>
                   <span>
-                    Output: <strong className="text-gray-700">{result.outputLength}</strong> chars
+                    Output: <strong className="text-gray-700">{Array.from(result.output).length.toLocaleString('en-US')}</strong> chars
                   </span>
                   <span>
-                    Bytes: <strong className="text-gray-700">{result.byteCount}</strong>
+                    Bytes: <strong className="text-gray-700">{result.byteCount.toLocaleString('en-US')}</strong>
                   </span>
+                  {isTruncated && <span>Preview is shortened. Copy includes everything.</span>}
                 </div>
               )}
             </div>

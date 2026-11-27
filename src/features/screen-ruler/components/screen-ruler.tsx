@@ -7,6 +7,7 @@ import React, {
     useRef,
     useState,
 } from 'react';
+import Image from 'next/image';
 import {
     BoundingBox,
     Camera,
@@ -16,7 +17,6 @@ import {
     MagnifyingGlassMinus,
     MagnifyingGlassPlus,
     Minus,
-    Plus,
     Ruler,
     Trash,
     UploadSimple,
@@ -38,12 +38,11 @@ type MeasurementShape = 'line' | 'box';
 type CalibrationUnit = 'mm' | 'cm' | 'in';
 
 type Measurement = {
-    id: string;
+    id: number;
     shape: MeasurementShape;
     start: Point;
     end: Point;
     color: string;
-    name: string;
 };
 
 type ImageInfo = {
@@ -61,13 +60,6 @@ type CalibrationReference = {
 const MEASUREMENT_COLORS = ['#0EA5E9', '#F97316', '#22C55E', '#8B5CF6', '#EF4444'];
 const ZOOM_MIN = 0.1;
 const ZOOM_MAX = 4;
-
-function makeId(): string {
-    if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
-        return crypto.randomUUID();
-    }
-    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
 
 function distanceBetween(start: Point, end: Point): number {
     return Math.hypot(end.x - start.x, end.y - start.y);
@@ -89,6 +81,16 @@ function formatNumber(value: number): string {
     return value.toFixed(3);
 }
 
+/** Accepts a comma or a dot as the decimal mark; anything else is invalid. */
+function parseDistance(input: string): number | null {
+    const value = Number(input.trim().replace(',', '.'));
+    return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function isCalibrationUnit(value: string): value is CalibrationUnit {
+    return value === 'mm' || value === 'cm' || value === 'in';
+}
+
 function formatPixels(value: number): string {
     return `${Math.round(value)} px`;
 }
@@ -100,7 +102,7 @@ function getRulerStep(zoom: number): number {
 }
 
 function getMeasurementLabel(
-    measurement: Measurement,
+    measurement: Pick<Measurement, 'shape' | 'start' | 'end'>,
     unitPerPixel: number | null,
     unit: CalibrationUnit,
 ): string {
@@ -161,24 +163,27 @@ function drawLabel(
     x: number,
     y: number,
     color: string,
+    scale: number,
 ) {
     ctx.save();
-    ctx.font = '600 16px Arial, sans-serif';
-    const metrics = ctx.measureText(text);
-    const width = metrics.width + 16;
-    const height = 26;
-    const left = Math.max(8, Math.min(x, ctx.canvas.width - width - 8));
-    const top = Math.max(8, Math.min(y - height - 8, ctx.canvas.height - height - 8));
+    ctx.font = `600 ${16 * scale}px ${getComputedStyle(document.body).fontFamily}`;
+    const width = ctx.measureText(text).width + 16 * scale;
+    const height = 26 * scale;
+    const margin = 8 * scale;
+    const left = Math.max(margin, Math.min(x, ctx.canvas.width - width - margin));
+    const top = Math.max(margin, Math.min(y - height - margin, ctx.canvas.height - height - margin));
 
     ctx.fillStyle = 'rgba(255,255,255,0.94)';
     ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 * scale;
     ctx.beginPath();
-    ctx.roundRect(left, top, width, height, 6);
+    // roundRect is missing from older browsers.
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(left, top, width, height, 6 * scale);
+    else ctx.rect(left, top, width, height);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#111827';
-    ctx.fillText(text, left + 8, top + 18);
+    ctx.fillText(text, left + 8 * scale, top + 18 * scale);
     ctx.restore();
 }
 
@@ -319,6 +324,7 @@ function ToolButton({
             type="button"
             onClick={onClick}
             title={label}
+            aria-pressed={active}
             className={cn(
                 'h-10 px-3 rounded-lg border inline-flex items-center gap-2 text-sm font-medium transition-colors',
                 active
@@ -342,6 +348,7 @@ export function ScreenRuler() {
     const [mode, setMode] = useState<MeasurementMode>('line');
     const [zoom, setZoom] = useState(1);
     const [measurements, setMeasurements] = useState<Measurement[]>([]);
+    // A draft exists exactly while a measurement is being drawn.
     const [draft, setDraft] = useState<{
         shape: MeasurementMode;
         start: Point;
@@ -352,16 +359,12 @@ export function ScreenRuler() {
     const [calibrationReference, setCalibrationReference] = useState<CalibrationReference | null>(null);
     const [knownDistance, setKnownDistance] = useState('10');
     const [unit, setUnit] = useState<CalibrationUnit>('cm');
-    const [isDrawing, setIsDrawing] = useState(false);
     const [isCapturing, setIsCapturing] = useState(false);
 
-    const unitPerPixel = useMemo(() => {
-        const distance = Number.parseFloat(knownDistance);
-        if (!calibrationReference || !Number.isFinite(distance) || distance <= 0) {
-            return null;
-        }
-        return distance / calibrationReference.pixels;
-    }, [calibrationReference, knownDistance]);
+    const distance = parseDistance(knownDistance);
+    const unitPerPixel = calibrationReference && distance !== null
+        ? distance / calibrationReference.pixels
+        : null;
 
     const displayWidth = imageInfo ? imageInfo.width * zoom : 0;
     const displayHeight = imageInfo ? imageInfo.height * zoom : 0;
@@ -380,7 +383,8 @@ export function ScreenRuler() {
             setDraft(null);
             setCursorPoint(null);
             setMode('line');
-            setZoom(image.naturalWidth > 1800 ? 0.5 : 1);
+            // Wide captures start scaled down so they fit the workspace.
+            setZoom(Math.max(ZOOM_MIN, Math.min(1, Number((900 / image.naturalWidth).toFixed(2)))));
         };
         image.onerror = () => {
             toast.error('Unable to load that image');
@@ -431,7 +435,8 @@ export function ScreenRuler() {
             video.srcObject = stream;
             video.muted = true;
             await video.play();
-            await new Promise((resolve) => requestAnimationFrame(resolve));
+            // A timer, because animation frames pause while this tab is in the background.
+            await new Promise((resolve) => setTimeout(resolve, 100));
 
             const width = video.videoWidth;
             const height = video.videoHeight;
@@ -492,12 +497,12 @@ export function ScreenRuler() {
     }, [imageInfo, zoom]);
 
     const handlePointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+        if (event.button !== 0 || !event.isPrimary) return;
         const point = getPointFromEvent(event);
         if (!point) return;
 
         event.currentTarget.setPointerCapture(event.pointerId);
         const color = MEASUREMENT_COLORS[measurements.length % MEASUREMENT_COLORS.length];
-        setIsDrawing(true);
         setDraft({
             shape: mode,
             start: point,
@@ -507,66 +512,46 @@ export function ScreenRuler() {
     }, [getPointFromEvent, measurements.length, mode]);
 
     const handlePointerMove = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+        if (!event.isPrimary) return;
         const point = getPointFromEvent(event);
         setCursorPoint(point);
 
-        if (!point || !isDrawing) return;
+        if (!point) return;
         setDraft((current) => current ? { ...current, end: point } : null);
-    }, [getPointFromEvent, isDrawing]);
+    }, [getPointFromEvent]);
 
     const handlePointerLeave = useCallback(() => {
-        if (!isDrawing) {
+        if (!draft) {
             setCursorPoint(null);
         }
-    }, [isDrawing]);
-
-    const finishDraft = useCallback(() => {
-        setIsDrawing(false);
-
-        setDraft((current) => {
-            if (!current) return null;
-
-            const shape = current.shape;
-            const pixels = distanceBetween(current.start, current.end);
-            if (pixels < 3) return null;
-
-            if (shape === 'calibrate') {
-                setCalibrationReference({
-                    start: current.start,
-                    end: current.end,
-                    pixels,
-                });
-                toast.success(`Calibration reference set to ${formatPixels(pixels)}`);
-                return null;
-            }
-
-            setMeasurements((items) => [
-                ...items,
-                {
-                    id: makeId(),
-                    shape,
-                    start: current.start,
-                    end: current.end,
-                    color: current.color,
-                    name: `M${items.length + 1}`,
-                },
-            ]);
-
-            return null;
-        });
-    }, []);
+    }, [draft]);
 
     const handlePointerUp = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-        event.currentTarget.releasePointerCapture(event.pointerId);
-        finishDraft();
-    }, [finishDraft]);
+        if (!event.isPrimary || !draft) return;
+        setDraft(null);
+
+        const { shape, start, color } = draft;
+        const end = getPointFromEvent(event) ?? draft.end;
+        const pixels = distanceBetween(start, end);
+        if (pixels < 3) return;
+
+        if (shape === 'calibrate') {
+            setCalibrationReference({ start, end, pixels });
+            toast.success(`Calibration reference set to ${formatPixels(pixels)}`);
+            return;
+        }
+
+        setMeasurements((items) => [
+            ...items,
+            { id: (items[items.length - 1]?.id ?? 0) + 1, shape, start, end, color },
+        ]);
+    }, [draft, getPointFromEvent]);
 
     const handlePointerCancel = useCallback(() => {
-        setIsDrawing(false);
         setDraft(null);
     }, []);
 
-    const removeMeasurement = useCallback((id: string) => {
+    const removeMeasurement = useCallback((id: number) => {
         setMeasurements((items) => items.filter((item) => item.id !== id));
     }, []);
 
@@ -594,55 +579,56 @@ export function ScreenRuler() {
 
         ctx.drawImage(imageRef.current, 0, 0, imageInfo.width, imageInfo.height);
 
+        const scale = Math.max(1, imageInfo.width / 1600);
+
         measurements.forEach((measurement) => {
             ctx.save();
             ctx.strokeStyle = measurement.color;
             ctx.fillStyle = measurement.color;
-            ctx.lineWidth = Math.max(3, imageInfo.width / 900);
+            ctx.lineWidth = 2 * scale;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
 
+            const label = getMeasurementLabel(measurement, unitPerPixel, unit);
             if (measurement.shape === 'line') {
+                const { start, end } = measurement;
                 ctx.beginPath();
-                ctx.moveTo(measurement.start.x, measurement.start.y);
-                ctx.lineTo(measurement.end.x, measurement.end.y);
+                ctx.moveTo(start.x, start.y);
+                ctx.lineTo(end.x, end.y);
                 ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(measurement.start.x, measurement.start.y, 5, 0, Math.PI * 2);
-                ctx.arc(measurement.end.x, measurement.end.y, 5, 0, Math.PI * 2);
-                ctx.fill();
-                drawLabel(
-                    ctx,
-                    getMeasurementLabel(measurement, unitPerPixel, unit),
-                    (measurement.start.x + measurement.end.x) / 2,
-                    (measurement.start.y + measurement.end.y) / 2,
-                    measurement.color,
-                );
+                for (const point of [start, end]) {
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 4 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                drawLabel(ctx, label, (start.x + end.x) / 2, (start.y + end.y) / 2, measurement.color, scale);
             } else {
                 const rect = rectFromPoints(measurement.start, measurement.end);
                 ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
-                drawLabel(
-                    ctx,
-                    getMeasurementLabel(measurement, unitPerPixel, unit),
-                    rect.x + rect.width / 2,
-                    rect.y,
-                    measurement.color,
-                );
+                drawLabel(ctx, label, rect.x + rect.width / 2, rect.y, measurement.color, scale);
             }
 
             ctx.restore();
         });
 
-        const link = document.createElement('a');
-        link.href = canvas.toDataURL('image/png');
-        link.download = 'screen-ruler-measurement.png';
-        link.click();
-        toast.success('Measurement image downloaded');
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                toast.error('This image is too large to export');
+                return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'screen-ruler-measurement.png';
+            link.click();
+            // Revoking in the same tick cancels the download in some browsers.
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, 'image/png');
     }, [imageInfo, measurements, unit, unitPerPixel]);
 
     const renderedItems = useMemo(() => {
         const allItems: Array<{
-            id: string;
+            id: string | number;
             shape: MeasurementShape | 'calibrate';
             start: Point;
             end: Point;
@@ -682,14 +668,7 @@ export function ScreenRuler() {
                     draft.shape === 'calibrate'
                         ? formatPixels(distanceBetween(draft.start, draft.end))
                         : getMeasurementLabel(
-                            {
-                                id: 'draft',
-                                shape: draft.shape,
-                                start: draft.start,
-                                end: draft.end,
-                                color: draft.color,
-                                name: 'Draft',
-                            },
+                            { shape: draft.shape, start: draft.start, end: draft.end },
                             unitPerPixel,
                             unit,
                         ),
@@ -700,9 +679,16 @@ export function ScreenRuler() {
         return allItems;
     }, [calibrationReference, draft, knownDistance, measurements, unit, unitPerPixel]);
 
+    const handleDrop = (event: React.DragEvent) => {
+        // Without this the browser opens the dropped file and the workspace is lost.
+        event.preventDefault();
+        const file = event.dataTransfer.files[0];
+        if (file) loadFile(file);
+    };
+
     if (!imageSrc || !imageInfo) {
         return (
-            <>
+            <div onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
                 <input
                     ref={fileInputRef}
                     type="file"
@@ -715,12 +701,16 @@ export function ScreenRuler() {
                     onUploadClick={() => fileInputRef.current?.click()}
                     isCapturing={isCapturing}
                 />
-            </>
+            </div>
         );
     }
 
     return (
-        <div className="space-y-4">
+        <div
+            className="space-y-4"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={handleDrop}
+        >
             <input
                 ref={fileInputRef}
                 type="file"
@@ -816,13 +806,16 @@ export function ScreenRuler() {
                                 onPointerCancel={handlePointerCancel}
                                 onPointerLeave={handlePointerLeave}
                             >
-                                {/* eslint-disable-next-line @next/next/no-img-element -- Local data URLs cannot go through next/image optimization. */}
-                                <img
+                                <Image
                                     ref={imageRef}
                                     src={imageSrc}
                                     alt={imageInfo.name}
+                                    width={imageInfo.width}
+                                    height={imageInfo.height}
+                                    unoptimized
+                                    loading="eager"
                                     draggable={false}
-                                    className="block pointer-events-none select-none"
+                                    className="block max-w-none pointer-events-none select-none"
                                     style={{
                                         width: displayWidth,
                                         height: displayHeight,
@@ -973,6 +966,7 @@ export function ScreenRuler() {
                                 variant="outline"
                                 size="icon"
                                 title="Clear image"
+                                    aria-label="Clear image"
                                 onClick={resetWorkspace}
                             >
                                 <Trash className="w-4 h-4" weight="duotone" />
@@ -1009,6 +1003,7 @@ export function ScreenRuler() {
                                 <button
                                     type="button"
                                     title="Zoom out"
+                                    aria-label="Zoom out"
                                     onClick={() => setZoom((value) => Math.max(ZOOM_MIN, Number((value - 0.1).toFixed(2))))}
                                     className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
                                 >
@@ -1024,6 +1019,7 @@ export function ScreenRuler() {
                                 <button
                                     type="button"
                                     title="Zoom in"
+                                    aria-label="Zoom in"
                                     onClick={() => setZoom((value) => Math.min(ZOOM_MAX, Number((value + 0.1).toFixed(2))))}
                                     className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
                                 >
@@ -1050,6 +1046,7 @@ export function ScreenRuler() {
                                     onChange={(event) => setKnownDistance(event.target.value)}
                                     inputMode="decimal"
                                     placeholder="10"
+                                    aria-invalid={distance === null}
                                 />
                             </div>
                             <div className="space-y-2">
@@ -1059,7 +1056,9 @@ export function ScreenRuler() {
                                 <select
                                     id="unit"
                                     value={unit}
-                                    onChange={(event) => setUnit(event.target.value as CalibrationUnit)}
+                                    onChange={(event) => {
+                                        if (isCalibrationUnit(event.target.value)) setUnit(event.target.value);
+                                    }}
                                     className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     <option value="mm">mm</option>
@@ -1078,7 +1077,7 @@ export function ScreenRuler() {
                                     <p>
                                         Scale:{' '}
                                         <span className="font-mono text-gray-900">
-                                            {unitPerPixel ? `${formatNumber(unitPerPixel)} ${unit}/px` : 'Set known distance'}
+                                            {unitPerPixel ? `${formatNumber(unitPerPixel)} ${unit}/px` : 'Enter a distance above 0'}
                                         </span>
                                     </p>
                                 </div>
@@ -1119,7 +1118,7 @@ export function ScreenRuler() {
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
                                                     <p className="text-sm font-semibold text-gray-900">
-                                                        {measurement.name}
+                                                        M{measurement.id}
                                                     </p>
                                                     <span className="text-[10px] uppercase tracking-wide text-gray-400">
                                                         {measurement.shape}
@@ -1135,6 +1134,7 @@ export function ScreenRuler() {
                                             <button
                                                 type="button"
                                                 title="Delete measurement"
+                                    aria-label="Delete measurement"
                                                 onClick={() => removeMeasurement(measurement.id)}
                                                 className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-100"
                                             >
@@ -1146,7 +1146,7 @@ export function ScreenRuler() {
                             </div>
                         )}
 
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid">
                             <Button
                                 type="button"
                                 variant="outline"
@@ -1156,15 +1156,6 @@ export function ScreenRuler() {
                             >
                                 <Minus className="w-4 h-4" weight="duotone" />
                                 Clear
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setMode('line')}
-                                className="gap-2"
-                            >
-                                <Plus className="w-4 h-4" weight="duotone" />
-                                Add
                             </Button>
                         </div>
                     </div>

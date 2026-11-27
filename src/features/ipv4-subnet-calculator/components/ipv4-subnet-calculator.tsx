@@ -12,6 +12,7 @@ import {
     Shield,
     Warning,
 } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,7 +36,7 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1500);
         }).catch(() => {
-            setCopied(false);
+            toast.error('Failed to copy');
         });
     }, [value]);
 
@@ -43,6 +44,7 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
         <button
             type="button"
             onClick={handleCopy}
+            aria-label={`${label} ${value}`}
             className={cn(
                 'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-all',
                 copied
@@ -145,6 +147,9 @@ function EmptyState({ addressError }: { addressError: boolean }) {
 }
 
 function SubnetResults({ result }: { result: Ipv4SubnetCalculation }) {
+    // RFC 3021: a /31 has two hosts and no broadcast; a /32 is a single host.
+    const hasBroadcast = result.prefix < 31;
+
     return (
         <div className="space-y-6">
             <div className="rounded-2xl bg-gray-900 p-5 text-white shadow-soft">
@@ -195,8 +200,8 @@ function SubnetResults({ result }: { result: Ipv4SubnetCalculation }) {
                 />
                 <ResultTile
                     label="Broadcast address"
-                    value={result.broadcastAddress}
-                    detail="Last address in the subnet"
+                    value={hasBroadcast ? result.broadcastAddress : 'None'}
+                    detail={hasBroadcast ? 'Last address in the subnet' : `No broadcast on a /${result.prefix}`}
                 />
                 <ResultTile
                     label="First usable host"
@@ -241,7 +246,7 @@ function SubnetResults({ result }: { result: Ipv4SubnetCalculation }) {
                 <BinaryRow label="Network" value={result.binary.networkAddress} />
                 <BinaryRow label="Subnet mask" value={result.binary.subnetMask} />
                 <BinaryRow label="Wildcard" value={result.binary.wildcardMask} />
-                <BinaryRow label="Broadcast" value={result.binary.broadcastAddress} />
+                <BinaryRow label={hasBroadcast ? 'Broadcast' : 'Last address'} value={result.binary.broadcastAddress} />
             </div>
         </div>
     );
@@ -253,6 +258,8 @@ export function Ipv4SubnetCalculator() {
     const [maskInput, setMaskInput] = useState(prefixToSubnetMask(24));
     const [cidrInput, setCidrInput] = useState('192.168.1.10/24');
     const [cidrError, setCidrError] = useState(false);
+    // Holds what is typed in the prefix box while it is not a usable number yet.
+    const [prefixDraft, setPrefixDraft] = useState<string | null>(null);
 
     const result = useMemo(
         () => calculateIpv4Subnet(addressInput, prefix),
@@ -264,6 +271,7 @@ export function Ipv4SubnetCalculator() {
 
     const setPrefixAndMask = useCallback((nextPrefix: number, address = addressInput) => {
         const normalized = Math.max(0, Math.min(32, Math.round(nextPrefix)));
+        setPrefixDraft(null);
         setPrefix(normalized);
         setMaskInput(prefixToSubnetMask(normalized));
         setCidrInput(`${address}/${normalized}`);
@@ -274,11 +282,21 @@ export function Ipv4SubnetCalculator() {
         setCidrInput(`${value}/${prefix}`);
     }, [prefix]);
 
+    const handlePrefixInput = useCallback((value: string) => {
+        if (value === '') {
+            setPrefixDraft(value);
+            return;
+        }
+
+        setPrefixAndMask(Number(value));
+    }, [setPrefixAndMask]);
+
     const handleMaskChange = useCallback((value: string) => {
         setMaskInput(value);
         const nextPrefix = subnetMaskToPrefix(value);
 
         if (nextPrefix !== null) {
+            setPrefixDraft(null);
             setPrefix(nextPrefix);
             setCidrInput(`${addressInput}/${nextPrefix}`);
         }
@@ -293,6 +311,7 @@ export function Ipv4SubnetCalculator() {
         }
 
         setAddressInput(parsed.address);
+        setPrefixDraft(null);
         setPrefix(parsed.prefix);
         setMaskInput(prefixToSubnetMask(parsed.prefix));
         setCidrInput(`${parsed.address}/${parsed.prefix}`);
@@ -307,6 +326,7 @@ export function Ipv4SubnetCalculator() {
     const handleReset = useCallback(() => {
         setAddressInput('192.168.1.10');
         setPrefix(24);
+        setPrefixDraft(null);
         setMaskInput(prefixToSubnetMask(24));
         setCidrInput('192.168.1.10/24');
         setCidrError(false);
@@ -334,7 +354,8 @@ export function Ipv4SubnetCalculator() {
                                     <Input
                                         id="ipv4-address"
                                         type="text"
-                                        inputMode="decimal"
+                                        spellCheck={false}
+                                        aria-invalid={addressError}
                                         value={addressInput}
                                         onChange={(event) => handleAddressChange(event.target.value)}
                                         placeholder="192.168.1.10"
@@ -345,7 +366,7 @@ export function Ipv4SubnetCalculator() {
                                     />
                                 </div>
                                 {addressError && (
-                                    <p className="text-xs font-medium text-error-600">
+                                    <p role="alert" className="text-xs font-medium text-error-600">
                                         Enter a valid IPv4 address from 0.0.0.0 to 255.255.255.255.
                                     </p>
                                 )}
@@ -361,8 +382,9 @@ export function Ipv4SubnetCalculator() {
                                         type="number"
                                         min={0}
                                         max={32}
-                                        value={prefix}
-                                        onChange={(event) => setPrefixAndMask(Number(event.target.value))}
+                                        value={prefixDraft ?? prefix}
+                                        onChange={(event) => handlePrefixInput(event.target.value)}
+                                        onBlur={() => setPrefixDraft(null)}
                                         className="h-9 w-20 rounded-lg border-gray-200 text-center font-mono text-sm"
                                     />
                                 </div>
@@ -373,10 +395,11 @@ export function Ipv4SubnetCalculator() {
                                     value={prefix}
                                     onChange={(event) => setPrefixAndMask(Number(event.target.value))}
                                     className="h-2 w-full cursor-pointer accent-primary-600"
-                                    aria-label="CIDR prefix"
+                                    aria-label="CIDR prefix slider"
                                 />
                                 <div className="flex justify-between text-[11px] font-medium text-gray-400">
                                     <span>/0</span>
+                                    <span>/8</span>
                                     <span>/16</span>
                                     <span>/24</span>
                                     <span>/32</span>
@@ -392,7 +415,8 @@ export function Ipv4SubnetCalculator() {
                                     <Input
                                         id="subnet-mask"
                                         type="text"
-                                        inputMode="decimal"
+                                        spellCheck={false}
+                                        aria-invalid={maskError}
                                         value={maskInput}
                                         onChange={(event) => handleMaskChange(event.target.value)}
                                         placeholder="255.255.255.0"
@@ -403,7 +427,7 @@ export function Ipv4SubnetCalculator() {
                                     />
                                 </div>
                                 {maskError && (
-                                    <p className="text-xs font-medium text-error-600">
+                                    <p role="alert" className="text-xs font-medium text-error-600">
                                         Use a contiguous subnet mask such as 255.255.255.0.
                                     </p>
                                 )}
@@ -443,7 +467,7 @@ export function Ipv4SubnetCalculator() {
                                     </Button>
                                 </div>
                                 {cidrError && (
-                                    <p className="text-xs font-medium text-error-600">
+                                    <p role="alert" className="text-xs font-medium text-error-600">
                                         Use CIDR format like 192.168.1.10/24.
                                     </p>
                                 )}

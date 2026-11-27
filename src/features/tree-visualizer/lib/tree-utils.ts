@@ -1,61 +1,83 @@
 import { TreeNode, TraversalStep } from '../types';
 
-export const generateId = () => Math.random().toString(36).substring(2, 9);
+// Past this the drawing is unreadable and the step-by-step animation takes minutes.
+export const MAX_NODES = 255;
 
-// Add simple parsing for LeetCode style array string "[1,2,3,null,5]"
+type Side = 'left' | 'right';
+const SIDES: readonly Side[] = ['left', 'right'];
+
+const NODE_SPACING = 44;
+const LEVEL_SPACING = 70;
+const MARGIN = 28;
+
+let lastId = 0;
+const createNode = (val: number): TreeNode => ({ id: `node-${++lastId}`, val, left: null, right: null });
+
+/** Parses a LeetCode style array such as "[1,2,3,null,5]". Throws with a readable message. */
 export function parseArrayInput(input: string): (number | null)[] {
-    try {
-        const cleaned = input.trim().replace(/^\[|\]$/g, '');
-        if (!cleaned) return [];
-        return cleaned.split(',').map(s => {
-            const val = s.trim();
-            if (val.toLowerCase() === 'null' || val === '') return null;
-            const num = parseFloat(val);
-            return isNaN(num) ? null : num;
-        });
-    } catch {
-        return [];
+    const cleaned = input.trim().replace(/^\[|\]$/g, '').trim().replace(/,$/, '');
+    if (!cleaned) return [];
+
+    const values = cleaned.split(',').map(s => {
+        const token = s.trim();
+        if (token === '' || token.toLowerCase() === 'null') return null;
+        const num = Number(token);
+        if (!Number.isFinite(num)) throw new Error(`"${token.slice(0, 20)}" is not a number or null.`);
+        return num;
+    });
+
+    if (values.filter(v => v !== null).length > MAX_NODES) {
+        throw new Error(`Trees are limited to ${MAX_NODES} nodes.`);
     }
+    return values;
 }
 
 export function buildTreeFromArray(arr: (number | null)[]): TreeNode | null {
-    if (arr.length === 0 || arr[0] === null || arr[0] === undefined) return null;
+    const [first, ...rest] = arr;
+    const root = first === null || first === undefined ? null : createNode(first);
+    const queue: TreeNode[] = root ? [root] : [];
+    let i = 0;
 
-    const root: TreeNode = { id: generateId(), val: arr[0], left: null, right: null };
-    const queue: TreeNode[] = [root];
-    let i = 1;
-
-    while (i < arr.length && queue.length > 0) {
-        const current = queue.shift()!;
-
-        // Left child
-        if (i < arr.length) {
-            const leftVal = arr[i++];
-            if (leftVal !== null && leftVal !== undefined) {
-                const leftNode: TreeNode = { id: generateId(), val: leftVal, left: null, right: null };
-                current.left = leftNode;
-                queue.push(leftNode);
-            }
-        }
-
-        // Right child
-        if (i < arr.length) {
-            const rightVal = arr[i++];
-            if (rightVal !== null && rightVal !== undefined) {
-                const rightNode: TreeNode = { id: generateId(), val: rightVal, left: null, right: null };
-                current.right = rightNode;
-                queue.push(rightNode);
-            }
+    for (let head = 0; head < queue.length && i < rest.length; head++) {
+        for (const side of SIDES) {
+            const val = rest[i++];
+            if (val === null || val === undefined) continue;
+            const child = createNode(val);
+            queue[head][side] = child;
+            queue.push(child);
         }
     }
+
+    const orphan = (root ? rest.slice(i) : rest).find(v => v !== null);
+    if (orphan !== undefined) throw new Error(`${orphan} has no parent: its position is under a null node.`);
 
     return root;
 }
 
-export function insertBST(root: TreeNode | null, val: number): TreeNode {
-    if (!root) {
-        return { id: generateId(), val, left: null, right: null };
+export function levelOrderNodes(root: TreeNode | null): TreeNode[] {
+    const nodes = root ? [root] : [];
+    for (let head = 0; head < nodes.length; head++) {
+        const { left, right } = nodes[head];
+        if (left) nodes.push(left);
+        if (right) nodes.push(right);
     }
+    return nodes;
+}
+
+export function toLevelOrderString(root: TreeNode | null): string {
+    const queue: (TreeNode | null)[] = [root];
+    const values: (number | null)[] = [];
+    for (let head = 0; head < queue.length; head++) {
+        const node = queue[head];
+        values.push(node ? node.val : null);
+        if (node) queue.push(node.left, node.right);
+    }
+    while (values.length > 0 && values[values.length - 1] === null) values.pop();
+    return `[${values.map(String).join(', ')}]`;
+}
+
+export function insertBST(root: TreeNode | null, val: number): TreeNode {
+    if (!root) return createNode(val);
 
     if (val < root.val) {
         root.left = insertBST(root.left, val);
@@ -66,175 +88,82 @@ export function insertBST(root: TreeNode | null, val: number): TreeNode {
     return root;
 }
 
-export function generateRandomTree(mode: 'array' | 'bst'): TreeNode | null {
-    const size = Math.floor(Math.random() * 8) + 5; // 5 to 12 nodes
-    
-    if (mode === 'bst') {
-        let root: TreeNode | null = null;
-        const vals = new Set<number>();
-        while (vals.size < size) {
-            vals.add(Math.floor(Math.random() * 100));
-        }
-        Array.from(vals).forEach(val => {
-            root = insertBST(root, val);
-        });
-        return root;
-    } else {
-        const arr: (number | null)[] = [];
-        for (let i = 0; i < size * 2; i++) {
-            if (i === 0) {
-                arr.push(Math.floor(Math.random() * 100));
-            } else if (Math.random() > 0.3 && i < Math.pow(2, 4) - 1) { 
-                // Mostly dense, max depth ~4
-                arr.push(Math.floor(Math.random() * 100));
-            } else {
-                arr.push(null);
-            }
-        }
-        // Remove trailing nulls
-        while (arr.length > 0 && arr[arr.length - 1] === null) arr.pop();
-        return buildTreeFromArray(arr);
-    }
+/** Reinserts the values in level order, which leaves a valid search tree unchanged in shape. */
+export function rebuildAsBST(root: TreeNode | null): TreeNode | null {
+    return levelOrderNodes(root).reduce<TreeNode | null>((tree, node) => insertBST(tree, node.val), null);
 }
+
+const randomValue = () => Math.floor(Math.random() * 100);
+
+export function generateRandomTree(mode: 'array' | 'bst'): TreeNode {
+    const size = Math.floor(Math.random() * 8) + 5; // 5 to 12 nodes
+    const root = createNode(randomValue());
+
+    if (mode === 'bst') {
+        const values = new Set([root.val]);
+        while (values.size < size) values.add(randomValue());
+        values.forEach(val => insertBST(root, val));
+        return root;
+    }
+
+    // Attach nodes to random free child slots, at most four levels deep.
+    const slotsUnder = (parent: TreeNode, depth: number) => SIDES.map(side => ({ parent, side, depth }));
+    const slots = slotsUnder(root, 1);
+    for (let count = 1; count < size; count++) {
+        const [slot] = slots.splice(Math.floor(Math.random() * slots.length), 1);
+        const child = createNode(randomValue());
+        slot.parent[slot.side] = child;
+        if (slot.depth < 3) slots.push(...slotsUnder(child, slot.depth + 1));
+    }
+    return root;
+}
+
+type Order = 'preorder' | 'inorder' | 'postorder';
 
 // Tree Traversal Generators returning steps for animation
-export function generateInorderSteps(root: TreeNode | null): TraversalStep[] {
+function depthFirstSteps(root: TreeNode | null, order: Order): TraversalStep[] {
     const steps: TraversalStep[] = [];
     const visitedIds: string[] = [];
     const outputVals: number[] = [];
 
-    function traverse(node: TreeNode | null) {
-        if (!node) return;
-        
-        steps.push({ visitedIds: [...visitedIds], currentId: node.id, outputVals: [...outputVals] });
-        traverse(node.left);
-        
+    const record = (currentId: string | null) =>
+        steps.push({ visitedIds: [...visitedIds], currentId, outputVals: [...outputVals] });
+
+    function visit(node: TreeNode) {
         visitedIds.push(node.id);
         outputVals.push(node.val);
-        steps.push({ visitedIds: [...visitedIds], currentId: node.id, outputVals: [...outputVals] });
-        
-        traverse(node.right);
+        record(node.id);
     }
-    
-    traverse(root);
-    steps.push({ visitedIds: [...visitedIds], currentId: null, outputVals: [...outputVals] });
-    return steps;
-}
-
-export function generatePreorderSteps(root: TreeNode | null): TraversalStep[] {
-    const steps: TraversalStep[] = [];
-    const visitedIds: string[] = [];
-    const outputVals: number[] = [];
 
     function traverse(node: TreeNode | null) {
         if (!node) return;
-        
-        visitedIds.push(node.id);
-        outputVals.push(node.val);
-        steps.push({ visitedIds: [...visitedIds], currentId: node.id, outputVals: [...outputVals] });
-        
+        if (order === 'preorder') visit(node);
+        else record(node.id);
         traverse(node.left);
+        if (order === 'inorder') visit(node);
         traverse(node.right);
+        if (order === 'postorder') visit(node);
     }
-    
+
     traverse(root);
-    steps.push({ visitedIds: [...visitedIds], currentId: null, outputVals: [...outputVals] });
+    record(null);
     return steps;
 }
 
-export function generatePostorderSteps(root: TreeNode | null): TraversalStep[] {
-    const steps: TraversalStep[] = [];
-    const visitedIds: string[] = [];
-    const outputVals: number[] = [];
-
-    function traverse(node: TreeNode | null) {
-        if (!node) return;
-        
-        steps.push({ visitedIds: [...visitedIds], currentId: node.id, outputVals: [...outputVals] });
-        traverse(node.left);
-        traverse(node.right);
-        
-        visitedIds.push(node.id);
-        outputVals.push(node.val);
-        steps.push({ visitedIds: [...visitedIds], currentId: node.id, outputVals: [...outputVals] });
-    }
-    
-    traverse(root);
-    steps.push({ visitedIds: [...visitedIds], currentId: null, outputVals: [...outputVals] });
-    return steps;
-}
+export const generateInorderSteps = (root: TreeNode | null) => depthFirstSteps(root, 'inorder');
+export const generatePreorderSteps = (root: TreeNode | null) => depthFirstSteps(root, 'preorder');
+export const generatePostorderSteps = (root: TreeNode | null) => depthFirstSteps(root, 'postorder');
 
 export function generateLevelOrderSteps(root: TreeNode | null): TraversalStep[] {
-    const steps: TraversalStep[] = [];
-    const visitedIds: string[] = [];
-    const outputVals: number[] = [];
+    const nodes = levelOrderNodes(root);
+    if (nodes.length === 0) return [];
 
-    if (!root) return steps;
-
-    const queue: TreeNode[] = [root];
-    
-    while (queue.length > 0) {
-        const node = queue.shift()!;
-        
-        visitedIds.push(node.id);
-        outputVals.push(node.val);
-        steps.push({ visitedIds: [...visitedIds], currentId: node.id, outputVals: [...outputVals] });
-        
-        if (node.left) queue.push(node.left);
-        if (node.right) queue.push(node.right);
-    }
-    
-    steps.push({ visitedIds: [...visitedIds], currentId: null, outputVals: [...outputVals] });
-    return steps;
-}
-
-export function generateBSTInsertSteps(root: TreeNode | null, targetVal: number): { steps: TraversalStep[], newRoot: TreeNode } {
-    const steps: TraversalStep[] = [];
-    const visitedIds: string[] = [];
-    
-    // Quick copy helper (deep enough for structure)
-    const cloneNode = (node: TreeNode | null): TreeNode | null => {
-        if (!node) return null;
-        return { ...node, left: cloneNode(node.left), right: cloneNode(node.right) };
+    const step = (count: number, currentId: string | null): TraversalStep => {
+        const visited = nodes.slice(0, count);
+        return { visitedIds: visited.map(n => n.id), currentId, outputVals: visited.map(n => n.val) };
     };
 
-    const newRoot = cloneNode(root);
-    const newNode: TreeNode = { id: generateId(), val: targetVal, left: null, right: null };
-
-    if (!newRoot) {
-        steps.push({ visitedIds: [newNode.id], currentId: newNode.id, outputVals: [targetVal] });
-        return { steps, newRoot: newNode };
-    }
-
-    let current: TreeNode | null = newRoot;
-    let parent: TreeNode | null = null;
-    let isLeft = true;
-
-    while (current) {
-        visitedIds.push(current.id);
-        steps.push({ visitedIds: [...visitedIds], currentId: current.id, outputVals: [targetVal] });
-
-        parent = current;
-        if (targetVal < current.val) {
-            current = current.left;
-            isLeft = true;
-        } else if (targetVal > current.val) {
-            current = current.right;
-            isLeft = false;
-        } else {
-            // Already exists, stop
-            return { steps, newRoot };
-        }
-    }
-
-    if (parent) {
-        if (isLeft) parent.left = newNode;
-        else parent.right = newNode;
-        visitedIds.push(newNode.id);
-        steps.push({ visitedIds: [...visitedIds], currentId: newNode.id, outputVals: [targetVal] });
-    }
-
-    return { steps, newRoot };
+    return [...nodes.map((node, i) => step(i + 1, node.id)), step(nodes.length, null)];
 }
 
 export function generateBSTSearchSteps(root: TreeNode | null, targetVal: number): TraversalStep[] {
@@ -247,58 +176,71 @@ export function generateBSTSearchSteps(root: TreeNode | null, targetVal: number)
         steps.push({ visitedIds: [...visitedIds], currentId: current.id, outputVals: [targetVal] });
 
         if (targetVal === current.val) break;
-        else if (targetVal < current.val) current = current.left;
-        else current = current.right;
+        current = targetVal < current.val ? current.left : current.right;
     }
-    
-    if (!current) {
-        steps.push({ visitedIds: [...visitedIds], currentId: null, outputVals: [targetVal] });
-    }
+
+    const description = current ? `Found ${targetVal}` : `${targetVal} is not in the tree`;
+    steps.push({ visitedIds: [...visitedIds], currentId: current?.id ?? null, outputVals: [targetVal], description });
 
     return steps;
 }
 
-// Layout Algorithm & Analytics Calculation
-export function calculateNodePositions(root: TreeNode | null, width: number, heightContainer: number): TreeNode | null {
-    if (!root) return null;
+export function generateBSTInsertSteps(root: TreeNode | null, targetVal: number): { steps: TraversalStep[], newRoot: TreeNode } {
+    const cloneNode = (node: TreeNode | null): TreeNode | null =>
+        node && { ...node, left: cloneNode(node.left), right: cloneNode(node.right) };
 
-    const HORIZONTAL_SPACING = width / 2.5; 
-    const VERTICAL_SPACING = Math.min(80, heightContainer / 5);
-    
-    // First pass calculation for height, balance factor, depth, and positions
-    function traverse(node: TreeNode | null, depth: number, x: number, y: number, offset: number): number {
+    // The search path before insertion is the path the new node takes.
+    const search = generateBSTSearchSteps(root, targetVal);
+    const last = search[search.length - 1];
+    const path = search.slice(0, -1);
+    const newRoot = insertBST(cloneNode(root), targetVal);
+
+    if (last.currentId) {
+        return { steps: [...path, { ...last, description: `${targetVal} is already in the tree` }], newRoot };
+    }
+
+    const inserted = levelOrderNodes(newRoot).find(n => n.val === targetVal);
+    const visitedIds = inserted ? [...last.visitedIds, inserted.id] : last.visitedIds;
+    const done: TraversalStep = {
+        visitedIds, currentId: inserted?.id ?? null, outputVals: [targetVal], description: `Inserted ${targetVal}`,
+    };
+
+    return { steps: [...path, done], newRoot };
+}
+
+/**
+ * Positions nodes in place: one column per node in in-order sequence, one row per level,
+ * so nodes never overlap however skewed the tree is. Returns the drawing size.
+ */
+export function layoutTree(root: TreeNode | null): { root: TreeNode | null; width: number; height: number } {
+    let column = 0;
+    let maxDepth = 0;
+
+    function traverse(node: TreeNode | null, depth: number): number {
         if (!node) return -1; // null node height = -1
 
-        node.x = x;
-        node.y = y;
+        const leftHeight = traverse(node.left, depth + 1);
+        node.x = MARGIN + column++ * NODE_SPACING;
+        node.y = MARGIN + depth * LEVEL_SPACING;
         node.depth = depth;
+        maxDepth = Math.max(maxDepth, depth);
+        const rightHeight = traverse(node.right, depth + 1);
 
-        // Offset decreases as depth increases to avoid overlap
-        const leftHeight = traverse(node.left, depth + 1, x - offset, y + VERTICAL_SPACING, offset / 2);
-        const rightHeight = traverse(node.right, depth + 1, x + offset, y + VERTICAL_SPACING, offset / 2);
-        
         node.height = Math.max(leftHeight, rightHeight) + 1;
         node.balanceFactor = leftHeight - rightHeight;
-
         return node.height;
     }
 
-    // Centered at width/2, somewhat from top
-    traverse(root, 0, width / 2, 40, HORIZONTAL_SPACING);
+    traverse(root, 0);
 
-    return root;
+    return {
+        root,
+        width: MARGIN * 2 + Math.max(0, column - 1) * NODE_SPACING,
+        height: MARGIN * 2 + maxDepth * LEVEL_SPACING,
+    };
 }
 
 export function invertTreeObj(root: TreeNode | null): TreeNode | null {
     if (!root) return null;
-    
-    // Swap left and right
-    const temp = root.left;
-    root.left = root.right;
-    root.right = temp;
-    
-    invertTreeObj(root.left);
-    invertTreeObj(root.right);
-    
-    return root;
+    return { ...root, left: invertTreeObj(root.right), right: invertTreeObj(root.left) };
 }

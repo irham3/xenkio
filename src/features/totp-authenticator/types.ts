@@ -1,4 +1,10 @@
-export type TotpAlgorithm = 'SHA1' | 'SHA256' | 'SHA512';
+export const TOTP_ALGORITHMS = ['SHA1', 'SHA256', 'SHA512'] as const;
+export type TotpAlgorithm = (typeof TOTP_ALGORITHMS)[number];
+
+export const TOTP_DIGITS = [6, 7, 8] as const;
+export type TotpDigits = (typeof TOTP_DIGITS)[number];
+
+export const MAX_PERIOD_SECONDS = 3600;
 
 export interface TotpAccount {
     id: string;
@@ -6,12 +12,8 @@ export interface TotpAccount {
     issuer: string;
     secret: string;
     algorithm: TotpAlgorithm;
-    digits: 6 | 8;
+    digits: TotpDigits;
     period: number;
 }
 
-export interface TotpCode {
-    code: string;
-    remainingSeconds: number;
-    progress: number; // 0-1, percentage of time elapsed
-}
+export type AccountForm = Omit<TotpAccount, 'id'>;

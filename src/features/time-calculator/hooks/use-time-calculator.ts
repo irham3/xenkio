@@ -26,8 +26,8 @@ interface UseTimeCalculatorReturn {
     // Add/Subtract mode
     baseTimeStr: string;
     setBaseTimeStr: (v: string) => void;
-    amount: number;
-    setAmount: (v: number) => void;
+    amount: string;
+    setAmount: (v: string) => void;
     unit: TimeUnit;
     setUnit: (v: TimeUnit) => void;
     operation: TimeOperation;
@@ -39,6 +39,11 @@ interface UseTimeCalculatorReturn {
     resetAll: () => void;
     setNow: (target: 'start' | 'end' | 'base') => void;
 }
+
+// A fixed default: the current time would differ between the prerendered page and the browser.
+const DEFAULT_BASE_TIME = '09:00:00';
+const DEFAULT_AMOUNT = '30';
+const MAX_AMOUNT = 1_000_000_000;
 
 function getNowStr(): string {
     const now = new Date();
@@ -53,8 +58,8 @@ export function useTimeCalculator(): UseTimeCalculatorReturn {
     const [endTimeStr, setEndTimeStr] = useState<string>('');
 
     // Add/Subtract mode
-    const [baseTimeStr, setBaseTimeStr] = useState<string>(getNowStr());
-    const [amount, setAmount] = useState<number>(30);
+    const [baseTimeStr, setBaseTimeStr] = useState<string>(DEFAULT_BASE_TIME);
+    const [amount, setAmount] = useState<string>(DEFAULT_AMOUNT);
     const [unit, setUnit] = useState<TimeUnit>('minutes');
     const [operation, setOperation] = useState<TimeOperation>('add');
 
@@ -84,11 +89,16 @@ export function useTimeCalculator(): UseTimeCalculatorReturn {
             return { addSubtractResult: null, addSubtractError: 'Please enter a valid time in HH:MM or HH:MM:SS format.' };
         }
 
-        if (amount < 0) {
-            return { addSubtractResult: null, addSubtractError: 'Amount must be a positive number.' };
+        const value = amount.trim() === '' ? Number.NaN : Number(amount);
+
+        if (!(value >= 0 && value <= MAX_AMOUNT)) {
+            return {
+                addSubtractResult: null,
+                addSubtractError: 'Enter an amount between 0 and 1,000,000,000.',
+            };
         }
 
-        return { addSubtractResult: addSubtractTime(base, amount, unit, operation), addSubtractError: null };
+        return { addSubtractResult: addSubtractTime(base, value, unit, operation), addSubtractError: null };
     }, [baseTimeStr, amount, unit, operation]);
 
     const isDifferenceCalculated = timeDifference !== null;
@@ -97,8 +107,8 @@ export function useTimeCalculator(): UseTimeCalculatorReturn {
     const resetAll = useCallback(() => {
         setStartTimeStr('');
         setEndTimeStr('');
-        setBaseTimeStr(getNowStr());
-        setAmount(30);
+        setBaseTimeStr(DEFAULT_BASE_TIME);
+        setAmount(DEFAULT_AMOUNT);
         setUnit('minutes');
         setOperation('add');
     }, []);

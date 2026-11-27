@@ -1,109 +1,16 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { Copy, Check, Trash, TextT, FileText, Clock, ChartBar, Play } from '@phosphor-icons/react/dist/ssr';
+import { useState, useCallback, useMemo, useDeferredValue } from 'react';
+import { Copy, Check, Trash, TextT, FileText, Clock, ChartBar } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-
-interface TextStats {
-  words: number;
-  characters: number;
-  charactersNoSpaces: number;
-  sentences: number;
-  paragraphs: number;
-  lines: number;
-  readingTime: string;
-  speakingTime: string;
-}
-
-interface WordFrequency {
-  word: string;
-  count: number;
-  density: number;
-}
-
-function computeStats(text: string): TextStats {
-  const trimmed = text.trim();
-
-  const words = trimmed === '' ? 0 : trimmed.split(/\s+/).length;
-  const characters = text.length;
-  const charactersNoSpaces = text.replace(/\s/g, '').length;
-  const sentences = trimmed === '' ? 0 : (trimmed.match(/[.!?]+(?=\s|$)/g) || []).length || (words > 0 ? 1 : 0);
-  const paragraphs = trimmed === '' ? 0 : trimmed.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length;
-  const lines = trimmed === '' ? 0 : text.split('\n').length;
-
-  const readingMinutes = words / 200;
-  const speakingMinutes = words / 130;
-
-  return {
-    words,
-    characters,
-    charactersNoSpaces,
-    sentences,
-    paragraphs,
-    lines,
-    readingTime: formatTime(readingMinutes),
-    speakingTime: formatTime(speakingMinutes),
-  };
-}
-
-function formatTime(minutes: number): string {
-  if (minutes < 1) {
-    const seconds = Math.ceil(minutes * 60);
-    return seconds <= 0 ? '0 sec' : `${seconds} sec`;
-  }
-  const mins = Math.floor(minutes);
-  const secs = Math.round((minutes - mins) * 60);
-  if (secs === 0) return `${mins} min`;
-  return `${mins} min ${secs} sec`;
-}
-
-function computeTopWords(text: string, limit: number): WordFrequency[] {
-  const trimmed = text.trim();
-  if (trimmed === '') return [];
-
-  const words = trimmed.toLowerCase().match(/\b[a-zA-Z']+\b/g);
-  if (!words) return [];
-
-  const freq = new Map<string, number>();
-  for (const w of words) {
-    freq.set(w, (freq.get(w) || 0) + 1);
-  }
-
-  const totalWords = words.length;
-  return Array.from(freq.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, limit)
-    .map(([word, count]) => ({
-      word,
-      count,
-      density: totalWords > 0 ? (count / totalWords) * 100 : 0,
-    }));
-}
-
-const DEFAULT_STATS: TextStats = {
-  words: 0,
-  characters: 0,
-  charactersNoSpaces: 0,
-  sentences: 0,
-  paragraphs: 0,
-  lines: 0,
-  readingTime: '0 sec',
-  speakingTime: '0 sec',
-};
+import { computeStats, computeTopWords } from '../lib/text-stats';
 
 export function WordCounterTool() {
   const [text, setText] = useState('');
   const [copied, setCopied] = useState(false);
-  const [stats, setStats] = useState<TextStats>(DEFAULT_STATS);
-  const [topWords, setTopWords] = useState<WordFrequency[]>([]);
-
-  const handleAnalyze = useCallback(() => {
-    if (!text.trim()) {
-      return;
-    }
-    setStats(computeStats(text));
-    setTopWords(computeTopWords(text, 10));
-  }, [text]);
+  const deferredText = useDeferredValue(text);
+  const stats = useMemo(() => computeStats(deferredText), [deferredText]);
+  const topWords = useMemo(() => computeTopWords(deferredText, 10), [deferredText]);
 
   const handleCopy = useCallback(async () => {
     if (!text) {
@@ -122,8 +29,6 @@ export function WordCounterTool() {
 
   const handleClear = useCallback(() => {
     setText('');
-    setStats(DEFAULT_STATS);
-    setTopWords([]);
     toast.success('Text cleared');
   }, []);
 
@@ -166,21 +71,9 @@ export function WordCounterTool() {
           id="word-counter-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Paste your text here then click Analyze..."
+          placeholder="Type or paste your text here..."
           className="w-full h-64 p-4 text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 resize-y text-sm leading-relaxed placeholder:text-gray-400"
         />
-        <button
-          onClick={handleAnalyze}
-          disabled={!text.trim()}
-          className={`w-full mt-3 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 ${
-            text.trim()
-              ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
-              : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-          }`}
-        >
-          <Play className="w-4 h-4"  weight="duotone"/>
-          Analyze
-        </button>
       </div>
 
       {/* Time Estimates + Top Words */}

@@ -38,7 +38,8 @@ export default function MorseCodePage() {
       "Encode text to Morse code",
       "Decode Morse code to text",
       "Real-time conversion",
-      "Support for letters, numbers, and punctuation"
+      "Support for letters, numbers, and punctuation",
+      "Audio playback of Morse code"
     ]
   };
 
@@ -83,7 +84,7 @@ export default function MorseCodePage() {
               <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Encode</strong> | Enter any text in the input field and get the Morse code representation instantly. Supports letters, numbers, and common punctuation.
+                  <strong className="text-gray-800">Encode</strong> | Enter any text in the input field and get the Morse code representation instantly. Supports letters, numbers, and common punctuation; accents are dropped and unsupported characters are listed. Press Play to hear the code at 20 words per minute.
                 </p>
                 <p>
                   <strong className="text-gray-800">Decode</strong> | Paste Morse code using dots (.) and dashes (-), spaces between letters, and slashes (/) between words to convert it back to text.

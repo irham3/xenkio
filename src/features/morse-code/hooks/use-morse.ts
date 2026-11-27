@@ -1,41 +1,16 @@
-import { useState, useCallback } from 'react';
-import { MorseOptions, MorseResult, MorseMode } from '../types';
+import { useState, useCallback, useMemo, useDeferredValue } from 'react';
+import { MorseOptions, MorseResult } from '../types';
 import { processMorse } from '../lib/morse-utils';
 import { DEFAULT_OPTIONS } from '../constants';
 
 export function useMorse() {
-  const [options, setOptions] = useState<MorseOptions>({
-    mode: DEFAULT_OPTIONS.mode,
-    input: DEFAULT_OPTIONS.input,
-  });
+  const [options, setOptions] = useState<MorseOptions>(DEFAULT_OPTIONS);
+  const deferredOptions = useDeferredValue(options);
 
-  const [result, setResult] = useState<MorseResult | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  const process = useCallback(() => {
-    if (!options.input.trim()) {
-      setResult(null);
-      return;
-    }
-
-    setIsProcessing(true);
-    try {
-      const res = processMorse(options);
-      setResult(res);
-    } catch (error) {
-      console.error('Morse processing failed', error);
-      setResult({
-        output: '',
-        mode: options.mode,
-        inputLength: options.input.length,
-        outputLength: 0,
-        executionTime: 0,
-        error: 'Processing failed',
-      });
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [options]);
+  const result = useMemo<MorseResult | null>(
+    () => (deferredOptions.input.trim() ? processMorse(deferredOptions) : null),
+    [deferredOptions]
+  );
 
   const updateOption = useCallback(<K extends keyof MorseOptions>(key: K, value: MorseOptions[K]) => {
     setOptions(prev => ({ ...prev, [key]: value }));
@@ -43,29 +18,21 @@ export function useMorse() {
 
   const swapInputOutput = useCallback(() => {
     if (result?.output && !result.error) {
-      const newMode: MorseMode = options.mode === 'encode' ? 'decode' : 'encode';
-      setOptions({
-        mode: newMode,
+      setOptions(prev => ({
+        mode: prev.mode === 'encode' ? 'decode' : 'encode',
         input: result.output,
-      });
-      setResult(null);
+      }));
     }
-  }, [options.mode, result]);
+  }, [result]);
 
   const clear = useCallback(() => {
-    setOptions({
-      mode: options.mode,
-      input: '',
-    });
-    setResult(null);
-  }, [options.mode]);
+    setOptions(prev => ({ ...prev, input: '' }));
+  }, []);
 
   return {
     options,
     result,
-    isProcessing,
     updateOption,
-    process,
     swapInputOutput,
     clear,
   };

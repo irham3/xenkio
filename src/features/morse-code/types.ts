@@ -7,9 +7,7 @@ export interface MorseOptions {
 
 export interface MorseResult {
   output: string;
-  mode: MorseMode;
-  inputLength: number;
-  outputLength: number;
-  executionTime: number;
+  /** Parts of the input that could not be converted. */
+  warning?: string;
   error?: string;
 }

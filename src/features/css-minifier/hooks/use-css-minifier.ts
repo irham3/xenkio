@@ -55,7 +55,7 @@ export function useCssMinifier() {
 
     try {
       const startTime = performance.now();
-      const beautified = beautifyCss(options.css, options.indentSize);
+      const beautified = beautifyCss(options.css, ' '.repeat(options.indentSize));
       const executionTime = performance.now() - startTime;
 
       setResult({

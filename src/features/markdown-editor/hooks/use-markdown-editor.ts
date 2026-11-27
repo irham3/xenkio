@@ -1,43 +1,88 @@
-import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { useState, useCallback, useMemo, useRef, useEffect, useDeferredValue } from 'react';
 import { markdownToHtml, SAMPLE_MARKDOWN } from '../lib/markdown-utils';
 import { ViewMode } from '../types';
 
-export function useMarkdownEditor(initialValue: string = SAMPLE_MARKDOWN) {
-    const [markdown, setMarkdown] = useState(initialValue);
+const DRAFT_KEY = 'xenkio:markdown-editor';
+const HISTORY_LIMIT = 200;
+const TYPING_PAUSE_MS = 1000;
+
+// Storage can be blocked or full; the editor works without it.
+function readDraft(): string | null {
+    try {
+        return localStorage.getItem(DRAFT_KEY);
+    } catch {
+        return null;
+    }
+}
+
+function writeDraft(value: string): void {
+    try {
+        localStorage.setItem(DRAFT_KEY, value);
+    } catch {
+        // Ignore: autosave is a convenience.
+    }
+}
+
+/** Without an initial value the editor keeps a draft in this browser. */
+export function useMarkdownEditor(initialValue?: string) {
+    const autosave = initialValue === undefined;
+    const [markdown, setMarkdown] = useState(initialValue ?? SAMPLE_MARKDOWN);
     const [viewMode, setViewMode] = useState<ViewMode>('split');
     const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setIsMounted(true), 0);
-        return () => clearTimeout(timer);
-    }, []);
 
     // History management
     const historyRef = useRef<{
         past: string[];
         present: string;
         future: string[];
+        editedAt: number;
     }>({
         past: [],
-        present: initialValue,
-        future: []
+        present: initialValue ?? SAMPLE_MARKDOWN,
+        future: [],
+        editedAt: 0
     });
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            const draft = autosave ? readDraft() : null;
+            if (draft !== null) {
+                historyRef.current.present = draft;
+                setMarkdown(draft);
+            }
+            setIsMounted(true);
+        }, 0);
+        return () => clearTimeout(timer);
+    }, [autosave]);
+
+    useEffect(() => {
+        if (autosave && isMounted) writeDraft(markdown);
+    }, [autosave, isMounted, markdown]);
 
     const [canUndo, setCanUndo] = useState(false);
     const [canRedo, setCanRedo] = useState(false);
 
-    // Convert markdown to HTML whenever markdown changes
-    const html = useMemo(() => markdownToHtml(markdown), [markdown]);
+    // Convert markdown to HTML whenever markdown changes (the sanitiser needs the browser)
+    const deferredMarkdown = useDeferredValue(markdown);
+    const html = useMemo(
+        () => (isMounted ? markdownToHtml(deferredMarkdown) : ''),
+        [isMounted, deferredMarkdown]
+    );
 
-    const updateMarkdown = useCallback((value: string, skipHistory = false) => {
-        if (!skipHistory && value !== historyRef.current.present) {
-            historyRef.current.past.push(historyRef.current.present);
-            historyRef.current.present = value;
-            historyRef.current.future = [];
+    const updateMarkdown = useCallback((value: string) => {
+        const history = historyRef.current;
+        if (value !== history.present) {
+            // Consecutive keystrokes share one undo step.
+            const isTyping = history.past.length > 0
+                && Date.now() - history.editedAt < TYPING_PAUSE_MS
+                && Math.abs(value.length - history.present.length) <= 1;
+            if (!isTyping) history.past.push(history.present);
+            history.present = value;
+            history.future = [];
+            history.editedAt = Date.now();
 
-            // Limit history size to 50
-            if (historyRef.current.past.length > 50) {
-                historyRef.current.past.shift();
+            if (history.past.length > HISTORY_LIMIT) {
+                history.past.shift();
             }
 
             setCanUndo(true);
@@ -54,6 +99,7 @@ export function useMarkdownEditor(initialValue: string = SAMPLE_MARKDOWN) {
         if (previous !== undefined) {
             future.unshift(present);
             historyRef.current.present = previous;
+            historyRef.current.editedAt = 0;
             setMarkdown(previous);
             setCanUndo(past.length > 0);
             setCanRedo(true);
@@ -68,6 +114,7 @@ export function useMarkdownEditor(initialValue: string = SAMPLE_MARKDOWN) {
         if (next !== undefined) {
             past.push(present);
             historyRef.current.present = next;
+            historyRef.current.editedAt = 0;
             setMarkdown(next);
             setCanUndo(true);
             setCanRedo(future.length > 0);

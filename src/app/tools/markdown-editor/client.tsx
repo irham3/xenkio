@@ -1,8 +1,10 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useMarkdownEditor } from "@/features/markdown-editor/hooks/use-markdown-editor";
-import { downloadFile, getWordCount, getCharacterCount, getLineCount } from "@/features/markdown-editor/lib/markdown-utils";
+import { downloadFile, getCharacterCount, getLineCount } from "@/features/markdown-editor/lib/markdown-utils";
+import { continueList, indentLines, prefixLines, type TextEdit } from "@/features/markdown-editor/lib/editing";
+import { countWords } from "@/features/word-counter/lib/text-stats";
 import { cn } from "@/lib/utils";
 import { Toolbar } from "@/features/markdown-editor/components/toolbar";
 import { MarkdownHeader } from "@/features/markdown-editor/components/markdown-header";
@@ -63,6 +65,7 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'">
   <title>Markdown Document</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 2rem; color: #1f2328; }
@@ -81,7 +84,7 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
         downloadFile(fullHtml, 'document.html', 'text/html');
     };
 
-    const words = getWordCount(markdown);
+    const words = useMemo(() => countWords(markdown), [markdown]);
     const chars = getCharacterCount(markdown);
     const lines = getLineCount(markdown);
 
@@ -115,23 +118,19 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
         }, 0);
     }, [isFullscreen, updateMarkdown]);
 
+    const applyEdit = useCallback((textarea: HTMLTextAreaElement, edit: TextEdit) => {
+        updateMarkdown(edit.value);
+        setTimeout(() => {
+            textarea.focus();
+            textarea.setSelectionRange(edit.selectionStart, edit.selectionEnd);
+        }, 0);
+    }, [updateMarkdown]);
+
     const insertLinePrefix = useCallback((prefix: string) => {
         const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
         if (!textarea) return;
-
-        const { selectionStart, selectionEnd, value } = textarea;
-        const beforeSelection = value.substring(0, selectionStart);
-
-        const lineStart = beforeSelection.lastIndexOf('\n') + 1;
-        const newValue = value.substring(0, lineStart) + prefix + value.substring(lineStart);
-
-        updateMarkdown(newValue);
-        setTimeout(() => {
-            textarea.focus();
-            textarea.selectionStart = selectionStart + prefix.length;
-            textarea.selectionEnd = selectionEnd + prefix.length;
-        }, 0);
-    }, [isFullscreen, updateMarkdown]);
+        applyEdit(textarea, prefixLines(textarea.value, textarea.selectionStart, textarea.selectionEnd, prefix));
+    }, [isFullscreen, applyEdit]);
 
     const transformText = useCallback((fn: (text: string) => string) => {
         const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
@@ -160,108 +159,53 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
         const textarea = e.currentTarget;
         const { selectionStart, selectionEnd, value } = textarea;
 
-        if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
-            if (e.shiftKey) {
-                e.preventDefault();
-                redo();
+        const shortcut = e.ctrlKey || e.metaKey ? e.key.toLowerCase() : '';
+
+        if (shortcut === 'z' || shortcut === 'y') {
+            e.preventDefault();
+            if (shortcut === 'y' || e.shiftKey) redo();
+            else undo();
+            return;
+        }
+
+        if (e.key === 'Tab') {
+            e.preventDefault();
+
+            if (!e.shiftKey && selectionStart === selectionEnd) {
+                applyEdit(textarea, {
+                    value: value.substring(0, selectionStart) + '  ' + value.substring(selectionEnd),
+                    selectionStart: selectionStart + 2,
+                    selectionEnd: selectionStart + 2,
+                });
             } else {
-                e.preventDefault();
-                undo();
-            }
-            return;
-        }
-        if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
-            e.preventDefault();
-            redo();
-            return;
-        }
-
-        if (e.key === 'Tab' && !e.shiftKey) {
-            e.preventDefault();
-
-            if (selectionStart === selectionEnd) {
-                const newValue = value.substring(0, selectionStart) + '  ' + value.substring(selectionEnd);
-                updateMarkdown(newValue);
-                setTimeout(() => {
-                    textarea.selectionStart = textarea.selectionEnd = selectionStart + 2;
-                }, 0);
-            } else {
-                const beforeSelection = value.substring(0, selectionStart);
-                const selection = value.substring(selectionStart, selectionEnd);
-
-                const lineStart = beforeSelection.lastIndexOf('\n') + 1;
-                const prefix = beforeSelection.substring(lineStart);
-                const indentedSelection = ('  ' + prefix + selection).replace(/\n/g, '\n  ');
-                const newValue = beforeSelection.substring(0, lineStart) + indentedSelection + value.substring(selectionEnd);
-
-                updateMarkdown(newValue);
+                applyEdit(textarea, indentLines(value, selectionStart, selectionEnd, e.shiftKey));
             }
             return;
         }
 
-        if (e.key === 'Tab' && e.shiftKey) {
-            e.preventDefault();
-
-            const beforeSelection = value.substring(0, selectionStart);
-            const lineStart = beforeSelection.lastIndexOf('\n') + 1;
-            const currentLine = value.substring(lineStart);
-
-            if (currentLine.startsWith('  ')) {
-                const newValue = value.substring(0, lineStart) + currentLine.substring(2);
-                updateMarkdown(newValue);
-                setTimeout(() => {
-                    textarea.selectionStart = textarea.selectionEnd = Math.max(lineStart, selectionStart - 2);
-                }, 0);
-            }
-            return;
-        }
-
-        if (e.key === 'b' && (e.ctrlKey || e.metaKey)) {
+        if (shortcut === 'b') {
             e.preventDefault();
             applyFormatting('**', '**', 'bold');
             return;
         }
 
-        if (e.key === 'i' && (e.ctrlKey || e.metaKey)) {
+        if (shortcut === 'i') {
             e.preventDefault();
             applyFormatting('*', '*', 'italic');
             return;
         }
 
-        if (e.key === 'k' && (e.ctrlKey || e.metaKey)) {
+        if (shortcut === 'k') {
             e.preventDefault();
             applyFormatting('[', '](url)', 'text');
             return;
         }
 
-        if (e.key === 'Enter' && !e.shiftKey) {
-            const beforeCursor = value.substring(0, selectionStart);
-            const currentLineStart = beforeCursor.lastIndexOf('\n') + 1;
-            const currentLine = beforeCursor.substring(currentLineStart);
-            const indentMatch = currentLine.match(/^(\s*)/);
-            const indent = indentMatch ? indentMatch[1] : '';
-
-            const listMatch = currentLine.match(/^(\s*)([-*+]|\d+\.)\s/);
-            if (listMatch && currentLine.trim() !== listMatch[0].trim()) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            const edit = continueList(value, selectionStart, selectionEnd);
+            if (edit) {
                 e.preventDefault();
-                const listPrefix = listMatch[1] + (listMatch[2].match(/\d+\./) ?
-                    (parseInt(listMatch[2]) + 1) + '. ' :
-                    listMatch[2] + ' ');
-                const newValue = value.substring(0, selectionStart) + '\n' + listPrefix + value.substring(selectionEnd);
-                updateMarkdown(newValue);
-                setTimeout(() => {
-                    textarea.selectionStart = textarea.selectionEnd = selectionStart + 1 + listPrefix.length;
-                }, 0);
-                return;
-            }
-
-            if (indent) {
-                e.preventDefault();
-                const newValue = value.substring(0, selectionStart) + '\n' + indent + value.substring(selectionEnd);
-                updateMarkdown(newValue);
-                setTimeout(() => {
-                    textarea.selectionStart = textarea.selectionEnd = selectionStart + 1 + indent.length;
-                }, 0);
+                applyEdit(textarea, edit);
             }
         }
     };

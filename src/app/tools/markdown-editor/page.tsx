@@ -53,7 +53,8 @@ export default function MarkdownEditorPage() {
             "Export to HTML and Markdown",
             "Split view editing",
             "Word and character count",
-            "Syntax highlighting"
+            "Sanitised HTML preview and export",
+            "Draft autosaved in your browser"
         ]
     };
 

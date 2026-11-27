@@ -33,7 +33,8 @@ export function playChime(): void {
 /** Unlocks audio on the first interaction, for timers restored after a reload. */
 export function useAudioUnlock(): void {
     useEffect(() => {
-        const events = ['pointerdown', 'keydown'] as const;
+        // Touch browsers grant audio on release, not on press.
+        const events = ['pointerup', 'keydown'] as const;
         events.forEach((name) => window.addEventListener(name, unlockAudio, { once: true }));
         return () => events.forEach((name) => window.removeEventListener(name, unlockAudio));
     }, []);

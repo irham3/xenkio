@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { useShortcuts } from '@/features/timer/lib/shortcuts';
+import { keepFocusOnClick, useShortcuts } from '@/features/timer/lib/shortcuts';
 import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
 import { CaretLeft, CaretRight, ArrowLeft, ArrowsOut, ArrowsIn, Plus, Minus } from '@phosphor-icons/react/dist/ssr';
 import { TeleprompterConfig, TeleprompterState } from '../types';
@@ -84,6 +84,7 @@ export function ReadingDisplay({
     return (
         <div
             ref={containerRef}
+            onMouseDown={keepFocusOnClick}
             className="fixed inset-0 z-[100] flex flex-col select-none"
             style={{ backgroundColor: config.backgroundColor }}
             onTouchStart={onTouchStart}

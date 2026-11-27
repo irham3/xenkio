@@ -2,7 +2,7 @@
 
 import { Play, Pause, ArrowCounterClockwise, ArrowLeft, ArrowsOut, ArrowsIn, Plus, Minus, CaretRight, CaretLeft, Clock } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useEffect, useRef, useMemo } from 'react';
-import { useShortcuts } from '@/features/timer/lib/shortcuts';
+import { keepFocusOnClick, useShortcuts } from '@/features/timer/lib/shortcuts';
 import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
 import { TeleprompterConfig, TeleprompterState } from '../types';
 import { FONT_FAMILIES, formatDuration, pxPerSecond } from '../lib/teleprompter-utils';
@@ -121,6 +121,7 @@ export function TeleprompterDisplay({
     return (
         <div
             ref={containerRef}
+            onMouseDown={keepFocusOnClick}
             className="fixed inset-0 z-[100] flex flex-col"
             style={{ backgroundColor: config.backgroundColor }}
         >

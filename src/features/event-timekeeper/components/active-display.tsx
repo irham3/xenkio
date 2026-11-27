@@ -5,6 +5,7 @@ import { ScheduleEvent } from '../types';
 import { Play, Pause, SkipForward, SkipBack, Square, Clock, Warning } from '@phosphor-icons/react/dist/ssr';
 import { useState, useEffect } from 'react';
 import { formatClock } from '@/features/timer/lib/countdown';
+import { keepFocusOnClick } from '@/features/timer/lib/shortcuts';
 
 interface ActiveDisplayProps {
     activeEvent: ScheduleEvent | null;
@@ -185,7 +186,7 @@ export function ActiveDisplay({
             </div>
 
             {/* Controls — BIG buttons for hectic organizers */}
-            <div className="flex items-center justify-center gap-3 flex-wrap">
+            <div onMouseDown={keepFocusOnClick} className="flex items-center justify-center gap-3 flex-wrap">
                 {!isRunning ? (
                     <button
                         onClick={onStart}

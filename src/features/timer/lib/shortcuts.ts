@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { type MouseEvent, useEffect, useRef } from 'react';
 
 const OWNS_KEYS =
-    'input, textarea, select, [contenteditable="true"], [role="slider"], [role="dialog"], [aria-roledescription="sortable"]';
+    'input, textarea, select, [contenteditable="true"], [role="slider"], [role="dialog"], [role="combobox"], [role="listbox"], [aria-roledescription="sortable"]';
 const ACTIVATABLE = 'button, a, summary, [role="button"], [role="switch"], [role="tab"]';
 
 function isShortcutBlocked(event: KeyboardEvent): boolean {
@@ -12,6 +12,14 @@ function isShortcutBlocked(event: KeyboardEvent): boolean {
     if (event.target.closest(OWNS_KEYS)) return true;
     // Space and Enter already click a focused control.
     return (event.key === ' ' || event.key === 'Enter') && event.target.closest(ACTIVATABLE) !== null;
+}
+
+/**
+ * `onMouseDown` for control bars: a clicked button does not keep focus, so Space still runs
+ * the page shortcut. Keyboard users can still tab to the button.
+ */
+export function keepFocusOnClick(event: MouseEvent): void {
+    if (event.target instanceof Element && event.target.closest('button')) event.preventDefault();
 }
 
 /** Page-wide shortcuts keyed by lower-cased `KeyboardEvent.key`. */

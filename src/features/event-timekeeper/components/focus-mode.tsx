@@ -5,6 +5,7 @@ import { ScheduleEvent } from '../types';
 import { ArrowsIn, ArrowsOut, X, SkipForward, Pause, Play } from '@phosphor-icons/react/dist/ssr';
 import { useState, useEffect, useRef } from 'react';
 import { formatClock } from '@/features/timer/lib/countdown';
+import { keepFocusOnClick } from '@/features/timer/lib/shortcuts';
 import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
 
 interface FocusModeProps {
@@ -62,7 +63,7 @@ export function FocusMode({
     };
 
     return (
-        <div ref={overlayRef} className="fixed inset-0 z-[100] overflow-y-auto bg-gray-950 flex flex-col items-center justify-center select-none px-4 py-24">
+        <div ref={overlayRef} onMouseDown={keepFocusOnClick} className="fixed inset-0 z-[100] overflow-y-auto bg-gray-950 flex flex-col items-center justify-center select-none px-4 py-24">
             {/* Wall Clock Top Left */}
             <div className="absolute top-6 left-6 text-gray-600 font-mono text-xl">
                 {wallClock}

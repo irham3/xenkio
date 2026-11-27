@@ -8,7 +8,7 @@ const slug = 'pdf-compressor';
 
 
 export const metadata: Metadata = {
-    title: 'PDF Compressor - Reduce File Size Online | Xenkio',
+    title: 'PDF Compressor - Reduce File Size Online',
     description: 'Compress PDF files online for free. Reduce the size of your PDF documents while maintaining quality. Secure browser-based processing with instant download.',
     keywords: ['compress pdf', 'reduce pdf size', 'online pdf compressor', 'shrink pdf', 'pdf optimizer'],
     openGraph: {

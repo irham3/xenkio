@@ -19,10 +19,13 @@ export interface TimeDifference {
     totalHours: number;
     isNegative: boolean;
     formatted: string;
+    /** Duration if the end time is on the next day; null when the end is not before the start. */
+    overnight: string | null;
 }
 
 export interface TimeAddSubtractResult {
     result: TimeInput;
     formatted: string;
-    wrappedDays: number;
+    /** Days relative to the base time: 1 is the next day, -1 the previous day. */
+    dayOffset: number;
 }

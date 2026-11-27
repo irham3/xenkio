@@ -1,10 +1,6 @@
-import { ColorValue } from './types';
+import { createColorValue } from './lib/color-utils';
 
-export const DEFAULT_COLOR: ColorValue = {
-  hex: '#0EA5E9',
-  rgb: { r: 14, g: 165, b: 233 },
-  hsl: { h: 199, s: 89, l: 48 },
-};
+export const DEFAULT_COLOR = createColorValue('#0EA5E9');
 
 export const PRESET_COLORS = [
   '#EF4444', // Red

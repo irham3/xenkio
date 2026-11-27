@@ -1,7 +1,19 @@
+export interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
+
+export interface Hsl {
+  h: number;
+  s: number;
+  l: number;
+}
+
 export interface ColorValue {
   hex: string;
-  rgb: { r: number; g: number; b: number };
-  hsl: { h: number; s: number; l: number };
+  rgb: Rgb;
+  hsl: Hsl;
 }
 
 export interface ColorPickerState {

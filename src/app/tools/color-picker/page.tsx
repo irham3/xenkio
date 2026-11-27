@@ -36,9 +36,9 @@ export default function ColorPickerPage() {
     },
     "description": "Pick colors and convert between HEX, RGB, and HSL formats instantly.",
     "featureList": [
-      "Pick colors",
+      "Pick colors from the screen or an image",
       "Convert formats",
-      "HEX/RGB/HSL",
+      "HEX, RGB, HSL, OKLCH, HSV and CMYK",
       "History log"
     ]
   };
@@ -57,7 +57,7 @@ export default function ColorPickerPage() {
               Color Picker
             </h1>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Pick colors from the palette and convert between HEX, RGB, and HSL formats
+              Pick a color from the screen or an image and convert between HEX, RGB, HSL, OKLCH, HSV and CMYK
             </p>
           </div>
         </div>

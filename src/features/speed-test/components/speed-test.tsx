@@ -4,7 +4,14 @@ import { DownloadSimple, UploadSimple, WifiHigh, ArrowCounterClockwise, Play, Wa
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSpeedTest } from '../hooks/use-speed-test';
-import { formatSpeed, getSpeedRating, getPingRating, getJitterRating } from '../lib/speed-utils';
+import {
+    formatSpeed,
+    getSpeedRating,
+    getPingRating,
+    getJitterRating,
+    DOWNLOAD_CAP_BYTES,
+    UPLOAD_CAP_BYTES,
+} from '../lib/speed-utils';
 import type { SpeedTestPhase } from '../types';
 
 // ─── Circular gauge ──────────────────────────────────────────────────────────
@@ -265,11 +272,17 @@ export function SpeedTest() {
 
                     {/* Error state */}
                     {isError && (
-                        <div className="flex items-start gap-3 bg-error-50 border border-error-200 rounded-xl p-4 max-w-md mx-auto">
+                        <div role="alert" className="flex items-start gap-3 bg-error-50 border border-error-200 rounded-xl p-4 max-w-md mx-auto">
                             <Warning className="w-5 h-5 text-error-500 shrink-0 mt-0.5"  weight="duotone"/>
                             <p className="text-sm text-error-700">{state.error}</p>
                         </div>
                     )}
+
+                    <p className="text-xs text-gray-500 text-center max-w-md mx-auto">
+                        The test exchanges filler data with <strong>speed.cloudflare.com</strong> (Cloudflare), which sees
+                        your IP address. It uses up to about {DOWNLOAD_CAP_BYTES / 1_000_000} MB of download and{' '}
+                        {UPLOAD_CAP_BYTES / 1_000_000} MB of upload data, so avoid metered connections.
+                    </p>
 
                     {/* Action button */}
                     <div className="flex justify-center">

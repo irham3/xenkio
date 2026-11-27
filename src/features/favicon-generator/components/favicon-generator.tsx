@@ -10,7 +10,8 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { UploadSimple, DownloadSimple, ArrowsCounterClockwise, ImageSquare as PhosphorImage, Check, Sliders, Monitor, DeviceMobile, AppleLogo } from '@phosphor-icons/react/dist/ssr';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, type FileRejection } from 'react-dropzone';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
@@ -28,15 +29,22 @@ export function FaviconGenerator() {
         reset,
     } = useFaviconGenerator();
 
-    const onDrop = React.useCallback((acceptedFiles: File[]) => {
+    const onDrop = React.useCallback((acceptedFiles: File[], rejected: FileRejection[]) => {
         if (acceptedFiles.length > 0) {
             handleFileChange(acceptedFiles[0]);
+        } else if (rejected.length > 0) {
+            toast.error('Please choose a single PNG, JPG, WebP or SVG image');
         }
     }, [handleFileChange]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: { 'image/*': [] },
+        accept: {
+            'image/png': ['.png'],
+            'image/jpeg': ['.jpg', '.jpeg'],
+            'image/webp': ['.webp'],
+            'image/svg+xml': ['.svg'],
+        },
         maxFiles: 1,
     });
 
@@ -59,7 +67,7 @@ export function FaviconGenerator() {
                             {/* Border Radius */}
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center">
-                                    <Label className="text-sm font-medium text-gray-700">Border Radius</Label>
+                                    <Label id="favicon-radius-label" className="text-sm font-medium text-gray-700">Border Radius</Label>
                                     <span className="text-xs font-mono text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded">
                                         {settings.borderRadius}%
                                     </span>
@@ -69,6 +77,7 @@ export function FaviconGenerator() {
                                     onValueChange={([val]) => updateSetting('borderRadius', val)}
                                     max={50}
                                     step={1}
+                                    aria-labelledby="favicon-radius-label"
                                     className="cursor-pointer"
                                 />
                             </div>
@@ -76,7 +85,7 @@ export function FaviconGenerator() {
                             {/* Padding */}
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center">
-                                    <Label className="text-sm font-medium text-gray-700">Padding</Label>
+                                    <Label id="favicon-padding-label" className="text-sm font-medium text-gray-700">Padding</Label>
                                     <span className="text-xs font-mono text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded">
                                         {settings.padding}%
                                     </span>
@@ -86,6 +95,7 @@ export function FaviconGenerator() {
                                     onValueChange={([val]) => updateSetting('padding', val)}
                                     max={40}
                                     step={1}
+                                    aria-labelledby="favicon-padding-label"
                                     className="cursor-pointer"
                                 />
                             </div>
@@ -97,6 +107,9 @@ export function FaviconGenerator() {
                                     {['transparent', '#ffffff', '#000000', '#0ea5e9', '#f97316', '#22c55e'].map((color) => (
                                         <button
                                             key={color}
+                                            type="button"
+                                            aria-label={color === 'transparent' ? 'Transparent background' : `Background ${color}`}
+                                            aria-pressed={settings.backgroundColor === color}
                                             onClick={() => updateSetting('backgroundColor', color)}
                                             className={cn(
                                                 "w-8 h-8 rounded-full border border-gray-200 transition-all hover:scale-110",
@@ -121,9 +134,10 @@ export function FaviconGenerator() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <AppleLogo weight="duotone" className="w-4 h-4 text-gray-400" />
-                                        <Label className="text-sm text-gray-600">iOS Icons</Label>
+                                        <Label htmlFor="favicon-apple" className="text-sm text-gray-600">iOS Icons</Label>
                                     </div>
                                     <Switch
+                                        id="favicon-apple"
                                         checked={settings.includeApple}
                                         onCheckedChange={(val) => updateSetting('includeApple', val)}
                                     />
@@ -131,9 +145,10 @@ export function FaviconGenerator() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <DeviceMobile weight="duotone" className="w-4 h-4 text-gray-400" />
-                                        <Label className="text-sm text-gray-600">Android Icons</Label>
+                                        <Label htmlFor="favicon-android" className="text-sm text-gray-600">Android Icons</Label>
                                     </div>
                                     <Switch
+                                        id="favicon-android"
                                         checked={settings.includeAndroid}
                                         onCheckedChange={(val) => updateSetting('includeAndroid', val)}
                                     />
@@ -141,9 +156,10 @@ export function FaviconGenerator() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <Monitor weight="duotone" className="w-4 h-4 text-gray-400" />
-                                        <Label className="text-sm text-gray-600">Desktop ICO</Label>
+                                        <Label htmlFor="favicon-ico" className="text-sm text-gray-600">Desktop ICO</Label>
                                     </div>
                                     <Switch
+                                        id="favicon-ico"
                                         checked={settings.includeMS}
                                         onCheckedChange={(val) => updateSetting('includeMS', val)}
                                     />
@@ -165,7 +181,7 @@ export function FaviconGenerator() {
                                     : "border-gray-200 bg-white hover:border-primary/50 hover:bg-gray-50/50"
                             )}
                         >
-                            <input {...getInputProps()} />
+                            <input {...getInputProps()} aria-label="Upload logo" />
                             <div className="w-20 h-20 bg-primary-50 rounded-2xl flex items-center justify-center mb-6 transition-transform group-hover:scale-110">
                                 <UploadSimple weight="duotone" className="w-10 h-10 text-primary" />
                             </div>
@@ -207,25 +223,22 @@ export function FaviconGenerator() {
                                 {!result ? (
                                     <div className="relative z-10 flex flex-col items-center space-y-6">
                                         <div className="relative group">
-                                            <div className="absolute -inset-4 bg-primary/10 rounded-full blur-2xl group-hover:bg-primary/20 transition-all opacity-0 group-hover:opacity-100" />
                                             <div
                                                 className="relative w-48 h-48 bg-white rounded-2xl shadow-xl flex items-center justify-center p-4 border border-gray-100"
-                                                style={{ borderRadius: `${settings.borderRadius}%` }}
+                                                style={{
+                                                    borderRadius: `${settings.borderRadius}%`,
+                                                    padding: `${settings.padding}%`,
+                                                    backgroundColor: settings.backgroundColor === 'transparent' ? undefined : settings.backgroundColor
+                                                }}
                                             >
-                                                <div
-                                                    className="w-full h-full relative"
-                                                    style={{
-                                                        padding: `${settings.padding}%`,
-                                                        backgroundColor: settings.backgroundColor === 'transparent' ? 'transparent' : settings.backgroundColor
-                                                    }}
-                                                >
+                                                <div className="w-full h-full relative">
                                                     {previewUrl && (
                                                         <Image
                                                             src={previewUrl}
-                                                            alt="Preview"
+                                                            alt={`Favicon preview of ${file.name}`}
                                                             fill
                                                             unoptimized
-                                                            className="object-contain transition-transform duration-500 hover:scale-105"/>
+                                                            className="object-contain"/>
                                                     )}
                                                 </div>
                                             </div>
@@ -238,11 +251,11 @@ export function FaviconGenerator() {
                                     <div className="w-full h-full overflow-y-auto scrollbar-themed p-4">
                                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
                                             {result.files.map((f, i) => (
-                                                <div key={i} className="flex flex-col items-center gap-3 animate-slide-up" style={{ animationDelay: `${i * 0.05}s` }}>
+                                                <div key={f.name} className="flex flex-col items-center gap-3 animate-slide-up" style={{ animationDelay: `${i * 0.05}s` }}>
                                                     <div className="w-24 h-24 bg-white rounded-xl shadow-soft border border-gray-100 flex items-center justify-center p-2 group hover:border-primary/30 transition-colors">
                                                         <div className="relative overflow-hidden w-full h-full flex items-center justify-center">
                                                             <Image
-                                                                src={URL.createObjectURL(f.blob)}
+                                                                src={f.url}
                                                                 alt={f.name}
                                                                 width={96}
                                                                 height={96}
@@ -303,9 +316,10 @@ export function FaviconGenerator() {
                             <ul className="space-y-2">
                                 {[
                                     '16x16 / 32x32: Standard web browsers',
-                                    '180x180: AppleLogo iPhone touch icons',
+                                    '180x180: Apple iPhone touch icons',
                                     '192x192 / 512x512: Android PWA & Chrome',
-                                    'favicon.ico: Legacy browser compatibility'
+                                    'favicon.ico (16, 32, 48 px): Legacy browser compatibility',
+                                    'site.webmanifest and an HTML snippet with the link tags'
                                 ].map((item, idx) => (
                                     <li key={idx} className="flex items-start gap-2 text-sm text-gray-600">
                                         <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />

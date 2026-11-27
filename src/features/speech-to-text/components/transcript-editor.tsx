@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Copy, DownloadSimple, Trash, Check } from '@phosphor-icons/react/dist/ssr';
@@ -26,17 +26,11 @@ export function TranscriptEditor({
     isListening,
     chunks = [],
 }: TranscriptEditorProps) {
-    const [value, setValue] = useState(transcript);
     const [copied, setCopied] = useState(false);
-
-    // Sync internal state with prop changes (when transcript updates from speech)
-    useEffect(() => {
-        setValue(transcript);
-    }, [transcript]);
 
     const handleCopy = async () => {
         try {
-            await navigator.clipboard.writeText(value);
+            await navigator.clipboard.writeText(transcript);
             setCopied(true);
             toast.success("Transcript copied to clipboard");
             setTimeout(() => setCopied(false), 2000);
@@ -57,7 +51,6 @@ export function TranscriptEditor({
 
     const handleClear = () => {
         if (confirm("Are you sure you want to clear the transcript?")) {
-            setValue("");
             onClear();
             toast.info("Transcript cleared");
         }
@@ -72,7 +65,7 @@ export function TranscriptEditor({
                         variant="outline"
                         size="sm"
                         onClick={handleCopy}
-                        disabled={!value}
+                        disabled={!transcript}
                     >
                         {copied ? <Check className="h-4 w-4 mr-2"  weight="duotone"/> : <Copy className="h-4 w-4 mr-2"  weight="duotone"/>}
                         {copied ? "Copied" : "Copy"}
@@ -80,8 +73,8 @@ export function TranscriptEditor({
                     <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => download(value, "txt")}
-                        disabled={!value}
+                        onClick={() => download(transcript, "txt")}
+                        disabled={!transcript}
                     >
                         <DownloadSimple className="h-4 w-4 mr-2"  weight="duotone"/>
                         Export
@@ -96,7 +89,7 @@ export function TranscriptEditor({
                         variant="ghost"
                         size="sm"
                         onClick={handleClear}
-                        disabled={!value}
+                        disabled={!transcript}
                         className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     >
                         <Trash className="h-4 w-4 mr-2"  weight="duotone"/>
@@ -107,11 +100,8 @@ export function TranscriptEditor({
 
             <div className="relative min-h-[300px]">
                 <Textarea
-                    value={value}
-                    onChange={(e) => {
-                        setValue(e.target.value);
-                        onChange(e.target.value);
-                    }}
+                    value={transcript}
+                    onChange={(e) => onChange(e.target.value)}
                     placeholder="Your speech will appear here..."
                     aria-label="Transcript"
                     className="min-h-[300px] text-lg leading-relaxed resize-none p-4 font-normal"
@@ -125,7 +115,7 @@ export function TranscriptEditor({
                 )}
             </div>
             <div className="text-xs text-muted-foreground text-right">
-                {value.length} characters | {value.split(/\s+/).filter(Boolean).length} words
+                {transcript.length} characters | {transcript.split(/\s+/).filter(Boolean).length} words
             </div>
         </div>
     );

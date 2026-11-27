@@ -17,7 +17,6 @@ import { convertValue, formatResult, parseInputValue } from '../lib/convert';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
 const MAX_HISTORY_ITEMS = 10;
-// Must be a stable reference: useLocalStorage re-reads whenever it changes.
 const EMPTY_HISTORY: ConversionHistoryItem[] = [];
 
 export function useUnitConverter() {

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { getFFmpeg, fetchFile, FFmpeg, isFFmpegLoaded, terminateFFmpeg, runFFmpeg, deleteFiles } from '@/features/video-compressor/lib/ffmpeg'
+import { fetchFile, FFmpeg, runFFmpeg, deleteFiles } from '@/features/video-compressor/lib/ffmpeg'
+import { useFFmpegEngine } from '@/features/video-compressor/hooks/use-ffmpeg-engine'
 
 export interface GifSettings {
     fps: number
@@ -15,11 +16,6 @@ export interface GifResult {
     fileName: string
     timeTaken: number
     width: number
-}
-
-export interface DownloadProgress {
-    label: string
-    overallPercent: number
 }
 
 export const DEFAULT_GIF_SETTINGS: GifSettings = {
@@ -48,53 +44,11 @@ interface ProgressPhase {
 }
 
 export function useVideoToGif() {
-    const [loaded, setLoaded] = useState(false)
-    const [isLoading, setIsLoading] = useState(false)
-    const ffmpegRef = useRef<FFmpeg | null>(null)
+    const { loaded, isLoading, error, downloadProgress, ffmpegRef, restart } = useFFmpegEngine()
     const cancelRef = useRef<(() => void) | null>(null)
     const phaseRef = useRef<ProgressPhase>({ offset: 0, span: 100, scale: 1 })
     const [progress, setProgress] = useState(0)
     const [isConverting, setIsConverting] = useState(false)
-    const [error, setError] = useState<string | null>(null)
-    const [downloadProgress, setDownloadProgress] = useState<DownloadProgress | null>(null)
-
-    const load = useCallback(async () => {
-        if (loaded || isLoading || error) return
-        setIsLoading(true)
-
-        let progressInterval: ReturnType<typeof setInterval> | undefined
-
-        if (!isFFmpegLoaded()) {
-            setDownloadProgress({ label: 'Connecting...', overallPercent: 5 })
-            progressInterval = setInterval(() => {
-                setDownloadProgress(prev => {
-                    if (!prev || prev.overallPercent >= 90) return prev
-                    return {
-                        overallPercent: Math.min(90, prev.overallPercent + Math.random() * 5),
-                        label: 'Downloading engine...'
-                    }
-                })
-            }, 300)
-        }
-
-        try {
-            const ffmpeg = await getFFmpeg()
-            ffmpegRef.current = ffmpeg
-            setDownloadProgress({ label: 'Ready', overallPercent: 100 })
-            setLoaded(true)
-        } catch (err: unknown) {
-            console.error('Failed to load FFmpeg', err)
-            setError('Failed to load video engine. Please refresh or try a different browser.')
-            setDownloadProgress(null)
-        } finally {
-            clearInterval(progressInterval)
-            setIsLoading(false)
-        }
-    }, [loaded, isLoading, error])
-
-    useEffect(() => {
-        load()
-    }, [load])
 
     const runCommand = (ffmpeg: FFmpeg, args: string[]): Promise<void> =>
         new Promise<void>((resolve, reject) => {
@@ -113,11 +67,8 @@ export function useVideoToGif() {
         const ffmpeg = ffmpegRef.current
         if (!abort || !ffmpeg) return
         abort()
-        terminateFFmpeg()
-        // Dropping `loaded` makes the load effect start a fresh engine for the next clip
-        ffmpegRef.current = null
-        setLoaded(false)
-    }, [])
+        restart()
+    }, [ffmpegRef, restart])
 
     // Stop a running conversion when the user leaves the page
     useEffect(() => cancel, [cancel])

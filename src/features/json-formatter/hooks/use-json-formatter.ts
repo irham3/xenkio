@@ -101,13 +101,14 @@ export function useJsonFormatter() {
         setOptions(prev => ({ ...prev, json: sample }));
     }, []);
 
+    const formatted = result?.formatted;
     const stats: JsonFormatterStats | null = useMemo(() => {
-        if (!options.json || !result?.formatted) return null;
+        if (!options.json || !formatted) return null;
         return {
             originalSize: new Blob([options.json]).size,
-            formattedSize: new Blob([result.formatted]).size,
+            formattedSize: new Blob([formatted]).size,
         };
-    }, [options.json, result?.formatted]);
+    }, [options.json, formatted]);
 
     return {
         options,

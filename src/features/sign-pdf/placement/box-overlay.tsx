@@ -54,7 +54,7 @@ export function BoxOverlay({
     const elementRef = useRef<HTMLDivElement>(null);
     const gesture = useRef<Gesture | null>(null);
 
-    const start = (mode: Gesture['mode']) => (e: PointerEvent<HTMLElement>) => {
+    const start = (mode: Gesture['mode'], e: PointerEvent<HTMLElement>) => {
         const element = elementRef.current;
         const overlay = element?.parentElement;
         if (!element || !overlay || e.button !== 0 || gesture.current) return;
@@ -132,7 +132,7 @@ export function BoxOverlay({
                 height: `${(box.height / page.height) * 100}%`,
                 transform: box.rotation ? `rotate(${box.rotation}deg)` : undefined,
             }}
-            onPointerDown={start('move')}
+            onPointerDown={(e) => start('move', e)}
             onPointerMove={move}
             onPointerUp={end}
             onPointerCancel={end}
@@ -161,7 +161,7 @@ export function BoxOverlay({
                     <div
                         aria-hidden="true"
                         className="absolute -bottom-3 -right-3 z-20 flex h-6 w-6 cursor-se-resize touch-none items-center justify-center rounded-full border-2 border-primary-500 bg-white shadow-sm"
-                        onPointerDown={start('resize')}
+                        onPointerDown={(e) => start('resize', e)}
                     >
                         <ArrowsOut className="h-3 w-3 rotate-90 text-primary-500" weight="duotone" />
                     </div>

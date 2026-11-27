@@ -26,19 +26,12 @@ export function useSvgOptimizer() {
   const [result, setResult] = useState<SvgOptimizerResult | null>(null);
   const [stats, setStats] = useState<SvgOptimizerStats | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [isSvgoLoaded, setIsSvgoLoaded] = useState(false);
-  const [isSvgoLoading, setIsSvgoLoading] = useState(false);
+  const [svgoStatus, setSvgoStatus] = useState<'loading' | 'ready' | 'failed'>(() =>
+    typeof window !== 'undefined' && window.svgo ? 'ready' : 'loading'
+  );
 
   useEffect(() => {
     let isMounted = true;
-
-    if (typeof window === 'undefined') return;
-    if (window.svgo) {
-      setIsSvgoLoaded(true);
-      return;
-    }
-
-    setIsSvgoLoading(true);
 
     if (!svgoLoadPromise) {
       svgoLoadPromise = import('svgo/dist/svgo.browser.js')
@@ -49,13 +42,10 @@ export function useSvgOptimizer() {
 
     svgoLoadPromise
       .then(() => {
-        if (!isMounted) return;
-        setIsSvgoLoaded(true);
-        setIsSvgoLoading(false);
+        if (isMounted) setSvgoStatus('ready');
       })
       .catch(() => {
-        if (!isMounted) return;
-        setIsSvgoLoading(false);
+        if (isMounted) setSvgoStatus('failed');
       });
 
     return () => {
@@ -152,8 +142,8 @@ export function useSvgOptimizer() {
     result,
     stats,
     isProcessing,
-    isSvgoLoaded,
-    isSvgoLoading,
+    isSvgoLoaded: svgoStatus === 'ready',
+    isSvgoLoading: svgoStatus === 'loading',
     optimize,
     updateSvg,
     togglePlugin,

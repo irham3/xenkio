@@ -15,22 +15,27 @@ import {
 } from '../lib/tree-utils';
 
 const DEFAULT_ARRAY = "[1, 2, 3, null, 5, null, 7]";
+const DEFAULT_DIMENSIONS = { width: 800, height: 400 };
 
 export function useTreeVisualizer() {
-    const [state, setState] = useState<TreeVisualizerState>({
+    const [state, setState] = useState<TreeVisualizerState>(() => ({
         mode: 'array',
         arrayInput: DEFAULT_ARRAY,
         bstInput: '',
-        root: null,
+        root: calculateNodePositions(
+            buildTreeFromArray(parseArrayInput(DEFAULT_ARRAY)),
+            DEFAULT_DIMENSIONS.width,
+            DEFAULT_DIMENSIONS.height
+        ),
         error: null,
         traversalType: 'inorder',
         traversalSteps: [],
         currentStepIndex: 0,
         isPlaying: false,
         speed: 800,
-    });
+    }));
 
-    const [dimensions, setDimensions] = useState({ width: 800, height: 400 });
+    const [dimensions, setDimensions] = useState(DEFAULT_DIMENSIONS);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     const stopAnimation = useCallback(() => {
@@ -158,28 +163,6 @@ export function useTreeVisualizer() {
         }));
     }, [state.root, dimensions.width, dimensions.height, stopAnimation]);
 
-    // Initial load
-    useEffect(() => {
-        handleArrayInput(DEFAULT_ARRAY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    // Layout calculation when root or dimensions change
-    useEffect(() => {
-        if (state.root) {
-            const positionedRoot = calculateNodePositions(
-                JSON.parse(JSON.stringify(state.root)), // deep copy to avoid mutations
-                dimensions.width,
-                dimensions.height
-            );
-            
-            // Only update if it actually changed to avoid loop
-            // We use a simple ref check since the structure is same just layout updated
-            setState(s => ({ ...s, root: positionedRoot }));
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [dimensions.width, dimensions.height]); // don't depend on state.root to avoid infinite loop
-
     // Animation interval
     useEffect(() => {
         if (state.isPlaying) {
@@ -287,9 +270,15 @@ export function useTreeVisualizer() {
     }, []);
 
     const updateDimensions = useCallback((width: number, height: number) => {
-        if (width !== dimensions.width || height !== dimensions.height) {
-            setDimensions({ width, height });
-        }
+        if (width === dimensions.width && height === dimensions.height) return;
+
+        setDimensions({ width, height });
+        setState(prev => {
+            if (!prev.root) return prev;
+            // Deep copy: positioning mutates the nodes.
+            const root = calculateNodePositions(JSON.parse(JSON.stringify(prev.root)), width, height);
+            return { ...prev, root };
+        });
     }, [dimensions]);
 
     return {

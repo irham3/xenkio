@@ -73,6 +73,13 @@ export function useScreenRecorder() {
     const pausedDurationRef = useRef(0)
     const pauseStartRef = useRef(0)
 
+    const stopAllTracks = useCallback((): void => {
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach((t) => t.stop())
+            streamRef.current = null
+        }
+    }, [])
+
     // Cleanup on unmount
     useEffect(() => {
         return () => {
@@ -81,13 +88,6 @@ export function useScreenRecorder() {
             if (result?.url) URL.revokeObjectURL(result.url)
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    const stopAllTracks = useCallback((): void => {
-        if (streamRef.current) {
-            streamRef.current.getTracks().forEach((t) => t.stop())
-            streamRef.current = null
-        }
     }, [])
 
     const startTimer = useCallback((): void => {

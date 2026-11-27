@@ -1,11 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { CompressionSettings, CompressionResult } from '../types'
-import { getFFmpeg, fetchFile, FFmpeg, isFFmpegLoaded, terminateFFmpeg, runFFmpeg, deleteFiles } from '../lib/ffmpeg'
-
-export interface DownloadProgress {
-    label: string
-    overallPercent: number
-}
+import { fetchFile, FFmpeg, runFFmpeg, deleteFiles } from '../lib/ffmpeg'
+import { useFFmpegEngine } from './use-ffmpeg-engine'
 
 class CancelledError extends Error {
     constructor() {
@@ -64,55 +60,10 @@ function scaleFilter(resolution: string): string {
 }
 
 export function useVideoCompressor() {
-    const [loaded, setLoaded] = useState(false)
-    const [isLoading, setIsLoading] = useState(false)
-    const ffmpegRef = useRef<FFmpeg | null>(null)
+    const { loaded, isLoading, error, downloadProgress, ffmpegRef, restart } = useFFmpegEngine()
     const cancelRef = useRef<(() => void) | null>(null)
     const [progress, setProgress] = useState(0)
     const [isCompressing, setIsCompressing] = useState(false)
-    const [error, setError] = useState<string | null>(null)
-    const [hasFailed, setHasFailed] = useState(false)
-    const [downloadProgress, setDownloadProgress] = useState<DownloadProgress | null>(null)
-
-    const load = useCallback(async () => {
-        if (loaded || isLoading || hasFailed) return
-        setIsLoading(true)
-        setError(null)
-
-        let progressInterval: ReturnType<typeof setInterval> | undefined
-
-        if (!isFFmpegLoaded()) {
-            setDownloadProgress({ label: 'Connecting...', overallPercent: 5 })
-            progressInterval = setInterval(() => {
-                setDownloadProgress(prev => {
-                    if (!prev || prev.overallPercent >= 90) return prev
-                    return {
-                        overallPercent: Math.min(90, prev.overallPercent + Math.random() * 5),
-                        label: 'Downloading engine...'
-                    }
-                })
-            }, 300)
-        }
-
-        try {
-            const ffmpeg = await getFFmpeg()
-            ffmpegRef.current = ffmpeg
-            setDownloadProgress({ label: 'Ready', overallPercent: 100 })
-            setLoaded(true)
-        } catch (err: unknown) {
-            console.error('Failed to load FFmpeg', err)
-            setError('Failed to load video engine. Please refresh or try a different browser.')
-            setHasFailed(true)
-            setDownloadProgress(null)
-        } finally {
-            clearInterval(progressInterval)
-            setIsLoading(false)
-        }
-    }, [loaded, isLoading, hasFailed])
-
-    useEffect(() => {
-        load()
-    }, [load])
 
     /** Run one ffmpeg command; rejects with CancelledError if cancel() is called meanwhile. */
     const runCommand = (ffmpeg: FFmpeg, args: string[]): Promise<void> =>
@@ -130,11 +81,8 @@ export function useVideoCompressor() {
         const ffmpeg = ffmpegRef.current
         if (!abort || !ffmpeg) return
         abort()
-        terminateFFmpeg()
-        // Dropping `loaded` makes the load effect start a fresh engine for the next video
-        ffmpegRef.current = null
-        setLoaded(false)
-    }, [])
+        restart()
+    }, [ffmpegRef, restart])
 
     // Stop a running encode when the user leaves the page
     useEffect(() => cancel, [cancel])

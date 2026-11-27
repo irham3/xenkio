@@ -41,6 +41,13 @@ export function useSoundRecorder() {
     const audioContextRef = useRef<AudioContext | null>(null)
     const animFrameRef = useRef<number | null>(null)
 
+    const stopAllTracks = useCallback((): void => {
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach((t) => t.stop())
+            streamRef.current = null
+        }
+    }, [])
+
     useEffect(() => {
         return () => {
             stopAllTracks()
@@ -50,13 +57,6 @@ export function useSoundRecorder() {
             if (result?.url) URL.revokeObjectURL(result.url)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps -- result URL is revoked only once on unmount; including it would re-register the effect on every recording
-    }, [])
-
-    const stopAllTracks = useCallback((): void => {
-        if (streamRef.current) {
-            streamRef.current.getTracks().forEach((t) => t.stop())
-            streamRef.current = null
-        }
     }, [])
 
     const startTimer = useCallback((): void => {

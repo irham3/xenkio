@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
-import { GeistSans } from "geist/font/sans";
+import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { PwaRegister } from "@/components/pwa-register";
 
-const fontHeading = DM_Sans({ subsets: ["latin"], weight: ['400', '500', '600', '700'], variable: '--font-heading', display: 'swap' });
+// Self-hosted at build time by next/font; no runtime font CDN.
+const fontSans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
+const fontMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://xenkio.com"),
@@ -73,7 +74,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${fontHeading.variable} ${GeistSans.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${fontSans.variable} ${fontMono.variable}`}>
       <head>
         <link rel="preconnect" href="https://static.cloudflareinsights.com" />
       </head>

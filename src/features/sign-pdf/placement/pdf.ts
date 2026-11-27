@@ -32,14 +32,21 @@ export async function openPdf(file: File): Promise<LoadedPdf> {
 
     const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
     const bytes = await file.arrayBuffer();
+    // Fail now, not at download time, if pdf-lib cannot rewrite this file. This runs before
+    // pdf.js opens it: pdf.js 5.4 shares one page count between documents, so a rejected file
+    // would otherwise break the pages of the one still on screen.
+    const writable = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false }).catch(
+        (cause: unknown) => {
+            throw new PdfError(DAMAGED_MESSAGE, { cause });
+        },
+    );
+    if (writable.isEncrypted) throw new PdfError(LOCKED_MESSAGE);
+
     // pdf.js transfers the buffer it is given to its worker, so hand it a copy.
     const task = pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)) });
 
     try {
         const doc = await task.promise;
-        // Fail now, not at download time, if pdf-lib cannot rewrite this file.
-        const writable = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
-        if (writable.isEncrypted) throw new PdfError(LOCKED_MESSAGE);
         if (writable.getPageCount() !== doc.numPages) throw new PdfError(DAMAGED_MESSAGE);
 
         const pages: PageInfo[] = [];

@@ -1,24 +1,30 @@
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
+import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
 import { Image as ImageIcon } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { imageFileToSignature, type SignatureImage } from '../lib/signature-image';
 
-export function UploadSignature({ onSave }: { onSave: (dataUrl: string) => void }) {
-    const onDrop = useCallback((acceptedFiles: File[]) => {
+export function UploadSignature({ onSave }: { onSave: (image: SignatureImage) => void }) {
+    const [removeWhite, setRemoveWhite] = useState(true);
+
+    const onDrop = useCallback(async (acceptedFiles: File[]) => {
         if (acceptedFiles.length === 0) return;
-
-        const file = acceptedFiles[0];
-        const reader = new FileReader();
-        reader.onload = () => {
-            onSave(reader.result as string);
-        };
-        reader.readAsDataURL(file);
-    }, [onSave]);
+        try {
+            const image = await imageFileToSignature(acceptedFiles[0], removeWhite);
+            if (image) onSave(image);
+            else toast.error('Nothing visible is left in this image. Try turning off white background removal.');
+        } catch (cause) {
+            console.error(cause);
+            toast.error('This image could not be read.');
+        }
+    }, [onSave, removeWhite]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: { 'image/*': ['.png', '.jpg', '.jpeg'] },
+        onDropRejected: () => toast.error('Choose a PNG or JPG image.'),
+        accept: { 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'] },
         multiple: false,
     });
 
@@ -55,9 +61,15 @@ export function UploadSignature({ onSave }: { onSave: (dataUrl: string) => void 
                 </div>
             </div>
 
-            <p className="text-xs text-gray-500 text-center italic">
-                Tip: Use a transparent PNG for the best result on your PDF.
-            </p>
+            <label className="flex items-center justify-center gap-2 text-sm text-gray-700">
+                <input
+                    type="checkbox"
+                    checked={removeWhite}
+                    onChange={(e) => setRemoveWhite(e.target.checked)}
+                    className="h-4 w-4 accent-primary-600"
+                />
+                Remove white background
+            </label>
         </div>
     );
 }

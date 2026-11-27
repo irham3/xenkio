@@ -1,11 +1,14 @@
-
 'use client';
 
 import { QRConfig } from '../types';
 import { Label } from '@/components/ui/label';
 import { UploadSimple, X } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 import Image from 'next/image';
 
 interface QrLogoUploaderProps {
@@ -16,26 +19,46 @@ interface QrLogoUploaderProps {
 export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        onChange({
-          imageSettings: {
-            src: reader.result as string,
-            height: 40,
-            width: 40,
-            excavate: true,
-            opacity: 1,
-            borderRadius: 8,
-            borderSize: 2,
-            borderColor: '#ffffff',
-          },
-        });
-      };
-      reader.readAsDataURL(file);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const loadLogo = (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please choose an image file (PNG, JPG or SVG).');
+      return;
     }
+    if (file.size > MAX_LOGO_BYTES) {
+      toast.error('Logo must be 2MB or smaller.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      onChange({
+        // A logo hides modules, so use the highest error correction level.
+        level: 'H',
+        imageSettings: {
+          src: reader.result,
+          height: 40,
+          width: 40,
+          excavate: true,
+          opacity: 1,
+          borderRadius: 8,
+          borderSize: 2,
+          borderColor: '#ffffff',
+        },
+      });
+    };
+    reader.onerror = () => toast.error('Could not read this image.');
+    reader.readAsDataURL(file);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => loadLogo(e.target.files?.[0]);
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    loadLogo(e.dataTransfer.files[0]);
   };
 
   const removeLogo = () => {
@@ -74,8 +97,26 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
 
       {!config.imageSettings?.src ? (
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Upload logo"
           onClick={() => fileInputRef.current?.click()}
-          className="border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer hover:border-primary-500 hover:bg-primary-50 transition-all duration-200 group"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          className={cn(
+            "border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer hover:border-primary-500 hover:bg-primary-50 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
+            isDragging && "border-primary-500 bg-primary-50"
+          )}
         >
           <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center mb-3 group-hover:bg-primary-100 transition-colors">
             <UploadSimple className="w-6 h-6 text-gray-400 group-hover:text-primary-600"  weight="duotone"/>
@@ -87,6 +128,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
             type="file"
             accept="image/*"
             onChange={handleFileChange}
+            onClick={(e) => e.stopPropagation()}
             className="hidden"
           />
         </div>
@@ -112,10 +154,11 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
-                  <Label>Logo Size</Label>
+                  <Label htmlFor="logo-size">Logo Size</Label>
                   <span className="text-gray-500">{config.imageSettings.width}px</span>
                 </div>
                 <input
+                  id="logo-size"
                   type="range"
                   min="20"
                   max="70"
@@ -130,10 +173,11 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
 
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
-                  <Label>Corner Radius</Label>
+                  <Label htmlFor="logo-radius">Corner Radius</Label>
                   <span className="text-gray-500">{config.imageSettings.borderRadius || 0}px</span>
                 </div>
                 <input
+                  id="logo-radius"
                   type="range"
                   min="0"
                   max="50"
@@ -145,14 +189,15 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
 
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
-                  <Label>Opacity</Label>
-                  <span className="text-gray-500">{Math.round((config.imageSettings.opacity || 1) * 100)}%</span>
+                  <Label htmlFor="logo-opacity">Opacity</Label>
+                  <span className="text-gray-500">{Math.round((config.imageSettings.opacity ?? 1) * 100)}%</span>
                 </div>
                 <input
+                  id="logo-opacity"
                   type="range"
                   min="10"
                   max="100"
-                  value={(config.imageSettings.opacity || 1) * 100}
+                  value={(config.imageSettings.opacity ?? 1) * 100}
                   onChange={(e) => updateImageSettings({ opacity: Number(e.target.value) / 100 })}
                   className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
                 />
@@ -162,10 +207,11 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
-                  <Label>Border Size</Label>
+                  <Label htmlFor="logo-border">Border Size</Label>
                   <span className="text-gray-500">{config.imageSettings.borderSize || 0}px</span>
                 </div>
                 <input
+                  id="logo-border"
                   type="range"
                   min="0"
                   max="10"
@@ -176,9 +222,10 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium">Border Color</Label>
+                <Label htmlFor="logo-border-color" className="text-xs font-medium">Border Color</Label>
                 <div className="flex gap-2">
                   <input
+                    id="logo-border-color"
                     type="color"
                     value={config.imageSettings.borderColor || '#ffffff'}
                     onChange={(e) => updateImageSettings({ borderColor: e.target.value })}
@@ -186,6 +233,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                   />
                   <input
                     type="text"
+                    aria-label="Border color hex"
                     value={config.imageSettings.borderColor || '#ffffff'}
                     onChange={(e) => updateImageSettings({ borderColor: e.target.value })}
                     className="flex-1 rounded-md border border-gray-300 px-3 py-1 text-xs"

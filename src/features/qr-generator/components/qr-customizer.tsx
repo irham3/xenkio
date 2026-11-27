@@ -31,6 +31,8 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
           return (
             <button
               key={tab.id}
+              type="button"
+              aria-pressed={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-all",
@@ -302,7 +304,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
           <div className="space-y-6">
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>FrameCorners Style</Label>
+                <Label>Frame Style</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {(['none', 'simple', 'modern', 'badge'] as const).map((style) => (
                     <button
@@ -326,10 +328,12 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
               {config.frame?.style !== 'none' && (
                 <>
                   <div className="space-y-2">
-                    <Label>FrameCorners Text</Label>
+                    <Label htmlFor="qr-frame-text">Frame Text</Label>
                     <input
+                      id="qr-frame-text"
                       type="text"
-                      value={config.frame?.text}
+                      maxLength={24}
+                      value={config.frame?.text ?? ''}
                       onChange={(e) => onChange({
                         frame: { ...config.frame!, text: e.target.value }
                       })}
@@ -338,11 +342,12 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>FrameCorners Color</Label>
+                    <Label htmlFor="qr-frame-color">Frame Color</Label>
                     <div className="flex gap-2">
                       <input
+                        id="qr-frame-color"
                         type="color"
-                        value={config.frame?.color}
+                        value={config.frame?.color ?? '#000000'}
                         onChange={(e) => onChange({
                           frame: { ...config.frame!, color: e.target.value }
                         })}
@@ -350,7 +355,8 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                       />
                       <input
                         type="text"
-                        value={config.frame?.color}
+                        aria-label="Frame color hex"
+                        value={config.frame?.color ?? '#000000'}
                         onChange={(e) => onChange({
                           frame: { ...config.frame!, color: e.target.value }
                         })}
@@ -367,10 +373,14 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
         {activeTab === 'options' && (
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label>Error Correction Level</Label>
+              <Label htmlFor="qr-error-level">Error Correction Level</Label>
               <select
+                id="qr-error-level"
                 value={config.level}
-                onChange={(e) => onChange({ level: e.target.value as QRConfig['level'] })}
+                onChange={(e) => {
+                  const level = QR_ERROR_LEVELS.find((l) => l.value === e.target.value)?.value;
+                  if (level) onChange({ level });
+                }}
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
               >
                 {QR_ERROR_LEVELS.map((level) => (
@@ -386,9 +396,10 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Margin</Label>
+              <Label htmlFor="qr-include-margin">Margin</Label>
               <div className="flex items-center gap-2">
                 <input
+                  id="qr-include-margin"
                   type="checkbox"
                   checked={config.includeMargin}
                   onChange={(e) => onChange({ includeMargin: e.target.checked })}

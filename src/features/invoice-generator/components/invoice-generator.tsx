@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DownloadSimple, ArrowCounterClockwise, Eye, CaretDown } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 export function InvoiceGenerator() {
     const {
@@ -38,8 +39,15 @@ export function InvoiceGenerator() {
             await generateInvoicePDF(invoiceData, totals, activeColors);
         } catch (error) {
             console.error('Failed to generate PDF:', error);
+            toast.error(error instanceof Error ? error.message : 'Could not create the PDF');
         } finally {
             setIsGenerating(false);
+        }
+    };
+
+    const handleReset = () => {
+        if (window.confirm('Clear the whole invoice, including your company details and logo?')) {
+            resetInvoice();
         }
     };
 
@@ -50,12 +58,13 @@ export function InvoiceGenerator() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 className="text-lg font-bold text-gray-900">Create Your Invoice</h2>
-                        <p className="text-sm text-gray-500">Fill in the details and download as PDF</p>
+                        <p className="text-sm text-gray-500">Your draft is saved in this browser</p>
                     </div>
                     <div className="flex items-center gap-3">
                         {/* Mobile Preview Toggle */}
                         <button
                             onClick={() => setShowMobilePreview(!showMobilePreview)}
+                            aria-expanded={showMobilePreview}
                             className="lg:hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
                         >
                             <Eye className="w-4 h-4"  weight="duotone"/>
@@ -71,7 +80,7 @@ export function InvoiceGenerator() {
                             {isGenerating ? 'Generating...' : 'Download PDF'}
                         </Button>
                         <Button
-                            onClick={resetInvoice}
+                            onClick={handleReset}
                             variant="outline"
                             className="border-gray-300 hover:bg-gray-50"
                         >
@@ -125,7 +134,7 @@ export function InvoiceGenerator() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h3 className="font-semibold text-gray-900">Live Preview</h3>
-                                        <p className="text-xs text-gray-500 mt-0.5">Real-time invoice preview</p>
+                                        <p className="text-xs text-gray-500 mt-0.5">The PDF uses a simpler layout with the same details</p>
                                     </div>
                                     <div
                                         className="w-3 h-3 rounded-full animate-pulse"
@@ -149,7 +158,7 @@ export function InvoiceGenerator() {
 
             {/* Quick Tips */}
             <div className="mt-12 p-6 bg-linear-to-r from-primary-50 to-blue-50 rounded-2xl border border-primary-100">
-                <h3 className="font-semibold text-primary-900 mb-3">💡 Pro Tips</h3>
+                <h3 className="font-semibold text-primary-900 mb-3">Tips</h3>
                 <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-primary-800">
                     <li className="flex items-start gap-2">
                         <span className="text-primary-500 mt-0.5">•</span>
@@ -165,7 +174,7 @@ export function InvoiceGenerator() {
                     </li>
                     <li className="flex items-start gap-2">
                         <span className="text-primary-500 mt-0.5">•</span>
-                        <span>PDF text is selectable and searchable</span>
+                        <span>Latin text stays searchable in the PDF; other scripts are added as images</span>
                     </li>
                 </ul>
             </div>

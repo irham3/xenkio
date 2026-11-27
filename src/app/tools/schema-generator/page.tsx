@@ -6,7 +6,7 @@ import SchemaGeneratorClient from './client';
 const slug = 'schema-generator';
 
 export const metadata: Metadata = {
-    title: 'Schema Markup Generator - Create JSON-LD Structured Data | Xenkio',
+    title: 'Schema Markup Generator',
     description: 'Generate schema markup in JSON-LD format for Organization, Website, Article, and FAQ pages. Runs in your browser.',
     keywords: [
         'schema markup generator',

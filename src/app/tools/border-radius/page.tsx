@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import BorderRadiusClient from './client';
 
 export const metadata: Metadata = {
-  title: 'CSS Border Radius Generator | Create Custom Rounded Corners',
+  title: 'CSS Border Radius Generator',
   description: 'Generate custom CSS border-radius values with a visual editor. Control individual corners, choose units, use presets, and copy CSS code instantly.',
   keywords: ['border radius generator', 'css border radius', 'rounded corners', 'border radius tool', 'css generator', 'border radius preview'],
   openGraph: {

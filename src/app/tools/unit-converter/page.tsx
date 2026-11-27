@@ -7,7 +7,7 @@ const slug = 'unit-converter';
 
 export const metadata: Metadata = {
     title: 'Unit Converter | Free Online Measurement Conversion Tool',
-    description: 'Convert between length, weight, temperature, volume, area, speed, pressure, energy, power, data, and time units. Instant, accurate conversions with real-time results.',
+    description: 'Convert between length, weight, temperature, volume, area, speed, pressure, energy, power, data, and time units.',
     keywords: [
         'unit converter',
         'measurement converter',

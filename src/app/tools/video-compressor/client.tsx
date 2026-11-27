@@ -19,6 +19,17 @@ const VideoCompressor = dynamic(
 export function VideoCompressorClient() {
     return (
         <div className="container mx-auto px-4 py-12 max-w-5xl">
+            {/* Rendered on the server; the tool itself is browser only */}
+            {/* Header */}
+            <div className="text-center space-y-4 mb-12">
+                <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
+                    Video Compressor
+                </h1>
+                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+                    Compress MP4, WebM, MOV videos directly in your browser. <br /> No upload needed, your files stay private.
+                </p>
+            </div>
+
             <VideoCompressor />
         </div>
     )

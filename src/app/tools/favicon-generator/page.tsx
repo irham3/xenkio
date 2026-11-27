@@ -8,7 +8,7 @@ import { FaviconGeneratorClient } from './client';
 const slug = 'favicon-generator';
 
 export const metadata: Metadata = {
-    title: 'Favicon Generator - Create Website Icons (ICO, PNG) Online Free',
+    title: 'Favicon Generator',
     description: 'Free online favicon generator. Convert any image to favicon.ico, Apple touch icons, and Android chrome icons instantly. Customize radius and padding.',
     openGraph: {
         title: 'Favicon Generator | Xenkio',

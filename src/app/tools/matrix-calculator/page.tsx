@@ -6,7 +6,7 @@ import MatrixCalculatorClient from './client';
 const slug = 'matrix-calculator';
 
 export const metadata: Metadata = {
-    title: 'Matrix Calculator - Xenkio',
+    title: 'Matrix Calculator',
     description:
         'Online matrix calculator: transpose, multiplication, inverse, determinant, trace, rank, RREF, and more. Easy to use, runs in browser, no account needed.',
     keywords: [

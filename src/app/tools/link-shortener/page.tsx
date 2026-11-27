@@ -6,7 +6,7 @@ import LinkShortenerClient from './client';
 const slug = 'link-shortener';
 
 export const metadata: Metadata = {
-    title: 'Link Shortener - Create Short URLs Instantly | Xenkio',
+    title: 'Link Shortener - Create Short URLs Instantly',
     description: 'Shorten long URLs into compact, shareable links with optional custom aliases. Free, no account. Your URL is sent to the v.gd service, which hosts the redirect.',
     keywords: [
         'link shortener',

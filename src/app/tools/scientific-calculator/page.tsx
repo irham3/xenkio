@@ -6,8 +6,8 @@ import { notFound } from 'next/navigation';
 const slug = 'scientific-calculator';
 
 export const metadata: Metadata = {
-    title: 'Scientific Calculator | Free Online Calculator with Advanced Functions',
-    description: 'Free scientific calculator with trigonometric, logarithmic, exponential, and factorial functions. Supports DEG/RAD mode, expression history, and keyboard input. No sign-up required.',
+    title: 'Scientific Calculator',
+    description: 'Free scientific calculator with trigonometric, logarithmic, exponential, and factorial functions.',
     keywords: [
         'scientific calculator',
         'online calculator',

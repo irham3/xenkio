@@ -4,7 +4,7 @@ import HtmlFormatterClient from './client';
 
 
 export const metadata: Metadata = {
-  title: 'HTML Formatter & Beautifier | Free Online HTML Prettifier',
+  title: 'HTML Formatter & Beautifier',
   description: 'Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation and attribute wrapping. No signup required.',
   keywords: ['html formatter', 'html beautifier', 'html prettifier', 'format html online', 'beautify html', 'html minifier', 'html code formatter', 'pretty print html', 'html indentation'],
   openGraph: {

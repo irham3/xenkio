@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'event-timekeeper';
 
 export const metadata: Metadata = {
-    title: 'Event Timekeeper - Schedule & Countdown Manager for Events | Xenkio',
+    title: 'Event Timekeeper',
     description: 'Professional event schedule manager with real-time countdown, presenter focus mode, drag-and-drop reordering, and Excel/CSV import. Keep your events on track.',
     openGraph: {
         title: 'Event Timekeeper | Xenkio',

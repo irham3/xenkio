@@ -6,7 +6,7 @@ import TeleprompterClient from './client';
 const slug = 'teleprompter';
 
 export const metadata: Metadata = {
-    title: 'Free Online Teleprompter - Xenkio',
+    title: 'Free Online Teleprompter',
     description:
         'Free online teleprompter with two modes: auto-scroll mode for presentations & recording, or reading mode with page navigation for tablets, mobile, and laptops.',
     keywords: [

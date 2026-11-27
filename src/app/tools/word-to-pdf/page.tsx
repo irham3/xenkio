@@ -5,7 +5,7 @@ import { WordToPdfClient } from './client';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-    title: 'Word to PDF Converter - Convert DOCX to PDF Online Free',
+    title: 'Word to PDF Converter',
     description: 'Convert Word documents (DOCX) to PDF in your browser. Keeps formatting, tables and images. Your file is never uploaded.',
     keywords: ['word to pdf', 'docx to pdf', 'convert word to pdf', 'word converter', 'free pdf converter', 'online word to pdf'],
     openGraph: {

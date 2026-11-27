@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'background-remover';
 
 export const metadata: Metadata = {
-    title: 'AI Background Remover - Remove Background from Image Free',
+    title: 'AI Background Remover',
     description: 'Remove image backgrounds instantly with AI. Free online background remover for JPG, PNG, and WebP images. High precision, no signup required.',
     openGraph: {
         title: 'Free AI Background Remover | Xenkio',

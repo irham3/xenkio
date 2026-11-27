@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import MyIpAddressClient from './client';
 
 export const metadata: Metadata = {
-    title: 'My IP Address — What Is My IP? | Xenkio',
+    title: 'My IP Address — What Is My IP?',
     description: 'Find your public IPv4 and IPv6 address, approximate location, ISP and timezone using third-party IP lookup services. Free, no sign-up.',
     keywords: [
         'what is my ip',

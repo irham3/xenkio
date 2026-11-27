@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import SplitBillClient from './client';
 
 export const metadata: Metadata = {
-    title: 'Advanced Split Bill Calculator | Xenkio',
-    description: 'Split bills unfairly but accurately. Calculate individual shares including tax, service charge, and discounts. Export to PDF and share receipts. 100% Client-Side Private Processing.',
+    title: 'Advanced Split Bill Calculator',
+    description: 'Split bills unfairly but accurately. Calculate individual shares including tax, service charge, and discounts. Export to PDF and share receipts.',
 
     openGraph: {
       title: 'Advanced Split Bill Calculator | Xenkio',

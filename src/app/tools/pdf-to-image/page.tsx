@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import PdfToImageClient from './client';
 
 export const metadata: Metadata = {
-    title: 'PDF to Image Converter | Convert PDF to JPG, PNG Online',
+    title: 'PDF to Image Converter',
     description: 'Convert PDF pages to high-quality images (JPG or PNG) instantly. Secure, client-side conversion requiring no uploads. Free and fast.',
     keywords: ['pdf to image', 'pdf to jpg', 'pdf to png', 'convert pdf', 'online pdf tool', 'pdf converter'],
     openGraph: {

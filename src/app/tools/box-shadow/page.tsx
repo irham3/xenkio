@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import BoxShadowClient from './client';
 
 export const metadata: Metadata = {
-  title: 'Box Shadow Generator | Create CSS Box Shadows Online',
+  title: 'Box Shadow Generator',
   description: 'Create beautiful CSS box shadows with a visual editor. Multiple layers, inset shadows, color and opacity controls, presets, and instant CSS code export.',
   keywords: ['box shadow generator', 'css box shadow', 'shadow generator', 'css shadow', 'box shadow maker', 'css tool', 'shadow editor'],
   openGraph: {

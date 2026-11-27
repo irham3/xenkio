@@ -122,9 +122,9 @@ export function ProtectUnlockForm() {
                     {action === 'protect' ? <Lock className="w-10 h-10"  weight="duotone"/> : <LockOpen className="w-10 h-10"  weight="duotone"/>}
                 </div>
                 <div className="space-y-2">
-                    <h2 className="text-4xl font-bold tracking-tight text-foreground">
+                    <h1 className="text-4xl font-bold tracking-tight text-foreground">
                         {action === 'protect' ? 'Protect PDF File' : 'Unlock PDF File'}
-                    </h2>
+                    </h1>
                     <p className="text-muted-foreground text-lg max-w-lg mx-auto">
                         {action === 'protect'
                             ? 'Encrypt your document with AES-128 and choose what readers may do.'

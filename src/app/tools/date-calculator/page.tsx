@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'date-calculator';
 
 export const metadata: Metadata = {
-    title: 'Date Calculator | Free Online Date Difference & Add/Subtract Tool',
+    title: 'Date Calculator',
     description:
         'Calculate the exact difference between two dates in years, months, days, hours, and minutes. Add or subtract days, weeks, months, or years from any date.',
     keywords: [

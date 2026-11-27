@@ -7,7 +7,7 @@ import RunningTextClient from './client';
 const slug = 'running-text';
 
 export const metadata: Metadata = {
-    title: 'Running Text / Marquee Display - Xenkio',
+    title: 'Running Text / Marquee Display',
     description:
         'Create animated scrolling running text with strobe effects, blink mode, custom colors, speed controls, and fullscreen display. Free and browser-based.',
     keywords: [

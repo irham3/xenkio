@@ -6,8 +6,8 @@ import DnsLookupClient from './client';
 const slug = 'dns-lookup';
 
 export const metadata: Metadata = {
-    title: 'DNS Lookup — Query DNS Records Online | Xenkio',
-    description: 'Look up DNS records for any domain instantly. Query A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR records using Cloudflare DNS-over-HTTPS. Free, no sign-up; queries go to cloudflare-dns.com.',
+    title: 'DNS Lookup — Query DNS Records Online',
+    description: 'Look up DNS records for any domain instantly. Query A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR records using Cloudflare DNS-over-HTTPS.',
     keywords: [
         'dns lookup',
         'dns records',

@@ -4,8 +4,8 @@ import UnixTimestampClient from './client';
 
 
 export const metadata: Metadata = {
-  title: 'Unix Timestamp Converter | Epoch Time to Date Online Tool',
-  description: 'Convert Unix timestamps to human-readable dates and vice versa. Supports seconds and milliseconds, multiple timezones, and various date formats. Free online tool.',
+  title: 'Unix Timestamp Converter',
+  description: 'Convert Unix timestamps to human-readable dates and vice versa. Supports seconds and milliseconds, multiple timezones, and various date formats.',
   keywords: [
     'unix timestamp',
     'epoch converter',

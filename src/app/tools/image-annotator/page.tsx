@@ -4,7 +4,7 @@ import ImageAnnotatorClient from './client';
 export const metadata: Metadata = {
     title: 'Image Annotator | Free Online Image Markup Tool',
     description:
-        'Annotate images directly in your browser with arrows, shapes, text, and freehand drawing. Upload or paste an image and download the annotated result. 100% private — no file is ever uploaded.',
+        'Annotate images directly in your browser with arrows, shapes, text, and freehand drawing. Upload or paste an image and download the annotated result.',
     keywords: [
         'image annotator',
         'annotate image',

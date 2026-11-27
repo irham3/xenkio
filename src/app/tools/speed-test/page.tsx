@@ -6,7 +6,7 @@ import SpeedTestClient from './client';
 const slug = 'speed-test';
 
 export const metadata: Metadata = {
-    title: 'Internet Speed Test — Check Download, Upload & Ping | Xenkio',
+    title: 'Internet Speed Test — Check Download, Upload & Ping',
     description:
         'Measure download speed, upload speed, ping, and jitter from your browser against Cloudflare speed test servers. No sign-up required.',
     keywords: [

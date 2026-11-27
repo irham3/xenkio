@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'time-complexity-calculator';
 
 export const metadata: Metadata = {
-    title: 'Time Complexity Calculator | Analyze Big O Notation Online',
+    title: 'Time Complexity Calculator',
     description:
         'Estimate the time and space complexity of your algorithm from its loops, recursion, and divide-and-conquer patterns, with an explanation of each finding.',
     keywords: [

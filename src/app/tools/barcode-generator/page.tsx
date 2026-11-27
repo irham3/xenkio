@@ -4,7 +4,7 @@ import { BarcodeGeneratorClient } from './client';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-    title: 'Free Barcode Generator - Create Custom Barcodes Online | Xenkio',
+    title: 'Free Barcode Generator',
     description: 'Generate customizable barcodes in various formats including CODE128, EAN13, and UPC. Download as PNG or SVG instantly.',
     keywords: ['barcode generator', 'free barcode maker', 'online barcode', 'code128 generator', 'ean13 generator', 'upc generator'],
     openGraph: {

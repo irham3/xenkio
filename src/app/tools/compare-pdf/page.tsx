@@ -2,9 +2,9 @@ import { Metadata } from 'next';
 import ComparePdfClient from './client';
 
 export const metadata: Metadata = {
-    title: 'Compare PDF Online Free — Visual Ghosting & Pixel Diff',
+    title: 'Compare PDF Online Free',
     description:
-        'Compare two PDF files side-by-side with pixel-perfect accuracy. Visual ghosting overlay, red-glow pixel diff, and multi-page navigation. 100% browser-based — files never leave your device.',
+        'Compare two PDF files side-by-side with pixel-perfect accuracy. Visual ghosting overlay, red-glow pixel diff, and multi-page navigation.',
     keywords: [
         'compare pdf',
         'pdf comparison',

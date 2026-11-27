@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import GradientGeneratorClient from './client';
 
 export const metadata: Metadata = {
-  title: 'CSS Gradient Generator | Create Beautiful Gradients Online',
+  title: 'CSS Gradient Generator',
   description: 'Create beautiful CSS gradients with a visual editor. Linear, radial, and conic gradients with color stops, presets, and instant CSS code export.',
   keywords: ['gradient generator', 'css gradient', 'linear gradient', 'radial gradient', 'conic gradient', 'gradient maker', 'css background'],
   openGraph: {

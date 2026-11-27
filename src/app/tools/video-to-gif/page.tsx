@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'video-to-gif';
 
 export const metadata: Metadata = {
-    title: 'Video to GIF Converter | Free Online, No Upload Required',
+    title: 'Video to GIF Converter',
     description: 'Convert video files (MP4, WebM, MOV) to animated GIFs directly in your browser. Trim clips, adjust FPS and resolution. No upload, no watermark, 100% private.',
     keywords: [
         'video to gif',

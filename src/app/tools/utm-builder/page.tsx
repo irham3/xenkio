@@ -6,7 +6,7 @@ import UTMBuilderClient from './client';
 const slug = 'utm-builder';
 
 export const metadata: Metadata = {
-    title: 'UTM Builder - Create Campaign Tracking URLs Instantly | Xenkio',
+    title: 'UTM Builder - Create Campaign Tracking URLs Instantly',
     description: 'Build UTM parameters for campaign URLs in seconds. Add source, medium, campaign, term, content, and campaign ID with instant preview, copy, and export.',
     keywords: [
         'utm builder',

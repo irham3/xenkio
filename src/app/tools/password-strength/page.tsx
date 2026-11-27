@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import PasswordStrengthClient from './client';
 
 export const metadata: Metadata = {
-    title: 'Password Strength Checker - Test Security & Crack Time',
+    title: 'Password Strength Checker',
     description: 'Analyze your password security instantly. Check entropy, crack time estimation, and get actionable tips to improve your password strength.',
     openGraph: {
         title: 'Password Strength Checker | Xenkio',

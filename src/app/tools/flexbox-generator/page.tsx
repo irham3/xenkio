@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import FlexboxGeneratorClient from './client';
 
 export const metadata: Metadata = {
-  title: 'CSS Flexbox Generator | Visual Flexbox Layout Builder',
+  title: 'CSS Flexbox Generator',
   description: 'Create CSS flexbox layouts visually with a live preview. Configure flex direction, wrapping, alignment, gap, and item properties. Copy CSS code instantly.',
   keywords: ['flexbox generator', 'css flexbox', 'flexbox layout', 'css layout tool', 'flexbox builder', 'css tool', 'flex container'],
   openGraph: {

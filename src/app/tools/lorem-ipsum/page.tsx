@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import LoremIpsumClient from './client';
 
 export const metadata: Metadata = {
-  title: 'Lorem Ipsum Generator | Free Placeholder Text Generator Online',
+  title: 'Lorem Ipsum Generator',
   description: 'Generate lorem ipsum placeholder text in paragraphs, sentences, or words. Customize length and format for your design and development projects.',
   keywords: ['lorem ipsum generator', 'placeholder text', 'dummy text', 'lorem ipsum', 'filler text', 'text generator'],
   openGraph: {

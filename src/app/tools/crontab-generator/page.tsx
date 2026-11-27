@@ -6,8 +6,8 @@ import CrontabGeneratorClient from './client';
 const slug = 'crontab-generator';
 
 export const metadata: Metadata = {
-    title: 'Crontab Generator & Parser - Xenkio',
-    description: 'Build cron expressions visually or parse existing ones into human-readable format. Supports all standard cron fields with presets, validation, and next execution preview.',
+    title: 'Crontab Generator & Parser',
+    description: 'Build cron expressions visually or parse existing ones into human-readable format.',
     keywords: [
         'crontab generator',
         'cron expression generator',

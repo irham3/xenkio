@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import SqlFormatterClient from './client';
 
 export const metadata: Metadata = {
-    title: 'SQL Formatter & Beautifier | Free Online SQL Prettifier',
+    title: 'SQL Formatter & Beautifier',
     description: 'Format, beautify, and clean up SQL queries instantly. Supports MySQL, PostgreSQL, SQLite, SQL Server, Oracle PL/SQL, and more. 100% client-side.',
     keywords: ['sql formatter', 'sql beautifier', 'format sql online', 'sql prettifier', 'mysql formatter', 'postgresql formatter', 'sql indent', 'sql query formatter'],
     openGraph: {

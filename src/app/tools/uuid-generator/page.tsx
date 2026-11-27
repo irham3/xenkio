@@ -9,8 +9,8 @@ import UUIDGeneratorClient from './client';
 const slug = 'uuid-generator';
 
 export const metadata: Metadata = {
-    title: 'UUID/GUID Generator (v1-v7) - Xenkio',
-    description: 'Generate secure and RFC-compliant UUIDs (v1, v3, v4, v5, v6, v7). Supports bulk generation, custom formatting, and deterministic IDs. Fast, free, and privacy-focused.',
+    title: 'UUID/GUID Generator (v1-v7)',
+    description: 'Generate secure and RFC-compliant UUIDs (v1, v3, v4, v5, v6, v7). Supports bulk generation, custom formatting, and deterministic IDs.',
     keywords: [
         'uuid generator',
         'guid generator',

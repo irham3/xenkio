@@ -6,7 +6,7 @@ import { DeviceMobile, Shield, Lightning } from '@phosphor-icons/react/dist/ssr'
 
 
 export const metadata: Metadata = {
-    title: 'Free QR Code Reader Online | Scan QR from Image or Camera',
+    title: 'Free QR Code Reader Online',
     description: 'Instantly scan and decode QR codes from your camera or uploaded images. Secure, fast, and works in your browser without any data leaving your device.',
     keywords: ['qr code reader', 'scan qr code online', 'qr code scanner', 'online qr scanner', 'read qr code from image', 'camera qr scanner'],
     openGraph: {

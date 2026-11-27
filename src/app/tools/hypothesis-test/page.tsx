@@ -6,7 +6,7 @@ import HypothesisTestClient from './client';
 const slug = 'hypothesis-test';
 
 export const metadata: Metadata = {
-    title: 'Statistical Hypothesis Test - Xenkio',
+    title: 'Statistical Hypothesis Test',
     description:
         'Online statistical hypothesis test calculator: t-test, z-test, chi-square, ANOVA, Pearson correlation. Paste data from Excel, processed in browser, no upload.',
     keywords: [

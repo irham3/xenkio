@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import CssTriangleClient from './client';
 
 export const metadata: Metadata = {
-  title: 'CSS Triangle Generator | Create CSS Triangles Online',
+  title: 'CSS Triangle Generator',
   description: 'Create CSS triangles and arrows without images. Choose direction, size, and color with live preview and instant CSS code export.',
   keywords: ['css triangle', 'css triangle generator', 'css arrow', 'border triangle', 'css shapes', 'triangle maker', 'css border trick'],
   openGraph: {

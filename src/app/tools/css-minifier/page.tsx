@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import CssMinifierClient from './client';
 
 export const metadata: Metadata = {
-  title: 'CSS Minifier & Beautifier | Free Online CSS Compressor',
+  title: 'CSS Minifier & Beautifier',
   description: 'Minify and beautify CSS code instantly. Free online tool that removes comments, whitespace, and optimizes your stylesheets for production. No signup required.',
   keywords: ['css minifier', 'css compressor', 'minify css online', 'css beautifier', 'css formatter', 'compress css', 'optimize css', 'reduce css file size'],
   openGraph: {

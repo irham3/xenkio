@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 const slug = 'face-anonymizer';
 
 export const metadata: Metadata = {
-    title: 'Face Anonymizer — Blur or Pixelate Faces Online Free',
+    title: 'Face Anonymizer',
     description:
         'Automatically detect and anonymize faces in photos. Apply blur or pixelate effect to all faces or only selected ones. 100% free, runs entirely in your browser.',
     keywords: [

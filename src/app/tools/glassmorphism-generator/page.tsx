@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import GlassmorphismGeneratorClient from './client';
 
 export const metadata: Metadata = {
-  title: 'Glassmorphism Generator | Create Glass UI Effects Online',
+  title: 'Glassmorphism Generator',
   description: 'Create beautiful glassmorphism effects with live preview. Adjust blur, opacity, saturation, border, and export CSS code instantly.',
   keywords: ['glassmorphism generator', 'glass ui', 'css glassmorphism', 'frosted glass css', 'backdrop filter', 'glass effect generator', 'css tool'],
   openGraph: {

@@ -6,7 +6,7 @@ import { DocToMdClient } from './client';
 const slug = 'doc-to-md';
 
 export const metadata: Metadata = {
-    title: 'Document to Markdown Converter Online - Convert PDF, Word, Excel to MD',
+    title: 'Document to Markdown Converter Online',
     description: 'Convert PDF, Microsoft Word (DOCX), Excel (XLSX), PPTX and more to Markdown (MD) online. Free browser-based conversion without uploading files.',
     keywords: ['document to markdown', 'pdf to md', 'word to md', 'docx to markdown', 'excel to markdown', 'markdown converter'],
     openGraph: {

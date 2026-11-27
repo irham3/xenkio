@@ -6,7 +6,7 @@ import HttpStatusCheckerClient from './client';
 const slug = 'http-status-checker';
 
 export const metadata: Metadata = {
-    title: 'HTTP Status Code Checker | Check URL Response & Headers - Xenkio',
+    title: 'HTTP Status Code Checker',
     description:
         'Check the HTTP status code, redirect chain and response headers of a public URL through a third-party checker, or directly from your browser for CORS-enabled sites.',
     keywords: [

@@ -6,7 +6,7 @@ import { Shield, Lightning, HardDrive } from '@phosphor-icons/react/dist/ssr';
 
 
 export const metadata: Metadata = {
-    title: 'Free Zip Extractor Online | Unzip Files in Your Browser',
+    title: 'Free Zip Extractor Online',
     description: 'Instantly extract and unzip files from ZIP archives online. Private and fast, for archives up to 1 GB. Works entirely in your browser.',
     keywords: ['zip extractor', 'unzip files online', 'extract zip', 'online zip opener', 'free zip extractor'],
     openGraph: {

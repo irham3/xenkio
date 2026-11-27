@@ -6,9 +6,9 @@ import { notFound } from 'next/navigation';
 const slug = 'pdf-reader';
 
 export const metadata: Metadata = {
-    title: 'PDF Reader with Hand Gesture Navigation | Free Online AI PDF Viewer',
+    title: 'PDF Reader with Hand Gesture Navigation',
     description:
-        'Read PDF documents in your browser with AI-powered hand gesture page navigation. Swipe your hand in front of your camera to flip pages. No uploads, 100% private.',
+        'Read PDF documents in your browser with AI-powered hand gesture page navigation. Swipe your hand in front of your camera to flip pages.',
     keywords: [
         'pdf reader',
         'pdf viewer online',

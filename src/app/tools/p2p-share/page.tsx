@@ -6,7 +6,7 @@ import P2PShareClient from './client';
 const slug = 'p2p-share';
 
 export const metadata: Metadata = {
-    title: 'P2P Local Data Transfer - Xenkio',
+    title: 'P2P Local Data Transfer',
     description:
         'Send text and files between two browsers with peer-to-peer WebRTC. No uploads or accounts; a public broker and STUN server only set up the connection.',
     keywords: [

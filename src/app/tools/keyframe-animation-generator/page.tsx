@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import KeyframeAnimationGeneratorClient from './client';
 
 export const metadata: Metadata = {
-  title: 'CSS Keyframe Animation Generator | Create Animations Online',
+  title: 'CSS Keyframe Animation Generator',
   description:
     'Create CSS keyframe animations visually. Define keyframes, set easing, duration, delay, and direction — then copy the @keyframes CSS code instantly.',
   keywords: [

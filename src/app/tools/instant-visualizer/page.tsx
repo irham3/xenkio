@@ -3,7 +3,7 @@ import InstantVisualizerClient from './client';
 import { ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 
 export const metadata: Metadata = {
-    title: 'Instant Visualizer | Quick Data Dashboard from Pasted Data',
+    title: 'Instant Visualizer',
     description: 'Paste tabular data from Excel or CSV and instantly get interactive charts, KPI cards, and data insights — no setup needed.',
     keywords: [
         'instant visualizer',

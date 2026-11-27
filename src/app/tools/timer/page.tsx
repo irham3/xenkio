@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'timer';
 
 export const metadata: Metadata = {
-    title: 'Event Timer & Countdown - Professional Time Management Tool',
+    title: 'Event Timer & Countdown',
     description: 'A countdown timer for a fixed duration or a target date and time, with presets, an alarm sound, fullscreen display, and progress that survives a reload.',
     openGraph: {
         title: 'Event Timer & Countdown | Xenkio',

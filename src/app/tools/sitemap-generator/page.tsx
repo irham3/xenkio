@@ -6,7 +6,7 @@ import SitemapGeneratorClient from './client';
 const slug = 'sitemap-generator';
 
 export const metadata: Metadata = {
-    title: 'Sitemap Generator - Create XML Sitemap Instantly | Xenkio',
+    title: 'Sitemap Generator - Create XML Sitemap Instantly',
     description: 'Generate valid XML sitemaps for search engines in seconds. Add URLs, set priority and change frequency, then copy or download sitemap.xml locally.',
     keywords: [
         'sitemap generator',

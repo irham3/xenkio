@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'wifi-qr-code';
 
 export const metadata: Metadata = {
-    title: 'WiFi QR Code Generator - Share WiFi Access Instantly | Xenkio',
+    title: 'WiFi QR Code Generator',
     description: 'Create QR codes to share WiFi access without typing passwords. Supports WPA, WPA2, WPA3, WEP, and open networks. Free and secure.',
     keywords: ['wifi qr code', 'wifi qr generator', 'share wifi', 'wifi password qr', 'qr code wifi', 'wifi sharing'],
     openGraph: {

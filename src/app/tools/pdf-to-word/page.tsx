@@ -8,7 +8,7 @@ import { PdfToWordClient } from './client';
 const slug = 'pdf-to-word';
 
 export const metadata: Metadata = {
-    title: 'PDF to Word Converter Online Free - Convert PDF to Editable DOCX',
+    title: 'PDF to Word Converter Online Free',
     description: 'Convert PDF to Word documents online for free. Keeps bold, italic, font sizes and tables, with OCR for scanned pages. Your file stays on your device.',
     keywords: ['pdf to word', 'convert pdf to docx', 'pdf converter', 'pdf to word online', 'free pdf converter', 'pdf to editable word'],
     openGraph: {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { VideoCompressorClient } from './client'
 
 export const metadata: Metadata = {
-    title: 'Video Compressor | Reduce Video File Size Online Free',
+    title: 'Video Compressor',
     description: 'Compress MP4, WebM, MOV video files online for free. Reduce file size while maintaining quality. No watermarks, no file limits, 100% private.',
     keywords: 'video compressor, compress video, reduce video size, mp4 compressor, online video compressor, free video compressor',
     openGraph: {

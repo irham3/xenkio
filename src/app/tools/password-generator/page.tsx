@@ -8,8 +8,8 @@ import { notFound } from 'next/navigation';
 const slug = 'password-generator';
 
 export const metadata: Metadata = {
-  title: 'Strong Password Generator - Create Secure & Random Passwords',
-  description: 'Generate customizable, cryptographically secure passwords instantly. Features include adjustable length, symbols, numbers, and ambiguous character exclusion. Best free random password generator.',
+  title: 'Strong Password Generator',
+  description: 'Generate customizable, cryptographically secure passwords instantly. Features include adjustable length, symbols, numbers, and ambiguous character exclusion.',
   keywords: ['password generator', 'random password generator', 'secure password', 'password strength checker', 'strong password', 'google password generator', 'password security'],
   openGraph: {
     title: 'Strong Password Generator | Xenkio',

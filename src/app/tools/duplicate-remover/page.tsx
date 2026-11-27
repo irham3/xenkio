@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import DuplicateRemoverClient from './client';
 
 export const metadata: Metadata = {
-  title: 'Duplicate Line Remover | Remove Duplicate Lines Online',
+  title: 'Duplicate Line Remover',
   description: 'Remove duplicate lines from text instantly. Options for case sensitivity, trimming, empty line removal, and sorting. Free online duplicate line remover.',
   keywords: ['duplicate line remover', 'remove duplicates', 'unique lines', 'text cleaner', 'deduplicate text'],
   openGraph: {

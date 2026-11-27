@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import JsMinifierClient from './client';
 
 export const metadata: Metadata = {
-  title: 'JavaScript Minifier & Beautifier | Free Online JS Compressor',
+  title: 'JavaScript Minifier & Beautifier',
   description: 'Minify and beautify JavaScript code instantly. Free online tool that removes comments and whitespace without renaming your variables. No signup required.',
   keywords: ['javascript minifier', 'js compressor', 'minify javascript online', 'js beautifier', 'js formatter', 'compress javascript', 'optimize javascript', 'reduce js file size'],
   openGraph: {

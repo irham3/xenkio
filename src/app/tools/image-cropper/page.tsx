@@ -6,7 +6,7 @@ import ImageCropperClient from './client';
 
 export const metadata: Metadata = {
     title: 'Image Crop & Rotate | Free Online Photo Tool',
-    description: 'Crop and rotate images online with custom aspect ratios, freehand selection, and precise controls. Support for JPG, PNG, WebP. No upload required - works locally.',
+    description: 'Crop and rotate images online with custom aspect ratios, freehand selection, and precise controls. Support for JPG, PNG, WebP.',
     keywords: ['image crop', 'image rotate', 'crop image', 'rotate image', 'photo editor', 'crop jpg', 'crop png'],
     openGraph: {
         title: 'Image Crop & Rotate | Free Online Tool',

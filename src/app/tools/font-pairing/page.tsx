@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'font-pairing';
 
 export const metadata: Metadata = {
-    title: 'Font Pairing Tool | Find Perfect Google Font Combinations',
+    title: 'Font Pairing Tool',
     description: 'Discover beautiful Google Font pairings for your designs. Preview combinations in real-time, copy CSS snippets, and find the perfect typography for headings and body text.',
     keywords: 'font pairing, google fonts, font combination, typography tool, font matcher, heading body font, web fonts, css fonts',
     openGraph: {

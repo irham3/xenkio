@@ -6,7 +6,7 @@ import MetaTagGeneratorClient from './client';
 const slug = 'meta-tag-generator';
 
 export const metadata: Metadata = {
-    title: 'Meta Tag Generator: SEO, Open Graph & Twitter Card Tags | Xenkio',
+    title: 'Meta Tag Generator',
     description: 'Generate HTML meta tags, Open Graph tags and Twitter/X Card tags in one place, with Google, Facebook and X previews. Free and runs in your browser.',
     keywords: [
         'meta tag generator',

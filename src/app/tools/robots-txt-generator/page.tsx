@@ -6,7 +6,7 @@ import RobotsTxtGeneratorClient from './client';
 const slug = 'robots-txt-generator';
 
 export const metadata: Metadata = {
-    title: 'Robots.txt Generator - Create robots.txt Instantly | Xenkio',
+    title: 'Robots.txt Generator - Create robots.txt Instantly',
     description: 'Generate robots.txt files visually with presets for WordPress, e-commerce, and AI bot blocking. Download instantly — free, fast, and privacy-focused.',
     keywords: [
         'robots.txt generator',

@@ -6,9 +6,9 @@ import HtmlViewerClient from './client';
 const slug = 'html-viewer';
 
 export const metadata: Metadata = {
-    title: 'HTML Viewer & Live Code Editor - Xenkio',
+    title: 'HTML Viewer & Live Code Editor',
     description:
-        'Paste HTML, CSS, and JavaScript code and see the live rendered result instantly. Manage multiple files, toggle between single and multi-file modes — all in your browser.',
+        'Paste HTML, CSS, and JavaScript code and see the live rendered result instantly.',
     keywords: [
         'html viewer',
         'html preview',

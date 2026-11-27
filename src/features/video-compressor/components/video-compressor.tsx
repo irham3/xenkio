@@ -132,16 +132,6 @@ export function VideoCompressor() {
 
     return (
         <div className="w-full max-w-5xl mx-auto space-y-8">
-            {/* Header */}
-            <div className="text-center space-y-4 mb-12">
-                <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
-                    Video Compressor
-                </h1>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                    Compress MP4, WebM, MOV videos directly in your browser. <br /> No upload needed, your files stay private.
-                </p>
-            </div>
-
             {/* Engine Loading State */}
             {isLoading && downloadProgress && (
                 <div className="bg-white border border-gray-200 rounded-2xl p-8 space-y-5">

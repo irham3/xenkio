@@ -4,7 +4,7 @@ import { ImageCompressorClient } from "./client"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Image Compressor | Xenkio Tools",
+  title: "Image Compressor",
   description: "Compress your images securely in the browser. Reduce file size without losing quality for better web performance and SEO.",
 
   openGraph: {

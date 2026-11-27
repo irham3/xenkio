@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import ContrastCheckerClient from './client';
 
 export const metadata: Metadata = {
-  title: 'Color Contrast Checker | WCAG Accessibility Compliance Tool',
+  title: 'Color Contrast Checker',
   description: 'Check color contrast ratio for WCAG 2.1 AA and AAA compliance. Ensure your text is readable and accessible for all users.',
   keywords: ['contrast checker', 'wcag', 'color contrast', 'accessibility', 'a11y', 'contrast ratio', 'web accessibility'],
   openGraph: {

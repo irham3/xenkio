@@ -8,7 +8,7 @@ import { ImageConverterClient } from './client';
 const slug = 'image-converter';
 
 export const metadata: Metadata = {
-    title: 'Image Converter - Convert JPG, PNG, WebP, GIF Online Free',
+    title: 'Image Converter',
     description: 'Free online image converter. Convert images between JPG, PNG, WebP, and BMP formats. Batch processing and client-side privacy.',
     openGraph: {
         title: 'Image Converter | Xenkio',

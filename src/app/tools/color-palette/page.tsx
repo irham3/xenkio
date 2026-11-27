@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'color-palette';
 
 export const metadata: Metadata = {
-    title: 'Color Palette Generator | Create Beautiful Color Schemes',
+    title: 'Color Palette Generator',
     description: 'Generate harmonious color palettes for your designs instantly. Lock colors, copy HEX codes, and export to CSS or JSON. A free tool for designers and developers.',
     keywords: 'color palette generator, color scheme, color picker, hex code generator, design tools, css variables generator',
     openGraph: {

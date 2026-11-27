@@ -8,7 +8,7 @@ import { ProtectUnlockClient } from './client';
 const slug = 'protect-unlock-pdf';
 
 export const metadata: Metadata = {
-    title: 'Protect & Unlock PDF - Encrypt or Decrypt PDF Files Online',
+    title: 'Protect & Unlock PDF',
     description: 'Secure your PDF with passwords or remove restrictions instantly. Free online tool to protect and unlock PDF documents. Fast, private, and secure.',
     keywords: ['protect pdf', 'unlock pdf', 'encrypt pdf', 'decrypt pdf', 'pdf security', 'password protect pdf', 'remove pdf password'],
     openGraph: {

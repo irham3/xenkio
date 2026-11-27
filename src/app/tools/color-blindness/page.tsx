@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import ColorBlindnessClient from './client';
 
 export const metadata: Metadata = {
-  title: 'Color Blindness Simulator | Test Designs for Color Vision Deficiency',
+  title: 'Color Blindness Simulator',
   description:
     'Simulate how your designs look to people with color blindness. Test for protanopia, deuteranopia, tritanopia and more. Free accessibility testing tool.',
   keywords: [

@@ -8,7 +8,7 @@ import { notFound } from 'next/navigation';
 const slug = 'invoice-generator';
 
 export const metadata: Metadata = {
-    title: 'Free Invoice Generator - Create Professional PDF Invoices Online',
+    title: 'Free Invoice Generator',
     description: 'Generate professional invoices instantly with our free invoice generator. Add items, taxes, discounts, and download as PDF. No sign-up required.',
     keywords: ['invoice generator', 'free invoice maker', 'online invoice', 'pdf invoice generator', 'invoice template', 'create invoice online', 'professional invoice'],
     openGraph: {

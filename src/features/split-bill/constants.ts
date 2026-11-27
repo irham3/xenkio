@@ -1,14 +1,14 @@
 import { Currency } from './types';
 
 export const POPULAR_CURRENCIES: Currency[] = [
-    { code: 'IDR', symbol: 'Rp', name: 'Rupiah' },
-    { code: 'USD', symbol: '$', name: 'US Dollar' },
-    { code: 'EUR', symbol: '€', name: 'Euro' },
-    { code: 'GBP', symbol: '£', name: 'British Pound' },
-    { code: 'JPY', symbol: '¥', name: 'Japanese Yen' },
-    { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar' },
-    { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit' },
-    { code: 'AUD', symbol: 'A$', name: 'Australian Dollar' },
+    { code: 'IDR', symbol: 'Rp', name: 'Rupiah', decimals: 0 },
+    { code: 'USD', symbol: '$', name: 'US Dollar', decimals: 2 },
+    { code: 'EUR', symbol: '€', name: 'Euro', decimals: 2 },
+    { code: 'GBP', symbol: '£', name: 'British Pound', decimals: 2 },
+    { code: 'JPY', symbol: '¥', name: 'Japanese Yen', decimals: 0 },
+    { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar', decimals: 2 },
+    { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit', decimals: 2 },
+    { code: 'AUD', symbol: 'A$', name: 'Australian Dollar', decimals: 2 },
 ];
 
 export const AVATAR_COLORS = [

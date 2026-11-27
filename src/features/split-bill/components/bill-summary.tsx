@@ -1,20 +1,19 @@
-import { BillSummary as BillSummaryType, Currency } from '../types';
-import { DownloadSimple, Users, Calculator, Info } from '@phosphor-icons/react/dist/ssr';
+import type { BillSummary as BillSummaryType, Currency, PaymentInfo } from '../types';
+import { formatMoney as formatCurrency } from '../lib/split-math';
+import { DownloadSimple, ShareNetwork, Users, Calculator, Info } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface BillSummaryProps {
     summary: BillSummaryType;
     currency: Currency;
+    isExporting: boolean;
     onExportPdf: () => void;
-    paymentInfo?: {
-        method: string;
-        accountName: string;
-        accountNumber: string;
-    };
+    onShare: () => void;
+    paymentInfo: PaymentInfo;
 }
 
-export function BillSummary({ summary, currency, onExportPdf, paymentInfo }: BillSummaryProps) {
+export function BillSummary({ summary, currency, isExporting, onExportPdf, onShare, paymentInfo }: BillSummaryProps) {
     if (summary.peopleSummaries.length === 0 && summary.subtotal === 0) {
         return (
             <div className="bg-white rounded-xl border-2 border-dashed border-gray-100 p-12 text-center h-full flex flex-col items-center justify-center space-y-4">
@@ -24,16 +23,18 @@ export function BillSummary({ summary, currency, onExportPdf, paymentInfo }: Bil
                 <div className="max-w-xs mx-auto">
                     <h4 className="font-bold text-gray-900 text-lg">No Results Yet</h4>
                     <p className="text-sm text-gray-500 mt-2">
-                        Add people and items to see the magic happen. Your final breakdown will appear here.
+                        Add people and items. Each person&apos;s share will appear here.
                     </p>
                 </div>
             </div>
         );
     }
 
-    const formatMoney = (amount: number) => {
-        return `${currency.symbol}${amount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
-    };
+    const formatMoney = (amount: number) => formatCurrency(amount, currency);
+    const cannotExport = summary.peopleSummaries.length === 0 || summary.grandTotal === 0;
+    const itemCount = new Set(
+        summary.peopleSummaries.flatMap((ps) => ps.items.map((pi) => pi.item.id))
+    ).size + summary.unassigned.itemCount;
 
     return (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full">
@@ -49,19 +50,37 @@ export function BillSummary({ summary, currency, onExportPdf, paymentInfo }: Bil
                     </p>
                 </div>
 
-                <Button
-                    onClick={onExportPdf}
-                    disabled={summary.grandTotal === 0}
-                    variant="outline"
-                    className="h-9 border-primary-200 hover:bg-primary-50 hover:text-primary-700 font-semibold"
-                >
-                    <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
-                    Export PDF
-                </Button>
+                <div className="flex gap-2">
+                    <Button
+                        onClick={onShare}
+                        disabled={cannotExport}
+                        variant="outline"
+                        className="h-9 border-primary-200 hover:bg-primary-50 hover:text-primary-700 font-semibold"
+                    >
+                        <ShareNetwork className="w-4 h-4 mr-2" weight="duotone" />
+                        Share
+                    </Button>
+                    <Button
+                        onClick={onExportPdf}
+                        disabled={cannotExport || isExporting}
+                        variant="outline"
+                        className="h-9 border-primary-200 hover:bg-primary-50 hover:text-primary-700 font-semibold"
+                    >
+                        <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                        {isExporting ? 'Exporting' : 'Export PDF'}
+                    </Button>
+                </div>
             </div>
 
             <div className="flex-1 overflow-auto p-5">
                 <div className="space-y-4">
+                    {summary.unassigned.total > 0 && (
+                        <p role="status" className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-100 rounded-lg p-3">
+                            {formatMoney(summary.unassigned.total)} is not covered: {summary.unassigned.itemCount}{' '}
+                            {summary.unassigned.itemCount === 1 ? 'item has' : 'items have'} nobody assigned.
+                        </p>
+                    )}
+
                     {summary.peopleSummaries.map((ps) => (
                         <div key={ps.person.id} className="bg-white border text-left border-gray-100 rounded-xl p-4 shadow-sm relative overflow-hidden group">
                             <div className="absolute top-0 left-0 bottom-0 w-1 bg-gray-100 group-hover:bg-primary-400 transition-colors" />
@@ -83,8 +102,8 @@ export function BillSummary({ summary, currency, onExportPdf, paymentInfo }: Bil
                             {ps.items.length > 0 && (
                                 <div className="mt-3 bg-gray-50 p-3 rounded-lg border border-gray-100">
                                     <div className="space-y-2">
-                                        {ps.items.map((pi, idx) => (
-                                            <div key={idx} className="flex justify-between items-center text-xs">
+                                        {ps.items.map((pi) => (
+                                            <div key={pi.item.id} className="flex justify-between items-center text-xs">
                                                 <div className="flex items-center gap-1.5 truncate pr-2 w-2/3">
                                                     <span className="text-gray-400 font-medium">1/{pi.item.splitAmong.length}</span>
                                                     <span className="font-semibold text-gray-700 truncate">{pi.item.name}</span>
@@ -143,12 +162,12 @@ export function BillSummary({ summary, currency, onExportPdf, paymentInfo }: Bil
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
-                                            <button className="text-gray-500 hover:text-gray-300">
+                                            <button type="button" aria-label="Total breakdown" className="text-gray-400 hover:text-gray-200">
                                                 <Info className="w-4 h-4"  weight="duotone"/>
                                             </button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top" className="text-xs max-w-xs">
-                                            Includes Tax ({formatMoney(summary.taxTotal)}), SVC ({formatMoney(summary.serviceChargeTotal)}), minus Diskon ({formatMoney(summary.discountTotal)})
+                                            Includes Tax ({formatMoney(summary.taxTotal)}), SVC ({formatMoney(summary.serviceChargeTotal)}), minus Discount ({formatMoney(summary.discountTotal)})
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
@@ -156,12 +175,12 @@ export function BillSummary({ summary, currency, onExportPdf, paymentInfo }: Bil
                         </div>
                         <div className="text-right">
                             <p className="text-[10px] text-gray-500 font-medium uppercase">Total Items</p>
-                            <p className="text-lg font-bold text-gray-100">{summary.peopleSummaries.reduce((a, b) => a + b.items.length, 0)} Pcs</p>
+                            <p className="text-lg font-bold text-gray-100">{itemCount}</p>
                         </div>
                     </div>
 
                     {/* Payment Info */}
-                    {paymentInfo && (paymentInfo.method || paymentInfo.accountName || paymentInfo.accountNumber) && (
+                    {(paymentInfo.method || paymentInfo.accountName || paymentInfo.accountNumber) && (
                         <div className="pt-2">
                             <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-2">Payment Instruction</p>
                             <div className="grid grid-cols-2 gap-4">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Person } from '../types';
+import type { Person } from '../types';
 import { Button } from '@/components/ui/button';
 import { UserPlus, UserMinus, Users } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
@@ -41,6 +41,8 @@ export function PeopleManager({ people, onAddPerson, onRemovePerson }: PeopleMan
             <div className="flex gap-2">
                 <input
                     type="text"
+                    aria-label="Person's name"
+                    maxLength={60}
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
                     onKeyDown={handleKeyDown}
@@ -76,6 +78,8 @@ export function PeopleManager({ people, onAddPerson, onRemovePerson }: PeopleMan
                                     {person.name}
                                 </span>
                                 <button
+                                    type="button"
+                                    aria-label={`Remove ${person.name}`}
                                     onClick={() => onRemovePerson(person.id)}
                                     className="ml-1 text-gray-400 hover:text-red-500 transition-colors p-0.5 rounded-full hover:bg-red-50"
                                     title={`Remove ${person.name}`}

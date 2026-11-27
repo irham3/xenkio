@@ -327,7 +327,7 @@ export function BackgroundRemover() {
                                             </Button>
                                         </div>
                                     )}
-                                    {(activeImage.status === 'idle' || activeImage.status === 'error') && (
+                                    {(activeImage.status === 'error' || (activeImage.status === 'idle' && !modelStatus.isLoading)) && (
                                         <Button
                                             onClick={() => handleProcess(activeImage.id)}
                                             className="bg-primary-600 text-white"

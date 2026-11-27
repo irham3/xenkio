@@ -30,6 +30,8 @@ async function supportsWebGpuF16(): Promise<boolean> {
 async function createRemover(modelId: BgModelId): Promise<Remover> {
     const { pipeline, env, RawImage } = await import('@huggingface/transformers');
     env.allowLocalModels = false;
+    // ONNX Runtime logs harmless node-placement warnings as console errors.
+    if (env.backends.onnx) env.backends.onnx.logLevel = 'error';
 
     const model = BG_MODELS[modelId];
     const gpu = await supportsWebGpuF16();
@@ -38,6 +40,7 @@ async function createRemover(modelId: BgModelId): Promise<Remover> {
     }
 
     const segmenter = await pipeline('background-removal', model.repo, {
+        revision: model.revision,
         device: gpu ? 'webgpu' : 'wasm',
         dtype: gpu ? 'fp16' : 'q8',
         progress_callback: (info) => {

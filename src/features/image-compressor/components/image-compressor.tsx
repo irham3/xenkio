@@ -1,12 +1,13 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
-import { useDropzone } from "react-dropzone"
+import { useState, useCallback, useEffect, useRef } from "react"
+import { useDropzone, type FileRejection } from "react-dropzone"
 import imageCompression from "browser-image-compression"
 import { motion, AnimatePresence } from "framer-motion"
 import Image from "next/image"
 import { UploadSimple, X, DownloadSimple, Sliders, ArrowsClockwise, Archive } from '@phosphor-icons/react/dist/ssr';
 import JSZip from "jszip"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
@@ -25,9 +26,17 @@ export function ImageCompressor() {
   const [maxWidth, setMaxWidth] = useState(1920)
   const [isCompressingAll, setIsCompressingAll] = useState(false)
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
+  const imagesRef = useRef(images)
+  useEffect(() => {
+    imagesRef.current = images
+  }, [images])
+
+  const onDrop = useCallback((acceptedFiles: File[], rejected: FileRejection[]) => {
+    if (rejected.length > 0) {
+      toast.error(`${rejected.length} file(s) skipped: only JPG, PNG and WebP are supported`)
+    }
     const newImages = acceptedFiles.map((file) => ({
-      id: Math.random().toString(36).substring(7),
+      id: crypto.randomUUID(),
       originalFile: file,
       compressedFile: null,
       status: "idle" as const,
@@ -39,25 +48,27 @@ export function ImageCompressor() {
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
     accept: {
-      "image/*": [".jpg", ".jpeg", ".png", ".webp"],
+      "image/jpeg": [".jpg", ".jpeg"],
+      "image/png": [".png"],
+      "image/webp": [".webp"],
     },
     noClick: true, // We handle clicks manually to allow specific buttons
   })
 
-  // Cleanup previews
+  // Revoke previews only on unmount; removal revokes its own preview.
   useEffect(() => {
     return () => {
-      images.forEach((img) => URL.revokeObjectURL(img.originalPreview))
+      imagesRef.current.forEach((img) => URL.revokeObjectURL(img.originalPreview))
     }
-  }, [images])
+  }, [])
 
   const compressImage = async (image: CompressedImage) => {
+    // No maxSizeMB: a size cap would silently override the chosen quality.
     const options = {
-      maxSizeMB: 1,
       maxWidthOrHeight: maxWidth,
       useWebWorker: true,
       initialQuality: quality,
-      fileType: image.originalFile.type === "image/png" ? "image/png" : "image/jpeg",
+      fileType: image.originalFile.type,
     }
 
     try {
@@ -65,7 +76,9 @@ export function ImageCompressor() {
         prev.map((img) => (img.id === image.id ? { ...img, status: "compressing" } : img))
       )
 
-      const compressedFile = await imageCompression(image.originalFile, options)
+      const result = await imageCompression(image.originalFile, options)
+      // Never hand back a bigger file than the user started with.
+      const compressedFile = result.size < image.originalFile.size ? result : image.originalFile
 
       setImages((prev) =>
         prev.map((img) =>
@@ -74,6 +87,7 @@ export function ImageCompressor() {
       )
     } catch (error) {
       console.error("Compression failed:", error)
+      toast.error(`Could not compress ${image.originalFile.name}`)
       setImages((prev) =>
         prev.map((img) => (img.id === image.id ? { ...img, status: "error" } : img))
       )
@@ -82,11 +96,13 @@ export function ImageCompressor() {
 
   const handleCompressAll = async () => {
     setIsCompressingAll(true)
-    await Promise.all(images.filter(i => i.status !== "done").map((img) => compressImage(img)))
+    await Promise.all(images.map((img) => compressImage(img)))
     setIsCompressingAll(false)
   }
 
   const removeImage = (id: string) => {
+    const target = images.find((img) => img.id === id)
+    if (target) URL.revokeObjectURL(target.originalPreview)
     setImages((prev) => prev.filter((img) => img.id !== id))
   }
 
@@ -105,21 +121,32 @@ export function ImageCompressor() {
   const downloadAllZip = async () => {
     const zip = new JSZip()
     const folder = zip.folder("compressed-images")
+    const used = new Set<string>()
 
     images.forEach((img) => {
-      if (img.compressedFile && folder) {
-        folder.file(`compressed-${img.originalFile.name}`, img.compressedFile)
+      if (!img.compressedFile || !folder) return
+      let name = `compressed-${img.originalFile.name}`
+      for (let n = 1; used.has(name); n++) {
+        name = `compressed-${n}-${img.originalFile.name}`
       }
+      used.add(name)
+      folder.file(name, img.compressedFile)
     })
 
-    const content = await zip.generateAsync({ type: "blob" })
-    const url = URL.createObjectURL(content)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = "images.zip"
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+    try {
+      const content = await zip.generateAsync({ type: "blob" })
+      const url = URL.createObjectURL(content)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = "images.zip"
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      console.error("ZIP failed:", error)
+      toast.error("Could not create the ZIP file")
+    }
   }
 
   const formatSize = (bytes: number) => {
@@ -165,7 +192,7 @@ export function ImageCompressor() {
                 {isDragActive ? "Drop images now" : "Click to upload or drag and drop"}
               </p>
               <p className="text-gray-500">
-                JPG, PNG, WEBP, or GIF (Max 5MB)
+                JPG, PNG or WebP
               </p>
             </div>
           </div>
@@ -202,7 +229,7 @@ export function ImageCompressor() {
                     <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-100 border border-gray-100 shrink-0">
                       <Image
                         src={img.originalPreview}
-                        alt="Preview"
+                        alt={`Preview of ${img.originalFile.name}`}
                         fill
                         className="object-cover"
                         unoptimized/>
@@ -224,7 +251,9 @@ export function ImageCompressor() {
                               {formatSize(img.compressedFile.size)}
                             </span>
                             <span className="text-green-600 font-bold text-xs bg-green-50 px-2 py-0.5 rounded-full">
-                              -{Math.round((1 - (img.compressedFile.size / img.originalFile.size)) * 100)}%
+                              {img.compressedFile === img.originalFile
+                                ? "Already optimal"
+                                : `-${Math.round((1 - (img.compressedFile.size / img.originalFile.size)) * 100)}%`}
                             </span>
                           </>
                         )}
@@ -237,14 +266,14 @@ export function ImageCompressor() {
 
                     {/* Actions */}
                     <div className="flex items-center gap-2">
-                      {img.status === "idle" && (
+                      {(img.status === "idle" || img.status === "error") && (
                         <Button size="sm" variant="secondary" onClick={() => compressImage(img)}>
-                          Compress
+                          {img.status === "error" ? "Retry" : "Compress"}
                         </Button>
                       )}
 
                       {img.status === "done" && (
-                        <Button size="sm" variant="default" className="bg-green-600 hover:bg-green-700" onClick={() => downloadImage(img)}>
+                        <Button size="sm" variant="default" className="bg-green-600 hover:bg-green-700" onClick={() => downloadImage(img)} aria-label={`Download ${img.originalFile.name}`}>
                           <DownloadSimple className="w-4 h-4"  weight="duotone"/>
                         </Button>
                       )}
@@ -257,6 +286,7 @@ export function ImageCompressor() {
                           removeImage(img.id);
                         }}
                         className="text-gray-400 hover:text-red-500 hover:bg-red-50"
+                        aria-label={`Remove ${img.originalFile.name}`}
                       >
                         <X className="w-4 h-4"  weight="duotone"/>
                       </Button>
@@ -278,10 +308,11 @@ export function ImageCompressor() {
               <div className="space-y-6">
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <Label className="text-gray-700">Quality</Label>
+                    <Label htmlFor="compress-quality" className="text-gray-700">Quality</Label>
                     <span className="text-sm font-medium text-primary-600">{Math.round(quality * 100)}%</span>
                   </div>
                   <input
+                    id="compress-quality"
                     type="range"
                     min="0.1"
                     max="1"
@@ -290,15 +321,16 @@ export function ImageCompressor() {
                     onChange={(e) => setQuality(parseFloat(e.target.value))}
                     className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                   />
-                  <p className="text-xs text-gray-400">Lower quality = smaller file size</p>
+                  <p className="text-xs text-gray-400">Lower quality = smaller file size (JPG and WebP; PNG is lossless)</p>
                 </div>
 
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <Label className="text-gray-700">Max Width</Label>
+                    <Label htmlFor="compress-max-width" className="text-gray-700">Max Width / Height</Label>
                     <span className="text-sm font-medium text-primary-600">{maxWidth}px</span>
                   </div>
                   <input
+                    id="compress-max-width"
                     type="range"
                     min="500"
                     max="3840"
@@ -307,7 +339,7 @@ export function ImageCompressor() {
                     onChange={(e) => setMaxWidth(parseInt(e.target.value))}
                     className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                   />
-                  <p className="text-xs text-gray-400">Resizes images larger than this width</p>
+                  <p className="text-xs text-gray-400">Downscales images whose longest side is larger</p>
                 </div>
               </div>
 

@@ -3,32 +3,14 @@
 import { useState, useCallback } from 'react';
 import { Info, CaretDown, CaretUp, ChartBar } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { analyzeCode, type ComplexityResult } from '../lib/analyze';
+import type { Complexity, ComplexityClass } from '../lib/growth';
+import { COMMON_PATTERNS } from '../lib/patterns';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type BigO =
-    | 'O(1)'
-    | 'O(log n)'
-    | 'O(n)'
-    | 'O(n log n)'
-    | 'O(n²)'
-    | 'O(n³)'
-    | 'O(2ⁿ)'
-    | 'O(n!)'
-    | 'Unknown';
-
-interface ComplexityResult {
-    time: BigO;
-    space: BigO;
-    explanation: string[];
-    loopDepth: number;
-    hasRecursion: boolean;
-    hasDivideAndConquer: boolean;
-    hasFactorial: boolean;
-}
-
 interface ComplexityEntry {
-    notation: BigO;
+    notation: ComplexityClass;
     name: string;
     example: string;
     color: string;
@@ -48,190 +30,21 @@ const COMPLEXITY_TABLE: ComplexityEntry[] = [
     { notation: 'O(n!)', name: 'Factorial', example: 'Permutations, travelling salesman (brute)', color: 'bg-red-300 text-red-950', rating: 'Worst' },
 ];
 
-const ORDER: BigO[] = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)', 'O(n³)', 'O(2ⁿ)', 'O(n!)'];
-
-const COMMON_PATTERNS = [
-    {
-        label: 'Single loop (O(n))',
-        code: `for (let i = 0; i < n; i++) {\n  // do work\n}`,
-    },
-    {
-        label: 'Nested loops (O(n²))',
-        code: `for (let i = 0; i < n; i++) {\n  for (let j = 0; j < n; j++) {\n    // do work\n  }\n}`,
-    },
-    {
-        label: 'Binary search (O(log n))',
-        code: `function binarySearch(arr, target) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return mid;\n    else if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}`,
-    },
-    {
-        label: 'Merge sort (O(n log n))',
-        code: `function mergeSort(arr) {\n  if (arr.length <= 1) return arr;\n  const mid = Math.floor(arr.length / 2);\n  const left = mergeSort(arr.slice(0, mid));\n  const right = mergeSort(arr.slice(mid));\n  return merge(left, right);\n}`,
-    },
-    {
-        label: 'Recursive Fibonacci (O(2ⁿ))',
-        code: `function fib(n) {\n  if (n <= 1) return n;\n  return fib(n - 1) + fib(n - 2);\n}`,
-    },
-    {
-        label: 'Permutations (O(n!))',
-        code: `function permute(arr, current = []) {\n  if (arr.length === 0) { results.push(current); return; }\n  for (let i = 0; i < arr.length; i++) {\n    permute(\n      [...arr.slice(0, i), ...arr.slice(i + 1)],\n      [...current, arr[i]]\n    );\n  }\n}`,
-    },
-];
-
-// ─── Analyzer ────────────────────────────────────────────────────────────────
-
-/**
- * Static heuristic analysis of pseudocode / code snippets.
- * Not a full parser — covers common educational patterns.
- */
-function analyzeCode(code: string): ComplexityResult {
-    const lines = code.split('\n').map((l) => l.trim().toLowerCase());
-    const explanations: string[] = [];
-
-    // Detect recursion
-    const fnMatch = code.match(/function\s+(\w+)/);
-    const fnName = fnMatch ? fnMatch[1].toLowerCase() : null;
-    const hasRecursion =
-        fnName !== null && lines.some((l) => l.includes(`${fnName}(`) && !l.startsWith('function'));
-
-    // Detect divide-and-conquer: recursive calls AND halving (mid / 2 or lo+hi/2 etc.)
-    const hasHalving = lines.some(
-        (l) =>
-            l.includes('/ 2') ||
-            l.includes('/2') ||
-            l.includes('>> 1') ||
-            l.includes('math.floor') ||
-            l.includes('mid')
-    );
-    const hasDivideAndConquer = hasRecursion && hasHalving;
-
-    // Detect factorial pattern: recursion where argument decreases AND is used in a loop, or permutation-like
-    const hasPermutationKeyword = lines.some(
-        (l) =>
-            l.includes('permut') ||
-            l.includes('factorial') ||
-            l.includes('n!') ||
-            l.includes('arr.length') && l.includes('slice') && hasRecursion
-    );
-    const hasFactorial = hasPermutationKeyword;
-
-    // Count loop depth
-    let maxDepth = 0;
-    let currentDepth = 0;
-    const loopKeywords = ['for ', 'while ', 'for(', 'while(', 'do {', 'do{'];
-
-    for (const line of lines) {
-        if (loopKeywords.some((k) => line.startsWith(k) || line.includes(` ${k.trim()}`))) {
-            currentDepth++;
-            if (currentDepth > maxDepth) maxDepth = currentDepth;
-        }
-        // rough depth tracking via braces
-        const opens = (line.match(/\{/g) || []).length;
-        const closes = (line.match(/\}/g) || []).length;
-        if (closes > opens) {
-            currentDepth = Math.max(0, currentDepth - (closes - opens));
-        }
-
-    }
-
-    // Detect log-factor: while loop that halves (binary search pattern without recursion)
-    const hasWhileHalving = lines.some(
-        (l) =>
-            (l.includes('while') || l.includes('for')) &&
-            (l.includes('/ 2') || l.includes('/2') || l.includes('>> 1') || l.includes('mid'))
-    );
-    const hasLogFactor = hasWhileHalving || hasDivideAndConquer;
-
-    // ── Determine time complexity ──
-    let time: BigO;
-
-    if (hasFactorial) {
-        time = 'O(n!)';
-        explanations.push('Detected permutation / factorial pattern → O(n!)');
-    } else if (hasRecursion && !hasDivideAndConquer && maxDepth === 0) {
-        // Two recursive calls (e.g. Fibonacci) → exponential
-        const recursiveCalls = lines.filter(
-            (l) => fnName && l.includes(`${fnName}(`) && !l.startsWith('function')
-        ).length;
-        if (recursiveCalls >= 2) {
-            time = 'O(2ⁿ)';
-            explanations.push('Detected two recursive calls without memoization → O(2ⁿ)');
-        } else {
-            time = 'O(n)';
-            explanations.push('Detected single linear recursion → O(n)');
-        }
-    } else if (hasLogFactor && maxDepth <= 1) {
-        if (hasDivideAndConquer && maxDepth >= 1) {
-            time = 'O(n log n)';
-            explanations.push('Detected divide-and-conquer with iteration → O(n log n)');
-        } else {
-            time = 'O(log n)';
-            explanations.push('Detected halving pattern (binary search / divide-and-conquer) → O(log n)');
-        }
-    } else if (maxDepth === 0 && !hasRecursion) {
-        time = 'O(1)';
-        explanations.push('No loops or recursion detected → O(1)');
-    } else if (maxDepth === 1) {
-        if (hasLogFactor) {
-            time = 'O(n log n)';
-            explanations.push('Single loop with inner halving pattern → O(n log n)');
-        } else {
-            time = 'O(n)';
-            explanations.push('Single loop detected → O(n)');
-        }
-    } else if (maxDepth === 2) {
-        time = 'O(n²)';
-        explanations.push('Two nested loops detected → O(n²)');
-    } else if (maxDepth >= 3) {
-        time = 'O(n³)';
-        explanations.push(`${maxDepth} nested loops detected → O(n³) or higher`);
-    } else {
-        time = 'Unknown';
-        explanations.push('Could not determine complexity from the provided code.');
-    }
-
-    // ── Determine space complexity ──
-    let space: BigO;
-    const usesAuxArray = lines.some(
-        (l) =>
-            l.includes('new array') ||
-            l.includes('= []') ||
-            l.includes('= new array') ||
-            l.includes('.slice(') ||
-            (l.includes('[]') && !l.includes('length'))
-    );
-
-    if (hasFactorial) {
-        space = 'O(n!)';
-        explanations.push('Factorial recursion stack → O(n!) space');
-    } else if (hasRecursion) {
-        space = 'O(n)';
-        explanations.push('Recursive call stack → O(n) space');
-    } else if (usesAuxArray && maxDepth >= 1) {
-        space = 'O(n)';
-        explanations.push('Auxiliary array allocation → O(n) space');
-    } else {
-        space = 'O(1)';
-        explanations.push('No significant extra memory allocation → O(1) space');
-    }
-
-    return { time, space, explanation: explanations, loopDepth: maxDepth, hasRecursion, hasDivideAndConquer, hasFactorial };
-}
-
 // ─── Badge ────────────────────────────────────────────────────────────────────
 
-function ComplexityBadge({ notation }: { notation: BigO }) {
-    const entry = COMPLEXITY_TABLE.find((e) => e.notation === notation);
+function ComplexityBadge({ complexity }: { complexity: Complexity }) {
+    const entry = COMPLEXITY_TABLE.find((e) => e.notation === complexity.tier);
     const color = entry?.color ?? 'bg-gray-100 text-gray-800';
     return (
         <span className={cn('inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold font-mono', color)}>
-            {notation}
+            {complexity.label}
         </span>
     );
 }
 
 // ─── Bar Chart ───────────────────────────────────────────────────────────────
 
-const BAR_WIDTHS: Record<BigO | 'Unknown', string> = {
+const BAR_WIDTHS: Record<Complexity['tier'], string> = {
     'O(1)': 'w-[4%]',
     'O(log n)': 'w-[10%]',
     'O(n)': 'w-[20%]',
@@ -243,7 +56,7 @@ const BAR_WIDTHS: Record<BigO | 'Unknown', string> = {
     Unknown: 'w-0',
 };
 
-const BAR_COLORS: Record<BigO | 'Unknown', string> = {
+const BAR_COLORS: Record<Complexity['tier'], string> = {
     'O(1)': 'bg-green-500',
     'O(log n)': 'bg-emerald-500',
     'O(n)': 'bg-blue-500',
@@ -255,7 +68,7 @@ const BAR_COLORS: Record<BigO | 'Unknown', string> = {
     Unknown: 'bg-gray-300',
 };
 
-function ComplexityBar({ notation, label }: { notation: BigO; label: string }) {
+function ComplexityBar({ complexity, label }: { complexity: Complexity; label: string }) {
     return (
         <div className="flex items-center gap-3 text-sm">
             <span className="w-16 text-gray-500 shrink-0">{label}</span>
@@ -263,12 +76,12 @@ function ComplexityBar({ notation, label }: { notation: BigO; label: string }) {
                 <div
                     className={cn(
                         'h-full rounded-full transition-all duration-500',
-                        BAR_WIDTHS[notation] ?? 'w-0',
-                        BAR_COLORS[notation] ?? 'bg-gray-300'
+                        BAR_WIDTHS[complexity.tier],
+                        BAR_COLORS[complexity.tier]
                     )}
                 />
             </div>
-            <span className="font-mono text-xs text-gray-700 w-20 shrink-0">{notation}</span>
+            <span className="font-mono text-xs text-gray-700 w-20 shrink-0">{complexity.label}</span>
         </div>
     );
 }
@@ -292,7 +105,7 @@ export function TimeComplexityCalculator() {
         setSelectedPattern(patternCode);
     }, []);
 
-    const timeEntry = result ? COMPLEXITY_TABLE.find((e) => e.notation === result.time) : null;
+    const timeEntry = result ? COMPLEXITY_TABLE.find((e) => e.notation === result.time.tier) : null;
 
     return (
         <div className="space-y-6">
@@ -327,7 +140,12 @@ export function TimeComplexityCalculator() {
                 </label>
                 <textarea
                     value={code}
-                    onChange={(e) => setCode(e.target.value)}
+                    onChange={(e) => {
+                        setCode(e.target.value);
+                        setResult(null);
+                        setSelectedPattern('');
+                    }}
+                    aria-label="Code or pseudocode"
                     placeholder={`// Example:\nfor (let i = 0; i < n; i++) {\n  for (let j = 0; j < n; j++) {\n    // O(n²)\n  }\n}`}
                     className="w-full h-48 font-mono text-sm bg-gray-50 border border-gray-200 rounded-lg p-3 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-gray-800 placeholder-gray-400"
                     spellCheck={false}
@@ -344,13 +162,19 @@ export function TimeComplexityCalculator() {
             {/* Result */}
             {result && (
                 <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-5">
-                    <h2 className="text-sm font-semibold text-gray-700">Analysis Result</h2>
+                    <div className="space-y-1">
+                        <h2 className="text-sm font-semibold text-gray-700">Analysis Result</h2>
+                        <p className="text-xs text-gray-500">
+                            An estimate from the shape of the code, which is never run. It assumes every input
+                            has size n and shows Unknown when it cannot tell.
+                        </p>
+                    </div>
 
                     {/* Big O Cards */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="bg-gray-50 rounded-lg p-4 space-y-1.5">
                             <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Time Complexity</p>
-                            <ComplexityBadge notation={result.time} />
+                            <ComplexityBadge complexity={result.time} />
                             {timeEntry && (
                                 <p className="text-xs text-gray-500 mt-1">
                                     {timeEntry.name} · <span className="font-medium">{timeEntry.rating}</span>
@@ -359,15 +183,15 @@ export function TimeComplexityCalculator() {
                         </div>
                         <div className="bg-gray-50 rounded-lg p-4 space-y-1.5">
                             <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Space Complexity</p>
-                            <ComplexityBadge notation={result.space} />
+                            <ComplexityBadge complexity={result.space} />
                         </div>
                     </div>
 
                     {/* Visual bar */}
                     <div className="space-y-2.5">
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Growth Rate</p>
-                        <ComplexityBar notation={result.time} label="Time" />
-                        <ComplexityBar notation={result.space} label="Space" />
+                        <ComplexityBar complexity={result.time} label="Time" />
+                        <ComplexityBar complexity={result.space} label="Space" />
                     </div>
 
                     {/* Explanation */}
@@ -425,8 +249,8 @@ export function TimeComplexityCalculator() {
                         {/* Chart */}
                         <div className="px-5 py-4 space-y-2.5 bg-gray-50 border-b border-gray-100">
                             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Growth Rate Comparison</p>
-                            {ORDER.map((n) => {
-                                const entry = COMPLEXITY_TABLE.find((e) => e.notation === n)!;
+                            {COMPLEXITY_TABLE.map((entry) => {
+                                const n = entry.notation;
                                 return (
                                     <div key={n} className="flex items-center gap-3 text-xs">
                                         <span className="w-20 text-gray-600 font-mono shrink-0">{n}</span>

@@ -12,9 +12,17 @@ import {
     Crop,
     GridFour,
 } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import {
+    formatDecimal,
+    pairedSide,
+    sanitizeDimension,
+    simplifyRatio,
+    toNumber,
+} from '../lib/aspect-ratio-utils';
 
 type ActiveTarget = 'width' | 'height';
 
@@ -29,36 +37,8 @@ const PRESETS = [
     { label: '2:3', name: 'Portrait', width: 1200, height: 1800 },
 ];
 
-function sanitizeDimension(value: string): string {
-    return value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
-}
-
-function toNumber(value: string): number {
-    const parsed = parseInt(value, 10);
-    return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function gcd(a: number, b: number): number {
-    let x = Math.abs(a);
-    let y = Math.abs(b);
-
-    while (y) {
-        const next = y;
-        y = x % y;
-        x = next;
-    }
-
-    return x || 1;
-}
-
 function formatCompact(value: number): string {
-    return value.toLocaleString('en-US');
-}
-
-function formatDecimal(value: number, digits = 4): string {
-    return value
-        .toFixed(digits)
-        .replace(/\.?0+$/, '');
+    return value.toLocaleString('en-US', { maximumFractionDigits: 4 });
 }
 
 function CopyButton({
@@ -66,18 +46,22 @@ function CopyButton({
     copied,
     onCopy,
     label = 'Copy',
+    disabled = false,
 }: {
     value: string;
     copied: boolean;
     onCopy: (value: string) => void;
     label?: string;
+    disabled?: boolean;
 }) {
     return (
         <button
             type="button"
             onClick={() => onCopy(value)}
+            disabled={disabled}
+            aria-label={`${label} ${value}`}
             className={cn(
-                'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-all',
+                'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50',
                 copied
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                     : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700'
@@ -101,6 +85,7 @@ function MetricCard({
     copyValue,
     copied,
     onCopy,
+    disabled,
 }: {
     label: string;
     value: string;
@@ -109,6 +94,7 @@ function MetricCard({
     copyValue: string;
     copied: boolean;
     onCopy: (value: string) => void;
+    disabled: boolean;
 }) {
     return (
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
@@ -127,7 +113,7 @@ function MetricCard({
                 </div>
             </div>
             <div className="mt-4">
-                <CopyButton value={copyValue} copied={copied} onCopy={onCopy} />
+                <CopyButton value={copyValue} copied={copied} onCopy={onCopy} disabled={disabled} />
             </div>
         </div>
     );
@@ -145,9 +131,7 @@ export function AspectRatioCalculator() {
         const width = toNumber(sourceWidth);
         const height = toNumber(sourceHeight);
         const isValid = width > 0 && height > 0;
-        const divisor = isValid ? gcd(width, height) : 1;
-        const ratioWidth = isValid ? width / divisor : 0;
-        const ratioHeight = isValid ? height / divisor : 0;
+        const [ratioWidth, ratioHeight] = isValid ? simplifyRatio(width, height) : [0, 0];
         const decimal = isValid ? width / height : 0;
         const orientation =
             !isValid ? 'Unknown' : width === height ? 'Square' : width > height ? 'Landscape' : 'Portrait';
@@ -171,51 +155,56 @@ export function AspectRatioCalculator() {
         : 'Invalid dimensions';
     const cssAspectRatio = source.isValid
         ? `${source.ratioWidth} / ${source.ratioHeight}`
-        : '16 / 9';
+        : 'Not set';
     const paddingFallback = source.isValid
         ? `${formatDecimal((source.height / source.width) * 100, 3)}%`
-        : '56.25%';
+        : 'Not set';
 
     const target = useMemo(() => {
-        const inputWidth = toNumber(targetWidth);
-        const inputHeight = toNumber(targetHeight);
-        const width =
-            activeTarget === 'height' && source.isValid
-                ? Math.max(1, Math.round(inputHeight * source.decimal))
-                : inputWidth;
-        const height =
-            activeTarget === 'width' && source.isValid
-                ? Math.max(1, Math.round(inputWidth / source.decimal))
-                : inputHeight;
-        const activeValue = activeTarget === 'width' ? inputWidth : inputHeight;
-        const isValid = source.isValid && activeValue > 0 && width > 0 && height > 0;
+        const typed = toNumber(activeTarget === 'width' ? targetWidth : targetHeight);
+        const isValid = source.isValid && typed > 0;
+        const paired = !isValid
+            ? null
+            : activeTarget === 'width'
+              ? pairedSide(typed, source.width, source.height)
+              : pairedSide(typed, source.height, source.width);
+        const width = activeTarget === 'width' ? typed : (paired?.value ?? 0);
+        const height = activeTarget === 'height' ? typed : (paired?.value ?? 0);
         const scale = isValid ? (width / source.width) * 100 : 0;
+        const rounded = paired !== null && Math.abs(paired.value - paired.exact) > 1e-3;
 
         return {
             width,
             height,
             isValid,
             scale,
+            widthInput: activeTarget === 'width' ? targetWidth : paired ? String(paired.value) : '',
+            heightInput: activeTarget === 'height' ? targetHeight : paired ? String(paired.value) : '',
+            roundingNote: rounded
+                ? `Exact ${activeTarget === 'width' ? 'height' : 'width'} ${formatDecimal(paired.exact)}, rounded to whole pixels`
+                : null,
             label: isValid ? `${formatCompact(width)} x ${formatCompact(height)}` : 'Set a target',
         };
-    }, [activeTarget, source.decimal, source.isValid, source.width, targetHeight, targetWidth]);
+    }, [activeTarget, source.height, source.isValid, source.width, targetHeight, targetWidth]);
 
+    // Compared on a log scale so portrait and landscape ratios are judged alike.
     const closestPreset = useMemo(() => {
         if (!source.isValid) return null;
-        return PRESETS.reduce((closest, preset) => {
-            const presetDecimal = preset.width / preset.height;
-            const difference = Math.abs(presetDecimal - source.decimal);
-            if (!closest || difference < closest.difference) {
-                return { ...preset, difference };
-            }
-            return closest;
-        }, null as (typeof PRESETS[number] & { difference: number }) | null);
+        const distance = (preset: (typeof PRESETS)[number]) =>
+            Math.abs(Math.log(preset.width / preset.height / source.decimal));
+        const preset = PRESETS.reduce((best, next) => (distance(next) < distance(best) ? next : best));
+
+        return { label: preset.label, isExact: distance(preset) < 1e-9 };
     }, [source.decimal, source.isValid]);
 
-    const handleCopy = useCallback((value: string) => {
-        navigator.clipboard.writeText(value);
-        setCopied(value);
-        window.setTimeout(() => setCopied(null), 1500);
+    const handleCopy = useCallback(async (value: string) => {
+        try {
+            await navigator.clipboard.writeText(value);
+            setCopied(value);
+            window.setTimeout(() => setCopied(null), 1500);
+        } catch {
+            toast.error('Failed to copy');
+        }
     }, []);
 
     const applyPreset = useCallback((width: number, height: number) => {
@@ -224,8 +213,8 @@ export function AspectRatioCalculator() {
     }, []);
 
     const handleSwap = useCallback(() => {
-        setSourceWidth(sourceHeight || '0');
-        setSourceHeight(sourceWidth || '0');
+        setSourceWidth(sourceHeight);
+        setSourceHeight(sourceWidth);
     }, [sourceHeight, sourceWidth]);
 
     const handleReset = useCallback(() => {
@@ -235,9 +224,6 @@ export function AspectRatioCalculator() {
         setTargetHeight('720');
         setActiveTarget('width');
     }, []);
-
-    const previewWidth =
-        source.orientation === 'Portrait' ? '42%' : source.orientation === 'Square' ? '54%' : '82%';
 
     return (
         <div className="w-full space-y-6">
@@ -263,7 +249,7 @@ export function AspectRatioCalculator() {
                                         <Input
                                             id="source-width"
                                             type="text"
-                                            inputMode="numeric"
+                                            inputMode="decimal"
                                             value={sourceWidth}
                                             onChange={(event) => setSourceWidth(sanitizeDimension(event.target.value))}
                                             className="h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-white"
@@ -282,7 +268,7 @@ export function AspectRatioCalculator() {
                                         <Input
                                             id="source-height"
                                             type="text"
-                                            inputMode="numeric"
+                                            inputMode="decimal"
                                             value={sourceHeight}
                                             onChange={(event) => setSourceHeight(sanitizeDimension(event.target.value))}
                                             className="h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-white"
@@ -315,19 +301,20 @@ export function AspectRatioCalculator() {
                             </div>
 
                             <div className="border-t border-gray-100 pt-5">
-                                <Label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                <p className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-500">
                                     Common presets
-                                </Label>
+                                </p>
                                 <div className="grid grid-cols-2 gap-2">
                                     {PRESETS.map((preset) => {
+                                        const [presetWidth, presetHeight] = simplifyRatio(preset.width, preset.height);
                                         const isActive =
-                                            source.ratioWidth === preset.width / gcd(preset.width, preset.height) &&
-                                            source.ratioHeight === preset.height / gcd(preset.width, preset.height);
+                                            source.ratioWidth === presetWidth && source.ratioHeight === presetHeight;
 
                                         return (
                                             <button
                                                 key={`${preset.width}-${preset.height}`}
                                                 type="button"
+                                                aria-pressed={isActive}
                                                 onClick={() => applyPreset(preset.width, preset.height)}
                                                 className={cn(
                                                     'rounded-xl border p-3 text-left transition-all',
@@ -363,7 +350,7 @@ export function AspectRatioCalculator() {
                                 </div>
                                 {closestPreset && (
                                     <span className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-600">
-                                        Closest {closestPreset.label}
+                                        {closestPreset.isExact ? 'Matches' : 'Closest'} {closestPreset.label}
                                     </span>
                                 )}
                             </div>
@@ -374,7 +361,7 @@ export function AspectRatioCalculator() {
                                         <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                                             Simplified ratio
                                         </p>
-                                        <p className="mt-1 text-5xl font-bold tracking-tight text-gray-900">
+                                        <p className="mt-1 break-all text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
                                             {ratioLabel}
                                         </p>
                                         <p className="mt-2 text-sm text-gray-500">
@@ -385,9 +372,9 @@ export function AspectRatioCalculator() {
                                         <div
                                             className="relative rounded-lg border-2 border-primary-300 bg-white shadow-[0_12px_32px_rgba(14,165,233,0.14)]"
                                             style={{
-                                                aspectRatio: cssAspectRatio,
-                                                width: previewWidth,
-                                                maxHeight: '150px',
+                                                aspectRatio: source.isValid ? source.decimal : 16 / 9,
+                                                // At most 150px tall, so tall shapes narrow instead of distorting.
+                                                width: `min(100%, ${150 * (source.isValid ? source.decimal : 16 / 9)}px)`,
                                             }}
                                         >
                                             <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
@@ -415,6 +402,7 @@ export function AspectRatioCalculator() {
                                     copyValue={`aspect-ratio: ${cssAspectRatio};`}
                                     copied={copied === `aspect-ratio: ${cssAspectRatio};`}
                                     onCopy={handleCopy}
+                                    disabled={!source.isValid}
                                 />
                                 <MetricCard
                                     label="Fallback"
@@ -424,6 +412,7 @@ export function AspectRatioCalculator() {
                                     copyValue={`padding-bottom: ${paddingFallback};`}
                                     copied={copied === `padding-bottom: ${paddingFallback};`}
                                     onCopy={handleCopy}
+                                    disabled={!source.isValid}
                                 />
                                 <MetricCard
                                     label="Source"
@@ -433,6 +422,7 @@ export function AspectRatioCalculator() {
                                     copyValue={sourceLabel}
                                     copied={copied === sourceLabel}
                                     onCopy={handleCopy}
+                                    disabled={!source.isValid}
                                 />
                             </div>
                         </div>
@@ -462,8 +452,8 @@ export function AspectRatioCalculator() {
                                         <Input
                                             id="target-width"
                                             type="text"
-                                            inputMode="numeric"
-                                            value={activeTarget === 'height' && target.isValid ? String(target.width) : targetWidth}
+                                            inputMode="decimal"
+                                            value={target.widthInput}
                                             onChange={(event) => {
                                                 setActiveTarget('width');
                                                 setTargetWidth(sanitizeDimension(event.target.value));
@@ -488,8 +478,8 @@ export function AspectRatioCalculator() {
                                         <Input
                                             id="target-height"
                                             type="text"
-                                            inputMode="numeric"
-                                            value={activeTarget === 'width' && target.isValid ? String(target.height) : targetHeight}
+                                            inputMode="decimal"
+                                            value={target.heightInput}
                                             onChange={(event) => {
                                                 setActiveTarget('height');
                                                 setTargetHeight(sanitizeDimension(event.target.value));
@@ -529,6 +519,9 @@ export function AspectRatioCalculator() {
                                         ? `${formatDecimal(target.scale, 2)}% of the original width`
                                         : 'Enter valid source and target dimensions'}
                                 </p>
+                                {target.roundingNote && (
+                                    <p className="mt-1 text-xs text-gray-500">{target.roundingNote}</p>
+                                )}
 
                                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                                     <CopyButton
@@ -536,12 +529,14 @@ export function AspectRatioCalculator() {
                                         copied={copied === target.label}
                                         onCopy={handleCopy}
                                         label="Copy size"
+                                        disabled={!target.isValid}
                                     />
                                     <CopyButton
                                         value={`${target.width}w ${target.height}h`}
                                         copied={copied === `${target.width}w ${target.height}h`}
                                         onCopy={handleCopy}
                                         label="Copy shorthand"
+                                        disabled={!target.isValid}
                                     />
                                 </div>
                             </div>

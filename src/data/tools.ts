@@ -343,7 +343,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '136',
         title: 'Sound Recorder',
-        description: 'Record audio from your microphone directly in your browser. Pause, resume, and download as WebM or MP4. No installation, no upload, 100% private.',
+        description: 'Record audio from your microphone in your browser. Pause, resume, and download as WebM or M4A, with no upload.',
         icon: 'Microphone',
         href: '/tools/sound-recorder',
         slug: 'sound-recorder',
@@ -752,7 +752,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '152',
         title: 'ASCII Table Generator',
-        description: 'Convert CSV, TSV, and delimited data into clean plain text ASCII tables.',
+        description: 'Turn CSV, TSV or other delimited text into ASCII, Unicode box or Markdown tables.',
         icon: 'GridFour',
         href: '/tools/ascii-table-generator',
         slug: 'ascii-table-generator',
@@ -864,7 +864,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '153',
         title: 'Percentage Calculator',
-        description: 'Calculate percent of a value, percentage share, percent change, and increase or decrease by percentage.',
+        description: 'Find a percent of a value, a percentage share, the total behind a percentage, percent change, and increases or decreases.',
         icon: 'Percent',
         href: '/tools/percentage-calculator',
         slug: 'percentage-calculator',
@@ -1336,7 +1336,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '129',
         title: 'Chmod Calculator',
-        description: 'Calculate Unix file permissions interactively. Toggle read, write, execute bits for owner, group, and others. Get octal, symbolic, and chmod command output instantly.',
+        description: 'Convert Unix file permissions between octal and symbolic notation, including setuid, setgid and sticky bits, and copy the chmod command.',
         icon: 'Shield',
         href: '/tools/chmod-calculator',
         slug: 'chmod-calculator',

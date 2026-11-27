@@ -1,93 +1,113 @@
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { toast } from 'sonner';
+import { ZipFileEntry, ZipExtractorState, ZipDownloadProgress } from '../types';
+import {
+    archiveErrorMessage,
+    downloadNames,
+    extractEntry,
+    MAX_ARCHIVE_BYTES,
+    readArchive,
+} from '../lib/zip-utils';
 
-import { useState, useCallback } from 'react';
-import JSZip from 'jszip';
-import { ZipFileEntry, ZipExtractorState } from '../types';
+const EMPTY_STATE: ZipExtractorState = {
+    files: [],
+    zipName: '',
+    isExtracting: false,
+    error: null,
+};
+
+// Browsers drop downloads that are started back to back.
+const DOWNLOAD_GAP_MS = 300;
+// Revoking right after click() can cancel the download in some browsers.
+const REVOKE_DELAY_MS = 30_000;
+
+function saveBlob(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
+}
 
 export function useZipExtractor() {
-    const [state, setState] = useState<ZipExtractorState>({
-        files: [],
-        zipName: '',
-        isExtracting: false,
-        error: null,
-    });
+    const [state, setState] = useState<ZipExtractorState>(EMPTY_STATE);
+    const [progress, setProgress] = useState<ZipDownloadProgress | null>(null);
+    // Bumped whenever the current archive is dropped, so stale async work stops.
+    const sessionRef = useRef(0);
+    const busyRef = useRef(false);
+
+    useEffect(() => () => { sessionRef.current++; }, []);
+
+    const startSession = useCallback(() => {
+        busyRef.current = false;
+        setProgress(null);
+        return ++sessionRef.current;
+    }, []);
 
     const extractZip = useCallback(async (file: File) => {
-        setState(prev => ({ ...prev, isExtracting: true, error: null, zipName: file.name }));
+        const session = startSession();
+        const fail = (error: string) => setState({ ...EMPTY_STATE, error });
+
+        if (file.size > MAX_ARCHIVE_BYTES) {
+            fail('This archive is larger than 1 GB, which is too large to open in the browser.');
+            return;
+        }
+        setState({ ...EMPTY_STATE, isExtracting: true, zipName: file.name });
 
         try {
-            const zip = new JSZip();
-            const contents = await zip.loadAsync(file);
-
-            const entries: ZipFileEntry[] = [];
-
-            // Collect all entries first
-            const promises = Object.keys(contents.files).map(async (filename) => {
-                const zipFile = contents.files[filename];
-                const isDirectory = zipFile.dir;
-
-                let blob: Blob | undefined;
-                if (!isDirectory) {
-                    blob = await zipFile.async('blob');
-                }
-
-                const uncompressedSize = (zipFile as { _data?: { uncompressedSize: number } })._data?.uncompressedSize || 0;
-
-                entries.push({
-                    name: filename.split('/').pop() || filename,
-                    path: filename,
-                    size: uncompressedSize,
-                    isDirectory,
-                    blob
-                });
-            });
-
-            await Promise.all(promises);
-
-            setState(prev => ({
-                ...prev,
-                files: entries.sort((a, b) => {
-                    if (a.isDirectory && !b.isDirectory) return -1;
-                    if (!a.isDirectory && b.isDirectory) return 1;
-                    return a.path.localeCompare(b.path);
-                }),
-                isExtracting: false
-            }));
-        } catch (err) {
-            console.error('Zip extraction error:', err);
-            setState(prev => ({
-                ...prev,
-                isExtracting: false,
-                error: 'Failed to extract zip file. It might be corrupted or in an unsupported format.'
-            }));
+            const files = await readArchive(file);
+            if (session !== sessionRef.current) return;
+            if (files.length === 0) fail('This archive is empty.');
+            else setState({ ...EMPTY_STATE, files, zipName: file.name });
+        } catch (error) {
+            console.error('Zip extraction error:', error);
+            if (session === sessionRef.current) fail(archiveErrorMessage(error));
         }
-    }, []);
+    }, [startSession]);
 
     const reset = useCallback(() => {
-        setState({
-            files: [],
-            zipName: '',
-            isExtracting: false,
-            error: null,
-        });
-    }, []);
+        startSession();
+        setState(EMPTY_STATE);
+    }, [startSession]);
 
-    const downloadFile = useCallback((entry: ZipFileEntry) => {
-        if (entry.blob) {
-            const url = URL.createObjectURL(entry.blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = entry.name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+    const downloadFiles = useCallback(async (entries: ZipFileEntry[]) => {
+        if (busyRef.current) return;
+        busyRef.current = true;
+        const session = sessionRef.current;
+        const names = downloadNames(entries.map(entry => entry.path));
+        const failures: string[] = [];
+
+        for (const [index, entry] of entries.entries()) {
+            setProgress({ done: index, total: entries.length });
+            try {
+                const blob = await extractEntry(entry);
+                if (session !== sessionRef.current) return;
+                saveBlob(blob, names[index]);
+            } catch (error) {
+                if (session !== sessionRef.current) return;
+                const reason = error instanceof Error ? error.message : 'Extraction failed.';
+                failures.push(`${names[index]}: ${reason}`);
+            }
+            if (index < entries.length - 1) {
+                await new Promise(resolve => setTimeout(resolve, DOWNLOAD_GAP_MS));
+                if (session !== sessionRef.current) return;
+            }
         }
+
+        busyRef.current = false;
+        setProgress(null);
+        if (failures.length === 1) toast.error(failures[0]);
+        else if (failures.length > 1) toast.error(`${failures.length} files could not be extracted.`);
     }, []);
 
     return {
         ...state,
+        progress,
         extractZip,
         reset,
-        downloadFile
+        downloadFiles
     };
 }

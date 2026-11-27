@@ -1,14 +1,18 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
-import type { BmiResult, BmiUnit } from '../types';
+import { useState, useCallback } from 'react';
+import type { BmiResult, BmiUnit, WeightGoal } from '../types';
 import {
     calculateBmi,
     getBmiResult,
     cmToMeters,
+    cmToFeetInches,
     lbsToKg,
+    kgToLbs,
     inchesToCm,
     getHealthyWeightRange,
+    getMeasurementError,
+    getWeightGoal,
 } from '../lib/bmi-utils';
 
 interface UseBmiCalculatorReturn {
@@ -24,47 +28,64 @@ interface UseBmiCalculatorReturn {
     setWeight: (v: string) => void;
     result: BmiResult | null;
     healthyWeightRange: { min: number; max: number } | null;
-    isCalculated: boolean;
+    weightGoal: WeightGoal | null;
+    error: string | null;
     reset: () => void;
 }
 
+const EMPTY = { result: null, healthyWeightRange: null, weightGoal: null, error: null };
+
+function toHeightCm(unit: BmiUnit, cm: string, feet: string, inches: string): number | null {
+    if (unit === 'metric') return cm ? Number(cm) : null;
+    if (!feet && !inches) return null;
+    const ft = Number(feet);
+    const rest = Number(inches);
+    return ft < 0 || rest < 0 ? NaN : inchesToCm(ft * 12 + rest);
+}
+
+function evaluate(heightCm: number | null, weightKg: number | null) {
+    if (heightCm === null || weightKg === null) return EMPTY;
+
+    const error = getMeasurementError(heightCm, weightKg);
+    if (error) return { ...EMPTY, error };
+
+    const heightM = cmToMeters(heightCm);
+    return {
+        result: getBmiResult(calculateBmi(weightKg, heightM)),
+        healthyWeightRange: getHealthyWeightRange(heightM),
+        weightGoal: getWeightGoal(weightKg, heightM),
+        error: null,
+    };
+}
+
+const format = (value: number) => String(Math.round(value * 10) / 10);
+
 export function useBmiCalculator(): UseBmiCalculatorReturn {
-    const [unit, setUnit] = useState<BmiUnit>('metric');
+    const [unit, setCurrentUnit] = useState<BmiUnit>('metric');
     const [heightCm, setHeightCm] = useState('');
     const [heightFt, setHeightFt] = useState('');
     const [heightIn, setHeightIn] = useState('');
     const [weight, setWeight] = useState('');
 
-    const { result, healthyWeightRange } = useMemo(() => {
-        const w = parseFloat(weight);
-        let heightM: number;
-        let weightKg: number;
+    const height = toHeightCm(unit, heightCm, heightFt, heightIn);
+    const weightValue = weight ? Number(weight) : null;
+    const weightKg = weightValue === null || unit === 'metric' ? weightValue : lbsToKg(weightValue);
 
-        if (unit === 'metric') {
-            const h = parseFloat(heightCm);
-            if (!h || !w || h <= 0 || w <= 0) return { result: null, healthyWeightRange: null };
-            heightM = cmToMeters(h);
-            weightKg = w;
+    // Switching units converts what is already typed instead of wiping it.
+    const setUnit = (next: BmiUnit) => {
+        if (next === unit) return;
+        if (next === 'metric') {
+            setHeightCm(height !== null && height > 0 ? format(height) : '');
         } else {
-            const ft = parseFloat(heightFt) || 0;
-            const inches = parseFloat(heightIn) || 0;
-            const totalInches = ft * 12 + inches;
-            if (!totalInches || !w || totalInches <= 0 || w <= 0) {
-                return { result: null, healthyWeightRange: null };
-            }
-            heightM = cmToMeters(inchesToCm(totalInches));
-            weightKg = lbsToKg(w);
+            const converted = height !== null && height > 0 ? cmToFeetInches(height) : null;
+            setHeightFt(converted ? String(converted.feet) : '');
+            setHeightIn(converted ? String(converted.inches) : '');
         }
-
-        const bmi = calculateBmi(weightKg, heightM);
-        if (bmi <= 0) return { result: null, healthyWeightRange: null };
-        return {
-            result: getBmiResult(bmi),
-            healthyWeightRange: getHealthyWeightRange(heightM),
-        };
-    }, [unit, heightCm, heightFt, heightIn, weight]);
-
-    const isCalculated = result !== null;
+        if (weightValue !== null && weightValue > 0) {
+            setWeight(format(next === 'metric' ? lbsToKg(weightValue) : kgToLbs(weightValue)));
+        }
+        setCurrentUnit(next);
+    };
 
     const reset = useCallback(() => {
         setHeightCm('');
@@ -84,9 +105,7 @@ export function useBmiCalculator(): UseBmiCalculatorReturn {
         setHeightIn,
         weight,
         setWeight,
-        result,
-        healthyWeightRange,
-        isCalculated,
+        ...evaluate(height, weightKg),
         reset,
     };
 }

@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useRef } from 'react';
 import { WifiQRConfig } from '../types';
 import { generateWifiString } from '../lib/wifi-qr-utils';
 import { Button } from '@/components/ui/button';
 import { FileImage, FileCode, CheckCircle, XCircle, CircleNotch, WifiHigh } from '@phosphor-icons/react/dist/ssr';
-import { QRCodeCanvas } from 'qrcode.react';
-import jsQR from 'jsqr';
+import { QRCodeSVG } from 'qrcode.react';
+import { useQrMatrix, useScannability } from '@/features/qr-generator/hooks/use-qr-render';
 
 interface WifiQrPreviewProps {
     config: WifiQRConfig;
@@ -15,115 +15,13 @@ interface WifiQrPreviewProps {
 
 export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
     const svgId = 'wifi-qr-preview-svg';
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [matrix, setMatrix] = useState<boolean[][]>([]);
-    const [isScannable, setIsScannable] = useState<boolean | null>(null);
-    const [isValidating, setIsValidating] = useState(false);
+    const svgRef = useRef<SVGSVGElement>(null);
 
     const wifiString = generateWifiString(config.wifi);
     const hasSSID = config.wifi.ssid.trim().length > 0;
 
-    const extractMatrix = useCallback(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        const size = canvas.width;
-        const imageData = ctx.getImageData(0, 0, size, size).data;
-
-        let firstBlack = -1;
-        for (let i = 0; i < imageData.length; i += 4) {
-            if (imageData[i] < 128) {
-                firstBlack = i / 4;
-                break;
-            }
-        }
-
-        if (firstBlack === -1) return;
-
-        const startX = firstBlack % size;
-        const startY = Math.floor(firstBlack / size);
-
-        let finderWidth = 0;
-        for (let i = startX; i < size; i++) {
-            const idx = (startY * size + i) * 4;
-            if (imageData[idx] < 128) finderWidth++;
-            else break;
-        }
-
-        const modSize = finderWidth / 7;
-        const modulesCount = Math.round((size - startX * 2) / modSize);
-
-        const newMatrix: boolean[][] = [];
-        for (let r = 0; r < modulesCount; r++) {
-            const row: boolean[] = [];
-            for (let c = 0; c < modulesCount; c++) {
-                const x = Math.floor(startX + (c + 0.5) * modSize);
-                const y = Math.floor(startY + (r + 0.5) * modSize);
-                const idx = (y * size + x) * 4;
-                row.push(imageData[idx] < 128);
-            }
-            newMatrix.push(row);
-        }
-        return newMatrix;
-    }, []);
-
-    useEffect(() => {
-        if (!hasSSID) return;
-        const rafId = requestAnimationFrame(() => {
-            const newMatrix = extractMatrix();
-            if (newMatrix) {
-                setMatrix(newMatrix);
-            }
-        });
-        return () => cancelAnimationFrame(rafId);
-    }, [wifiString, config.level, hasSSID, extractMatrix]);
-
-    // Scannability check
-    useEffect(() => {
-        if (!hasSSID) {
-            const rafId = requestAnimationFrame(() => setIsScannable(null));
-            return () => cancelAnimationFrame(rafId);
-        }
-
-        const svg = document.getElementById(svgId) as SVGSVGElement | null;
-        if (!svg) return;
-
-        const rafId = requestAnimationFrame(() => setIsValidating(true));
-        const timeoutId = setTimeout(() => {
-            const svgData = new XMLSerializer().serializeToString(svg);
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            const img = new Image();
-
-            const svgSize = 350;
-            canvas.width = svgSize;
-            canvas.height = svgSize;
-
-            img.onload = () => {
-                if (!ctx) return;
-                ctx.fillStyle = config.bgColor;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0);
-
-                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const code = jsQR(imageData.data, imageData.width, imageData.height);
-
-                setIsScannable(!!code);
-                setIsValidating(false);
-            };
-
-            const base64 = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgData)))}`;
-            img.src = base64;
-        }, 500);
-
-        return () => {
-            clearTimeout(timeoutId);
-            cancelAnimationFrame(rafId);
-        };
-    }, [config, hasSSID, svgId]);
+    const { sourceRef, matrix } = useQrMatrix(wifiString, config.level);
+    const scanStatus = useScannability(svgRef, config.bgColor, hasSSID && matrix.length > 0, config, matrix);
 
     const SIZE = 350;
     const QR_SIZE = 220;
@@ -214,31 +112,30 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
 
     return (
         <div className="flex flex-col items-center justify-center space-y-6 rounded-xl border border-gray-200 bg-gray-50/50 p-8 shadow-sm">
-            {/* Hidden canvas for matrix extraction */}
-            <div className="hidden">
-                <QRCodeCanvas
-                    ref={canvasRef}
-                    value={wifiString}
-                    size={128}
-                    level={config.level}
-                    marginSize={0}
-                />
-            </div>
+            {/* Hidden source SVG; its module matrix drives the styled render below */}
+            <QRCodeSVG
+                ref={sourceRef}
+                value={wifiString}
+                level={config.level}
+                marginSize={0}
+                className="hidden"
+                aria-hidden="true"
+            />
 
             <div className="relative flex items-center justify-center bg-white p-4 rounded-xl shadow-sm overflow-hidden">
                 {/* Scannability Badge */}
-                <div className="absolute top-2 right-2 z-10">
-                    {isValidating ? (
+                <div className="absolute top-2 right-2 z-10" aria-live="polite">
+                    {scanStatus === 'checking' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-500 text-[10px] font-bold uppercase tracking-wider animate-pulse">
                             <CircleNotch className="w-3 h-3 animate-spin"  weight="duotone"/>
                             Validating...
                         </div>
-                    ) : isScannable ? (
+                    ) : scanStatus === 'ok' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-50 text-green-600 text-[10px] font-bold uppercase tracking-wider border border-green-100 shadow-sm">
                             <CheckCircle className="w-3 h-3"  weight="duotone"/>
                             Safe to Scan
                         </div>
-                    ) : isScannable === false ? (
+                    ) : scanStatus === 'fail' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-red-50 text-red-600 text-[10px] font-bold uppercase tracking-wider border border-red-100 shadow-sm">
                             <XCircle className="w-3 h-3"  weight="duotone"/>
                             Unscannable
@@ -247,7 +144,10 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
                 </div>
 
                 <svg
+                    ref={svgRef}
                     id={svgId}
+                    role="img"
+                    aria-label={`WiFi QR code for ${config.wifi.ssid}`}
                     width={SIZE}
                     height={SIZE}
                     viewBox={`0 0 ${SIZE} ${SIZE}`}

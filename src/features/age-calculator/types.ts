@@ -9,13 +9,13 @@ export interface AgeDetails {
     totalDays: number;
     totalWeeks: number;
     totalMonths: number;
-    totalSeconds: number;
+    totalHours: number;
     nextBirthday: Date;
+    turningAge: number;
     daysUntilBirthday: number;
     dayOfBirth: string;
     birthstone: string;
     season: string;
     leapYearBorn: boolean;
+    leapDayBorn: boolean;
 }
-
-export type AgeUnit = 'years' | 'months' | 'weeks' | 'days' | 'hours' | 'minutes';

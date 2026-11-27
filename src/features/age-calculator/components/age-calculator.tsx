@@ -5,7 +5,7 @@ import { Calendar, Cake, Clock, CalendarDots, Confetti, Star } from '@phosphor-i
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAgeCalculator } from '../hooks/use-age-calculator';
-import { formatNumber, formatDate } from '../lib/age-utils';
+import { formatNumber, formatDate, parseDateString, addMonths, toDateString } from '../lib/age-utils';
 import { cn } from '@/lib/utils';
 
 interface StatCardProps {
@@ -70,15 +70,18 @@ function DetailRow({ icon, label, value, color = 'text-gray-500' }: DetailRowPro
 
 export function AgeCalculator() {
     const {
+        today,
         birthDateStr,
         setBirthDateStr,
+        asOfStr,
+        setAsOfStr,
         ageDetails,
         error,
-        isCalculated,
         reset,
     } = useAgeCalculator();
 
-    const today = new Date().toISOString().split('T')[0];
+    const isCalculated = ageDetails !== null;
+    const todayDate = parseDateString(today);
 
     return (
         <div className="w-full space-y-6">
@@ -101,50 +104,64 @@ export function AgeCalculator() {
                                         type="date"
                                         value={birthDateStr}
                                         onChange={(e) => setBirthDateStr(e.target.value)}
-                                        max={today}
+                                        max={asOfStr}
                                         min="1900-01-01"
+                                        aria-invalid={error !== null}
+                                        aria-describedby={error ? 'age-error' : undefined}
                                         className="h-14 text-lg font-semibold bg-gray-50 focus:bg-white border-gray-200 cursor-pointer"
                                     />
                                 </div>
                                 {error && (
-                                    <p className="text-xs text-error-500 font-medium mt-1">
+                                    <p id="age-error" role="alert" className="text-xs text-error-600 font-medium mt-1">
                                         {error}
                                     </p>
                                 )}
                             </div>
 
+                            <div className="space-y-2">
+                                <Label htmlFor="as-of-date" className="text-sm font-semibold text-gray-800">
+                                    Age on
+                                </Label>
+                                <Input
+                                    id="as-of-date"
+                                    type="date"
+                                    value={asOfStr}
+                                    onChange={(e) => setAsOfStr(e.target.value)}
+                                    className="h-11 font-medium bg-gray-50 focus:bg-white border-gray-200 cursor-pointer"
+                                />
+                            </div>
+
                             {/* Quick Presets */}
                             <div className="pt-4 border-t border-gray-100">
-                                <Label className="text-xs font-medium text-gray-500 mb-2 block">
-                                    Quick Test
-                                </Label>
+                                <p className="text-xs font-medium text-gray-500 mb-2">
+                                    Quick presets
+                                </p>
                                 <div className="flex flex-wrap gap-2">
-                                    {[
-                                        { label: '25 yrs ago', years: 25 },
-                                        { label: '30 yrs ago', years: 30 },
-                                        { label: '18 yrs ago', years: 18 },
-                                        { label: '50 yrs ago', years: 50 },
-                                    ].map((preset) => {
-                                        const d = new Date();
-                                        d.setFullYear(d.getFullYear() - preset.years);
-                                        const val = d.toISOString().split('T')[0];
+                                    {[18, 25, 30, 50].map((years) => {
+                                        const val = todayDate
+                                            ? toDateString(addMonths(todayDate, -years * 12))
+                                            : '';
+                                        const active = val !== '' && birthDateStr === val;
                                         return (
                                             <button
-                                                key={preset.label}
+                                                key={years}
+                                                type="button"
+                                                aria-pressed={active}
                                                 onClick={() => setBirthDateStr(val)}
                                                 className={cn(
                                                     'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all',
-                                                    birthDateStr === val
+                                                    active
                                                         ? 'bg-primary-50 border-primary-200 text-primary-700'
                                                         : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
                                                 )}
                                             >
-                                                {preset.label}
+                                                {years} yrs ago
                                             </button>
                                         );
                                     })}
-                                    {isCalculated && (
+                                    {birthDateStr && (
                                         <button
+                                            type="button"
                                             onClick={reset}
                                             className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all"
                                         >
@@ -155,17 +172,20 @@ export function AgeCalculator() {
                             </div>
 
                             {/* Today's Date Info */}
-                            <div className="pt-4 border-t border-gray-100">
-                                <div className="flex items-center gap-2 text-xs text-gray-500">
-                                    <CalendarDots weight="duotone" className="w-3.5 h-3.5" />
-                                    <span>Today: {formatDate(new Date())}</span>
+                            {todayDate && (
+                                <div className="pt-4 border-t border-gray-100">
+                                    <div className="flex items-center gap-2 text-xs text-gray-500">
+                                        <CalendarDots weight="duotone" className="w-3.5 h-3.5" />
+                                        <span>Today: {formatDate(todayDate)}</span>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
                     </div>
 
                     {/* Right Panel: Main Result */}
                     <div
+                        aria-live="polite"
                         className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col"
                         style={{ minHeight: '300px' }}
                     >
@@ -254,29 +274,33 @@ export function AgeCalculator() {
                                             </div>
 
                                             {/* Next Birthday */}
-                                            {ageDetails.daysUntilBirthday > 0 && (
-                                                <div className="p-3 bg-white rounded-lg border border-gray-200">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-8 h-8 rounded-lg bg-accent-50 flex items-center justify-center">
-                                                            <Confetti weight="duotone" className="w-4 h-4 text-accent-600" />
-                                                        </div>
-                                                        <div className="flex-1">
-                                                            <p className="text-xs text-gray-500">
-                                                                Next birthday in
-                                                            </p>
-                                                            <p className="text-sm font-semibold text-gray-900">
-                                                                {ageDetails.daysUntilBirthday}{' '}
-                                                                {ageDetails.daysUntilBirthday === 1
-                                                                    ? 'day'
-                                                                    : 'days'}
-                                                            </p>
-                                                        </div>
+                                            <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-lg bg-accent-50 flex items-center justify-center">
+                                                        <Confetti weight="duotone" className="w-4 h-4 text-accent-600" />
+                                                    </div>
+                                                    <div className="flex-1">
                                                         <p className="text-xs text-gray-500">
-                                                            {formatDate(ageDetails.nextBirthday)}
+                                                            {ageDetails.daysUntilBirthday === 0
+                                                                ? 'Happy birthday'
+                                                                : `Turns ${ageDetails.turningAge} in`}
+                                                        </p>
+                                                        <p className="text-sm font-semibold text-gray-900">
+                                                            {ageDetails.daysUntilBirthday === 0
+                                                                ? `Turns ${ageDetails.turningAge} on this date`
+                                                                : `${ageDetails.daysUntilBirthday} ${ageDetails.daysUntilBirthday === 1 ? 'day' : 'days'}`}
                                                         </p>
                                                     </div>
+                                                    <p className="text-xs text-gray-500 text-right">
+                                                        {formatDate(ageDetails.nextBirthday)}
+                                                    </p>
                                                 </div>
-                                            )}
+                                                {ageDetails.leapDayBorn && (
+                                                    <p className="mt-2 text-xs text-gray-500">
+                                                        Born on February 29: in common years the birthday is counted on February 28.
+                                                    </p>
+                                                )}
+                                            </div>
                                         </div>
                                     )}
                                 </motion.div>
@@ -288,7 +312,7 @@ export function AgeCalculator() {
 
             {/* Stats Grid (only shown when calculated) */}
             {isCalculated && ageDetails && (
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <StatCard
                         label="Total Months"
                         value={formatNumber(ageDetails.totalMonths)}
@@ -313,6 +337,14 @@ export function AgeCalculator() {
                         color="text-amber-600"
                         bgColor="bg-amber-50"
                     />
+                    <StatCard
+                        label="Total Hours"
+                        value={formatNumber(ageDetails.totalHours)}
+                        sublabel="full days x 24"
+                        icon={<Clock weight="duotone" className="w-4 h-4" />}
+                        color="text-primary-600"
+                        bgColor="bg-primary-50"
+                    />
                 </div>
             )}
 
@@ -328,6 +360,18 @@ export function AgeCalculator() {
                             icon={<Calendar weight="duotone" className="w-4 h-4" />}
                             label="Born on"
                             value={ageDetails.dayOfBirth}
+                            color="text-primary-500"
+                        />
+                        <DetailRow
+                            icon={<Cake weight="duotone" className="w-4 h-4" />}
+                            label="Birthstone"
+                            value={ageDetails.birthstone}
+                            color="text-emerald-500"
+                        />
+                        <DetailRow
+                            icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
+                            label="Birth season (Northern Hemisphere)"
+                            value={ageDetails.season}
                             color="text-primary-500"
                         />
                         <DetailRow

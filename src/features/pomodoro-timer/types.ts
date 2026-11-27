@@ -1,28 +1,21 @@
 export type TimerMode = 'pomodoro' | 'shortBreak' | 'longBreak';
 
 export interface TimerSettings {
-    pomodoro: number;
+    pomodoro: number; // minutes
     shortBreak: number;
     longBreak: number;
+    longBreakEvery: number; // focus sessions per long break
     autoStartBreaks: boolean;
     autoStartPomodoros: boolean;
     soundEnabled: boolean;
+    notificationsEnabled: boolean;
 }
 
-export interface Task {
-    id: string;
-    title: string;
-    completed: boolean;
-    pomodorosCompleted: number;
-    pomodorosEstimated: number;
-    isActive: boolean;
-}
-
-export interface PomodoroState {
+export interface PomodoroSession {
     mode: TimerMode;
-    timeLeft: number;
-    isActive: boolean;
-    settings: TimerSettings;
-    tasks: Task[];
-    activeTaskId: string | null;
+    status: 'idle' | 'running' | 'paused';
+    endAt: number | null; // epoch ms while running
+    remainingMs: number; // frozen value while paused
+    completed: number; // focus sessions finished on `day`
+    day: string; // local YYYY-MM-DD
 }

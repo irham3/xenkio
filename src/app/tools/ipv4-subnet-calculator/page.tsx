@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         'ipv4 cidr',
     ],
     openGraph: {
-        title: 'IPv4 Subnet Calculator | Xenkio Tools',
+        title: 'IPv4 Subnet Calculator',
         description:
             'Calculate CIDR, subnet mask, wildcard mask, network address, broadcast address, and usable IPv4 host ranges.',
         type: 'website',
@@ -124,7 +124,7 @@ export default function Ipv4SubnetCalculatorPage() {
                             </h2>
                             <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
                                 <li>Plan LAN, VLAN, VPC, and container network ranges</li>
-                                <li>Check whether an address belongs inside a CIDR block</li>
+                                <li>Find which CIDR block an address falls in</li>
                                 <li>Calculate firewall wildcard masks and access rules</li>
                                 <li>Find usable host ranges before assigning addresses</li>
                                 <li>Compare /30, /31, and /32 point-to-point or host routes</li>

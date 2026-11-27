@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { UploadSimple, Plus, DownloadSimple, ArrowCounterClockwise, SpinnerGap, FileText, Crop, Copy, CaretLeft, CaretRight, Check, CaretDown } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { saveAs } from 'file-saver';
+import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { useCropPdf } from '../hooks/use-crop-pdf';
 import { PdfFile, CropRect, PageDimensions, CropMode } from '../types';
-import { getPdfjs } from '@/lib/pdf-worker';
 
 // ============================================================================
 // Paper size presets (dimensions in PDF points: 1 inch = 72 points)
@@ -46,73 +47,40 @@ const CROP_PRESETS: CropPreset[] = [
 // PDF Page Canvas (renders a PDF page onto a canvas)
 // ============================================================================
 interface PdfCanvasProps {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pdfDocument?: any;
-    arrayBuffer: ArrayBuffer;
+    pdfDocument: PDFDocumentProxy;
     pageNumber: number;
     scale: number;
-    onDimensionsReady?: (width: number, height: number) => void;
 }
 
-function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsReady }: PdfCanvasProps) {
+// Mount with key={pageNumber} so loading and error state start fresh on every page.
+function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const renderTaskRef = useRef<{ cancel: () => void } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
 
     useEffect(() => {
         let isCancelled = false;
+        let renderTask: RenderTask | null = null;
 
         const render = async () => {
-            if (!canvasRef.current) return;
-
-            if (renderTaskRef.current) {
-                renderTaskRef.current.cancel();
-                renderTaskRef.current = null;
-            }
-
             try {
-                let pdf = pdfDocument;
-                if (!pdf) {
-                    const pdfjsLib = await getPdfjs();
-                    const bufferCopy = arrayBuffer.slice(0);
-                    pdf = await pdfjsLib.getDocument({ data: bufferCopy }).promise;
-                }
-
-                if (isCancelled) return;
-                const page = await pdf.getPage(pageNumber);
+                const page = await pdfDocument.getPage(pageNumber);
                 const canvas = canvasRef.current;
                 if (!canvas || isCancelled) return;
-                const context = canvas.getContext('2d');
-                if (!context) return;
 
-                const viewport = page.getViewport({ scale });
-                canvas.width = viewport.width;
-                canvas.height = viewport.height;
+                const viewport = page.getViewport({ scale: scale * window.devicePixelRatio });
+                canvas.width = Math.floor(viewport.width);
+                canvas.height = Math.floor(viewport.height);
 
-                if (onDimensionsReady) {
-                    const originalViewport = page.getViewport({ scale: 1 });
-                    onDimensionsReady(originalViewport.width, originalViewport.height);
-                }
-
-                const renderTask = page.render({
-                    canvasContext: context,
-                    viewport,
-                    canvas,
-                });
-                renderTaskRef.current = renderTask;
+                renderTask = page.render({ canvas, viewport });
                 await renderTask.promise;
 
-                if (!isCancelled) {
-                    setIsLoading(false);
-                }
+                if (!isCancelled) setIsLoading(false);
             } catch (error) {
-                if (error instanceof Error && error.message.includes('Rendering cancelled')) return;
+                if (isCancelled) return;
                 console.error(`Failed to render PDF page ${pageNumber}:`, error);
-                if (!isCancelled) {
-                    setIsLoading(false);
-                    setHasError(true);
-                }
+                setIsLoading(false);
+                setHasError(true);
             }
         };
 
@@ -120,12 +88,9 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsRe
 
         return () => {
             isCancelled = true;
-            if (renderTaskRef.current) {
-                renderTaskRef.current.cancel();
-                renderTaskRef.current = null;
-            }
+            renderTask?.cancel();
         };
-    }, [pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsReady]);
+    }, [pdfDocument, pageNumber, scale]);
 
     if (hasError) {
         return (
@@ -173,7 +138,6 @@ function CropOverlay({
     cropRect,
     onCropChange,
 }: CropOverlayProps) {
-    const overlayRef = useRef<HTMLDivElement>(null);
     const [dragState, setDragState] = useState<{
         type: 'move' | 'resize';
         handlePos?: string;
@@ -192,8 +156,8 @@ function CropOverlay({
     const screenW = cropRect.width * scaleX;
     const screenH = cropRect.height * scaleY;
 
-    const handleMouseDown = useCallback(
-        (e: React.MouseEvent, type: 'move' | 'resize', handlePos?: string) => {
+    const handlePointerDown = useCallback(
+        (e: React.PointerEvent, type: 'move' | 'resize', handlePos?: string) => {
             e.preventDefault();
             e.stopPropagation();
             setDragState({
@@ -210,7 +174,7 @@ function CropOverlay({
     useEffect(() => {
         if (!dragState) return;
 
-        const handleMouseMove = (e: MouseEvent) => {
+        const handlePointerMove = (e: PointerEvent) => {
             const dx = (e.clientX - dragState.startX) / scaleX;
             const dy = (e.clientY - dragState.startY) / scaleY;
             const sr = dragState.startRect;
@@ -246,18 +210,43 @@ function CropOverlay({
             }
         };
 
-        const handleMouseUp = () => {
+        const handlePointerUp = () => {
             setDragState(null);
         };
 
-        window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('mouseup', handleMouseUp);
+        window.addEventListener('pointermove', handlePointerMove);
+        window.addEventListener('pointerup', handlePointerUp);
+        window.addEventListener('pointercancel', handlePointerUp);
 
         return () => {
-            window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('mouseup', handleMouseUp);
+            window.removeEventListener('pointermove', handlePointerMove);
+            window.removeEventListener('pointerup', handlePointerUp);
+            window.removeEventListener('pointercancel', handlePointerUp);
         };
     }, [dragState, scaleX, scaleY, pdfWidth, pdfHeight, onCropChange]);
+
+    // Arrow keys move the selection; with Shift they resize it.
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        const step = e.altKey ? 1 : 5;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+        if (dx === 0 && dy === 0) return;
+        e.preventDefault();
+        const { x, y, width, height } = cropRect;
+        onCropChange(e.shiftKey
+            ? {
+                x,
+                y,
+                width: Math.max(Math.min(20, width), Math.min(pdfWidth - x, width + dx)),
+                height: Math.max(Math.min(20, height), Math.min(pdfHeight - y, height + dy)),
+            }
+            : {
+                x: Math.max(0, Math.min(pdfWidth - width, x + dx)),
+                y: Math.max(0, Math.min(pdfHeight - height, y + dy)),
+                width,
+                height,
+            });
+    };
 
     const handles = ['nw', 'ne', 'sw', 'se', 'n', 's', 'w', 'e'];
 
@@ -295,7 +284,6 @@ function CropOverlay({
 
     return (
         <div
-            ref={overlayRef}
             className="absolute inset-0 z-20"
             style={{ pointerEvents: 'none' }}
         >
@@ -332,8 +320,13 @@ function CropOverlay({
                     height: screenH,
                     cursor: 'move',
                     pointerEvents: 'auto',
+                    touchAction: 'none',
                 }}
-                onMouseDown={(e) => handleMouseDown(e, 'move')}
+                role="group"
+                tabIndex={0}
+                aria-label="Crop area. Arrow keys move it, Shift plus arrow keys resize it."
+                onKeyDown={handleKeyDown}
+                onPointerDown={(e) => handlePointerDown(e, 'move')}
             >
                 {/* Dashed grid lines (rule of thirds) */}
                 <div className="absolute inset-0 pointer-events-none">
@@ -347,8 +340,8 @@ function CropOverlay({
                 {handles.map((pos) => (
                     <div
                         key={pos}
-                        style={{ ...getHandleStyle(pos), pointerEvents: 'auto' }}
-                        onMouseDown={(e) => handleMouseDown(e, 'resize', pos)}
+                        style={{ ...getHandleStyle(pos), pointerEvents: 'auto', touchAction: 'none' }}
+                        onPointerDown={(e) => handlePointerDown(e, 'resize', pos)}
                     />
                 ))}
             </div>
@@ -364,16 +357,34 @@ interface PageThumbnailProps {
     isActive: boolean;
     hasCrop: boolean;
     onClick: () => void;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pdfDocument?: any;
-    arrayBuffer: ArrayBuffer;
+    pdfDocument: PDFDocumentProxy;
 }
 
-function PageThumbnail({ pageNumber, isActive, hasCrop, onClick, pdfDocument, arrayBuffer }: PageThumbnailProps) {
+function PageThumbnail({ pageNumber, isActive, hasCrop, onClick, pdfDocument }: PageThumbnailProps) {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const [isVisible, setIsVisible] = useState(false);
+
+    // Long documents only render the thumbnails that are scrolled into view.
+    useEffect(() => {
+        const button = buttonRef.current;
+        if (!button) return;
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                setIsVisible(true);
+                observer.disconnect();
+            }
+        });
+        observer.observe(button);
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <button
+            ref={buttonRef}
             type="button"
             onClick={onClick}
+            aria-label={`Page ${pageNumber}`}
+            aria-current={isActive ? 'page' : undefined}
             className={cn(
                 'relative shrink-0 w-16 h-20 rounded-lg overflow-hidden border-2 transition-all duration-200',
                 isActive
@@ -381,12 +392,7 @@ function PageThumbnail({ pageNumber, isActive, hasCrop, onClick, pdfDocument, ar
                     : 'border-gray-200 hover:border-primary-300'
             )}
         >
-            <PdfCanvas
-                pdfDocument={pdfDocument}
-                arrayBuffer={arrayBuffer}
-                pageNumber={pageNumber}
-                scale={0.3}
-            />
+            {isVisible && <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} scale={0.3} />}
             <div className="absolute bottom-0 inset-x-0 bg-linear-to-t from-black/60 to-transparent p-1">
                 <span className="text-[10px] text-white font-medium">{pageNumber}</span>
             </div>
@@ -403,10 +409,15 @@ function PageThumbnail({ pageNumber, isActive, hasCrop, onClick, pdfDocument, ar
 // Main Crop PDF Tool Component
 // ============================================================================
 export default function CropPdfTool() {
-    const { loadPdf, getPageDimensions, cropPdf, isProcessing } = useCropPdf();
+    const { loadPdf, cropPdf, isProcessing } = useCropPdf();
     const [pdfFile, setPdfFile] = useState<PdfFile | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageDimensions, setPageDimensions] = useState<PageDimensions[]>([]);
+    const [isLoadingFile, setIsLoadingFile] = useState(false);
+    const isMountedRef = useRef(true);
+    const pageDimensions: PageDimensions[] = useMemo(
+        () => pdfFile?.pageViews.map(({ width, height }) => ({ width, height })) ?? [],
+        [pdfFile]
+    );
     const [cropRects, setCropRects] = useState<Map<number, CropRect>>(new Map());
     const [cropMode, setCropMode] = useState<CropMode>('all');
     const [selectedPreset, setSelectedPreset] = useState<string>('free');
@@ -430,6 +441,17 @@ export default function CropPdfTool() {
         setCropRects(newRects);
     }, []);
 
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => { isMountedRef.current = false; };
+    }, []);
+
+    // Frees the pdf.js document when the file is replaced or the tool is closed.
+    useEffect(() => {
+        if (!pdfFile) return;
+        return () => { void pdfFile.destroy(); };
+    }, [pdfFile]);
+
     // Observe container size
     useEffect(() => {
         if (!containerRef.current) return;
@@ -452,29 +474,29 @@ export default function CropPdfTool() {
         const file = acceptedFiles[0];
         if (!file) return;
 
-        if (file.type !== 'application/pdf') {
-            toast.error('Please upload a valid PDF file');
-            return;
-        }
-
+        setIsLoadingFile(true);
         try {
             const loaded = await loadPdf(file);
+            if (!isMountedRef.current) {
+                await loaded.destroy();
+                return;
+            }
             setPdfFile(loaded);
             setCurrentPage(1);
-
-            const dims = await getPageDimensions(loaded);
-            setPageDimensions(dims);
-            initializeCropRects(dims);
+            initializeCropRects(loaded.pageViews);
         } catch (err) {
-            console.error(err);
-            toast.error('Failed to load PDF');
+            toast.error(err instanceof Error ? err.message : 'Failed to load PDF');
+        } finally {
+            setIsLoadingFile(false);
         }
-    }, [loadPdf, getPageDimensions, initializeCropRects]);
+    }, [loadPdf, initializeCropRects]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
+        onDropRejected: () => toast.error('Please choose a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
+        disabled: isLoadingFile,
     });
 
     const handleCropChange = useCallback((rect: CropRect) => {
@@ -531,26 +553,18 @@ export default function CropPdfTool() {
         if (!pdfFile) return;
 
         try {
-            const blob = await cropPdf(pdfFile, cropRects, pageDimensions);
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${pdfFile.name.replace('.pdf', '')}-cropped.pdf`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            const blob = await cropPdf(pdfFile, cropRects);
+            saveAs(blob, `${pdfFile.name.replace(/\.pdf$/i, '')}-cropped.pdf`);
             toast.success('Cropped PDF downloaded successfully!');
         } catch (error) {
             console.error('Crop failed:', error);
             toast.error('Failed to crop PDF. Please try again.');
         }
-    }, [pdfFile, cropRects, pageDimensions, cropPdf]);
+    }, [pdfFile, cropRects, cropPdf]);
 
     const handleReset = useCallback(() => {
         setPdfFile(null);
         setCurrentPage(1);
-        setPageDimensions([]);
         setCropRects(new Map());
         setCropMode('all');
         setSelectedPreset('free');
@@ -561,9 +575,10 @@ export default function CropPdfTool() {
         setSelectedPreset(presetId);
         const preset = CROP_PRESETS.find((p) => p.id === presetId);
         if (!preset || !preset.width || !preset.height) {
-            // Free crop — do nothing, just update the selection
+            // Free crop: only the selection changes.
             return;
         }
+        const { width, height } = preset;
 
         setCropRects((prev) => {
             const next = new Map(prev);
@@ -578,7 +593,7 @@ export default function CropPdfTool() {
 
                 if (isRatio) {
                     // Fit the aspect ratio as large as possible within the page
-                    const aspect = preset.width! / preset.height!;
+                    const aspect = width / height;
                     if (dims.width / dims.height > aspect) {
                         cropH = dims.height * 0.9;
                         cropW = cropH * aspect;
@@ -587,9 +602,10 @@ export default function CropPdfTool() {
                         cropH = cropW / aspect;
                     }
                 } else {
-                    // Paper size: use exact points, clamped to page
-                    cropW = Math.min(preset.width!, dims.width);
-                    cropH = Math.min(preset.height!, dims.height);
+                    // Paper size: exact points in the page's orientation, clamped to the page
+                    const isLandscape = dims.width > dims.height;
+                    cropW = Math.min(isLandscape ? height : width, dims.width);
+                    cropH = Math.min(isLandscape ? width : height, dims.height);
                 }
 
                 // Center the crop rect on the page
@@ -675,14 +691,16 @@ export default function CropPdfTool() {
                             </div>
                             <div className="space-y-2">
                                 <p className="text-xl font-semibold text-gray-900">
-                                    {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
+                                    {isLoadingFile ? 'Opening PDF...' : isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
                                 </p>
                                 <p className="text-gray-500">
                                     or drag and drop PDF file here to crop
                                 </p>
                             </div>
-                            <Button size="lg" className="mt-4" type="button">
-                                <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <Button size="lg" className="mt-4" type="button" disabled={isLoadingFile}>
+                                {isLoadingFile
+                                    ? <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
+                                    : <Plus className="w-4 h-4 mr-2"  weight="duotone"/>}
                                 Select PDF file
                             </Button>
                         </div>
@@ -744,6 +762,7 @@ export default function CropPdfTool() {
                                     ? 'bg-white text-gray-900 shadow-sm'
                                     : 'text-gray-500 hover:text-gray-700'
                             )}
+                            aria-pressed={cropMode === 'all'}
                             onClick={() => setCropMode('all')}
                         >
                             All Pages
@@ -756,6 +775,7 @@ export default function CropPdfTool() {
                                     ? 'bg-white text-gray-900 shadow-sm'
                                     : 'text-gray-500 hover:text-gray-700'
                             )}
+                            aria-pressed={cropMode === 'individual'}
                             onClick={() => setCropMode('individual')}
                         >
                             Per Page
@@ -765,10 +785,11 @@ export default function CropPdfTool() {
                     {/* Paper size preset dropdown */}
                     <div className="relative">
                         <div className="flex items-center gap-1.5">
-                            <span className="text-xs text-gray-500 hidden sm:inline">Format:</span>
+                            <label htmlFor="crop-preset-select" className="text-xs text-gray-500 hidden sm:inline">Format:</label>
                             <div className="relative">
                                 <select
                                     id="crop-preset-select"
+                                    aria-label="Crop format"
                                     value={selectedPreset}
                                     onChange={(e) => handlePresetChange(e.target.value)}
                                     className="appearance-none bg-white border border-gray-200 rounded-lg px-3 py-1.5 pr-7 text-sm font-medium text-gray-700 hover:border-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400 transition-all cursor-pointer"
@@ -838,6 +859,10 @@ export default function CropPdfTool() {
                 </div>
             </div>
 
+            <p className="text-xs text-gray-500">
+                Cropping hides everything outside the box. The hidden content stays inside the file, so do not use it to redact sensitive text.
+            </p>
+
             {/* Main editor area */}
             <div className="flex gap-6">
                 {/* Page thumbnails (left sidebar) */}
@@ -851,7 +876,6 @@ export default function CropPdfTool() {
                                 hasCrop={cropRects.has(i)}
                                 onClick={() => setCurrentPage(i + 1)}
                                 pdfDocument={pdfFile.pdfDocument}
-                                arrayBuffer={pdfFile.arrayBuffer}
                             />
                         ))}
                     </div>
@@ -862,9 +886,9 @@ export default function CropPdfTool() {
                     <div
                         ref={containerRef}
                         className="relative flex items-center justify-center"
-                        style={{ minHeight: 500, maxHeight: 680 }}
+                        style={{ height: 600 }}
                     >
-                        {currentDims && (
+                        {currentDims && containerSize.width > 0 && (
                             <div
                                 className="relative"
                                 style={{
@@ -873,8 +897,8 @@ export default function CropPdfTool() {
                                 }}
                             >
                                 <PdfCanvas
+                                    key={currentPage}
                                     pdfDocument={pdfFile.pdfDocument}
-                                    arrayBuffer={pdfFile.arrayBuffer}
                                     pageNumber={currentPage}
                                     scale={renderScale}
                                 />
@@ -899,6 +923,7 @@ export default function CropPdfTool() {
                             <Button
                                 variant="outline"
                                 size="sm"
+                                aria-label="Previous page"
                                 disabled={currentPage <= 1}
                                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             >
@@ -910,6 +935,7 @@ export default function CropPdfTool() {
                             <Button
                                 variant="outline"
                                 size="sm"
+                                aria-label="Next page"
                                 disabled={currentPage >= pdfFile.pageCount}
                                 onClick={() => setCurrentPage((p) => Math.min(pdfFile.pageCount, p + 1))}
                             >

@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { toast } from 'sonner';
 import {
     InvoiceData,
     InvoiceItem,
@@ -6,44 +7,23 @@ import {
     ClientInfo,
     InvoiceSettings,
     InvoiceColors,
-    DEFAULT_SETTINGS,
     DEFAULT_COLORS,
-    CURRENCY_OPTIONS,
     TEMPLATE_OPTIONS,
 } from '../types';
-import {
-    generateInvoiceNumber,
-    getTodayDate,
-    getDefaultDueDate,
-    calculateTotals,
-    createEmptyItem,
-} from '../lib/invoice-utils';
-
-const DEFAULT_COMPANY: CompanyInfo = {
-    name: '',
-    address: '',
-    email: '',
-    phone: '',
-    website: '',
-    logo: undefined,
-};
-
-const DEFAULT_CLIENT: ClientInfo = {
-    name: '',
-    address: '',
-    email: '',
-    phone: '',
-};
+import { calculateTotals, createEmptyItem } from '../lib/invoice-utils';
+import { createDraft, loadDraft, saveDraft } from '../lib/draft';
 
 export function useInvoiceGenerator() {
-    const [invoiceNumber, setInvoiceNumber] = useState(generateInvoiceNumber);
-    const [issueDate, setIssueDate] = useState(getTodayDate);
-    const [dueDate, setDueDate] = useState(getDefaultDueDate);
-    const [company, setCompany] = useState<CompanyInfo>(DEFAULT_COMPANY);
-    const [client, setClient] = useState<ClientInfo>(DEFAULT_CLIENT);
-    const [items, setItems] = useState<InvoiceItem[]>(() => [createEmptyItem()]);
-    const [notes, setNotes] = useState('');
-    const [settings, setSettings] = useState<InvoiceSettings>(DEFAULT_SETTINGS);
+    // The component is client-only (ssr: false), so reading storage during init cannot cause a hydration mismatch.
+    const [initial] = useState(loadDraft);
+    const [invoiceNumber, setInvoiceNumber] = useState(initial.invoiceNumber);
+    const [issueDate, setIssueDate] = useState(initial.issueDate);
+    const [dueDate, setDueDate] = useState(initial.dueDate);
+    const [company, setCompany] = useState<CompanyInfo>(initial.company);
+    const [client, setClient] = useState<ClientInfo>(initial.client);
+    const [items, setItems] = useState<InvoiceItem[]>(initial.items);
+    const [notes, setNotes] = useState(initial.notes);
+    const [settings, setSettings] = useState<InvoiceSettings>(initial.settings);
 
     const totals = useMemo(() => calculateTotals(items, settings), [items, settings]);
 
@@ -88,13 +68,6 @@ export function useInvoiceGenerator() {
         setSettings(prev => {
             const newSettings = { ...prev, ...updates };
 
-            if (updates.currency) {
-                const currency = CURRENCY_OPTIONS.find(c => c.value === updates.currency);
-                if (currency) {
-                    newSettings.currencySymbol = currency.symbol;
-                }
-            }
-
             if (updates.template && !newSettings.useCustomColors) {
                 const template = TEMPLATE_OPTIONS.find(t => t.value === updates.template);
                 if (template) {
@@ -115,26 +88,29 @@ export function useInvoiceGenerator() {
     }, []);
 
     const resetInvoice = useCallback(() => {
-        setInvoiceNumber(generateInvoiceNumber());
-        setIssueDate(getTodayDate());
-        setDueDate(getDefaultDueDate());
-        setCompany(DEFAULT_COMPANY);
-        setClient(DEFAULT_CLIENT);
-        setItems([createEmptyItem()]);
-        setNotes('');
-        setSettings(DEFAULT_SETTINGS);
+        const fresh = createDraft();
+        setInvoiceNumber(fresh.invoiceNumber);
+        setIssueDate(fresh.issueDate);
+        setDueDate(fresh.dueDate);
+        setCompany(fresh.company);
+        setClient(fresh.client);
+        setItems(fresh.items);
+        setNotes(fresh.notes);
+        setSettings(fresh.settings);
     }, []);
 
-    const invoiceData: InvoiceData = {
-        invoiceNumber,
-        issueDate,
-        dueDate,
-        company,
-        client,
-        items,
-        notes,
-        settings,
-    };
+    const invoiceData = useMemo(
+        (): InvoiceData => ({ invoiceNumber, issueDate, dueDate, company, client, items, notes, settings }),
+        [invoiceNumber, issueDate, dueDate, company, client, items, notes, settings]
+    );
+
+    useEffect(() => {
+        if (!saveDraft(invoiceData)) {
+            toast.warning('This browser cannot save your draft. Download the PDF before leaving.', {
+                id: 'invoice-draft',
+            });
+        }
+    }, [invoiceData]);
 
     return {
         invoiceData,

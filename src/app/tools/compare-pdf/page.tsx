@@ -68,15 +68,12 @@ export default function ComparePdfPage() {
             <section className="relative overflow-hidden border-b border-gray-100">
                 <div className="container mx-auto px-4 py-16 md:py-20 max-w-5xl relative z-10">
                     <div className="text-center space-y-5 max-w-3xl mx-auto">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                            Acrobat-level feature — for free
-                        </div>
                         <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight leading-[1.1]">
                             Compare PDF Files
                         </h1>
                         <p className="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                            Upload two versions of a document and instantly see every change.
-                            Ghost overlay, pixel diff, side-by-side — all in your browser.
+                            Choose two versions of a document and see where their pages look different.
+                            Ghost overlay, pixel diff and side-by-side views run in your browser.
                         </p>
                     </div>
                 </div>
@@ -132,7 +129,7 @@ export default function ComparePdfPage() {
                         </h2>
                         <div className="space-y-4 text-gray-600">
                             <p>
-                                Unlike Acrobat or cloud services, every byte of your document
+                                Unlike cloud services, every byte of your document
                             stays in your browser. Comparison happens entirely using
                             client-side browser APIs — no server, no upload, no account
                             required.

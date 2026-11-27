@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Card } from "@/components/ui/card"
-import { FileText, DownloadSimple, ArrowsCounterClockwise, WarningCircle, CheckCircle, ArrowRight } from '@phosphor-icons/react/dist/ssr';
+import { FileText, DownloadSimple, ArrowsCounterClockwise, WarningCircle, CheckCircle, ArrowRight, Printer } from '@phosphor-icons/react/dist/ssr';
 import { WordFile, ConversionStatus } from "../types"
 import { motion } from "framer-motion"
 
@@ -15,6 +15,8 @@ interface WordProcessProps {
     onConvert: () => void
     onReset: () => void
     onDownload: () => void
+    onPrint: () => void
+    isPreparingPrint: boolean
 }
 
 export function WordProcess({
@@ -24,7 +26,9 @@ export function WordProcess({
     error,
     onConvert,
     onReset,
-    onDownload
+    onDownload,
+    onPrint,
+    isPreparingPrint
 }: WordProcessProps) {
     return (
         <Card className="w-full max-w-2xl mx-auto p-8 shadow-large bg-white/80 backdrop-blur-sm border-gray-100">
@@ -40,7 +44,7 @@ export function WordProcess({
                         <p className="text-sm text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                     </div>
                     {status === 'idle' && (
-                        <Button variant="ghost" size="icon" onClick={onReset} className="text-gray-400 hover:text-red-500">
+                        <Button variant="ghost" size="icon" onClick={onReset} className="text-gray-400 hover:text-red-500" aria-label="Choose a different file" title="Choose a different file">
                             <ArrowsCounterClockwise className="w-4 h-4" />
                         </Button>
                     )}
@@ -60,21 +64,34 @@ export function WordProcess({
                             Convert to PDF
                             <ArrowRight className="w-4 h-4 ml-2"  weight="duotone"/>
                         </Button>
+                        <Button
+                            onClick={onPrint}
+                            disabled={isPreparingPrint}
+                            variant="outline"
+                            size="lg"
+                            className="w-full h-12 text-base"
+                        >
+                            <Printer className="w-4 h-4 mr-2" weight="duotone"/>
+                            {isPreparingPrint ? 'Preparing...' : 'Print or save as PDF'}
+                        </Button>
+                        <p className="text-xs text-gray-500">
+                            Convert creates a download made of page images. Choose &quot;Save as PDF&quot; in the print dialog to keep text selectable.
+                        </p>
                     </div>
                 )}
 
                 {/* Status: Processing */}
                 {status === 'processing' && (
-                    <div className="w-full space-y-4">
+                    <div className="w-full space-y-4" role="status">
                         <div className="space-y-2">
                             <div className="flex justify-between text-sm font-medium">
                                 <span className="text-primary-600">Converting...</span>
                                 <span className="text-gray-500">{progress}%</span>
                             </div>
-                            <Progress value={progress} className="h-2" />
+                            <Progress value={progress} className="h-2" aria-label="Conversion progress" />
                         </div>
                         <p className="text-sm text-gray-500 animate-pulse">
-                            Parsing document and generating PDF...
+                            Rendering the document page by page...
                         </p>
                     </div>
                 )}
@@ -109,7 +126,7 @@ export function WordProcess({
                 {/* Status: Error */}
                 {status === 'error' && (
                     <div className="w-full space-y-4">
-                        <div className="flex items-start gap-3 p-4 bg-red-50 rounded-lg border border-red-100 text-left">
+                        <div role="alert" className="flex items-start gap-3 p-4 bg-red-50 rounded-lg border border-red-100 text-left">
                             <WarningCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5"  weight="duotone"/>
                             <div>
                                 <h4 className="font-semibold text-red-700">Conversion Failed</h4>

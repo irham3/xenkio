@@ -1,14 +1,15 @@
 "use client"
 
+import Image from "next/image"
 import { cn } from "@/lib/utils"
-// import { Check, Trash, DotsSixVertical } from '@phosphor-icons/react/dist/ssr'; // GripVertical used in list, here we use drag whole card or handle
 import { Trash } from '@phosphor-icons/react/dist/ssr';
 import { ImageFile } from "../types"
 import {
     DndContext,
     closestCenter,
     KeyboardSensor,
-    PointerSensor,
+    MouseSensor,
+    TouchSensor,
     useSensor,
     useSensors,
     DragEndEvent,
@@ -59,7 +60,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             {...attributes}
             {...listeners}
             className={cn(
-                "relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition-all group touch-none overflow-hidden hover:shadow-md",
+                "relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition-all group select-none overflow-hidden hover:shadow-md",
                 isDragging
                     ? "border-primary-500 ring-2 ring-primary-200 shadow-xl scale-105"
                     : "border-gray-200 hover:border-primary-300"
@@ -71,8 +72,10 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             </div>
 
             {/* Remove Button */}
-            <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity">
                 <Button
+                    type="button"
+                    aria-label={`Remove ${image.name}`}
                     variant="destructive"
                     size="icon"
                     className="h-7 w-7 rounded-full shadow-sm"
@@ -81,6 +84,8 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
                         onRemove(image.id);
                     }}
                     onPointerDown={(e) => e.stopPropagation()} // Prevent drag start
+                    // Otherwise the card's keyboard drag sensor swallows Enter and Space.
+                    onKeyDown={(e) => e.stopPropagation()}
                 >
                     <Trash className="w-3 h-3"  weight="duotone"/>
                 </Button>
@@ -88,12 +93,16 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
 
             {/* Image Preview */}
             <div className="w-full h-full p-3 flex items-center justify-center bg-gray-50/50">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                    src={image.preview}
-                    alt={image.name}
-                    className="w-full h-full object-contain shadow-sm rounded-sm"
-                />
+                <div className="relative w-full h-full">
+                    <Image
+                        src={image.preview}
+                        alt={image.name}
+                        fill
+                        unoptimized
+                        draggable={false}
+                        className="object-contain rounded-sm"
+                    />
+                </div>
             </div>
 
             {/* Image Info Overlay on Hover */}
@@ -108,10 +117,14 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
 
 export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
     const sensors = useSensors(
-        useSensor(PointerSensor, {
+        useSensor(MouseSensor, {
             activationConstraint: {
                 distance: 5,
             },
+        }),
+        // Press and hold, so a swipe still scrolls the grid.
+        useSensor(TouchSensor, {
+            activationConstraint: { delay: 200, tolerance: 8 },
         }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
@@ -154,12 +167,6 @@ export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
                         />
                     ))}
                 </SortableContext>
-
-                {images.length === 0 && (
-                    <div className="col-span-full h-full flex items-center justify-center text-gray-400 font-medium">
-                        No images selected
-                    </div>
-                )}
             </div>
         </DndContext>
     );

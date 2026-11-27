@@ -1,52 +1,83 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useDeferredValue, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { CheckCircle2, Download, RefreshCw, AlertCircle, Loader2, Copy, FileText, File as FileIcon, Archive, Play, Clock, Plus, Trash2 } from "lucide-react"
-import { DocFileState, ConversionStatus } from "../types"
+import { DocFileState, EngineStatus } from "../types"
 import { toast } from "sonner"
-import { MarkdownEditorClient } from "@/app/tools/markdown-editor/client"
+import { MarkdownPreview } from "@/features/markdown-editor/components/markdown-preview"
+import { markdownFileNames } from "../lib/formats"
+import { markdownToSafeHtml } from "../lib/safe-html"
 import JSZip from "jszip"
 import { cn } from "@/lib/utils"
 
 interface ConversionPanelProps {
     files: DocFileState[]
     setFiles: React.Dispatch<React.SetStateAction<DocFileState[]>>
-    pyodideStatus: ConversionStatus
-    pyodideError: string | null
+    engineStatus: EngineStatus
+    engineError: string | null
     convertFile: (file: File) => Promise<string>
     onReset: () => void
     onAddFiles: () => void
 }
 
-export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, convertFile, onReset, onAddFiles }: ConversionPanelProps) {
+function downloadBlob(blob: Blob, fileName: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function MarkdownResult({ markdown, onChange }: { markdown: string; onChange: (value: string) => void }) {
+    const deferred = useDeferredValue(markdown);
+    const html = useMemo(() => markdownToSafeHtml(deferred), [deferred]);
+
+    return (
+        <div className="absolute inset-0 grid grid-rows-2 lg:grid-rows-1 lg:grid-cols-2">
+            <textarea
+                value={markdown}
+                onChange={(e) => onChange(e.target.value)}
+                aria-label="Markdown source"
+                spellCheck={false}
+                dir="auto"
+                className="w-full h-full min-h-0 resize-none p-4 font-mono text-sm text-gray-800 outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 border-b lg:border-b-0 lg:border-r border-gray-100"
+            />
+            <MarkdownPreview html={html} isEmpty={!markdown.trim()} className="h-full border-0 rounded-none shadow-none" />
+        </div>
+    );
+}
+
+export function ConversionPanel({ files, setFiles, engineStatus, engineError, convertFile, onReset, onAddFiles }: ConversionPanelProps) {
     const [activeFileId, setActiveFileId] = useState<string>(files[0]?.id || "")
     const [isConvertingAll, setIsConvertingAll] = useState(false)
-    const isReady = pyodideStatus === 'ready' || pyodideStatus === 'error'
+    // After a failed load, converting again retries the download.
+    const isReady = engineStatus !== 'loading'
 
-    const activeFile = files.find(f => f.id === activeFileId)
+    const activeFile = files.find(f => f.id === activeFileId) ?? files[0]
+    const canConvertActive = activeFile?.status === 'pending' || activeFile?.status === 'error'
 
     const handleDownloadSingle = () => {
-        if (!activeFile || !activeFile.markdown) return;
+        if (!activeFile?.markdown) return;
         const blob = new Blob([activeFile.markdown], { type: 'text/markdown' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${activeFile.name.replace(/\.[^/.]+$/, "")}.md`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        downloadBlob(blob, markdownFileNames([activeFile.name])[0]);
     };
 
-    const handleCopy = () => {
-        if (!activeFile || !activeFile.markdown) return;
-        navigator.clipboard.writeText(activeFile.markdown);
-        toast.success("Copied to clipboard");
+    const handleCopy = async () => {
+        if (!activeFile?.markdown) return;
+        try {
+            await navigator.clipboard.writeText(activeFile.markdown);
+            toast.success("Copied to clipboard");
+        } catch {
+            toast.error("Could not copy to the clipboard");
+        }
     };
 
     const handleDownloadZip = async () => {
-        const successfulFiles = files.filter(f => f.status === 'success' && f.markdown);
+        const successfulFiles = files.filter(f => f.status === 'success');
         if (successfulFiles.length === 0) {
             toast.error("No converted files to download.");
             return;
@@ -54,19 +85,12 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
 
         try {
             const zip = new JSZip();
-            successfulFiles.forEach(f => {
-                const baseName = f.name.replace(/\.[^/.]+$/, "");
-                zip.file(`${baseName}.md`, f.markdown!);
+            const names = markdownFileNames(successfulFiles.map(f => f.name));
+            successfulFiles.forEach((f, i) => {
+                zip.file(names[i], f.markdown ?? '');
             });
             const content = await zip.generateAsync({ type: "blob" });
-            const url = URL.createObjectURL(content);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `converted-documents.zip`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            downloadBlob(content, 'converted-documents.zip');
             toast.success(`Downloaded ${successfulFiles.length} files as ZIP`);
         } catch (error) {
             console.error("ZIP creation failed", error);
@@ -99,17 +123,15 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
     };
 
     const handleConvertSingle = async () => {
-        if (!activeFile || activeFile.status !== 'pending' || !isReady) return;
+        if (!activeFile || !canConvertActive || !isReady) return;
         setIsConvertingAll(true);
         await runConversion(activeFile);
         setIsConvertingAll(false);
     };
 
-    useEffect(() => {
-        if (files.length > 0 && !files.find(f => f.id === activeFileId)) {
-            setActiveFileId(files[0].id);
-        }
-    }, [files, activeFileId]);
+    const handleEdit = (id: string, markdown: string) => {
+        setFiles(prev => prev.map(f => f.id === id ? { ...f, markdown } : f));
+    };
 
     const handleRemoveFile = (id: string) => {
         setFiles(prev => prev.filter(f => f.id !== id));
@@ -118,8 +140,6 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
     const totalFiles = files.length;
     const completedFiles = files.filter(f => f.status === 'success').length;
     const pendingFiles = files.filter(f => f.status === 'pending').length;
-    
-    const globalError = pyodideError;
 
     return (
         <div className="w-full h-[calc(100vh-280px)] min-h-[400px] flex flex-col border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm">
@@ -130,8 +150,8 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                         <FileText className="w-4 h-4 mr-2 text-primary-600" />
                         {completedFiles} / {totalFiles} Converted
                     </span>
-                    {!isReady && !globalError && (
-                        <span className="text-xs text-gray-500 flex items-center">
+                    {!isReady && (
+                        <span role="status" className="text-xs text-gray-500 flex items-center">
                             <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
                             Loading Environment...
                         </span>
@@ -161,10 +181,10 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                 </div>
             </div>
 
-            {globalError && (
-                <div className="p-3 bg-red-50 border-b border-red-100 text-red-800 text-sm flex items-center shrink-0">
+            {engineError && (
+                <div role="alert" className="p-3 bg-red-50 border-b border-red-100 text-red-800 text-sm flex items-center shrink-0">
                     <AlertCircle className="w-4 h-4 mr-2 shrink-0" />
-                    <span>System Error: {globalError}</span>
+                    <span>{engineError}</span>
                 </div>
             )}
 
@@ -186,6 +206,8 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                             tabIndex={0}
                             onClick={() => setActiveFileId(f.id)}
                             onKeyDown={(e) => {
+                                // Keys pressed on the nested remove button belong to that button.
+                                if (e.target !== e.currentTarget) return;
                                 if (e.key === 'Enter' || e.key === ' ') {
                                     e.preventDefault();
                                     setActiveFileId(f.id);
@@ -193,7 +215,7 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                             }}
                             className={cn(
                                 "text-left px-3 sm:px-4 py-3 border-b border-gray-100 hover:bg-gray-100 transition-colors flex items-start gap-3 w-full group cursor-pointer",
-                                activeFileId === f.id ? "bg-white border-l-2 border-l-primary-600 shadow-[inset_0_1px_3px_rgba(0,0,0,0.02)]" : "border-l-2 border-l-transparent"
+                                activeFile?.id === f.id ? "bg-white border-l-2 border-l-primary-600 shadow-[inset_0_1px_3px_rgba(0,0,0,0.02)]" : "border-l-2 border-l-transparent"
                             )}
                         >
                             <div className="mt-0.5 shrink-0">
@@ -205,7 +227,7 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                             <div className="min-w-0 flex-1">
                                 <p className={cn(
                                     "text-sm font-medium truncate",
-                                    activeFileId === f.id ? "text-gray-900" : "text-gray-600"
+                                    activeFile?.id === f.id ? "text-gray-900" : "text-gray-600"
                                 )}>
                                     {f.name}
                                 </p>
@@ -213,13 +235,14 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                                     {(f.size / 1024 / 1024).toFixed(2)} MB
                                 </p>
                             </div>
-                            <div className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                            <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
                                 <Button 
                                     variant="ghost" 
                                     size="icon" 
                                     className="h-6 w-6 text-gray-400 hover:text-red-500 hover:bg-red-50" 
                                     onClick={(e) => { e.stopPropagation(); handleRemoveFile(f.id); }}
                                     title="Remove file"
+                                    aria-label={`Remove ${f.name}`}
                                 >
                                     <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
@@ -237,7 +260,7 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                                 <h3 className="text-sm font-medium text-gray-700 truncate pr-4">{activeFile.name}</h3>
                                 
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveFile(activeFile.id)} className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50" title="Remove file">
+                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveFile(activeFile.id)} className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50" title="Remove file" aria-label="Remove file">
                                         <Trash2 className="w-4 h-4" />
                                     </Button>
                                     <div className="w-px h-4 bg-gray-200 mx-1"></div>
@@ -248,16 +271,16 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                                                 <Copy className="w-3.5 h-3.5 mr-1.5" />
                                                 Copy
                                             </Button>
-                                            <Button variant="secondary" size="sm" onClick={handleDownloadSingle} className="h-8">
+                                            <Button variant="secondary" size="sm" onClick={handleDownloadSingle} className="h-8" aria-label="Download Markdown">
                                                 <Download className="w-3.5 h-3.5 sm:mr-1.5" />
                                                 <span className="hidden sm:inline">Download</span>
                                             </Button>
                                         </>
                                     )}
-                                    {activeFile.status === 'pending' && (
-                                        <Button size="sm" onClick={handleConvertSingle} disabled={!isReady || isConvertingAll} className="h-8">
+                                    {canConvertActive && (
+                                        <Button size="sm" onClick={handleConvertSingle} disabled={!isReady || isConvertingAll} className="h-8" aria-label="Convert">
                                             <Play className="w-3.5 h-3.5 sm:mr-1.5" />
-                                            <span className="hidden sm:inline">Convert</span>
+                                            <span className="hidden sm:inline">{activeFile.status === 'error' ? 'Retry' : 'Convert'}</span>
                                         </Button>
                                     )}
                                 </div>
@@ -265,16 +288,11 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
 
                             {/* Active File Body */}
                             <div className="flex-1 overflow-auto relative">
-                                {activeFile.status === 'success' && activeFile.markdown && (
-                                    <div className="absolute inset-0">
-                                        <MarkdownEditorClient 
-                                            key={activeFile.id}
-                                            initialValue={activeFile.markdown} 
-                                            hideSampleButton={true} 
-                                            wrapperClass="w-full h-full"
-                                            heightClass="h-full border-0 rounded-none shadow-none" 
-                                        />
-                                    </div>
+                                {activeFile.status === 'success' && (
+                                    <MarkdownResult
+                                        markdown={activeFile.markdown ?? ''}
+                                        onChange={(markdown) => handleEdit(activeFile.id, markdown)}
+                                    />
                                 )}
                                 
                                 {activeFile.status === 'converting' && (
@@ -290,7 +308,7 @@ export function ConversionPanel({ files, setFiles, pyodideStatus, pyodideError, 
                                             <AlertCircle className="w-6 h-6 text-red-600" />
                                         </div>
                                         <h3 className="text-lg font-medium text-gray-900 mb-2">Conversion Failed</h3>
-                                        <p className="text-red-600 max-w-md">{activeFile.error}</p>
+                                        <p role="alert" className="text-red-600 max-w-md">{activeFile.error}</p>
                                     </div>
                                 )}
 

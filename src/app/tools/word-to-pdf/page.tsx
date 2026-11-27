@@ -5,12 +5,12 @@ import { WordToPdfClient } from './client';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-    title: 'Word to PDF Converter - Convert DOCX to PDF Online Free | Xenkio',
-    description: 'Convert Word documents (DOCX, DOC) to PDF professionally. Preserves layout, formatting, fonts, and images. Fast, secure, and private conversion.',
-    keywords: ['word to pdf', 'docx to pdf', 'convert word to pdf', 'doc to pdf', 'word converter', 'free pdf converter', 'online word to pdf'],
+    title: 'Word to PDF Converter - Convert DOCX to PDF Online Free',
+    description: 'Convert Word documents (DOCX) to PDF in your browser. Keeps formatting, tables and images. Your file is never uploaded.',
+    keywords: ['word to pdf', 'docx to pdf', 'convert word to pdf', 'word converter', 'free pdf converter', 'online word to pdf'],
     openGraph: {
         title: 'Word to PDF Converter - Professional & Free | Xenkio',
-        description: 'Convert Word files to PDF instantly. No file upload required - secure local processing.',
+        description: 'Convert Word files to PDF. No file upload required; processing happens on your device.',
         type: 'website',
       images: [
         {

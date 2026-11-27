@@ -22,7 +22,6 @@ export default function ComparePdfClient() {
         result,
         error,
         progress,
-        maxPages,
         loadPdf,
         clearPdf,
         compare,
@@ -33,6 +32,9 @@ export default function ComparePdfClient() {
     const isComparing = status === 'comparing';
     const isLoading = status === 'loading-a' || status === 'loading-b';
     const hasResult = status === 'complete' && result !== null;
+
+    const maxPages = result?.totalPages ?? 0;
+    const changedPages = result?.pages.filter((p) => p.onlyIn !== null || p.diffPercentage > 0).length ?? 0;
 
     const currentDiffPage = result
         ? result.pages.find((p) => p.pageNumber === currentPage) ?? null
@@ -75,9 +77,16 @@ export default function ComparePdfClient() {
                                 >
                                     <CircleNotch className="w-8 h-8 text-primary-500 animate-spin"  weight="duotone"/>
                                     <p className="text-sm font-medium text-gray-700">
-                                        Comparing PDFs — {progress}%
+                                        Comparing PDFs: {progress}%
                                     </p>
-                                    <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    <div
+                                        role="progressbar"
+                                        aria-label="Comparison progress"
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={progress}
+                                        className="w-full h-2 bg-gray-100 rounded-full overflow-hidden"
+                                    >
                                         <motion.div
                                             className="h-full bg-primary-500 rounded-full"
                                             style={{ width: `${progress}%` }}
@@ -95,6 +104,7 @@ export default function ComparePdfClient() {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}
                                     exit={{ opacity: 0, height: 0 }}
+                                    role="alert"
                                     className="mt-4 flex items-center gap-3 p-4 bg-error-50 text-error-700 rounded-xl border border-error-100 text-sm"
                                 >
                                     <WarningCircle className="w-5 h-5 shrink-0"  weight="duotone"/>
@@ -117,19 +127,22 @@ export default function ComparePdfClient() {
                                 <div className="mb-4 px-4 py-2.5 rounded-xl bg-gray-50 ring-1 ring-gray-200 flex flex-wrap items-center justify-between gap-2 text-sm">
                                     <span className="font-medium text-gray-700">
                                         Page {currentPage} of {maxPages}
+                                        <span className="font-normal text-gray-500"> ({changedPages} with differences)</span>
                                     </span>
                                     <span
                                         className={
-                                            currentDiffPage.diffPercentage > 5
+                                            currentDiffPage.onlyIn !== null || currentDiffPage.diffPercentage > 5
                                                 ? 'text-error-600 font-semibold'
                                                 : currentDiffPage.diffPercentage > 0
                                                 ? 'text-warning-600 font-semibold'
                                                 : 'text-success-600 font-semibold'
                                         }
                                     >
-                                        {currentDiffPage.diffPercentage === 0
-                                            ? 'Identical'
-                                            : `${currentDiffPage.diffPercentage.toFixed(2)}% changed`}
+                                        {currentDiffPage.onlyIn !== null
+                                            ? `Only in version ${currentDiffPage.onlyIn.toUpperCase()}`
+                                            : currentDiffPage.diffPercentage === 0
+                                                ? 'No visible differences'
+                                                : `${currentDiffPage.diffPercentage.toFixed(2)}% changed`}
                                     </span>
                                 </div>
                             )}
@@ -172,11 +185,13 @@ export default function ComparePdfClient() {
                                                 key={p.pageNumber}
                                                 type="button"
                                                 onClick={() => setCurrentPage(p.pageNumber)}
-                                                title={`Page ${p.pageNumber}: ${p.diffPercentage.toFixed(2)}% changed`}
+                                                title={p.onlyIn ? `Page ${p.pageNumber}: only in version ${p.onlyIn.toUpperCase()}` : `Page ${p.pageNumber}: ${p.diffPercentage.toFixed(2)}% changed`}
+                                                aria-label={p.onlyIn ? `Page ${p.pageNumber}, only in version ${p.onlyIn.toUpperCase()}` : `Page ${p.pageNumber}, ${p.diffPercentage.toFixed(2)}% changed`}
+                                                aria-current={p.pageNumber === currentPage ? 'page' : undefined}
                                                 className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all ${
                                                     p.pageNumber === currentPage
                                                         ? 'bg-gray-900 text-white'
-                                                        : p.diffPercentage > 5
+                                                        : p.onlyIn !== null || p.diffPercentage > 5
                                                         ? 'bg-error-100 text-error-700 hover:bg-error-200'
                                                         : p.diffPercentage > 0
                                                         ? 'bg-warning-100 text-warning-700 hover:bg-warning-200'

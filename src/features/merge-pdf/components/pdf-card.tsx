@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils"
 import { PdfFile } from "../types"
 import { PdfThumbnail } from "./pdf-thumbnail"
 import { useSortable } from "@dnd-kit/sortable"
+import Image from "next/image"
+import { formatSize } from "../lib/pdf-utils"
 
 // Define types for dnd-kit attributes/listeners safely
 type SortableAttributes = ReturnType<typeof useSortable>["attributes"]
@@ -15,7 +17,7 @@ interface PdfCardProps {
     index: number
     onRotate?: (id: string) => void
     onRemove?: (id: string) => void
-    updateThumbnail: (id: string, url: string) => void
+    updateThumbnail: (id: string, rotation: number, url: string) => void
     setNodeRef?: (node: HTMLElement | null) => void
     style?: React.CSSProperties
     attributes?: SortableAttributes
@@ -37,18 +39,11 @@ export function PdfCard({
     isOverlay = false,
     dragWidth
 }: PdfCardProps) {
-    const formatSize = (bytes: number) => {
-        if (bytes === 0) return "0 B"
-        const k = 1024
-        const sizes = ["B", "KB", "MB", "GB"]
-        const i = Math.floor(Math.log(bytes) / Math.log(k))
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i]
-    }
+    const { rotation } = pdf
 
     return (
         <div
             ref={setNodeRef}
-            id={pdf.id}
             style={{
                 ...style,
                 width: isOverlay && dragWidth ? dragWidth : style?.width
@@ -78,11 +73,13 @@ export function PdfCard({
 
             {/* Action Buttons */}
             <div className={cn(
-                "absolute -top-2 -right-2 flex items-center gap-1 transition-all z-10 opacity-0 group-hover:opacity-100",
-                // isOverlay ? "hidden" : "opacity-0 group-hover:opacity-100"
+                "absolute -top-2 -right-2 flex items-center gap-1 transition-all z-10 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100",
             )}>
                 <button
+                    type="button"
                     onPointerDown={(e) => e.stopPropagation()}
+                    // Otherwise the card's keyboard drag sensor swallows Enter and Space.
+                    onKeyDown={(e) => e.stopPropagation()}
                     onClick={(e) => {
                         e.stopPropagation()
                         onRotate?.(pdf.id)
@@ -94,7 +91,10 @@ export function PdfCard({
                     <ArrowClockwise className="w-3 h-3"  weight="duotone"/>
                 </button>
                 <button
+                    type="button"
                     onPointerDown={(e) => e.stopPropagation()}
+                    // Otherwise the card's keyboard drag sensor swallows Enter and Space.
+                    onKeyDown={(e) => e.stopPropagation()}
                     onClick={(e) => {
                         e.stopPropagation()
                         onRemove?.(pdf.id)
@@ -110,11 +110,12 @@ export function PdfCard({
             {/* PDF Preview */}
             <div className="w-full aspect-3/4 rounded-lg bg-gray-100 flex items-center justify-center mb-3 mt-2 relative overflow-hidden">
                 {pdf.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                         src={pdf.thumbnailUrl}
                         alt={`Preview of ${pdf.name}`}
-                        className="w-full h-full object-cover rounded-lg pointer-events-none"
+                        fill
+                        unoptimized
+                        className="object-cover rounded-lg pointer-events-none"
                     />
                 ) : (
                     <>
@@ -122,9 +123,9 @@ export function PdfCard({
                             <SpinnerGap className="w-6 h-6 text-gray-300 animate-spin" />
                         </div>
                         <PdfThumbnail
-                            arrayBuffer={pdf.arrayBuffer}
-                            onLoad={(url) => updateThumbnail(pdf.id, url)}
-                            rotation={pdf.rotation}
+                            file={pdf.file}
+                            onLoad={(url) => updateThumbnail(pdf.id, rotation, url)}
+                            rotation={rotation}
                         />
                     </>
                 )}
@@ -143,7 +144,7 @@ export function PdfCard({
             {/* File Info */}
             <div className="w-full space-y-0.5 pointer-events-none">
                 <p className="text-sm font-medium text-gray-900 truncate" title={pdf.name}>
-                    {pdf.name.length > 18 ? pdf.name.substring(0, 15) + "..." : pdf.name}
+                    {pdf.name}
                 </p>
                 <p className="text-xs text-gray-400">
                     {formatSize(pdf.size)}

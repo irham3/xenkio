@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, LockOpen, UploadSimple, File as File, X, Eye, EyeSlash, ShieldCheck, FileText, CheckCircle } from '@phosphor-icons/react/dist/ssr';
+import { Lock, LockOpen, UploadSimple, File as FileIcon, X, Eye, EyeSlash, ShieldCheck, FileText, CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,67 +11,94 @@ import { Switch } from '@/components/ui/switch';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { processPdfSecurity } from '../lib/pdf-security';
-import { SecurityAction } from '../types';
+import { PdfPermissions, SecurityAction } from '../types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
+
+const PERMISSION_LABELS: { key: keyof PdfPermissions; label: string }[] = [
+    { key: 'printing', label: 'Allow Printing' },
+    { key: 'copying', label: 'Allow Copying' },
+    { key: 'modifying', label: 'Allow Modifying' },
+    { key: 'annotating', label: 'Allow Annotating' },
+];
+
+// AES-128 (security handler R4) reads at most 32 bytes, and viewers disagree outside ASCII.
+function getPasswordProblem(value: string) {
+    if (!/^[\x20-\x7e]*$/.test(value)) return 'Use only unaccented letters, numbers, spaces and common symbols.';
+    if (value.length > 32) return 'Use 32 characters or fewer.';
+    return null;
+}
 
 export function ProtectUnlockForm() {
     const [file, setFile] = useState<File | null>(null);
     const [action, setAction] = useState<SecurityAction>('protect');
     const [isProcessing, setIsProcessing] = useState(false);
-    const [processedUrl, setProcessedUrl] = useState<string | null>(null);
+    const [result, setResult] = useState<{ url: string; name: string } | null>(null);
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [advancedOptions, setAdvancedOptions] = useState(false);
 
     // Protect Options
     const [ownerPassword, setOwnerPassword] = useState('');
-    const [permissions, setPermissions] = useState({
+    const [permissions, setPermissions] = useState<PdfPermissions>({
         printing: true,
         modifying: false,
         copying: false,
         annotating: false,
     });
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-        if (acceptedFiles.length > 0) {
-            setFile(acceptedFiles[0]);
-            setProcessedUrl(null);
-            setPassword('');
-        }
-    }, []);
+    useEffect(() => {
+        if (!result) return;
+        return () => URL.revokeObjectURL(result.url);
+    }, [result]);
+
+    const passwordProblem = action === 'protect'
+        ? getPasswordProblem(password) ?? getPasswordProblem(ownerPassword)
+        : null;
+    const canSubmit = !isProcessing && !passwordProblem && (action === 'unlock' || password.length > 0);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop,
+        onDrop: (acceptedFiles: File[]) => {
+            if (acceptedFiles.length === 0) return;
+            setFile(acceptedFiles[0]);
+            setResult(null);
+            setPassword('');
+        },
+        onDropRejected: () => toast.error('Please choose a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
         maxFiles: 1,
     });
 
     const handleRemoveFile = () => {
         setFile(null);
-        setProcessedUrl(null);
+        setResult(null);
         setPassword('');
+        setOwnerPassword('');
     };
 
-    const handleSubmit = async () => {
-        if (!file) return;
-        if (!password && action === 'protect') {
-            toast.error('Please enter a password');
-            return;
-        }
+    const changeAction = (next: SecurityAction) => {
+        setAction(next);
+        setResult(null);
+    };
+
+    const togglePermission = (key: keyof PdfPermissions, checked: boolean) => {
+        setPermissions(current => ({ ...current, [key]: checked }));
+        setResult(null);
+    };
+
+    // Inputs are disabled while processing, so the result always matches what is on screen.
+    const handleSubmit = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!file || !canSubmit) return;
 
         setIsProcessing(true);
+        setResult(null);
         try {
-            await new Promise(resolve => setTimeout(resolve, 500)); // Minimal delay for UX
-            const blob = await processPdfSecurity(file, {
-                action,
-                password,
-                ownerPassword: ownerPassword || undefined,
-                permissions: action === 'protect' ? permissions : undefined,
-            });
-            const url = URL.createObjectURL(blob);
-            setProcessedUrl(url);
-            toast.success(`PDF ${action === 'protect' ? 'Protected' : 'Unlocked'} successfully!`);
+            const blob = await processPdfSecurity(file, { action, password, ownerPassword, permissions });
+            const prefix = action === 'protect' ? 'protected' : 'unlocked';
+            setResult({ url: URL.createObjectURL(blob), name: `${prefix}-${file.name}` });
+            toast.success(`PDF ${prefix} successfully!`);
         } catch (error) {
             toast.error(error instanceof Error ? error.message : 'An error occurred');
         } finally {
@@ -100,8 +127,8 @@ export function ProtectUnlockForm() {
                     </h2>
                     <p className="text-muted-foreground text-lg max-w-lg mx-auto">
                         {action === 'protect'
-                            ? 'Secure your documents with strong encryption and detailed permissions.'
-                            : 'Remove password protection and restrictions from your PDF files.'}
+                            ? 'Encrypt your document with AES-128 and choose what readers may do.'
+                            : 'Enter the password to save a copy without protection or restrictions.'}
                     </p>
                 </div>
             </div>
@@ -113,7 +140,10 @@ export function ProtectUnlockForm() {
                     <div className="absolute top-0 left-0 w-full p-4 flex justify-center z-10">
                         <div className="inline-flex items-center p-1 bg-slate-100 rounded-full border border-slate-200">
                             <button
-                                onClick={() => setAction('protect')}
+                                type="button"
+                                aria-pressed={action === 'protect'}
+                                disabled={isProcessing}
+                                onClick={() => changeAction('protect')}
                                 className={cn(
                                     "px-8 py-2.5 rounded-full text-sm font-semibold transition-all duration-300",
                                     action === 'protect'
@@ -124,7 +154,10 @@ export function ProtectUnlockForm() {
                                 Protect
                             </button>
                             <button
-                                onClick={() => setAction('unlock')}
+                                type="button"
+                                aria-pressed={action === 'unlock'}
+                                disabled={isProcessing}
+                                onClick={() => changeAction('unlock')}
                                 className={cn(
                                     "px-8 py-2.5 rounded-full text-sm font-semibold transition-all duration-300",
                                     action === 'unlock'
@@ -187,24 +220,25 @@ export function ProtectUnlockForm() {
                                     className="space-y-6"
                                 >
                                     {/* File Preview Card */}
-                                    {/* File Preview Card */}
                                     <div className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm group hover:border-blue-300 transition-all duration-300">
                                         <div className="flex items-center space-x-5">
                                             <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                                <File className="w-6 h-6" />
+                                                <FileIcon className="w-6 h-6" />
                                             </div>
                                             <div className="overflow-hidden">
                                                 <p className="font-semibold text-slate-900 truncate max-w-[200px] md:max-w-[300px]">{file.name}</p>
                                                 <div className="flex items-center space-x-2 text-xs text-slate-500 mt-1">
                                                     <span className="bg-slate-200 px-2 py-0.5 rounded text-slate-700 font-medium uppercase tracking-wider">PDF</span>
                                                     <span>•</span>
-                                                    <span>{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                                                    <span>{formatSize(file.size)}</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <Button
                                             variant="ghost"
                                             size="icon"
+                                            aria-label="Remove file"
+                                            disabled={isProcessing}
                                             onClick={handleRemoveFile}
                                             className="text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
                                         >
@@ -213,7 +247,8 @@ export function ProtectUnlockForm() {
                                     </div>
 
                                     {/* Configuration Area */}
-                                    <div className="space-y-6 max-w-md mx-auto">
+                                    <form onSubmit={handleSubmit} className="max-w-md mx-auto">
+                                    <fieldset disabled={isProcessing} className="space-y-6">
                                         <div className="space-y-2">
                                             <Label htmlFor="password">
                                                 {action === 'protect' ? 'Set Password' : 'Enter PDF Password'}
@@ -223,18 +258,25 @@ export function ProtectUnlockForm() {
                                                     id="password"
                                                     type={showPassword ? "text" : "password"}
                                                     value={password}
-                                                    onChange={(e) => setPassword(e.target.value)}
-                                                    placeholder={action === 'protect' ? "Enter a strong password" : "Password to open file"}
+                                                    onChange={(e) => { setPassword(e.target.value); setResult(null); }}
+                                                    autoComplete={action === 'protect' ? 'new-password' : 'current-password'}
+                                                    aria-invalid={passwordProblem !== null}
+                                                    aria-describedby="password-help"
+                                                    placeholder={action === 'protect' ? "Enter a strong password" : "Leave empty if the file opens without one"}
                                                     className="pr-10"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowPassword(!showPassword)}
+                                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                                                 >
                                                     {showPassword ? <EyeSlash className="w-4 h-4"  weight="duotone"/> : <Eye className="w-4 h-4"  weight="duotone"/>}
                                                 </button>
                                             </div>
+                                            <p id="password-help" aria-live="polite" className={cn("text-xs", passwordProblem ? "text-red-600" : "text-muted-foreground")}>
+                                                {passwordProblem ?? (action === 'protect' ? 'Up to 32 characters. It cannot be recovered if you lose it.' : '')}
+                                            </p>
                                         </div>
 
                                         {action === 'protect' && (
@@ -244,8 +286,9 @@ export function ProtectUnlockForm() {
                                                     id="ownerPassword"
                                                     type="password"
                                                     value={ownerPassword}
-                                                    onChange={(e) => setOwnerPassword(e.target.value)}
-                                                    placeholder="Same as user password if empty"
+                                                    onChange={(e) => { setOwnerPassword(e.target.value); setResult(null); }}
+                                                    autoComplete="new-password"
+                                                    placeholder="A random one is used if empty"
                                                     className="text-sm"
                                                 />
                                             </div>
@@ -256,9 +299,10 @@ export function ProtectUnlockForm() {
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center space-x-2">
                                                         <ShieldCheck className={cn("w-5 h-5", action === 'protect' ? "text-blue-600" : "text-orange-600")}  weight="duotone"/>
-                                                        <Label className="text-base font-semibold text-slate-900">Advanced Options</Label>
+                                                        <Label htmlFor="advanced" className="text-base font-semibold text-slate-900">Advanced Options</Label>
                                                     </div>
                                                     <Switch
+                                                        id="advanced"
                                                         checked={advancedOptions}
                                                         onCheckedChange={setAdvancedOptions}
                                                     />
@@ -275,38 +319,16 @@ export function ProtectUnlockForm() {
                                                             <div className="space-y-2">
                                                                 <Label>Permissions</Label>
                                                                 <div className="grid grid-cols-2 gap-3">
-                                                                    <div className="flex items-center space-x-2">
-                                                                        <Checkbox
-                                                                            id="perm-print"
-                                                                            checked={permissions.printing}
-                                                                            onCheckedChange={(c: boolean | 'indeterminate') => setPermissions(p => ({ ...p, printing: c === true }))}
-                                                                        />
-                                                                        <Label htmlFor="perm-print" className="font-normal cursor-pointer">Allow Printing</Label>
-                                                                    </div>
-                                                                    <div className="flex items-center space-x-2">
-                                                                        <Checkbox
-                                                                            id="perm-copy"
-                                                                            checked={permissions.copying}
-                                                                            onCheckedChange={(c: boolean | 'indeterminate') => setPermissions(p => ({ ...p, copying: c === true }))}
-                                                                        />
-                                                                        <Label htmlFor="perm-copy" className="font-normal cursor-pointer">Allow Copying</Label>
-                                                                    </div>
-                                                                    <div className="flex items-center space-x-2">
-                                                                        <Checkbox
-                                                                            id="perm-mod"
-                                                                            checked={permissions.modifying}
-                                                                            onCheckedChange={(c: boolean | 'indeterminate') => setPermissions(p => ({ ...p, modifying: c === true }))}
-                                                                        />
-                                                                        <Label htmlFor="perm-mod" className="font-normal cursor-pointer">Allow Modifying</Label>
-                                                                    </div>
-                                                                    <div className="flex items-center space-x-2">
-                                                                        <Checkbox
-                                                                            id="perm-ann"
-                                                                            checked={permissions.annotating}
-                                                                            onCheckedChange={(c: boolean | 'indeterminate') => setPermissions(p => ({ ...p, annotating: c === true }))}
-                                                                        />
-                                                                        <Label htmlFor="perm-ann" className="font-normal cursor-pointer">Allow Annotating</Label>
-                                                                    </div>
+                                                                    {PERMISSION_LABELS.map(({ key, label }) => (
+                                                                        <div key={key} className="flex items-center space-x-2">
+                                                                            <Checkbox
+                                                                                id={`perm-${key}`}
+                                                                                checked={permissions[key]}
+                                                                                onCheckedChange={(c: boolean | 'indeterminate') => togglePermission(key, c === true)}
+                                                                            />
+                                                                            <Label htmlFor={`perm-${key}`} className="font-normal cursor-pointer">{label}</Label>
+                                                                        </div>
+                                                                    ))}
                                                                 </div>
                                                             </div>
                                                         </motion.div>
@@ -316,21 +338,21 @@ export function ProtectUnlockForm() {
                                         )}
 
                                         <Button
-                                            onClick={handleSubmit}
+                                            type="submit"
                                             className="w-full text-lg h-12 rounded-xl"
-                                            disabled={isProcessing || (!password && action === 'protect')}
+                                            disabled={!canSubmit}
                                         >
                                             {isProcessing ? 'Processing...' : (action === 'protect' ? 'Protect PDF' : 'Unlock PDF')}
                                         </Button>
 
-                                        {processedUrl && (
+                                        {result && (
                                             <motion.div
                                                 initial={{ opacity: 0, scale: 0.95 }}
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 className="pt-4"
                                             >
                                                 <Button asChild className="w-full h-14 text-lg rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/20 transition-all duration-300">
-                                                    <a href={processedUrl} download={`${action === 'protect' ? 'protected' : 'unlocked'}-${file.name}`}>
+                                                    <a href={result.url} download={result.name}>
                                                         <CheckCircle className="w-5 h-5 mr-2"  weight="duotone"/>
                                                         Download {action === 'protect' ? 'Protected' : 'Unlocked'} PDF
                                                     </a>
@@ -340,7 +362,8 @@ export function ProtectUnlockForm() {
                                                 </p>
                                             </motion.div>
                                         )}
-                                    </div>
+                                    </fieldset>
+                                    </form>
                                 </motion.div>
                             )}
                         </AnimatePresence>

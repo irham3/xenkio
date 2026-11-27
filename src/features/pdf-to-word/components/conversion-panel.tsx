@@ -11,10 +11,24 @@ interface ConversionPanelProps {
     progress: number
     error: string | null
     result: ConversionResult | null
-    onConvert: (useOcr: boolean) => void
+    onConvert: (ocrLanguages: string | null) => void
     onDownload: () => void
     onReset: () => void
 }
+
+const OCR_LANGUAGES = [
+    { value: 'ind+eng', label: 'Indonesian + English' },
+    { value: 'eng', label: 'English' },
+    { value: 'spa+eng', label: 'Spanish' },
+    { value: 'fra+eng', label: 'French' },
+    { value: 'deu+eng', label: 'German' },
+    { value: 'rus+eng', label: 'Russian' },
+    { value: 'ara+eng', label: 'Arabic' },
+    { value: 'hin+eng', label: 'Hindi' },
+    { value: 'chi_sim+eng', label: 'Chinese (Simplified)' },
+    { value: 'jpn+eng', label: 'Japanese' },
+    { value: 'kor+eng', label: 'Korean' },
+];
 
 function formatFileSize(bytes: number): string {
     if (bytes === 0) return '0 B';
@@ -34,13 +48,15 @@ export function ConversionPanel({
     onDownload,
     onReset
 }: ConversionPanelProps) {
-    const isIdleOrReady = status === 'idle' || status === 'ready';
-    const isInitializing = status === 'loading_pyodide' || status === 'installing_deps';
+    const isReady = status === 'ready';
+    const isInitializing = status === 'loading';
     const isProcessing = status === 'processing';
     const isCompleted = status === 'completed';
     const isError = status === 'error';
 
     const [useOcr, setUseOcr] = useState(false);
+    const [ocrLanguage, setOcrLanguage] = useState(OCR_LANGUAGES[0].value);
+    const convert = () => onConvert(useOcr ? ocrLanguage : null);
 
     return (
         <div className="w-full max-w-4xl mx-auto">
@@ -75,7 +91,7 @@ export function ConversionPanel({
             </div>
 
             {/* Conversion Arrow */}
-            {(isIdleOrReady || isInitializing) && (
+            {(isReady || isInitializing) && (
                 <div className="flex items-center justify-center gap-6 mb-6">
                     <div className="flex items-center gap-3 px-4 py-2 bg-error-50 rounded-lg">
                         <FileText className="w-5 h-5 text-error-500"  weight="duotone"/>
@@ -92,30 +108,30 @@ export function ConversionPanel({
             {/* Main Action Area */}
             <div className="bg-white border border-gray-200 rounded-xl p-8">
                 {isInitializing && (
-                    <div className="text-center py-8">
+                    <div className="text-center py-8" role="status">
                         <div className="w-16 h-16 mx-auto mb-6 relative">
                             <SpinnerGap className="w-16 h-16 animate-spin text-primary-500" />
                         </div>
                         <h4 className="text-lg font-semibold text-gray-900 mb-2">
-                            Initializing Environment...
+                            Loading converter...
                         </h4>
                         <p className="text-gray-500 text-sm">
-                            {status === 'loading_pyodide' ? 'Loading Python runtime...' : 'Installing dependencies (PyMuPDF, docx)...'}
+                            Downloading the Python runtime and PDF libraries. Your file is not uploaded.
                         </p>
                     </div>
                 )}
 
-                {isIdleOrReady && (
+                {isReady && (
                     <div className="text-center">
                         <div className="max-w-md mx-auto mb-8">
                             <h4 className="text-lg font-semibold text-gray-900 mb-2">
                                 Ready to Convert
                             </h4>
                             <p className="text-gray-500 text-sm mb-6">
-                                Your PDF styling (<strong>bold</strong>, <em>italic</em>, colors, fonts) will be preserved in Word.
+                                Text, <strong>bold</strong>, <em>italic</em>, font sizes and tables are carried over to Word.
                             </p>
                             
-                            <label className="flex items-center justify-center gap-3 mb-8 cursor-pointer group">
+                            <label className="flex items-center justify-center gap-3 mb-4 cursor-pointer group">
                                 <div className="relative flex items-center">
                                     <input 
                                         type="checkbox" 
@@ -125,42 +141,38 @@ export function ConversionPanel({
                                     />
                                 </div>
                                 <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 select-none">
-                                    Use OCR (Read text from scanned images - Slower)
+                                    Use OCR for scanned pages (slower)
                                 </span>
                             </label>
+                            {useOcr && (
+                                <label className="flex items-center justify-center gap-2 text-sm text-gray-600">
+                                    Document language
+                                    <select
+                                        value={ocrLanguage}
+                                        onChange={(e) => setOcrLanguage(e.target.value)}
+                                        className="border border-gray-200 bg-white rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 outline-none"
+                                    >
+                                        {OCR_LANGUAGES.map((language) => (
+                                            <option key={language.value} value={language.value}>{language.label}</option>
+                                        ))}
+                                    </select>
+                                </label>
+                            )}
                         </div>
 
                         <Button
                             size="lg"
                             className="px-12 py-6 text-base h-auto"
-                            onClick={() => onConvert(useOcr)}
-                            disabled={status !== 'ready'}
+                            onClick={convert}
                         >
                             <FileArrowDown className="w-5 h-5 mr-3" />
-                            {status === 'idle' ? 'Loading Engine...' : 'Convert to Word'}
+                            Convert to Word
                         </Button>
-
-                        <div className="mt-8 pt-6 border-t border-gray-100">
-                            <div className="grid grid-cols-3 gap-6 text-center">
-                                <div>
-                                    <div className="text-2xl font-bold text-primary-600 mb-1">100%</div>
-                                    <div className="text-xs text-gray-500">Private Processing</div>
-                                </div>
-                                <div>
-                                    <div className="text-2xl font-bold text-primary-600 mb-1">Free</div>
-                                    <div className="text-xs text-gray-500">No Limits</div>
-                                </div>
-                                <div>
-                                    <div className="text-2xl font-bold text-primary-600 mb-1">Fast</div>
-                                    <div className="text-xs text-gray-500">Instant Results</div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 )}
 
                 {isProcessing && (
-                    <div className="text-center py-8">
+                    <div className="text-center py-8" role="status">
                         <div className="w-16 h-16 mx-auto mb-6 relative">
                             <div className="absolute inset-0 rounded-full border-4 border-gray-100"></div>
                             <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
@@ -187,7 +199,7 @@ export function ConversionPanel({
                         </h4>
                         <p className="text-gray-500 text-sm flex items-center justify-center gap-2">
                             <SpinnerGap className="w-4 h-4 animate-spin" />
-                            Extracting text, colors, and styles
+                            Extracting text, tables and styles. The page may pause briefly.
                         </p>
                     </div>
                 )}
@@ -202,8 +214,14 @@ export function ConversionPanel({
                             Conversion Complete!
                         </h4>
                         <p className="text-gray-500 text-sm mb-6">
-                            Successfully converted {result.pageCount} {result.pageCount === 1 ? 'page' : 'pages'} with approximately {result.wordCount.toLocaleString()} words
+                            Converted {result.pageCount} {result.pageCount === 1 ? 'page' : 'pages'}.
                         </p>
+                        {result.unreadScannedPages > 0 && (
+                            <p role="alert" className="text-sm text-error-600 mb-6 max-w-md mx-auto">
+                                Pages without selectable text (likely scans): {result.unreadScannedPages}. Their text
+                                is missing from this file. Choose the file again and turn on OCR to include it.
+                            </p>
+                        )}
 
                         <div className="flex items-center justify-center gap-4">
                             <Button
@@ -227,7 +245,7 @@ export function ConversionPanel({
                 )}
 
                 {isError && (
-                    <div className="text-center py-4">
+                    <div className="text-center py-4" role="alert">
                         <div className="w-16 h-16 mx-auto mb-6 bg-error-50 rounded-full flex items-center justify-center">
                             <WarningCircle className="w-8 h-8 text-error-500"  weight="duotone"/>
                         </div>
@@ -242,7 +260,7 @@ export function ConversionPanel({
                         <div className="flex items-center justify-center gap-4">
                             <Button
                                 size="lg"
-                                onClick={() => onConvert(useOcr)}
+                                onClick={convert}
                             >
                                 <ArrowsClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
                                 Try Again
@@ -260,11 +278,12 @@ export function ConversionPanel({
             </div>
 
             {/* Info Note */}
-            {(isIdleOrReady || isInitializing) && (
+            {(isReady || isInitializing) && (
                 <div className="mt-6 p-4 bg-gray-50 border border-gray-100 rounded-xl">
                     <p className="text-xs text-gray-500 leading-relaxed">
-                        <span className="font-semibold text-gray-600">What gets preserved:</span> Bold, italic, text colors (RGB/CMYK), fonts, font sizes, headings, and paragraph alignment.
-                        <span className="font-semibold text-gray-600">Note:</span> Images and complex vector graphics are not extracted.
+                        <span className="font-semibold text-gray-600">What gets preserved:</span> text, bold, italic, font names and sizes, tables, page size, and most images (they may move).{' '}
+                        <span className="font-semibold text-gray-600">Not recreated:</span> text colors, heading styles, columns and vector graphics; each line becomes its own paragraph.{' '}
+                        Your PDF stays on this device. The converter and OCR language data are downloaded from a public CDN.
                     </p>
                 </div>
             )}

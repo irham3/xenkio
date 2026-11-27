@@ -17,13 +17,15 @@ export default function PdfToImageClient() {
     const [options, setOptions] = useState<ConversionOptions>({
         scale: 1.5, // High quality default
         format: 'jpg',
-        quality: 1
+        quality: 0.92,
+        pageRange: ''
     });
 
     const { convert, result, status, progress, reset, error } = usePdfToImage();
 
     const handleFileSelect = (selectedFile: File) => {
         setFile(selectedFile);
+        setOptions(current => ({ ...current, pageRange: '' }));
         reset();
     };
 
@@ -39,7 +41,7 @@ export default function PdfToImageClient() {
     };
 
     const handleDownloadZip = () => {
-        if (result?.zipBlob) {
+        if (result) {
             saveAs(result.zipBlob, result.zipFileName);
         }
     };
@@ -88,7 +90,7 @@ export default function PdfToImageClient() {
                                     size="sm"
                                     onClick={handleRemoveFile}
                                     className="text-gray-400 hover:text-error-600 hover:bg-error-50 shrink-0"
-                                    disabled={status === 'processing'}
+                                    aria-label={status === 'processing' ? 'Cancel and remove file' : 'Remove file'}
                                 >
                                     <X className="w-4 h-4"  weight="duotone"/>
                                 </Button>
@@ -101,6 +103,7 @@ export default function PdfToImageClient() {
                                         initial={{ opacity: 0, height: 0 }}
                                         animate={{ opacity: 1, height: 'auto' }}
                                         exit={{ opacity: 0, height: 0 }}
+                                        role="alert"
                                         className="p-4 bg-error-50 text-error-600 rounded-xl border border-error-100 text-sm font-medium"
                                     >
                                         <div className="flex items-center gap-2">
@@ -146,7 +149,7 @@ export default function PdfToImageClient() {
                                                     </div>
                                                     <div>
                                                         <h4 className="font-bold text-sm">Conversion Complete</h4>
-                                                        <p className="text-xs opacity-80">{result.images.length} images ready</p>
+                                                        <p className="text-xs opacity-80">{result.images.length} {result.images.length === 1 ? 'image' : 'images'} ready</p>
                                                     </div>
                                                 </div>
                                                 <Button

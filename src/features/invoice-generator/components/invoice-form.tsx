@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
     InvoiceData,
@@ -13,6 +13,9 @@ import {
     TEMPLATE_OPTIONS,
     COLOR_PRESETS,
 } from '../types';
+import { clampNumber, currencySymbol, MAX_QUANTITY, MAX_UNIT_PRICE } from '../lib/invoice-utils';
+import { readLogo } from '../lib/logo';
+import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -62,6 +65,36 @@ function SectionCard({
     );
 }
 
+// Keeps what the user typed ("", "0.", "-") while focused; the invoice only ever sees a valid number.
+function NumberInput({
+    value,
+    max,
+    onValueChange,
+    ...props
+}: Omit<React.ComponentProps<typeof Input>, 'value' | 'onChange' | 'max'> & {
+    value: number;
+    max: number;
+    onValueChange: (value: number) => void;
+}) {
+    const [draft, setDraft] = useState<string | null>(null);
+
+    return (
+        <Input
+            {...props}
+            type="number"
+            inputMode="decimal"
+            min="0"
+            max={max}
+            value={draft ?? String(value)}
+            onChange={(e) => {
+                setDraft(e.target.value);
+                onValueChange(clampNumber(Number(e.target.value), max));
+            }}
+            onBlur={() => setDraft(null)}
+        />
+    );
+}
+
 function ColorPicker({
     value,
     onChange,
@@ -76,6 +109,7 @@ function ColorPicker({
             <div className="relative">
                 <input
                     type="color"
+                    aria-label={`${label} color`}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     className="w-10 h-10 rounded-lg border-2 border-gray-200 cursor-pointer appearance-none bg-transparent"
@@ -109,38 +143,30 @@ export function InvoiceForm({
     updateSettings,
     updateCustomColors,
 }: InvoiceFormProps) {
+    const id = useId();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const { currency } = invoiceData.settings;
 
-    const handleLogoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
+    const uploadLogo = async (file: File | undefined) => {
         if (!file) return;
-
-        // Validate file type
-        if (!file.type.startsWith('image/')) {
-            alert('Please upload an image file');
-            return;
+        try {
+            setLogo(await readLogo(file));
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : 'Could not read the logo');
         }
+    };
 
-        // Validate file size (max 2MB)
-        if (file.size > 2 * 1024 * 1024) {
-            alert('Logo must be less than 2MB');
-            return;
-        }
+    const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        // Cleared so that picking the same file again fires another change event.
+        e.target.value = '';
+        void uploadLogo(file);
+    };
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const base64 = event.target?.result as string;
-            setLogo(base64);
-        };
-        reader.readAsDataURL(file);
-    }, [setLogo]);
-
-    const removeLogo = useCallback(() => {
-        setLogo(undefined);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
-    }, [setLogo]);
+    const handleLogoDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        void uploadLogo(e.dataTransfer.files[0]);
+    };
 
     return (
         <div className="space-y-5">
@@ -150,6 +176,8 @@ export function InvoiceForm({
                     {TEMPLATE_OPTIONS.map((template) => (
                         <button
                             key={template.value}
+                            type="button"
+                            aria-pressed={invoiceData.settings.template === template.value && !invoiceData.settings.useCustomColors}
                             onClick={() => updateSettings({ template: template.value, useCustomColors: false })}
                             className={cn(
                                 "relative p-3 rounded-xl border-2 transition-all text-left group cursor-pointer",
@@ -201,6 +229,7 @@ export function InvoiceForm({
                             <p className="text-xs text-gray-500">Override template colors</p>
                         </div>
                         <Switch
+                            aria-label="Use custom colors"
                             checked={invoiceData.settings.useCustomColors}
                             onCheckedChange={(checked) => updateSettings({ useCustomColors: checked })}
                         />
@@ -218,6 +247,7 @@ export function InvoiceForm({
                                             onClick={() => updateCustomColors({ primary: preset.primary, secondary: preset.secondary })}
                                             className="group relative cursor-pointer"
                                             title={preset.name}
+                                            aria-label={`${preset.name} preset`}
                                         >
                                             <div
                                                 className="w-8 h-8 rounded-full border-2 border-white shadow-md transition-transform hover:scale-110"
@@ -260,11 +290,12 @@ export function InvoiceForm({
 
             {/* Logo UploadSimple */}
             <SectionCard title="Company Logo" icon={UploadSimple}>
+                <div onDragOver={(e) => e.preventDefault()} onDrop={handleLogoDrop}>
                 <input
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
-                    onChange={handleLogoUpload}
+                    onChange={handleLogoChange}
                     className="hidden"
                 />
                 {invoiceData.company.logo ? (
@@ -278,7 +309,8 @@ export function InvoiceForm({
                                 className="w-20 h-20 object-contain rounded-lg border border-gray-200 bg-white"
                                 unoptimized/>
                             <button
-                                onClick={removeLogo}
+                                onClick={() => setLogo(undefined)}
+                                aria-label="Remove logo"
                                 className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors cursor-pointer"
                             >
                                 <X className="w-3.5 h-3.5"  weight="duotone"/>
@@ -301,11 +333,12 @@ export function InvoiceForm({
                     >
                         <UploadSimple className="w-8 h-8 mx-auto text-gray-400 group-hover:text-primary-500 mb-2"  weight="duotone"/>
                         <p className="text-sm font-medium text-gray-600 group-hover:text-primary-600">
-                            Click to upload logo
+                            Click or drop an image to upload
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">PNG, JPG up to 2MB</p>
+                        <p className="text-xs text-gray-400 mt-1">PNG, JPG, SVG or WebP up to 2MB</p>
                     </button>
                 )}
+                </div>
             </SectionCard>
 
             {/* Invoice Info */}
@@ -348,14 +381,18 @@ export function InvoiceForm({
                         />
                     </div>
                 </div>
+                {invoiceData.dueDate && invoiceData.dueDate < invoiceData.issueDate && (
+                    <p role="alert" className="mt-3 text-xs text-red-600">The due date is before the issue date.</p>
+                )}
             </SectionCard>
 
             {/* Company Info */}
             <SectionCard title="Your Company" icon={Buildings}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Company Name</Label>
+                        <Label htmlFor={`${id}-company-name`} className="text-sm font-medium text-gray-700">Company Name</Label>
                         <Input
+                            id={`${id}-company-name`}
                             value={invoiceData.company.name}
                             onChange={(e) => updateCompany({ name: e.target.value })}
                             placeholder="Your Company LLC"
@@ -363,8 +400,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Email</Label>
+                        <Label htmlFor={`${id}-company-email`} className="text-sm font-medium text-gray-700">Email</Label>
                         <Input
+                            id={`${id}-company-email`}
                             type="email"
                             value={invoiceData.company.email}
                             onChange={(e) => updateCompany({ email: e.target.value })}
@@ -373,8 +411,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Phone</Label>
+                        <Label htmlFor={`${id}-company-phone`} className="text-sm font-medium text-gray-700">Phone</Label>
                         <Input
+                            id={`${id}-company-phone`}
                             value={invoiceData.company.phone}
                             onChange={(e) => updateCompany({ phone: e.target.value })}
                             placeholder="+1 (555) 000-0000"
@@ -382,8 +421,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Website</Label>
+                        <Label htmlFor={`${id}-company-website`} className="text-sm font-medium text-gray-700">Website</Label>
                         <Input
+                            id={`${id}-company-website`}
                             value={invoiceData.company.website || ''}
                             onChange={(e) => updateCompany({ website: e.target.value })}
                             placeholder="www.company.com"
@@ -391,8 +431,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="sm:col-span-2 space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Address</Label>
+                        <Label htmlFor={`${id}-company-address`} className="text-sm font-medium text-gray-700">Address</Label>
                         <Input
+                            id={`${id}-company-address`}
                             value={invoiceData.company.address}
                             onChange={(e) => updateCompany({ address: e.target.value })}
                             placeholder="123 Business St, City, State, ZIP"
@@ -406,8 +447,9 @@ export function InvoiceForm({
             <SectionCard title="Bill To (Client)" icon={User}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Client Name</Label>
+                        <Label htmlFor={`${id}-client-name`} className="text-sm font-medium text-gray-700">Client Name</Label>
                         <Input
+                            id={`${id}-client-name`}
                             value={invoiceData.client.name}
                             onChange={(e) => updateClient({ name: e.target.value })}
                             placeholder="Client Company Inc"
@@ -415,8 +457,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Email</Label>
+                        <Label htmlFor={`${id}-client-email`} className="text-sm font-medium text-gray-700">Email</Label>
                         <Input
+                            id={`${id}-client-email`}
                             type="email"
                             value={invoiceData.client.email}
                             onChange={(e) => updateClient({ email: e.target.value })}
@@ -425,8 +468,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Phone</Label>
+                        <Label htmlFor={`${id}-client-phone`} className="text-sm font-medium text-gray-700">Phone</Label>
                         <Input
+                            id={`${id}-client-phone`}
                             value={invoiceData.client.phone || ''}
                             onChange={(e) => updateClient({ phone: e.target.value })}
                             placeholder="+1 (555) 000-0000"
@@ -434,8 +478,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-gray-700">Address</Label>
+                        <Label htmlFor={`${id}-client-address`} className="text-sm font-medium text-gray-700">Address</Label>
                         <Input
+                            id={`${id}-client-address`}
                             value={invoiceData.client.address}
                             onChange={(e) => updateClient({ address: e.target.value })}
                             placeholder="456 Client Ave, City, Country"
@@ -467,6 +512,7 @@ export function InvoiceForm({
                             <div className="col-span-12 sm:col-span-5 space-y-1">
                                 <Label className="sm:hidden text-xs text-gray-500">Description</Label>
                                 <Input
+                                    aria-label={`Item ${index + 1} description`}
                                     value={item.description}
                                     onChange={(e) => updateItem(item.id, { description: e.target.value })}
                                     placeholder="Service or product name"
@@ -475,11 +521,12 @@ export function InvoiceForm({
                             </div>
                             <div className="col-span-4 sm:col-span-2 space-y-1">
                                 <Label className="sm:hidden text-xs text-gray-500">Qty</Label>
-                                <Input
-                                    type="number"
-                                    min="1"
+                                <NumberInput
+                                    aria-label={`Item ${index + 1} quantity`}
+                                    step="any"
+                                    max={MAX_QUANTITY}
                                     value={item.quantity}
-                                    onChange={(e) => updateItem(item.id, { quantity: Number(e.target.value) || 1 })}
+                                    onValueChange={(quantity) => updateItem(item.id, { quantity })}
                                     className="h-9 text-sm text-center"
                                 />
                             </div>
@@ -487,15 +534,15 @@ export function InvoiceForm({
                                 <Label className="sm:hidden text-xs text-gray-500">Unit Price</Label>
                                 <div className="relative">
                                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                                        {invoiceData.settings.currencySymbol}
+                                        {currencySymbol(currency)}
                                     </span>
-                                    <Input
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
+                                    <NumberInput
+                                        aria-label={`Item ${index + 1} unit price`}
+                                        step="any"
+                                        max={MAX_UNIT_PRICE}
                                         value={item.unitPrice}
-                                        onChange={(e) => updateItem(item.id, { unitPrice: Number(e.target.value) || 0 })}
-                                        className="h-9 text-sm pl-8"
+                                        onValueChange={(unitPrice) => updateItem(item.id, { unitPrice })}
+                                        className="h-9 text-sm pl-10"
                                     />
                                 </div>
                             </div>
@@ -504,6 +551,7 @@ export function InvoiceForm({
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => removeItem(item.id)}
+                                    aria-label={`Remove item ${index + 1}`}
                                     disabled={invoiceData.items.length <= 1}
                                     className="h-9 w-9 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 disabled:opacity-30"
                                 >
@@ -530,8 +578,9 @@ export function InvoiceForm({
                     {/* Currency & Tax & Discount */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div className="space-y-1.5">
-                            <Label className="text-sm font-medium text-gray-700">Currency</Label>
+                            <Label htmlFor={`${id}-currency`} className="text-sm font-medium text-gray-700">Currency</Label>
                             <select
+                                id={`${id}-currency`}
                                 value={invoiceData.settings.currency}
                                 onChange={(e) => updateSettings({ currency: e.target.value })}
                                 className="w-full h-10 px-3 rounded-md border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -545,20 +594,20 @@ export function InvoiceForm({
                         </div>
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <Label className="text-sm font-medium text-gray-700">Tax Rate</Label>
+                                <Label htmlFor={`${id}-tax`} className="text-sm font-medium text-gray-700">Tax Rate</Label>
                                 <Switch
+                                    aria-label="Apply tax"
                                     checked={invoiceData.settings.taxEnabled}
                                     onCheckedChange={(checked) => updateSettings({ taxEnabled: checked })}
                                 />
                             </div>
                             <div className="relative">
-                                <Input
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
+                                <NumberInput
+                                    id={`${id}-tax`}
+                                    step="any"
+                                    max={100}
                                     value={invoiceData.settings.taxRate}
-                                    onChange={(e) => updateSettings({ taxRate: Number(e.target.value) || 0 })}
+                                    onValueChange={(taxRate) => updateSettings({ taxRate })}
                                     disabled={!invoiceData.settings.taxEnabled}
                                     className="h-10 pr-8"
                                 />
@@ -567,20 +616,20 @@ export function InvoiceForm({
                         </div>
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <Label className="text-sm font-medium text-gray-700">Discount</Label>
+                                <Label htmlFor={`${id}-discount`} className="text-sm font-medium text-gray-700">Discount</Label>
                                 <Switch
+                                    aria-label="Apply discount"
                                     checked={invoiceData.settings.discountEnabled}
                                     onCheckedChange={(checked) => updateSettings({ discountEnabled: checked })}
                                 />
                             </div>
                             <div className="relative">
-                                <Input
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
+                                <NumberInput
+                                    id={`${id}-discount`}
+                                    step="any"
+                                    max={100}
                                     value={invoiceData.settings.discountRate}
-                                    onChange={(e) => updateSettings({ discountRate: Number(e.target.value) || 0 })}
+                                    onValueChange={(discountRate) => updateSettings({ discountRate })}
                                     disabled={!invoiceData.settings.discountEnabled}
                                     className="h-10 pr-8"
                                 />
@@ -597,12 +646,14 @@ export function InvoiceForm({
                                 <p className="text-xs text-gray-500">Add payment terms to invoice</p>
                             </div>
                             <Switch
+                                aria-label="Show payment terms"
                                 checked={invoiceData.settings.showPaymentTerms}
                                 onCheckedChange={(checked) => updateSettings({ showPaymentTerms: checked })}
                             />
                         </div>
                         {invoiceData.settings.showPaymentTerms && (
                             <Input
+                                aria-label="Payment terms text"
                                 value={invoiceData.settings.paymentTerms}
                                 onChange={(e) => updateSettings({ paymentTerms: e.target.value })}
                                 placeholder="Payment due within 30 days"
@@ -619,12 +670,14 @@ export function InvoiceForm({
                                 <p className="text-xs text-gray-500">Add bank account for payment</p>
                             </div>
                             <Switch
+                                aria-label="Show bank details"
                                 checked={invoiceData.settings.showBankDetails}
                                 onCheckedChange={(checked) => updateSettings({ showBankDetails: checked })}
                             />
                         </div>
                         {invoiceData.settings.showBankDetails && (
                             <textarea
+                                aria-label="Bank details text"
                                 value={invoiceData.settings.bankDetails}
                                 onChange={(e) => updateSettings({ bankDetails: e.target.value })}
                                 placeholder="Bank: Example Bank&#10;Account: 1234567890&#10;Routing: 000000000"
@@ -639,6 +692,7 @@ export function InvoiceForm({
             {/* Notes */}
             <SectionCard title="Notes & Terms" icon={Note}>
                 <textarea
+                    aria-label="Notes"
                     value={invoiceData.notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Additional notes, payment instructions, or terms and conditions..."

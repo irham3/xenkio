@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useState, useRef, useEffect } from 'react';
+import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
-import { UploadSimple, FileText, ArrowsOut, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, FileText, ArrowsOut, Hand, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 
 import { usePdfReader } from '../hooks/use-pdf-reader';
 import { useGestureControl } from '../hooks/use-gesture-control';
@@ -12,10 +13,19 @@ import { GestureOverlay } from './gesture-overlay';
 import { GestureGuide } from './gesture-guide';
 import { AnimatePresence, motion } from 'framer-motion';
 
+const GUIDE_SEEN_KEY = 'xenkio-gesture-guide-seen';
+
+function hasSeenGuide(): boolean {
+    try {
+        return localStorage.getItem(GUIDE_SEEN_KEY) !== null;
+    } catch {
+        return false;
+    }
+}
+
 export function PdfReader() {
     const [isFullscreen, setIsFullscreen] = useState(false);
-    const [showGestureGuide, setShowGestureGuide] = useState(false);
-    const hasSeenGuideRef = useRef(false);
+    const [isGuideDismissed, setIsGuideDismissed] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
     const {
@@ -36,67 +46,49 @@ export function PdfReader() {
 
     const gesture = useGestureControl(nextPage, prevPage);
 
-    // Show gesture guide on first activation
-    useEffect(() => {
-        if (gesture.isActive && !hasSeenGuideRef.current) {
-            // Check localStorage to see if user has seen it before
-            const seen = typeof window !== 'undefined' && localStorage.getItem('xenkio-gesture-guide-seen');
-            if (!seen) {
-                // Defer to avoid cascading render lint error
-                const timer = setTimeout(() => {
-                    setShowGestureGuide(true);
-                }, 0);
-                hasSeenGuideRef.current = true;
-                return () => clearTimeout(timer);
-            } else {
-                hasSeenGuideRef.current = true;
-            }
-        }
-    }, [gesture.isActive]);
+    // First activation only. Storage is read after the user turns gestures on, never during prerender.
+    const showGestureGuide = gesture.isActive && !isGuideDismissed && !hasSeenGuide();
 
     const dismissGuide = useCallback(() => {
-        setShowGestureGuide(false);
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('xenkio-gesture-guide-seen', '1');
+        setIsGuideDismissed(true);
+        try {
+            localStorage.setItem(GUIDE_SEEN_KEY, '1');
+        } catch {
+            // Storage is blocked: the guide may show again next visit.
         }
     }, []);
 
-    const toggleFullscreen = useCallback(() => {
-        if (!containerRef.current) return;
+    const closeDocument = () => {
+        // The camera must not outlive the reader view.
+        gesture.stopGesture();
+        resetReader();
+    };
 
-        if (!document.fullscreenElement) {
-            containerRef.current.requestFullscreen().catch((err) => {
-                console.error(`Error attempting to enable full-screen mode: ${err.message}`);
-            });
-            setIsFullscreen(true);
+    const toggleFullscreen = useCallback(() => {
+        const showError = () => toast.error('Full screen is not available in this browser.');
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(showError);
+        } else if (containerRef.current?.requestFullscreen) {
+            containerRef.current.requestFullscreen().catch(showError);
         } else {
-            document.exitFullscreen();
-            setIsFullscreen(false);
+            showError();
         }
     }, []);
 
     // Also handle ESC key for fullscreen state
     useEffect(() => {
         const handler = () => setIsFullscreen(!!document.fullscreenElement);
-        if (typeof document !== 'undefined') {
-            document.addEventListener('fullscreenchange', handler);
-            return () => document.removeEventListener('fullscreenchange', handler);
-        }
+        document.addEventListener('fullscreenchange', handler);
+        return () => document.removeEventListener('fullscreenchange', handler);
     }, []);
 
-    const onDrop = useCallback(
-        (acceptedFiles: File[]) => {
-            if (acceptedFiles[0]) {
-                handleFileUpload(acceptedFiles[0]);
-            }
-        },
-        [handleFileUpload]
-    );
-
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop,
+        // A rejected file still goes to the loader, which explains what is wrong.
+        onDrop: (accepted, rejected) => {
+            const dropped = accepted[0] ?? rejected[0]?.file;
+            if (dropped) void handleFileUpload(dropped);
+        },
         accept: { 'application/pdf': ['.pdf'] },
-        maxFiles: 1,
         multiple: false,
     });
 
@@ -131,11 +123,11 @@ export function PdfReader() {
                     <p className="text-base font-medium text-gray-900 mb-1">
                         {isDragActive ? 'Drop your PDF here' : 'Drop a PDF file or click to browse'}
                     </p>
-                    <p className="text-sm text-gray-400">Supports PDF files of any size</p>
+                    <p className="text-sm text-gray-400">Your PDF is opened on this device and never uploaded</p>
                 </div>
 
                 {error && (
-                    <div className="flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-100">
+                    <div role="alert" className="flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-100">
                         <span className="text-sm text-red-700">{error}</span>
                     </div>
                 )}
@@ -145,17 +137,17 @@ export function PdfReader() {
                     <FeatureCard
                         icon={<FileText className="w-5 h-5 text-blue-500"  weight="duotone"/>}
                         title="Read PDF"
-                        description="Render crystal-clear PDF pages right in your browser"
+                        description="Read PDF pages in your browser, with zoom and full screen"
                     />
                     <FeatureCard
-                        icon={<ArrowsOut className="w-5 h-5 text-purple-500"  weight="duotone"/>}
+                        icon={<Hand className="w-5 h-5 text-purple-500" weight="duotone"/>}
                         title="Gesture Navigation"
                         description="Swipe in the air to flip pages. Hands-free reading."
                     />
                     <FeatureCard
                         icon={<ShieldCheck className="w-5 h-5 text-emerald-500"  weight="duotone"/>}
-                        title="Private AI"
-                        description="Edge-based hand detection — camera stays in your browser"
+                        title="Local hand tracking"
+                        description="Camera frames stay on your device. The model downloads when you turn gestures on."
                     />
                 </div>
             </div>
@@ -191,6 +183,7 @@ export function PdfReader() {
                         onClick={toggleFullscreen}
                         className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 ml-auto transition-colors"
                         title="Fullscreen"
+                        aria-label="Enter fullscreen"
                     >
                         <ArrowsOut className="w-4 h-4"  weight="duotone"/>
                     </button>
@@ -251,35 +244,14 @@ export function PdfReader() {
                     onZoomChange={setZoom}
                     onToggleGesture={gesture.toggleGesture}
                     onToggleFullscreen={toggleFullscreen}
-                    onReset={resetReader}
+                    onReset={closeDocument}
                 />
             </div>
 
-            {/* Gesture error with detailed instructions */}
             {gesture.error && (
-                <div className="flex flex-col gap-2 p-4 rounded-xl bg-red-50 border border-red-100">
-                    <div className="flex items-center gap-3">
-                        <span className="text-sm font-semibold text-red-800">
-                            {gesture.error.includes('Permission denied') || gesture.error.includes('NotAllowedError')
-                                ? 'Camera Access Denied'
-                                : 'Gesture Control Error'}
-                        </span>
-                    </div>
-                    {(gesture.error.includes('Permission denied') || gesture.error.includes('NotAllowedError')) ? (
-                        <div className="text-sm text-red-700 space-y-2">
-                            <p>Hand gesture control requires camera access to detect your movements.</p>
-                            <div className="bg-white/50 p-3 rounded-lg border border-red-200/50">
-                                <p className="font-medium mb-1">To enable camera access:</p>
-                                <ul className="list-disc list-inside space-y-1 text-xs">
-                                    <li>Click the <span className="font-bold underline">Lock icon</span> (🔒) in your browser address bar</li>
-                                    <li>Toggle the <span className="font-bold">Camera</span> switch to <span className="font-bold">On</span></li>
-                                    <li>Reload this page to apply changes</li>
-                                </ul>
-                            </div>
-                        </div>
-                    ) : (
-                        <span className="text-sm text-red-700">{gesture.error}</span>
-                    )}
+                <div role="alert" className="flex flex-col gap-1 p-4 rounded-xl bg-red-50 border border-red-100">
+                    <span className="text-sm font-semibold text-red-800">Gesture control unavailable</span>
+                    <span className="text-sm text-red-700">{gesture.error}</span>
                 </div>
             )}
 
@@ -291,7 +263,6 @@ export function PdfReader() {
                 lowLightWarning={gesture.lowLightWarning}
                 isModelLoading={gesture.isModelLoading}
                 gestureDirection={gesture.gestureDirection}
-                error={gesture.error}
             />
 
             {/* Gesture Guide Modal (first-time onboarding) */}

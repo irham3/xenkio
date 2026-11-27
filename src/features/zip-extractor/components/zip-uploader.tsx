@@ -4,30 +4,30 @@
 import { FileArchive } from '@phosphor-icons/react/dist/ssr';
 import { cn } from "@/lib/utils"
 import { useDropzone } from "react-dropzone"
+import { toast } from "sonner"
 
 interface ZipUploaderProps {
     onUpload: (file: File) => void;
-    isExtracting: boolean;
 }
 
-export function ZipUploader({ onUpload, isExtracting }: ZipUploaderProps) {
+export function ZipUploader({ onUpload }: ZipUploaderProps) {
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop: (acceptedFiles) => {
             if (acceptedFiles.length > 0) {
                 onUpload(acceptedFiles[0]);
             }
         },
+        onDropRejected: () => toast.error('Choose a single .zip file.'),
         accept: {
             'application/zip': ['.zip'],
             'application/x-zip-compressed': ['.zip']
         },
-        multiple: false,
-        disabled: isExtracting
+        multiple: false
     });
 
     return (
         <div
-            {...getRootProps()}
+            {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a ZIP file' })}
             className={cn(
                 "relative border-2 border-dashed rounded-3xl p-16 transition-all duration-300 cursor-pointer group",
                 isDragActive

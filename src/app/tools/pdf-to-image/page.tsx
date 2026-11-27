@@ -76,7 +76,7 @@ export default function PdfToImagePage() {
                         <ul className="space-y-3 text-gray-600">
                             <li className="flex gap-3">
                                 <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center text-success-600 shrink-0">✓</div>
-                                <span><strong>High Resolution:</strong> Choose up to 216 DPI for print-quality exports.</span>
+                                <span><strong>High Resolution:</strong> Choose up to 300 DPI for print-quality exports.</span>
                             </li>
                             <li className="flex gap-3">
                                 <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center text-success-600 shrink-0">✓</div>
@@ -84,7 +84,7 @@ export default function PdfToImagePage() {
                             </li>
                             <li className="flex gap-3">
                                 <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center text-success-600 shrink-0">✓</div>
-                                <span><strong>Bulk Export:</strong> Download all pages at once as a ZIP archive.</span>
+                                <span><strong>Bulk Export:</strong> Download all pages, or a selection, as a ZIP archive.</span>
                             </li>
                         </ul>
                     </div>
@@ -92,13 +92,12 @@ export default function PdfToImagePage() {
                         <h2 className="text-2xl font-bold text-gray-900">How to convert</h2>
                         <div className="space-y-4 text-gray-600">
                             <p>
-                                Unlike other tools that upload your sensitive documents to a server, we process everything using
-                                <span className="font-mono text-sm bg-gray-100 px-1 py-0.5 rounded mx-1 text-primary-600">WebAssembly</span>
-                                technology in your secure browser sandbox.
+                                Your document is never uploaded. Each page is rendered by Mozilla&apos;s PDF.js engine
+                                inside your browser.
                             </p>
                             <p>
                                 Simply drop your PDF, select your preferred format (JPG for smaller size, PNG for best quality),
-                                adjust the resolution, and convert. It&apos;s that simple.
+                                adjust the resolution, choose all pages or a selection, and convert.
                             </p>
                         </div>
                     </div>

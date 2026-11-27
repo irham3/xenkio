@@ -54,7 +54,7 @@ export default function PdfReaderPage() {
             'TensorFlow.js AI hand detection',
             'Keyboard and button navigation',
             'Zoom controls',
-            'Webcam preview with hand landmarks',
+            'Optional camera preview',
             '100% client-side processing',
         ],
     };
@@ -63,7 +63,6 @@ export default function PdfReaderPage() {
         <div className="min-h-screen bg-white">
             <script
                 type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 

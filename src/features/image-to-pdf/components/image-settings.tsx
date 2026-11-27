@@ -5,12 +5,25 @@ import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
 import { Sliders, FileImage, DownloadSimple, Archive, SpinnerGap, Trash } from '@phosphor-icons/react/dist/ssr';
-import { ConversionOptions, StandardPageSize, ImageFile } from "../types"
+import { formatSize } from "@/features/merge-pdf/lib/pdf-utils"
+import { ConversionOptions, StandardPageSize, ImageFile, MarginSize, Orientation } from "../types"
 
 const PAGE_SIZE_OPTIONS: { value: StandardPageSize; label: string }[] = [
     { value: "A4", label: "A4 (210 × 297 mm)" },
     { value: "LETTER", label: "Letter (8.5 × 11 in)" },
     { value: "LEGAL", label: "Legal (8.5 × 14 in)" },
+]
+
+const ORIENTATION_OPTIONS: { value: Orientation; label: string; shape: string | null }[] = [
+    { value: "auto", label: "Auto", shape: null },
+    { value: "portrait", label: "Portrait", shape: "w-3 h-4" },
+    { value: "landscape", label: "Landscape", shape: "w-4 h-3" },
+]
+
+const MARGIN_OPTIONS: { value: MarginSize; label: string }[] = [
+    { value: "none", label: "None" },
+    { value: "small", label: "Small" },
+    { value: "large", label: "Large" },
 ]
 
 interface ImageSettingsProps {
@@ -20,6 +33,7 @@ interface ImageSettingsProps {
     onReset: () => void;
     onConvert: () => void;
     isProcessing: boolean;
+    isLoading: boolean;
 }
 
 export function ImageSettings({
@@ -28,7 +42,8 @@ export function ImageSettings({
     onOptionsChange,
     onReset,
     onConvert,
-    isProcessing
+    isProcessing,
+    isLoading
 }: ImageSettingsProps) {
 
     const updateOption = <K extends keyof ConversionOptions>(key: K, value: ConversionOptions[K]) => {
@@ -54,7 +69,7 @@ export function ImageSettings({
                 </div>
                 <div className="flex items-center gap-4 text-[10px] text-gray-500 font-medium uppercase tracking-wider">
                     <span>{images.length} Image{images.length !== 1 && 's'}</span>
-                    <span>{(totalSize / 1024 / 1024).toFixed(2)} MB</span>
+                    <span>{formatSize(totalSize)}</span>
                 </div>
             </div>
 
@@ -65,8 +80,10 @@ export function ImageSettings({
                         variant="ghost"
                         size="icon"
                         onClick={onReset}
+                        disabled={isProcessing}
+                        aria-label="Remove all images"
                         className="h-6 w-6 text-gray-400 hover:text-red-500 hover:bg-red-50 cursor-pointer"
-                        title="Reset all"
+                        title="Remove all images"
                     >
                         <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                     </Button>
@@ -119,10 +136,14 @@ export function ImageSettings({
                 {options.pageMode === "standard" && (
                     <div className="space-y-3 animate-in slide-in-from-top-2 duration-200 pt-2 pl-2 border-l-2 border-primary-100 ml-2">
                         <div className="space-y-1">
-                            <Label className="text-xs font-medium text-gray-500">Paper Size</Label>
+                            <Label htmlFor="image-pdf-paper" className="text-xs font-medium text-gray-500">Paper Size</Label>
                             <select
+                                id="image-pdf-paper"
                                 value={options.standardSize}
-                                onChange={(e) => updateOption('standardSize', e.target.value as StandardPageSize)}
+                                onChange={(e) => {
+                                    const next = PAGE_SIZE_OPTIONS.find((opt) => opt.value === e.target.value)
+                                    if (next) updateOption('standardSize', next.value)
+                                }}
                                 className="w-full h-9 px-3 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 transition-shadow cursor-pointer"
                             >
                                 {PAGE_SIZE_OPTIONS.map((opt) => (
@@ -134,35 +155,45 @@ export function ImageSettings({
                         </div>
 
                         <div className="space-y-1">
-                            <Label className="text-xs font-medium text-gray-500">Orientation</Label>
-                            <div className="grid grid-cols-2 gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => updateOption('orientation', 'portrait')}
-                                    className={cn(
-                                        "flex items-center justify-center gap-2 p-2 rounded-lg border text-sm font-medium transition-all",
-                                        options.orientation === "portrait"
-                                            ? "border-primary-500 bg-primary-50 text-primary-700"
-                                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
-                                    )}
-                                >
-                                    <div className="w-3 h-4 border-2 border-current rounded-[1px]" />
-                                    Portrait
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => updateOption('orientation', 'landscape')}
-                                    className={cn(
-                                        "flex items-center justify-center gap-2 p-2 rounded-lg border text-sm font-medium transition-all",
-                                        options.orientation === "landscape"
-                                            ? "border-primary-500 bg-primary-50 text-primary-700"
-                                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
-                                    )}
-                                >
-                                    <div className="w-4 h-3 border-2 border-current rounded-[1px]" />
-                                    Landscape
-                                </button>
+                            <p className="text-xs font-medium text-gray-500">Orientation</p>
+                            <div role="group" aria-label="Orientation" className="grid grid-cols-3 gap-2">
+                                {ORIENTATION_OPTIONS.map(({ value, label, shape }) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        aria-pressed={options.orientation === value}
+                                        onClick={() => updateOption('orientation', value)}
+                                        className={cn(
+                                            "flex flex-col items-center justify-end gap-1 p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer",
+                                            options.orientation === value
+                                                ? "border-primary-500 bg-primary-50 text-primary-700"
+                                                : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                                        )}
+                                    >
+                                        {shape && <span className={cn("border-2 border-current rounded-[1px]", shape)} />}
+                                        {label}
+                                    </button>
+                                ))}
                             </div>
+                        </div>
+
+                        <div className="space-y-1">
+                            <Label htmlFor="image-pdf-margin" className="text-xs font-medium text-gray-500">Margin</Label>
+                            <select
+                                id="image-pdf-margin"
+                                value={options.margin}
+                                onChange={(e) => {
+                                    const next = MARGIN_OPTIONS.find((opt) => opt.value === e.target.value)
+                                    if (next) updateOption('margin', next.value)
+                                }}
+                                className="w-full h-9 px-3 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 transition-shadow cursor-pointer"
+                            >
+                                {MARGIN_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                     </div>
                 )}
@@ -201,7 +232,7 @@ export function ImageSettings({
                     className="w-full h-12 bg-linear-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg shadow-primary-500/25 cursor-pointer"
                     size="lg"
                     onClick={onConvert}
-                    disabled={isProcessing || images.length === 0}
+                    disabled={isProcessing || isLoading || images.length === 0}
                 >
                     {isProcessing ? (
                         <>

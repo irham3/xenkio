@@ -4,11 +4,11 @@ import SignPdfClient from './client';
 
 export const metadata: Metadata = {
     title: 'Sign PDF | Free Online PDF Signature Tool',
-    description: 'Sign PDF documents online for free. Draw your signature or upload an image and place it anywhere on your PDF. No registration required.',
+    description: 'Sign PDF documents online for free. Draw, type or upload your signature and place it anywhere on your PDF. No registration required.',
     keywords: ['sign pdf', 'virtual signature', 'pdf signature', 'draw signature', 'free online pdf signer'],
     openGraph: {
         title: 'Sign PDF | Add Signature to PDF Online',
-        description: 'Add legal signatures to your PDF documents instantly without software.',
+        description: 'Add your signature to PDF documents in your browser, without installing software.',
         type: 'website',
       images: [
         {
@@ -38,6 +38,8 @@ export default function SignPdfPage() {
         "description": "Sign PDF documents directly in your browser. Secure, fast, and free.",
         "featureList": [
             "Draw signature",
+            "Type signature",
+            "Upload signature image",
             "Place signature anywhere",
             "Multi-page support",
             "Download signed PDF"
@@ -76,7 +78,7 @@ export default function SignPdfPage() {
                         <div className="space-y-4">
                             <h2 className="text-xl font-bold text-gray-900">Easy PDF Signing</h2>
                             <p className="text-gray-600 leading-relaxed">
-                                Our PDF signing tool allows you to create a digital signature by drawing with your mouse or finger. Simply upload your PDF, create your signature, and drag it to the correct position.
+                                Our PDF signing tool allows you to create a signature by drawing with your mouse or finger, typing your name, or uploading an image. Open your PDF, create your signature, and drag it into position. It is a visual signature, not a certificate-based digital signature.
                             </p>
                         </div>
                         <div className="space-y-4">

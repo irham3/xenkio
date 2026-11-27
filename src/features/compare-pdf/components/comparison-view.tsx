@@ -10,7 +10,7 @@ interface ComparisonViewProps {
     opacity: number;
     currentPage: number;
     diffPage: PageDiffResult | null;
-    getRenderedPage: (side: 'a' | 'b', page: number) => Promise<RenderedPage | null>;
+    getRenderedPage: (side: 'a' | 'b', page: number, signal: AbortSignal) => Promise<RenderedPage | null>;
 }
 
 export function ComparisonView({
@@ -23,6 +23,7 @@ export function ComparisonView({
     const [pageA, setPageA] = useState<RenderedPage | null>(null);
     const [pageB, setPageB] = useState<RenderedPage | null>(null);
     const [loadedPage, setLoadedPage] = useState<number | null>(null);
+    const [failedPage, setFailedPage] = useState<number | null>(null);
 
     const canvasARef = useRef<HTMLCanvasElement>(null);
     const canvasBRef = useRef<HTMLCanvasElement>(null);
@@ -31,26 +32,28 @@ export function ComparisonView({
     const loading = loadedPage !== currentPage;
 
     useEffect(() => {
-        let cancelled = false;
+        const controller = new AbortController();
 
         async function loadPages() {
             const [a, b] = await Promise.all([
-                getRenderedPage('a', currentPage),
-                getRenderedPage('b', currentPage),
+                getRenderedPage('a', currentPage, controller.signal),
+                getRenderedPage('b', currentPage, controller.signal),
             ]);
-            if (cancelled) return;
+            if (controller.signal.aborted) return;
             setPageA(a);
             setPageB(b);
+            setFailedPage(null);
             setLoadedPage(currentPage);
         }
 
-        loadPages().catch(() => {
-            if (!cancelled) setLoadedPage(currentPage);
+        loadPages().catch((error: unknown) => {
+            if (controller.signal.aborted) return;
+            console.error(error);
+            setFailedPage(currentPage);
+            setLoadedPage(currentPage);
         });
 
-        return () => {
-            cancelled = true;
-        };
+        return () => controller.abort();
     }, [currentPage, getRenderedPage]);
 
     // Redraw when the target canvas changes across view mode switches.
@@ -84,26 +87,45 @@ export function ComparisonView({
         );
     }
 
+    if (failedPage === currentPage) {
+        return (
+            <p role="alert" className="min-h-100 flex items-center justify-center text-sm font-medium text-error-600">
+                This page could not be rendered.
+            </p>
+        );
+    }
+
     if (viewMode === 'ghost') {
-        // Crossfade from A (0%) to B (100%) using the overlay canvas opacity.
+        // Both pages keep their own proportions inside a frame that fits the larger one.
+        const frameWidth = Math.max(pageA?.width ?? 0, pageB?.width ?? 0);
+        const frameHeight = Math.max(pageA?.height ?? 0, pageB?.height ?? 0);
+        const sizeInFrame = (page: RenderedPage) => ({
+            width: `${(page.width / frameWidth) * 100}%`,
+            height: `${(page.height / frameHeight) * 100}%`,
+        });
+
         return (
             <div className="flex flex-col items-center gap-4">
-                <div className="relative inline-block rounded-xl overflow-hidden shadow-lg border border-gray-100">
+                <div
+                    className="relative w-full bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100"
+                    style={{ maxWidth: frameWidth, aspectRatio: `${frameWidth} / ${frameHeight}` }}
+                >
                     {pageA && (
                         <canvas
                             ref={canvasARef}
-                            className="block max-w-full"
-                            style={{ maxWidth: '100%' }}
+                            role="img"
+                            aria-label={`Version A, page ${currentPage}`}
+                            className="absolute top-0 left-0"
+                            style={{ ...sizeInFrame(pageA), opacity: pageB ? 1 : 1 - opacity }}
                         />
                     )}
                     {pageB && (
                         <canvas
                             ref={canvasBRef}
-                            className="absolute inset-0 block max-w-full"
-                            style={{
-                                opacity,
-                                maxWidth: '100%',
-                            }}
+                            role="img"
+                            aria-label={`Version B, page ${currentPage}`}
+                            className="absolute top-0 left-0"
+                            style={{ ...sizeInFrame(pageB), opacity }}
                         />
                     )}
                 </div>
@@ -127,7 +149,7 @@ export function ComparisonView({
                 <div className="relative inline-block rounded-xl overflow-hidden shadow-lg border border-gray-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                        src={diffPage.diffDataUrl}
+                        src={diffPage.diffUrl}
                         alt={`Pixel diff for page ${currentPage}`}
                         className="block max-w-full"
                     />
@@ -163,6 +185,8 @@ export function ComparisonView({
                             <div className="rounded-xl overflow-hidden shadow-sm border border-blue-100">
                                 <canvas
                                     ref={canvasARef}
+                                    role="img"
+                                    aria-label={`Version A, page ${currentPage}`}
                                     className="block w-full"
                                 />
                             </div>
@@ -176,6 +200,8 @@ export function ComparisonView({
                             <div className="rounded-xl overflow-hidden shadow-sm border border-orange-100">
                                 <canvas
                                     ref={canvasBRef}
+                                    role="img"
+                                    aria-label={`Version B, page ${currentPage}`}
                                     className="block w-full"
                                 />
                             </div>

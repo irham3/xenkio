@@ -1,23 +1,20 @@
-import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { FileText, Plus } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
+import { toast } from 'sonner';
 
 interface PdfDropperProps {
     onFileSelect: (file: File) => void;
 }
 
 export function PdfDropper({ onFileSelect }: PdfDropperProps) {
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-        if (acceptedFiles.length > 0) {
-            onFileSelect(acceptedFiles[0]);
-        }
-    }, [onFileSelect]);
-
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop,
+        onDrop: (acceptedFiles: File[]) => {
+            if (acceptedFiles.length > 0) onFileSelect(acceptedFiles[0]);
+        },
+        onDropRejected: () => toast.error('Please choose a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
         maxFiles: 1,
         multiple: false

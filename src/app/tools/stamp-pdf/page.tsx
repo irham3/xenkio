@@ -42,6 +42,8 @@ export default function StampPdfPage() {
             "Notes stamps with free text",
             "Cost/Fee stamps",
             "Drag and resize stamps",
+            "Rotation and opacity",
+            "Copy a stamp to all pages",
             "Multi-page support",
             "Switch between PDFs",
             "Download stamped PDF"

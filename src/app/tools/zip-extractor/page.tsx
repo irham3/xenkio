@@ -7,7 +7,7 @@ import { Shield, Lightning, HardDrive } from '@phosphor-icons/react/dist/ssr';
 
 export const metadata: Metadata = {
     title: 'Free Zip Extractor Online | Unzip Files in Your Browser',
-    description: 'Instantly extract and unzip files from ZIP archives online. Private, secure, and fast. No file limits, works entirely in your browser.',
+    description: 'Instantly extract and unzip files from ZIP archives online. Private and fast, for archives up to 1 GB. Works entirely in your browser.',
     keywords: ['zip extractor', 'unzip files online', 'extract zip', 'online zip opener', 'free zip extractor'],
     openGraph: {
         title: 'Online Zip Extractor | Secure & Private Unzipping',
@@ -38,7 +38,7 @@ export default function ZipExtractorPage() {
             "price": "0",
             "priceCurrency": "USD"
         },
-        "description": "Extract ZIP archives instantly. Preview contents, download individual files, or save all files in one go. Free and secure browser-based utility.",
+        "description": "Extract ZIP archives in your browser. List contents, download individual files, or download them all. Free browser-based utility.",
         "featureList": [
             "Online ZIP extraction",
             "Individual file download",
@@ -61,7 +61,7 @@ export default function ZipExtractorPage() {
                         Zip <span className="text-primary-600">Extractor</span>
                     </h1>
                     <p className="text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                        Securely unzip your archives in seconds. Browse files, search for specific data,
+                        Securely unzip your archives in seconds. Browse files, search by file name,
                         and download what you need without ever uploading your files to any server.
                     </p>
                 </div>
@@ -127,7 +127,7 @@ export default function ZipExtractorPage() {
                                 <h3 className="text-xl font-bold text-gray-900">Select Zip Archive</h3>
                                 <p className="text-sm text-gray-500 leading-relaxed">
                                     Click the upload area or drag and drop your `.zip` file into the extractor.
-                                    Compatible with standard ZIP formats.
+                                    Standard ZIP files up to 1 GB are supported; password-protected archives are not.
                                 </p>
                             </div>
                             <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-soft space-y-4">
@@ -143,7 +143,7 @@ export default function ZipExtractorPage() {
                                 <h3 className="text-xl font-bold text-gray-900">Download Files</h3>
                                 <p className="text-sm text-gray-500 leading-relaxed">
                                     Click the download icon on individual files, or use &quot;Download All&quot; to
-                                    save every file from the archive to your device.
+                                    save every file from the archive. Folders are not recreated; each file downloads separately.
                                 </p>
                             </div>
                             <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-soft space-y-4">

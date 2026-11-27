@@ -1,7 +1,8 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import {
     CompareResult,
     CompareStatus,
+    PageDiffResult,
     PdfInfo,
     RenderedPage,
 } from '../types';
@@ -11,6 +12,8 @@ import { toast } from 'sonner';
 
 const DEFAULT_SCALE = 1.5;
 
+const revokeDiffs = (pages: PageDiffResult[]) => pages.forEach((page) => URL.revokeObjectURL(page.diffUrl));
+
 export function usePdfCompare() {
     const [status, setStatus] = useState<CompareStatus>('idle');
     const [pdfA, setPdfA] = useState<PdfInfo | null>(null);
@@ -19,23 +22,36 @@ export function usePdfCompare() {
     const [result, setResult] = useState<CompareResult | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [progress, setProgress] = useState(0);
+    const runRef = useRef<AbortController | null>(null);
+    const isMountedRef = useRef(true);
 
-    // Cache rendered pages to avoid re-rendering on every page switch
-    const pagesACache = useRef<Map<number, RenderedPage>>(new Map());
-    const pagesBCache = useRef<Map<number, RenderedPage>>(new Map());
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+            runRef.current?.abort();
+        };
+    }, []);
+
+    // Each pdf.js document is freed when it is replaced, cleared or the tool closes.
+    useEffect(() => () => { void pdfA?.destroy(); }, [pdfA]);
+    useEffect(() => () => { void pdfB?.destroy(); }, [pdfB]);
+
+    useEffect(() => {
+        if (!result) return;
+        return () => revokeDiffs(result.pages);
+    }, [result]);
 
     const loadPdf = useCallback(
         async (file: File, side: 'a' | 'b') => {
             setError(null);
             setStatus(side === 'a' ? 'loading-a' : 'loading-b');
-            // Reset the cache for the replaced PDF
-            if (side === 'a') {
-                pagesACache.current.clear();
-            } else {
-                pagesBCache.current.clear();
-            }
             try {
                 const info = await loadPdfInfo(file);
+                if (!isMountedRef.current) {
+                    await info.destroy();
+                    return;
+                }
                 if (side === 'a') {
                     setPdfA(info);
                 } else {
@@ -58,52 +74,51 @@ export function usePdfCompare() {
     const clearPdf = useCallback((side: 'a' | 'b') => {
         if (side === 'a') {
             setPdfA(null);
-            pagesACache.current.clear();
         } else {
             setPdfB(null);
-            pagesBCache.current.clear();
         }
         setResult(null);
+        setError(null);
         setStatus('idle');
         setCurrentPage(1);
     }, []);
 
     const compare = useCallback(async () => {
         if (!pdfA || !pdfB) return;
+        runRef.current?.abort();
+        const run = new AbortController();
+        runRef.current = run;
         setStatus('comparing');
         setProgress(0);
         setError(null);
 
+        const pages: PageDiffResult[] = [];
         try {
-            const maxPages = Math.min(pdfA.numPages, pdfB.numPages);
-            const pages = [];
+            const totalPages = Math.max(pdfA.numPages, pdfB.numPages);
 
-            for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
-                let renderedA = pagesACache.current.get(pageNum);
-                if (!renderedA) {
-                    renderedA = await renderPdfPage(pdfA.file, pageNum, DEFAULT_SCALE);
-                    pagesACache.current.set(pageNum, renderedA);
-                }
-
-                let renderedB = pagesBCache.current.get(pageNum);
-                if (!renderedB) {
-                    renderedB = await renderPdfPage(pdfB.file, pageNum, DEFAULT_SCALE);
-                    pagesBCache.current.set(pageNum, renderedB);
-                }
-
-                const diffResult = comparePages(renderedA, renderedB);
-                pages.push(diffResult);
-                setProgress(Math.round((pageNum / maxPages) * 100));
+            // Pages are rendered and released one pair at a time to keep memory flat.
+            for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
+                const a = await renderPdfPage(pdfA, pageNumber, DEFAULT_SCALE, run.signal);
+                const b = await renderPdfPage(pdfB, pageNumber, DEFAULT_SCALE, run.signal);
+                const { diffPercentage, diffImage } = await comparePages(a, b);
+                run.signal.throwIfAborted();
+                pages.push({
+                    pageNumber,
+                    diffPercentage,
+                    onlyIn: !a ? 'b' : !b ? 'a' : null,
+                    diffUrl: URL.createObjectURL(diffImage),
+                });
+                setProgress(Math.round((pageNumber / totalPages) * 100));
             }
 
-            setResult({
-                pages,
-                totalPages: maxPages,
-            });
+            setResult({ pages, totalPages });
             setCurrentPage(1);
             setStatus('complete');
-            toast.success(`Comparison complete — ${maxPages} page${maxPages !== 1 ? 's' : ''} analysed`);
+            toast.success(`Comparison complete: ${totalPages} page${totalPages !== 1 ? 's' : ''} analysed`);
         } catch (err) {
+            revokeDiffs(pages);
+            if (run.signal.aborted) return;
+            console.error(err);
             const msg =
                 err instanceof Error ? err.message : 'Comparison failed';
             setError(msg);
@@ -113,21 +128,16 @@ export function usePdfCompare() {
     }, [pdfA, pdfB]);
 
     const getRenderedPage = useCallback(
-        async (side: 'a' | 'b', pageNum: number): Promise<RenderedPage | null> => {
+        async (side: 'a' | 'b', pageNumber: number, signal: AbortSignal): Promise<RenderedPage | null> => {
             const info = side === 'a' ? pdfA : pdfB;
             if (!info) return null;
-            const cache = side === 'a' ? pagesACache.current : pagesBCache.current;
-            let rendered = cache.get(pageNum);
-            if (!rendered) {
-                rendered = await renderPdfPage(info.file, pageNum, DEFAULT_SCALE);
-                cache.set(pageNum, rendered);
-            }
-            return rendered;
+            return renderPdfPage(info, pageNumber, DEFAULT_SCALE, signal);
         },
         [pdfA, pdfB]
     );
 
     const reset = useCallback(() => {
+        runRef.current?.abort();
         setPdfA(null);
         setPdfB(null);
         setResult(null);
@@ -135,12 +145,7 @@ export function usePdfCompare() {
         setError(null);
         setProgress(0);
         setCurrentPage(1);
-        pagesACache.current.clear();
-        pagesBCache.current.clear();
     }, []);
-
-    const maxPages =
-        pdfA && pdfB ? Math.min(pdfA.numPages, pdfB.numPages) : 0;
 
     return {
         status,
@@ -151,7 +156,6 @@ export function usePdfCompare() {
         result,
         error,
         progress,
-        maxPages,
         loadPdf,
         clearPdf,
         compare,

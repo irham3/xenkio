@@ -10,7 +10,7 @@ interface SortablePdfCardProps {
     index: number
     onRotate: (id: string) => void
     onRemove: (id: string) => void
-    updateThumbnail: (id: string, url: string) => void
+    updateThumbnail: (id: string, rotation: number, url: string) => void
 }
 
 export function SortablePdfCard({

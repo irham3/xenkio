@@ -1,26 +1,29 @@
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
+
+export interface PdfPreview {
+    document: PDFDocumentProxy;
+    loadingTask: PDFDocumentLoadingTask;
+}
+
 export interface PdfFile {
+    id: string;
     file: File;
     name: string;
     size: number;
     pageCount: number;
-    previewUrls: string[]; // Store thumbnail for each page
-    arrayBuffer: ArrayBuffer;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pdfDocument?: any; // Cached pdfjs document
+    preview?: PdfPreview;       // Absent when pdf.js cannot render the file
 }
 
 export type SplitMode = 'custom' | 'fixed_size';
 
-export interface SplitResult {
-    file: Blob;
-    name: string;
-}
+// How custom ranges become files: one per range, one in total, or one per page
+export type RangeOutput = 'ranges' | 'merged' | 'pages';
 
-export interface SplitOptions {
-    ranges?: string;            // Used for 'custom' mode
-    selectedPages?: number[];   // Used for 'custom' mode (legacy/internal)
-    mergeOutput?: boolean;      // If true, merge all split results into one file
-    splitEachPage?: boolean;    // If true, each page becomes a separate file
-    limitSize?: number;         // Used for 'fixed_size' mode (in MB)
-    pageOrder?: number[];       // visual order of pages (1-based page numbers from PDF)
+export type SplitOptions =
+    | { mode: 'custom'; ranges: string; output: RangeOutput; pageOrder: number[] }
+    | { mode: 'fixed_size'; limitBytes: number; pageOrder: number[] };
+
+export interface SplitPart {
+    label: string;
+    bytes: Uint8Array;
 }

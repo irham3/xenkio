@@ -1,24 +1,11 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { Copy, Check, Trash, TextT, Play } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-
-type CaseType =
-  | 'uppercase'
-  | 'lowercase'
-  | 'title'
-  | 'sentence'
-  | 'camel'
-  | 'pascal'
-  | 'snake'
-  | 'kebab'
-  | 'constant'
-  | 'dot'
-  | 'path'
-  | 'alternating'
-  | 'inverse';
+import { countWords } from '@/features/word-counter/lib/text-stats';
+import { convertCase, type CaseType } from '../lib/convert-case';
 
 interface CaseOption {
   key: CaseType;
@@ -42,109 +29,21 @@ const CASE_OPTIONS: CaseOption[] = [
   { key: 'inverse', label: 'Inverse Case', example: 'hELLO wORLD' },
 ];
 
-function splitIntoWords(text: string): string[] {
-  return text
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-    .replace(/[_\-./\\]+/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-}
-
-function convertCase(text: string, caseType: CaseType): string {
-  if (!text) return '';
-
-  switch (caseType) {
-    case 'uppercase':
-      return text.toUpperCase();
-    case 'lowercase':
-      return text.toLowerCase();
-    case 'title':
-      return text
-        .toLowerCase()
-        .replace(/(^|\s)\S/g, (char) => char.toUpperCase());
-    case 'sentence':
-      return text
-        .toLowerCase()
-        .replace(/(^\s*\w|[.!?]\s+\w)/g, (char) => char.toUpperCase());
-    case 'camel': {
-      const words = splitIntoWords(text);
-      return words
-        .map((w, i) =>
-          i === 0
-            ? w.toLowerCase()
-            : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
-        )
-        .join('');
-    }
-    case 'pascal': {
-      const words = splitIntoWords(text);
-      return words
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-        .join('');
-    }
-    case 'snake': {
-      const words = splitIntoWords(text);
-      return words.map((w) => w.toLowerCase()).join('_');
-    }
-    case 'kebab': {
-      const words = splitIntoWords(text);
-      return words.map((w) => w.toLowerCase()).join('-');
-    }
-    case 'constant': {
-      const words = splitIntoWords(text);
-      return words.map((w) => w.toUpperCase()).join('_');
-    }
-    case 'dot': {
-      const words = splitIntoWords(text);
-      return words.map((w) => w.toLowerCase()).join('.');
-    }
-    case 'path': {
-      const words = splitIntoWords(text);
-      return words.map((w) => w.toLowerCase()).join('/');
-    }
-    case 'alternating':
-      return text
-        .split('')
-        .map((char, i) =>
-          i % 2 === 0 ? char.toLowerCase() : char.toUpperCase()
-        )
-        .join('');
-    case 'inverse':
-      return text
-        .split('')
-        .map((char) =>
-          /[a-z]/i.test(char)
-            ? char === char.toUpperCase()
-              ? char.toLowerCase()
-              : char.toUpperCase()
-            : char
-        )
-        .join('');
-    default:
-      return text;
-  }
-}
-
-function countWords(text: string): number {
-  if (!text.trim()) return 0;
-  return text.trim().split(/\s+/).length;
-}
-
 export function CaseConverterTool() {
   const [input, setInput] = useState<string>('');
   const [selectedCase, setSelectedCase] = useState<CaseType>('uppercase');
   const [copied, setCopied] = useState<boolean>(false);
-  const [output, setOutput] = useState<string>('');
+  // The converted text follows the selected case; `source` changes only on Convert.
+  const [source, setSource] = useState<string>('');
+  const output = useMemo(() => convertCase(source, selectedCase), [source, selectedCase]);
 
   const handleConvert = useCallback((): void => {
     if (!input.trim()) {
       toast.error('Please enter some text first');
       return;
     }
-    setOutput(convertCase(input, selectedCase));
-  }, [input, selectedCase]);
+    setSource(input);
+  }, [input]);
 
   const handleCopy = useCallback(async (): Promise<void> => {
     if (!output) return;
@@ -160,7 +59,7 @@ export function CaseConverterTool() {
 
   const handleClear = useCallback((): void => {
     setInput('');
-    setOutput('');
+    setSource('');
   }, []);
 
   return (

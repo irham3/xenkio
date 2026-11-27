@@ -10,6 +10,9 @@ interface CsvViewerProps {
     placeholder?: string;
 }
 
+// Above this size the text is shown unstyled so large files do not freeze the page.
+const HIGHLIGHT_LIMIT = 50_000;
+
 export function CsvViewer({
     value,
     delimiter,
@@ -27,8 +30,10 @@ export function CsvViewer({
         }
     };
 
+    const highlighted = value.length <= HIGHLIGHT_LIMIT;
+
     const highlightContent = useMemo(() => {
-        if (!value) return null;
+        if (!value || !highlighted) return null;
 
         const lines = value.split('\n');
         return lines.map((line, i) => {
@@ -40,9 +45,6 @@ export function CsvViewer({
 
             for (let j = 0; j < line.length; j++) {
                 const char = line[j];
-                // Check if delimiter match (could be multi-char like '\t' but passed as string)
-                // Assuming single char delimiter for simple visualization logic or handled by caller
-                // If delimiter is special char like \t, it's length 1.
                 const isDelim = char === delimiter && !inQuote;
 
                 if (char === '"') {
@@ -72,7 +74,7 @@ export function CsvViewer({
                             className={cn(
                                 part.type === 'header' && "font-bold text-gray-900",
                                 part.type === 'value' && "text-gray-600",
-                                part.type === 'delimiter' && "text-gray-300 font-light select-none bg-gray-50 px-0.5 rounded-sm mx-0.5" // styled delimiter
+                                part.type === 'delimiter' && "text-gray-300 bg-gray-50" // no padding: it must align with the textarea
                             )}
                         >
                             {part.text}
@@ -81,7 +83,7 @@ export function CsvViewer({
                 </div>
             );
         });
-    }, [value, delimiter]);
+    }, [value, delimiter, highlighted]);
 
     const sharedStyles = "absolute inset-0 p-4 font-mono text-sm leading-relaxed whitespace-pre border-0 outline-none w-full h-full text-left overflow-auto";
 
@@ -113,7 +115,8 @@ export function CsvViewer({
                 placeholder={placeholder}
                 className={cn(
                     sharedStyles,
-                    "z-10 bg-transparent text-transparent caret-gray-900 resize-none tabular-nums selection:bg-blue-500/20 selection:text-transparent",
+                    "z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-blue-500/20",
+                    highlighted ? "text-transparent selection:text-transparent" : "text-gray-600",
                     "focus:ring-0 focus:outline-none focus:border-0"
                 )}
                 style={{ tabSize: 4 }}

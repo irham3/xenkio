@@ -1,129 +1,85 @@
+import { parseJson, stringifyJson, type JsonEntry, type JsonNode } from '../../json-formatter/lib/json-parse';
+
+export type Delimiter = ',' | ';' | '\t' | '|';
 
 export interface ConvertOptions {
-    delimiter: string;
+    delimiter: Delimiter;
     flatten: boolean;
+    escapeFormulas: boolean;
 }
 
-type JsonObject = Record<string, unknown>;
-
-function isJsonObject(value: unknown): value is JsonObject {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
+export interface CsvTable {
+    headers: string[];
+    rows: string[][];
 }
 
-/**
- * Flattens a nested object into a single-level object with dot notation keys.
- */
-function flattenObject(obj: unknown, prefix = '', result: JsonObject = {}): JsonObject {
-    if (!isJsonObject(obj)) return result;
+// Column used for array items that are not objects, e.g. [1, 2, 3].
+const VALUE_COLUMN = 'value';
 
-    for (const key in obj) {
-        if (Object.prototype.hasOwnProperty.call(obj, key)) {
-            const value = obj[key];
-            const newKey = prefix ? `${prefix}.${key}` : key;
+// Spreadsheets run cells starting with these characters as formulas (CSV injection).
+const FORMULA_START = /^[=+\-@\t\r]/;
+const PLAIN_NUMBER = /^[+-]?\d+(?:\.\d+)?$/;
 
-            if (isJsonObject(value)) {
-                flattenObject(value, newKey, result);
-            } else {
-                result[newKey] = value;
+function escapeFormula(text: string): string {
+    return FORMULA_START.test(text) && !PLAIN_NUMBER.test(text) ? `'${text}` : text;
+}
+
+/** Builds headers and unescaped cell values. Numbers keep their exact source digits. */
+export function generateCsvData(json: string, options: ConvertOptions): CsvTable {
+    const root = parseJson(json);
+    const items = root.kind === 'array' ? root.items : [root];
+    const sanitize = (text: string) => (options.escapeFormulas ? escapeFormula(text) : text);
+
+    const toCell = (node: JsonNode): string => {
+        if (node.kind === 'string') return sanitize(String(JSON.parse(node.raw)));
+        if (node.kind === 'number') return node.raw;
+        if (node.kind === 'literal') return node.raw === 'null' ? '' : node.raw;
+        return stringifyJson(node, '');
+    };
+
+    const addEntries = (entries: JsonEntry[], prefix: string, cells: Map<string, string>): void => {
+        for (const { key, value } of entries) {
+            const path = prefix + key;
+            if (options.flatten && value.kind === 'object' && value.entries.length > 0) {
+                addEntries(value.entries, `${path}.`, cells);
+                continue;
             }
+            // {"a.b": 1, "a": {"b": 2}} must not overwrite one value with the other.
+            let column = path;
+            for (let suffix = 2; cells.has(column); suffix++) column = `${path}_${suffix}`;
+            cells.set(column, toCell(value));
         }
-    }
-    return result;
-}
+    };
 
-/**
- * Generates structured CSV data (headers and rows) from JSON.
- * Returns raw values for cells, not fully escaped CSV string yet.
- */
-export function generateCsvData(json: string | unknown[] | object, options: ConvertOptions): { headers: string[], rows: string[][] } {
-    let data: unknown[];
-
-    try {
-        if (typeof json === 'string') {
-            const parsed = JSON.parse(json);
-            data = Array.isArray(parsed) ? parsed : [parsed];
-        } else if (Array.isArray(json)) {
-            data = json;
-        } else {
-            data = [json];
-        }
-    } catch {
-        throw new Error('Invalid JSON format');
-    }
-
-    if (data.length === 0) {
-        return { headers: [], rows: [] };
-    }
-
-    // Process data based on options
-    // If flatten is true, we flatten each object.
-    const processedData = options.flatten
-        ? data.map(item => flattenObject(item))
-        : data as JsonObject[];
-
-    // Collect all unique headers efficiently
-    const uniqueHeaders = new Set<string>();
-    processedData.forEach((item) => {
-        if (isJsonObject(item)) {
-            Object.keys(item).forEach(key => uniqueHeaders.add(key));
-        }
+    const records = items.map((item) => {
+        const cells = new Map<string, string>();
+        if (item.kind === 'object') addEntries(item.entries, '', cells);
+        else cells.set(VALUE_COLUMN, toCell(item));
+        return cells;
     });
 
-    const headers = Array.from(uniqueHeaders);
-
-    if (headers.length === 0) {
-        // Even if no headers found (empty objects), return empty structure
-        return { headers: [], rows: [] };
+    const columns = new Set<string>();
+    for (const record of records) {
+        for (const column of record.keys()) columns.add(column);
     }
+    if (columns.size === 0) return { headers: [], rows: [] };
 
-    const rows = processedData.map((row) => {
-        // If row is not an object (e.g. primitive array), handle gracefully or skip
-        if (!isJsonObject(row)) return headers.map(() => '');
-
-        return headers.map(header => {
-            if (!Object.prototype.hasOwnProperty.call(row, header)) {
-                return '';
-            }
-
-            const value = row[header];
-
-            if (value === null || value === undefined) {
-                return '';
-            }
-
-            // Convert objects/arrays to string representation
-            return typeof value === 'object'
-                ? JSON.stringify(value)
-                : String(value);
-        });
-    });
-
-    return { headers, rows };
+    const keys = Array.from(columns);
+    return {
+        headers: keys.map(sanitize),
+        rows: records.map((record) => keys.map((key) => record.get(key) ?? '')),
+    };
 }
 
-/**
- * Converts a JSON string or object to CSV string.
- */
-export function jsonToCsv(json: string | unknown[] | object, options: ConvertOptions): string {
-    const { headers, rows } = generateCsvData(json, options);
-
+/** Serializes a table following RFC 4180 quoting. */
+export function toCsv({ headers, rows }: CsvTable, delimiter: Delimiter): string {
     if (headers.length === 0) return '';
 
-    const delimiter = options.delimiter === '\\t' ? '\t' : options.delimiter;
+    const quote = (cell: string): string => {
+        // A lone empty cell is quoted so the row is not read as a blank line.
+        const needsQuotes = cell.includes(delimiter) || /["\r\n]/.test(cell) || (cell === '' && headers.length === 1);
+        return needsQuotes ? `"${cell.replace(/"/g, '""')}"` : cell;
+    };
 
-    const csvRows = [
-        headers.join(delimiter),
-        ...rows.map(row => {
-            return row.map(cell => {
-                // Escape logic for CSV string
-                const needsQuotes = cell.includes(delimiter) || cell.includes('"') || cell.includes('\n');
-                if (needsQuotes) {
-                    return `"${cell.replace(/"/g, '""')}"`;
-                }
-                return cell;
-            }).join(delimiter);
-        })
-    ];
-
-    return csvRows.join('\n');
+    return [headers, ...rows].map((row) => row.map(quote).join(delimiter)).join('\n');
 }

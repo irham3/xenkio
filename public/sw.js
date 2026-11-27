@@ -1,8 +1,8 @@
-const CACHE_NAME = 'xenkio-cache-v1';
+const CACHE_NAME = 'xenkio-cache-v2';
 const STATIC_ASSETS = [
     '/',
-    '/icon.svg',
-    '/manifest.json',
+    '/favicon.svg',
+    '/manifest.webmanifest',
     '/offline.html',
     '/pdf.worker.min.mjs',
 ];

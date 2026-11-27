@@ -1,4 +1,4 @@
-export type EventStatus = 'upcoming' | 'ongoing' | 'completed' | 'overtime';
+export type EventStatus = 'upcoming' | 'ongoing' | 'completed';
 
 export interface EventItem {
     id: string;
@@ -21,14 +21,26 @@ export interface ScheduleEvent extends EventItem {
 export interface TimekeeperConfig {
     eventStartTime: string; // HH:mm — the time the first event starts
     autoAdvance: boolean;
+    soundEnabled: boolean;
     warningThresholdMinutes: number;
     criticalThresholdMinutes: number;
 }
 
-export interface TimekeeperState {
-    events: ScheduleEvent[];
-    activeIndex: number;
-    isRunning: boolean;
-    isPaused: boolean;
+export type RunStatus = 'idle' | 'running' | 'paused' | 'finished';
+
+/** Run progress, stored as timestamps so it stays correct in hidden tabs and across reloads. */
+export interface RunSession {
+    status: RunStatus;
+    activeId: string | null;
+    segmentStartedAt: number | null; // epoch ms, while running
+    pausedAt: number | null; // epoch ms, while paused
+    elapsedMs: Record<string, number>; // talk time per session, excluding the open segment
+    pausedMs: Record<string, number>; // pause time per session; it delays the schedule
+}
+
+export interface TimekeeperData {
+    items: EventItem[];
+    config: TimekeeperConfig;
+    session: RunSession;
     isFocusMode: boolean;
 }

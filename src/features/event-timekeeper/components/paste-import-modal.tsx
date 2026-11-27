@@ -10,6 +10,7 @@ import {
     DialogFooter,
 } from '@/components/ui/dialog';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { ClipboardText, Info } from '@phosphor-icons/react/dist/ssr';
 
 interface PasteImportModalProps {
@@ -28,7 +29,7 @@ export function PasteImportModal({ isOpen, onClose, onImport }: PasteImportModal
             onImport(parsed);
             setText('');
         } else {
-            alert('Could not parse any valid sessions. Please check the format.');
+            toast.error('No sessions found. Check the format above.');
         }
     };
 
@@ -59,6 +60,7 @@ Coffee Break\t-\t15\tNetworking time`}
                     </div>
 
                     <textarea
+                        aria-label="Schedule text"
                         value={text}
                         onChange={(e) => setText(e.target.value)}
                         placeholder="Paste your schedule here..."

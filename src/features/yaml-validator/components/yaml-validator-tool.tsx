@@ -7,27 +7,37 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Copy, Download, Trash2, FileCode2, ArrowRightLeft, Braces, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import {
+    ArrowsLeftRight,
+    BracketsCurly,
+    CheckCircle,
+    Copy,
+    DownloadSimple,
+    FileCode,
+    Trash,
+    WarningCircle,
+    XCircle,
+} from '@phosphor-icons/react/dist/ssr';
 
 const TABS: { id: YamlValidatorMode; label: string; icon: React.ReactNode; inputLabel: string; outputLabel: string }[] = [
     {
         id: 'validate',
         label: 'Validate & Format',
-        icon: <CheckCircle2 className="w-4 h-4" />,
+        icon: <CheckCircle className="w-4 h-4" />,
         inputLabel: 'Input YAML',
         outputLabel: 'Formatted YAML',
     },
     {
         id: 'yaml-to-json',
         label: 'YAML → JSON',
-        icon: <ArrowRightLeft className="w-4 h-4" />,
+        icon: <ArrowsLeftRight className="w-4 h-4" />,
         inputLabel: 'Input YAML',
         outputLabel: 'Output JSON',
     },
     {
         id: 'json-to-yaml',
         label: 'JSON → YAML',
-        icon: <Braces className="w-4 h-4" />,
+        icon: <BracketsCurly className="w-4 h-4" />,
         inputLabel: 'Input JSON',
         outputLabel: 'Output YAML',
     },
@@ -41,14 +51,19 @@ export function YamlValidatorTool() {
     // Auto-process on input change
     useEffect(() => {
         if (!state.input.trim()) return;
-        const timer = setTimeout(() => process(), 150);
+        // Large documents wait for a longer pause in typing.
+        const timer = setTimeout(() => process(), state.input.length > 200_000 ? 800 : 150);
         return () => clearTimeout(timer);
     }, [state.input, state.mode, process]);
 
-    const handleCopy = () => {
+    const handleCopy = async () => {
         if (!result?.output) return;
-        navigator.clipboard.writeText(result.output);
-        toast.success('Copied to clipboard');
+        try {
+            await navigator.clipboard.writeText(result.output);
+            toast.success('Copied to clipboard');
+        } catch {
+            toast.error('Failed to copy');
+        }
     };
 
     const handleDownload = () => {
@@ -72,7 +87,7 @@ export function YamlValidatorTool() {
         if (result.isValid) {
             return (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success-700 bg-success-50 border border-success-100 px-2.5 py-1 rounded-full">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <CheckCircle className="w-3.5 h-3.5" />
                     Valid
                     {result.documentCount !== undefined && result.documentCount > 1 && (
                         <span className="text-success-600">· {result.documentCount} docs</span>
@@ -95,6 +110,9 @@ export function YamlValidatorTool() {
                 {TABS.map((tab) => (
                     <button
                         key={tab.id}
+                        type="button"
+                        aria-pressed={state.mode === tab.id}
+                        aria-label={tab.label}
                         onClick={() => setMode(tab.id)}
                         className={cn(
                             'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer',
@@ -117,7 +135,7 @@ export function YamlValidatorTool() {
                     <div className="flex flex-col h-[480px] relative border-b lg:border-b-0 lg:border-r border-gray-100">
                         <div className="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-b border-gray-100">
                             <div className="flex items-center gap-2">
-                                <FileCode2 className="w-3.5 h-3.5 text-gray-400" />
+                                <FileCode className="w-3.5 h-3.5 text-gray-400" />
                                 <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                     {activeTab.inputLabel}
                                 </span>
@@ -137,13 +155,15 @@ export function YamlValidatorTool() {
                                     size="icon"
                                     onClick={reset}
                                     title="Clear"
+                                    aria-label="Clear input"
                                     className="h-7 w-7 text-gray-400 hover:text-red-500 hover:bg-red-50"
                                 >
-                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <Trash className="w-3.5 h-3.5" />
                                 </Button>
                             </div>
                         </div>
                         <Textarea
+                            aria-label={activeTab.inputLabel}
                             value={state.input}
                             onChange={(e) => setInput(e.target.value)}
                             placeholder={
@@ -157,9 +177,9 @@ export function YamlValidatorTool() {
 
                         {/* Error overlay */}
                         {result && !result.isValid && result.error && (
-                            <div className="absolute bottom-3 left-3 right-3 bg-red-50 border border-red-100 rounded-xl p-3 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+                            <div role="alert" className="absolute bottom-3 left-3 right-3 bg-red-50 border border-red-100 rounded-xl p-3 shadow-sm animate-in fade-in slide-in-from-bottom-2">
                                 <div className="flex items-start gap-2">
-                                    <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                                    <WarningCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                                     <div className="min-w-0">
                                         <p className="text-xs font-semibold text-red-700">
                                             {result.error.line !== undefined
@@ -197,6 +217,7 @@ export function YamlValidatorTool() {
                                     disabled={!result?.output}
                                     className="h-7 w-7 text-gray-400 hover:text-white hover:bg-gray-700 rounded"
                                     title="Copy output"
+                                    aria-label="Copy output"
                                 >
                                     <Copy className="w-3.5 h-3.5" />
                                 </Button>
@@ -207,12 +228,21 @@ export function YamlValidatorTool() {
                                     disabled={!result?.output}
                                     className="h-7 w-7 text-gray-400 hover:text-white hover:bg-gray-700 rounded"
                                     title="Download output"
+                                    aria-label="Download output"
                                 >
-                                    <Download className="w-3.5 h-3.5" />
+                                    <DownloadSimple className="w-3.5 h-3.5" />
                                 </Button>
                             </div>
                         </div>
+                        {result?.warnings && result.warnings.length > 0 && (
+                            <ul role="status" className="px-4 py-2 space-y-1 border-b border-gray-700 text-xs text-amber-300">
+                                {result.warnings.map((warning) => (
+                                    <li key={warning}>{warning}</li>
+                                ))}
+                            </ul>
+                        )}
                         <Textarea
+                            aria-label={activeTab.outputLabel}
                             value={result?.output ?? ''}
                             readOnly
                             placeholder="Result will appear here..."

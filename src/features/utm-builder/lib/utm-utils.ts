@@ -32,8 +32,11 @@ export const UTM_PRESETS: UTMPreset[] = [
     },
 ];
 
+const PARAM_ORDER: Array<keyof UTMParams> = ['id', 'source', 'medium', 'campaign', 'term', 'content'];
+
 export function getDefaultParams(): UTMParams {
     return {
+        id: '',
         source: '',
         medium: '',
         campaign: '',
@@ -42,64 +45,56 @@ export function getDefaultParams(): UTMParams {
     };
 }
 
-export function normalizeUrl(value: string): string {
+/** Parses the base URL, adding https:// when no scheme is given. Returns null when it is not a web URL. */
+export function parseBaseUrl(value: string): URL | null {
     const trimmed = value.trim();
 
-    if (!trimmed) {
-        return '';
+    if (!trimmed || /\s/.test(trimmed)) {
+        return null;
     }
 
-    if (/^https?:\/\//i.test(trimmed)) {
-        return trimmed;
-    }
-
-    return `https://${trimmed}`;
-}
-
-export function buildUtmUrl(baseUrl: string, params: UTMParams): string {
-    const normalized = normalizeUrl(baseUrl);
-
-    if (!normalized) {
-        return '';
-    }
+    const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed);
 
     try {
-        const url = new URL(normalized);
+        const url = new URL(hasScheme ? trimmed : `https://${trimmed.replace(/^\/\//, '')}`);
+        const isWeb = url.protocol === 'http:' || url.protocol === 'https:';
+        // A username here usually means "mailto:" or "tel:" input; a dotless host is half-typed.
+        const isHost = url.hostname.includes('.') || url.hostname.startsWith('[') || url.hostname === 'localhost';
 
-        if (params.source.trim()) {
-            url.searchParams.set('utm_source', params.source.trim());
-        }
-        if (params.medium.trim()) {
-            url.searchParams.set('utm_medium', params.medium.trim());
-        }
-        if (params.campaign.trim()) {
-            url.searchParams.set('utm_campaign', params.campaign.trim());
-        }
-        if (params.term.trim()) {
-            url.searchParams.set('utm_term', params.term.trim());
-        }
-        if (params.content.trim()) {
-            url.searchParams.set('utm_content', params.content.trim());
-        }
-
-        return url.toString();
+        return isWeb && isHost && !url.username ? url : null;
     } catch {
-        return '';
+        return null;
     }
-}
-
-export function hasRequiredParams(params: UTMParams): boolean {
-    return Boolean(params.source.trim() && params.medium.trim() && params.campaign.trim());
 }
 
 export function toQueryOnly(params: UTMParams): string {
     const searchParams = new URLSearchParams();
 
-    if (params.source.trim()) searchParams.set('utm_source', params.source.trim());
-    if (params.medium.trim()) searchParams.set('utm_medium', params.medium.trim());
-    if (params.campaign.trim()) searchParams.set('utm_campaign', params.campaign.trim());
-    if (params.term.trim()) searchParams.set('utm_term', params.term.trim());
-    if (params.content.trim()) searchParams.set('utm_content', params.content.trim());
+    for (const key of PARAM_ORDER) {
+        const value = params[key].trim();
+        if (value) searchParams.set(`utm_${key}`, value);
+    }
 
     return searchParams.toString();
+}
+
+export function buildUtmUrl(baseUrl: string, params: UTMParams): string {
+    const url = parseBaseUrl(baseUrl);
+
+    if (!url) {
+        return '';
+    }
+
+    // Filter the raw query so the other parameters keep their original encoding.
+    const kept = url.search
+        .slice(1)
+        .split('&')
+        .filter((pair) => {
+            const [key] = new URLSearchParams(pair).keys();
+            return key !== undefined && !key.toLowerCase().startsWith('utm_');
+        });
+
+    url.search = [...kept, toQueryOnly(params)].filter(Boolean).join('&');
+
+    return url.toString();
 }

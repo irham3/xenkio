@@ -1,184 +1,37 @@
-/** Cloudflare Speed Test endpoints - CORS-enabled, no API key required */
+/** Cloudflare Speed Test endpoints: CORS-enabled, no API key required */
 const CF_BASE = 'https://speed.cloudflare.com';
+const REQUEST_TIMEOUT_MS = 10_000;
+const PHASE_DURATION_MS = 10_000;
+const WARMUP_MS = 2_000;
+const MIN_WINDOW_MS = 500;
+const PROGRESS_INTERVAL_MS = 200;
+/** __down rejects 100,000,000 bytes and above. */
+const DOWNLOAD_REQUEST_BYTES = 25_000_000;
+const UPLOAD_MIN_REQUEST_BYTES = 128_000;
+const UPLOAD_MAX_REQUEST_BYTES = 8_000_000;
+const UPLOAD_TARGET_REQUEST_MS = 750;
+const DOWNLOAD_STREAMS = 4;
+const UPLOAD_STREAMS = 3;
 
-/** Measure round-trip latency in milliseconds */
-export async function measurePing(signal?: AbortSignal): Promise<number> {
-    const url = `${CF_BASE}/__down?bytes=0&nocache=${Date.now()}`;
-    const start = performance.now();
-    const res = await fetch(url, {
-        cache: 'no-store',
-        mode: 'cors',
-        signal,
-    });
-    assertOk(res, 'Latency check');
-    return performance.now() - start;
+/** Per-phase transfer limits, so a fast connection does not burn unbounded data. */
+export const DOWNLOAD_CAP_BYTES = 250_000_000;
+export const UPLOAD_CAP_BYTES = 100_000_000;
+
+type ProgressHandler = (pct: number, currentMbps: number) => void;
+type Transfer = (stop: AbortSignal, onBytes: (bytes: number) => void) => Promise<void>;
+
+export function bytesToMbps(bytes: number, elapsedMs: number): number {
+    return elapsedMs > 0 ? (bytes * 8) / (elapsedMs / 1000) / 1_000_000 : 0;
 }
 
-/** Run N ping samples and return { avg, jitter } */
-export async function measurePingStats(
-    samples = 8,
-    onProgress?: (done: number, total: number, latestMs: number) => void,
-    signal?: AbortSignal,
-): Promise<{ avg: number; jitter: number }> {
-    const latencies: number[] = [];
-
-    for (let i = 0; i < samples; i++) {
-        throwIfAborted(signal);
-        const ms = await measurePing(signal);
-        latencies.push(ms);
-        onProgress?.(i + 1, samples, ms);
-        // Brief pause between samples so the browser doesn't batch them
-        await sleep(80, signal);
-    }
-
-    const avg = average(latencies);
-    const jitter = calculateJitter(latencies);
-    return { avg: Math.round(avg), jitter: Math.round(jitter) };
-}
-
-/** Download `bytes` from Cloudflare and return elapsed ms */
-export async function downloadChunk(bytes: number, signal?: AbortSignal): Promise<number> {
-    const url = `${CF_BASE}/__down?bytes=${bytes}&nocache=${Date.now()}`;
-    const start = performance.now();
-    const res = await fetch(url, {
-        cache: 'no-store',
-        mode: 'cors',
-        signal,
-    });
-    assertOk(res, 'Download test');
-    // Drain the body so we measure full transfer
-    await res.arrayBuffer();
-    return performance.now() - start;
-}
-
-/** Run a multi-chunk download speed test and return Mbps */
-export async function measureDownloadSpeed(
-    onProgress?: (pct: number, currentMbps: number) => void,
-    signal?: AbortSignal,
-): Promise<number> {
-    // Progressive sizes: warm-up small, then increase
-    const chunks = [
-        { bytes: 100_000, weight: 0.05 },
-        { bytes: 1_000_000, weight: 0.15 },
-        { bytes: 5_000_000, weight: 0.30 },
-        { bytes: 10_000_000, weight: 0.25 },
-        { bytes: 25_000_000, weight: 0.25 },
-    ];
-
-    const samples: number[] = [];
-    let done = 0;
-
-    for (const { bytes, weight } of chunks) {
-        throwIfAborted(signal);
-        const elapsed = await downloadChunk(bytes, signal);
-        const mbps = bytesToMbps(bytes, elapsed);
-        samples.push(mbps);
-        done += weight;
-        onProgress?.(Math.min(done * 100, 98), mbps);
-        await sleep(50, signal);
-    }
-
-    onProgress?.(100, average(samples));
-    return Math.round(trimmedMean(samples) * 100) / 100;
-}
-
-/** Upload `bytes` to Cloudflare and return elapsed ms */
-export async function uploadChunk(bytes: number, signal?: AbortSignal): Promise<number> {
-    const body = generatePayload(bytes);
-    const url = `${CF_BASE}/__up?nocache=${Date.now()}`;
-    const start = performance.now();
-    // Keep this CORS-simple; application/octet-stream triggers a preflight
-    // that Cloudflare's upload endpoint rejects.
-    const res = await fetch(url, {
-        method: 'POST',
-        body,
-        cache: 'no-store',
-        mode: 'cors',
-        signal,
-    });
-    assertOk(res, 'Upload test');
-    return performance.now() - start;
-}
-
-/** Run a multi-chunk upload speed test and return Mbps */
-export async function measureUploadSpeed(
-    onProgress?: (pct: number, currentMbps: number) => void,
-    signal?: AbortSignal,
-): Promise<number> {
-    const chunks = [
-        { bytes: 100_000, weight: 0.05 },
-        { bytes: 1_000_000, weight: 0.20 },
-        { bytes: 5_000_000, weight: 0.35 },
-        { bytes: 10_000_000, weight: 0.40 },
-    ];
-
-    const samples: number[] = [];
-    let done = 0;
-
-    for (const { bytes, weight } of chunks) {
-        throwIfAborted(signal);
-        const elapsed = await uploadChunk(bytes, signal);
-        const mbps = bytesToMbps(bytes, elapsed);
-        samples.push(mbps);
-        done += weight;
-        onProgress?.(Math.min(done * 100, 98), mbps);
-        await sleep(50, signal);
-    }
-
-    onProgress?.(100, average(samples));
-    return Math.round(trimmedMean(samples) * 100) / 100;
-}
-
-// Helpers
-
-function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-    if (!signal) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
-
-    throwIfAborted(signal);
-
-    return new Promise((resolve, reject) => {
-        const timeout = globalThis.setTimeout(() => {
-            signal.removeEventListener('abort', onAbort);
-            resolve();
-        }, ms);
-
-        const onAbort = () => {
-            globalThis.clearTimeout(timeout);
-            reject(signal.reason ?? new DOMException('The operation was aborted.', 'AbortError'));
-        };
-
-        signal.addEventListener('abort', onAbort, { once: true });
-    });
-}
-
-function assertOk(res: Response, label: string): void {
-    if (!res.ok) {
-        throw new Error(`${label} failed with HTTP ${res.status}`);
-    }
-}
-
-function throwIfAborted(signal?: AbortSignal): void {
-    if (signal?.aborted) {
-        throw signal.reason ?? new DOMException('The operation was aborted.', 'AbortError');
-    }
-}
-
-function average(values: number[]): number {
-    return values.reduce((a, b) => a + b, 0) / values.length;
-}
-
-/** Trim top/bottom 20 % outliers, then average */
-function trimmedMean(values: number[]): number {
-    if (values.length <= 2) return average(values);
+export function median(values: number[]): number {
     const sorted = [...values].sort((a, b) => a - b);
-    const cut = Math.floor(sorted.length * 0.2);
-    const trimmed = sorted.slice(cut, sorted.length - cut);
-    return average(trimmed.length > 0 ? trimmed : sorted);
+    const middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-function calculateJitter(latencies: number[]): number {
+/** Mean difference between consecutive latency samples */
+export function calculateJitter(latencies: number[]): number {
     if (latencies.length < 2) return 0;
     let total = 0;
     for (let i = 1; i < latencies.length; i++) {
@@ -187,18 +40,194 @@ function calculateJitter(latencies: number[]): number {
     return total / (latencies.length - 1);
 }
 
-function bytesToMbps(bytes: number, elapsedMs: number): number {
-    return (bytes * 8) / (elapsedMs / 1000) / 1_000_000;
+function cacheBustedUrl(path: string): string {
+    return `${CF_BASE}${path}${path.includes('?') ? '&' : '?'}nocache=${crypto.randomUUID()}`;
 }
 
-/** Generate a random byte buffer of the given size */
-function generatePayload(bytes: number): ArrayBuffer {
-    const buffer = new Uint8Array(bytes);
-    // Fill with pseudo-random data to prevent compression
-    for (let i = 0; i < bytes; i += 256) {
-        buffer[i] = Math.floor(Math.random() * 256);
+function httpError(label: string, status: number): Error {
+    if (status === 429) {
+        return new Error('speed.cloudflare.com is rate limiting you. Wait a few minutes before testing again.');
     }
-    return buffer.buffer;
+    return new Error(`${label} failed with HTTP ${status}`);
+}
+
+/** One latency sample: request-to-first-byte time minus the server processing time Cloudflare reports. */
+async function measurePing(signal: AbortSignal): Promise<number> {
+    const url = cacheBustedUrl('/__down?bytes=0');
+    const start = performance.now();
+    const res = await fetch(url, {
+        cache: 'no-store',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+    });
+    const elapsed = performance.now() - start;
+    if (!res.ok) throw httpError('Latency check', res.status);
+    await res.arrayBuffer();
+
+    const entry = performance.getEntriesByName(url).at(-1);
+    const roundTrip = entry instanceof PerformanceResourceTiming && entry.requestStart > 0
+        ? entry.responseStart - entry.requestStart
+        : elapsed;
+    const serverTime = Number(/cfSpeedWorker;dur=([\d.]+)/.exec(res.headers.get('server-timing') ?? '')?.[1] ?? 0);
+    return serverTime < roundTrip ? roundTrip - serverTime : roundTrip;
+}
+
+/** Median latency and jitter over N samples; the first request only warms up the connection. */
+export async function measurePingStats(
+    signal: AbortSignal,
+    onProgress: (done: number, total: number, latestMs: number) => void,
+    samples = 10,
+): Promise<{ ping: number; jitter: number }> {
+    await measurePing(signal);
+    const latencies: number[] = [];
+
+    for (let i = 0; i < samples; i++) {
+        const ms = await measurePing(signal);
+        latencies.push(ms);
+        onProgress(i + 1, samples, ms);
+    }
+
+    return { ping: Math.round(median(latencies)), jitter: Math.round(calculateJitter(latencies)) };
+}
+
+/**
+ * Runs parallel transfers until the time or data limit and returns Mbps.
+ * Bytes moved during the warm-up (connection ramp-up) are excluded.
+ */
+async function measureThroughput(
+    streams: number,
+    capBytes: number,
+    transfer: Transfer,
+    signal: AbortSignal,
+    onProgress: ProgressHandler,
+): Promise<number> {
+    const phase = new AbortController();
+    const stop = AbortSignal.any([signal, phase.signal]);
+    const start = performance.now();
+    let lastByte = start;
+    let total = 0;
+    let lastReport = start;
+    let warm: { bytes: number; time: number } | null = null;
+
+    const speedAt = (time: number) =>
+        warm && time - warm.time >= MIN_WINDOW_MS
+            ? bytesToMbps(total - warm.bytes, time - warm.time)
+            : bytesToMbps(total, time - start);
+
+    const onBytes = (bytes: number) => {
+        if (stop.aborted) return;
+        total += bytes;
+        const now = performance.now();
+        lastByte = now;
+        if (!warm && (now - start >= WARMUP_MS || total >= capBytes / 4)) {
+            warm = { bytes: total, time: now };
+        }
+        if (now - lastReport >= PROGRESS_INTERVAL_MS) {
+            lastReport = now;
+            const fraction = Math.max((now - start) / PHASE_DURATION_MS, total / capBytes);
+            onProgress(Math.min(fraction * 100, 99), speedAt(now));
+        }
+        if (total >= capBytes) phase.abort();
+    };
+
+    const timer = setTimeout(() => phase.abort(), PHASE_DURATION_MS);
+
+    try {
+        await Promise.all(Array.from({ length: streams }, async () => {
+            while (!stop.aborted) await transfer(stop, onBytes);
+        }));
+    } catch (error) {
+        // Reaching a limit aborts the requests in flight; anything else is a real failure.
+        if (!phase.signal.aborted) {
+            phase.abort();
+            throw error;
+        }
+    } finally {
+        clearTimeout(timer);
+    }
+
+    signal.throwIfAborted();
+    if (total === 0) throw new Error('No data was transferred. Check your connection and try again.');
+    // Timed to the last counted byte: an upload still in flight at the limit may not be counted yet.
+    return Math.round(speedAt(lastByte) * 100) / 100;
+}
+
+const downloadOnce: Transfer = async (stop, onBytes) => {
+    const res = await fetch(cacheBustedUrl(`/__down?bytes=${DOWNLOAD_REQUEST_BYTES}`), {
+        cache: 'no-store',
+        signal: stop,
+    });
+    if (!res.ok) throw httpError('Download test', res.status);
+    if (!res.body) throw new Error('This browser cannot stream the download test.');
+    const reader = res.body.getReader();
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return;
+        onBytes(value.byteLength);
+    }
+};
+
+/** XMLHttpRequest because fetch reports no upload progress. */
+function uploadRequest(payload: Blob, stop: AbortSignal, onBytes: (bytes: number) => void): Promise<void> {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const abort = () => xhr.abort();
+        let sent = 0;
+        const count = (loaded: number) => {
+            onBytes(loaded - sent);
+            sent = loaded;
+        };
+
+        xhr.upload.onprogress = (event) => count(event.loaded);
+        xhr.onload = () => {
+            if (xhr.status < 200 || xhr.status >= 300) {
+                reject(httpError('Upload test', xhr.status));
+                return;
+            }
+            count(payload.size);
+            resolve();
+        };
+        xhr.onerror = () => reject(new TypeError('Upload request failed'));
+        xhr.onabort = () => reject(new DOMException('The operation was aborted.', 'AbortError'));
+        xhr.onloadend = () => stop.removeEventListener('abort', abort);
+
+        stop.addEventListener('abort', abort, { once: true });
+        xhr.open('POST', cacheBustedUrl('/__up'));
+        xhr.send(payload);
+    });
+}
+
+/**
+ * Starts small and grows the request size on fast links. A service worker can hide upload
+ * progress, so even a slow connection has to complete whole requests within the time limit.
+ */
+function adaptiveUpload(payload: Blob): Transfer {
+    let size = UPLOAD_MIN_REQUEST_BYTES;
+    return async (stop, onBytes) => {
+        const start = performance.now();
+        await uploadRequest(payload.slice(0, size), stop, onBytes);
+        if (performance.now() - start < UPLOAD_TARGET_REQUEST_MS) {
+            size = Math.min(size * 2, payload.size);
+        }
+    };
+}
+
+/** Random bytes, so nothing along the path can compress them */
+function generatePayload(bytes: number): Blob {
+    const buffer = new Uint8Array(bytes);
+    // getRandomValues fills at most 65,536 bytes per call
+    for (let offset = 0; offset < bytes; offset += 65_536) {
+        crypto.getRandomValues(buffer.subarray(offset, offset + 65_536));
+    }
+    return new Blob([buffer]);
+}
+
+export function measureDownloadSpeed(signal: AbortSignal, onProgress: ProgressHandler): Promise<number> {
+    return measureThroughput(DOWNLOAD_STREAMS, DOWNLOAD_CAP_BYTES, downloadOnce, signal, onProgress);
+}
+
+export function measureUploadSpeed(signal: AbortSignal, onProgress: ProgressHandler): Promise<number> {
+    const transfer = adaptiveUpload(generatePayload(UPLOAD_MAX_REQUEST_BYTES));
+    return measureThroughput(UPLOAD_STREAMS, UPLOAD_CAP_BYTES, transfer, signal, onProgress);
 }
 
 /** Human-readable Mbps label */

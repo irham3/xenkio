@@ -55,6 +55,7 @@ export default function SitemapGeneratorPage() {
         'featureList': [
             'XML sitemap generation',
             'Bulk URL path import',
+            'URL encoding, duplicate removal and sitemap limit checks',
             'Priority and change frequency controls',
             'Optional last modified dates',
             'Quick presets for common site structures',

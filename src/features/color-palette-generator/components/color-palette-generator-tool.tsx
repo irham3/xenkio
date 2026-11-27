@@ -4,9 +4,18 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { PaletteStrip } from './palette-strip';
-import { generatePalette } from '../lib/utils';
+import {
+    MAX_COLORS,
+    MIN_COLORS,
+    generatePalette,
+    parseHexList,
+    resizePalette,
+    toCssVariables,
+    toJson,
+    toTailwindTheme,
+} from '../lib/utils';
 import { Color } from '../types';
-import { ArrowsClockwise, DownloadSimple, Copy, Sparkle, Info } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsClockwise, DownloadSimple, Copy, Sparkle, Info, X } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { RECOMMENDED_PALETTES } from '../constants';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -20,36 +29,25 @@ import {
 } from '@/components/ui/select';
 
 export function ColorPaletteGeneratorTool() {
-    const [colorCount, setColorCount] = useState(5);
     const [colors, setColors] = useState<Color[]>([]);
-    const [mounted, setMounted] = useState(false);
     const [sidebarFilter, setSidebarFilter] = useState<string>("all");
     const [harmony, setHarmony] = useState<string>("random");
+    const [bulkText, setBulkText] = useState("");
+    const colorCount = colors.length;
 
+    // Random colors are generated after mount so the static HTML and the first render match.
     useEffect(() => {
-        const timer = setTimeout(() => {
-            setMounted(true);
-            setColors(generatePalette(5));
-        }, 10);
+        const timer = setTimeout(() => setColors(generatePalette(5)), 10);
         return () => clearTimeout(timer);
     }, []);
 
     const handleColorCountChange = (newCount: number) => {
-        setColorCount(newCount);
-        setColors(prev => {
-            if (prev.length === newCount) return prev;
-            if (newCount > prev.length) {
-                const diff = newCount - prev.length;
-                const newColors = generatePalette(diff, prev, harmony);
-                return [...prev, ...newColors];
-            }
-            return prev.slice(0, newCount);
-        });
+        setColors(prev => resizePalette(prev, newCount, harmony));
     };
 
     const handleGenerate = useCallback(() => {
-        setColors(prev => generatePalette(colorCount, prev, harmony));
-    }, [colorCount, harmony]);
+        setColors(prev => generatePalette(prev.length, prev, harmony));
+    }, [harmony]);
 
     const toggleLock = useCallback((id: string) => {
         setColors(prev => prev.map(c => c.id === id ? { ...c, locked: !c.locked } : c));
@@ -59,15 +57,17 @@ export function ColorPaletteGeneratorTool() {
         setColors(prev => prev.map(c => c.id === id ? { ...c, hex: newHex, locked: true } : c));
     };
 
-    const handleCopyCSS = () => {
-        const css = `:root {\n${colors.map((c, i) => `  --color-${i + 1}: ${c.hex};`).join('\n')}\n}`;
-        navigator.clipboard.writeText(css);
-        toast.success("CSS variables copied to clipboard");
+    const copyText = async (text: string, success: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            toast.success(success);
+        } catch {
+            toast.error("Could not copy to the clipboard");
+        }
     };
 
     const handleDownloadJson = () => {
-        const data = JSON.stringify(colors, null, 2);
-        const blob = new Blob([data], { type: 'application/json' });
+        const blob = new Blob([toJson(colors)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -80,13 +80,45 @@ export function ColorPaletteGeneratorTool() {
     };
 
     const applyRecommended = (paletteColors: string[]) => {
-        handleColorCountChange(paletteColors.length);
         setColors(paletteColors.map(hex => ({
             id: crypto.randomUUID(),
             hex: hex,
             locked: false
         })));
         toast.success("Palette applied");
+    };
+
+    // Fill the first unlocked slot, or append while there is room.
+    const addSeed = useCallback((hex: string) => {
+        setColors(prev => {
+            const seed = { id: crypto.randomUUID(), hex, locked: true };
+            const unlockedIdx = prev.findIndex(c => !c.locked);
+            if (unlockedIdx !== -1) return prev.map((c, i) => i === unlockedIdx ? seed : c);
+            return [...prev, seed].slice(0, MAX_COLORS);
+        });
+    }, []);
+
+    // The native "change" event fires once per pick; React's onChange fires on every drag step.
+    const seedInputRef = useCallback((input: HTMLInputElement | null) => {
+        if (!input) return;
+        const handleChange = () => addSeed(input.value.toUpperCase());
+        input.addEventListener('change', handleChange);
+        return () => input.removeEventListener('change', handleChange);
+    }, [addSeed]);
+
+    const importHexList = () => {
+        const hexes = parseHexList(bulkText);
+        if (hexes.length === 0) {
+            toast.error("No HEX codes found. Include the # sign.");
+            return;
+        }
+        setColors(prev => {
+            const seeds = hexes.map(hex => ({ id: crypto.randomUUID(), hex, locked: true }));
+            const fill = prev.filter(c => !c.locked).slice(0, Math.max(0, prev.length - seeds.length));
+            const next = [...seeds, ...fill];
+            return resizePalette(next, Math.max(prev.length, next.length), harmony);
+        });
+        setBulkText("");
     };
 
     const filteredRecommended = useMemo(() => {
@@ -97,7 +129,8 @@ export function ColorPaletteGeneratorTool() {
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+            // Only act on an unfocused page: Space belongs to focused buttons, sliders and menus.
+            if (e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.code === 'Space') {
                 e.preventDefault();
                 handleGenerate();
@@ -108,7 +141,7 @@ export function ColorPaletteGeneratorTool() {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [handleGenerate]);
 
-    if (!mounted) return null;
+    if (colors.length === 0) return null;
 
     return (
         <div className="flex flex-col lg:flex-row gap-6 w-full max-w-7xl mx-auto items-stretch lg:h-175">
@@ -116,7 +149,7 @@ export function ColorPaletteGeneratorTool() {
             <main className="flex-1 flex flex-col gap-4 min-w-0 h-full">
                 {/* Header Controls */}
                 <div className="bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row items-center gap-5 justify-between">
-                    <div className="flex items-center gap-4 w-full md:w-auto">
+                    <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
                         <div className="flex items-center gap-2">
                             <Button
                                 size="lg"
@@ -138,8 +171,8 @@ export function ColorPaletteGeneratorTool() {
                             <Slider
                                 value={[colorCount]}
                                 onValueChange={(val) => handleColorCountChange(val[0])}
-                                min={2}
-                                max={10}
+                                min={MIN_COLORS}
+                                max={MAX_COLORS}
                                 step={1}
                                 className="py-2"
                             />
@@ -153,7 +186,9 @@ export function ColorPaletteGeneratorTool() {
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
-                                            <Info className="w-3 h-3 text-gray-300 cursor-help"  weight="duotone"/>
+                                            <button type="button" aria-label="About harmony modes" className="cursor-help">
+                                                <Info className="w-3 h-3 text-gray-400"  weight="duotone"/>
+                                            </button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top" className="max-w-xs text-xs">
                                             <p className="font-bold mb-1 border-b border-white/20 pb-1">Generator Mode</p>
@@ -167,7 +202,7 @@ export function ColorPaletteGeneratorTool() {
                                 </TooltipProvider>
                             </div>
                             <Select value={harmony} onValueChange={setHarmony}>
-                                <SelectTrigger className="h-8 text-xs font-bold border-none shadow-none bg-gray-50 focus:ring-0 rounded-lg">
+                                <SelectTrigger aria-label="Harmony" className="h-8 text-xs font-bold border-none shadow-none bg-gray-50 focus:ring-2 focus:ring-primary-500/20 rounded-lg">
                                     <SelectValue placeholder="Harmony" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -183,12 +218,16 @@ export function ColorPaletteGeneratorTool() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+                    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
                         <div className="h-6 w-px bg-gray-100 mx-1 hidden md:block" />
 
-                        <Button variant="ghost" size="sm" onClick={handleCopyCSS} className="text-xs font-bold text-gray-500 hover:text-gray-900 px-3">
+                        <Button variant="ghost" size="sm" onClick={() => copyText(toCssVariables(colors), "CSS variables copied to clipboard")} className="text-xs font-bold text-gray-500 hover:text-gray-900 px-3">
                             <Copy className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
                             CSS
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => copyText(toTailwindTheme(colors), "Tailwind v4 theme copied to clipboard")} className="text-xs font-bold text-gray-500 hover:text-gray-900 px-3">
+                            <Copy className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
+                            Tailwind
                         </Button>
                         <Button variant="ghost" size="sm" onClick={handleDownloadJson} className="text-xs font-bold text-gray-500 hover:text-gray-900 px-3">
                             <DownloadSimple className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
@@ -212,7 +251,7 @@ export function ColorPaletteGeneratorTool() {
                 <div className="flex items-center justify-center gap-2 py-2">
                     <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-[10px] font-bold text-gray-500 uppercase tracking-tighter">
                         <Info className="w-3 h-3"  weight="duotone"/>
-                        Interactive Canvas: Click hex to copy, lock to freeze
+                        Edit a HEX code or lock a color to keep it
                     </div>
                 </div>
             </main>
@@ -250,7 +289,7 @@ export function ColorPaletteGeneratorTool() {
                                 <span>Curated</span>
                             </div>
                             <Select value={sidebarFilter === "seed" ? "all" : sidebarFilter} onValueChange={setSidebarFilter}>
-                                <SelectTrigger className="w-24 h-7 text-[10px] bg-white border-gray-200">
+                                <SelectTrigger aria-label="Palette size" className="w-24 h-7 text-[10px] bg-white border-gray-200">
                                     <SelectValue placeholder="Size" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -295,24 +334,12 @@ export function ColorPaletteGeneratorTool() {
                                 </div>
                                 <label className="cursor-pointer">
                                     <input
+                                        ref={seedInputRef}
                                         type="color"
-                                        className="sr-only"
-                                        onChange={(e) => {
-                                            const hex = e.target.value.toUpperCase();
-                                            setColors(prev => {
-                                                const newColor = { id: crypto.randomUUID(), hex, locked: true };
-                                                // Find first unlocked color or append
-                                                const unlockedIdx = prev.findIndex(c => !c.locked);
-                                                if (unlockedIdx !== -1) {
-                                                    const updated = [...prev];
-                                                    updated[unlockedIdx] = newColor;
-                                                    return updated;
-                                                }
-                                                return [...prev, newColor].slice(0, 10);
-                                            });
-                                        }}
+                                        className="sr-only peer"
+                                        aria-label="Add a seed color"
                                     />
-                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors border border-primary-100 shadow-sm">
+                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors border border-primary-100 shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500">
                                         <ArrowsClockwise className="w-3 h-3 rotate-45"  weight="duotone"/>
                                         <span className="text-[10px] font-bold uppercase tracking-wider">Add Color</span>
                                     </div>
@@ -327,9 +354,10 @@ export function ColorPaletteGeneratorTool() {
                                         <span className="text-[10px] font-mono font-bold text-gray-600 uppercase">{c.hex}</span>
                                         <button
                                             onClick={() => toggleLock(c.id)}
-                                            className="w-4 h-4 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all text-[8px] font-black"
+                                            aria-label={`Unlock ${c.hex}`}
+                                            className="w-4 h-4 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all"
                                         >
-                                            ✕
+                                            <X className="w-2.5 h-2.5" weight="bold" />
                                         </button>
                                     </div>
                                 ))}
@@ -341,31 +369,17 @@ export function ColorPaletteGeneratorTool() {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">Bulk HEX Import</label>
+                                <label htmlFor="bulk-hex-import" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">Bulk HEX Import</label>
                                 <textarea
+                                    id="bulk-hex-import"
+                                    value={bulkText}
                                     placeholder="Paste HEX codes... e.g. #FF5500, #00A896"
                                     className="w-full h-24 p-3 text-xs font-mono bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none resize-none"
-                                    onChange={(e) => {
-                                        const val = e.target.value;
-                                        const hexes = val.match(/#[0-9A-F]{6}|#[0-9A-F]{3}/gi);
-                                        if (hexes) {
-                                            const newSeeds = hexes.map(hex => ({
-                                                id: crypto.randomUUID(),
-                                                hex: hex.toUpperCase(),
-                                                locked: true
-                                            }));
-                                            setColors(prev => {
-                                                const nonLocked = prev.filter(c => !c.locked);
-                                                const updated = [...newSeeds];
-                                                // Refill with non-locked until count is met
-                                                for (let i = updated.length; i < colorCount; i++) {
-                                                    updated.push(nonLocked.shift() || { id: crypto.randomUUID(), hex: "#F3F4F6", locked: false });
-                                                }
-                                                return updated.slice(0, colorCount);
-                                            });
-                                        }
-                                    }}
+                                    onChange={(e) => setBulkText(e.target.value)}
                                 />
+                                <Button variant="outline" size="sm" className="w-full text-xs" onClick={importHexList} disabled={!bulkText.trim()}>
+                                    Import colors
+                                </Button>
                             </div>
                         </div>
 

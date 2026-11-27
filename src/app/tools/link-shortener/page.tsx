@@ -7,7 +7,7 @@ const slug = 'link-shortener';
 
 export const metadata: Metadata = {
     title: 'Link Shortener - Create Short URLs Instantly | Xenkio',
-    description: 'Shorten long URLs into compact, shareable links with optional custom aliases. Free, fast, and browser-based using v.gd.',
+    description: 'Shorten long URLs into compact, shareable links with optional custom aliases. Free, no account. Your URL is sent to the v.gd service, which hosts the redirect.',
     keywords: [
         'link shortener',
         'url shortener',
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     ],
     openGraph: {
         title: 'Link Shortener | Xenkio',
-        description: 'Shorten any URL into a compact shareable link with optional custom alias. Free and instant.',
+        description: 'Shorten any URL into a shareable v.gd link with an optional custom alias. Free, no account.',
         type: 'website',
         images: [
             {
@@ -55,7 +55,7 @@ export default function LinkShortenerPage() {
         'featureList': [
             'Shorten long URLs into compact links',
             'Optional custom alias support',
-            'Powered by v.gd',
+            'Short links created and hosted by v.gd',
             'Link history stored locally in your browser',
             'One-click copy for shortened links',
         ],
@@ -73,8 +73,8 @@ export default function LinkShortenerPage() {
                     Link Shortener
                 </h1>
                 <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Turn long, unwieldy URLs into short, shareable links.
-                    Add a custom alias to make them memorable — no account required.
+                    Turn long URLs into short links with an optional custom alias, no account required.
+                    The links are created and hosted by v.gd, so the URL you shorten is sent to that service.
                 </p>
             </div>
 

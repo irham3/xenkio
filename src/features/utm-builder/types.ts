@@ -1,4 +1,5 @@
 export interface UTMParams {
+    id: string;
     source: string;
     medium: string;
     campaign: string;

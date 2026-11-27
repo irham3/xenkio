@@ -1,14 +1,24 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useColorPicker } from '../hooks/use-color-picker';
 import { PRESET_COLORS } from '../constants';
-import { isValidHex, rgbToHex, hslToRgb } from '../lib/color-utils';
+import { normalizeHex, rgbToCmyk, rgbToHsv, rgbToOklch } from '../lib/color-utils';
+import { ImageSampler } from './image-sampler';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, Eyedropper, Palette } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+
+declare global {
+  interface Window {
+    EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> };
+  }
+}
+
+const subscribeNever = () => () => {};
 
 export function ColorPicker() {
   const {
@@ -22,20 +32,14 @@ export function ColorPicker() {
   } = useColorPicker();
 
   const [copiedFormat, setCopiedFormat] = useState<string | null>(null);
-  const [hexInput, setHexInput] = useState(color.hex);
-  const colorInputRef = useRef<HTMLInputElement>(null);
+  // Non-null only while the HEX field is being edited.
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
+  const hasEyeDropper = useSyncExternalStore(subscribeNever, () => 'EyeDropper' in window, () => false);
 
   const handleHexInputChange = (value: string) => {
-    setHexInput(value);
-    if (isValidHex(value)) {
-      updateFromHex(value);
-    }
-  };
-
-  const handleNativeColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newHex = e.target.value.toUpperCase();
-    setHexInput(newHex);
-    updateFromHex(newHex);
+    setHexDraft(value);
+    const hex = normalizeHex(value);
+    if (hex) updateFromHex(hex);
   };
 
   const handleCopy = async (format: string, value: string) => {
@@ -44,36 +48,52 @@ export function ColorPicker() {
       addToRecent(color.hex);
       setCopiedFormat(format);
       setTimeout(() => setCopiedFormat(null), 2000);
+    } else {
+      toast.error('Could not copy to the clipboard');
     }
   };
 
-  const handlePresetClick = (hex: string) => {
-    setHexInput(hex);
+  const selectColor = (hex: string) => {
     updateFromHex(hex);
     addToRecent(hex);
   };
 
-  const handleRecentClick = (hex: string) => {
-    setHexInput(hex);
-    updateFromHex(hex);
+  const handleEyeDropper = async () => {
+    if (!window.EyeDropper) return;
+    try {
+      const { sRGBHex } = await new window.EyeDropper().open();
+      const hex = normalizeHex(sRGBHex);
+      if (hex) selectColor(hex);
+    } catch (error) {
+      // Pressing Escape rejects with AbortError.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) {
+        toast.error('The screen color picker failed');
+      }
+    }
   };
 
   const handleRgbChange = (channel: 'r' | 'g' | 'b', value: number) => {
     const newRgb = { ...color.rgb, [channel]: value };
     updateFromRgb(newRgb.r, newRgb.g, newRgb.b);
-    setHexInput(rgbToHex(newRgb.r, newRgb.g, newRgb.b));
   };
 
   const handleHslChange = (channel: 'h' | 's' | 'l', value: number) => {
     const newHsl = { ...color.hsl, [channel]: value };
     updateFromHsl(newHsl.h, newHsl.s, newHsl.l);
-    const rgb = hslToRgb(newHsl.h, newHsl.s, newHsl.l);
-    setHexInput(rgbToHex(rgb.r, rgb.g, rgb.b));
   };
 
+  const { r, g, b } = color.rgb;
   const hexString = color.hex;
-  const rgbString = `rgb(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b})`;
+  const rgbString = `rgb(${r}, ${g}, ${b})`;
   const hslString = `hsl(${color.hsl.h}, ${color.hsl.s}%, ${color.hsl.l}%)`;
+  const oklch = rgbToOklch(r, g, b);
+  const hsv = rgbToHsv(r, g, b);
+  const cmyk = rgbToCmyk(r, g, b);
+  const extraFormats = [
+    { label: 'OKLCH', value: `oklch(${oklch.l.toFixed(4)} ${oklch.c.toFixed(4)} ${oklch.h.toFixed(2)})` },
+    { label: 'HSV', value: `hsv(${Math.round(hsv.h) % 360}, ${Math.round(hsv.s)}%, ${Math.round(hsv.v)}%)` },
+    { label: 'CMYK', value: `cmyk(${Math.round(cmyk.c)}%, ${Math.round(cmyk.m)}%, ${Math.round(cmyk.y)}%, ${Math.round(cmyk.k)}%)` },
+  ];
 
   return (
     <div className="w-full">
@@ -85,28 +105,32 @@ export function ColorPicker() {
               {/* Color Preview with Native Picker */}
               <div className="space-y-3">
                 <Label className="text-sm font-semibold text-gray-800">Selected Color</Label>
-                <div
-                  className="relative w-full h-32 rounded-xl border border-gray-200 cursor-pointer overflow-hidden group"
-                  onClick={() => colorInputRef.current?.click()}
-                >
+                <div className="relative w-full h-32 rounded-xl border border-gray-200 overflow-hidden group focus-within:ring-2 focus-within:ring-gray-800">
                   <div
-                    className="absolute inset-0 transition-all duration-300"
+                    className="absolute inset-0 transition-colors duration-300"
                     style={{ backgroundColor: color.hex }}
                   />
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-black/10">
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 bg-black/10">
                     <div className="flex items-center gap-2 px-3 py-1.5 bg-white/90 rounded-full shadow-sm">
-                      <Eyedropper className="w-4 h-4" />
+                      <Palette className="w-4 h-4" />
                       <span className="text-sm font-medium">Click to pick</span>
                     </div>
                   </div>
                   <input
-                    ref={colorInputRef}
                     type="color"
                     value={color.hex}
-                    onChange={handleNativeColorChange}
+                    onChange={(e) => updateFromHex(e.target.value)}
+                    aria-label="Open the color picker"
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                   />
                 </div>
+                {hasEyeDropper && (
+                  <Button variant="outline" size="sm" className="w-full gap-2" onClick={handleEyeDropper}>
+                    <Eyedropper className="w-4 h-4" weight="duotone" />
+                    Pick from screen
+                  </Button>
+                )}
+                <ImageSampler onPick={selectColor} />
               </div>
 
               {/* HEX Input */}
@@ -114,13 +138,11 @@ export function ColorPicker() {
                 <Label className="text-sm font-semibold text-gray-800">HEX Code</Label>
                 <div className="flex gap-2">
                   <Input
-                    value={hexInput}
+                    value={hexDraft ?? color.hex}
                     onChange={(e) => handleHexInputChange(e.target.value.toUpperCase())}
-                    onBlur={() => {
-                      if (!isValidHex(hexInput)) {
-                        setHexInput(color.hex);
-                      }
-                    }}
+                    onBlur={() => setHexDraft(null)}
+                    aria-label="HEX code"
+                    spellCheck={false}
                     placeholder="#000000"
                     className="font-mono text-sm uppercase bg-gray-50 focus:bg-white"
                     maxLength={7}
@@ -129,6 +151,7 @@ export function ColorPicker() {
                     variant="outline"
                     size="icon"
                     onClick={() => handleCopy('hex', hexString)}
+                    aria-label="Copy HEX"
                     className={cn(
                       "shrink-0 transition-all",
                       copiedFormat === 'hex' && "text-success-600 border-success-500 bg-success-50"
@@ -146,7 +169,7 @@ export function ColorPicker() {
                   {PRESET_COLORS.map((presetHex) => (
                     <button
                       key={presetHex}
-                      onClick={() => handlePresetClick(presetHex)}
+                      onClick={() => selectColor(presetHex)}
                       aria-label={`Select color ${presetHex}`}
                       className={cn(
                         "w-full aspect-square rounded-lg border-2 transition-all duration-200 hover:scale-105",
@@ -172,7 +195,7 @@ export function ColorPicker() {
                     {recentColors.map((recentHex, index) => (
                       <button
                         key={`${recentHex}-${index}`}
-                        onClick={() => handleRecentClick(recentHex)}
+                        onClick={() => updateFromHex(recentHex)}
                         aria-label={`Select recent color ${recentHex}`}
                         className={cn(
                           "w-8 h-8 rounded-md border-2 transition-all duration-200 hover:scale-110",
@@ -216,6 +239,7 @@ export function ColorPicker() {
                       <Label className="text-xs font-medium text-gray-500 uppercase">{channel}</Label>
                       <Input
                         type="number"
+                        aria-label={`${channel === 'r' ? 'Red' : channel === 'g' ? 'Green' : 'Blue'} value`}
                         min={0}
                         max={255}
                         value={color.rgb[channel]}
@@ -275,10 +299,12 @@ export function ColorPicker() {
                     <Label className="text-xs font-medium text-gray-500 uppercase">H</Label>
                     <Input
                       type="number"
+                      aria-label="Hue value"
                       min={0}
                       max={360}
+                      step="any"
                       value={color.hsl.h}
-                      onChange={(e) => handleHslChange('h', Math.min(360, Math.max(0, parseInt(e.target.value) || 0)))}
+                      onChange={(e) => handleHslChange('h', Math.min(360, Math.max(0, parseFloat(e.target.value) || 0)))}
                       className="h-9 bg-white text-center font-mono text-sm"
                     />
                   </div>
@@ -286,10 +312,12 @@ export function ColorPicker() {
                     <Label className="text-xs font-medium text-gray-500 uppercase">S</Label>
                     <Input
                       type="number"
+                      aria-label="Saturation value"
                       min={0}
                       max={100}
+                      step="any"
                       value={color.hsl.s}
-                      onChange={(e) => handleHslChange('s', Math.min(100, Math.max(0, parseInt(e.target.value) || 0)))}
+                      onChange={(e) => handleHslChange('s', Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)))}
                       className="h-9 bg-white text-center font-mono text-sm"
                     />
                   </div>
@@ -297,10 +325,12 @@ export function ColorPicker() {
                     <Label className="text-xs font-medium text-gray-500 uppercase">L</Label>
                     <Input
                       type="number"
+                      aria-label="Lightness value"
                       min={0}
                       max={100}
+                      step="any"
                       value={color.hsl.l}
-                      onChange={(e) => handleHslChange('l', Math.min(100, Math.max(0, parseInt(e.target.value) || 0)))}
+                      onChange={(e) => handleHslChange('l', Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)))}
                       className="h-9 bg-white text-center font-mono text-sm"
                     />
                   </div>
@@ -344,6 +374,29 @@ export function ColorPicker() {
                   />
                 </div>
               </div>
+
+              {/* Other formats */}
+              <ul className="space-y-2 pt-4 border-t border-gray-200">
+                {extraFormats.map(({ label, value }) => (
+                  <li key={label} className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-gray-800">{label}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleCopy(label, value)}
+                      aria-label={`Copy ${value}`}
+                      className={cn(
+                        "h-auto min-w-0 min-h-7 whitespace-normal text-right font-mono text-xs gap-1.5",
+                        copiedFormat === label && "text-success-600"
+                      )}
+                    >
+                      {copiedFormat === label ? <Check className="w-3 h-3 shrink-0" weight="duotone" /> : <Copy className="w-3 h-3 shrink-0" weight="duotone" />}
+                      {value}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-gray-500">CMYK is a formula conversion without a print color profile.</p>
             </div>
           </div>
         </div>

@@ -6,23 +6,13 @@ import { UploadSimple, DownloadSimple, Eye, ArrowCounterClockwise, Info } from '
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-
-type ColorBlindnessType =
-  | 'protanopia'
-  | 'deuteranopia'
-  | 'tritanopia'
-  | 'protanomaly'
-  | 'deuteranomaly'
-  | 'tritanomaly'
-  | 'achromatopsia'
-  | 'achromatomaly';
+import { simulatePixels, type ColorBlindnessType } from '../lib/simulate';
 
 interface SimulationType {
   id: ColorBlindnessType;
   label: string;
   description: string;
   prevalence: string;
-  matrix: number[];
 }
 
 const SIMULATION_TYPES: SimulationType[] = [
@@ -31,56 +21,48 @@ const SIMULATION_TYPES: SimulationType[] = [
     label: 'Protanopia',
     description: 'Complete inability to perceive red light. Red appears dark.',
     prevalence: '~1% of men',
-    matrix: [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758],
   },
   {
     id: 'deuteranopia',
     label: 'Deuteranopia',
     description: 'Complete inability to perceive green light. Green and red appear similar.',
     prevalence: '~1% of men',
-    matrix: [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7],
   },
   {
     id: 'tritanopia',
     label: 'Tritanopia',
     description: 'Complete inability to perceive blue light. Blue appears green.',
     prevalence: '~0.003%',
-    matrix: [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525],
   },
   {
     id: 'protanomaly',
     label: 'Protanomaly',
     description: 'Reduced sensitivity to red light. Red appears weaker.',
     prevalence: '~1% of men',
-    matrix: [0.817, 0.183, 0, 0.333, 0.667, 0, 0, 0.125, 0.875],
   },
   {
     id: 'deuteranomaly',
     label: 'Deuteranomaly',
     description: 'Reduced sensitivity to green light. The most common type.',
     prevalence: '~5% of men',
-    matrix: [0.8, 0.2, 0, 0.258, 0.742, 0, 0, 0.142, 0.858],
   },
   {
     id: 'tritanomaly',
     label: 'Tritanomaly',
     description: 'Reduced sensitivity to blue light. Blue appears weaker.',
     prevalence: '~0.01%',
-    matrix: [0.967, 0.033, 0, 0, 0.733, 0.267, 0, 0.183, 0.817],
   },
   {
     id: 'achromatopsia',
     label: 'Achromatopsia',
     description: 'Total color blindness. Only shades of gray are perceived.',
     prevalence: 'Very rare',
-    matrix: [0.299, 0.587, 0.114, 0.299, 0.587, 0.114, 0.299, 0.587, 0.114],
   },
   {
     id: 'achromatomaly',
     label: 'Achromatomaly',
     description: 'Partial color blindness. Colors appear muted and desaturated.',
     prevalence: 'Very rare',
-    matrix: [0.618, 0.32, 0.062, 0.163, 0.775, 0.062, 0.163, 0.32, 0.516],
   },
 ];
 
@@ -90,68 +72,49 @@ const ACCEPTED_FORMATS: Record<string, string[]> = {
   'image/webp': [],
 };
 
-function applyColorMatrix(
-  sourceCanvas: HTMLCanvasElement,
-  targetCanvas: HTMLCanvasElement,
-  matrix: number[]
-): void {
-  const ctx = sourceCanvas.getContext('2d');
-  const targetCtx = targetCanvas.getContext('2d');
-  if (!ctx || !targetCtx) return;
-
-  targetCanvas.width = sourceCanvas.width;
-  targetCanvas.height = sourceCanvas.height;
-
-  const imageData = ctx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
-  const data = imageData.data;
-  const output = targetCtx.createImageData(sourceCanvas.width, sourceCanvas.height);
-  const out = output.data;
-
-  for (let i = 0; i < data.length; i += 4) {
-    const r = data[i];
-    const g = data[i + 1];
-    const b = data[i + 2];
-
-    out[i] = r * matrix[0] + g * matrix[1] + b * matrix[2];
-    out[i + 1] = r * matrix[3] + g * matrix[4] + b * matrix[5];
-    out[i + 2] = r * matrix[6] + g * matrix[7] + b * matrix[8];
-    out[i + 3] = data[i + 3];
-  }
-
-  targetCtx.putImageData(output, 0, 0);
-}
+// Mobile Safari refuses canvases larger than this.
+const MAX_PIXELS = 16_777_216;
 
 export function ColorBlindnessTool() {
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [image, setImage] = useState<{ fileName: string } | null>(null);
   const [selectedType, setSelectedType] = useState<ColorBlindnessType>('deuteranopia');
-  const [fileName, setFileName] = useState<string>('');
 
   const sourceCanvasRef = useRef<HTMLCanvasElement>(null);
   const simulatedCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  const processImage = useCallback((file: File): void => {
+  const processImage = useCallback(async (file: File): Promise<void> => {
     if (file.size > 20 * 1024 * 1024) {
       toast.error('File size must be under 20MB');
       return;
     }
+    const canvas = sourceCanvasRef.current;
+    if (!canvas) return;
 
-    const reader = new FileReader();
-    reader.onload = (e): void => {
-      const result = e.target?.result as string;
-      setUploadedImage(result);
-      setFileName(file.name);
-      toast.success('Image uploaded successfully');
-    };
-    reader.onerror = (): void => {
+    try {
+      // createImageBitmap applies the EXIF orientation.
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (bitmap.width * bitmap.height)));
+      canvas.width = Math.floor(bitmap.width * scale);
+      canvas.height = Math.floor(bitmap.height * scale);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('2D canvas unavailable');
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      setImage({ fileName: file.name });
+      if (scale < 1) {
+        toast.info(`Large image resized to ${canvas.width} x ${canvas.height}`);
+      } else {
+        toast.success('Image loaded');
+      }
+    } catch {
       toast.error('Failed to read image file');
-    };
-    reader.readAsDataURL(file);
+    }
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop: (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) {
-        processImage(acceptedFiles[0]);
+        void processImage(acceptedFiles[0]);
       }
     },
     accept: ACCEPTED_FORMATS,
@@ -162,32 +125,31 @@ export function ColorBlindnessTool() {
   });
 
   useEffect(() => {
-    if (!uploadedImage) return;
-
-    const img = new Image();
-    img.onload = (): void => {
-      const sourceCanvas = sourceCanvasRef.current;
-      const simulatedCanvas = simulatedCanvasRef.current;
-      if (!sourceCanvas || !simulatedCanvas) return;
-
-      sourceCanvas.width = img.width;
-      sourceCanvas.height = img.height;
-
-      const ctx = sourceCanvas.getContext('2d');
-      if (!ctx) return;
-      ctx.drawImage(img, 0, 0);
-
-      const simType = SIMULATION_TYPES.find((t) => t.id === selectedType);
-      if (simType) {
-        applyColorMatrix(sourceCanvas, simulatedCanvas, simType.matrix);
-      }
+    const onPaste = (event: ClipboardEvent) => {
+      const file = Array.from(event.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
+      if (file) void processImage(file);
     };
-    img.src = uploadedImage;
-  }, [uploadedImage, selectedType]);
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [processImage]);
+
+  useEffect(() => {
+    const source = sourceCanvasRef.current;
+    const target = simulatedCanvasRef.current;
+    const sourceCtx = source?.getContext('2d');
+    const targetCtx = target?.getContext('2d');
+    if (!image || !source || !target || !sourceCtx || !targetCtx) return;
+
+    const pixels = sourceCtx.getImageData(0, 0, source.width, source.height);
+    simulatePixels(pixels.data, selectedType);
+    target.width = source.width;
+    target.height = source.height;
+    targetCtx.putImageData(pixels, 0, 0);
+  }, [image, selectedType]);
 
   const handleDownload = useCallback((): void => {
     const canvas = simulatedCanvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !image) return;
 
     canvas.toBlob((blob) => {
       if (!blob) {
@@ -196,20 +158,22 @@ export function ColorBlindnessTool() {
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const ext = fileName.split('.').pop() || 'png';
       a.href = url;
-      a.download = `${fileName.replace(/\.[^.]+$/, '')}-${selectedType}.${ext}`;
+      a.download = `${image.fileName.replace(/\.[^.]+$/, '')}-${selectedType}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       toast.success('Image downloaded');
     }, 'image/png');
-  }, [fileName, selectedType]);
+  }, [image, selectedType]);
 
   const handleReset = useCallback((): void => {
-    setUploadedImage(null);
-    setFileName('');
+    // Zero-sized canvases release their pixel memory.
+    for (const canvas of [sourceCanvasRef.current, simulatedCanvasRef.current]) {
+      if (canvas) canvas.width = canvas.height = 0;
+    }
+    setImage(null);
   }, []);
 
   const currentSimulation = SIMULATION_TYPES.find((t) => t.id === selectedType);
@@ -217,7 +181,7 @@ export function ColorBlindnessTool() {
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6">
       {/* Upload Area */}
-      {!uploadedImage && (
+      {!image && (
         <div
           {...getRootProps()}
           className={cn(
@@ -247,7 +211,7 @@ export function ColorBlindnessTool() {
                 {isDragActive ? 'Drop your image here' : 'Upload an Image'}
               </h3>
               <p className="text-sm text-gray-500 max-w-xs mx-auto">
-                Drag and drop your image here to simulate color blindness
+                Drop an image or paste one from the clipboard. It is processed on your device.
               </p>
               <div className="flex flex-wrap justify-center gap-2 pt-2">
                 <span className="px-2 py-1 bg-gray-100 text-[10px] font-bold text-gray-500 rounded uppercase tracking-wider">
@@ -274,11 +238,11 @@ export function ColorBlindnessTool() {
       )}
 
       {/* Simulation Controls & Results */}
-      {uploadedImage && (
+      {image && (
         <>
           {/* Type Selector */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-soft p-5 lg:p-6">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 className="text-sm font-bold text-gray-900">Color Blindness Type</h3>
               <div className="flex gap-2">
                 <Button
@@ -306,6 +270,7 @@ export function ColorBlindnessTool() {
                 <button
                   key={type.id}
                   onClick={() => setSelectedType(type.id)}
+                  aria-pressed={selectedType === type.id}
                   className={cn(
                     'px-3 py-2.5 rounded-xl text-xs font-medium transition-all text-left cursor-pointer',
                     selectedType === type.id
@@ -342,36 +307,41 @@ export function ColorBlindnessTool() {
             </div>
           )}
 
-          {/* Image Comparison */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
-              <div className="px-4 py-3 border-b border-gray-100">
-                <h4 className="text-sm font-bold text-gray-900">Original</h4>
-              </div>
-              <div className="p-3 flex items-center justify-center bg-gray-50 min-h-50">
-                <canvas
-                  ref={sourceCanvasRef}
-                  className="max-w-full max-h-125 rounded-lg object-contain"
-                />
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
-              <div className="px-4 py-3 border-b border-gray-100">
-                <h4 className="text-sm font-bold text-gray-900">
-                  Simulated | {currentSimulation?.label}
-                </h4>
-              </div>
-              <div className="p-3 flex items-center justify-center bg-gray-50 min-h-50">
-                <canvas
-                  ref={simulatedCanvasRef}
-                  className="max-w-full max-h-125 rounded-lg object-contain"
-                />
-              </div>
-            </div>
-          </div>
         </>
       )}
+
+      {/* Image Comparison (always mounted: the upload draws straight into it) */}
+      <div className={cn('grid md:grid-cols-2 gap-4', !image && 'hidden')}>
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
+          <div className="px-4 py-3 border-b border-gray-100">
+            <h4 className="text-sm font-bold text-gray-900">Original</h4>
+          </div>
+          <div className="p-3 flex items-center justify-center bg-gray-50 min-h-50">
+            <canvas
+              ref={sourceCanvasRef}
+              role="img"
+              aria-label="Original image"
+              className="max-w-full max-h-125 rounded-lg object-contain"
+            />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
+          <div className="px-4 py-3 border-b border-gray-100">
+            <h4 className="text-sm font-bold text-gray-900">
+              Simulated | {currentSimulation?.label}
+            </h4>
+          </div>
+          <div className="p-3 flex items-center justify-center bg-gray-50 min-h-50">
+            <canvas
+              ref={simulatedCanvasRef}
+              role="img"
+              aria-label={`${currentSimulation?.label} simulation`}
+              className="max-w-full max-h-125 rounded-lg object-contain"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

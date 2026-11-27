@@ -7,7 +7,7 @@ const slug = 'utm-builder';
 
 export const metadata: Metadata = {
     title: 'UTM Builder - Create Campaign Tracking URLs Instantly | Xenkio',
-    description: 'Build UTM parameters for campaign URLs in seconds. Add source, medium, campaign, term, and content with instant preview, copy, and export.',
+    description: 'Build UTM parameters for campaign URLs in seconds. Add source, medium, campaign, term, content, and campaign ID with instant preview, copy, and export.',
     keywords: [
         'utm builder',
         'utm parameter generator',
@@ -53,7 +53,7 @@ export default function UTMBuilderPage() {
         'description': tool.description,
         'featureList': [
             'Generate complete UTM tracking URLs',
-            'Add utm_source, utm_medium, utm_campaign, utm_term, and utm_content',
+            'Add utm_source, utm_medium, utm_campaign, utm_term, utm_content, and utm_id',
             'Quick presets for common campaign channels',
             'Instant URL and query preview',
             'Copy and download result',

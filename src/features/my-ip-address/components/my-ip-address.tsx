@@ -2,28 +2,32 @@
 
 import { useState } from 'react';
 import { Copy, Check, ArrowsClockwise, MapPin, Globe, Clock, Buildings, ShareNetwork, Warning } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useMyIp } from '../hooks/use-my-ip';
-import { parseOrg, getCountryFlag, formatCoords } from '../lib/ip-utils';
+import { parseOrg, getCountryName, formatCoords } from '../lib/ip-utils';
 
 export function MyIpAddress() {
-    const { state, refresh } = useMyIp();
+    const { state, lookup } = useMyIp();
     const [copied, setCopied] = useState(false);
 
-    const handleCopy = () => {
-        if (state.info?.ip) {
-            navigator.clipboard.writeText(state.info.ip);
+    const handleCopy = async () => {
+        if (!state.info) return;
+        try {
+            await navigator.clipboard.writeText(state.info.ip);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
+        } catch {
+            toast.error('Could not copy to the clipboard');
         }
     };
 
     const { asn, isp } = parseOrg(state.info?.org);
-    const flag = getCountryFlag(state.info?.country);
+    const country = getCountryName(state.info?.country);
     const coords = formatCoords(state.info?.loc);
 
-    const location = [state.info?.city, state.info?.region, flag ? `${flag} ${state.info?.country}` : state.info?.country]
+    const location = [state.info?.city, state.info?.region, country]
         .filter(Boolean)
         .join(', ');
 
@@ -41,18 +45,30 @@ export function MyIpAddress() {
                             Your Public IP Address
                         </div>
 
-                        {isLoading ? (
+                        {state.status === 'idle' ? (
+                            <div className="flex flex-col items-center gap-4 py-4">
+                                <p className="text-sm text-gray-500 max-w-lg">
+                                    Your browser will contact <strong>ipinfo.io</strong> (backup: <strong>ipwho.is</strong>),{' '}
+                                    <strong>api.ipify.org</strong> and <strong>api6.ipify.org</strong>. Each of them sees
+                                    your IP address and basic browser details.
+                                </p>
+                                <Button onClick={lookup} className="gap-2 bg-primary-600 hover:bg-primary-700 text-white">
+                                    <Globe className="w-4 h-4"  weight="duotone"/>
+                                    Show My IP Address
+                                </Button>
+                            </div>
+                        ) : isLoading ? (
                             <div className="space-y-3 w-full max-w-md">
                                 <div className="h-12 bg-gray-100 rounded-xl animate-pulse" />
                                 <div className="h-5 bg-gray-100 rounded-lg animate-pulse w-3/4 mx-auto" />
                             </div>
                         ) : isError ? (
-                            <div className="flex flex-col items-center gap-3 py-4 text-gray-500">
+                            <div role="alert" className="flex flex-col items-center gap-3 py-4 text-gray-500">
                                 <Warning className="w-10 h-10 text-error-400"  weight="duotone"/>
                                 <p className="text-sm font-medium text-error-600">Could not detect your IP address</p>
                                 <p className="text-xs text-gray-400 max-w-sm">{state.error}</p>
                                 <Button
-                                    onClick={refresh}
+                                    onClick={lookup}
                                     variant="outline"
                                     size="sm"
                                     className="gap-2 mt-2 border-gray-200 hover:bg-gray-50"
@@ -64,7 +80,7 @@ export function MyIpAddress() {
                         ) : (
                             <>
                                 <div className="relative group">
-                                    <p className="text-4xl md:text-5xl font-black font-mono tracking-tight text-gray-900 select-all">
+                                    <p className="text-2xl sm:text-4xl md:text-5xl font-black font-mono tracking-tight text-gray-900 select-all break-all">
                                         {state.info?.ip}
                                     </p>
                                 </div>
@@ -75,6 +91,13 @@ export function MyIpAddress() {
                                         {location}
                                     </p>
                                 )}
+
+                                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-left text-sm">
+                                    <dt className="font-semibold text-gray-500">IPv4</dt>
+                                    <dd className="font-mono text-gray-900 break-all">{state.ipv4 ?? 'Not detected'}</dd>
+                                    <dt className="font-semibold text-gray-500">IPv6</dt>
+                                    <dd className="font-mono text-gray-900 break-all">{state.ipv6 ?? 'Not detected'}</dd>
+                                </dl>
 
                                 <div className="flex gap-3 pt-2">
                                     <Button
@@ -100,12 +123,11 @@ export function MyIpAddress() {
                                     </Button>
 
                                     <Button
-                                        onClick={refresh}
+                                        onClick={lookup}
                                         variant="outline"
                                         className="gap-2 border-gray-200 hover:bg-gray-50"
-                                        disabled={isLoading}
                                     >
-                                        <ArrowsClockwise className={cn('w-4 h-4', isLoading && 'animate-spin')}  weight="duotone"/>
+                                        <ArrowsClockwise className="w-4 h-4"  weight="duotone"/>
                                         Refresh
                                     </Button>
                                 </div>
@@ -128,10 +150,9 @@ export function MyIpAddress() {
                             {state.info.city || '—'}
                             {state.info.region && `, ${state.info.region}`}
                         </p>
-                        {state.info.country && (
+                        {country && (
                             <p className="text-sm text-gray-500">
-                                {flag && <span className="mr-1">{flag}</span>}
-                                {state.info.country}
+                                {country}
                                 {state.info.postal && ` · ${state.info.postal}`}
                             </p>
                         )}
@@ -176,6 +197,16 @@ export function MyIpAddress() {
                         </p>
                     </div>
                 </div>
+            )}
+
+            {state.status === 'success' && state.info && (
+                <p className="text-xs text-gray-500 text-center">
+                    Details from{' '}
+                    <a href={`https://${state.info.source}`} target="_blank" rel="noopener noreferrer" className="underline">
+                        {state.info.source}
+                    </a>
+                    . Location is an estimate based on your IP address and can be wrong, especially behind a VPN or mobile network.
+                </p>
             )}
 
             {/* Skeleton Grid when loading */}

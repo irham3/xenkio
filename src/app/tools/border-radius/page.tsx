@@ -36,6 +36,7 @@ export default function BorderRadiusPage() {
     "description": "Generate custom CSS border-radius values with a visual editor. Control individual corners, use preset shapes, and copy CSS code instantly.",
     "featureList": [
       "Individual corner control",
+      "Elliptical corners with separate horizontal and vertical radii",
       "Linked/unlinked mode",
       "Multiple unit support (px, %, rem, em)",
       "Preset shapes",
@@ -85,6 +86,11 @@ export default function BorderRadiusPage() {
                   <strong className="text-gray-800">Individual Corners</strong> | Control each corner
                   independently to create unique shapes like speech bubbles, tabs, tickets, and organic
                   blob shapes.
+                </p>
+                <p>
+                  <strong className="text-gray-800">Elliptical Corners</strong> | Give each corner a
+                  separate horizontal and vertical radius. The output uses the slash syntax, for
+                  example 30% 70% / 40% 60%.
                 </p>
                 <p>
                   <strong className="text-gray-800">Units</strong> | Choose between px for fixed

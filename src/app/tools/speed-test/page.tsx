@@ -8,7 +8,7 @@ const slug = 'speed-test';
 export const metadata: Metadata = {
     title: 'Internet Speed Test — Check Download, Upload & Ping | Xenkio',
     description:
-        'Test your internet connection speed instantly. Measure download speed, upload speed, ping, and jitter directly in your browser. No sign-up required.',
+        'Measure download speed, upload speed, ping, and jitter from your browser against Cloudflare speed test servers. No sign-up required.',
     keywords: [
         'internet speed test',
         'speed test',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: 'Internet Speed Test | Xenkio',
         description:
-            'Check your download speed, upload speed, ping and jitter instantly — no sign-up, fully browser-based.',
+            'Check your download speed, upload speed, ping and jitter against Cloudflare servers. No sign-up.',
         type: 'website',
         images: [
             {
@@ -184,7 +184,7 @@ export default function SpeedTestPage() {
                                 <h3 className="font-semibold text-gray-900 mb-2">Cloud Backups</h3>
                                 <p className="text-sm text-gray-600">
                                     Upload speed is critical for cloud storage. A 50 MB file takes roughly
-                                    7 seconds at 50 Mbps upload vs. 70 seconds at 5 Mbps.
+                                    8 seconds at 50 Mbps upload vs. 80 seconds at 5 Mbps.
                                 </p>
                             </div>
                         </div>

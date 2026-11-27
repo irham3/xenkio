@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { Fragment, useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, Plus, Trash, Shuffle } from '@phosphor-icons/react/dist/ssr';
@@ -11,7 +11,7 @@ type FlexDirection = 'row' | 'row-reverse' | 'column' | 'column-reverse';
 type FlexWrap = 'nowrap' | 'wrap' | 'wrap-reverse';
 type JustifyContent = 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly';
 type AlignItems = 'stretch' | 'flex-start' | 'flex-end' | 'center' | 'baseline';
-type AlignContent = 'stretch' | 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around';
+type AlignContent = 'stretch' | 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly';
 
 interface FlexItem {
   id: string;
@@ -155,6 +155,7 @@ const ALIGN_CONTENT_OPTIONS: { value: AlignContent; label: string }[] = [
   { value: 'center', label: 'Center' },
   { value: 'space-between', label: 'Between' },
   { value: 'space-around', label: 'Around' },
+  { value: 'space-evenly', label: 'Evenly' },
 ];
 
 const ALIGN_SELF_OPTIONS: { value: FlexItem['alignSelf']; label: string }[] = [
@@ -166,23 +167,6 @@ const ALIGN_SELF_OPTIONS: { value: FlexItem['alignSelf']; label: string }[] = [
   { value: 'stretch', label: 'Stretch' },
 ];
 
-function buildContainerCss(config: FlexContainerConfig): string {
-  const lines = [
-    'display: flex;',
-    `flex-direction: ${config.flexDirection};`,
-    `flex-wrap: ${config.flexWrap};`,
-    `justify-content: ${config.justifyContent};`,
-    `align-items: ${config.alignItems};`,
-  ];
-  if (config.flexWrap !== 'nowrap') {
-    lines.push(`align-content: ${config.alignContent};`);
-  }
-  if (config.gap > 0) {
-    lines.push(`gap: ${config.gap}px;`);
-  }
-  return lines.join('\n');
-}
-
 function buildItemCss(item: FlexItem): string {
   const lines: string[] = [];
   if (item.order !== 0) lines.push(`order: ${item.order};`);
@@ -193,24 +177,48 @@ function buildItemCss(item: FlexItem): string {
   return lines.join('\n');
 }
 
-function buildFullCss(config: FlexContainerConfig, items: FlexItem[]): string {
-  let css = `.container {\n  display: flex;\n  flex-direction: ${config.flexDirection};\n  flex-wrap: ${config.flexWrap};\n  justify-content: ${config.justifyContent};\n  align-items: ${config.alignItems};`;
-  if (config.flexWrap !== 'nowrap') {
-    css += `\n  align-content: ${config.alignContent};`;
-  }
-  if (config.gap > 0) {
-    css += `\n  gap: ${config.gap}px;`;
-  }
-  css += '\n}';
+function buildRule(selector: string, declarations: string): string {
+  return `${selector} {\n  ${declarations.split('\n').join('\n  ')}\n}`;
+}
 
+function buildFullCss(config: FlexContainerConfig, items: FlexItem[]): string {
+  const container = [
+    'display: flex;',
+    `flex-direction: ${config.flexDirection};`,
+    `flex-wrap: ${config.flexWrap};`,
+    `justify-content: ${config.justifyContent};`,
+    `align-items: ${config.alignItems};`,
+  ];
+  if (config.flexWrap !== 'nowrap') container.push(`align-content: ${config.alignContent};`);
+  if (config.gap > 0) container.push(`gap: ${config.gap}px;`);
+
+  const rules = [buildRule('.container', container.join('\n'))];
   items.forEach((item, index) => {
     const itemCss = buildItemCss(item);
-    if (itemCss) {
-      css += `\n\n.item-${index + 1} {\n  ${itemCss.split('\n').join('\n  ')}\n}`;
-    }
+    if (itemCss) rules.push(buildRule(`.item-${index + 1}`, itemCss));
   });
+  return rules.join('\n\n');
+}
 
-  return css;
+function CssLine({ line }: { line: string }) {
+  if (line.endsWith('{')) {
+    return (
+      <>
+        <span className="text-purple-400">{line.slice(0, -2)}</span>
+        <span className="text-gray-400">{' {'}</span>
+      </>
+    );
+  }
+  const colon = line.indexOf(':');
+  if (colon === -1) return <span className="text-gray-400">{line}</span>;
+  return (
+    <>
+      <span className="text-blue-400">{line.slice(0, colon)}</span>
+      <span className="text-gray-400">: </span>
+      <span className="text-green-400">{line.slice(colon + 2, -1)}</span>
+      <span className="text-gray-400">;</span>
+    </>
+  );
 }
 
 const DEFAULT_ITEMS: FlexItem[] = [
@@ -220,20 +228,23 @@ const DEFAULT_ITEMS: FlexItem[] = [
 ];
 
 function OptionButtons<T extends string>({
+  label,
   options,
   value,
   onChange,
 }: {
+  label: string;
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
       {options.map((opt) => (
         <button
           key={opt.value}
           onClick={() => onChange(opt.value)}
+          aria-pressed={value === opt.value}
           className={cn(
             'px-2.5 py-1 text-xs rounded-md border transition-all font-medium',
             value === opt.value
@@ -255,7 +266,6 @@ export function FlexboxGenerator() {
   const [copied, setCopied] = useState(false);
 
   const fullCss = useMemo(() => buildFullCss(container, items), [container, items]);
-  const containerCssPreview = useMemo(() => buildContainerCss(container), [container]);
 
   const updateContainer = useCallback(<K extends keyof FlexContainerConfig>(key: K, value: FlexContainerConfig[K]): void => {
     setContainer((prev) => ({ ...prev, [key]: value }));
@@ -352,7 +362,7 @@ export function FlexboxGenerator() {
         {/* Preview */}
         <div className="w-full rounded-t-2xl bg-gray-100 p-6" style={{ minHeight: '280px' }}>
           <div
-            className="w-full border-2 border-dashed border-gray-300 rounded-xl p-4 min-h-55"
+            className="w-full overflow-auto border-2 border-dashed border-gray-300 rounded-xl p-4 min-h-55"
             style={{
               display: 'flex',
               flexDirection: container.flexDirection,
@@ -367,6 +377,8 @@ export function FlexboxGenerator() {
               <button
                 key={item.id}
                 onClick={() => setSelectedItem(item.id === selectedItem ? null : item.id)}
+                aria-label={`Item ${index + 1}`}
+                aria-pressed={item.id === selectedItem}
                 className={cn(
                   'rounded-lg border-2 transition-all flex items-center justify-center text-sm font-semibold cursor-pointer min-w-15 min-h-15 px-4 py-3',
                   ITEM_COLORS[index % ITEM_COLORS.length],
@@ -388,12 +400,13 @@ export function FlexboxGenerator() {
 
         <div className="grid lg:grid-cols-5 gap-0">
           {/* LEFT PANEL: Container Controls */}
-          <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+          <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
             <div className="space-y-5">
               {/* Direction */}
               <div className="space-y-2">
                 <Label className="text-sm font-semibold text-gray-800">Direction</Label>
                 <OptionButtons
+                  label="Direction"
                   options={DIRECTION_OPTIONS}
                   value={container.flexDirection}
                   onChange={(v) => updateContainer('flexDirection', v)}
@@ -404,6 +417,7 @@ export function FlexboxGenerator() {
               <div className="space-y-2">
                 <Label className="text-sm font-semibold text-gray-800">Wrap</Label>
                 <OptionButtons
+                  label="Wrap"
                   options={WRAP_OPTIONS}
                   value={container.flexWrap}
                   onChange={(v) => updateContainer('flexWrap', v)}
@@ -414,6 +428,7 @@ export function FlexboxGenerator() {
               <div className="space-y-2">
                 <Label className="text-sm font-semibold text-gray-800">Justify Content</Label>
                 <OptionButtons
+                  label="Justify content"
                   options={JUSTIFY_OPTIONS}
                   value={container.justifyContent}
                   onChange={(v) => updateContainer('justifyContent', v)}
@@ -424,6 +439,7 @@ export function FlexboxGenerator() {
               <div className="space-y-2">
                 <Label className="text-sm font-semibold text-gray-800">Align Items</Label>
                 <OptionButtons
+                  label="Align items"
                   options={ALIGN_ITEMS_OPTIONS}
                   value={container.alignItems}
                   onChange={(v) => updateContainer('alignItems', v)}
@@ -435,6 +451,7 @@ export function FlexboxGenerator() {
                 <div className="space-y-2">
                   <Label className="text-sm font-semibold text-gray-800">Align Content</Label>
                   <OptionButtons
+                    label="Align content"
                     options={ALIGN_CONTENT_OPTIONS}
                     value={container.alignContent}
                     onChange={(v) => updateContainer('alignContent', v)}
@@ -500,7 +517,7 @@ export function FlexboxGenerator() {
           </div>
 
           {/* RIGHT PANEL: Item Properties & CSS Output */}
-          <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50">
+          <div className="min-w-0 lg:col-span-3 p-5 lg:p-6 bg-gray-50/50">
             <div className="space-y-6">
               {/* Item Properties */}
               <div className="space-y-3">
@@ -516,26 +533,26 @@ export function FlexboxGenerator() {
                     <div
                       key={item.id}
                       className={cn(
-                        'flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer',
+                        'flex items-center justify-between pr-2.5 rounded-lg border transition-all',
                         item.id === selectedItem
                           ? 'bg-primary-50 border-primary-300'
                           : 'bg-white border-gray-200 hover:border-gray-300'
                       )}
-                      onClick={() => setSelectedItem(item.id === selectedItem ? null : item.id)}
                     >
-                      <span className="text-xs font-medium text-gray-700">
+                      <button
+                        onClick={() => setSelectedItem(item.id === selectedItem ? null : item.id)}
+                        aria-pressed={item.id === selectedItem}
+                        className="flex-1 p-2.5 text-left text-xs font-medium text-gray-700 cursor-pointer rounded-lg"
+                      >
                         Item {index + 1}
                         {buildItemCss(item) && (
                           <span className="ml-1.5 text-gray-400">
                             (customized)
                           </span>
                         )}
-                      </span>
+                      </button>
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeItem(item.id);
-                        }}
+                        onClick={() => removeItem(item.id)}
                         disabled={items.length <= 1}
                         className={cn(
                           'p-1 rounded-md transition-colors',
@@ -617,6 +634,7 @@ export function FlexboxGenerator() {
                           <button
                             key={basis}
                             onClick={() => updateItem(selectedItemData.id, { flexBasis: basis })}
+                            aria-pressed={selectedItemData.flexBasis === basis}
                             className={cn(
                               'px-2 py-1 text-xs rounded-md border transition-all',
                               selectedItemData.flexBasis === basis
@@ -634,6 +652,7 @@ export function FlexboxGenerator() {
                     <div className="space-y-1.5">
                       <span className="text-xs text-gray-500">Align Self</span>
                       <OptionButtons
+                        label="Align self"
                         options={ALIGN_SELF_OPTIONS}
                         value={selectedItemData.alignSelf}
                         onChange={(v) => updateItem(selectedItemData.id, { alignSelf: v })}
@@ -661,51 +680,12 @@ export function FlexboxGenerator() {
                   </Button>
                 </div>
                 <div className="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre">
-                  <span className="text-purple-400">.container</span>
-                  <span className="text-gray-400">{' {\n'}</span>
-                  {containerCssPreview.split('\n').map((line, i) => {
-                    const colonIdx = line.indexOf(':');
-                    const prop = line.substring(0, colonIdx);
-                    const val = line.substring(colonIdx + 2).replace(';', '');
-                    return (
-                      <span key={i}>
-                        <span className="text-gray-400">{'  '}</span>
-                        <span className="text-blue-400">{prop}</span>
-                        <span className="text-gray-400">: </span>
-                        <span className="text-green-400">{val}</span>
-                        <span className="text-gray-400">;</span>
-                        {'\n'}
-                      </span>
-                    );
-                  })}
-                  <span className="text-gray-400">{'}'}</span>
-                  {items.map((item, index) => {
-                    const itemCss = buildItemCss(item);
-                    if (!itemCss) return null;
-                    return (
-                      <span key={item.id}>
-                        {'\n\n'}
-                        <span className="text-purple-400">{`.item-${index + 1}`}</span>
-                        <span className="text-gray-400">{' {\n'}</span>
-                        {itemCss.split('\n').map((line, i) => {
-                          const colonIdx = line.indexOf(':');
-                          const prop = line.substring(0, colonIdx);
-                          const val = line.substring(colonIdx + 2).replace(';', '');
-                          return (
-                            <span key={i}>
-                              <span className="text-gray-400">{'  '}</span>
-                              <span className="text-blue-400">{prop}</span>
-                              <span className="text-gray-400">: </span>
-                              <span className="text-green-400">{val}</span>
-                              <span className="text-gray-400">;</span>
-                              {'\n'}
-                            </span>
-                          );
-                        })}
-                        <span className="text-gray-400">{'}'}</span>
-                      </span>
-                    );
-                  })}
+                  {fullCss.split('\n').map((line, i) => (
+                    <Fragment key={i}>
+                      <CssLine line={line} />
+                      {'\n'}
+                    </Fragment>
+                  ))}
                 </div>
               </div>
             </div>

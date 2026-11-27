@@ -1,14 +1,13 @@
 'use client';
 
+import { useId } from 'react';
 import { Link, ArrowCounterClockwise, DownloadSimple, Info, Sparkle } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { UTMParams } from '../types';
-import { UTM_PRESETS } from '../lib/utm-utils';
+import { UTM_PRESETS, parseBaseUrl } from '../lib/utm-utils';
 import { useUtmBuilder } from '../hooks/use-utm-builder';
-
-const REQUIRED_FIELDS: Array<keyof UTMParams> = ['source', 'medium', 'campaign'];
 
 const FIELD_CONFIG: Array<{ key: keyof UTMParams; label: string; placeholder: string; required?: boolean }> = [
     {
@@ -39,6 +38,11 @@ const FIELD_CONFIG: Array<{ key: keyof UTMParams; label: string; placeholder: st
         label: 'Content (optional)',
         placeholder: 'banner_a, cta_button',
     },
+    {
+        key: 'id',
+        label: 'Campaign ID (optional)',
+        placeholder: 'abc.123',
+    },
 ];
 
 export function UTMBuilderTool() {
@@ -46,7 +50,6 @@ export function UTMBuilderTool() {
         state,
         fullUrl,
         queryString,
-        isReady,
         updateBaseUrl,
         updateParam,
         applyPreset,
@@ -54,7 +57,14 @@ export function UTMBuilderTool() {
         download,
     } = useUtmBuilder();
 
-    const missingFields = REQUIRED_FIELDS.filter((field) => !state.params[field].trim());
+    const fieldId = useId();
+    const isBaseValid = parseBaseUrl(state.baseUrl) !== null;
+    const missingFields = [
+        ...(isBaseValid ? [] : ['a valid http(s) base URL']),
+        ...FIELD_CONFIG
+            .filter((field) => field.required && !state.params[field.key].trim())
+            .map((field) => field.key),
+    ];
 
     return (
         <div className="space-y-8">
@@ -82,18 +92,21 @@ export function UTMBuilderTool() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-5">
+                <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-5 min-w-0">
                     <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                         <Link className="h-5 w-5 text-primary-500"/>
                         UTM Configuration
                     </h2>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        <label htmlFor={`${fieldId}-base`} className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
                             Base URL
                         </label>
                         <input
-                            type="url"
+                            id={`${fieldId}-base`}
+                            type="text"
+                            inputMode="url"
+                            aria-invalid={Boolean(state.baseUrl.trim()) && !isBaseValid}
                             value={state.baseUrl}
                             onChange={(event) => updateBaseUrl(event.target.value)}
                             className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
@@ -103,12 +116,14 @@ export function UTMBuilderTool() {
 
                     {FIELD_CONFIG.map((field) => (
                         <div key={field.key} className="space-y-2">
-                            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            <label htmlFor={`${fieldId}-${field.key}`} className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                 {field.label}
                                 {field.required ? <span className="text-red-500 ml-1">*</span> : null}
                             </label>
                             <input
+                                id={`${fieldId}-${field.key}`}
                                 type="text"
+                                required={field.required}
                                 value={state.params[field.key]}
                                 onChange={(event) => updateParam(field.key, event.target.value)}
                                 className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
@@ -118,9 +133,9 @@ export function UTMBuilderTool() {
                     ))}
                 </div>
 
-                <div className="space-y-5">
+                <div className="space-y-5 min-w-0">
                     <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                        <div className="flex items-center justify-between gap-3 mb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <h2 className="text-lg font-bold text-gray-900">Generated URL</h2>
                             <div className="flex items-center gap-2">
                                 <Button
@@ -142,7 +157,7 @@ export function UTMBuilderTool() {
 
                         <div className="bg-gray-900 rounded-xl p-4 overflow-auto min-h-[140px]">
                             <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap break-all leading-relaxed select-all">
-                                {fullUrl || 'Fill in required fields to generate your UTM URL...'}
+                                {fullUrl || 'Enter a base URL to generate your UTM URL...'}
                             </pre>
                         </div>
 
@@ -165,12 +180,12 @@ export function UTMBuilderTool() {
                             {queryString || 'utm_source=&utm_medium=&utm_campaign='}
                         </div>
 
-                        {!isReady && (
+                        {missingFields.length > 0 && (
                             <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
                                 <Info className="h-4 w-4 mt-0.5 shrink-0"  weight="duotone"/>
                                 <p>
-                                    Required fields: {missingFields.join(', ') || 'base URL'}.
-                                    Fill source, medium, and campaign to create a complete tracking URL.
+                                    Still needed: {missingFields.join(', ')}.
+                                    Existing utm_ parameters in the base URL are replaced.
                                 </p>
                             </div>
                         )}

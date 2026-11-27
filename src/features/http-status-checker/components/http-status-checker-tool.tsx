@@ -13,10 +13,11 @@ import {
     Check,
     GitBranch,
 } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useHttpStatusChecker } from '../hooks/use-http-status-checker';
-import type { StatusCheckResult } from '../types';
+import type { CheckMethod, StatusCheckResult } from '../types';
 
 const STATUS_CLASS_STYLES: Record<
     StatusCheckResult['statusClass'],
@@ -62,16 +63,29 @@ const STATUS_CLASS_STYLES: Record<
 const QUICK_EXAMPLES = [
     'https://example.com',
     'http://github.com',
-    'https://httpbin.org/status/404',
-    'https://httpbin.org/status/500',
+    'https://example.com/missing-page',
 ];
+
+const METHODS: Record<CheckMethod, { label: string; disclosure: string }> = {
+    public: {
+        label: 'Public checker',
+        disclosure:
+            'The full URL is sent to redirectcheck.org and, if it has no query string, to api.hackertarget.com. Both request the site from their own servers and see your IP address. Do not enter private or tokenised links.',
+    },
+    browser: {
+        label: 'Direct from browser',
+        disclosure:
+            'Only the site you enter is contacted, from your browser. It works only for sites that allow cross-origin requests, and redirect steps and most headers stay hidden.',
+    },
+};
 
 function formatHeaders(headers: StatusCheckResult['headers']) {
     return headers.map((header) => `${header.name}: ${header.value}`).join('\n');
 }
 
 export function HttpStatusCheckerTool() {
-    const { state, setUrl, check, reset } = useHttpStatusChecker();
+    const { state, check, reset } = useHttpStatusChecker();
+    const [method, setMethod] = useState<CheckMethod>('public');
     const [inputValue, setInputValue] = useState('');
     const [copiedHeaders, setCopiedHeaders] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -80,14 +94,9 @@ export function HttpStatusCheckerTool() {
     const styles = result ? STATUS_CLASS_STYLES[result.statusClass] : null;
     const headersText = useMemo(() => formatHeaders(result?.headers ?? []), [result?.headers]);
 
-    const handleInputChange = (value: string) => {
-        setInputValue(value);
-        setUrl(value);
-    };
-
     const handleCheck = () => {
         setCopiedHeaders(false);
-        check(inputValue);
+        check(inputValue, method);
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -99,8 +108,7 @@ export function HttpStatusCheckerTool() {
     const handleQuickExample = (url: string) => {
         setCopiedHeaders(false);
         setInputValue(url);
-        setUrl(url);
-        check(url);
+        check(url, method);
     };
 
     const handleReset = () => {
@@ -112,9 +120,13 @@ export function HttpStatusCheckerTool() {
 
     const handleCopyHeaders = async () => {
         if (!headersText) return;
-        await navigator.clipboard.writeText(headersText);
-        setCopiedHeaders(true);
-        window.setTimeout(() => setCopiedHeaders(false), 1500);
+        try {
+            await navigator.clipboard.writeText(headersText);
+            setCopiedHeaders(true);
+            window.setTimeout(() => setCopiedHeaders(false), 1500);
+        } catch {
+            toast.error('Could not copy to the clipboard');
+        }
     };
 
     const isLoading = state.status === 'loading';
@@ -126,7 +138,7 @@ export function HttpStatusCheckerTool() {
             <div className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
                 <div className="p-6 md:p-8 space-y-5">
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700">URL to Check</label>
+                        <label htmlFor="status-url" className="text-sm font-semibold text-gray-700">URL to Check</label>
                         <div className="relative flex flex-col sm:flex-row gap-3">
                             <div className="relative flex-1">
                                 <Globe
@@ -134,10 +146,11 @@ export function HttpStatusCheckerTool() {
                                     weight="duotone"
                                 />
                                 <input
+                                    id="status-url"
                                     ref={inputRef}
                                     type="text"
                                     value={inputValue}
-                                    onChange={(e) => handleInputChange(e.target.value)}
+                                    onChange={(e) => setInputValue(e.target.value)}
                                     onKeyDown={handleKeyDown}
                                     placeholder="e.g. https://example.com"
                                     autoComplete="off"
@@ -165,10 +178,33 @@ export function HttpStatusCheckerTool() {
                         </div>
                     </div>
 
+                    <fieldset className="space-y-2">
+                        <legend className="text-sm font-semibold text-gray-700 mb-2">Check Method</legend>
+                        <div className="flex flex-wrap gap-2">
+                            {(['public', 'browser'] as const).map((option) => (
+                                <button
+                                    key={option}
+                                    type="button"
+                                    onClick={() => setMethod(option)}
+                                    aria-pressed={method === option}
+                                    className={cn(
+                                        'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all',
+                                        method === option
+                                            ? 'bg-primary-600 text-white border-primary-600'
+                                            : 'bg-white text-gray-600 border-gray-200 hover:border-primary-400 hover:text-primary-600'
+                                    )}
+                                >
+                                    {METHODS[option].label}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-xs text-gray-500">{METHODS[method].disclosure}</p>
+                    </fieldset>
+
                     <div className="space-y-2">
-                        <label className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
                             Quick Examples
-                        </label>
+                        </p>
                         <div className="flex flex-wrap gap-2">
                             {QUICK_EXAMPLES.map((url) => (
                                 <button
@@ -204,7 +240,7 @@ export function HttpStatusCheckerTool() {
             )}
 
             {hasError && !isLoading && (
-                <div className="bg-white rounded-2xl border border-red-200 shadow-soft p-6 md:p-8">
+                <div role="alert" className="bg-white rounded-2xl border border-red-200 shadow-soft p-6 md:p-8">
                     <div className="flex flex-col items-center gap-4 text-center py-4">
                         <Warning className="w-10 h-10 text-red-400" weight="duotone" />
                         <div className="space-y-1">
@@ -256,9 +292,7 @@ export function HttpStatusCheckerTool() {
                                             {result.statusClass} - {styles.label}
                                         </span>
                                         <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/80 text-gray-600 border border-gray-200">
-                                            {result.checkedVia === 'browser'
-                                                ? 'Browser fetch'
-                                                : 'Public checker'}
+                                            {METHODS[result.checkedVia].label}
                                         </span>
                                     </div>
                                     <h2 className={cn('text-2xl font-bold', styles.text)}>
@@ -289,7 +323,12 @@ export function HttpStatusCheckerTool() {
                                 Response Time
                             </div>
                             <p className="font-semibold text-gray-900 text-sm leading-snug font-mono">
-                                {result.responseTime > 0 ? `${result.responseTime} ms` : '-'}
+                                {result.responseTime !== null ? `${result.responseTime} ms` : '-'}
+                            </p>
+                            <p className="text-xs text-gray-400">
+                                {result.checkedVia === 'browser'
+                                    ? 'Measured in your browser'
+                                    : 'Measured by redirectcheck.org'}
                             </p>
                         </div>
 
@@ -324,7 +363,7 @@ export function HttpStatusCheckerTool() {
                                     <div key={`${redirect.from}-${index}`} className="p-5 space-y-2">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
-                                                {redirect.statusCode || '-'} {redirect.statusText}
+                                                {redirect.statusCode ?? '-'} {redirect.type}
                                             </span>
                                             {redirect.duration !== null && (
                                                 <span className="text-xs text-gray-500 font-mono">

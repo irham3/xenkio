@@ -9,7 +9,6 @@ export interface RobotRule {
 export interface RobotsTxtConfig {
     rules: RobotRule[];
     sitemaps: string[];
-    host?: string;
 }
 
 export interface RobotPreset {

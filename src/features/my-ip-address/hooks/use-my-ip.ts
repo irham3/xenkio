@@ -1,38 +1,45 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import type { IpState, IpInfo } from '../types';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import type { IpState } from '../types';
+import { lookupAddress, lookupIpInfo } from '../lib/ip-utils';
 
-const IP_API_URL = 'https://ipinfo.io/json';
+const INITIAL_STATE: IpState = {
+    info: null,
+    ipv4: null,
+    ipv6: null,
+    status: 'idle',
+    error: null,
+};
 
 export function useMyIp() {
-    const [state, setState] = useState<IpState>({
-        info: null,
-        status: 'loading',
-        error: null,
-    });
+    const [state, setState] = useState<IpState>(INITIAL_STATE);
+    const abortRef = useRef<AbortController | null>(null);
 
-    const fetchIp = useCallback(async () => {
-        setState(prev => ({ ...prev, status: 'loading', error: null }));
+    useEffect(() => () => abortRef.current?.abort(), []);
+
+    // Runs only on request: looking up the address shares it with outside services.
+    const lookup = useCallback(async () => {
+        abortRef.current?.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
+        const { signal } = controller;
+        setState({ ...INITIAL_STATE, status: 'loading' });
+
         try {
-            const response = await fetch(IP_API_URL);
-            if (!response.ok) {
-                throw new Error('Unable to reach IP lookup service. Please try again later.');
-            }
-            const data: IpInfo = await response.json();
-            setState({ info: data, status: 'success', error: null });
+            const [info, ipv4, ipv6] = await Promise.all([
+                lookupIpInfo(signal),
+                lookupAddress('api.ipify.org', signal),
+                lookupAddress('api6.ipify.org', signal),
+            ]);
+            if (signal.aborted) return;
+            setState({ info, ipv4, ipv6, status: 'success', error: null });
         } catch (err) {
-            setState({
-                info: null,
-                status: 'error',
-                error: err instanceof Error ? err.message : 'Failed to fetch IP information',
-            });
+            if (signal.aborted) return;
+            const error = err instanceof Error ? err.message : 'Failed to fetch IP information';
+            setState({ ...INITIAL_STATE, status: 'error', error });
         }
     }, []);
 
-    useEffect(() => {
-        fetchIp();
-    }, [fetchIp]);
-
-    return { state, refresh: fetchIp };
+    return { state, lookup };
 }

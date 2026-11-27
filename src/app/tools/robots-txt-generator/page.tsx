@@ -57,6 +57,7 @@ export default function RobotsTxtGeneratorPage() {
         'featureList': [
             'Visual robots.txt builder',
             'Quick presets (WordPress, E-Commerce, Block AI Bots)',
+            'Rule checks for sitemap URLs and user-agents',
             'Multiple user-agent rule support',
             'Sitemap URL management',
             'Common user-agent autocomplete',

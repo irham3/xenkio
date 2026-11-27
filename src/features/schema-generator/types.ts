@@ -12,8 +12,10 @@ export interface SchemaGeneratorConfig {
     description: string;
     url: string;
     image: string;
+    searchUrl: string;
     headline: string;
     authorName: string;
+    authorUrl: string;
     publisherName: string;
     datePublished: string;
     dateModified: string;

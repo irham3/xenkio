@@ -8,7 +8,7 @@ const slug = 'p2p-share';
 export const metadata: Metadata = {
     title: 'P2P Local Data Transfer - Xenkio',
     description:
-        'Send text and files directly between devices using peer-to-peer WebRTC. No server uploads, no accounts — data travels straight from browser to browser.',
+        'Send text and files between two browsers with peer-to-peer WebRTC. No uploads or accounts; a public broker and STUN server only set up the connection.',
     keywords: [
         'p2p file transfer',
         'peer to peer share',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: 'P2P Local Data Transfer | Xenkio',
         description:
-            'Send files and text directly between browsers with WebRTC. No uploads, completely private.',
+            'Send files and text directly between browsers with WebRTC. No uploads, no accounts.',
         type: 'website',
         images: [
             {
@@ -58,8 +58,8 @@ export default function P2PSharePage() {
         featureList: [
             'Peer-to-peer file transfer via WebRTC',
             'Send text messages between devices',
-            'No file size limits',
-            'No server uploads — completely private',
+            'Files up to 256 MB with progress and integrity check',
+            'No server uploads; connections need approval on the receiving device',
             'Works in any modern browser',
             'Simple Peer ID sharing flow',
         ],

@@ -8,7 +8,7 @@ const slug = 'http-status-checker';
 export const metadata: Metadata = {
     title: 'HTTP Status Code Checker | Check URL Response & Headers - Xenkio',
     description:
-        'Check the HTTP status code and response headers of any URL instantly. Detect redirects, content type, and response time for any website.',
+        'Check the HTTP status code, redirect chain and response headers of a public URL through a third-party checker, or directly from your browser for CORS-enabled sites.',
     keywords: [
         'http status code checker',
         'check url status',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: 'HTTP Status Code Checker | Xenkio Tools',
         description:
-            'Instantly check the HTTP status code and response headers of any URL. Detect 200 OK, 301 redirects, 404 errors, and more.',
+            'Check the HTTP status code, redirects and response headers of a public URL. Detect 200 OK, 301 redirects, 404 errors, and more.',
         type: 'website',
         images: [
             {
@@ -58,10 +58,10 @@ export default function HttpStatusCheckerPage() {
         },
         description: tool.description,
         featureList: [
-            'Check HTTP status code for any URL',
+            'Check HTTP status codes of public URLs',
             'View response Content-Type',
             'Measure response time',
-            'Detect URL redirects',
+            'Show redirect chains through a third-party checker',
             'Supports HTTP and HTTPS',
         ],
     };
@@ -70,7 +70,6 @@ export default function HttpStatusCheckerPage() {
         <div className="min-h-screen bg-white">
             <script
                 type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
@@ -82,8 +81,9 @@ export default function HttpStatusCheckerPage() {
                             HTTP Status Code Checker
                         </h1>
                         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            Enter any URL to instantly check its HTTP status code, content type,
-                            response time, and whether it redirects.
+                            Check a public URL for its HTTP status code, redirect chain and
+                            headers. Browsers cannot read these for most sites, so the full check
+                            uses an outside service that receives the URL you enter.
                         </p>
                     </div>
                 </div>

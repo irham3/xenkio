@@ -7,7 +7,7 @@ const slug = 'schema-generator';
 
 export const metadata: Metadata = {
     title: 'Schema Markup Generator - Create JSON-LD Structured Data | Xenkio',
-    description: 'Generate schema markup in JSON-LD format for Organization, Website, Article, and FAQ pages. Improve rich results with a fast, privacy-focused tool.',
+    description: 'Generate schema markup in JSON-LD format for Organization, Website, Article, and FAQ pages. Runs in your browser.',
     keywords: [
         'schema markup generator',
         'json ld generator',
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     ],
     openGraph: {
         title: 'Schema Markup Generator | Xenkio',
-        description: 'Create JSON-LD structured data for rich search results. Free, instant, and privacy-focused.',
+        description: 'Create JSON-LD structured data for Organization, Website, Article, and FAQ pages. Free and runs in your browser.',
         type: 'website',
         images: [
             {
@@ -54,7 +54,7 @@ export default function SchemaGeneratorPage() {
         'description': tool.description,
         'featureList': [
             'JSON-LD output for Organization schema',
-            'Website schema with SearchAction markup',
+            'Website schema with optional SearchAction markup',
             'Article schema fields for SEO metadata',
             'FAQ schema builder with dynamic question items',
             'Instant copy and download',
@@ -74,8 +74,8 @@ export default function SchemaGeneratorPage() {
                     Schema Markup Generator
                 </h1>
                 <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Build valid JSON-LD schema markup for rich results. Choose a schema type,
-                    fill your content fields, and export production-ready structured data instantly.
+                    Build JSON-LD schema markup. Choose a schema type, fill in your content,
+                    and copy a ready-to-paste script block.
                 </p>
             </div>
 

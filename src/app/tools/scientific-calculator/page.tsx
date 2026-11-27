@@ -65,6 +65,8 @@ export default function ScientificCalculatorPage() {
             'Powers and roots',
             'Factorial',
             'Constants (π, e)',
+            'Percent, modulo and scientific notation',
+            'Memory keys and last answer (Ans)',
             'DEG/RAD angle mode',
             'Expression history',
             'Keyboard support',
@@ -118,6 +120,12 @@ export default function ScientificCalculatorPage() {
                                     and arbitrary powers (xⁿ).
                                 </p>
                                 <p>
+                                    <strong className="text-gray-800">Order of operations:</strong>{' '}
+                                    powers come before the minus sign (-2^2 = -4) and are read right
+                                    to left (2^3^2 = 512). Multiplication, including implied forms
+                                    such as 2π or 2(3), and division are read left to right.
+                                </p>
+                                <p>
                                     <strong className="text-gray-800">Other Functions:</strong>{' '}
                                     Square root, cube root, factorial (n!), absolute value,
                                     reciprocal (1/x), and hyperbolic functions (sinh, cosh, tanh).
@@ -135,6 +143,9 @@ export default function ScientificCalculatorPage() {
                                     { key: '( )', desc: 'Parentheses' },
                                     { key: '^', desc: 'Power' },
                                     { key: '!', desc: 'Factorial' },
+                                    { key: '%', desc: 'Percent (200+10% = 220)' },
+                                    { key: 'p / e', desc: 'π and e' },
+                                    { key: 'Shift + E', desc: 'Scientific notation (2E5)' },
                                     { key: 'Enter / =', desc: 'Calculate' },
                                     { key: 'Backspace', desc: 'Delete last character' },
                                     { key: 'Esc / C', desc: 'Clear all' },

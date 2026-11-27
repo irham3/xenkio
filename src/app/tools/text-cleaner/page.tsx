@@ -30,7 +30,7 @@ export default function TextCleanerPage() {
     "operatingSystem": "Any",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "description": "Remove extra spaces, duplicate lines, and clean up messy text.",
-    "featureList": ["Trim Lines", "Remove Multiple Spaces", "Remove Blank Lines", "Remove Duplicate Lines", "Tabs to Spaces"]
+    "featureList": ["Trim Lines", "Remove Multiple Spaces", "Remove Blank Lines", "Remove Consecutive Duplicate Lines", "Remove Trailing Newlines", "Tabs to Spaces"]
   };
 
   return (

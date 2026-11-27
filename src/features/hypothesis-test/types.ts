@@ -18,27 +18,17 @@ export interface TestDefinition {
     category: string;
 }
 
-export type DataInputMode = 'paste' | 'manual';
-
 export interface HypothesisTestConfig {
     testType: TestType;
     alpha: number;
     alternative: AlternativeHypothesis;
     // One-sample inputs
-    mu0: number;
-    sigma: number;
-    sigma2: number;
+    // Kept as typed text so that "-" or "0." can be entered.
+    mu0: string;
+    sigma: string;
+    sigma2: string;
     // Two-sample / paired
     pooled: boolean;
-}
-
-export interface ParsedData {
-    group1: number[];
-    group2: number[];
-    observed: number[];
-    expected: number[];
-    groups: number[][];
-    contingencyTable: number[][];
 }
 
 export interface DescriptiveStats {
@@ -64,6 +54,11 @@ export interface HypothesisTestResult {
     criticalValueLabel?: string;
     reject: boolean;
     conclusion: string;
+    effect?: { label: string; value: number };
+    interval?: { label: string; low: number; high: number };
+    warnings?: string[];
+    /** Expected counts of a contingency table. */
+    expected?: number[][];
     descriptive?: DescriptiveStats[];
     groupLabels?: string[];
     // ANOVA specifics

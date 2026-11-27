@@ -69,6 +69,7 @@ export default function HypothesisTestPage() {
             'Pearson Correlation',
             'Paste data directly from Excel',
             'Automatic descriptive statistics',
+            'Effect sizes and confidence intervals',
         ],
     };
 

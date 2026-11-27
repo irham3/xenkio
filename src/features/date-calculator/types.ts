@@ -14,16 +14,9 @@ export interface DateDifference {
     weekendsOnly: number;
 }
 
-export type DateUnit = 'days' | 'weeks' | 'months' | 'years';
+export type DateUnit = 'days' | 'weekdays' | 'weeks' | 'months' | 'years';
 
 export type DateOperation = 'add' | 'subtract';
-
-export interface DateAddSubtractInput {
-    startDate: string;
-    amount: number;
-    unit: DateUnit;
-    operation: DateOperation;
-}
 
 export interface DateAddSubtractResult {
     resultDate: Date;

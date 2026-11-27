@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useSyncExternalStore } from 'react';
 import type {
     DateCalculatorMode,
     DateDifference,
@@ -9,14 +9,20 @@ import type {
     DateAddSubtractResult,
 } from '../types';
 import {
+    MAX_AMOUNT,
     parseDateString,
+    getTodayString,
     calculateDateDifference,
     addToDate,
-    subtractFromDate,
     getDateAddSubtractResult,
 } from '../lib/date-utils';
 
+const subscribe = () => () => {};
+// Empty during the static build, so the exported HTML never carries a stale "today".
+const getServerToday = () => '';
+
 interface UseDateCalculatorReturn {
+    today: string;
     mode: DateCalculatorMode;
     setMode: (mode: DateCalculatorMode) => void;
 
@@ -25,137 +31,125 @@ interface UseDateCalculatorReturn {
     setStartDateStr: (date: string) => void;
     endDateStr: string;
     setEndDateStr: (date: string) => void;
+    includeEnd: boolean;
+    setIncludeEnd: (includeEnd: boolean) => void;
     dateDifference: DateDifference | null;
     differenceError: string | null;
-    isDifferenceCalculated: boolean;
+    isReversed: boolean;
 
     // Add/Subtract mode
     baseDateStr: string;
     setBaseDateStr: (date: string) => void;
-    amount: number;
-    setAmount: (amount: number) => void;
+    amount: string;
+    setAmount: (amount: string) => void;
     unit: DateUnit;
     setUnit: (unit: DateUnit) => void;
     operation: DateOperation;
     setOperation: (operation: DateOperation) => void;
     addSubtractResult: DateAddSubtractResult | null;
     addSubtractError: string | null;
-    isAddSubtractCalculated: boolean;
 
     resetAll: () => void;
     setToday: (target: 'start' | 'end' | 'base') => void;
 }
 
-function getTodayStr(): string {
-    return new Date().toISOString().split('T')[0];
+interface AddSubtractOutcome {
+    addSubtractResult: DateAddSubtractResult | null;
+    addSubtractError: string | null;
+}
+
+function evaluateAddSubtract(
+    baseDateStr: string,
+    amount: string,
+    unit: DateUnit,
+    operation: DateOperation
+): AddSubtractOutcome {
+    const fail = (addSubtractError: string | null) => ({ addSubtractResult: null, addSubtractError });
+    if (!baseDateStr || !amount) return fail(null);
+
+    const base = parseDateString(baseDateStr);
+    if (!base) return fail('Please enter a valid date.');
+
+    const count = Number(amount);
+    if (!Number.isInteger(count) || count < 0 || count > MAX_AMOUNT) {
+        return fail(`Amount must be a whole number from 0 to ${MAX_AMOUNT.toLocaleString('en-US')}.`);
+    }
+
+    const resultDate = addToDate(base, operation === 'add' ? count : -count, unit);
+    if (!resultDate) return fail('The result is outside the years 1 to 9999.');
+
+    return { addSubtractResult: getDateAddSubtractResult(resultDate), addSubtractError: null };
 }
 
 export function useDateCalculator(): UseDateCalculatorReturn {
     const [mode, setMode] = useState<DateCalculatorMode>('difference');
+    const today = useSyncExternalStore(subscribe, getTodayString, getServerToday);
 
     // Difference mode state
-    const [startDateStr, setStartDateStr] = useState<string>('');
-    const [endDateStr, setEndDateStr] = useState<string>('');
+    const [startDateStr, setStartDateStr] = useState('');
+    const [endDateStr, setEndDateStr] = useState('');
+    const [includeEnd, setIncludeEnd] = useState(false);
 
-    // Add/Subtract mode state
-    const [baseDateStr, setBaseDateStr] = useState<string>(getTodayStr());
-    const [amount, setAmount] = useState<number>(30);
+    // Add/Subtract mode state; a null base date means "follow today"
+    const [customBase, setCustomBase] = useState<string | null>(null);
+    const [amount, setAmount] = useState('30');
     const [unit, setUnit] = useState<DateUnit>('days');
     const [operation, setOperation] = useState<DateOperation>('add');
+    const baseDateStr = customBase ?? today;
 
-    // Compute difference
-    const { dateDifference, differenceError } = useMemo(() => {
-        if (!startDateStr || !endDateStr) {
-            return { dateDifference: null, differenceError: null };
-        }
+    const { dateDifference, differenceError, isReversed } = useMemo(() => {
+        const empty = { dateDifference: null, differenceError: null, isReversed: false };
+        if (!startDateStr || !endDateStr) return empty;
 
         const start = parseDateString(startDateStr);
         const end = parseDateString(endDateStr);
+        if (!start || !end) return { ...empty, differenceError: 'Please enter valid dates.' };
 
-        if (!start || !end) {
-            return {
-                dateDifference: null,
-                differenceError: 'Please enter valid dates.',
-            };
-        }
+        return {
+            ...empty,
+            dateDifference: calculateDateDifference(start, end, includeEnd),
+            isReversed: start > end,
+        };
+    }, [startDateStr, endDateStr, includeEnd]);
 
-        const diff = calculateDateDifference(start, end);
-        return { dateDifference: diff, differenceError: null };
-    }, [startDateStr, endDateStr]);
-
-    // Compute add/subtract
-    const { addSubtractResult, addSubtractError } = useMemo(() => {
-        if (!baseDateStr) {
-            return { addSubtractResult: null, addSubtractError: null };
-        }
-
-        const base = parseDateString(baseDateStr);
-
-        if (!base) {
-            return {
-                addSubtractResult: null,
-                addSubtractError: 'Please enter a valid date.',
-            };
-        }
-
-        if (amount < 0) {
-            return {
-                addSubtractResult: null,
-                addSubtractError: 'Amount must be a positive number.',
-            };
-        }
-
-        const resultDate =
-            operation === 'add'
-                ? addToDate(base, amount, unit)
-                : subtractFromDate(base, amount, unit);
-
-        const result = getDateAddSubtractResult(resultDate);
-        return { addSubtractResult: result, addSubtractError: null };
-    }, [baseDateStr, amount, unit, operation]);
-
-    const isDifferenceCalculated = dateDifference !== null;
-    const isAddSubtractCalculated = addSubtractResult !== null;
+    const { addSubtractResult, addSubtractError } = useMemo(
+        () => evaluateAddSubtract(baseDateStr, amount, unit, operation),
+        [baseDateStr, amount, unit, operation]
+    );
 
     const resetAll = useCallback(() => {
         setStartDateStr('');
         setEndDateStr('');
-        setBaseDateStr(getTodayStr());
-        setAmount(30);
+        setIncludeEnd(false);
+        setCustomBase(null);
+        setAmount('30');
         setUnit('days');
         setOperation('add');
     }, []);
 
     const setToday = useCallback(
         (target: 'start' | 'end' | 'base') => {
-            const today = getTodayStr();
-            switch (target) {
-                case 'start':
-                    setStartDateStr(today);
-                    break;
-                case 'end':
-                    setEndDateStr(today);
-                    break;
-                case 'base':
-                    setBaseDateStr(today);
-                    break;
-            }
+            const setters = { start: setStartDateStr, end: setEndDateStr, base: setCustomBase };
+            setters[target](getTodayString());
         },
         []
     );
 
     return {
+        today,
         mode,
         setMode,
         startDateStr,
         setStartDateStr,
         endDateStr,
         setEndDateStr,
+        includeEnd,
+        setIncludeEnd,
         dateDifference,
         differenceError,
-        isDifferenceCalculated,
+        isReversed,
         baseDateStr,
-        setBaseDateStr,
+        setBaseDateStr: setCustomBase,
         amount,
         setAmount,
         unit,
@@ -164,7 +158,6 @@ export function useDateCalculator(): UseDateCalculatorReturn {
         setOperation,
         addSubtractResult,
         addSubtractError,
-        isAddSubtractCalculated,
         resetAll,
         setToday,
     };

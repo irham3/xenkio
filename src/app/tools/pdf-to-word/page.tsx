@@ -9,11 +9,11 @@ const slug = 'pdf-to-word';
 
 export const metadata: Metadata = {
     title: 'PDF to Word Converter Online Free - Convert PDF to Editable DOCX',
-    description: 'Convert PDF to Word documents online for free. Preserve text formatting, headings, and paragraph structure. Fast, private, browser-based conversion.',
+    description: 'Convert PDF to Word documents online for free. Keeps bold, italic, font sizes and tables, with OCR for scanned pages. Your file stays on your device.',
     keywords: ['pdf to word', 'convert pdf to docx', 'pdf converter', 'pdf to word online', 'free pdf converter', 'pdf to editable word'],
     openGraph: {
         title: 'PDF to Word Converter | Xenkio',
-        description: 'Convert PDF documents to editable Microsoft Word files instantly. Free, private, and preserves formatting.',
+        description: 'Convert PDF documents to editable Microsoft Word files. Free, with conversion done on your device.',
         type: 'website',
       images: [
         {
@@ -49,7 +49,8 @@ export default function PdfToWordPage() {
         "description": tool.description,
         "featureList": [
             "Convert PDF to DOCX",
-            "Preserve formatting",
+            "Keep bold, italic, font sizes and tables",
+            "OCR for scanned pages",
             "Client-side conversion"
         ]
     };

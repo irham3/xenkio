@@ -1,193 +1,131 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import {
-    PdfFile,
-    ConversionResult,
-    ConversionStatus,
-    PyodideInterface,
-    MicropipInterface
-} from '../types'
-import { extractOcrWordsFromPdf } from '../utils/ocr'
+import type { PdfFile, ConversionResult, ConversionStatus } from '../types'
+import { loadEngine } from '../utils/engine'
+import { scanPdf } from '../utils/ocr'
 
-/** Fetch a Python script from /public/scripts/ and return its text. */
-async function fetchPythonScript(path: string): Promise<string> {
-    const response = await fetch(path);
-    if (!response.ok) {
-        throw new Error(`Failed to fetch ${path}: ${response.statusText}`);
-    }
-    return response.text();
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const INPUT_PATH = '/tmp/input.pdf'
+const OUTPUT_PATH = '/tmp/output.docx'
+
+/** Python errors arrive as a full traceback; the last line is the useful part. */
+function describeError(err: unknown, fallback: string): string {
+    if (!(err instanceof Error)) return fallback
+    return err.message.trim().split('\n').pop() || fallback
 }
 
 export function usePdfToWord() {
-    const [status, setStatus] = useState<ConversionStatus>('idle')
+    const [engine, setEngine] = useState<'loading' | 'ready' | 'error'>('loading')
+    const [engineError, setEngineError] = useState<string | null>(null)
+    const [job, setJob] = useState<'idle' | 'processing' | 'completed' | 'error'>('idle')
     const [progress, setProgress] = useState(0)
-    const [error, setError] = useState<string | null>(null)
+    const [jobError, setJobError] = useState<string | null>(null)
     const [result, setResult] = useState<ConversionResult | null>(null)
-    
-    const pyodideRef = useRef<PyodideInterface | null>(null);
-
-    const initPyodide = useCallback(async () => {
-        if (pyodideRef.current) return;
-
-        try {
-            setStatus('loading_pyodide');
-
-            if (!(window as unknown as { loadPyodide: unknown }).loadPyodide) {
-                await new Promise<void>((resolve, reject) => {
-                    const script = document.createElement('script');
-                    script.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js';
-                    script.onload = () => resolve();
-                    script.onerror = () => reject(new Error('Failed to load Pyodide script'));
-                    document.body.appendChild(script);
-                });
-            }
-
-            const pyodide = await (window as unknown as { loadPyodide: () => Promise<PyodideInterface> }).loadPyodide();
-            pyodideRef.current = pyodide;
-
-            setStatus('installing_deps');
-            await pyodide.loadPackage('micropip');
-            const micropip = pyodide.pyimport('micropip') as MicropipInterface;
-
-            // Install dependencies manually, avoiding pypdfium2 which lacks a Wasm wheel
-            await micropip.install(['pdfminer.six', 'Pillow', 'python-docx', 'pypdf']);
-            // Install pdfplumber without its dependencies
-            await pyodide.runPythonAsync(`
-                import micropip
-                await micropip.install('pdfplumber', deps=False)
-            `);
-
-            // Fetch & run the converter module
-            const converterScript = await fetchPythonScript('/scripts/pdf-to-word/converter.py');
-            pyodide.runPython(converterScript);
-
-            setStatus('ready');
-        } catch (err) {
-            console.error('Pyodide initialization error:', err);
-            setError(err instanceof Error ? err.message : 'Failed to initialize Pyodide environment.');
-            setStatus('error');
-        }
-    }, []);
+    const abortRef = useRef<AbortController | null>(null)
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            initPyodide();
-        }, 0);
-        return () => clearTimeout(timer);
-    }, [initPyodide]);
-
-    const convertToWord = useCallback(async (pdfFile: PdfFile, enableOcr: boolean = false): Promise<void> => {
-        if (!pyodideRef.current) {
-            setError("Python environment is not ready.");
-            setStatus('error');
-            return;
+        let mounted = true
+        loadEngine().then(
+            () => { if (mounted) setEngine('ready') },
+            (err: unknown) => {
+                console.error('Pyodide initialization error:', err)
+                if (!mounted) return
+                setEngineError(describeError(err, 'Failed to load the converter.'))
+                setEngine('error')
+            }
+        )
+        return () => {
+            mounted = false
+            abortRef.current?.abort()
         }
+    }, [])
 
-        setStatus('processing');
-        setProgress(20);
-        setError(null);
-        setResult(null);
+    const convertToWord = useCallback(async (pdfFile: PdfFile, ocrLanguages: string | null) => {
+        abortRef.current?.abort()
+        const controller = new AbortController()
+        abortRef.current = controller
+        const { signal } = controller
 
-        const pyodide = pyodideRef.current;
-        const inputPath = '/tmp/' + pdfFile.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-        const outputPath = inputPath.replace(/\.pdf$/i, '.docx');
+        setJob('processing')
+        setProgress(5)
+        setJobError(null)
+        setResult(null)
 
         try {
-            // Write PDF file to virtual filesystem
-            const uint8Array = new Uint8Array(pdfFile.arrayBuffer);
-            pyodide.FS.writeFile(inputPath, uint8Array);
+            // Retries the download if the first attempt failed.
+            const pyodide = await loadEngine()
+            signal.throwIfAborted()
+            setEngine('ready')
+            setEngineError(null)
 
-            if (enableOcr) {
-                setStatus('processing');
-                setProgress(10);
-                
-                try {
-                    // Blob URL for pdf.js to read
-                    const blob = new Blob([uint8Array], { type: 'application/pdf' });
-                    const blobUrl = URL.createObjectURL(blob);
-                    const ocrWords = await extractOcrWordsFromPdf(blobUrl, (p) => {
-                        setProgress(10 + p * 0.4); // 10% to 50%
-                    });
-                    URL.revokeObjectURL(blobUrl);
-                    
-                    // Expose to window for Pyodide
-                    (window as unknown as { ocrWordsJson: string }).ocrWordsJson = JSON.stringify(ocrWords);
-                } catch (err) {
-                    console.error("OCR Failed:", err);
-                    (window as unknown as { ocrWordsJson: string }).ocrWordsJson = "{}";
+            const input = new Uint8Array(pdfFile.arrayBuffer)
+            const scan = await scanPdf(input, ocrLanguages, signal, (fraction) => {
+                setProgress(Math.round(10 + fraction * 50))
+            })
+            signal.throwIfAborted()
+            setProgress(70)
+            // The Python step runs on the main thread: let the progress paint first.
+            await new Promise((resolve) => setTimeout(resolve, 50))
+
+            pyodide.FS.writeFile(INPUT_PATH, input)
+            pyodide.globals.set('ocr_json', JSON.stringify(scan.lines))
+            try {
+                await pyodide.runPythonAsync(
+                    `import json\nconvert_pdf_to_word('${INPUT_PATH}', '${OUTPUT_PATH}', json.loads(ocr_json))`
+                )
+                signal.throwIfAborted()
+                setResult({
+                    blob: new Blob([pyodide.FS.readFile(OUTPUT_PATH)], { type: DOCX_MIME }),
+                    fileName: pdfFile.name.replace(/\.pdf$/i, '') + '.docx',
+                    pageCount: pdfFile.pageCount,
+                    unreadScannedPages: ocrLanguages ? 0 : scan.scannedPages,
+                })
+            } finally {
+                for (const path of [INPUT_PATH, OUTPUT_PATH]) {
+                    try {
+                        pyodide.FS.unlink(path)
+                    } catch {
+                        // The file was never written.
+                    }
                 }
-            } else {
-                (window as unknown as { ocrWordsJson: string }).ocrWordsJson = "{}";
-                setProgress(50);
             }
 
-            // Run conversion (async to avoid blocking UI)
-            const resultStr = await pyodide.runPythonAsync(`
-                import js
-                import json
-                
-                ocr_words = json.loads(js.window.ocrWordsJson)
-                convert_pdf_to_word('${inputPath}', '${outputPath}', ocr_words)
-            `) as string;
-
-            setProgress(80);
-
-            // Read the output docx
-            const outputData = pyodide.FS.readFile(outputPath);
-            const blob = new Blob([outputData as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-            
-            // Clean up virtual filesystem
-            try { pyodide.FS.unlink(inputPath); } catch {}
-            try { pyodide.FS.unlink(outputPath); } catch {}
-
-            let wordCount = 0;
-            if (resultStr && !isNaN(parseInt(resultStr))) {
-                wordCount = parseInt(resultStr);
-            }
-
-            setResult({
-                blob,
-                fileName: pdfFile.name.replace(/\.pdf$/i, '') + '.docx',
-                pageCount: pdfFile.pageCount,
-                wordCount
-            });
-
-            setProgress(100);
-            setStatus('completed');
+            setProgress(100)
+            setJob('completed')
         } catch (err: unknown) {
-            console.error('Conversion error:', err);
-            setError(err instanceof Error ? err.message : 'Conversion failed');
-            setStatus('error');
-            
-            // Clean up on error
-            try { pyodide.FS.unlink(inputPath); } catch {}
-            try { pyodide.FS.unlink(outputPath); } catch {}
+            if (signal.aborted) return
+            console.error('Conversion error:', err)
+            setJobError(describeError(err, 'Conversion failed.'))
+            setJob('error')
         }
-    }, []);
+    }, [])
 
-    const downloadResult = useCallback(async () => {
-        if (!result) return;
-        const url = URL.createObjectURL(result.blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = result.fileName;
-        a.click();
-        URL.revokeObjectURL(url);
-    }, [result]);
+    const downloadResult = useCallback(() => {
+        if (!result) return
+        const url = URL.createObjectURL(result.blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = result.fileName
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(url), 0)
+    }, [result])
 
     const reset = useCallback(() => {
-        setStatus('ready');
-        setProgress(0);
-        setError(null);
-        setResult(null);
-    }, []);
+        abortRef.current?.abort()
+        setJob('idle')
+        setProgress(0)
+        setJobError(null)
+        setResult(null)
+    }, [])
+
+    const status: ConversionStatus = job === 'idle' ? engine : job
 
     return {
         convertToWord,
         downloadResult,
         status,
         progress,
-        error,
+        error: jobError ?? engineError,
         result,
         reset
-    };
+    }
 }

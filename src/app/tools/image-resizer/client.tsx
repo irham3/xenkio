@@ -6,6 +6,7 @@ import { ImageEditor } from '@/features/image-resizer/components/image-editor';
 import { ResizeControls } from '@/features/image-resizer/components/resize-controls';
 import { Button } from '@/components/ui/button';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 
 export default function ImageResizerClient() {
     const {
@@ -14,33 +15,40 @@ export default function ImageResizerClient() {
         updateConfig,
         handleFileSelect,
         imgRef,
-        // previewCanvasRef, // Not showing preview canvas on UI, just using it for logic
         crop,
         setCrop,
         completedCrop,
         setCompletedCrop,
         generateFinalImage,
         previewUrl,
-        reset
+        reset,
+        clear
     } = useImageResizer();
 
     const [isCropping, setIsCropping] = useState(false);
 
     const handleClear = () => {
-        window.location.reload(); // Simple clear for now
+        setIsCropping(false);
+        clear();
     };
 
     const handleDownload = async () => {
-        const blob = await generateFinalImage();
-        if (blob) {
+        try {
+            const blob = await generateFinalImage();
+            if (!blob) throw new Error('Empty canvas');
+            const baseName = imageState.file?.name.replace(/\.[^/.]+$/, '') || 'image';
+            const ext = config.format === 'jpeg' ? 'jpg' : config.format;
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `resized-image.${config.format}`;
+            a.download = `${baseName}-${config.width}x${config.height}.${ext}`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
+        } catch (e) {
+            console.error(e);
+            toast.error('Could not create the resized image');
         }
     };
 

@@ -45,7 +45,9 @@ export default function HmacGeneratorPage() {
         },
         "description": tool.description,
         "featureList": [
-            "Support for MD5, SHA-1, SHA-256, SHA-512",
+            "Support for MD5, SHA-1, SHA-2, SHA3-256 and RIPEMD-160",
+            "Text, hex or Base64 secret keys",
+            "Signature verification",
             "Hex and Base64 output",
             "Client-side processing (Secure)",
             "Instant results"

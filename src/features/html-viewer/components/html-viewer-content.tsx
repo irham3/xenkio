@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef, useCallback, useEffect, type KeyboardEvent } from 'react';
-import { Code, Eye, ArrowsClockwise, Plus, X, Pencil, Columns, Rows, Lightning, LightningSlash, ArrowCounterClockwise, CaretDown, FileCode, FileText, BracketsCurly, Check } from '@phosphor-icons/react/dist/ssr';
+import { useState, useRef, useCallback, useEffect, type ChangeEvent, type KeyboardEvent } from 'react';
+import { Code, Eye, ArrowsClockwise, Plus, X, Pencil, Columns, Rows, Lightning, LightningSlash, ArrowCounterClockwise, CaretDown, FileCode, FileText, BracketsCurly, Check, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useHtmlViewer } from '../hooks/use-html-viewer';
 import type { FileType } from '../types';
@@ -24,6 +25,11 @@ const FILE_TYPE_PLACEHOLDER: Record<FileType, string> = {
     js: 'console.log("Hello!");',
 };
 
+const FILE_TYPES: FileType[] = ['html', 'css', 'js'];
+
+// Larger files would exceed localStorage and make the editor unusable.
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+
 const FILE_TYPE_LABELS: Record<FileType, string> = {
     html: 'HTML',
     css: 'CSS',
@@ -39,7 +45,8 @@ function FileTypeIcon({ type, className }: { type: FileType; className?: string 
 export function HtmlViewerContent() {
     const {
         state,
-        previewDoc,
+        preview,
+        source,
         activeFile,
         renamingFileId,
         setRenamingFileId,
@@ -67,7 +74,7 @@ export function HtmlViewerContent() {
     useEffect(() => {
         if (!showAddMenu) return;
         const handler = (e: MouseEvent) => {
-            if (addMenuRef.current && !addMenuRef.current.contains(e.target as Node)) {
+            if (e.target instanceof Node && !addMenuRef.current?.contains(e.target)) {
                 setShowAddMenu(false);
             }
         };
@@ -120,7 +127,8 @@ export function HtmlViewerContent() {
 
     const handleEditorKeyDown = useCallback(
         (e: KeyboardEvent<HTMLTextAreaElement>) => {
-            if (e.key === 'Tab') {
+            // Shift+Tab is left alone so keyboard users can leave the editor.
+            if (e.key === 'Tab' && !e.shiftKey) {
                 e.preventDefault();
                 const ta = e.currentTarget;
                 const start = ta.selectionStart;
@@ -158,6 +166,36 @@ export function HtmlViewerContent() {
             setTimeout(() => setShowResetConfirm(false), 3000);
         }
     }, [showResetConfirm, resetToDefault]);
+
+    const handleOpenFile = async (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        if (file.size > MAX_FILE_BYTES) {
+            toast.error('Files larger than 2 MB are not supported');
+            return;
+        }
+        try {
+            handleEditorChange(await file.text());
+        } catch {
+            toast.error('Could not read the file');
+        }
+    };
+
+    const handleDownload = () => {
+        const url = URL.createObjectURL(new Blob([source], { type: 'text/html' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'page.html';
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
+    const handleDeleteFile = (id: string, name: string, content: string) => {
+        if (!content.trim() || window.confirm(`Delete ${name}? Its code cannot be recovered.`)) {
+            deleteFile(id);
+        }
+    };
 
     const isHorizontal = state.previewLayout === 'horizontal';
     const editorValue =
@@ -250,6 +288,28 @@ export function HtmlViewerContent() {
                     </div>
 
                     <div className="flex items-center gap-2">
+                        <label
+                            title="Load a file into the current editor"
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all border bg-white text-gray-500 border-gray-200 hover:bg-gray-50 cursor-pointer focus-within:ring-2 focus-within:ring-primary-500/30"
+                        >
+                            <UploadSimple className="w-3.5 h-3.5"  weight="duotone"/>
+                            Open
+                            <input
+                                type="file"
+                                accept=".html,.htm,.css,.js,.svg,.txt"
+                                onChange={handleOpenFile}
+                                className="sr-only"
+                            />
+                        </label>
+                        <button
+                            onClick={handleDownload}
+                            title="Download as a single HTML file"
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all border bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
+                        >
+                            <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
+                            Download
+                        </button>
+
                         {/* Manual refresh button (always visible, highlighted when auto is off) */}
                         <button
                             onClick={manualRefresh}
@@ -373,7 +433,7 @@ export function HtmlViewerContent() {
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    deleteFile(file.id);
+                                                    handleDeleteFile(file.id, file.name, file.content);
                                                 }}
                                                 className="opacity-0 group-hover/tab:opacity-100 p-0.5 rounded hover:bg-error-900 hover:text-error-400 transition-all text-gray-400"
                                                 title="Delete file"
@@ -397,7 +457,7 @@ export function HtmlViewerContent() {
 
                                     {showAddMenu && (
                                         <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1 min-w-[150px]">
-                                            {(['html', 'css', 'js'] as FileType[]).map((type) => (
+                                            {FILE_TYPES.map((type) => (
                                                 <button
                                                     key={type}
                                                     onClick={() => handleAddFile(type)}
@@ -467,9 +527,11 @@ export function HtmlViewerContent() {
                         </div>
 
                         {/* iframe */}
+                        {/* Never add allow-same-origin: the code must not reach this site's data. */}
                         <iframe
-                            srcDoc={previewDoc}
-                            sandbox="allow-scripts"
+                            key={preview.version}
+                            srcDoc={preview.doc}
+                            sandbox="allow-scripts allow-modals allow-forms"
                             className="flex-1 min-h-[380px] w-full bg-white border-0"
                             title="HTML Preview"
                         />
@@ -482,7 +544,7 @@ export function HtmlViewerContent() {
                         <kbd className="px-1.5 py-0.5 text-[11px] bg-gray-100 border border-gray-200 rounded font-mono">
                             Tab
                         </kbd>{' '}
-                        inserts 2 spaces &nbsp;&middot;&nbsp; Double-click a tab to rename
+                        inserts 2 spaces (Shift+Tab leaves the editor) &nbsp;&middot;&nbsp; Double-click a tab to rename
                     </p>
                     {state.viewMode === 'multi' && (
                         <p className="text-xs text-gray-400">

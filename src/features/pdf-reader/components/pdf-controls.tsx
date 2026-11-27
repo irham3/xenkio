@@ -33,11 +33,13 @@ export function PdfControls({
     onToggleFullscreen,
     onReset,
 }: PdfControlsProps) {
-    function handlePageInput(e: React.ChangeEvent<HTMLInputElement>): void {
-        const value = parseInt(e.target.value, 10);
+    // Committed on Enter or blur, so the field can be cleared while typing.
+    function commitPageInput(input: HTMLInputElement): void {
+        const value = parseInt(input.value, 10);
         if (!isNaN(value)) {
             onGoToPage(value);
         }
+        input.value = String(isNaN(value) ? currentPage : Math.max(1, Math.min(value, totalPages)));
     }
 
     return (
@@ -58,8 +60,12 @@ export function PdfControls({
                         type="number"
                         min={1}
                         max={totalPages}
-                        value={currentPage}
-                        onChange={handlePageInput}
+                        key={currentPage}
+                        defaultValue={currentPage}
+                        onBlur={(e) => commitPageInput(e.currentTarget)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') commitPageInput(e.currentTarget);
+                        }}
                         className="w-12 text-center border border-gray-200 rounded-md py-1 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent"
                         aria-label="Current page"
                     />
@@ -104,16 +110,15 @@ export function PdfControls({
             <div className="flex items-center gap-2">
                 <button
                     onClick={onToggleGesture}
-                    disabled={isGestureLoading}
+                    aria-pressed={isGestureActive}
                     className={`
                         flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all
                         ${isGestureActive
                             ? 'bg-primary-600 text-white shadow-primary hover:bg-primary-700'
                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'
                         }
-                        disabled:opacity-50 disabled:cursor-not-allowed
                     `}
-                    aria-label={isGestureActive ? 'Disable gesture control' : 'Enable gesture control'}
+                    aria-label={isGestureLoading ? 'Cancel loading gesture control' : isGestureActive ? 'Disable gesture control' : 'Enable gesture control'}
                 >
                     {isGestureLoading ? (
                         <CircleNotch className="w-4 h-4 animate-spin"  weight="duotone"/>
@@ -122,7 +127,7 @@ export function PdfControls({
                     )}
                     <span className="hidden sm:inline">
                         {isGestureLoading
-                            ? 'Loading AI...'
+                            ? 'Cancel loading'
                             : isGestureActive
                                 ? 'Gesture On'
                                 : 'Gesture'}
@@ -144,7 +149,8 @@ export function PdfControls({
                 <button
                     onClick={onReset}
                     className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-                    aria-label="Reset reader"
+                    aria-label="Close this PDF"
+                    title="Close this PDF"
                 >
                     <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
                 </button>

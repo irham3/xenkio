@@ -1,15 +1,29 @@
 'use client';
 
-import { X, CaretLeft, CaretRight } from '@phosphor-icons/react/dist/ssr';
+import { useEffect, useRef } from 'react';
+import { X, CaretLeft, CaretRight, HandPalm, Lightbulb, Ruler } from '@phosphor-icons/react/dist/ssr';
+import type { Icon } from '@phosphor-icons/react';
 
 interface GestureGuideProps {
     onClose: () => void;
 }
 
 export function GestureGuide({ onClose }: GestureGuideProps) {
+    const dialogRef = useRef<HTMLDialogElement>(null);
+
+    // A modal dialog brings focus handling and Escape with it.
+    useEffect(() => {
+        dialogRef.current?.showModal();
+    }, []);
+
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-            <div className="relative w-full max-w-lg mx-4 bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+        <dialog
+            ref={dialogRef}
+            onClose={onClose}
+            aria-labelledby="gesture-guide-title"
+            className="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+        >
+            <div className="relative w-full bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 {/* Close button */}
                 <button
                     onClick={onClose}
@@ -22,7 +36,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                 {/* Header */}
                 <div className="px-6 pt-6 pb-4">
                     <p className="text-xs font-bold uppercase tracking-wider text-primary-600 mb-1">Gesture Control</p>
-                    <h2 className="text-xl font-bold text-gray-900">How to Navigate with Gestures</h2>
+                    <h2 id="gesture-guide-title" className="text-xl font-bold text-gray-900">How to Navigate with Gestures</h2>
                     <p className="text-sm text-gray-500 mt-1">Hold your hand up to the camera and swipe to flip pages</p>
                 </div>
 
@@ -111,17 +125,17 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                 <div className="px-6 py-4">
                     <div className="grid grid-cols-3 gap-3">
                         <TipCard
-                            emoji="💡"
+                            icon={Lightbulb}
                             title="Good Lighting"
                             description="Ensure your face and hand are well-lit"
                         />
                         <TipCard
-                            emoji="📏"
+                            icon={Ruler}
                             title="Arm Distance"
                             description="Keep hand 30-60 cm from the camera"
                         />
                         <TipCard
-                            emoji="🖐️"
+                            icon={HandPalm}
                             title="Open Palm"
                             description="Spread fingers for best detection"
                         />
@@ -160,16 +174,23 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                     :global(.animate-swipe-left) {
                         animation: swipeLeft 2s ease-in-out 0.5s infinite;
                     }
+                    @media (prefers-reduced-motion: reduce) {
+                        :global(.animate-swipe-right),
+                        :global(.animate-swipe-left) {
+                            animation: none;
+                            transform: translate(60px, 50px);
+                        }
+                    }
                 `}</style>
             </div>
-        </div>
+        </dialog>
     );
 }
 
-function TipCard({ emoji, title, description }: { emoji: string; title: string; description: string }) {
+function TipCard({ icon: TipIcon, title, description }: { icon: Icon; title: string; description: string }) {
     return (
         <div className="flex flex-col items-center text-center p-3 rounded-xl bg-gray-50 border border-gray-100">
-            <span className="text-lg mb-1.5">{emoji}</span>
+            <TipIcon className="w-5 h-5 mb-1.5 text-primary-600" weight="duotone" />
             <h4 className="text-[11px] font-bold text-gray-900 mb-0.5">{title}</h4>
             <p className="text-[10px] text-gray-500 leading-snug">{description}</p>
         </div>

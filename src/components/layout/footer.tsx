@@ -14,10 +14,8 @@ export function Footer() {
           {/* Brand column */}
           <div className="max-w-sm">
             <Link href="/" className="flex items-center gap-3 mb-5">
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-linear-to-br from-primary-400 to-primary-600">
-                <XenkioLogo className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-xl font-bold text-white">Xenkio</span>
+              <XenkioLogo className="w-7 h-7 text-primary-400" />
+              <span className="text-xl font-semibold text-white">Xenkio</span>
             </Link>
             <p className="text-gray-400 text-[15px] leading-relaxed mb-6">
               Free browser-based tools that process everything locally. Your files never leave your device.

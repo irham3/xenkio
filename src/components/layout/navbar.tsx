@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ListBullets, X, MagnifyingGlass, CaretDown } from '@phosphor-icons/react/dist/ssr';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
-import ShinyText from '@/components/reactbits/shiny-text';
 import dynamic from 'next/dynamic';
 
 const SearchModal = dynamic(() => import('./search-modal').then(mod => mod.SearchModal), {
@@ -113,18 +112,9 @@ export function Navbar() {
           <div className="relative h-18 flex items-center">
             {/* Logo - Left aligned */}
             <div className="flex items-center gap-2 shrink-0 z-10">
-              <Link href="/" className="flex items-center gap-3 group">
-                <div className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-linear-to-br from-primary-500 to-primary-700 shadow-md shadow-primary-500/20 group-hover:shadow-lg group-hover:shadow-primary-500/30 transition-shadow duration-300">
-                  <XenkioLogo className="w-4 h-4 text-white" />
-                </div>
-                <ShinyText
-                  text="Xenkio"
-                  disabled={false}
-                  speed={3}
-                  className="text-xl font-bold tracking-tight"
-                  color="#111827"
-                  shineColor="#0EA5E9"
-                />
+              <Link href="/" className="flex items-center gap-2.5">
+                <XenkioLogo className="w-7 h-7 text-primary-600" />
+                <span className="text-xl font-semibold tracking-tight text-gray-950">Xenkio</span>
               </Link>
             </div>
 

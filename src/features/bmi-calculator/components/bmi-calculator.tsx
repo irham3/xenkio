@@ -5,7 +5,7 @@ import { Scales, Pulse, TrendDown, TrendUp, Minus, Heart } from '@phosphor-icons
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useBmiCalculator } from '../hooks/use-bmi-calculator';
-import { lbsToKg, kgToLbs } from '../lib/bmi-utils';
+import { kgToLbs } from '../lib/bmi-utils';
 import { cn } from '@/lib/utils';
 import type { BmiUnit } from '../types';
 
@@ -21,7 +21,7 @@ function BmiGauge({ bmi }: { bmi: number }) {
     const markerPct = (clamped / 40) * 100;
 
     return (
-        <div className="space-y-2">
+        <div role="img" aria-label={`BMI ${bmi.toFixed(1)} on a scale from 0 to 40 and above`} className="space-y-2">
             <div className="relative h-5 rounded-full overflow-visible">
                 <div className="flex h-full rounded-full overflow-hidden">
                     {GAUGE_SEGMENTS.map((seg) => (
@@ -44,12 +44,18 @@ function BmiGauge({ bmi }: { bmi: number }) {
                 </motion.div>
             </div>
             {/* Labels */}
-            <div className="flex justify-between text-[10px] text-gray-500 font-medium">
-                <span>0</span>
-                <span>18.5</span>
-                <span>25</span>
-                <span>30</span>
-                <span>40+</span>
+            <div className="relative h-4 text-[10px] text-gray-500 font-medium">
+                <span className="absolute left-0">0</span>
+                {[18.5, 25, 30].map((tick) => (
+                    <span
+                        key={tick}
+                        className="absolute -translate-x-1/2"
+                        style={{ left: `${(tick / 40) * 100}%` }}
+                    >
+                        {tick}
+                    </span>
+                ))}
+                <span className="absolute right-0">40+</span>
             </div>
             <div className="flex gap-1 flex-wrap mt-1">
                 {[
@@ -103,6 +109,8 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
     );
 }
 
+const UNITS: BmiUnit[] = ['metric', 'imperial'];
+
 function UnitToggle({
     unit,
     onChange,
@@ -112,9 +120,11 @@ function UnitToggle({
 }) {
     return (
         <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1 w-fit">
-            {(['metric', 'imperial'] as BmiUnit[]).map((u) => (
+            {UNITS.map((u) => (
                 <button
                     key={u}
+                    type="button"
+                    aria-pressed={unit === u}
                     onClick={() => onChange(u)}
                     className={cn(
                         'px-3 py-1.5 text-xs font-semibold rounded-md transition-all capitalize',
@@ -144,39 +154,29 @@ export function BmiCalculator() {
         setWeight,
         result,
         healthyWeightRange,
-        isCalculated,
+        weightGoal,
+        error,
         reset,
     } = useBmiCalculator();
 
-    const weightToGoal = (() => {
-        if (!result || !healthyWeightRange) return null;
-        if (result.category === 'normal') return null;
+    const isCalculated = result !== null;
 
-        if (result.category === 'underweight') {
-            const currentKg = unit === 'metric' ? parseFloat(weight) : lbsToKg(parseFloat(weight));
-            const diffKg = healthyWeightRange.min - currentKg;
-            const amount = unit === 'metric' ? diffKg : kgToLbs(diffKg);
-            return {
-                amount: Math.abs(amount).toFixed(1),
-                direction: 'gain' as const,
-                unit: unit === 'metric' ? 'kg' : 'lbs',
-            };
-        }
-
-        const currentKg = unit === 'metric' ? parseFloat(weight) : lbsToKg(parseFloat(weight));
-        const diffKg = currentKg - healthyWeightRange.max;
-        const amount = unit === 'metric' ? diffKg : kgToLbs(diffKg);
-        return {
-            amount: Math.abs(amount).toFixed(1),
-            direction: 'lose' as const,
-            unit: unit === 'metric' ? 'kg' : 'lbs',
-        };
-    })();
+    const unitLabel = unit === 'metric' ? 'kg' : 'lbs';
+    const inUnit = (kg: number) => (unit === 'metric' ? kg : kgToLbs(kg)).toFixed(1);
+    const weightToGoal = weightGoal
+        ? { direction: weightGoal.direction, amount: inUnit(weightGoal.kg), unit: unitLabel }
+        : null;
+    const fieldA11y = {
+        'aria-invalid': error !== null,
+        'aria-describedby': error ? 'bmi-error' : undefined,
+        inputMode: 'decimal',
+        step: 'any',
+    } satisfies React.InputHTMLAttributes<HTMLInputElement>;
 
     return (
         <div className="w-full space-y-6">
             {/* Unit Toggle */}
-            <UnitToggle unit={unit} onChange={(u) => { setUnit(u); reset(); }} />
+            <UnitToggle unit={unit} onChange={setUnit} />
 
             {/* Main Card */}
             <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
@@ -186,13 +186,17 @@ export function BmiCalculator() {
                         <div className="space-y-5">
                             {/* Height */}
                             <div className="space-y-2">
-                                <Label className="text-sm font-semibold text-gray-800">
+                                <Label
+                                    htmlFor={unit === 'metric' ? 'height-cm' : 'height-ft'}
+                                    className="text-sm font-semibold text-gray-800"
+                                >
                                     Height
                                 </Label>
                                 {unit === 'metric' ? (
                                     <div className="relative">
                                         <Input
                                             id="height-cm"
+                                            {...fieldA11y}
                                             type="number"
                                             min={1}
                                             max={300}
@@ -210,8 +214,10 @@ export function BmiCalculator() {
                                         <div className="relative flex-1">
                                             <Input
                                                 id="height-ft"
+                                                aria-label="Height, feet"
+                                                {...fieldA11y}
                                                 type="number"
-                                                min={1}
+                                                min={0}
                                                 max={9}
                                                 placeholder="5"
                                                 value={heightFt}
@@ -225,6 +231,8 @@ export function BmiCalculator() {
                                         <div className="relative flex-1">
                                             <Input
                                                 id="height-in"
+                                                aria-label="Height, inches"
+                                                {...fieldA11y}
                                                 type="number"
                                                 min={0}
                                                 max={11}
@@ -243,12 +251,13 @@ export function BmiCalculator() {
 
                             {/* Weight */}
                             <div className="space-y-2">
-                                <Label className="text-sm font-semibold text-gray-800">
+                                <Label htmlFor="weight" className="text-sm font-semibold text-gray-800">
                                     Weight
                                 </Label>
                                 <div className="relative">
                                     <Input
                                         id="weight"
+                                        {...fieldA11y}
                                         type="number"
                                         min={1}
                                         max={unit === 'metric' ? 500 : 1100}
@@ -263,6 +272,17 @@ export function BmiCalculator() {
                                 </div>
                             </div>
 
+                            {error && (
+                                <p id="bmi-error" role="alert" className="text-xs font-medium text-error-600">
+                                    {error}
+                                </p>
+                            )}
+
+                            <p className="text-xs text-gray-500">
+                                BMI categories are for adults aged 20 and over. They do not apply to children,
+                                teenagers or pregnancy, and can overstate body fat in very muscular people.
+                            </p>
+
                             {/* Healthy range hint */}
                             {isCalculated && healthyWeightRange && (
                                 <motion.div
@@ -275,17 +295,16 @@ export function BmiCalculator() {
                                             Healthy weight for your height
                                         </p>
                                         <p className="text-sm font-bold text-primary-800">
-                                            {unit === 'metric'
-                                                ? `${healthyWeightRange.min} – ${healthyWeightRange.max} kg`
-                                                : `${kgToLbs(healthyWeightRange.min).toFixed(1)} – ${kgToLbs(healthyWeightRange.max).toFixed(1)} lbs`}
+                                            {inUnit(healthyWeightRange.min)} – {inUnit(healthyWeightRange.max)} {unitLabel}
                                         </p>
                                     </div>
                                 </motion.div>
                             )}
 
-                            {isCalculated && (
+                            {(heightCm || heightFt || heightIn || weight) && (
                                 <div className="pt-2">
                                     <button
+                                        type="button"
                                         onClick={reset}
                                         className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all"
                                     >
@@ -298,6 +317,7 @@ export function BmiCalculator() {
 
                     {/* Right Panel: Result */}
                     <div
+                        aria-live="polite"
                         className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col"
                         style={{ minHeight: '300px' }}
                     >
@@ -410,7 +430,7 @@ export function BmiCalculator() {
 
             {/* Stats Grid */}
             {isCalculated && result && (
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <StatCard
                         label="BMI Value"
                         value={result.bmi.toFixed(1)}
@@ -437,7 +457,7 @@ export function BmiCalculator() {
                         }
                         value={
                             result.category === 'normal'
-                                ? 'Healthy ✓'
+                                ? 'Healthy'
                                 : weightToGoal
                                   ? `${weightToGoal.amount} ${weightToGoal.unit}`
                                   : '—'
@@ -525,6 +545,7 @@ export function BmiCalculator() {
                         ].map((row) => (
                             <div
                                 key={row.label}
+                                aria-current={row.active ? 'true' : undefined}
                                 className={cn(
                                     'flex items-center justify-between px-4 py-2.5 border-b border-gray-100 last:border-0 text-sm transition-colors',
                                     row.active ? row.bg : 'hover:bg-gray-50/70'
@@ -532,7 +553,7 @@ export function BmiCalculator() {
                             >
                                 <div className="flex items-center gap-2">
                                     {row.active && (
-                                        <span className={cn('text-xs font-bold', row.color)}>▶</span>
+                                        <span aria-hidden="true" className={cn('text-xs font-bold', row.color)}>▶</span>
                                     )}
                                     <span
                                         className={cn(

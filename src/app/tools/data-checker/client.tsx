@@ -1,6 +1,7 @@
 'use client';
-// Trigger rebuild for route recognition
-import { useState, useRef, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { toast } from 'sonner';
+import { FileImport, useFileImport } from '@/features/data-verifier/components/file-import';
 import { useDataChecker } from '@/features/data-checker/hooks/use-data-checker';
 import { ReviewCard } from '@/features/data-checker/components/review-card';
 import { ItemList } from '@/features/data-checker/components/item-list';
@@ -9,7 +10,7 @@ import { SAMPLE_DATA } from '@/features/data-checker/constants';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { UploadSimple, Trash, DownloadSimple, FileXls, ArrowCounterClockwise, ClipboardText, FileText, Lightning, List, CaretRight, CheckCircle, XCircle, Confetti, Pencil, Clock } from '@phosphor-icons/react/dist/ssr';
+import { Trash, DownloadSimple, FileXls, ArrowCounterClockwise, ClipboardText, FileText, Lightning, List, CaretRight, CheckCircle, XCircle, Confetti, Pencil, Clock } from '@phosphor-icons/react/dist/ssr';
 
 export default function DataCheckerClient() {
     const {
@@ -36,7 +37,11 @@ export default function DataCheckerClient() {
     const [textInput, setTextInput] = useState('');
     const [showList, setShowList] = useState(false);
     const [forceReview, setForceReview] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [hasHeader, setHasHeader] = useState(false);
+    const fileImport = useFileImport((text, isTabular) => {
+        setTextInput(text);
+        setHasHeader(isTabular);
+    });
 
     const hasData = state.rows.length > 0;
     const isAllChecked = hasData && stats.progress === 100;
@@ -50,34 +55,18 @@ export default function DataCheckerClient() {
             .slice(0, 3);
     }, [state.rows, isAllChecked]);
 
-    const handleLoadData = () => {
-        if (textInput.trim()) {
-            loadData(textInput);
-            setForceReview(false);
+    const startReview = (input: string, header: boolean) => {
+        if (!loadData(input, header)) {
+            toast.error(header ? 'Add at least one data row below the header row.' : 'Enter at least one item.');
+            return;
         }
+        setForceReview(false);
     };
 
     const handleLoadSample = () => {
         setTextInput(SAMPLE_DATA);
-        loadData(SAMPLE_DATA);
-        setForceReview(false);
-    };
-
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const content = event.target?.result as string;
-            setTextInput(content);
-            loadData(content);
-        };
-        reader.readAsText(file);
-
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
+        setHasHeader(false);
+        startReview(SAMPLE_DATA, false);
     };
 
     const handlePaste = async () => {
@@ -85,13 +74,13 @@ export default function DataCheckerClient() {
             const text = await navigator.clipboard.readText();
             setTextInput(text);
         } catch {
-            // Clipboard API not available
+            toast.error('Clipboard access was blocked. Paste into the box with Ctrl+V or Cmd+V.');
         }
     };
 
     const handleExportCSV = () => {
         const csv = exportAsCSV();
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -101,6 +90,7 @@ export default function DataCheckerClient() {
     };
 
     const handleClearAll = () => {
+        if (!window.confirm('Delete this data and all review progress?')) return;
         clearAll();
         setTextInput('');
     };
@@ -115,6 +105,7 @@ export default function DataCheckerClient() {
                             <div className="flex flex-wrap items-center gap-2">
                                 <button
                                     onClick={() => setShowList(!showList)}
+                                    aria-expanded={showList}
                                     className={cn(
                                         'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all border',
                                         showList
@@ -164,6 +155,7 @@ export default function DataCheckerClient() {
                                     onClick={handleClearAll}
                                     className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-all"
                                     title="Clear all data"
+                                    aria-label="Clear all data"
                                 >
                                     <Trash className="w-4 h-4"  weight="duotone"/>
                                 </button>
@@ -188,25 +180,12 @@ export default function DataCheckerClient() {
                                             <ClipboardText className="w-3 h-3"  weight="duotone"/>
                                             Paste
                                         </button>
-                                        <button
-                                            onClick={() => fileInputRef.current?.click()}
-                                            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-500 hover:text-gray-700 rounded-md hover:bg-gray-100 transition-all"
-                                        >
-                                            <UploadSimple className="w-3 h-3"  weight="duotone"/>
-                                            Upload
-                                        </button>
-                                        <input
-                                            ref={fileInputRef}
-                                            type="file"
-                                            accept=".csv,.tsv,.txt"
-                                            onChange={handleFileUpload}
-                                            className="hidden"
-                                        />
+                                        <FileImport controller={fileImport} />
                                     </div>
                                 </div>
 
-                                <p className="text-xs text-gray-400">
-                                    Enter one item per line. Each line becomes one item to check.
+                                <p className="text-xs text-gray-500">
+                                    {hasHeader ? 'Each row below the header becomes one item to check.' : 'Enter one item per line. Each line becomes one item to check.'}
                                 </p>
 
                                 <textarea
@@ -217,9 +196,19 @@ export default function DataCheckerClient() {
                                     className="w-full min-h-55 p-4 text-[14px] font-mono leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-y placeholder:text-gray-400"
                                 />
 
+                                <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer w-fit">
+                                    <input
+                                        type="checkbox"
+                                        checked={hasHeader}
+                                        onChange={(e) => setHasHeader(e.target.checked)}
+                                        className="w-4 h-4 accent-primary-600"
+                                    />
+                                    First row is a header (CSV, TSV or spreadsheet columns)
+                                </label>
+
                                 <div className="flex gap-3">
                                     <Button
-                                        onClick={handleLoadData}
+                                        onClick={() => startReview(textInput, hasHeader)}
                                         disabled={!textInput.trim()}
                                         className="flex-1 bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all h-12 text-base"
                                     >
@@ -343,7 +332,9 @@ export default function DataCheckerClient() {
                                 ) : (
                                     /* Review Card */
                                     <ReviewCard
+                                        key={currentRow?.id}
                                         currentRow={currentRow}
+                                        headers={state.headers}
                                         nextRow={nextRow}
                                         currentIndex={state.currentIndex}
                                         stats={stats}
@@ -352,7 +343,7 @@ export default function DataCheckerClient() {
                                         onGoToNext={goToNext}
                                         onGoToPrev={goToPrev}
                                         onGoToNextUnchecked={goToNextUnchecked}
-                                        onUpdateValue={(val) => updateRowValue(state.currentIndex, val)}
+                                        onUpdateValue={(value, cells) => updateRowValue(state.currentIndex, value, cells)}
                                         onUndo={undo}
                                         canUndo={state.history.length > 0}
                                         onMarkRemainingAsValid={markRemainingAsValid}

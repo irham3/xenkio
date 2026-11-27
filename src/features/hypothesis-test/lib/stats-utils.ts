@@ -1,134 +1,29 @@
-import { DescriptiveStats, HypothesisTestResult, AlternativeHypothesis } from '../types';
+import type { DescriptiveStats, HypothesisTestResult, AlternativeHypothesis } from '../types';
 
 // ── Descriptive stats ──────────────────────────────────────────────────────
 
 export function descriptive(data: number[]): DescriptiveStats {
     const n = data.length;
-    const mean = data.reduce((a, b) => a + b, 0) / n;
     const sorted = [...data].sort((a, b) => a - b);
+    const min = sorted[0];
+    const max = sorted[n - 1];
+    // Identical values must give exactly zero variance (the mean of three 0.1s is not 0.1).
+    const isConstant = min === max;
+    const mean = isConstant ? min : data.reduce((a, b) => a + b, 0) / n;
     const median =
         n % 2 === 0 ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2 : sorted[Math.floor(n / 2)];
     const variance = data.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1);
     const std = Math.sqrt(variance);
-    return { n, mean, std, se: std / Math.sqrt(n), min: sorted[0], max: sorted[n - 1], median };
+    return { n, mean, std, se: std / Math.sqrt(n), min, max, median };
 }
 
-// ── Normal distribution (standard) ────────────────────────────────────────
+// ── Special functions ─────────────────────────────────────────────────────
 
-/** Approximation of the CDF of the standard normal. */
-export function normalCdf(z: number): number {
-    const a1 = 0.254829592,
-        a2 = -0.284496736,
-        a3 = 1.421413741,
-        a4 = -1.453152027,
-        a5 = 1.061405429;
-    const p = 0.3275911;
-    const sign = z < 0 ? -1 : 1;
-    const x = Math.abs(z) / Math.sqrt(2);
-    const t = 1 / (1 + p * x);
-    const erf = 1 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
-    return 0.5 * (1 + sign * erf);
-}
+const MAX_ITERATIONS = 10000;
+const TOLERANCE = 1e-15;
+const TINY = 1e-300;
 
-export function normalPvalue(z: number, alt: AlternativeHypothesis): number {
-    if (alt === 'two-tailed') return 2 * (1 - normalCdf(Math.abs(z)));
-    if (alt === 'right-tailed') return 1 - normalCdf(z);
-    return normalCdf(z);
-}
-
-export function normalCritical(alpha: number, alt: AlternativeHypothesis): number {
-    if (alt === 'two-tailed') return invNormalCdf(1 - alpha / 2);
-    if (alt === 'right-tailed') return invNormalCdf(1 - alpha);
-    return invNormalCdf(alpha);
-}
-
-/** Inverse normal CDF (Beasley-Springer-Moro algorithm). */
-export function invNormalCdf(p: number): number {
-    const a = [
-        -3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.38357751867269e2,
-        -3.066479806614716e1, 2.506628277459239,
-    ];
-    const b = [
-        -5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1,
-        -1.328068155288572e1,
-    ];
-    const c = [
-        -7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734,
-        4.374664141464968, 2.938163982698783,
-    ];
-    const d = [
-        7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416,
-    ];
-    const pLow = 0.02425;
-    const pHigh = 1 - pLow;
-    if (p < pLow) {
-        const q = Math.sqrt(-2 * Math.log(p));
-        return (
-            (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-            ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1)
-        );
-    }
-    if (p <= pHigh) {
-        const q = p - 0.5;
-        const r = q * q;
-        return (
-            ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q) /
-            (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1)
-        );
-    }
-    const q = Math.sqrt(-2 * Math.log(1 - p));
-    return -(
-        (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1)
-    );
-}
-
-// ── t-distribution ────────────────────────────────────────────────────────
-
-/** Regularized incomplete beta function via continued fraction (Lentz). */
-function betaCf(a: number, b: number, x: number): number {
-    const MAXIT = 200;
-    const EPS = 3e-7;
-    const FPMIN = 1e-30;
-    const qab = a + b;
-    const qap = a + 1;
-    const qam = a - 1;
-    let c = 1;
-    let d = 1 - (qab * x) / qap;
-    if (Math.abs(d) < FPMIN) d = FPMIN;
-    d = 1 / d;
-    let h = d;
-    for (let m = 1; m <= MAXIT; m++) {
-        const m2 = 2 * m;
-        let aa = (m * (b - m) * x) / ((qam + m2) * (a + m2));
-        d = 1 + aa * d;
-        if (Math.abs(d) < FPMIN) d = FPMIN;
-        c = 1 + aa / c;
-        if (Math.abs(c) < FPMIN) c = FPMIN;
-        d = 1 / d;
-        h *= d * c;
-        aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2));
-        d = 1 + aa * d;
-        if (Math.abs(d) < FPMIN) d = FPMIN;
-        c = 1 + aa / c;
-        if (Math.abs(c) < FPMIN) c = FPMIN;
-        d = 1 / d;
-        const del = d * c;
-        h *= del;
-        if (Math.abs(del - 1) < EPS) break;
-    }
-    return h;
-}
-
-function betai(a: number, b: number, x: number): number {
-    if (x < 0 || x > 1) return NaN;
-    if (x === 0) return 0;
-    if (x === 1) return 1;
-    const lbeta = lgamma(a) + lgamma(b) - lgamma(a + b);
-    const front = (Math.exp(Math.log(x) * a + Math.log(1 - x) * b - lbeta) / a) * betaCf(a, b, x);
-    if (x < (a + 1) / (a + b + 2)) return front;
-    return 1 - (Math.exp(Math.log(1 - x) * b + Math.log(x) * a - lbeta) / b) * betaCf(b, a, 1 - x);
-}
+const notZero = (v: number) => (Math.abs(v) < TINY ? TINY : v);
 
 function lgamma(x: number): number {
     const coef = [
@@ -140,148 +35,151 @@ function lgamma(x: number): number {
     tmp -= (x + 0.5) * Math.log(tmp);
     let ser = 1.000000000190015;
     for (const c of coef) ser += c / ++y;
-    return -tmp + Math.log((2.506628274631 * ser) / x);
+    return -tmp + Math.log((2.5066282746310005 * ser) / x);
 }
 
-/** Two-tailed p-value from t statistic with df degrees of freedom. */
+/** Continued fraction for the incomplete beta function (modified Lentz). */
+function betaCf(a: number, b: number, x: number): number {
+    const qab = a + b;
+    const qap = a + 1;
+    const qam = a - 1;
+    let c = 1;
+    let d = 1 / notZero(1 - (qab * x) / qap);
+    let h = d;
+    for (let m = 1; m <= MAX_ITERATIONS; m++) {
+        const m2 = 2 * m;
+        let aa = (m * (b - m) * x) / ((qam + m2) * (a + m2));
+        d = 1 / notZero(1 + aa * d);
+        c = notZero(1 + aa / c);
+        h *= d * c;
+        aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2));
+        d = 1 / notZero(1 + aa * d);
+        c = notZero(1 + aa / c);
+        const del = d * c;
+        h *= del;
+        if (Math.abs(del - 1) < TOLERANCE) break;
+    }
+    return h;
+}
+
+/** Regularized incomplete beta function I_x(a, b). */
+function betai(a: number, b: number, x: number): number {
+    if (x < 0 || x > 1) return NaN;
+    if (x === 0 || x === 1) return x;
+    const front = Math.exp(
+        a * Math.log(x) + b * Math.log1p(-x) - lgamma(a) - lgamma(b) + lgamma(a + b),
+    );
+    return x < (a + 1) / (a + b + 2)
+        ? (front * betaCf(a, b, x)) / a
+        : 1 - (front * betaCf(b, a, 1 - x)) / b;
+}
+
+/** Regularized upper incomplete gamma function Q(a, x). */
+function gammaQ(a: number, x: number): number {
+    if (x <= 0) return 1;
+    const front = Math.exp(-x + a * Math.log(x) - lgamma(a));
+    if (x < a + 1) {
+        // Series for the lower function P, which is the smaller side here.
+        let term = 1 / a;
+        let sum = term;
+        for (let n = 1; n < MAX_ITERATIONS; n++) {
+            term *= x / (a + n);
+            sum += term;
+            if (term < sum * TOLERANCE) break;
+        }
+        return 1 - sum * front;
+    }
+    // Continued fraction for Q keeps tiny tail probabilities accurate.
+    let b = x + 1 - a;
+    let c = 1 / TINY;
+    let d = 1 / b;
+    let h = d;
+    for (let i = 1; i <= MAX_ITERATIONS; i++) {
+        const an = -i * (i - a);
+        b += 2;
+        d = 1 / notZero(an * d + b);
+        c = notZero(b + an / c);
+        h *= d * c;
+        if (Math.abs(d * c - 1) < TOLERANCE) break;
+    }
+    return front * h;
+}
+
+/** Finds x >= 0 where a decreasing tail probability equals `target`. */
+function inverseTail(tail: (x: number) => number, target: number): number {
+    let low = 0;
+    let high = 1;
+    while (tail(high) > target && high < 1e12) {
+        low = high;
+        high *= 2;
+    }
+    for (let i = 0; i < 100; i++) {
+        const mid = (low + high) / 2;
+        if (tail(mid) > target) low = mid;
+        else high = mid;
+    }
+    return (low + high) / 2;
+}
+
+/** Critical value for a symmetric distribution; negative for a left-tailed test. */
+function symmetricCritical(
+    upperTail: (x: number) => number,
+    alpha: number,
+    alt: AlternativeHypothesis,
+): number {
+    const value = inverseTail(upperTail, alt === 'two-tailed' ? alpha / 2 : alpha);
+    return alt === 'left-tailed' ? -value : value;
+}
+
+// ── Normal distribution (standard) ────────────────────────────────────────
+
+/** P(Z > z). */
+function normalTail(z: number): number {
+    const tail = 0.5 * gammaQ(0.5, (z * z) / 2);
+    return z >= 0 ? tail : 1 - tail;
+}
+
+export function normalPvalue(z: number, alt: AlternativeHypothesis): number {
+    if (alt === 'two-tailed') return 2 * normalTail(Math.abs(z));
+    return normalTail(alt === 'right-tailed' ? z : -z);
+}
+
+export function normalCritical(alpha: number, alt: AlternativeHypothesis): number {
+    return symmetricCritical(normalTail, alpha, alt);
+}
+
+// ── t-distribution ────────────────────────────────────────────────────────
+
+/** p-value from a t statistic with df degrees of freedom. */
 export function tPvalue(t: number, df: number, alt: AlternativeHypothesis): number {
-    const x = df / (df + t * t);
-    const oneTail = 0.5 * betai(df / 2, 0.5, x);
+    const oneTail = 0.5 * betai(df / 2, 0.5, df / (df + t * t));
     if (alt === 'two-tailed') return 2 * oneTail;
     if (alt === 'right-tailed') return t >= 0 ? oneTail : 1 - oneTail;
     return t <= 0 ? oneTail : 1 - oneTail;
 }
 
 export function tCritical(alpha: number, df: number, alt: AlternativeHypothesis): number {
-    const a = alt === 'two-tailed' ? alpha / 2 : alpha;
-    return invT(1 - a, df);
-}
-
-/** Approximate inverse t CDF via Newton-Raphson on the CDF. */
-function invT(p: number, df: number): number {
-    // Start with normal approximation
-    let t = invNormalCdf(p);
-    for (let i = 0; i < 50; i++) {
-        const pt = 1 - tPvalue(Math.abs(t), df, 'right-tailed');
-        const pdf =
-            Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(Math.PI * df)) *
-            Math.pow(1 + (t * t) / df, -(df + 1) / 2);
-        const err = pt - p;
-        if (Math.abs(err) < 1e-10) break;
-        t -= err / pdf;
-    }
-    return t;
+    return symmetricCritical((t) => tPvalue(t, df, 'right-tailed'), alpha, alt);
 }
 
 // ── Chi-square distribution ────────────────────────────────────────────────
 
-function gammaCdf(x: number, a: number): number {
-    if (x < 0) return 0;
-    if (x < a + 1) return gammaIncLower(x, a);
-    return 1 - gammaIncUpper(x, a);
-}
-
-function gammaIncLower(x: number, a: number): number {
-    let sum = 1 / a;
-    let term = 1 / a;
-    for (let n = 1; n < 200; n++) {
-        term *= x / (a + n);
-        sum += term;
-        if (Math.abs(term) < Math.abs(sum) * 1e-10) break;
-    }
-    return sum * Math.exp(-x + a * Math.log(x) - lgamma(a));
-}
-
-function gammaIncUpper(x: number, a: number): number {
-    let b = x + 1 - a;
-    let c = 1 / 1e-30;
-    let d = 1 / b;
-    let h = d;
-    for (let i = 1; i <= 200; i++) {
-        const an = -i * (i - a);
-        b += 2;
-        d = an * d + b;
-        if (Math.abs(d) < 1e-30) d = 1e-30;
-        c = b + an / c;
-        if (Math.abs(c) < 1e-30) c = 1e-30;
-        d = 1 / d;
-        h *= d * c;
-        if (Math.abs(d * c - 1) < 1e-10) break;
-    }
-    return Math.exp(-x + a * Math.log(x) - lgamma(a)) * h;
-}
-
 export function chiSquarePvalue(chi2: number, df: number): number {
-    return 1 - gammaCdf(chi2 / 2, df / 2);
+    return gammaQ(df / 2, chi2 / 2);
 }
 
 export function chiSquareCritical(alpha: number, df: number): number {
-    // Newton-Raphson
-    let x = df * Math.pow(1 - (2 / (9 * df)) + invNormalCdf(1 - alpha) * Math.sqrt(2 / (9 * df)), 3);
-    if (x < 0) x = 0.001;
-    for (let i = 0; i < 50; i++) {
-        const p = chiSquarePvalue(x, df);
-        const pdf =
-            Math.exp(((df / 2 - 1) * Math.log(x) - x / 2 - (df / 2) * Math.log(2) - lgamma(df / 2)));
-        const err = p - alpha;
-        if (Math.abs(err) < 1e-10) break;
-        if (pdf < 1e-30) break;
-        x += err / pdf;
-        if (x < 0) x = 1e-6;
-    }
-    return x;
+    return inverseTail((x) => chiSquarePvalue(x, df), alpha);
 }
 
 // ── F-distribution ─────────────────────────────────────────────────────────
 
 export function fPvalue(f: number, df1: number, df2: number): number {
-    const x = df2 / (df2 + df1 * f);
-    return betai(df2 / 2, df1 / 2, x);
+    return betai(df2 / 2, df1 / 2, df2 / (df2 + df1 * f));
 }
 
 export function fCritical(alpha: number, df1: number, df2: number): number {
-    let low = 0;
-    let high = 1e6;
-    for (let i = 0; i < 100; i++) {
-        const mid = (low + high) / 2;
-        const p = fPvalue(mid, df1, df2);
-        if (p > alpha) {
-            low = mid;
-        } else {
-            high = mid;
-        }
-        if (Math.abs(high - low) < 1e-9) break;
-    }
-    return high;
-}
-
-// ── Parsing helpers ────────────────────────────────────────────────────────
-
-/** Parse a blob of text (Excel paste, CSV, space/newline-separated). */
-export function parseNumbers(text: string): number[] {
-    return text
-        .split(/[\s,;\t\n\r]+/)
-        .map((s) => s.trim().replace(/,/g, '.'))
-        .filter((s) => s.length > 0)
-        .map(Number)
-        .filter((n) => !isNaN(n));
-}
-
-/** Parse multiple columns (tab/comma separated). Returns array of columns. */
-export function parseColumns(text: string): number[][] {
-    const rows = text
-        .trim()
-        .split(/\n|\r\n/)
-        .map((r) =>
-            r
-                .split(/[\t,;]/)
-                .map((c) => c.trim().replace(/,/g, '.'))
-                .map(Number),
-        )
-        .filter((r) => r.every((v) => !isNaN(v)) && r.length > 0);
-    if (rows.length === 0) return [];
-    const numCols = rows[0].length;
-    return Array.from({ length: numCols }, (_, i) => rows.map((r) => r[i]));
+    return inverseTail((f) => fPvalue(f, df1, df2), alpha);
 }
 
 // ── Individual test runners ────────────────────────────────────────────────
@@ -294,6 +192,41 @@ function criticalValueLabel(cv: number, alt: AlternativeHypothesis): string {
     return alt === 'two-tailed' ? `±${cv.toFixed(4)}` : cv.toFixed(4);
 }
 
+const ZERO_VARIANCE = 'all values are identical (zero variance), so the test statistic is undefined.';
+
+/** "differs from" / "is greater than" / "is less than", following the alternative. */
+function relation(alt: AlternativeHypothesis): string {
+    if (alt === 'two-tailed') return 'differs from';
+    return alt === 'right-tailed' ? 'is greater than' : 'is less than';
+}
+
+function conclude(reject: boolean, claim: string, alpha: number): string {
+    return reject
+        ? `Reject H₀. Sufficient evidence that ${claim} (α=${alpha}).`
+        : `Fail to reject H₀. Insufficient evidence that ${claim} (α=${alpha}).`;
+}
+
+/** Two-sided confidence interval at level 1 − α. */
+function confidenceInterval(
+    parameter: string,
+    estimate: number,
+    margin: number,
+    alpha: number,
+) {
+    return {
+        label: `${Math.round((1 - alpha) * 100)}% CI for ${parameter}`,
+        low: estimate - margin,
+        high: estimate + margin,
+    };
+}
+
+function lowCountWarnings(expected: number[]): string[] {
+    const low = expected.filter((e) => e < 5).length;
+    return low === 0
+        ? []
+        : [`${low} of ${expected.length} expected counts are below 5, so the chi-square approximation may be unreliable.`];
+}
+
 export function runOneSampleT(
     data: number[],
     mu0: number,
@@ -301,16 +234,16 @@ export function runOneSampleT(
     alt: AlternativeHypothesis,
 ): HypothesisTestResult {
     const s = descriptive(data);
-    const t = s.se === 0 ? (s.mean === mu0 ? 0 : (s.mean > mu0 ? Infinity : -Infinity)) : (s.mean - mu0) / s.se;
+    if (s.std === 0) throw new Error(`The data: ${ZERO_VARIANCE}`);
+    const t = (s.mean - mu0) / s.se;
     const df = s.n - 1;
     const pValue = tPvalue(t, df, alt);
     const cv = tCritical(alpha, df, alt);
     const reject = pValue < alpha;
-    const label = altLabel(alt);
     return {
         testName: 'One-Sample t-Test',
         h0: `μ = ${mu0}`,
-        h1: `μ ${label} ${mu0}`,
+        h1: `μ ${altLabel(alt)} ${mu0}`,
         statistic: t,
         statisticLabel: 't',
         df,
@@ -319,9 +252,9 @@ export function runOneSampleT(
         criticalValue: cv,
         criticalValueLabel: criticalValueLabel(cv, alt),
         reject,
-        conclusion: reject
-            ? `Reject H₀. Sufficient evidence that the mean is different from ${mu0} (α=${alpha}).`
-            : `Fail to reject H₀. Insufficient evidence that the mean is different from ${mu0} (α=${alpha}).`,
+        conclusion: conclude(reject, `the population mean ${relation(alt)} ${mu0}`, alpha),
+        effect: { label: "Cohen's d", value: (s.mean - mu0) / s.std },
+        interval: confidenceInterval('μ', s.mean, tCritical(alpha, df, 'two-tailed') * s.se, alpha),
         descriptive: [s],
         groupLabels: ['Data'],
     };
@@ -336,30 +269,29 @@ export function runTwoSampleT(
 ): HypothesisTestResult {
     const s1 = descriptive(g1);
     const s2 = descriptive(g2);
-    let t: number, df: number;
+    if (s1.std === 0 && s2.std === 0) throw new Error(`Both groups: ${ZERO_VARIANCE}`);
+    const difference = s1.mean - s2.mean;
+    const pooledVariance =
+        ((s1.n - 1) * s1.std ** 2 + (s2.n - 1) * s2.std ** 2) / (s1.n + s2.n - 2);
+    let se: number, df: number;
     if (pooled) {
-        const sp2 =
-            ((s1.n - 1) * s1.std ** 2 + (s2.n - 1) * s2.std ** 2) / (s1.n + s2.n - 2);
-        const se = Math.sqrt(sp2 * (1 / s1.n + 1 / s2.n));
-        t = se === 0 ? (s1.mean === s2.mean ? 0 : (s1.mean > s2.mean ? Infinity : -Infinity)) : (s1.mean - s2.mean) / se;
+        se = Math.sqrt(pooledVariance * (1 / s1.n + 1 / s2.n));
         df = s1.n + s2.n - 2;
     } else {
         // Welch
-        const se = Math.sqrt(s1.std ** 2 / s1.n + s2.std ** 2 / s2.n);
-        t = se === 0 ? (s1.mean === s2.mean ? 0 : (s1.mean > s2.mean ? Infinity : -Infinity)) : (s1.mean - s2.mean) / se;
-        const num = (s1.std ** 2 / s1.n + s2.std ** 2 / s2.n) ** 2;
-        const den =
-            (s1.std ** 2 / s1.n) ** 2 / (s1.n - 1) + (s2.std ** 2 / s2.n) ** 2 / (s2.n - 1);
-        df = num / den;
+        const v1 = s1.std ** 2 / s1.n;
+        const v2 = s2.std ** 2 / s2.n;
+        se = Math.sqrt(v1 + v2);
+        df = (v1 + v2) ** 2 / (v1 ** 2 / (s1.n - 1) + v2 ** 2 / (s2.n - 1));
     }
+    const t = difference / se;
     const pValue = tPvalue(t, df, alt);
     const cv = tCritical(alpha, df, alt);
     const reject = pValue < alpha;
-    const label = altLabel(alt);
     return {
         testName: `Two-Sample t-Test (${pooled ? 'Pooled' : 'Welch'})`,
         h0: 'μ₁ = μ₂',
-        h1: `μ₁ ${label} μ₂`,
+        h1: `μ₁ ${altLabel(alt)} μ₂`,
         statistic: t,
         statisticLabel: 't',
         df,
@@ -368,9 +300,9 @@ export function runTwoSampleT(
         criticalValue: cv,
         criticalValueLabel: criticalValueLabel(cv, alt),
         reject,
-        conclusion: reject
-            ? `Reject H₀. Sufficient evidence of a difference in means between the two groups (α=${alpha}).`
-            : `Fail to reject H₀. Insufficient evidence of a difference in means between the two groups (α=${alpha}).`,
+        conclusion: conclude(reject, `the mean of Group 1 ${relation(alt)} the mean of Group 2`, alpha),
+        effect: { label: "Cohen's d (pooled SD)", value: difference / Math.sqrt(pooledVariance) },
+        interval: confidenceInterval('μ₁ − μ₂', difference, tCritical(alpha, df, 'two-tailed') * se, alpha),
         descriptive: [s1, s2],
         groupLabels: ['Group 1', 'Group 2'],
     };
@@ -384,16 +316,18 @@ export function runPairedT(
 ): HypothesisTestResult {
     const diffs = before.map((b, i) => b - after[i]);
     const s = descriptive(diffs);
-    const t = s.se === 0 ? (s.mean === 0 ? 0 : (s.mean > 0 ? Infinity : -Infinity)) : s.mean / s.se;
+    // Equal differences such as 1.1−1.0 and 2.1−2.0 differ only by rounding noise.
+    const noise = 8 * Number.EPSILON * Math.max(...[...before, ...after].map(Math.abs));
+    if (s.max - s.min <= noise) throw new Error('Every pair has the same difference (zero variance), so the test statistic is undefined.');
+    const t = s.mean / s.se;
     const df = s.n - 1;
     const pValue = tPvalue(t, df, alt);
     const cv = tCritical(alpha, df, alt);
     const reject = pValue < alpha;
-    const label = altLabel(alt);
     return {
         testName: 'Paired t-Test',
         h0: 'μd = 0',
-        h1: `μd ${label} 0`,
+        h1: `μd ${altLabel(alt)} 0`,
         statistic: t,
         statisticLabel: 't',
         df,
@@ -402,9 +336,9 @@ export function runPairedT(
         criticalValue: cv,
         criticalValueLabel: criticalValueLabel(cv, alt),
         reject,
-        conclusion: reject
-            ? `Reject H₀. Sufficient evidence of a difference before and after treatment (α=${alpha}).`
-            : `Fail to reject H₀. Insufficient evidence of a difference before and after treatment (α=${alpha}).`,
+        conclusion: conclude(reject, `the mean difference (before − after) ${relation(alt)} 0`, alpha),
+        effect: { label: "Cohen's d (differences)", value: s.mean / s.std },
+        interval: confidenceInterval('μd', s.mean, tCritical(alpha, df, 'two-tailed') * s.se, alpha),
         descriptive: [descriptive(before), descriptive(after), s],
         groupLabels: ['Before', 'After', 'Difference (d)'],
     };
@@ -418,7 +352,8 @@ export function runOneSampleZ(
     alt: AlternativeHypothesis,
 ): HypothesisTestResult {
     const s = descriptive(data);
-    const z = (s.mean - mu0) / (sigma / Math.sqrt(s.n));
+    const se = sigma / Math.sqrt(s.n);
+    const z = (s.mean - mu0) / se;
     const pValue = normalPvalue(z, alt);
     const cv = normalCritical(alpha, alt);
     const reject = pValue < alpha;
@@ -434,9 +369,9 @@ export function runOneSampleZ(
         criticalValue: cv,
         criticalValueLabel: criticalValueLabel(cv, alt),
         reject,
-        conclusion: reject
-            ? `Reject H₀. Sufficient evidence that the mean is different from ${mu0} (α=${alpha}).`
-            : `Fail to reject H₀. Insufficient evidence that the mean is different from ${mu0} (α=${alpha}).`,
+        conclusion: conclude(reject, `the population mean ${relation(alt)} ${mu0}`, alpha),
+        effect: { label: "Cohen's d", value: (s.mean - mu0) / sigma },
+        interval: confidenceInterval('μ', s.mean, normalCritical(alpha, 'two-tailed') * se, alpha),
         descriptive: [s],
         groupLabels: ['Data'],
     };
@@ -469,9 +404,12 @@ export function runTwoSampleZ(
         criticalValue: cv,
         criticalValueLabel: criticalValueLabel(cv, alt),
         reject,
-        conclusion: reject
-            ? `Reject H₀. Sufficient evidence of a difference in means between the two groups (α=${alpha}).`
-            : `Fail to reject H₀. Insufficient evidence of a difference in means between the two groups (α=${alpha}).`,
+        conclusion: conclude(reject, `the mean of Group 1 ${relation(alt)} the mean of Group 2`, alpha),
+        effect: {
+            label: "Cohen's d (σ)",
+            value: (s1.mean - s2.mean) / Math.sqrt((sigma1 ** 2 + sigma2 ** 2) / 2),
+        },
+        interval: confidenceInterval('μ₁ − μ₂', s1.mean - s2.mean, normalCritical(alpha, 'two-tailed') * se, alpha),
         descriptive: [s1, s2],
         groupLabels: ['Group 1', 'Group 2'],
     };
@@ -482,6 +420,20 @@ export function runChiSquareGoodness(
     expected: number[],
     alpha: number,
 ): HypothesisTestResult {
+    if (observed.length < 2) throw new Error('At least 2 categories are required.');
+    if (observed.length !== expected.length) {
+        throw new Error('The number of observed and expected values must match.');
+    }
+    if (observed.some((o) => o < 0)) throw new Error('Observed counts cannot be negative.');
+    if (expected.some((e) => e <= 0)) throw new Error('Expected values must be > 0.');
+    const total = observed.reduce((a, b) => a + b, 0);
+    const expectedTotal = expected.reduce((a, b) => a + b, 0);
+    // The test compares counts with the same total; 0.1% allows for rounded expected values.
+    if (Math.abs(total - expectedTotal) > 0.001 * expectedTotal) {
+        throw new Error(
+            `Observed (${Number(total.toFixed(4))}) and expected (${Number(expectedTotal.toFixed(4))}) totals must match. Enter expected counts, not percentages.`,
+        );
+    }
     const chi2 = observed.reduce((acc, o, i) => acc + (o - expected[i]) ** 2 / expected[i], 0);
     const df = observed.length - 1;
     const pValue = chiSquarePvalue(chi2, df);
@@ -499,9 +451,9 @@ export function runChiSquareGoodness(
         criticalValue: cv,
         criticalValueLabel: cv.toFixed(4),
         reject,
-        conclusion: reject
-            ? `Reject H₀. Data does not follow the expected distribution (α=${alpha}).`
-            : `Fail to reject H₀. Data follows the expected distribution (α=${alpha}).`,
+        conclusion: conclude(reject, 'the data differ from the expected distribution', alpha),
+        effect: { label: "Cohen's w", value: Math.sqrt(chi2 / total) },
+        warnings: lowCountWarnings(expected),
     };
 }
 
@@ -510,23 +462,33 @@ export function runChiSquareIndependence(
     alpha: number,
 ): HypothesisTestResult {
     const rows = table.length;
-    const cols = table[0].length;
+    const cols = table[0]?.length ?? 0;
+    if (rows < 2 || cols < 2) throw new Error('The table needs at least 2 rows and 2 columns.');
+    if (table.some((r) => r.length !== cols)) {
+        throw new Error('All rows must have the same number of columns.');
+    }
+    if (table.some((r) => r.some((v) => v < 0))) throw new Error('Counts cannot be negative.');
     const rowSums = table.map((r) => r.reduce((a, b) => a + b, 0));
     const colSums = Array.from({ length: cols }, (_, j) =>
         table.reduce((a, r) => a + r[j], 0),
     );
+    if ([...rowSums, ...colSums].some((sum) => sum === 0)) {
+        throw new Error('Every row and column needs a total above 0.');
+    }
     const total = rowSums.reduce((a, b) => a + b, 0);
+    const expected = rowSums.map((rowSum) => colSums.map((colSum) => (rowSum * colSum) / total));
     let chi2 = 0;
     for (let i = 0; i < rows; i++) {
         for (let j = 0; j < cols; j++) {
-            const e = (rowSums[i] * colSums[j]) / total;
-            chi2 += (table[i][j] - e) ** 2 / e;
+            chi2 += (table[i][j] - expected[i][j]) ** 2 / expected[i][j];
         }
     }
     const df = (rows - 1) * (cols - 1);
     const pValue = chiSquarePvalue(chi2, df);
     const cv = chiSquareCritical(alpha, df);
     const reject = pValue < alpha;
+    const warnings = lowCountWarnings(expected.flat());
+    if (df === 1) warnings.push('Pearson chi-square without the Yates continuity correction.');
     return {
         testName: 'Chi-Square Test of Independence',
         h0: 'Both variables are independent',
@@ -539,9 +501,10 @@ export function runChiSquareIndependence(
         criticalValue: cv,
         criticalValueLabel: cv.toFixed(4),
         reject,
-        conclusion: reject
-            ? `Reject H₀. There is a significant association between the two variables (α=${alpha}).`
-            : `Fail to reject H₀. No evidence of an association between the two variables (α=${alpha}).`,
+        conclusion: conclude(reject, 'the two variables are associated', alpha),
+        effect: { label: "Cramér's V", value: Math.sqrt(chi2 / (total * Math.min(rows - 1, cols - 1))) },
+        expected,
+        warnings,
     };
 }
 
@@ -558,12 +521,15 @@ export function runOneWayAnova(
         (acc, s, gi) => acc + groups[gi].reduce((a, v) => a + (v - s.mean) ** 2, 0),
         0,
     );
+    if (stats.every((s) => s.std === 0)) {
+        throw new Error('Values within every group are identical (zero within-group variance), so F is undefined.');
+    }
     const sst = ssb + ssw;
     const dfb = k - 1;
     const dfw = nTotal - k;
     const msb = ssb / dfb;
     const msw = ssw / dfw;
-    const f = msw === 0 ? (msb === 0 ? 0 : Infinity) : msb / msw;
+    const f = msb / msw;
     const pValue = fPvalue(f, dfb, dfw);
     const cv = fCritical(alpha, dfb, dfw);
     const reject = pValue < alpha;
@@ -579,9 +545,8 @@ export function runOneWayAnova(
         criticalValue: cv,
         criticalValueLabel: cv.toFixed(4),
         reject,
-        conclusion: reject
-            ? `Reject H₀. At least one group has a different mean (α=${alpha}).`
-            : `Fail to reject H₀. No significant difference in means between groups (α=${alpha}).`,
+        conclusion: conclude(reject, 'at least one group mean differs', alpha),
+        effect: { label: 'η² (eta squared)', value: ssb / sst },
         descriptive: stats,
         groupLabels: groups.map((_, i) => `Group ${i + 1}`),
         ssb,
@@ -603,19 +568,25 @@ export function runPearsonCorrelation(
     const n = x.length;
     const sx = descriptive(x);
     const sy = descriptive(y);
+    if (sx.std === 0 || sy.std === 0) {
+        throw new Error('X and Y both need values that vary; correlation is undefined for a constant.');
+    }
     const cov = x.reduce((a, xi, i) => a + (xi - sx.mean) * (y[i] - sy.mean), 0) / (n - 1);
-    const r = cov / (sx.std * sy.std);
+    // Rounding can push a perfect correlation just past ±1.
+    const r = Math.max(-1, Math.min(1, cov / (sx.std * sy.std)));
     const r2 = r * r;
     const t = (r * Math.sqrt(n - 2)) / Math.sqrt(1 - r2);
     const df = n - 2;
     const pValue = tPvalue(t, df, alt);
     const cv = tCritical(alpha, df, alt);
     const reject = pValue < alpha;
-    const label = altLabel(alt);
+    const kind = { 'two-tailed': 'a', 'right-tailed': 'a positive', 'left-tailed': 'a negative' }[alt];
+    // Fisher z interval; it needs more than 3 pairs.
+    const margin = normalCritical(alpha, 'two-tailed') / Math.sqrt(n - 3);
     return {
         testName: 'Pearson Correlation',
         h0: 'ρ = 0 (no linear correlation)',
-        h1: `ρ ${label} 0`,
+        h1: `ρ ${altLabel(alt)} 0`,
         statistic: t,
         statisticLabel: 't',
         df,
@@ -624,9 +595,15 @@ export function runPearsonCorrelation(
         criticalValue: cv,
         criticalValueLabel: criticalValueLabel(cv, alt),
         reject,
-        conclusion: reject
-            ? `Reject H₀. There is a significant linear correlation (r = ${r.toFixed(4)}, α=${alpha}).`
-            : `Fail to reject H₀. No evidence of a significant linear correlation (α=${alpha}).`,
+        conclusion: conclude(reject, `there is ${kind} linear correlation (r = ${r.toFixed(4)})`, alpha),
+        interval:
+            n > 3
+                ? {
+                      label: `${Math.round((1 - alpha) * 100)}% CI for ρ`,
+                      low: Math.tanh(Math.atanh(r) - margin),
+                      high: Math.tanh(Math.atanh(r) + margin),
+                  }
+                : undefined,
         descriptive: [sx, sy],
         groupLabels: ['X', 'Y'],
         r,

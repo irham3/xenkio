@@ -159,11 +159,11 @@ export default function UnitConverterPage() {
                                 },
                                 {
                                     title: 'Temperature',
-                                    desc: 'Celsius, Fahrenheit, Kelvin conversions',
+                                    desc: 'Celsius, Fahrenheit, Kelvin, Rankine',
                                 },
                                 {
                                     title: 'Volume',
-                                    desc: 'Liters, gallons, cups, ounces, milliliters',
+                                    desc: 'Liters, US and imperial gallons, pints and fluid ounces, cups',
                                 },
                                 {
                                     title: 'Area',
@@ -183,7 +183,7 @@ export default function UnitConverterPage() {
                                 },
                                 {
                                     title: 'Data',
-                                    desc: 'Bytes, KB, MB, GB, TB, bits with binary & decimal',
+                                    desc: 'Bits, bytes, decimal kB to PB (1000) and binary KiB to PiB (1024)',
                                 },
                                 {
                                     title: 'Time',
@@ -191,7 +191,7 @@ export default function UnitConverterPage() {
                                 },
                                 {
                                     title: 'Power',
-                                    desc: 'Watts, horsepower, kilowatts, BTU/hr',
+                                    desc: 'Watts, kilowatts, mechanical and metric horsepower, BTU/hr',
                                 },
                             ].map((item) => (
                                 <div

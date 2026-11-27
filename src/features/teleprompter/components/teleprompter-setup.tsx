@@ -7,7 +7,8 @@ import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { TeleprompterConfig } from '../types';
-import { FONT_FAMILIES, estimateDuration } from '../lib/teleprompter-utils';
+import { FONT_FAMILIES, estimateSpeakingTime } from '../lib/teleprompter-utils';
+import { FONT_SIZE, SCROLL_SPEED } from '../lib/storage';
 
 interface TeleprompterSetupProps {
     config: TeleprompterConfig;
@@ -68,6 +69,7 @@ export function TeleprompterSetup({
                     </p>
                 </div>
                 <Textarea
+                    aria-label="Script"
                     value={config.script}
                     onChange={(e) => updateConfig({ script: e.target.value })}
                     placeholder="Write your script here..."
@@ -75,7 +77,7 @@ export function TeleprompterSetup({
                 />
                 <div className="flex items-center justify-between mt-2">
                     <span className="text-xs text-gray-400">
-                        {wordCount > 0 ? `Est. reading time: ${estimateDuration(config.script, config.scrollSpeed)}` : ''}
+                        {wordCount > 0 ? `Speaking time: ${estimateSpeakingTime(config.script)}` : ''}
                     </span>
                     <span className="text-xs text-gray-400">{wordCount} words</span>
                 </div>
@@ -138,8 +140,8 @@ export function TeleprompterSetup({
                                         <span className="font-bold text-sky-600">{config.scrollSpeed}</span>
                                     </Label>
                                     <Slider
-                                        min={1}
-                                        max={10}
+                                        min={SCROLL_SPEED.min}
+                                        max={SCROLL_SPEED.max}
                                         step={1}
                                         value={[config.scrollSpeed]}
                                         onValueChange={([v]) => updateConfig({ scrollSpeed: v })}
@@ -158,6 +160,7 @@ export function TeleprompterSetup({
                                     </Label>
                                     <div className="flex items-center gap-3">
                                         <Switch
+                                            aria-label="Mirror mode"
                                             checked={config.mirror}
                                             onCheckedChange={(checked) => updateConfig({ mirror: checked })}
                                         />
@@ -167,7 +170,7 @@ export function TeleprompterSetup({
                                     </div>
                                     {config.mirror && (
                                         <p className="text-xs text-amber-600 bg-amber-50 rounded-lg px-3 py-2">
-                                            ⚠ Use a physical mirror or beam splitter in front of your screen.
+                                            Use a physical mirror or beam splitter in front of your screen.
                                         </p>
                                     )}
                                 </div>
@@ -274,8 +277,8 @@ function SharedDisplaySettings({
                         <span className="font-bold text-sky-600">{config.fontSize}px</span>
                     </Label>
                     <Slider
-                        min={20}
-                        max={120}
+                        min={FONT_SIZE.min}
+                        max={FONT_SIZE.max}
                         step={2}
                         value={[config.fontSize]}
                         onValueChange={([v]) => updateConfig({ fontSize: v })}

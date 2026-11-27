@@ -1,5 +1,4 @@
 import { Metadata } from 'next';
-// Force rebuild for route recognition
 import DataCheckerClient from './client';
 
 export const metadata: Metadata = {
@@ -39,7 +38,8 @@ export default function DataCheckerPage() {
             "Manual row-by-row validation",
             "Mark rows as valid or invalid",
             "Add comments to rows",
-            "CSV import & export",
+            "CSV, TSV and Excel import",
+            "CSV export",
             "Keyboard shortcuts for speed",
             "Progress tracking"
         ]
@@ -83,7 +83,7 @@ export default function DataCheckerPage() {
                                 </p>
                                 <p>
                                     <strong className="text-gray-800">Keyboard Shortcuts</strong> | Speed through your data
-                                    using keyboard shortcuts — V for valid, X for invalid, arrows to navigate.
+                                    using keyboard shortcuts: V for valid, X for invalid, arrows to navigate.
                                 </p>
                                 <p>
                                     <strong className="text-gray-800">Add Comments</strong> | Leave notes on problematic rows
@@ -95,12 +95,12 @@ export default function DataCheckerPage() {
                             <h2 className="text-xl font-bold text-gray-900">Import & Export</h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">Multiple Formats</strong> | Import data from CSV,
-                                    TSV, or any delimited format. Paste directly or upload a file.
+                                    <strong className="text-gray-800">Multiple Formats</strong> | Paste lines of text, or
+                                    upload CSV, TSV and Excel files and review one record at a time with its column names.
                                 </p>
                                 <p>
                                     <strong className="text-gray-800">Export Results</strong> | Download your review as a CSV
-                                    file with status and comment columns appended to each row.
+                                    file with status, comment and review time columns appended to each row.
                                 </p>
                                 <p>
                                     <strong className="text-gray-800">Progress Tracking</strong> | See your review progress

@@ -4,7 +4,6 @@ export type FontFamily = 'sans' | 'serif' | 'mono';
 
 export interface TeleprompterConfig {
     script: string;
-    mode: TeleprompterMode;
     fontSize: number;
     fontWeight: 'normal' | 'bold';
     fontFamily: FontFamily;
@@ -20,6 +19,5 @@ export interface TeleprompterState {
     isPlaying: boolean;
     currentSegmentIndex: number;
     segments: string[];
-    isFullscreen: boolean;
     countdown: number | null;
 }

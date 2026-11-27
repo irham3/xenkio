@@ -1,6 +1,7 @@
 'use client';
 
 
+import { useRef } from 'react';
 import {
     useTimer,
     TimerDisplay,
@@ -8,19 +9,44 @@ import {
     TimerSettings,
     TimerPresets
 } from '@/features/timer';
-import { Bell, BellSlash, Info } from '@phosphor-icons/react/dist/ssr';
+import { formatClock, secondsLeft } from '@/features/timer/lib/countdown';
+import { useShortcuts } from '@/features/timer/lib/shortcuts';
+import { useDocumentTitle } from '@/features/timer/lib/use-document-title';
+import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
+import { useWakeLock } from '@/features/timer/lib/use-wake-lock';
+import { ArrowsIn, ArrowsOut, Bell, BellSlash, Info } from '@phosphor-icons/react/dist/ssr';
+import { cn } from '@/lib/utils';
 
 export function TimerClient() {
     const {
         config,
-        state,
+        status,
+        remainingMs,
+        totalMs,
         start,
         pause,
-        resume,
-        stop,
         reset,
         updateConfig
     } = useTimer();
+
+    const displayRef = useRef<HTMLDivElement>(null);
+    const { isFullscreen, isPseudo, toggle: toggleFullscreen } = useFullscreen(displayRef);
+    const isRunning = status === 'running';
+    const canPause = config.mode === 'countdown';
+    const canStart = status === 'paused' || (status !== 'done' && totalMs > 0);
+
+    useWakeLock(isRunning);
+    useDocumentTitle(
+        status === 'idle' ? null : `${formatClock(secondsLeft(remainingMs))} - ${config.label || 'Timer'}`
+    );
+    useShortcuts({
+        ' ': () => {
+            if (isRunning) pause();
+            else if (canStart) start();
+        },
+        r: reset,
+        f: toggleFullscreen,
+    });
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -33,6 +59,9 @@ export function TimerClient() {
                             Configure
                         </h2>
                         <button
+                            type="button"
+                            aria-pressed={config.soundEnabled}
+                            aria-label="Alarm sound"
                             onClick={() => updateConfig({ soundEnabled: !config.soundEnabled })}
                             className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-400 hover:text-primary-600"
                             title={config.soundEnabled ? "Disable Alarm" : "Enable Alarm"}
@@ -59,8 +88,8 @@ export function TimerClient() {
                     <div className="flex gap-3">
                         <Info className="w-5 h-5 text-primary-500 shrink-0"  weight="duotone"/>
                         <p className="text-sm text-primary-700 leading-relaxed">
-                            <strong>Tip:</strong> You can set a target &quot;Target Time&quot; to end your work or meeting.
-                            The timer will automatically calculate how much time you have left.
+                            <strong>Tip:</strong> Use &quot;By Target Time&quot; to count down to a date and time.
+                            A running timer survives a reload. Keep this tab open to hear the alarm.
                         </p>
                     </div>
                 </div>
@@ -68,15 +97,36 @@ export function TimerClient() {
 
             {/* Right Column: Main Timer Display */}
             <div className="lg:col-span-8">
-                <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-xl relative overflow-hidden">
+                <div
+                    ref={displayRef}
+                    className={cn(
+                        "bg-white p-8 overflow-hidden",
+                        isFullscreen
+                            ? "flex flex-col justify-center overflow-y-auto"
+                            : "relative rounded-3xl border border-gray-200 shadow-xl",
+                        isPseudo && "fixed inset-0 z-[100]"
+                    )}
+                >
                     {/* Subtle Background Pattern */}
-                    <div className="absolute top-0 right-0 p-8 opacity-5">
-                        {config.mode === 'countdown' ? (
-                            <span className="text-9xl font-bold font-mono">COUNT</span>
-                        ) : (
-                            <span className="text-9xl font-bold font-mono">TARGET</span>
-                        )}
-                    </div>
+                    {!isFullscreen && (
+                        <div className="absolute top-0 right-0 p-8 opacity-5" aria-hidden="true">
+                            <span className="text-9xl font-bold font-mono">
+                                {config.mode === 'countdown' ? 'COUNT' : 'TARGET'}
+                            </span>
+                        </div>
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={toggleFullscreen}
+                        className="absolute top-4 right-4 z-20 p-3 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-gray-100 transition-colors"
+                        title={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
+                        aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                    >
+                        {isFullscreen
+                            ? <ArrowsIn className="w-5 h-5" weight="duotone" />
+                            : <ArrowsOut className="w-5 h-5" weight="duotone" />}
+                    </button>
 
                     <div className="relative z-10">
                         {config.label && (
@@ -88,21 +138,26 @@ export function TimerClient() {
                         )}
 
                         <TimerDisplay
-                            remainingTime={state.remainingTime}
-                            initialDuration={state.initialDuration}
-                            isPaused={state.isPaused}
+                            remainingMs={remainingMs}
+                            totalMs={totalMs}
+                            status={status}
+                            large={isFullscreen}
                         />
 
                         <TimerControls
-                            isActive={state.isActive}
-                            isPaused={state.isPaused}
-                            remainingTime={state.remainingTime}
+                            status={status}
+                            canStart={canStart}
+                            canPause={canPause}
                             onStart={start}
                             onPause={pause}
-                            onResume={resume}
                             onReset={reset}
-                            onStop={stop}
                         />
+
+                        {!isFullscreen && (
+                            <p className="hidden md:block mt-6 text-center text-xs text-gray-400">
+                                Space: start or pause · R: reset · F: fullscreen
+                            </p>
+                        )}
                     </div>
                 </div>
 

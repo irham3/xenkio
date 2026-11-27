@@ -2,8 +2,10 @@
 
 import { cn } from '@/lib/utils';
 import { ScheduleEvent } from '../types';
-import { Play, Pause, SkipForward, SkipBack, Square, Clock } from '@phosphor-icons/react/dist/ssr';
+import { Play, Pause, SkipForward, SkipBack, Square, Clock, Warning } from '@phosphor-icons/react/dist/ssr';
 import { useState, useEffect } from 'react';
+import { formatClock } from '@/features/timer/lib/countdown';
+import { keepFocusOnClick } from '@/features/timer/lib/shortcuts';
 
 interface ActiveDisplayProps {
     activeEvent: ScheduleEvent | null;
@@ -11,6 +13,7 @@ interface ActiveDisplayProps {
     remainingSeconds: number;
     isRunning: boolean;
     isPaused: boolean;
+    isFinished: boolean;
     warningThreshold: number;
     criticalThreshold: number;
     onStart: () => void;
@@ -19,15 +22,6 @@ interface ActiveDisplayProps {
     onStop: () => void;
     onNext: () => void;
     onPrevious: () => void;
-}
-
-function formatCountdown(seconds: number): { h: string; m: string; s: string } {
-    const abs = Math.abs(seconds);
-    return {
-        h: String(Math.floor(abs / 3600)).padStart(2, '0'),
-        m: String(Math.floor((abs % 3600) / 60)).padStart(2, '0'),
-        s: String(abs % 60).padStart(2, '0'),
-    };
 }
 
 function getTimerColor(remainingSeconds: number, warningMin: number, criticalMin: number): string {
@@ -66,6 +60,7 @@ export function ActiveDisplay({
     remainingSeconds,
     isRunning,
     isPaused,
+    isFinished,
     warningThreshold,
     criticalThreshold,
     onStart,
@@ -76,10 +71,8 @@ export function ActiveDisplay({
     onPrevious,
 }: ActiveDisplayProps) {
     const wallClock = useWallClock();
-    const time = formatCountdown(remainingSeconds);
     const isOvertime = activeEvent ? activeEvent.elapsedSeconds > activeEvent.durationMinutes * 60 : false;
     const overtimeSeconds = activeEvent ? activeEvent.elapsedSeconds - activeEvent.durationMinutes * 60 : 0;
-    const overtimeTime = formatCountdown(overtimeSeconds);
 
     // Progress percentage
     const totalDuration = activeEvent ? activeEvent.durationMinutes * 60 : 1;
@@ -102,7 +95,7 @@ export function ActiveDisplay({
             {/* Delay Badge — prominent if delayed */}
             {isRunning && delayMin > 0 && (
                 <div className="absolute top-4 left-4">
-                    <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-red-100 text-red-600 animate-pulse">
+                    <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-red-100 text-red-600 motion-safe:animate-pulse">
                         +{delayMin}m late
                     </span>
                 </div>
@@ -123,6 +116,9 @@ export function ActiveDisplay({
                     {activeEvent.presenter && activeEvent.presenter !== '-' && (
                         <p className="text-sm text-gray-500">{activeEvent.presenter}</p>
                     )}
+                    {activeEvent.notes && (
+                        <p className="text-sm text-gray-500 mt-2 max-w-xl mx-auto whitespace-pre-line">{activeEvent.notes}</p>
+                    )}
                     {/* Show actual time vs planned */}
                     {delayMin !== 0 && (
                         <p className="text-xs text-gray-400 mt-1">
@@ -133,8 +129,10 @@ export function ActiveDisplay({
                 </div>
             ) : (
                 <div className="text-center mb-2 pt-4">
-                    <p className="text-lg text-gray-400">No event in progress</p>
-                    <p className="text-sm text-gray-300 mt-1">Press START to begin the schedule</p>
+                    <p className="text-lg text-gray-400">{isFinished ? 'Schedule complete' : 'No event in progress'}</p>
+                    <p className="text-sm text-gray-300 mt-1">
+                        {isFinished ? 'Press RESTART to run it again' : 'Press START to begin the schedule'}
+                    </p>
                 </div>
             )}
 
@@ -142,20 +140,24 @@ export function ActiveDisplay({
             <div className="flex flex-col items-center justify-center py-6 md:py-10">
                 {isOvertime ? (
                     <div className="text-center">
-                        <p className="text-xs font-bold uppercase tracking-wider text-red-400 mb-2 animate-pulse">⚠ Overtime</p>
-                        <div className="text-6xl md:text-8xl font-mono font-bold text-red-500 tracking-tighter animate-pulse">
-                            +{overtimeTime.h !== '00' && <span>{overtimeTime.h}:</span>}
-                            <span>{overtimeTime.m}</span>:<span>{overtimeTime.s}</span>
+                        <p className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-400 mb-2 motion-safe:animate-pulse">
+                            <Warning className="w-4 h-4" weight="duotone" />
+                            Overtime
+                        </p>
+                        <div role="timer" className="text-6xl md:text-8xl font-mono font-bold text-red-500 tracking-tighter motion-safe:animate-pulse">
+                            +{formatClock(overtimeSeconds)}
                         </div>
                     </div>
                 ) : (
-                    <div className={cn(
-                        "text-6xl md:text-8xl font-mono font-bold tracking-tighter transition-colors duration-500",
-                        activeEvent ? getTimerColor(remainingSeconds, warningThreshold, criticalThreshold) : "text-gray-300",
-                        isPaused && "opacity-60"
-                    )}>
-                        {time.h !== '00' && <span>{time.h}:</span>}
-                        <span>{time.m}</span>:<span>{time.s}</span>
+                    <div
+                        role="timer"
+                        className={cn(
+                            "text-6xl md:text-8xl font-mono font-bold tracking-tighter transition-colors duration-500",
+                            activeEvent ? getTimerColor(remainingSeconds, warningThreshold, criticalThreshold) : "text-gray-300",
+                            isPaused && "opacity-60"
+                        )}
+                    >
+                        {formatClock(remainingSeconds)}
                     </div>
                 )}
 
@@ -184,21 +186,22 @@ export function ActiveDisplay({
             </div>
 
             {/* Controls — BIG buttons for hectic organizers */}
-            <div className="flex items-center justify-center gap-3 flex-wrap">
+            <div onMouseDown={keepFocusOnClick} className="flex items-center justify-center gap-3 flex-wrap">
                 {!isRunning ? (
                     <button
                         onClick={onStart}
                         className="flex items-center gap-2 px-10 py-4 rounded-full bg-emerald-600 hover:bg-emerald-700 font-bold text-white text-lg transition-all transform active:scale-95 shadow-lg"
                     >
                         <Play className="w-6 h-6 fill-current"  weight="duotone"/>
-                        START
+                        {isFinished ? 'RESTART' : 'START'}
                     </button>
                 ) : (
                     <>
                         <button
                             onClick={onPrevious}
                             className="flex items-center justify-center w-14 h-14 rounded-full border-2 border-gray-200 text-gray-400 hover:text-gray-700 hover:border-gray-300 transition-colors"
-                            title="Previous Session"
+                            title="Previous Session (P)"
+                            aria-label="Previous session"
                         >
                             <SkipBack className="w-6 h-6"  weight="duotone"/>
                         </button>
@@ -234,6 +237,7 @@ export function ActiveDisplay({
                             onClick={onStop}
                             className="flex items-center justify-center w-14 h-14 rounded-full border-2 border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 transition-colors"
                             title="Stop All"
+                            aria-label="Stop and reset the schedule"
                         >
                             <Square className="w-6 h-6 fill-current"  weight="duotone"/>
                         </button>

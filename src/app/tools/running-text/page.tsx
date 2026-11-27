@@ -60,9 +60,11 @@ export default function RunningTextPage() {
         description: tool.description,
         featureList: [
             'Animated scrolling text (left/right)',
-            'Strobe modes: Custom',
+            'Strobe presets and custom colors, limited to under three flashes per second',
             'Blink effect (slow, medium, fast)',
             'Fullscreen display mode',
+            'Pause control and reduced-motion support',
+            'Shareable settings link',
             'Custom text & background colors',
             'Adjustable speed and font size',
             'Multiple font families',

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { ArrowCounterClockwise, Clock, ShareNetwork, Check, TextAlignLeft, TextAlignCenter, TextAlignRight } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,13 +16,33 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import type { RunningTextConfig, StrobeMode, BlinkMode, FontFamily, BackgroundMode } from '../types';
+import type { RunningTextConfig } from '../types';
+import { FONT_FAMILY_IDS, STROBE_INTERVAL, SWAP_INTERVAL } from '../lib/config';
+import { hasFlashing } from '../lib/motion';
+
+const BACKGROUND_MODES = [
+    { value: 'solid', label: 'Solid' },
+    { value: 'split', label: 'Split (2 halves)' },
+] as const;
+
+const STROBE_MODES = [
+    { value: 'off', label: 'Off' },
+    { value: 'custom', label: 'On' },
+] as const;
+
+const BLINK_MODES = ['off', 'slow', 'medium', 'fast'] as const;
+
+const STROBE_PRESETS = [
+    { label: 'Ambulance', strobeColor1: '#ff0000', strobeColor2: '#ffffff', strobeSpeed: 200 },
+    { label: 'Police', strobeColor1: '#ff0000', strobeColor2: '#0055ff', strobeSpeed: 200 },
+    { label: 'Warning', strobeColor1: '#ff9900', strobeColor2: '#ffff00', strobeSpeed: 350 },
+];
 
 interface RunningTextControlsProps {
     config: RunningTextConfig;
     updateConfig: (updates: Partial<RunningTextConfig>) => void;
     onReset: () => void;
-    getShareUrl?: () => string;
+    getShareUrl: () => string;
 }
 
 export function RunningTextControls({
@@ -34,12 +55,14 @@ export function RunningTextControls({
     const [now, setNow] = useState(() => Date.now());
     const [copied, setCopied] = useState(false);
 
-    const handleCopyLink = () => {
-        if (!getShareUrl) return;
-        const url = getShareUrl();
-        navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+    const handleCopyLink = async () => {
+        try {
+            await navigator.clipboard.writeText(getShareUrl());
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            toast.error('Could not copy the link. Check clipboard permission.');
+        }
     };
 
     useEffect(() => {
@@ -68,6 +91,8 @@ export function RunningTextControls({
                                 className={`p-1.5 hover:bg-gray-100 transition-colors ${config.textAlign === align ? 'bg-gray-100 text-gray-900' : 'text-gray-400'
                                     }`}
                                 title={`Align ${align}`}
+                                aria-label={`Align ${align}`}
+                                aria-pressed={config.textAlign === align}
                             >
                                 {align === 'left' && <TextAlignLeft className="w-4 h-4"  weight="duotone"/>}
                                 {align === 'center' && <TextAlignCenter className="w-4 h-4"  weight="duotone"/>}
@@ -122,7 +147,9 @@ export function RunningTextControls({
             <div className="space-y-2">
                 <Label className="text-sm font-semibold text-gray-700">
                     Speed{' '}
-                    <span className="font-normal text-gray-400">({config.speed}/10)</span>
+                    <span className="font-normal text-gray-400">
+                        ({config.speed === 0 ? 'stopped' : `${config.speed}/10`})
+                    </span>
                 </Label>
                 <Slider
                     min={0}
@@ -164,7 +191,10 @@ export function RunningTextControls({
                 <Label className="text-sm font-semibold text-gray-700">Font Family</Label>
                 <Select
                     value={config.fontFamily}
-                    onValueChange={(v) => updateConfig({ fontFamily: v as FontFamily })}
+                    onValueChange={(value) => {
+                        const fontFamily = FONT_FAMILY_IDS.find((id) => id === value);
+                        if (fontFamily) updateConfig({ fontFamily });
+                    }}
                 >
                     <SelectTrigger>
                         <SelectValue />
@@ -178,27 +208,27 @@ export function RunningTextControls({
                 </Select>
             </div>
 
-            {/* Colors — only shown in solid mode */}
-            {config.backgroundMode === 'solid' && (
-                <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                        <Label className="text-sm font-semibold text-gray-700">Text Color</Label>
-                        <div className="flex items-center gap-2">
-                            <input
-                                type="color"
-                                value={config.textColor}
-                                onChange={(e) => updateConfig({ textColor: e.target.value })}
-                                className="w-10 h-10 rounded cursor-pointer border border-gray-200"
-                            />
-                            <span className="text-sm font-mono text-gray-500">
-                                {config.textColor}
-                            </span>
-                        </div>
+            {/* Colors */}
+            <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="rt-text-color" className="text-sm font-semibold text-gray-700">Text Color</Label>
+                    <div className="flex items-center gap-2">
+                        <input
+                            id="rt-text-color"
+                            type="color"
+                            value={config.textColor}
+                            onChange={(e) => updateConfig({ textColor: e.target.value })}
+                            className="w-10 h-10 rounded cursor-pointer border border-gray-200"
+                        />
+                        <span className="text-sm font-mono text-gray-500">{config.textColor}</span>
                     </div>
+                </div>
+                {config.backgroundMode === 'solid' && (
                     <div className="space-y-2">
-                        <Label className="text-sm font-semibold text-gray-700">Background</Label>
+                        <Label htmlFor="rt-background" className="text-sm font-semibold text-gray-700">Background</Label>
                         <div className="flex items-center gap-2">
                             <input
+                                id="rt-background"
                                 type="color"
                                 value={config.backgroundColor}
                                 onChange={(e) => updateConfig({ backgroundColor: e.target.value })}
@@ -209,35 +239,14 @@ export function RunningTextControls({
                             </span>
                         </div>
                     </div>
-                </div>
-            )}
-
-            {/* Text color shown always */}
-            {config.backgroundMode === 'split' && (
-                <div className="space-y-2">
-                    <Label className="text-sm font-semibold text-gray-700">Text Color</Label>
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="color"
-                            value={config.textColor}
-                            onChange={(e) => updateConfig({ textColor: e.target.value })}
-                            className="w-10 h-10 rounded cursor-pointer border border-gray-200"
-                        />
-                        <span className="text-sm font-mono text-gray-500">{config.textColor}</span>
-                    </div>
-                </div>
-            )}
+                )}
+            </div>
 
             {/* Background Mode */}
             <div className="space-y-3">
                 <Label className="text-sm font-semibold text-gray-700">Background Mode</Label>
                 <div className="flex gap-2">
-                    {(
-                        [
-                            { value: 'solid', label: '⬛ Solid' },
-                            { value: 'split', label: '◧ Split (2 Halves)' },
-                        ] as { value: BackgroundMode; label: string }[]
-                    ).map(({ value, label }) => (
+                    {BACKGROUND_MODES.map(({ value, label }) => (
                         <button
                             key={value}
                             onClick={() => updateConfig({ backgroundMode: value })}
@@ -309,9 +318,9 @@ export function RunningTextControls({
                                     Swap speed: {config.splitSwapSpeed} ms
                                 </Label>
                                 <Slider
-                                    min={50}
-                                    max={2000}
-                                    step={50}
+                                    min={SWAP_INTERVAL.min}
+                                    max={SWAP_INTERVAL.max}
+                                    step={25}
                                     value={[config.splitSwapSpeed]}
                                     onValueChange={([v]) =>
                                         updateConfig({ splitSwapSpeed: v })
@@ -327,7 +336,7 @@ export function RunningTextControls({
             <div className="space-y-2">
                 <Label className="text-sm font-semibold text-gray-700">Blink Effect</Label>
                 <div className="grid grid-cols-4 gap-1.5">
-                    {(['off', 'slow', 'medium', 'fast'] as BlinkMode[]).map((mode) => (
+                    {BLINK_MODES.map((mode) => (
                         <button
                             key={mode}
                             onClick={() => updateConfig({ blinkMode: mode })}
@@ -347,6 +356,7 @@ export function RunningTextControls({
                 <div className="flex items-center justify-between">
                     <Label className="text-sm font-bold text-blue-900">Multi-Device Sync</Label>
                     <Switch
+                        aria-label="Multi-device sync"
                         checked={config.isSynced}
                         onCheckedChange={(checked) => updateConfig({ isSynced: checked })}
                     />
@@ -355,8 +365,8 @@ export function RunningTextControls({
                 {config.isSynced && (
                     <div className="space-y-4 pt-2">
                         <p className="text-xs text-blue-700 leading-relaxed">
-                            Sync multiple devices to create a connected running text display.
-                            Ensure all devices have the exact same settings.
+                            Devices with the same settings, screen width and accurate clocks scroll in step.
+                            Set up one device, then open its share link on the others.
                         </p>
 
                         {/* Start Time Sync */}
@@ -369,9 +379,9 @@ export function RunningTextControls({
                                     className="flex-1 bg-white border-blue-200 text-blue-700 hover:bg-blue-100"
                                     onClick={() => {
                                         // Set start time to next 10-second mark + 2 seconds buffer
-                                        const now = Date.now();
-                                        const nextTarget = Math.ceil(now / 10000) * 10000 + 10000;
-                                        updateConfig({ syncStartTime: nextTarget });
+                                        const time = Date.now();
+                                        setNow(time);
+                                        updateConfig({ syncStartTime: Math.ceil(time / 10000) * 10000 + 10000 });
                                     }}
                                 >
                                     Start at next :10s
@@ -406,7 +416,7 @@ export function RunningTextControls({
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="flex items-center justify-center gap-2 font-bold animate-pulse">
+                                        <div className="flex items-center justify-center gap-2 font-bold motion-safe:animate-pulse">
                                             <Clock className="w-4 h-4"  weight="duotone"/>
                                             SYNC ACTIVE
                                         </div>
@@ -441,13 +451,7 @@ export function RunningTextControls({
                 <div className="space-y-3">
                     <Label className="text-sm font-semibold text-gray-700">Strobe / Flash Mode</Label>
                     <div className="grid grid-cols-2 gap-1.5">
-                        {(
-                            [
-                                { value: 'off', label: '🚫 Off' },
-
-                                { value: 'custom', label: '🎨 Custom' },
-                            ] as { value: StrobeMode; label: string }[]
-                        ).map(({ value, label }) => (
+                        {STROBE_MODES.map(({ value, label }) => (
                             <button
                                 key={value}
                                 onClick={() => updateConfig({ strobeMode: value })}
@@ -455,6 +459,19 @@ export function RunningTextControls({
                                     ? 'bg-gray-900 text-white border-gray-900'
                                     : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
                                     }`}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                        {STROBE_PRESETS.map(({ label, ...preset }) => (
+                            <button
+                                type="button"
+                                key={label}
+                                onClick={() => updateConfig({ strobeMode: 'custom', ...preset })}
+                                className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-600 hover:border-gray-400 transition-colors"
                             >
                                 {label}
                             </button>
@@ -500,11 +517,11 @@ export function RunningTextControls({
                             </div>
                             <div className="space-y-1">
                                 <Label className="text-xs text-gray-500">
-                                    Flash speed: {config.strobeSpeed}ms
+                                    Color change every {config.strobeSpeed}ms
                                 </Label>
                                 <Slider
-                                    min={50}
-                                    max={1000}
+                                    min={STROBE_INTERVAL.min}
+                                    max={STROBE_INTERVAL.max}
                                     step={25}
                                     value={[config.strobeSpeed]}
                                     onValueChange={([v]) => updateConfig({ strobeSpeed: v })}
@@ -513,6 +530,14 @@ export function RunningTextControls({
                         </div>
                     )}
                 </div>
+            )}
+
+            {hasFlashing(config) && (
+                <p role="note" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    Flashing light can trigger seizures in people with photosensitive epilepsy. Speeds are
+                    limited to under three flashes per second, and blinking stops while the background flashes.
+                    Use it with care in public.
+                </p>
             )}
 
             {/* Reset & Share */}
@@ -526,25 +551,23 @@ export function RunningTextControls({
                     Reset
                 </Button>
 
-                {getShareUrl && (
-                    <Button
-                        variant="default"
-                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-                        onClick={handleCopyLink}
-                    >
-                        {copied ? (
-                            <>
-                                <Check className="w-4 h-4 mr-2"  weight="duotone"/>
-                                Copied!
-                            </>
-                        ) : (
-                            <>
-                                <ShareNetwork className="w-4 h-4 mr-2"  weight="duotone"/>
-                                Share Config
-                            </>
-                        )}
-                    </Button>
-                )}
+                <Button
+                    variant="default"
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                    onClick={handleCopyLink}
+                >
+                    {copied ? (
+                        <>
+                            <Check className="w-4 h-4 mr-2"  weight="duotone"/>
+                            Copied!
+                        </>
+                    ) : (
+                        <>
+                            <ShareNetwork className="w-4 h-4 mr-2"  weight="duotone"/>
+                            Share Config
+                        </>
+                    )}
+                </Button>
             </div>
         </div>
     );

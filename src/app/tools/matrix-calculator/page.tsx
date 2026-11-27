@@ -8,18 +8,16 @@ const slug = 'matrix-calculator';
 export const metadata: Metadata = {
     title: 'Matrix Calculator - Xenkio',
     description:
-        'Online matrix calculator: transpose, multiplication, inverse, determinant, trace, rank, and more. Easy to use, runs in browser, no account needed.',
+        'Online matrix calculator: transpose, multiplication, inverse, determinant, trace, rank, RREF, and more. Easy to use, runs in browser, no account needed.',
     keywords: [
-        'matrix calculator',
         'matrix calculator',
         'matrix transpose',
         'matrix inverse',
         'matrix determinant',
         'matrix multiplication',
-        'matrix inverse',
-        'matrix multiplication',
-        'matrix determinant',
-        'matrix transpose online',
+        'matrix rank',
+        'reduced row echelon form',
+        'rref calculator',
     ],
     openGraph: {
         title: 'Matrix Calculator | Xenkio',
@@ -65,7 +63,9 @@ export default function MatrixCalculatorPage() {
             'Matrix addition & subtraction',
             'Scalar multiplication',
             'Trace & matrix rank',
+            'Reduced row echelon form',
             'Matrix power',
+            'Exact decimal and fraction results up to 8 × 8',
         ],
     };
 

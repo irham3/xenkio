@@ -5,9 +5,17 @@ import { Calendar, CalendarDots, Clock, ArrowRight, Plus, Minus, ArrowsLeftRight
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDateCalculator } from '../hooks/use-date-calculator';
-import { formatNumber } from '../lib/date-utils';
+import { formatNumber, parseDateString, addDays, toDateString, MAX_AMOUNT } from '../lib/date-utils';
 import { cn } from '@/lib/utils';
-import type { DateUnit, DateOperation } from '../types';
+import type { DateUnit } from '../types';
+
+const UNIT_OPTIONS: { value: DateUnit; label: string; singular: string }[] = [
+    { value: 'days', label: 'Days', singular: 'day' },
+    { value: 'weekdays', label: 'Weekdays (Mon to Fri)', singular: 'weekday' },
+    { value: 'weeks', label: 'Weeks', singular: 'week' },
+    { value: 'months', label: 'Months', singular: 'month' },
+    { value: 'years', label: 'Years', singular: 'year' },
+];
 
 /* ------------------------------------------------------------------ */
 /*  Reusable sub-components                                           */
@@ -93,15 +101,18 @@ const MODE_OPTIONS = [
 
 export function DateCalculator() {
     const {
+        today,
         mode,
         setMode,
         startDateStr,
         setStartDateStr,
         endDateStr,
         setEndDateStr,
+        includeEnd,
+        setIncludeEnd,
         dateDifference,
         differenceError,
-        isDifferenceCalculated,
+        isReversed,
         baseDateStr,
         setBaseDateStr,
         amount,
@@ -112,10 +123,21 @@ export function DateCalculator() {
         setOperation,
         addSubtractResult,
         addSubtractError,
-        isAddSubtractCalculated,
         resetAll,
         setToday,
     } = useDateCalculator();
+
+    const isDifferenceCalculated = dateDifference !== null;
+    const isAddSubtractCalculated = addSubtractResult !== null;
+    const todayDate = parseDateString(today);
+    const daysAgo = (days: number) => (todayDate ? toDateString(addDays(todayDate, -days)) : '');
+    const presets = [
+        { label: 'This year', start: today && `${today.slice(0, 4)}-01-01` },
+        { label: 'Last 90 days', start: daysAgo(90) },
+        { label: 'Last 30 days', start: daysAgo(30) },
+    ];
+    const unitOption = UNIT_OPTIONS.find((o) => o.value === unit) ?? UNIT_OPTIONS[0];
+    const unitLabel = Number(amount) === 1 ? unitOption.singular : `${unitOption.singular}s`;
 
     return (
         <div className="w-full space-y-6">
@@ -127,6 +149,8 @@ export function DateCalculator() {
                     return (
                         <button
                             key={opt.key}
+                            type="button"
+                            aria-pressed={active}
                             onClick={() => setMode(opt.key)}
                             className={cn(
                                 'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-all',
@@ -161,6 +185,8 @@ export function DateCalculator() {
                                             Start Date
                                         </Label>
                                         <button
+                                            type="button"
+                                            aria-label="Set start date to today"
                                             onClick={() => setToday('start')}
                                             className="text-xs text-primary-600 hover:text-primary-700 font-medium"
                                         >
@@ -193,6 +219,8 @@ export function DateCalculator() {
                                             End Date
                                         </Label>
                                         <button
+                                            type="button"
+                                            aria-label="Set end date to today"
                                             onClick={() => setToday('end')}
                                             className="text-xs text-primary-600 hover:text-primary-700 font-medium"
                                         >
@@ -208,42 +236,56 @@ export function DateCalculator() {
                                     />
                                 </div>
 
+                                <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={includeEnd}
+                                        onChange={(e) => setIncludeEnd(e.target.checked)}
+                                        className="w-4 h-4 accent-primary-600"
+                                    />
+                                    Include the end date (adds 1 day)
+                                </label>
+
                                 {differenceError && (
-                                    <p className="text-xs text-error-500 font-medium">
+                                    <p role="alert" className="text-xs text-error-600 font-medium">
                                         {differenceError}
                                     </p>
                                 )}
 
                                 {/* Quick Presets */}
                                 <div className="pt-4 border-t border-gray-100">
-                                    <Label className="text-xs font-medium text-gray-500 mb-2 block">
+                                    <p className="text-xs font-medium text-gray-500 mb-2">
                                         Quick Presets
-                                    </Label>
+                                    </p>
                                     <div className="flex flex-wrap gap-2">
-                                        {[
-                                            { label: 'This year', start: `${new Date().getFullYear()}-01-01`, end: new Date().toISOString().split('T')[0] },
-                                            { label: 'Last 90 days', start: (() => { const d = new Date(); d.setDate(d.getDate() - 90); return d.toISOString().split('T')[0]; })(), end: new Date().toISOString().split('T')[0] },
-                                            { label: 'Last 30 days', start: (() => { const d = new Date(); d.setDate(d.getDate() - 30); return d.toISOString().split('T')[0]; })(), end: new Date().toISOString().split('T')[0] },
-                                        ].map((preset) => (
+                                        {presets.map((preset) => {
+                                            const active =
+                                                preset.start !== '' &&
+                                                startDateStr === preset.start &&
+                                                endDateStr === today;
+                                            return (
+                                                <button
+                                                    key={preset.label}
+                                                    type="button"
+                                                    aria-pressed={active}
+                                                    onClick={() => {
+                                                        setStartDateStr(preset.start);
+                                                        setEndDateStr(today);
+                                                    }}
+                                                    className={cn(
+                                                        'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all',
+                                                        active
+                                                            ? 'bg-primary-50 border-primary-200 text-primary-700'
+                                                            : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                                                    )}
+                                                >
+                                                    {preset.label}
+                                                </button>
+                                            );
+                                        })}
+                                        {(startDateStr || endDateStr) && (
                                             <button
-                                                key={preset.label}
-                                                onClick={() => {
-                                                    setStartDateStr(preset.start);
-                                                    setEndDateStr(preset.end);
-                                                }}
-                                                className={cn(
-                                                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all',
-                                                    startDateStr === preset.start &&
-                                                        endDateStr === preset.end
-                                                        ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
-                                                )}
-                                            >
-                                                {preset.label}
-                                            </button>
-                                        ))}
-                                        {isDifferenceCalculated && (
-                                            <button
+                                                type="button"
                                                 onClick={resetAll}
                                                 className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all"
                                             >
@@ -257,6 +299,7 @@ export function DateCalculator() {
 
                         {/* Right: Result */}
                         <div
+                            aria-live="polite"
                             className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col"
                             style={{ minHeight: '320px' }}
                         >
@@ -295,6 +338,11 @@ export function DateCalculator() {
                                                 <h3 className="text-sm font-semibold text-gray-800">
                                                     Date Difference
                                                 </h3>
+                                                {isReversed && (
+                                                    <p className="text-xs text-gray-500">
+                                                        The end date is before the start date, so this is the time from the end date to the start date.
+                                                    </p>
+                                                )}
 
                                                 {/* Primary result */}
                                                 <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
@@ -405,6 +453,8 @@ export function DateCalculator() {
                                             Start Date
                                         </Label>
                                         <button
+                                            type="button"
+                                            aria-label="Set start date to today"
                                             onClick={() => setToday('base')}
                                             className="text-xs text-primary-600 hover:text-primary-700 font-medium"
                                         >
@@ -422,10 +472,10 @@ export function DateCalculator() {
 
                                 {/* Operation Toggle */}
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-gray-800">
+                                    <p id="operation-label" className="text-sm font-semibold text-gray-800">
                                         Operation
-                                    </Label>
-                                    <div className="flex gap-2">
+                                    </p>
+                                    <div role="group" aria-labelledby="operation-label" className="flex gap-2">
                                         {(
                                             [
                                                 { key: 'add', label: 'Add', icon: Plus },
@@ -436,9 +486,9 @@ export function DateCalculator() {
                                             return (
                                                 <button
                                                     key={op.key}
-                                                    onClick={() =>
-                                                        setOperation(op.key as DateOperation)
-                                                    }
+                                                    type="button"
+                                                    aria-pressed={operation === op.key}
+                                                    onClick={() => setOperation(op.key)}
                                                     className={cn(
                                                         'flex-1 flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium rounded-lg border transition-all',
                                                         operation === op.key
@@ -465,17 +515,13 @@ export function DateCalculator() {
                                     <Input
                                         id="amount"
                                         type="number"
+                                        inputMode="numeric"
                                         min={0}
-                                        max={99999}
+                                        max={MAX_AMOUNT}
                                         value={amount}
-                                        onChange={(e) =>
-                                            setAmount(
-                                                Math.max(
-                                                    0,
-                                                    parseInt(e.target.value, 10) || 0
-                                                )
-                                            )
-                                        }
+                                        onChange={(e) => setAmount(e.target.value)}
+                                        aria-invalid={addSubtractError !== null}
+                                        aria-describedby={addSubtractError ? 'amount-error' : undefined}
                                         className="h-12 text-base font-semibold bg-gray-50 focus:bg-white border-gray-200"
                                     />
                                 </div>
@@ -492,42 +538,44 @@ export function DateCalculator() {
                                         <select
                                             id="unit"
                                             value={unit}
-                                            onChange={(e) =>
-                                                setUnit(e.target.value as DateUnit)
-                                            }
+                                            onChange={(e) => {
+                                                const next = UNIT_OPTIONS.find((o) => o.value === e.target.value);
+                                                if (next) setUnit(next.value);
+                                            }}
                                             className="w-full h-12 text-base font-semibold bg-gray-50 border border-gray-200 rounded-lg px-3 pr-10 appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white cursor-pointer"
                                         >
-                                            <option value="days">Days</option>
-                                            <option value="weeks">Weeks</option>
-                                            <option value="months">Months</option>
-                                            <option value="years">Years</option>
+                                            {UNIT_OPTIONS.map((o) => (
+                                                <option key={o.value} value={o.value}>{o.label}</option>
+                                            ))}
                                         </select>
                                         <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
                                     </div>
                                 </div>
 
                                 {addSubtractError && (
-                                    <p className="text-xs text-error-500 font-medium">
+                                    <p id="amount-error" role="alert" className="text-xs text-error-600 font-medium">
                                         {addSubtractError}
                                     </p>
                                 )}
 
                                 {/* Quick amounts */}
                                 <div className="pt-4 border-t border-gray-100">
-                                    <Label className="text-xs font-medium text-gray-500 mb-2 block">
+                                    <p className="text-xs font-medium text-gray-500 mb-2">
                                         Quick Amounts
-                                    </Label>
+                                    </p>
                                     <div className="flex flex-wrap gap-2">
                                         {[7, 14, 30, 60, 90, 365].map((val) => (
                                             <button
                                                 key={val}
+                                                type="button"
+                                                aria-pressed={amount === String(val) && unit === 'days'}
                                                 onClick={() => {
-                                                    setAmount(val);
+                                                    setAmount(String(val));
                                                     setUnit('days');
                                                 }}
                                                 className={cn(
                                                     'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all',
-                                                    amount === val && unit === 'days'
+                                                    amount === String(val) && unit === 'days'
                                                         ? 'bg-primary-50 border-primary-200 text-primary-700'
                                                         : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
                                                 )}
@@ -542,6 +590,7 @@ export function DateCalculator() {
 
                         {/* Right: Result */}
                         <div
+                            aria-live="polite"
                             className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col"
                             style={{ minHeight: '320px' }}
                         >
@@ -585,9 +634,8 @@ export function DateCalculator() {
                                                 <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
                                                     <div className="text-center space-y-2">
                                                         <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">
-                                                            {operation === 'add'
-                                                                ? `${amount} ${unit} after`
-                                                                : `${amount} ${unit} before`}
+                                                            {amount} {unitLabel}{' '}
+                                                            {operation === 'add' ? 'after' : 'before'}
                                                         </p>
                                                         <p className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">
                                                             {addSubtractResult.formattedDate}
@@ -602,7 +650,7 @@ export function DateCalculator() {
                                                 <div className="grid grid-cols-2 gap-3">
                                                     <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                         <p className="text-xs text-gray-500 mb-1">
-                                                            Week Number
+                                                            ISO Week Number
                                                         </p>
                                                         <p className="text-lg font-bold text-gray-900">
                                                             {addSubtractResult.weekNumber}
@@ -678,13 +726,13 @@ export function DateCalculator() {
                         <StatCard
                             label="Weekdays"
                             value={formatNumber(dateDifference.weekdaysOnly)}
-                            sublabel="Mon – Fri"
+                            sublabel="Mon to Fri, holidays not removed"
                             icon={<Briefcase className="w-4 h-4" />}
                             color="text-blue-600"
                             bgColor="bg-blue-50"
                         />
                         <StatCard
-                            label="Weekends"
+                            label="Weekend Days"
                             value={formatNumber(dateDifference.weekendsOnly)}
                             sublabel="Sat & Sun"
                             icon={<Sun className="w-4 h-4" />}

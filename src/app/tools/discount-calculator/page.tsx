@@ -58,6 +58,7 @@ export default function DiscountCalculatorPage() {
         description: tool.description,
         featureList: [
             'Calculate price after discount',
+            'Percentage or fixed amount off',
             'Stacked / additional discount',
             'Tax calculation on discounted price',
             'Full price breakdown',
@@ -116,7 +117,7 @@ export default function DiscountCalculatorPage() {
                                     </strong>{' '}
                                     When two discounts are applied sequentially (e.g. 20% + 10%),
                                     the second discount is applied to the already-reduced price, not the original.
-                                    This means 20% + 10% off ≠ 30% off | the effective discount is 28%.
+                                    This means 20% + 10% off is not 30% off. The effective discount is 28%.
                                 </p>
                             </div>
                         </div>

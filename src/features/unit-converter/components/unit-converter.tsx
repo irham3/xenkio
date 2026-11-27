@@ -9,7 +9,9 @@ import { Label } from '@/components/ui/label';
 import { useUnitConverter } from '../hooks/use-unit-converter';
 import { UNIT_CATEGORIES, CATEGORY_ICONS } from '../constants';
 import { cn } from '@/lib/utils';
-import type { UnitCategory, ConversionHistoryItem } from '../types';
+import { formatResult } from '../lib/convert';
+import { getUnitById } from '../lib/unit-utils';
+import type { ConversionHistoryItem } from '../types';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
     Ruler,
@@ -43,6 +45,7 @@ function CopyButton({ text, field, copiedField, onCopy }: CopyButtonProps) {
                     : 'text-gray-400 hover:text-gray-600'
             )}
             title="Copy"
+            aria-label={`Copy ${field} value`}
         >
             {copiedField === field ? (
                 <Check className="w-3.5 h-3.5"  weight="duotone"/>
@@ -61,6 +64,8 @@ export function UnitConverter() {
         inputValue,
         result,
         history,
+        allResults,
+        isBelowAbsoluteZero,
         copiedField,
         availableUnits,
         setCategory,
@@ -69,6 +74,7 @@ export function UnitConverter() {
         setInputValue,
         swapUnits,
         onCopy,
+        addToHistory,
         onHistoryItemClick,
         clearHistory,
         getUnitSymbol,
@@ -98,7 +104,8 @@ export function UnitConverter() {
                         return (
                             <button
                                 key={cat.id}
-                                onClick={() => setCategory(cat.id as UnitCategory)}
+                                onClick={() => setCategory(cat.id)}
+                                aria-pressed={isActive}
                                 className={cn(
                                     'flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all duration-200 border',
                                     isActive
@@ -154,6 +161,11 @@ export function UnitConverter() {
                                                     setInputValue(e.target.value)
                                                 }
                                                 placeholder="Enter value"
+                                                aria-label="Value to convert"
+                                                onBlur={addToHistory}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') addToHistory();
+                                                }}
                                                 className="h-14 text-xl font-semibold bg-gray-50 focus:bg-white border-gray-200 pr-20"
                                             />
                                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
@@ -162,6 +174,7 @@ export function UnitConverter() {
                                         </div>
                                         <div className="relative">
                                             <select
+                                                aria-label="From unit"
                                                 value={fromUnit}
                                                 onChange={(e) =>
                                                     setFromUnit(e.target.value)
@@ -188,6 +201,7 @@ export function UnitConverter() {
                                         variant="outline"
                                         size="icon"
                                         onClick={swapUnits}
+                                        aria-label="Swap units"
                                         className="h-10 w-10 rounded-full border-gray-200 hover:bg-gray-50 hover:border-gray-300"
                                     >
                                         <ArrowsLeftRight className="w-4 h-4 text-gray-500"  weight="duotone"/>
@@ -201,6 +215,7 @@ export function UnitConverter() {
                                     </Label>
                                     <div className="relative">
                                         <select
+                                            aria-label="To unit"
                                             value={toUnit}
                                             onChange={(e) =>
                                                 setToUnit(e.target.value)
@@ -264,10 +279,12 @@ export function UnitConverter() {
                                         <ArrowCounterClockwise className="w-8 h-8 text-gray-400"  weight="duotone"/>
                                     </div>
                                     <h3 className="text-sm font-semibold text-gray-800 mb-1">
-                                        Enter a Value
+                                        {inputValue.trim() ? 'Not a Valid Number' : 'Enter a Value'}
                                     </h3>
                                     <p className="text-xs text-gray-500" style={{ maxWidth: '200px' }}>
-                                        Type a number to see the conversion result
+                                        {inputValue.trim()
+                                            ? 'Examples: 1500.5, 1,500 or 2.5e6'
+                                            : 'Type a number to see the conversion result'}
                                     </p>
                                 </motion.div>
                             ) : (
@@ -286,15 +303,15 @@ export function UnitConverter() {
                                         {/* Main Result Display */}
                                         <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
                                             <div className="text-center">
-                                                <p className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 tracking-tight">
+                                                <p className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 tracking-tight break-all">
                                                     {result.formatted}
                                                 </p>
                                                 <p className="text-lg text-gray-500 font-medium">
                                                     {getUnitSymbol(toUnit)}
                                                 </p>
-                                                {result.scientific && (
-                                                    <p className="text-sm text-gray-400 mt-2 font-mono">
-                                                        {result.scientific}
+                                                {isBelowAbsoluteZero && (
+                                                    <p role="alert" className="text-sm text-red-600 mt-2">
+                                                        This temperature is below absolute zero.
                                                     </p>
                                                 )}
                                             </div>
@@ -302,12 +319,13 @@ export function UnitConverter() {
                                             {/* Copy Button */}
                                             <div className="flex justify-center mt-4">
                                                 <Button
-                                                    onClick={() =>
+                                                    onClick={() => {
+                                                        addToHistory();
                                                         onCopy(
-                                                            result.formatted,
+                                                            result.formatted.replaceAll(',', ''),
                                                             'result'
-                                                        )
-                                                    }
+                                                        );
+                                                    }}
                                                     className={cn(
                                                         'gap-2',
                                                         copiedField === 'result' &&
@@ -356,7 +374,7 @@ export function UnitConverter() {
                                                         Converted
                                                     </span>
                                                     <CopyButton
-                                                        text={result.formatted}
+                                                        text={result.formatted.replaceAll(',', '')}
                                                         field="converted"
                                                         copiedField={copiedField}
                                                         onCopy={onCopy}
@@ -374,14 +392,14 @@ export function UnitConverter() {
                                                         Full Precision
                                                     </span>
                                                     <CopyButton
-                                                        text={result.value.toString()}
+                                                        text={String(Number(result.value.toPrecision(15)))}
                                                         field="precision"
                                                         copiedField={copiedField}
                                                         onCopy={onCopy}
                                                     />
                                                 </div>
                                                 <p className="text-sm font-mono text-gray-900 break-all">
-                                                    {result.value.toPrecision(12)}
+                                                    {String(Number(result.value.toPrecision(15)))}
                                                 </p>
                                             </div>
                                         </div>
@@ -392,6 +410,35 @@ export function UnitConverter() {
                     </div>
                 </div>
             </div>
+
+            {/* All Units */}
+            {allResults.length > 0 && (
+                <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-soft">
+                    <h3 className="text-sm font-semibold text-gray-800 mb-3">
+                        {inputValue} {getUnitSymbol(fromUnit)} in every unit
+                    </h3>
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {allResults.map(({ unit, formatted }) => (
+                            <button
+                                key={unit.id}
+                                onClick={() => setToUnit(unit.id)}
+                                aria-pressed={unit.id === toUnit}
+                                className={cn(
+                                    'text-left p-3 rounded-xl border transition-colors',
+                                    unit.id === toUnit
+                                        ? 'bg-primary-50 border-primary-200'
+                                        : 'bg-gray-50 border-gray-100 hover:bg-gray-100'
+                                )}
+                            >
+                                <span className="block text-xs text-gray-500">{unit.name}</span>
+                                <span className="block text-sm font-medium text-gray-900 break-all">
+                                    {formatted} {unit.symbol}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             {/* History Section */}
             {history.length > 0 && (
@@ -441,10 +488,10 @@ export function UnitConverter() {
                                                 <div>
                                                     <p className="text-sm font-medium text-gray-900">
                                                         {item.fromValue}{' '}
-                                                        {getUnitSymbol(item.fromUnit)}{' '}
+                                                        {getUnitById(item.category, item.fromUnit)?.symbol}{' '}
                                                         →{' '}
                                                         {formatResult(item.toValue).formatted}{' '}
-                                                        {getUnitSymbol(item.toUnit)}
+                                                        {getUnitById(item.category, item.toUnit)?.symbol}
                                                     </p>
                                                     <p className="text-xs text-gray-500">
                                                         {new Date(
@@ -474,15 +521,4 @@ export function UnitConverter() {
             )}
         </div>
     );
-}
-
-// Helper function for history display
-function formatResult(value: number): { formatted: string } {
-    if (Math.abs(value) >= 1e9) {
-        return { formatted: value.toExponential(4) };
-    }
-    if (Number.isInteger(value)) {
-        return { formatted: value.toString() };
-    }
-    return { formatted: value.toLocaleString('en-US', { maximumFractionDigits: 6 }) };
 }

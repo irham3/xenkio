@@ -16,6 +16,14 @@ export interface Currency {
     code: string;
     symbol: string;
     name: string;
+    /** Digits after the decimal point that bills in this currency are settled in. */
+    decimals: number;
+}
+
+export interface PaymentInfo {
+    method: string;
+    accountName: string;
+    accountNumber: string;
 }
 
 export interface SplitBillState {
@@ -30,6 +38,7 @@ export interface SplitBillState {
     paymentAccountNumber: string;
 }
 
+// Every amount in the summaries is an integer in the currency's smallest unit.
 export interface PersonSummary {
     person: Person;
     subtotal: number;
@@ -47,4 +56,6 @@ export interface BillSummary {
     discountTotal: number;
     grandTotal: number;
     peopleSummaries: PersonSummary[];
+    /** Part of the bill that belongs to items nobody is assigned to. */
+    unassigned: { itemCount: number; total: number };
 }

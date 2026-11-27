@@ -1,4 +1,4 @@
-import { Unit, UnitCategory, ConversionResult } from '../types';
+import type { Unit, UnitCategory } from '../types';
 import { UNIT_CATEGORIES } from '../constants';
 
 export function getCategoryById(categoryId: UnitCategory) {
@@ -8,78 +8,6 @@ export function getCategoryById(categoryId: UnitCategory) {
 export function getUnitById(categoryId: UnitCategory, unitId: string): Unit | undefined {
     const category = getCategoryById(categoryId);
     return category?.units.find((u) => u.id === unitId);
-}
-
-export function convertValue(
-    value: number,
-    fromUnit: Unit,
-    toUnit: Unit
-): number {
-    // Handle temperature specially since it has non-linear conversions
-    if (fromUnit.toBaseFn && toUnit.fromBase) {
-        const baseValue = fromUnit.toBaseFn(value);
-        return toUnit.fromBase(baseValue);
-    }
-
-    // Standard linear conversion
-    const baseValue = value * fromUnit.toBase;
-    return baseValue / toUnit.toBase;
-}
-
-export function formatResult(value: number): ConversionResult {
-    // Handle very small numbers
-    if (Math.abs(value) < 0.000001 && value !== 0) {
-        return {
-            value,
-            formatted: value.toExponential(6),
-            scientific: value.toExponential(6),
-        };
-    }
-
-    // Handle very large numbers
-    if (Math.abs(value) >= 1e15) {
-        return {
-            value,
-            formatted: value.toExponential(6),
-            scientific: value.toExponential(6),
-        };
-    }
-
-    // Format with appropriate decimal places
-    let formatted: string;
-    if (Number.isInteger(value)) {
-        formatted = value.toString();
-    } else {
-        // Determine appropriate decimal places based on magnitude
-        const absValue = Math.abs(value);
-        if (absValue >= 1000) {
-            formatted = value.toLocaleString('en-US', { maximumFractionDigits: 2 });
-        } else if (absValue >= 1) {
-            formatted = value.toLocaleString('en-US', { maximumFractionDigits: 6 });
-        } else if (absValue >= 0.001) {
-            formatted = value.toLocaleString('en-US', { maximumFractionDigits: 9 });
-        } else {
-            formatted = value.toExponential(6);
-        }
-    }
-
-    return {
-        value,
-        formatted,
-    };
-}
-
-export function parseInputValue(input: string): number | null {
-    if (!input || input.trim() === '') return null;
-
-    // Remove commas and spaces
-    const cleanInput = input.replace(/[,\s]/g, '');
-
-    // Check for valid number format
-    const num = Number(cleanInput);
-    if (Number.isNaN(num)) return null;
-
-    return num;
 }
 
 export function generateConversionId(): string {

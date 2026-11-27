@@ -7,13 +7,16 @@ export interface DataRow {
     status: RowStatus;
     comment: string;
     timeSpentMs?: number;
+    /** Column values when the data was loaded with a header row */
+    cells?: string[];
 }
 
 export interface DataCheckerState {
     rows: DataRow[];
-    rawInput: string;
+    headers: string[] | null;
     currentIndex: number;
-    history: Partial<DataRow>[]; // Store previous states for undo/redo if needed, but for now just simple undo
+    /** Previous versions of the rows changed by each action, newest last */
+    history: DataRow[][];
 }
 
 export interface DataCheckerStats {

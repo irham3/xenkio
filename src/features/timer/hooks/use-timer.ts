@@ -1,143 +1,71 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { TimerConfig, TimerState } from '../types';
+'use client';
 
-export function useTimer(initialConfig: Partial<TimerConfig> = {}) {
-    const [config, setConfig] = useState<TimerConfig>({
-        mode: 'countdown',
-        duration: 300, // 5 minutes default
-        deadline: '',
-        label: '',
-        autoStart: false,
-        soundEnabled: true,
-        ...initialConfig,
+import { useCallback, useState } from 'react';
+import { toast } from 'sonner';
+import { playChime, unlockAudio, useAudioUnlock } from '../lib/alarm';
+import { pauseTimer, remainingMs, startTimer, tickTimer, plannedMs } from '../lib/countdown';
+import { DEFAULT_TIMER, timerStore } from '../lib/storage';
+import { useStoredValue } from '../lib/stored-value';
+import { useTicker } from '../lib/use-ticker';
+import type { TimerConfig } from '../types';
+
+export function useTimer() {
+    const data = useStoredValue(timerStore);
+    const [now, setNow] = useState(() => Date.now());
+    const { config, session } = data;
+    const isRunning = session.status === 'running';
+    // A target-time countdown also moves while idle, so the preview stays current.
+    const isLive = isRunning || (config.mode === 'deadline' && session.status === 'idle');
+
+    useAudioUnlock();
+
+    useTicker(isLive, (time) => {
+        setNow(time);
+        const before = timerStore.read();
+        timerStore.write((previous) => tickTimer(previous, time));
+        const after = timerStore.read();
+        if (after === before || after.session.status !== 'done') return;
+        if (after.config.soundEnabled) playChime();
+        toast.success(after.config.label ? `Time's up: ${after.config.label}` : "Time's up!");
     });
-
-    const [state, setState] = useState<TimerState>({
-        remainingTime: config.duration,
-        isActive: false,
-        isPaused: false,
-        initialDuration: config.duration,
-    });
-
-    const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-    const calculateRemainingFromDeadline = useCallback((deadlineStr: string) => {
-        if (!deadlineStr || !deadlineStr.includes(':')) return 0;
-
-        const now = new Date();
-        const target = new Date(now); // Start with today's date
-
-        try {
-            const [hours, minutes] = deadlineStr.split(':').map(Number);
-            target.setHours(hours, minutes, 0, 0);
-
-            // If the target time has already passed today, assume it's for tomorrow
-            if (target.getTime() <= now.getTime()) {
-                target.setDate(target.getDate() + 1);
-            }
-
-            const diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
-            return isNaN(diff) ? 0 : diff;
-        } catch (e) {
-            console.error('Error calculating deadline:', e);
-            return 0;
-        }
-    }, []);
 
     const start = useCallback(() => {
-        setState(prev => ({ ...prev, isActive: true, isPaused: false }));
+        unlockAudio();
+        const time = Date.now();
+        setNow(time);
+        timerStore.write((previous) => startTimer(previous, time));
     }, []);
 
     const pause = useCallback(() => {
-        setState(prev => ({ ...prev, isPaused: true }));
-    }, []);
-
-    const resume = useCallback(() => {
-        setState(prev => ({ ...prev, isPaused: false }));
-    }, []);
-
-    const stop = useCallback(() => {
-        setState(prev => ({ ...prev, isActive: false, isPaused: false }));
+        const time = Date.now();
+        setNow(time);
+        timerStore.write((previous) => pauseTimer(previous, time));
     }, []);
 
     const reset = useCallback(() => {
-        const newRemaining = config.mode === 'countdown'
-            ? config.duration
-            : calculateRemainingFromDeadline(config.deadline);
+        setNow(Date.now());
+        timerStore.write((previous) => ({ ...previous, session: DEFAULT_TIMER.session }));
+    }, []);
 
-        setState({
-            remainingTime: newRemaining,
-            isActive: false,
-            isPaused: false,
-            initialDuration: newRemaining,
+    const updateConfig = useCallback((changes: Partial<TimerConfig>) => {
+        setNow(Date.now());
+        timerStore.write((previous) => {
+            const next = { ...previous.config, ...changes };
+            const restarts =
+                next.mode !== previous.config.mode ||
+                next.duration !== previous.config.duration ||
+                next.deadline !== previous.config.deadline;
+            return { config: next, session: restarts ? DEFAULT_TIMER.session : previous.session };
         });
-    }, [config, calculateRemainingFromDeadline]);
-
-    const updateConfig = useCallback((newConfig: Partial<TimerConfig>) => {
-        setConfig(prev => {
-            const updated = { ...prev, ...newConfig };
-
-            // If duration or deadline changed, reset the state
-            if (newConfig.duration !== undefined || newConfig.deadline !== undefined || newConfig.mode !== undefined) {
-                const newRemaining = updated.mode === 'countdown'
-                    ? updated.duration
-                    : calculateRemainingFromDeadline(updated.deadline);
-
-                setState({
-                    remainingTime: newRemaining,
-                    isActive: updated.autoStart,
-                    isPaused: false,
-                    initialDuration: newRemaining,
-                });
-            }
-
-            return updated;
-        });
-    }, [calculateRemainingFromDeadline]);
-
-    useEffect(() => {
-        if (state.isActive && !state.isPaused && state.remainingTime > 0) {
-            intervalRef.current = setInterval(() => {
-                setState(prev => {
-                    let newRemaining = prev.remainingTime - 1;
-
-                    // Re-sync with wall clock for deadline mode to avoid drift
-                    if (config.mode === 'deadline') {
-                        newRemaining = calculateRemainingFromDeadline(config.deadline);
-                    }
-
-                    if (newRemaining <= 0) {
-                        if (intervalRef.current) clearInterval(intervalRef.current);
-                        return { ...prev, remainingTime: 0, isActive: false };
-                    }
-                    return { ...prev, remainingTime: newRemaining };
-                });
-            }, 1000);
-        } else {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-        }
-
-        return () => {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-        };
-    }, [state.isActive, state.isPaused, state.remainingTime, config.mode, config.deadline, calculateRemainingFromDeadline]);
-
-    // Handle completion sound
-    useEffect(() => {
-        if (state.remainingTime === 0 && config.soundEnabled && !state.isActive && state.initialDuration > 0) {
-            // Logic for sound would go here
-            // For now we'll just log
-            console.log('Timer finished!');
-        }
-    }, [state.remainingTime, config.soundEnabled, state.isActive, state.initialDuration]);
+    }, []);
 
     return {
         config,
-        state,
+        status: session.status,
+        remainingMs: remainingMs(data, now),
+        totalMs: session.status === 'idle' ? plannedMs(config, now) : session.totalMs,
         start,
         pause,
-        resume,
-        stop,
         reset,
         updateConfig,
     };

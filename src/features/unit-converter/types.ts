@@ -31,7 +31,6 @@ export interface UnitCategoryData {
 export interface ConversionResult {
     value: number;
     formatted: string;
-    scientific?: string;
 }
 
 export interface ConverterState {

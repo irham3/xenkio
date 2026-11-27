@@ -3,100 +3,87 @@
 import { EventItem } from '../types';
 import { UploadSimple, DownloadSimple, FileXls } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { isRecord } from '@/features/timer/lib/parse';
 import { PasteImportModal } from './paste-import-modal';
-import { parseCSV, eventsToCSV } from '../utils/import-export';
+import { parseCSV, rowsToEvents, eventsToCSV } from '../utils/import-export';
 
 interface ImportExportProps {
     items: EventItem[];
     onImport: (events: EventItem[]) => void;
 }
 
+// A schedule is tiny; the cap also limits what the spreadsheet parser has to chew on.
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+async function readSpreadsheet(file: File): Promise<EventItem[]> {
+    // Loaded on demand to keep the page bundle small.
+    const XLSX = await import('xlsx');
+    const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: '' });
+    return rowsToEvents(rows.map((row) => row.map(String)));
+}
+
+function readJson(text: string): EventItem[] {
+    const data: unknown = JSON.parse(text);
+    if (!Array.isArray(data)) return [];
+    const header = ['title', 'presenter', 'duration', 'notes'];
+    const rows = data
+        .filter(isRecord)
+        .map((item) =>
+            [item.title, item.presenter, item.durationMinutes ?? item.duration, item.notes].map((value) =>
+                String(value ?? ''),
+            ),
+        );
+    return rows.length > 0 ? rowsToEvents([header, ...rows]) : [];
+}
+
+async function readSchedule(file: File): Promise<EventItem[]> {
+    const extension = file.name.split('.').pop()?.toLowerCase();
+    if (extension === 'xlsx' || extension === 'xls') return readSpreadsheet(file);
+    const text = await file.text();
+    return extension === 'json' ? readJson(text) : parseCSV(text);
+}
 
 export function ImportExport({ items, onImport }: ImportExportProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
 
     const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
+        const input = e.target;
+        const file = input.files?.[0];
         if (!file) return;
+        // Cleared first so the same file can be picked again.
+        input.value = '';
 
-        const ext = file.name.split('.').pop()?.toLowerCase();
-
-        if (ext === 'csv' || ext === 'txt' || ext === 'tsv') {
-            const text = await file.text();
-            const parsed = parseCSV(text);
-            if (parsed.length > 0) {
-                onImport(parsed);
-            }
-        } else if (ext === 'xlsx' || ext === 'xls') {
-            // Dynamic import xlsx to keep bundle small
-            try {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const XLSX = await (import('xlsx' as string) as Promise<any>);
-                const data = await file.arrayBuffer();
-                const workbook = XLSX.read(data, { type: 'array' });
-                const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                const rows: Record<string, string | number>[] = XLSX.utils.sheet_to_json(sheet);
-
-                const parsed: EventItem[] = rows.map((row: Record<string, string | number>, i: number) => {
-                    // Try many column name variants
-                    const title = String(row['Title'] ?? row['title'] ?? row['Nama'] ?? row['nama'] ?? row['Session'] ?? row['Acara'] ?? row['acara'] ?? `Session ${i + 1}`);
-                    const presenter = String(row['Presenter'] ?? row['presenter'] ?? row['Speaker'] ?? row['speaker'] ?? row['Pembicara'] ?? row['pembicara'] ?? '-');
-                    const dur = parseInt(String(row['Duration'] ?? row['duration'] ?? row['Durasi'] ?? row['durasi'] ?? row['Duration (minutes)'] ?? '15')) || 15;
-                    const notes = String(row['Notes'] ?? row['notes'] ?? row['Catatan'] ?? row['catatan'] ?? '');
-
-                    return {
-                        id: crypto.randomUUID(),
-                        title,
-                        presenter,
-                        durationMinutes: dur,
-                        notes,
-                    };
-                });
-
-                if (parsed.length > 0) {
-                    onImport(parsed);
-                }
-            } catch {
-                // Fallback: tell user xlsx isn't available, use CSV
-                alert('Excel import requires the "xlsx" library. Please export your file as CSV instead, or install xlsx: npm install xlsx');
-            }
-        } else if (ext === 'json') {
-            try {
-                const text = await file.text();
-                const data = JSON.parse(text) as EventItem[];
-                if (Array.isArray(data) && data.length > 0) {
-                    const parsed = data.map((item, i) => ({
-                        id: crypto.randomUUID(),
-                        title: item.title || `Session ${i + 1}`,
-                        presenter: item.presenter || '-',
-                        durationMinutes: item.durationMinutes || 15,
-                        notes: item.notes || '',
-                    }));
-                    onImport(parsed);
-                }
-            } catch {
-                alert('Invalid JSON file');
-            }
+        if (file.size > MAX_FILE_BYTES) {
+            toast.error('That file is larger than 5 MB.');
+            return;
         }
-
-        // Reset input
-        if (fileInputRef.current) fileInputRef.current.value = '';
+        try {
+            const events = await readSchedule(file);
+            if (events.length > 0) onImport(events);
+            else toast.error('No sessions found in that file.');
+        } catch {
+            toast.error('Could not read that file. Try saving it as CSV.');
+        }
     }, [onImport]);
 
     const handleExport = useCallback(() => {
         const csv = eventsToCSV(items);
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        // The BOM makes Excel read the file as UTF-8.
+        const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = 'event-schedule.csv';
         a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 0);
     }, [items]);
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
             <input
                 ref={fileInputRef}
                 type="file"

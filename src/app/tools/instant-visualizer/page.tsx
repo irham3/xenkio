@@ -46,7 +46,8 @@ export default function InstantVisualizerPage(): React.ReactElement {
         "description": "Paste tabular data and instantly get interactive charts, KPI cards, and data insights.",
         "featureList": [
             "Auto-detect columns (date, numeric, categorical)",
-            "Smart chart recommendation (line, bar, area, pie)",
+            "Smart chart recommendation (line, bar, area, pie, scatter)",
+            "CSV, TSV and Excel file upload",
             "Interactive KPI cards with summary statistics",
             "Sortable data table preview",
             "100% Client-side processing (Privacy focused)"
@@ -71,7 +72,7 @@ export default function InstantVisualizerPage(): React.ReactElement {
                             Instant Visualizer
                         </h1>
                         <p className="text-gray-500 max-w-2xl mx-auto">
-                            Paste your data from Excel or CSV and get an interactive dashboard instantly.
+                            Paste your data or upload a CSV or Excel file and get an interactive dashboard instantly.
                             Auto-detects column types and generates the best charts for your data.
                         </p>
                     </div>

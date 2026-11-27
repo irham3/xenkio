@@ -3,7 +3,7 @@ import { PomodoroClient } from './client';
 
 export const metadata: Metadata = {
     title: 'Pomodoro Timer | Xenkio Tools',
-    description: 'Boost productivity with our advanced Pomodoro Timer. Customizable intervals, focus mode, and sound notifications.',
+    description: 'Boost productivity with our advanced Pomodoro Timer. Customizable intervals, long-break cycles, auto-start, sound alerts and optional desktop notifications.',
     keywords: ['pomodoro timer', 'productivity timer', 'focus timer', 'tomato timer'],
     openGraph: {
         title: 'Pomodoro Timer - Boost Productivity',

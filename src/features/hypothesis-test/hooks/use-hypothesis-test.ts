@@ -7,8 +7,6 @@ import {
     HypothesisTestConfig,
 } from '../types';
 import {
-    parseNumbers,
-    parseColumns,
     runOneSampleT,
     runTwoSampleT,
     runPairedT,
@@ -19,12 +17,23 @@ import {
     runOneWayAnova,
     runPearsonCorrelation,
 } from '../lib/stats-utils';
+import {
+    parseNumbers,
+    parseList,
+    parseGroups,
+    parsePairs,
+    parseTwoGroups,
+    parseTable,
+    parseSetting,
+} from '../lib/parse';
 
 export interface HypothesisTestState {
     config: HypothesisTestConfig;
     // Data inputs (raw text for each slot)
     data1: string;
     data2: string;
+    paired1: string;
+    paired2: string;
     observedInput: string;
     expectedInput: string;
     contingencyInput: string;
@@ -38,24 +47,28 @@ const DEFAULT_CONFIG: HypothesisTestConfig = {
     testType: 'one-sample-t',
     alpha: 0.05,
     alternative: 'two-tailed',
-    mu0: 0,
-    sigma: 1,
-    sigma2: 1,
+    mu0: '0',
+    sigma: '1',
+    sigma2: '1',
     pooled: false,
 };
 
+const INITIAL_STATE: HypothesisTestState = {
+    config: DEFAULT_CONFIG,
+    data1: '',
+    data2: '',
+    paired1: '',
+    paired2: '',
+    observedInput: '',
+    expectedInput: '',
+    contingencyInput: '',
+    anovaInput: '',
+    result: null,
+    error: null,
+};
+
 export function useHypothesisTest() {
-    const [state, setState] = useState<HypothesisTestState>({
-        config: DEFAULT_CONFIG,
-        data1: '',
-        data2: '',
-        observedInput: '',
-        expectedInput: '',
-        contingencyInput: '',
-        anovaInput: '',
-        result: null,
-        error: null,
-    });
+    const [state, setState] = useState<HypothesisTestState>(INITIAL_STATE);
 
     const updateConfig = useCallback(
         (patch: Partial<HypothesisTestConfig>) =>
@@ -64,117 +77,78 @@ export function useHypothesisTest() {
     );
 
     const setField = useCallback(
-        (field: keyof Pick<HypothesisTestState, 'data1' | 'data2' | 'observedInput' | 'expectedInput' | 'contingencyInput' | 'anovaInput'>, value: string) =>
+        (field: Exclude<keyof HypothesisTestState, 'config' | 'result' | 'error'>, value: string) =>
             setState((s) => ({ ...s, [field]: value, result: null, error: null })),
         [],
     );
 
     const calculate = useCallback(() => {
         try {
-            const { config, data1, data2, observedInput, expectedInput, contingencyInput, anovaInput } = state;
-            const { testType, alpha, alternative, mu0, sigma, pooled } = config;
+            const { config, data1, data2, paired1, paired2 } = state;
+            const { testType, alpha, alternative, pooled } = config;
+            const mu0 = () => parseSetting(config.mu0, 'μ₀');
+            const sigma = (text: string) => parseSetting(text, 'Population σ', true);
+            const requireTwo = (...groups: number[][]) => {
+                if (groups.some((g) => g.length < 2)) {
+                    throw new Error('At least 2 data points per group are required.');
+                }
+            };
 
             let result: HypothesisTestResult;
 
             switch (testType) {
                 case 'one-sample-t': {
                     const d = parseNumbers(data1);
-                    if (d.length < 2) throw new Error('At least 2 data points are required.');
-                    result = runOneSampleT(d, mu0, alpha, alternative);
+                    requireTwo(d);
+                    result = runOneSampleT(d, mu0(), alpha, alternative);
                     break;
                 }
                 case 'two-sample-t': {
-                    const cols = parseColumns(data1 + '\n' + data2);
-                    let g1: number[], g2: number[];
-                    if (cols.length >= 2 && data2.trim() === '') {
-                        g1 = cols[0];
-                        g2 = cols[1];
-                    } else {
-                        g1 = parseNumbers(data1);
-                        g2 = parseNumbers(data2);
-                    }
-                    if (g1.length < 2 || g2.length < 2) throw new Error('At least 2 data points per group are required.');
+                    const [g1, g2] = parseTwoGroups(data1, data2);
+                    requireTwo(g1, g2);
                     result = runTwoSampleT(g1, g2, alpha, alternative, pooled);
                     break;
                 }
                 case 'paired-t': {
-                    const cols2 = parseColumns(data1);
-                    let b: number[], a: number[];
-                    if (cols2.length >= 2) {
-                        b = cols2[0];
-                        a = cols2[1];
-                    } else {
-                        b = parseNumbers(data1);
-                        a = parseNumbers(data2);
-                    }
-                    if (b.length !== a.length || b.length < 2) {
-                        throw new Error('Both columns must have the same number of data points (min. 2).');
-                    }
-                    result = runPairedT(b, a, alpha, alternative);
+                    const [before, after] = parsePairs(paired1, paired2);
+                    requireTwo(before, after);
+                    result = runPairedT(before, after, alpha, alternative);
                     break;
                 }
                 case 'one-sample-z': {
                     const d = parseNumbers(data1);
-                    if (d.length < 2) throw new Error('At least 2 data points are required.');
-                    if (sigma <= 0) throw new Error('Population σ must be > 0.');
-                    result = runOneSampleZ(d, mu0, sigma, alpha, alternative);
+                    requireTwo(d);
+                    result = runOneSampleZ(d, mu0(), sigma(config.sigma), alpha, alternative);
                     break;
                 }
                 case 'two-sample-z': {
-                    const g1 = parseNumbers(data1);
-                    const g2 = parseNumbers(data2);
-                    if (g1.length < 2 || g2.length < 2) throw new Error('At least 2 data points per group are required.');
-                    result = runTwoSampleZ(g1, g2, sigma, config.sigma2, alpha, alternative);
+                    const [g1, g2] = parseTwoGroups(data1, data2);
+                    requireTwo(g1, g2);
+                    result = runTwoSampleZ(g1, g2, sigma(config.sigma), sigma(config.sigma2), alpha, alternative);
                     break;
                 }
                 case 'chi-square-goodness': {
-                    const obs = parseNumbers(observedInput);
-                    const exp = parseNumbers(expectedInput);
-                    if (obs.length < 2) throw new Error('At least 2 categories are required.');
-                    if (obs.length !== exp.length)
-                        throw new Error('The number of observed and expected values must match.');
-                    if (exp.some((e) => e <= 0)) throw new Error('Expected values must be > 0.');
-                    result = runChiSquareGoodness(obs, exp, alpha);
+                    result = runChiSquareGoodness(
+                        parseList(state.observedInput),
+                        parseList(state.expectedInput),
+                        alpha,
+                    );
                     break;
                 }
                 case 'chi-square-independence': {
-                    const rows = contingencyInput
-                        .trim()
-                        .split(/\n|\r\n/)
-                        .map((r) =>
-                            r
-                                .split(/[\t,;]/)
-                                .map((c) => Number(c.trim()))
-                                .filter((v) => !isNaN(v)),
-                        )
-                        .filter((r) => r.length > 0);
-                    if (rows.length < 2) throw new Error('At least 2 rows are required.');
-                    const colLen = rows[0].length;
-                    if (colLen < 2) throw new Error('At least 2 columns are required.');
-                    if (rows.some((r) => r.length !== colLen))
-                        throw new Error('All rows must have the same number of columns.');
-                    result = runChiSquareIndependence(rows, alpha);
+                    result = runChiSquareIndependence(parseTable(state.contingencyInput), alpha);
                     break;
                 }
                 case 'one-way-anova': {
-                    const cols = parseColumns(anovaInput);
-                    if (cols.length < 2) throw new Error('At least 2 groups are required (columns separated by tab/comma).');
-                    if (cols.some((g) => g.length < 2)) throw new Error('Each group must have at least 2 data points.');
-                    result = runOneWayAnova(cols, alpha);
+                    const groups = parseGroups(state.anovaInput);
+                    if (groups.length < 2) throw new Error('At least 2 groups are required (one column per group).');
+                    requireTwo(...groups);
+                    result = runOneWayAnova(groups, alpha);
                     break;
                 }
                 case 'pearson-correlation': {
-                    const cols = parseColumns(data1);
-                    let x: number[], y: number[];
-                    if (cols.length >= 2) {
-                        x = cols[0];
-                        y = cols[1];
-                    } else {
-                        x = parseNumbers(data1);
-                        y = parseNumbers(data2);
-                    }
-                    if (x.length !== y.length || x.length < 3)
-                        throw new Error('X and Y must have the same number of data points (min. 3).');
+                    const [x, y] = parsePairs(paired1, paired2);
+                    if (x.length < 3) throw new Error('At least 3 pairs of X and Y values are required.');
                     result = runPearsonCorrelation(x, y, alpha, alternative);
                     break;
                 }
@@ -184,23 +158,12 @@ export function useHypothesisTest() {
 
             setState((s) => ({ ...s, result, error: null }));
         } catch (e) {
-            setState((s) => ({ ...s, result: null, error: (e as Error).message }));
+            const message = e instanceof Error ? e.message : 'The test could not be calculated.';
+            setState((s) => ({ ...s, result: null, error: message }));
         }
     }, [state]);
 
-    const reset = useCallback(() => {
-        setState({
-            config: DEFAULT_CONFIG,
-            data1: '',
-            data2: '',
-            observedInput: '',
-            expectedInput: '',
-            contingencyInput: '',
-            anovaInput: '',
-            result: null,
-            error: null,
-        });
-    }, []);
+    const reset = useCallback(() => setState(INITIAL_STATE), []);
 
     return { state, updateConfig, setField, calculate, reset };
 }

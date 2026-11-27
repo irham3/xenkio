@@ -3,7 +3,7 @@ import RegexTesterClient from './client';
 
 export const metadata: Metadata = {
   title: 'Regex Tester | Regular Expression Tester & Debugger Online',
-  description: 'Test and debug regular expressions with live matching, syntax highlighting, and detailed match information. Supports all JavaScript regex flags.',
+  description: 'Test and debug JavaScript regular expressions with live matching, match highlighting, capture groups and replacement preview. Supports the g, i, m, s, u and y flags.',
   keywords: ['regex tester', 'regular expression tester', 'regex debugger', 'regex validator', 'pattern matching', 'regex online', 'javascript regex'],
   openGraph: {
     title: 'Regex Tester | Online Regular Expression Tester',
@@ -37,9 +37,9 @@ export default function RegexTesterPage() {
     "description": "Test and debug regular expressions with live matching and detailed match information.",
     "featureList": [
       "Live regex matching",
-      "Syntax highlighting",
+      "Match highlighting",
       "JavaScript regex flags",
-      "Cheatsheet included"
+      "Capture groups and replacement preview"
     ]
   };
 

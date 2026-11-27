@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Copy, DownloadSimple, Trash, FileJs, FileXls, CaretRight, MagicWand, UploadSimple, Table as Table, FileText, WarningCircle } from '@phosphor-icons/react/dist/ssr';
-import { jsonToCsv, generateCsvData, ConvertOptions } from '../lib/converter';
+import { generateCsvData, toCsv, type ConvertOptions, type CsvTable, type Delimiter } from '../lib/converter';
+import { JsonSyntaxError, parseJson, stringifyJson } from '../../json-formatter/lib/json-parse';
 import { toast } from 'sonner';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { JsonEditor } from './json-editor';
@@ -35,15 +36,39 @@ const SAMPLE_JSON = [
     }
 ];
 
+const DELIMITERS: { id: string; value: Delimiter; label: string }[] = [
+    { id: 'comma', value: ',', label: 'Comma (,)' },
+    { id: 'semicolon', value: ';', label: 'Semicolon (;)' },
+    { id: 'tab', value: '\t', label: 'Tab (\\t)' },
+    { id: 'pipe', value: '|', label: 'Pipe (|)' },
+];
+
+// The preview renders this many rows; the CSV itself always contains every row.
+const PREVIEW_ROW_LIMIT = 500;
+
+interface ConversionError {
+    message: string;
+    position: number | null;
+}
+
+function toConversionError(error: unknown): ConversionError {
+    return {
+        message: error instanceof Error ? error.message : 'Conversion failed',
+        position: error instanceof JsonSyntaxError ? error.position : null,
+    };
+}
+
 export function JsonToCsvTool() {
     const [input, setInput] = useState('');
     const [output, setOutput] = useState('');
-    const [tableData, setTableData] = useState<{ headers: string[], rows: string[][] } | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const [tableData, setTableData] = useState<CsvTable | null>(null);
+    const [error, setError] = useState<ConversionError | null>(null);
     const [options, setOptions] = useState<ConvertOptions>({
         delimiter: ',',
-        flatten: true
+        flatten: true,
+        escapeFormulas: true
     });
+    const [addBom, setAddBom] = useState(true);
     const [activeTab, setActiveTab] = useState<'csv' | 'table'>('csv');
     const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -57,16 +82,16 @@ export function JsonToCsvTool() {
         }
 
         try {
-            // Generate both CSV string and Table data
-            const csvResult = jsonToCsv(input, options);
-            const tableResult = generateCsvData(input, options);
+            const table = generateCsvData(input, options);
 
-            setOutput(csvResult);
-            setTableData(tableResult);
+            setOutput(toCsv(table, options.delimiter));
+            setTableData(table);
             setError(null);
         } catch (err) {
-            // Don't clear output while typing unless empty, just show error
-            setError((err as Error).message);
+            // Stale output is cleared so an old CSV is never downloaded for new input.
+            setOutput('');
+            setTableData(null);
+            setError(toConversionError(err));
         }
     }, [input, options]);
 
@@ -78,15 +103,20 @@ export function JsonToCsvTool() {
         return () => clearTimeout(timer);
     }, [handleConvert]);
 
-    const handleCopy = (text: string) => {
+    const handleCopy = async (text: string) => {
         if (!text) return;
-        navigator.clipboard.writeText(text);
-        toast.success("Copied to clipboard");
+        try {
+            await navigator.clipboard.writeText(text);
+            toast.success("Copied to clipboard");
+        } catch {
+            toast.error("Failed to copy");
+        }
     };
 
     const handleDownload = () => {
         if (!output) return;
-        const blob = new Blob([output], { type: 'text/csv;charset=utf-8;' });
+        // The byte order mark makes Excel read the file as UTF-8.
+        const blob = new Blob([addBom ? '\uFEFF' : '', output], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -105,13 +135,12 @@ export function JsonToCsvTool() {
 
     const formatJson = () => {
         try {
-            const parsed = JSON.parse(input);
-            setInput(JSON.stringify(parsed, null, 2));
+            setInput(stringifyJson(parseJson(input), '  '));
             setError(null);
             toast.success("JSON formatted");
         } catch (err) {
             toast.error("Invalid JSON content");
-            setError((err as Error).message);
+            setError(toConversionError(err));
         }
     };
 
@@ -126,22 +155,24 @@ export function JsonToCsvTool() {
     // File Upload Handling
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        e.target.value = '';
         if (!file) return;
         readFile(file);
     };
 
     const readFile = (file: File) => {
-        if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
+        if (file.type !== 'application/json' && !file.name.toLowerCase().endsWith('.json')) {
             toast.error("Please upload a valid JSON file");
             return;
         }
 
         const reader = new FileReader();
-        reader.onload = (e) => {
-            const content = e.target?.result as string;
-            setInput(content);
+        reader.onload = () => {
+            if (typeof reader.result !== 'string') return;
+            setInput(reader.result);
             toast.success("File uploaded successfully");
         };
+        reader.onerror = () => toast.error("Could not read the file");
         reader.readAsText(file);
     };
 
@@ -178,17 +209,19 @@ export function JsonToCsvTool() {
                     <div className="flex items-center gap-3">
                         <Label htmlFor="delimiter" className="text-sm font-medium text-gray-700 whitespace-nowrap">Delimiter</Label>
                         <Select
-                            value={options.delimiter}
-                            onValueChange={(val) => setOptions(prev => ({ ...prev, delimiter: val }))}
+                            value={DELIMITERS.find(d => d.value === options.delimiter)?.id}
+                            onValueChange={(id) => {
+                                const delimiter = DELIMITERS.find(d => d.id === id)?.value;
+                                if (delimiter) setOptions(prev => ({ ...prev, delimiter }));
+                            }}
                         >
                             <SelectTrigger id="delimiter" className="w-[130px] h-9 text-sm bg-white border-gray-200">
                                 <SelectValue placeholder="Select" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value=",">Comma (,)</SelectItem>
-                                <SelectItem value=";">Semicolon (;)</SelectItem>
-                                <SelectItem value="\t">Tab (\t)</SelectItem>
-                                <SelectItem value="|">Pipe (|)</SelectItem>
+                                {DELIMITERS.map(d => (
+                                    <SelectItem key={d.id} value={d.id}>{d.label}</SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>
@@ -202,6 +235,20 @@ export function JsonToCsvTool() {
                             checked={options.flatten}
                             onCheckedChange={(val) => setOptions(prev => ({ ...prev, flatten: val }))}
                         />
+                    </div>
+
+                    <div className="flex items-center gap-3" title="Prefix text starting with =, +, - or @ with an apostrophe so spreadsheets do not run it as a formula">
+                        <Label htmlFor="escape-formulas" className="text-sm font-medium text-gray-700 cursor-pointer select-none">Escape Formulas</Label>
+                        <Switch
+                            id="escape-formulas"
+                            checked={options.escapeFormulas}
+                            onCheckedChange={(val) => setOptions(prev => ({ ...prev, escapeFormulas: val }))}
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-3" title="Add a UTF-8 byte order mark to the downloaded file so Excel shows accents correctly">
+                        <Label htmlFor="excel-bom" className="text-sm font-medium text-gray-700 cursor-pointer select-none">Excel BOM</Label>
+                        <Switch id="excel-bom" checked={addBom} onCheckedChange={setAddBom} />
                     </div>
                 </div>
 
@@ -227,9 +274,9 @@ export function JsonToCsvTool() {
                             </div>
                             <span className="font-semibold text-gray-700 text-sm">JSON Input</span>
                             {error && (
-                                <div className="flex items-center gap-1.5 ml-3 px-2 py-0.5 bg-red-50 text-red-600 rounded text-xs font-medium animate-pulse">
-                                    <WarningCircle className="w-3 h-3"  weight="duotone"/>
-                                    Invalid JSON
+                                <div role="alert" title={error.message} className="flex items-center gap-1.5 ml-3 px-2 py-0.5 bg-red-50 text-red-600 rounded text-xs font-medium">
+                                    <WarningCircle className="w-3 h-3 shrink-0"  weight="duotone"/>
+                                    <span className="line-clamp-2">{error.message}</span>
                                 </div>
                             )}
                         </div>
@@ -261,7 +308,7 @@ export function JsonToCsvTool() {
                         <JsonEditor
                             value={input}
                             onChange={setInput}
-                            error={error}
+                            errorPosition={error?.position ?? null}
                             placeholder="Paste your JSON here or drag & drop a file..."
                             className="w-full h-full border-0"
                         />
@@ -275,7 +322,7 @@ export function JsonToCsvTool() {
 
                 {/* Output Panel (CSV / Table) */}
                 <div className="flex-1 flex flex-col min-h-0 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                    <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'csv' | 'table')} className="flex flex-col h-full">
+                    <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v === 'table' ? 'table' : 'csv')} className="flex flex-col h-full">
                         <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 bg-gray-50 shrink-0">
                             <div className="flex items-center gap-4">
                                 <div className="flex items-center gap-2">
@@ -332,17 +379,22 @@ export function JsonToCsvTool() {
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-gray-100">
-                                                {tableData.rows.map((row, i) => (
+                                                {tableData.rows.slice(0, PREVIEW_ROW_LIMIT).map((row, i) => (
                                                     <tr key={i} className="hover:bg-gray-50/50 transition-colors">
                                                         {row.map((cell, j) => (
                                                             <td key={j} className="px-4 py-2 text-gray-600 border-r border-gray-100 last:border-r-0 whitespace-pre max-w-xs truncate" title={cell}>
-                                                                {cell || <span className="text-gray-300 italic">null</span>}
+                                                                {cell || <span className="text-gray-300 italic">empty</span>}
                                                             </td>
                                                         ))}
                                                     </tr>
                                                 ))}
                                             </tbody>
                                         </table>
+                                        {tableData.rows.length > PREVIEW_ROW_LIMIT && (
+                                            <p className="px-4 py-3 text-xs text-gray-500">
+                                                Preview shows the first {PREVIEW_ROW_LIMIT} of {tableData.rows.length.toLocaleString()} rows. Copy and Download include all of them.
+                                            </p>
+                                        )}
                                     </div>
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-2">

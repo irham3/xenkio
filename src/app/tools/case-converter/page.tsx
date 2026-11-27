@@ -71,8 +71,8 @@ export default function CaseConverterPage() {
                   Ideal for headings and titles.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Sentence case</strong> | Capitalize only the first letter of
-                  the sentence. Standard for body text.
+                  <strong className="text-gray-800">Sentence case</strong> | Capitalize the first letter of each sentence and lowercase the rest.
+                  Standard for body text.
                 </p>
               </div>
             </div>
@@ -85,7 +85,7 @@ export default function CaseConverterPage() {
                 </p>
                 <p>
                   <strong className="text-gray-800">snake_case</strong> | Common in Python, Ruby.
-                  Words separated by underscores.
+                  Words separated by underscores. Developer cases convert each line separately.
                 </p>
               </div>
             </div>

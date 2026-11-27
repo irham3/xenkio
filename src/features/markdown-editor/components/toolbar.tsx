@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ArrowCounterClockwise, ArrowClockwise, TextB, TextItalic, TextUnderline, TextStrikethrough, TextHOne, TextHTwo, TextHThree, TextHFour, TextHFive, TextHSix, ListBullets, ListNumbers, CheckSquare, Quotes, Link as LinkIcon, Image as ImageIcon, Code, Table as Table, Minus, DotsThree, Eraser } from '@phosphor-icons/react/dist/ssr';
+import { ArrowCounterClockwise, ArrowClockwise, TextB, TextItalic, TextUnderline, TextStrikethrough, TextHOne, TextHTwo, TextHThree, TextHFour, TextHFive, TextHSix, ListBullets, ListNumbers, CheckSquare, Quotes, Link as LinkIcon, Image as ImageIcon, Code, Table, Minus, DotsThree, Eraser } from '@phosphor-icons/react/dist/ssr';
 
 interface ToolbarProps {
     undo: () => void;
@@ -162,7 +162,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                     <LinkIcon className="w-4 h-4" />
                 </button>
                 <button
-                    onClick={() => applyFormatting('![alt text](', ')', 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&h=300&fit=crop')}
+                    onClick={() => applyFormatting('![alt text](', ')', 'https://example.com/image.png')}
                     className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
                     title="Image"
                 >
@@ -176,7 +176,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                     <Code className="w-4 h-4"  weight="duotone"/>
                 </button>
                 <button
-                    onClick={() => applyFormatting('```javascript\\n', '\\n```', '// code here')}
+                    onClick={() => applyFormatting('\n```javascript\n', '\n```\n', '// code here')}
                     className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
                     title="Code Block"
                 >
@@ -194,7 +194,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
             {/* Tools Group */}
             <div className="flex items-center gap-0.5">
                 <button
-                    onClick={() => applyFormatting('\n---\n', '', '')}
+                    onClick={() => applyFormatting('\n\n---\n\n', '', '')}
                     className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
                     title="Horizontal Rule"
                 >
@@ -236,7 +236,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                                 </button>
                                 <div className="h-px bg-gray-100 my-1" />
                                 <button
-                                    onClick={() => { transformText(t => t.replace(/[ \t]+/g, ' ')); setShowTools(false); }}
+                                    onClick={() => { transformText(t => t.replace(/(\S)[ \t]{2,}(?=\S)/g, '$1 ')); setShowTools(false); }}
                                     className="w-full text-left px-4 py-2 text-xs text-gray-700 hover:bg-gray-50 cursor-pointer"
                                 >
                                     Remove Double Spaces

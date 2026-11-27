@@ -131,7 +131,7 @@ export function JsonToCsvContent() {
                         <div>
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">Can I convert large JSON files?</h3>
                             <p className="text-gray-600 text-sm">
-                                Yes. Since the processing is done locally on your device, the limit depends primarily on your computer&apos;s memory (RAM). Most modern browsers can easily handle files up to 100MB+ instantly.
+                                Files of a few megabytes convert quickly. Because everything runs on your device, very large files are limited by its memory and may take a while; the table preview shows the first 500 rows, while the CSV contains all of them.
                             </p>
                         </div>
                     </div>

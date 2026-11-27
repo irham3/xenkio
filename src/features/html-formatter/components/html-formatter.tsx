@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useHtmlFormatter } from '../hooks/use-html-formatter';
 import { INDENT_TYPES, INDENT_SIZES, WRAP_LINE_LENGTHS, WRAP_ATTRIBUTES_OPTIONS, SAMPLE_HTML } from '../constants';
-import { IndentType, IndentSize, WrapLineLength, HtmlFormatterOptions } from '../types';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, CaretDown, Lightning, CodeSimple, CornersIn, ArrowCounterClockwise, FileCode, DownloadSimple, WarningCircle, CaretRight, Sparkle } from '@phosphor-icons/react/dist/ssr';
@@ -17,7 +16,6 @@ export function HtmlFormatter() {
     options,
     result,
     stats,
-    isFormatting,
     validationError,
     updateOption,
     format,
@@ -52,9 +50,10 @@ export function HtmlFormatter() {
     URL.revokeObjectURL(url);
   };
 
-  const handleMinify = () => {
-    setActiveTab('minify');
-    minify();
+  const handleTab = (tab: TabMode) => {
+    setActiveTab(tab);
+    if (tab === 'format') format();
+    else minify();
   };
 
   return (
@@ -62,7 +61,7 @@ export function HtmlFormatter() {
       {/* Tab Switcher */}
       <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200">
         <button
-          onClick={() => setActiveTab('format')}
+          onClick={() => handleTab('format')}
           className={cn(
             "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
             activeTab === 'format'
@@ -74,7 +73,7 @@ export function HtmlFormatter() {
           Format
         </button>
         <button
-          onClick={handleMinify}
+          onClick={() => handleTab('minify')}
           className={cn(
             "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
             activeTab === 'minify'
@@ -149,7 +148,10 @@ export function HtmlFormatter() {
                           <div className="relative">
                             <select
                               value={options.indentType}
-                              onChange={(e) => updateOption('indentType', e.target.value as IndentType)}
+                              onChange={(e) => {
+                                const type = INDENT_TYPES.find((t) => t.id === e.target.value);
+                                if (type) updateOption('indentType', type.id);
+                              }}
                               className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
                             >
                               {INDENT_TYPES.map((type) => (
@@ -166,7 +168,10 @@ export function HtmlFormatter() {
                           <div className="relative">
                             <select
                               value={options.indentSize}
-                              onChange={(e) => updateOption('indentSize', parseInt(e.target.value) as IndentSize)}
+                              onChange={(e) => {
+                                const size = INDENT_SIZES.find((s) => String(s.id) === e.target.value);
+                                if (size) updateOption('indentSize', size.id);
+                              }}
                               className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
                             >
                               {INDENT_SIZES.map((size) => (
@@ -208,7 +213,10 @@ export function HtmlFormatter() {
                               <div className="relative">
                                 <select
                                   value={options.wrapLineLength}
-                                  onChange={(e) => updateOption('wrapLineLength', parseInt(e.target.value) as WrapLineLength)}
+                                  onChange={(e) => {
+                                    const length = WRAP_LINE_LENGTHS.find((l) => String(l.id) === e.target.value);
+                                    if (length) updateOption('wrapLineLength', length.id);
+                                  }}
                                   className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
                                 >
                                   {WRAP_LINE_LENGTHS.map((length) => (
@@ -227,7 +235,10 @@ export function HtmlFormatter() {
                               <div className="relative">
                                 <select
                                   value={options.wrapAttributes}
-                                  onChange={(e) => updateOption('wrapAttributes', e.target.value as HtmlFormatterOptions['wrapAttributes'])}
+                                  onChange={(e) => {
+                                    const mode = WRAP_ATTRIBUTES_OPTIONS.find((o) => o.id === e.target.value);
+                                    if (mode) updateOption('wrapAttributes', mode.id);
+                                  }}
                                   className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
                                 >
                                   {WRAP_ATTRIBUTES_OPTIONS.map((option) => (
@@ -277,21 +288,12 @@ export function HtmlFormatter() {
               {/* Action Buttons */}
               <div className="flex gap-2 pt-2">
                 <Button
-                  onClick={format}
-                  disabled={isFormatting || !options.html.trim()}
+                  onClick={() => handleTab(activeTab)}
+                  disabled={!options.html.trim()}
                   className="flex-1 bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all"
                 >
-                  {isFormatting ? (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2 animate-pulse"  weight="duotone"/>
-                      Formatting...
-                    </>
-                  ) : (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                      Format HTML
-                    </>
-                  )}
+                  <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
+                  {activeTab === 'format' ? 'Format HTML' : 'Minify HTML'}
                 </Button>
                 <Button
                   variant="outline"
@@ -338,23 +340,13 @@ export function HtmlFormatter() {
               <div className="flex-1 relative group">
                 <div className={cn(
                   "w-full h-full min-h-[280px] p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition-all duration-300 whitespace-pre",
-                  isFormatting
-                    ? "bg-white border-primary-200 text-gray-400"
-                    : result?.error
+                  result?.error
                       ? "bg-error-50 border-error-200 text-error-600"
                       : result?.formatted
                         ? "bg-white border-gray-200 text-gray-700 shadow-sm"
                         : "bg-white/50 border-dashed border-gray-200 text-gray-400"
                 )}>
-                  {isFormatting ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
-                      <span className="relative flex h-3 w-3">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-primary-500"></span>
-                      </span>
-                      <span className="text-xs font-medium">Formatting...</span>
-                    </div>
-                  ) : result?.error ? (
+                  {result?.error ? (
                     <div className="flex flex-col items-center justify-center h-full gap-2">
                       <WarningCircle className="w-8 h-8 text-error-400 mb-2"  weight="duotone"/>
                       <p className="font-semibold font-sans">Formatting Failed</p>

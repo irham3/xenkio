@@ -1,12 +1,13 @@
 'use client';
 
-import { Clock, Sparkle, TerminalWindow, ArrowCounterClockwise, WarningCircle, CheckCircle, Calendar } from '@phosphor-icons/react/dist/ssr';
+import { Clock, Sparkle, TerminalWindow, ArrowCounterClockwise, WarningCircle, CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CopyButton } from '@/components/shared';
 import { useCrontabGenerator } from '../hooks/use-crontab-generator';
 import { CronFieldEditor } from './cron-field-editor';
+import { NextExecutions } from './next-executions';
 import { CRON_PRESETS } from '../lib/cron-utils';
 import { CronFieldType } from '../types';
 
@@ -20,6 +21,8 @@ export function CrontabGenerator() {
         generatedExpression,
         humanReadable,
         nextExecutions,
+        isUtc,
+        setIsUtc,
         isValid,
         currentExpression,
         updateField,
@@ -28,6 +31,16 @@ export function CrontabGenerator() {
     } = useCrontabGenerator();
 
     const cronFields: CronFieldType[] = ['minute', 'hour', 'dayOfMonth', 'month', 'dayOfWeek'];
+    const runs = (
+        <NextExecutions
+            dates={nextExecutions}
+            isUtc={isUtc}
+            onUtcChange={setIsUtc}
+            emptyText={!currentExpression.trim()
+                ? 'Enter a cron expression to see next executions'
+                : isValid ? 'This expression has no upcoming run' : 'Invalid cron expression'}
+        />
+    );
 
     return (
         <div className="w-full space-y-8">
@@ -108,6 +121,8 @@ export function CrontabGenerator() {
                             value={parserInput}
                             onChange={(e) => setParserInput(e.target.value)}
                             placeholder="Enter cron expression, e.g. */5 * * * *"
+                            aria-label="Cron expression"
+                            spellCheck={false}
                             className={cn(
                                 "w-full h-16 bg-gray-900 rounded-xl px-6 text-center font-mono text-2xl md:text-3xl font-black text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 transition-all",
                                 isValid ? "focus:ring-primary-500/30" : "focus:ring-red-500/30 ring-2 ring-red-500/30"
@@ -155,6 +170,7 @@ export function CrontabGenerator() {
                     >
                         {/* Field Editors */}
                         <div className="lg:col-span-2 space-y-8">
+                            {runs}
                             <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
                                 <h3 className="text-lg font-bold text-gray-900 mb-6">Configure Fields</h3>
                                 <div className="space-y-8">
@@ -207,56 +223,7 @@ export function CrontabGenerator() {
                         exit={{ opacity: 0, y: -10 }}
                         className="grid grid-cols-1 lg:grid-cols-3 gap-8"
                     >
-                        {/* Next Executions */}
-                        <div className="lg:col-span-2">
-                            <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                                    <Calendar className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                                    Next Executions
-                                </h3>
-                                {nextExecutions.length > 0 ? (
-                                    <div className="space-y-3">
-                                        {nextExecutions.map((date, idx) => (
-                                            <motion.div
-                                                key={idx}
-                                                initial={{ opacity: 0, x: -10 }}
-                                                animate={{ opacity: 1, x: 0 }}
-                                                transition={{ delay: idx * 0.05 }}
-                                                className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-primary-200 transition-all group"
-                                            >
-                                                <span className="text-xs font-black text-primary-500 bg-primary-50 px-2.5 py-1 rounded-lg">
-                                                    #{idx + 1}
-                                                </span>
-                                                <div className="flex-1">
-                                                    <p className="text-sm font-bold text-gray-900">
-                                                        {date.toLocaleDateString('en-US', {
-                                                            weekday: 'long',
-                                                            year: 'numeric',
-                                                            month: 'long',
-                                                            day: 'numeric',
-                                                        })}
-                                                    </p>
-                                                    <p className="text-xs text-gray-500 font-mono">
-                                                        {date.toLocaleTimeString('en-US', {
-                                                            hour: '2-digit',
-                                                            minute: '2-digit',
-                                                            hour12: true,
-                                                        })}
-                                                    </p>
-                                                </div>
-                                            </motion.div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="text-center py-12 text-gray-400">
-                                        <Calendar className="h-12 w-12 mx-auto mb-4 opacity-30"  weight="duotone"/>
-                                        <p className="text-sm font-medium">
-                                            {parserInput.trim() ? 'Invalid cron expression' : 'Enter a cron expression to see next executions'}
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+                        <div className="lg:col-span-2">{runs}</div>
 
                         {/* Quick Examples Sidebar */}
                         <div>

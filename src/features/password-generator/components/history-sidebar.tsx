@@ -3,11 +3,11 @@
 import { Shield, ClockCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { calculateStrength } from '../lib/password-utils';
+import type { PasswordHistoryItem } from '../types';
 import { CopyButton } from '@/components/shared';
 
 interface HistorySidebarProps {
-    history: Array<{ id: string; password: string }>;
+    history: PasswordHistoryItem[];
 }
 
 export function HistorySidebar({ history }: HistorySidebarProps) {
@@ -42,7 +42,7 @@ export function HistorySidebar({ history }: HistorySidebarProps) {
                     ) : (
                         <AnimatePresence initial={false}>
                             {history.map((item, index) => {
-                                const strength = calculateStrength(item.password);
+                                const { strength } = item;
                                 return (
                                     <motion.div
                                         key={item.id}
@@ -74,7 +74,7 @@ export function HistorySidebar({ history }: HistorySidebarProps) {
                                                 value={item.password}
                                                 size="sm"
                                                 variant="ghost"
-                                                className="opacity-0 group-hover:opacity-100 transition-opacity text-primary-600 hover:text-primary-700 h-7"
+                                                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-primary-600 hover:text-primary-700 h-7"
                                             />
                                         </div>
                                     </motion.div>

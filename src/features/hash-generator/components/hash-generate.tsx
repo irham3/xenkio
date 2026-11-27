@@ -2,23 +2,26 @@
 
 import { useState } from 'react';
 import { useHashGenerator } from '../hooks/use-hash-generator';
-import { HASH_ALGORITHMS } from '../constants';
-import { HashAlgorithm } from '../types';
+import { HASH_ALGORITHMS, LIMITS } from '../constants';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, CaretDown, ShieldSlash, Lightning, Hash, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 export function HashGenerate() {
     const { options, result, isGenerating, updateOption, generate, reset } = useHashGenerator();
     const [copied, setCopied] = useState(false);
 
-    const handleCopy = () => {
-        if (result?.hash) {
-            navigator.clipboard.writeText(result.hash);
+    const handleCopy = async () => {
+        if (!result?.hash) return;
+        try {
+            await navigator.clipboard.writeText(result.hash);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
+        } catch {
+            toast.error('Failed to copy');
         }
     };
 
@@ -59,7 +62,10 @@ export function HashGenerate() {
                             <div className="relative">
                                 <select
                                     value={options.algorithm}
-                                    onChange={(e) => updateOption('algorithm', e.target.value as HashAlgorithm)}
+                                    onChange={(e) => {
+                                        const algorithm = HASH_ALGORITHMS.find(a => a.id === e.target.value);
+                                        if (algorithm) updateOption('algorithm', algorithm.id);
+                                    }}
                                     className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
                                 >
                                     {HASH_ALGORITHMS.map((algo) => (
@@ -88,7 +94,7 @@ export function HashGenerate() {
                                         <input
                                             type="range"
                                             min="4"
-                                            max="30"
+                                            max={LIMITS.bcryptCost[1]}
                                             step="1"
                                             value={options.cost ?? 10}
                                             onChange={(e) => updateOption('cost', parseInt(e.target.value))}
@@ -99,7 +105,7 @@ export function HashGenerate() {
                                             <span className={(options.cost ?? 10) > 12 ? "text-amber-500 font-medium" : ""}>
                                                 {options.cost && options.cost > 14 ? "Very Slow!" : "12 (Standard)"}
                                             </span>
-                                            <span>30 (Max)</span>
+                                            <span>{LIMITS.bcryptCost[1]} (Max)</span>
                                         </div>
                                     </div>
                                 </div>
@@ -112,8 +118,8 @@ export function HashGenerate() {
                                         <Label className="text-[12px] font-medium text-gray-500 uppercase">Memory (KB)</Label>
                                         <Input
                                             type="number"
-                                            value={options.memory}
-                                            onChange={(e) => updateOption('memory', parseInt(e.target.value))}
+                                            value={Number.isFinite(options.memory) ? options.memory : ''}
+                                            onChange={(e) => updateOption('memory', parseInt(e.target.value, 10))}
                                             className="h-9 bg-gray-50 focus:bg-white"
                                         />
                                     </div>
@@ -121,8 +127,8 @@ export function HashGenerate() {
                                         <Label className="text-[12px] font-medium text-gray-500 uppercase">Iterations</Label>
                                         <Input
                                             type="number"
-                                            value={options.iterations}
-                                            onChange={(e) => updateOption('iterations', parseInt(e.target.value))}
+                                            value={Number.isFinite(options.iterations) ? options.iterations : ''}
+                                            onChange={(e) => updateOption('iterations', parseInt(e.target.value, 10))}
                                             className="h-9 bg-gray-50 focus:bg-white"
                                         />
                                     </div>
@@ -139,7 +145,7 @@ export function HashGenerate() {
                                         id="salt"
                                         value={options.salt}
                                         onChange={(e) => updateOption('salt', e.target.value)}
-                                        placeholder={options.algorithm === 'ARGON2' ? "Optional random salt..." : "Append custom salt..."}
+                                        placeholder={options.algorithm === 'ARGON2' ? "At least 8 bytes, random if empty..." : "Added before the text..."}
                                         className="bg-gray-50 focus:bg-white"
                                     />
                                 </div>

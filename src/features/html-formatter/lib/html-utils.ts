@@ -1,464 +1,439 @@
-import { HtmlFormatterOptions, HtmlFormatterResult, FormatStats } from '../types';
+import type { HtmlFormatterOptions, HtmlFormatterResult, FormatStats } from '../types';
+import { beautifyCss } from '../../css-minifier/lib/css-minifier-utils';
+import { beautifyJs } from '../../js-minifier/lib/js-minifier-utils';
+import { parseJson, stringifyJson } from '../../json-formatter/lib/json-parse';
 
-/**
- * Format HTML with configurable options
- * Uses a custom implementation for browser compatibility and edge runtime support
- */
-export function formatHtml(options: HtmlFormatterOptions): HtmlFormatterResult {
-  const startTime = performance.now();
-  const { html, indentType, indentSize, wrapLineLength, preserveNewlines, maxPreserveNewlines, wrapAttributes, unformatted } = options;
+interface HtmlElement {
+  type: 'element';
+  /** Tag name as written (SVG names are case sensitive) and its lowercase form. */
+  name: string;
+  tag: string;
+  attributes: string[];
+  selfClosing: boolean;
+  children: HtmlNode[];
+  closed: boolean;
+  /** Offsets of the whole element in the source, used to copy it verbatim. */
+  start: number;
+  end: number;
+}
 
-  if (!html.trim()) {
-    return {
-      formatted: '',
-      originalSize: 0,
-      formattedSize: 0,
-      executionTime: 0,
-    };
-  }
+type HtmlNode =
+  | HtmlElement
+  | { type: 'text'; value: string }
+  /** Comments, doctype, processing instructions and stray closing tags. */
+  | { type: 'markup'; value: string };
 
-  try {
-    const indent = indentType === 'tabs' ? '\t' : ' '.repeat(indentSize);
-    const formatted = beautifyHtml(html, {
-      indent,
-      wrapLineLength,
-      preserveNewlines,
-      maxPreserveNewlines,
-      wrapAttributes,
-      unformatted,
-    });
+const words = (list: string) => new Set(list.split(' '));
 
-    const executionTime = performance.now() - startTime;
+const VOID_ELEMENTS = words('area base br col embed hr img input keygen link meta param source track wbr');
+const RAW_TEXT_ELEMENTS = words('script style textarea title');
+// Whitespace next to these elements is not rendered, so they get their own lines.
+const LAYOUT_BLOCKS = words(
+  'html head body header footer main nav section article aside div p ul ol li dl dt dd table caption colgroup col thead tbody tfoot tr th td form fieldset legend figure figcaption blockquote pre address details summary dialog hgroup menu h1 h2 h3 h4 h5 h6 hr option optgroup title',
+);
+const HIDDEN_ELEMENTS = words('base link meta script style template noscript');
+const MINIFY_VERBATIM = words('pre code textarea script style');
 
-    return {
-      formatted,
-      originalSize: html.length,
-      formattedSize: formatted.length,
-      executionTime,
-    };
-  } catch (error) {
-    return {
-      formatted: html,
-      originalSize: html.length,
-      formattedSize: html.length,
-      executionTime: performance.now() - startTime,
-      error: error instanceof Error ? error.message : 'Unknown error occurred',
-    };
+const PARAGRAPH_CLOSERS = 'address article aside blockquote details div dl fieldset figure footer form h1 h2 h3 h4 h5 h6 header hr main menu nav ol p pre section table ul li';
+// Opening the key tag implicitly closes an open element listed in its value.
+const IMPLIED_END = new Map<string, Set<string>>([
+  ...Array.from(words(PARAGRAPH_CLOSERS), (tag): [string, Set<string>] => [tag, words('p')]),
+  ['li', words('p li')],
+  ['dt', words('p dt dd')],
+  ['dd', words('p dt dd')],
+  ['tr', words('p td th tr')],
+  ['td', words('p td th')],
+  ['th', words('p td th')],
+  ['tbody', words('p td th tr thead tbody')],
+  ['tfoot', words('p td th tr thead tbody')],
+  ['option', words('option')],
+  ['optgroup', words('option optgroup')],
+  ['body', words('head')],
+]);
+const OPTIONAL_END = words('html head body p li dt dd tr td th thead tbody tfoot colgroup caption option optgroup');
+
+// Elements nested deeper than this are not treated as containers, to avoid stack overflows.
+const MAX_DEPTH = 500;
+
+// HTML whitespace only: non-breaking spaces must survive.
+const WHITESPACE_RUN = /[ \t\n\f\r]+/g;
+const BLANK = /^[ \t\n\f\r]*$/;
+
+const OPEN_TAG = /<([a-zA-Z][^\s/>]*)/y;
+const CLOSE_TAG = /<\/([a-zA-Z][^\s/>]*)[^>]*>/y;
+const ATTRIBUTE_GAP = /(?:\s|\/(?!>))*/y;
+const ATTRIBUTE = /([^\s/>][^\s/>=]*)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>"']+))?/y;
+const TAG_END = /\/?>/y;
+const OTHER_MARKUP = /<!--[\s\S]*?(?:-->|$)|<[!?][^>]*(?:>|$)/y;
+
+function matchAt(pattern: RegExp, source: string, position: number): RegExpExecArray | null {
+  pattern.lastIndex = position;
+  return pattern.exec(source);
+}
+
+function readOpenTag(source: string, position: number): HtmlElement | null {
+  const open = matchAt(OPEN_TAG, source, position);
+  if (!open) return null;
+
+  const attributes: string[] = [];
+  let cursor = position + open[0].length;
+  for (;;) {
+    cursor += matchAt(ATTRIBUTE_GAP, source, cursor)?.[0].length ?? 0;
+    const end = matchAt(TAG_END, source, cursor);
+    if (end) {
+      return {
+        type: 'element',
+        name: open[1],
+        tag: open[1].toLowerCase(),
+        attributes,
+        selfClosing: end[0] === '/>',
+        children: [],
+        closed: false,
+        start: position,
+        end: cursor + end[0].length,
+      };
+    }
+    const attribute = matchAt(ATTRIBUTE, source, cursor);
+    if (!attribute) return null;
+    attributes.push(attribute[2] === undefined ? attribute[1] : `${attribute[1]}=${attribute[2]}`);
+    cursor += attribute[0].length;
   }
 }
 
-/**
- * Format CSS content with proper indentation
- */
-function formatCssContent(css: string, indent: string, baseIndentLevel: number): string {
-  if (!css.trim()) return '';
-
-  const baseIndent = indent.repeat(baseIndentLevel);
-  const propertyIndent = indent.repeat(baseIndentLevel + 1);
-  
-  // Normalize whitespace
-  let formatted = css.trim();
-  
-  // Add newlines after { and before }
-  formatted = formatted.replace(/\{/g, ' {\n');
-  formatted = formatted.replace(/\}/g, '\n}\n');
-  
-  // Add newlines after semicolons (but not in strings)
-  formatted = formatted.replace(/;(?![^(]*\))/g, ';\n');
-  
-  // Split into lines and process each
-  const lines = formatted.split('\n').map(line => line.trim()).filter(line => line);
-  
-  let result = '';
-  let insideBlock = false;
-  
-  for (const line of lines) {
-    if (line === '}') {
-      insideBlock = false;
-      result += baseIndent + line + '\n';
-    } else if (line.endsWith('{')) {
-      result += baseIndent + line + '\n';
-      insideBlock = true;
-    } else if (insideBlock) {
-      result += propertyIndent + line + '\n';
-    } else {
-      result += baseIndent + line + '\n';
-    }
-  }
-  
-  return result;
-}
-
-/**
- * Format JavaScript content with proper indentation
- */
-function formatJsContent(js: string, indent: string, baseIndentLevel: number): string {
-  if (!js.trim()) return '';
-
-  const baseIndent = indent.repeat(baseIndentLevel);
-  const lines = js.trim().split('\n');
-  
-  // Simple formatting: just indent each line
-  let result = '';
-  let currentIndent = 0;
-  
-  for (let line of lines) {
-    line = line.trim();
-    if (!line) continue;
-    
-    // Decrease indent for closing braces
-    if (line.startsWith('}') || line.startsWith(']') || line.startsWith(')')) {
-      currentIndent = Math.max(0, currentIndent - 1);
-    }
-    
-    result += baseIndent + indent.repeat(currentIndent) + line + '\n';
-    
-    // Increase indent after opening braces
-    if (line.endsWith('{') || line.endsWith('[') || line.endsWith('(')) {
-      currentIndent++;
-    }
-    // Handle single-line with both open and close
-    if ((line.includes('{') && line.includes('}')) || 
-        (line.includes('[') && line.includes(']'))) {
-      // Don't change indent if balanced on same line
-    }
-  }
-  
-  return result;
-}
-
-interface BeautifyOptions {
-  indent: string;
-  wrapLineLength: number;
-  preserveNewlines: boolean;
-  maxPreserveNewlines: number;
-  wrapAttributes: 'auto' | 'force' | 'force-aligned' | 'force-expand-multiline';
-  unformatted: string[];
-}
-
-/**
- * Custom HTML beautifier implementation
- * Handles indentation, tag formatting, and attribute wrapping
- */
-function beautifyHtml(html: string, options: BeautifyOptions): string {
-  const { indent, wrapLineLength, preserveNewlines, maxPreserveNewlines, wrapAttributes, unformatted } = options;
-
-  // Self-closing tags that should not have a closing tag
-  const voidElements = new Set([
-    'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
-    'link', 'meta', 'param', 'source', 'track', 'wbr'
-  ]);
-
-  // Tags that should have their content on a new line
-  const blockElements = new Set([
-    'html', 'head', 'body', 'header', 'footer', 'main', 'nav', 'section',
-    'article', 'aside', 'div', 'p', 'ul', 'ol', 'li', 'table', 'thead',
-    'tbody', 'tfoot', 'tr', 'th', 'td', 'form', 'fieldset', 'figure',
-    'figcaption', 'blockquote', 'pre', 'address', 'details', 'summary',
-    'dialog', 'hgroup', 'menu', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-    // Head elements should also be on new lines
-    'title', 'style', 'script', 'noscript', 'template'
-  ]);
-
-  // Void elements that should be on their own line (like meta, link in head)
-  const blockVoidElements = new Set(['meta', 'link', 'base']);
-
-  // Tags that preserve whitespace/formatting (but we'll format style/script separately)
-  const preserveContentTags = new Set(['pre', 'code', 'textarea', ...unformatted]);
-
-  let result = '';
-  let indentLevel = 0;
+function parseHtml(source: string): { nodes: HtmlNode[]; problems: string[] } {
+  const nodes: HtmlNode[] = [];
+  const stack: HtmlElement[] = [];
+  const problems: string[] = [];
+  let text = '';
   let position = 0;
-  let inPreservedContent = false;
-  let preservedTag = '';
+  // No tag can start after the last ">"; skipping those avoids rescanning the tail for every "<".
+  const lastTagEnd = source.lastIndexOf('>');
 
-  // Helper to get current indentation
-  const getIndent = (level: number): string => indent.repeat(level);
-
-  // Helper to wrap attributes
-  const formatAttributes = (attrs: string, tagName: string, currentIndent: string): string => {
-    if (!attrs.trim()) return '';
-
-    // Parse attributes
-    const attrRegex = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
-    const attributes: { name: string; value?: string; quote: string }[] = [];
-    let match;
-
-    while ((match = attrRegex.exec(attrs)) !== null) {
-      const name = match[1];
-      const value = match[2] ?? match[3] ?? match[4];
-      const quote = match[2] !== undefined ? '"' : match[3] !== undefined ? "'" : '';
-      attributes.push({ name, value, quote });
-    }
-
-    if (attributes.length === 0) return '';
-
-    // Format based on wrapAttributes setting
-    const attrStrings = attributes.map(attr => {
-      if (attr.value === undefined) return attr.name;
-      return `${attr.name}=${attr.quote}${attr.value}${attr.quote}`;
-    });
-
-    const singleLine = ' ' + attrStrings.join(' ');
-    const tagOpenLength = tagName.length + 1; // <tagName
-
-    if (wrapAttributes === 'auto') {
-      if (wrapLineLength > 0 && currentIndent.length + tagOpenLength + singleLine.length > wrapLineLength && attributes.length > 1) {
-        const attrIndent = currentIndent + indent;
-        return '\n' + attrStrings.map(a => attrIndent + a).join('\n') + '\n' + currentIndent;
-      }
-      return singleLine;
-    }
-
-    if (wrapAttributes === 'force' || wrapAttributes === 'force-expand-multiline') {
-      if (attributes.length > 1) {
-        const attrIndent = currentIndent + indent;
-        return '\n' + attrStrings.map(a => attrIndent + a).join('\n') + '\n' + currentIndent;
-      }
-      return singleLine;
-    }
-
-    if (wrapAttributes === 'force-aligned') {
-      if (attributes.length > 1) {
-        const alignIndent = ' '.repeat(tagOpenLength + currentIndent.length + 1);
-        return ' ' + attrStrings[0] + '\n' + attrStrings.slice(1).map(a => alignIndent + a).join('\n');
-      }
-      return singleLine;
-    }
-
-    return singleLine;
+  const siblings = () => stack[stack.length - 1]?.children ?? nodes;
+  const flushText = () => {
+    if (text) siblings().push({ type: 'text', value: text });
+    text = '';
+  };
+  const pop = (end: number) => {
+    const element = stack.pop();
+    if (!element) return;
+    element.end = end;
+    if (!element.closed && !OPTIONAL_END.has(element.tag)) problems.push(`Unclosed tag <${element.name}>`);
   };
 
-  // Normalize input - remove extra whitespace but preserve structure
-  html = html.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-
-  // Main parsing loop
-  while (position < html.length) {
-    // Check for DOCTYPE
-    if (html.substring(position, position + 9).toLowerCase() === '<!doctype') {
-      const endPos = html.indexOf('>', position);
-      if (endPos !== -1) {
-        const doctype = html.substring(position, endPos + 1);
-        result += doctype + '\n';
-        position = endPos + 1;
-        continue;
-      }
+  while (position < source.length) {
+    if (source[position] !== '<') {
+      const next = source.indexOf('<', position);
+      const end = next === -1 ? source.length : next;
+      text += source.slice(position, end);
+      position = end;
+      continue;
     }
 
-    // Check for comment
-    if (html.substring(position, position + 4) === '<!--') {
-      const endPos = html.indexOf('-->', position);
-      if (endPos !== -1) {
-        const comment = html.substring(position, endPos + 3);
-        const currentIndent = getIndent(indentLevel);
-        // Add newline before comment if needed
-        if (result && !result.endsWith('\n')) {
-          result += '\n';
-        }
-        result += currentIndent + comment + '\n';
-        position = endPos + 3;
-        continue;
-      }
+    const markup = matchAt(OTHER_MARKUP, source, position);
+    if (markup) {
+      flushText();
+      siblings().push({ type: 'markup', value: markup[0] });
+      position += markup[0].length;
+      continue;
     }
 
-    // Handle preserved content tags (script, style, pre, etc.) - must check before any tag parsing
-    if (inPreservedContent) {
-      const closeTag = `</${preservedTag}>`;
-      const closePos = html.toLowerCase().indexOf(closeTag.toLowerCase(), position);
-      if (closePos !== -1) {
-        result += html.substring(position, closePos);
-        position = closePos;
-        inPreservedContent = false;
-        preservedTag = '';
+    const close = position < lastTagEnd ? matchAt(CLOSE_TAG, source, position) : null;
+    if (close) {
+      flushText();
+      const tag = close[1].toLowerCase();
+      const index = stack.map((element) => element.tag).lastIndexOf(tag);
+      if (index === -1) {
+        problems.push(`Unexpected closing tag </${close[1]}>`);
+        siblings().push({ type: 'markup', value: close[0] });
       } else {
-        // No closing tag found, output rest of content and finish
-        result += html.substring(position);
-        break;
+        while (stack.length > index + 1) pop(position);
+        stack[index].closed = true;
+        pop(position + close[0].length);
       }
+      position += close[0].length;
       continue;
     }
 
-    // Check for opening tag
-    if (html[position] === '<' && html[position + 1] !== '/') {
-
-      // Find end of tag
-      const tagEnd = html.indexOf('>', position);
-      if (tagEnd === -1) break;
-
-      const fullTag = html.substring(position, tagEnd + 1);
-      const isSelfClosing = fullTag.endsWith('/>');
-
-      // Extract tag name and attributes
-      const tagMatch = fullTag.match(/<([a-zA-Z][a-zA-Z0-9-]*)\s*([\s\S]*?)\s*\/?>/);
-      if (!tagMatch) {
-        result += html[position];
-        position++;
-        continue;
-      }
-
-      const tagName = tagMatch[1].toLowerCase();
-      const attributes = tagMatch[2];
-      const isVoid = voidElements.has(tagName);
-      const isBlock = blockElements.has(tagName);
-      const isBlockVoid = blockVoidElements.has(tagName);
-      const currentIndent = getIndent(indentLevel);
-
-      // Add newline before block elements or block void elements (like meta, link)
-      if ((isBlock || isBlockVoid) && result && !result.endsWith('\n')) {
-        result += '\n';
-      }
-
-      // Build formatted tag
-      let formattedTag = currentIndent + '<' + tagName;
-      formattedTag += formatAttributes(attributes, tagName, currentIndent);
-      formattedTag += isVoid || isSelfClosing ? ' />' : '>';
-
-      result += formattedTag;
-
-      // Handle content after opening tag
-      if (!isVoid && !isSelfClosing) {
-        if (tagName === 'style' || tagName === 'script') {
-          // For style/script, we'll format the content
-          const closeTag = `</${tagName}>`;
-          const closePos = html.toLowerCase().indexOf(closeTag.toLowerCase(), position + 1);
-          if (closePos !== -1) {
-            const content = html.substring(tagEnd + 1, closePos);
-            const formattedContent = tagName === 'style' 
-              ? formatCssContent(content, indent, indentLevel + 1)
-              : formatJsContent(content, indent, indentLevel + 1);
-            result += '\n' + formattedContent;
-            if (!result.endsWith('\n')) {
-              result += '\n';
-            }
-            result += currentIndent + closeTag + '\n';
-            position = closePos + closeTag.length;
-            continue;
-          }
-        } else if (preserveContentTags.has(tagName)) {
-          inPreservedContent = true;
-          preservedTag = tagName;
-        } else if (isBlock) {
-          result += '\n';
-          indentLevel++;
-        }
-      } else if (isBlock || isBlockVoid) {
-        result += '\n';
-      }
-
-      position = tagEnd + 1;
-      continue;
-    }
-
-    // Check for closing tag
-    if (html.substring(position, position + 2) === '</') {
-      const tagEnd = html.indexOf('>', position);
-      if (tagEnd === -1) break;
-
-      const fullTag = html.substring(position, tagEnd + 1);
-      const tagMatch = fullTag.match(/<\/([a-zA-Z][a-zA-Z0-9-]*)\s*>/);
-
-      if (!tagMatch) {
-        result += html[position];
-        position++;
-        continue;
-      }
-
-      const tagName = tagMatch[1].toLowerCase();
-      const isBlock = blockElements.has(tagName);
-
-      if (isBlock) {
-        indentLevel = Math.max(0, indentLevel - 1);
-        const currentIndent = getIndent(indentLevel);
-        
-        // Add newline before closing tag if needed
-        if (result && !result.endsWith('\n')) {
-          result += '\n';
-        }
-        result += currentIndent + `</${tagName}>` + '\n';
-      } else {
-        result += `</${tagName}>`;
-      }
-
-      position = tagEnd + 1;
-      continue;
-    }
-
-    // Handle text content
-    if (inPreservedContent) {
-      result += html[position];
+    const element = position < lastTagEnd ? readOpenTag(source, position) : null;
+    if (!element) {
+      text += '<';
       position++;
       continue;
     }
 
-    // Collect text content
-    let textEnd = html.indexOf('<', position);
-    if (textEnd === -1) textEnd = html.length;
+    flushText();
+    const implied = IMPLIED_END.get(element.tag);
+    while (implied?.has(stack[stack.length - 1]?.tag ?? '')) pop(position);
+    siblings().push(element);
+    position = element.end;
 
-    let text = html.substring(position, textEnd);
-    
-    // Normalize whitespace in text
-    text = text.replace(/\s+/g, ' ').trim();
+    if (VOID_ELEMENTS.has(element.tag) || element.selfClosing) continue;
 
-    if (text) {
-      // If we're at the start of a line, add indentation
-      if (result.endsWith('\n')) {
-        result += getIndent(indentLevel);
+    if (RAW_TEXT_ELEMENTS.has(element.tag)) {
+      const closing = new RegExp(`</${element.tag}(?=[\\s/>])[^>]*>`, 'ig');
+      closing.lastIndex = position;
+      const found = closing.exec(source);
+      const content = source.slice(position, found?.index ?? source.length);
+      if (content) element.children.push({ type: 'text', value: content });
+      element.closed = found !== null;
+      element.end = found ? closing.lastIndex : source.length;
+      if (!found) problems.push(`Unclosed tag <${element.name}>`);
+      position = element.end;
+    } else if (stack.length < MAX_DEPTH) {
+      stack.push(element);
+    }
+  }
+
+  flushText();
+  while (stack.length) pop(source.length);
+  return { nodes, problems };
+}
+
+const openTag = (element: HtmlElement) =>
+  `<${[element.name, ...element.attributes].join(' ')}${element.selfClosing ? ' />' : '>'}`;
+
+const closeTag = (element: HtmlElement) => (element.closed ? `</${element.name}>` : '');
+
+const normalizeNewlines = (html: string) => html.replace(/\r\n?/g, '\n');
+
+function beautifyHtml(html: string, options: HtmlFormatterOptions): string {
+  const source = normalizeNewlines(html);
+  const unit = options.indentType === 'tabs' ? '\t' : ' '.repeat(options.indentSize);
+  const maxLength = options.wrapLineLength;
+  const verbatim = new Set(['pre', 'textarea', ...options.unformatted]);
+  const lines: string[] = [];
+  const blockCache = new Map<HtmlElement, boolean>();
+  let blankLines = 0;
+
+  const isBlock = (node: HtmlNode): boolean => {
+    if (node.type !== 'element') return false;
+    let block = blockCache.get(node);
+    if (block === undefined) {
+      block = LAYOUT_BLOCKS.has(node.tag) || HIDDEN_ELEMENTS.has(node.tag) ||
+        (!verbatim.has(node.tag) && node.children.some(isBlock));
+      blockCache.set(node, block);
+    }
+    return block;
+  };
+
+  const emit = (line: string) => {
+    if (blankLines && lines.length) lines.push(...Array<string>(blankLines).fill(''));
+    blankLines = 0;
+    lines.push(line);
+  };
+
+  const noteBlankLines = (whitespace: string) => {
+    if (!options.preserveNewlines) return;
+    const count = whitespace.split('\n').length - 2;
+    blankLines = Math.max(blankLines, Math.min(count, options.maxPreserveNewlines));
+  };
+
+  /** Splits inline content into unbreakable words; they may only be separated where whitespace existed. */
+  const toWords = (nodes: HtmlNode[]): string[] => {
+    const result: string[] = [];
+    let word = '';
+    const breakWord = () => {
+      if (word) result.push(word);
+      word = '';
+    };
+    const visit = (node: HtmlNode) => {
+      if (node.type === 'text') {
+        node.value.split(WHITESPACE_RUN).forEach((part, index) => {
+          if (index) breakWord();
+          word += part;
+        });
+      } else if (node.type === 'markup') {
+        word += node.value;
+      } else if (verbatim.has(node.tag)) {
+        word += source.slice(node.start, node.end);
+      } else {
+        word += openTag(node);
+        node.children.forEach(visit);
+        word += closeTag(node);
       }
-      result += text;
+    };
+    nodes.forEach(visit);
+    breakWord();
+    return result;
+  };
+
+  const emitWords = (items: string[], margin: string) => {
+    let line = '';
+    for (const word of items) {
+      if (line && maxLength && margin.length + line.length + 1 + word.length > maxLength) {
+        emit(margin + line);
+        line = word;
+      } else {
+        line = line ? `${line} ${word}` : word;
+      }
+    }
+    if (line) emit(margin + line);
+  };
+
+  const blockOpenTag = (element: HtmlElement, margin: string): string => {
+    const single = openTag(element);
+    const { attributes, name } = element;
+    const mode = options.wrapAttributes;
+    const tooLong = maxLength > 0 && margin.length + single.length > maxLength;
+    if (attributes.length < 2 || (mode === 'auto' && !tooLong)) return single;
+
+    const end = element.selfClosing ? ' />' : '>';
+    if (mode === 'force') return `<${name} ${attributes.join(`\n${margin}${unit}`)}${end}`;
+    if (mode === 'force-aligned') {
+      return `<${name} ${attributes.join(`\n${margin}${' '.repeat(name.length + 2)}`)}${end}`;
+    }
+    return `<${name}${attributes.map((a) => `\n${margin}${unit}${a}`).join('')}\n${margin}${end.trim()}`;
+  };
+
+  const formatEmbedded = (element: HtmlElement, content: string, margin: string): string | null => {
+    const type = element.attributes.find((a) => /^type=/i.test(a))?.slice(5).replace(/["']/g, '').toLowerCase() ?? '';
+    try {
+      if (element.tag === 'style') return beautifyCss(content, unit, margin);
+      if (['', 'module', 'text/javascript', 'application/javascript'].includes(type)) return beautifyJs(content, unit, margin);
+      if (['application/json', 'application/ld+json', 'importmap'].includes(type)) {
+        return margin + stringifyJson(parseJson(content), unit).replace(/\n/g, `\n${margin}`);
+      }
+      return null;
+    } catch {
+      // Embedded code that cannot be parsed is kept exactly as written.
+      return null;
+    }
+  };
+
+  const printBlock = (element: HtmlElement, margin: string) => {
+    if (verbatim.has(element.tag)) {
+      emit(margin + source.slice(element.start, element.end));
+      return;
     }
 
-    position = textEnd;
-  }
+    const open = blockOpenTag(element, margin);
+    const close = closeTag(element);
 
-  // Clean up multiple blank lines if not preserving
-  if (!preserveNewlines) {
-    result = result.replace(/\n{3,}/g, '\n\n');
-  } else {
-    const maxNewlines = maxPreserveNewlines + 1;
-    const regex = new RegExp(`\n{${maxNewlines + 1},}`, 'g');
-    result = regex.source ? result.replace(regex, '\n'.repeat(maxNewlines)) : result;
-  }
+    if (element.tag === 'script' || element.tag === 'style') {
+      const content = element.children.map((child) => (child.type === 'text' ? child.value : '')).join('');
+      if (BLANK.test(content)) {
+        emit(margin + open + close);
+        return;
+      }
+      const formatted = formatEmbedded(element, content, margin + unit);
+      if (formatted === null) {
+        emit(margin + open + content + close);
+        return;
+      }
+      emit(margin + open);
+      emit(formatted.replace(/\n$/, ''));
+      if (close) emit(margin + close);
+      return;
+    }
 
-  // Remove trailing whitespace from lines
-  result = result.split('\n').map(line => line.trimEnd()).join('\n');
+    if (!element.children.some(isBlock)) {
+      const items = toWords(element.children);
+      const oneLine = open + items.join(' ') + close;
+      const fits = !maxLength || margin.length + oneLine.length <= maxLength;
+      if (VOID_ELEMENTS.has(element.tag) || element.selfClosing || items.length === 0 || (fits && !oneLine.includes('\n'))) {
+        emit(margin + oneLine);
+        return;
+      }
+    }
 
-  // Ensure single trailing newline
-  result = result.trim() + '\n';
+    emit(margin + open);
+    printNodes(element.children, margin + unit);
+    blankLines = 0;
+    if (close) emit(margin + close);
+  };
 
-  return result;
+  const printNodes = (nodes: HtmlNode[], margin: string) => {
+    let run: HtmlNode[] = [];
+    const flushRun = () => {
+      const onlyMarkup = run.every((node) => node.type === 'markup' || (node.type === 'text' && BLANK.test(node.value)));
+      if (onlyMarkup) {
+        for (const node of run) {
+          if (node.type === 'markup') emit(margin + node.value);
+          else if (node.type === 'text') noteBlankLines(node.value);
+        }
+      } else {
+        emitWords(toWords(run), margin);
+      }
+      run = [];
+    };
+
+    for (const node of nodes) {
+      if (node.type === 'element' && isBlock(node)) {
+        flushRun();
+        printBlock(node, margin);
+      } else if (node.type === 'markup' && run.every((item) => item.type === 'text' && BLANK.test(item.value))) {
+        flushRun();
+        emit(margin + node.value);
+      } else {
+        run.push(node);
+      }
+    }
+    flushRun();
+  };
+
+  printNodes(parseHtml(source).nodes, '');
+  return lines.length ? `${lines.join('\n')}\n` : '';
 }
 
 /**
- * Minify HTML by removing unnecessary whitespace
+ * Format HTML with configurable options
+ */
+export function formatHtml(options: HtmlFormatterOptions): HtmlFormatterResult {
+  const startTime = performance.now();
+  const formatted = beautifyHtml(options.html, options);
+
+  return {
+    formatted,
+    originalSize: options.html.length,
+    formattedSize: formatted.length,
+    executionTime: performance.now() - startTime,
+  };
+}
+
+/**
+ * Minify HTML by removing comments and collapsing whitespace. The content of
+ * pre, code, textarea, script and style elements is copied unchanged.
  */
 export function minifyHtml(html: string): string {
-  if (!html.trim()) return '';
+  const source = normalizeNewlines(html);
 
-  // Preserve content in pre, code, textarea, script, style
-  const preserved: string[] = [];
-  let index = 0;
+  const isDropped = (node: HtmlNode) =>
+    node.type === 'markup' && node.value.startsWith('<!--') && !/^<!--(?:\[if|<!\[endif)/.test(node.value);
+  const isLayoutBlock = (node: HtmlNode | undefined) => node?.type === 'element' && LAYOUT_BLOCKS.has(node.tag);
+  const isHidden = (node: HtmlNode | undefined) => node?.type === 'element' && HIDDEN_ELEMENTS.has(node.tag);
 
-  // Replace preserved content with placeholders
-  const preservePattern = /<(pre|code|textarea|script|style)[^>]*>[\s\S]*?<\/\1>/gi;
-  html = html.replace(preservePattern, (match) => {
-    preserved.push(match);
-    return `__PRESERVED_${index++}__`;
-  });
+  const serialize = (nodes: HtmlNode[], parentIsBlock: boolean): string => {
+    const kept: HtmlNode[] = [];
+    for (const node of nodes) {
+      if (isDropped(node)) continue;
+      const previous = kept[kept.length - 1];
+      if (node.type === 'text' && previous?.type === 'text') {
+        kept[kept.length - 1] = { type: 'text', value: previous.value + node.value };
+      } else {
+        kept.push(node);
+      }
+    }
 
-  // Minify
-  html = html
-    .replace(/<!--[\s\S]*?-->/g, '') // Remove comments
-    .replace(/\s+/g, ' ') // Collapse whitespace
-    .replace(/>\s+</g, '><') // Remove whitespace between tags
-    .replace(/\s+>/g, '>') // Remove whitespace before >
-    .replace(/<\s+/g, '<'); // Remove whitespace after <
+    return kept
+      .map((node, index) => {
+        if (node.type === 'markup') return node.value;
+        if (node.type === 'element') {
+          if (MINIFY_VERBATIM.has(node.tag)) return source.slice(node.start, node.end);
+          return openTag(node) + serialize(node.children, LAYOUT_BLOCKS.has(node.tag)) + closeTag(node);
+        }
 
-  // Restore preserved content
-  preserved.forEach((content, i) => {
-    html = html.replace(`__PRESERVED_${i}__`, content);
-  });
+        const previous = kept[index - 1];
+        const next = kept[index + 1];
+        let value = node.value.replace(WHITESPACE_RUN, ' ');
+        if (previous ? isLayoutBlock(previous) : parentIsBlock) value = value.replace(/^ /, '');
+        if (next ? isLayoutBlock(next) : parentIsBlock) value = value.replace(/ $/, '');
+        return value === ' ' && (isHidden(previous) || isHidden(next)) ? '' : value;
+      })
+      .join('');
+  };
 
-  return html.trim();
+  return serialize(parseHtml(source).nodes, true);
 }
 
 /**
@@ -467,8 +442,8 @@ export function minifyHtml(html: string): string {
 export function calculateStats(original: string, formatted: string): FormatStats {
   const originalLines = original.split('\n').length;
   const formattedLines = formatted.split('\n').length;
-  const originalSize = original.length;
-  const formattedSize = formatted.length;
+  const originalSize = new Blob([original]).size;
+  const formattedSize = new Blob([formatted]).size;
 
   return {
     originalLines,
@@ -481,47 +456,9 @@ export function calculateStats(original: string, formatted: string): FormatStats
 }
 
 /**
- * Validate if string is valid HTML (basic check)
+ * Reports the first unclosed or unmatched tag (basic structural check).
  */
 export function isValidHtml(html: string): { valid: boolean; error?: string } {
-  if (!html.trim()) {
-    return { valid: true };
-  }
-
-  // Check for basic tag structure
-  const openTags: string[] = [];
-  const tagRegex = /<\/?([a-zA-Z][a-zA-Z0-9-]*)[^>]*>/g;
-  const voidElements = new Set([
-    'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
-    'link', 'meta', 'param', 'source', 'track', 'wbr'
-  ]);
-
-  let match;
-  while ((match = tagRegex.exec(html)) !== null) {
-    const [fullMatch, tagName] = match;
-    const isClosing = fullMatch.startsWith('</');
-    const isSelfClosing = fullMatch.endsWith('/>');
-    const lowerTagName = tagName.toLowerCase();
-
-    if (isClosing) {
-      const lastOpen = openTags.pop();
-      if (lastOpen !== lowerTagName) {
-        return {
-          valid: false,
-          error: `Mismatched tag: expected </${lastOpen}> but found </${lowerTagName}>`,
-        };
-      }
-    } else if (!isSelfClosing && !voidElements.has(lowerTagName)) {
-      openTags.push(lowerTagName);
-    }
-  }
-
-  if (openTags.length > 0) {
-    return {
-      valid: false,
-      error: `Unclosed tags: ${openTags.map(t => `<${t}>`).join(', ')}`,
-    };
-  }
-
-  return { valid: true };
+  const [problem] = parseHtml(html).problems;
+  return problem ? { valid: false, error: problem } : { valid: true };
 }

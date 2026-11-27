@@ -5,7 +5,7 @@ import HtmlFormatterClient from './client';
 
 export const metadata: Metadata = {
   title: 'HTML Formatter & Beautifier | Free Online HTML Prettifier',
-  description: 'Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation, attribute wrapping, and live preview. No signup required.',
+  description: 'Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation and attribute wrapping. No signup required.',
   keywords: ['html formatter', 'html beautifier', 'html prettifier', 'format html online', 'beautify html', 'html minifier', 'html code formatter', 'pretty print html', 'html indentation'],
   openGraph: {
     title: 'HTML Formatter & Beautifier | Free Online Tool',
@@ -111,7 +111,8 @@ export default function HtmlFormatterPage() {
                 </p>
                 <p>
                   <strong className="text-gray-800">Minification</strong> | Compress HTML by removing
-                  unnecessary whitespace and comments for production-ready code.
+                  comments and collapsing whitespace. The contents of pre, code, textarea, script and style elements
+                  are left unchanged.
                 </p>
               </div>
             </div>
@@ -145,7 +146,7 @@ export default function HtmlFormatterPage() {
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2">Copy or Download</h3>
                 <p className="text-sm text-gray-600">
-                  Copy the formatted HTML to clipboard or download it as a file. Results update in real-time.
+                  Click Format or Minify, then copy the result to your clipboard or download it as a file.
                 </p>
               </div>
             </div>

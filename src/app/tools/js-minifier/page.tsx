@@ -3,7 +3,7 @@ import JsMinifierClient from './client';
 
 export const metadata: Metadata = {
   title: 'JavaScript Minifier & Beautifier | Free Online JS Compressor',
-  description: 'Minify and beautify JavaScript code instantly. Free online tool that removes comments, whitespace, and optimizes your scripts for production. No signup required.',
+  description: 'Minify and beautify JavaScript code instantly. Free online tool that removes comments and whitespace without renaming your variables. No signup required.',
   keywords: ['javascript minifier', 'js compressor', 'minify javascript online', 'js beautifier', 'js formatter', 'compress javascript', 'optimize javascript', 'reduce js file size'],
   openGraph: {
     title: 'JavaScript Minifier & Beautifier | Free Online Tool',
@@ -98,12 +98,14 @@ export default function JsMinifierPage() {
               <h2 className="text-xl font-bold text-gray-900">Features</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Comment Removal</strong> | Automatically strips all JavaScript comments
-                  (single-line and multi-line) to reduce file size without affecting functionality.
+                  <strong className="text-gray-800">Comment Removal</strong> | Strips single-line and multi-line comments to reduce file size.
+                  License comments (/*!, @license, @preserve) are kept.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Whitespace Optimization</strong> | Removes unnecessary spaces,
-                  newlines, and tabs while preserving correct JavaScript syntax and string literals.
+                  <strong className="text-gray-800">Whitespace Optimization</strong> | Removes unnecessary spaces, newlines, and tabs while leaving
+                  strings, template literals and regular expressions untouched. Variable names are not changed, and
+                  line breaks that automatic semicolon insertion depends on are kept. Plain JavaScript only: JSX and
+                  TypeScript are not supported.
                 </p>
                 <p>
                   <strong className="text-gray-800">Beautification</strong> | Format minified JavaScript back into readable

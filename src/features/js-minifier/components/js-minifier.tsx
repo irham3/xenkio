@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useJsMinifier } from '../hooks/use-js-minifier';
 import { INDENT_SIZES, SAMPLE_JS } from '../constants';
-import { IndentSize } from '../types';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, CaretDown, Lightning, CodeSimple, CornersIn, ArrowCounterClockwise, FileCode, DownloadSimple, WarningCircle, Sparkle } from '@phosphor-icons/react/dist/ssr';
@@ -63,7 +62,10 @@ export function JsMinifier() {
       {/* Tab Switcher */}
       <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200">
         <button
-          onClick={() => setActiveTab('minify')}
+          onClick={() => {
+            setActiveTab('minify');
+            minify();
+          }}
           className={cn(
             "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
             activeTab === 'minify'
@@ -75,7 +77,10 @@ export function JsMinifier() {
           Minify
         </button>
         <button
-          onClick={() => setActiveTab('beautify')}
+          onClick={() => {
+            setActiveTab('beautify');
+            beautify();
+          }}
           className={cn(
             "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
             activeTab === 'beautify'
@@ -139,7 +144,10 @@ export function JsMinifier() {
                         <div className="relative">
                           <select
                             value={options.indentSize}
-                            onChange={(e) => updateOption('indentSize', parseInt(e.target.value) as IndentSize)}
+                            onChange={(e) => {
+                              const size = INDENT_SIZES.find((s) => String(s.id) === e.target.value);
+                              if (size) updateOption('indentSize', size.id);
+                            }}
                             className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
                           >
                             {INDENT_SIZES.map((size) => (

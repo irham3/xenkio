@@ -1,150 +1,73 @@
-import type * as openpgp from 'openpgp';
+// openpgp is large, so it is only loaded when a PGP action runs.
+const loadPgp = () => import('openpgp');
 
-export interface EncryptionResult {
-    text: string;
-    error?: string;
-}
+export type KeyType = 'ECC' | 'RSA';
 
-export type AsymmetricAlgorithm = 'RSA' | 'ECC';
-// Using string mainly to avoid heavy enum imports in UI, but mapped internally
-export type OpenPGPSymmetricAlgorithm = 'aes128' | 'aes192' | 'aes256' | 'twofish' | 'blowfish' | 'cast5' | '3des' | 'camellia128' | 'camellia192' | 'camellia256';
-
-export interface KeyPairResult {
-    privateKey: string;
+export interface KeyPair {
     publicKey: string;
-    revocationCertificate?: string;
+    privateKey: string;
 }
-
-// Helper to get algo map lazily
-const getSymmetricAlgoEnum = async (algo: string): Promise<openpgp.enums.symmetric | undefined> => {
-    const pgp = await import('openpgp');
-    const map: Record<string, openpgp.enums.symmetric> = {
-        'aes128': pgp.enums.symmetric.aes128,
-        'aes192': pgp.enums.symmetric.aes192,
-        'aes256': pgp.enums.symmetric.aes256,
-        'twofish': pgp.enums.symmetric.twofish,
-        'blowfish': pgp.enums.symmetric.blowfish,
-        'cast5': pgp.enums.symmetric.cast5,
-        '3des': pgp.enums.symmetric.tripledes,
-        // Camellia might not be exposed in the enum types directly in all versions
-        // 'camellia128': pgp.enums.symmetric.camellia128,
-    };
-    return map[algo.toLowerCase()];
-};
 
 export const generateKeyPair = async (
-    algorithm: AsymmetricAlgorithm,
+    keyType: KeyType,
     userId: { name: string; email: string },
-    passphrase?: string
-): Promise<KeyPairResult> => {
-    let type: 'rsa' | 'ecc';
-    let curve: 'curve25519' | 'ed25519' | 'p256' | 'p384' | 'p521' | 'secp256k1' | 'brainpoolP256r1' | 'brainpoolP384r1' | 'brainpoolP512r1' | undefined;
-    let rsaBits: number | undefined;
-
-    switch (algorithm) {
-        case 'RSA':
-            type = 'rsa';
-            rsaBits = 4096;
-            break;
-        case 'ECC':
-            type = 'ecc';
-            curve = 'curve25519';
-            break;
-
-        default:
-            type = 'rsa';
-            rsaBits = 2048;
-    }
-
-    try {
-        const pgp = await import('openpgp');
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const keyOptions: any = {
-            userIDs: [userId],
-            passphrase,
-            type,
-            curve,
-            rsaBits
-        };
-
-        const { privateKey, publicKey, revocationCertificate } = await pgp.generateKey(keyOptions);
-
-        return { privateKey, publicKey, revocationCertificate };
-    } catch (error) {
-        throw new Error(`Key generation failed: ${(error as Error).message}`);
-    }
+    passphrase: string,
+): Promise<KeyPair> => {
+    const pgp = await loadPgp();
+    const { publicKey, privateKey } = await pgp.generateKey({
+        userIDs: [userId],
+        passphrase,
+        format: 'armored',
+        ...(keyType === 'RSA'
+            ? { type: 'rsa', rsaBits: 4096 }
+            : { type: 'ecc', curve: 'curve25519Legacy' }),
+    });
+    return { publicKey, privateKey };
 };
 
-export const encryptWithOpenPGP = async (
-    message: string,
-    passphrase?: string, // For symmetric encryption or encrypting with password
-    publicKeysArmored?: string, // For asymmetric encryption
-    options?: {
-        symmetricAlgorithm?: string;
-    }
-): Promise<EncryptionResult> => {
-    try {
-        const pgp = await import('openpgp');
-        const msg = await pgp.createMessage({ text: message });
-
-        // Define options with specific type casting where needed for config
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const encryptionOptions: any = {
-            message: msg,
-            format: 'armored'
-        };
-
-        if (publicKeysArmored) {
-            const publicKeys = await pgp.readKey({ armoredKey: publicKeysArmored });
-            encryptionOptions.encryptionKeys = publicKeys;
-        } else if (passphrase) {
-            encryptionOptions.passwords = [passphrase];
-        } else {
-            return { text: '', error: 'Either public key or passphrase required.' };
-        }
-
-        if (options?.symmetricAlgorithm) {
-            const algoEnum = await getSymmetricAlgoEnum(options.symmetricAlgorithm);
-            if (algoEnum) {
-                // Configure preferred algorithm
-                encryptionOptions.config = { preferredSymmetricAlgorithm: algoEnum };
-            }
-        }
-
-        const encrypted = await pgp.encrypt(encryptionOptions);
-        return { text: encrypted as string };
-
-    } catch (err) {
-        return { text: '', error: (err as Error).message };
-    }
+export const encryptWithPublicKey = async (text: string, armoredKey: string): Promise<string> => {
+    const pgp = await loadPgp();
+    return pgp.encrypt({
+        message: await pgp.createMessage({ text }),
+        encryptionKeys: await pgp.readKey({ armoredKey }),
+        format: 'armored',
+    });
 };
 
-export const decryptWithOpenPGP = async (
-    encryptedMessage: string,
-    passphrase?: string,
-    privateKeyArmored?: string
-): Promise<EncryptionResult> => {
-    try {
-        const pgp = await import('openpgp');
-        const msg = await pgp.readMessage({ armoredMessage: encryptedMessage });
+export const encryptWithPassword = async (text: string, password: string): Promise<string> => {
+    const pgp = await loadPgp();
+    return pgp.encrypt({
+        message: await pgp.createMessage({ text }),
+        passwords: [password],
+        format: 'armored',
+    });
+};
 
-        const decryptionOptions: openpgp.DecryptOptions = {
-            message: msg,
-            format: 'utf8'
-        };
-
-        if (privateKeyArmored) {
-            const privateKey = await pgp.readPrivateKey({ armoredKey: privateKeyArmored });
-            decryptionOptions.decryptionKeys = privateKey;
-        }
-
-        if (passphrase) {
-            decryptionOptions.passwords = [passphrase];
-        }
-
-        const { data: decrypted } = await pgp.decrypt(decryptionOptions);
-        return { text: decrypted as string };
-    } catch (err) {
-        return { text: '', error: (err as Error).message };
+export const decryptWithPrivateKey = async (
+    armoredMessage: string,
+    armoredKey: string,
+    passphrase: string,
+): Promise<string> => {
+    const pgp = await loadPgp();
+    let privateKey = await pgp.readPrivateKey({ armoredKey });
+    if (!privateKey.isDecrypted()) {
+        if (!passphrase) throw new Error('This private key is protected. Enter its passphrase.');
+        privateKey = await pgp.decryptKey({ privateKey, passphrase });
     }
+    const { data } = await pgp.decrypt({
+        message: await pgp.readMessage({ armoredMessage }),
+        decryptionKeys: privateKey,
+        format: 'utf8',
+    });
+    return String(data);
+};
+
+export const decryptWithPassword = async (armoredMessage: string, password: string): Promise<string> => {
+    const pgp = await loadPgp();
+    const { data } = await pgp.decrypt({
+        message: await pgp.readMessage({ armoredMessage }),
+        passwords: [password],
+        format: 'utf8',
+    });
+    return String(data);
 };

@@ -50,7 +50,7 @@ export function HistorySidebar({ history, onClear }: HistorySidebarProps) {
                                     <div className="font-mono text-xs text-gray-900 break-all leading-relaxed font-bold">
                                         {item.value}
                                     </div>
-                                    <div className="absolute right-4 bottom-5 p-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div className="absolute right-4 bottom-5 p-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
                                         <CopyButton
                                             value={item.value}
                                             size="icon"

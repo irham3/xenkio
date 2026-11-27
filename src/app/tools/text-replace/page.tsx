@@ -30,7 +30,7 @@ export default function TextReplacePage() {
     "operatingSystem": "Any",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "description": "Find and replace text with plain text or regex patterns. Supports case-sensitive matching and replace all.",
-    "featureList": ["Find and Replace", "Regex Support", "Case Sensitive", "Replace All", "Instant Results"]
+    "featureList": ["Find and Replace", "Regex Support", "Case Sensitive", "Replace All", "Capture Group References"]
   };
 
   return (
@@ -78,7 +78,7 @@ export default function TextReplacePage() {
               <h2 className="text-xl font-bold text-gray-900">Advanced Options</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Regex Support</strong> | Use regular expression patterns for advanced text matching and replacement.
+                  <strong className="text-gray-800">Regex Support</strong> | Use JavaScript regular expressions with $1 capture groups. A pattern that runs longer than 5 seconds is stopped.
                 </p>
                 <p>
                   <strong className="text-gray-800">Replace All</strong> | Choose to replace all occurrences or just the first match found in your text.

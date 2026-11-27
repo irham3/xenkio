@@ -8,7 +8,7 @@ const slug = 'time-complexity-calculator';
 export const metadata: Metadata = {
     title: 'Time Complexity Calculator | Analyze Big O Notation Online',
     description:
-        'Analyze the time and space complexity of your algorithm. Detect loops, recursion, and divide-and-conquer patterns. Get instant Big O notation with explanation.',
+        'Estimate the time and space complexity of your algorithm from its loops, recursion, and divide-and-conquer patterns, with an explanation of each finding.',
     keywords: [
         'time complexity calculator',
         'big o notation',
@@ -58,8 +58,8 @@ export default function TimeComplexityCalculatorPage() {
         },
         description: tool.description,
         featureList: [
-            'Detect Big O time complexity from code',
-            'Detect Big O space complexity',
+            'Estimate Big O time complexity from code',
+            'Estimate Big O space complexity',
             'Recognize loop nesting depth',
             'Identify recursion patterns',
             'Identify divide-and-conquer patterns',
@@ -74,7 +74,6 @@ export default function TimeComplexityCalculatorPage() {
         <div className="min-h-screen bg-white">
             <script
                 type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
@@ -121,7 +120,14 @@ export default function TimeComplexityCalculatorPage() {
                                 <p>
                                     <strong className="text-gray-800">Space complexity</strong> measures
                                     the additional memory your algorithm uses. Iterative solutions often
-                                    need O(1) extra space, while recursive ones consume O(n) stack space.
+                                    need O(1) extra space, while recursive ones use stack space in
+                                    proportion to their depth.
+                                </p>
+                                <p>
+                                    This tool reads JavaScript-style, Python, and simple pseudocode without
+                                    running it. No program can determine complexity for all code, so treat the
+                                    result as an estimate: loops or recursion it does not recognise are shown
+                                    as Unknown.
                                 </p>
                             </div>
                         </div>
@@ -133,7 +139,7 @@ export default function TimeComplexityCalculatorPage() {
                                 {[
                                     { step: '1', text: 'Choose a quick pattern preset or paste your own code.' },
                                     { step: '2', text: 'Click "Analyze Complexity" to run the heuristic analysis.' },
-                                    { step: '3', text: 'Review the detected time and space Big O notation.' },
+                                    { step: '3', text: 'Review the estimated time and space Big O notation.' },
                                     { step: '4', text: 'Read the explanation to understand the detected patterns.' },
                                     { step: '5', text: 'Expand the reference table to compare all common complexities.' },
                                 ].map((s) => (

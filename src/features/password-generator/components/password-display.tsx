@@ -11,6 +11,7 @@ interface PasswordDisplayProps {
     strength: {
         level: string;
         score: number;
+        bits: number;
         feedback: string[];
     };
     onGenerate: () => void;
@@ -54,7 +55,10 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                     key={password}
                     initial={{ opacity: 0.5, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="font-mono text-3xl md:text-5xl font-bold tracking-wider text-gray-800 break-all cursor-pointer selection:bg-primary-100 selection:text-primary-900 leading-tight"
+                    className={cn(
+                        "font-mono font-bold tracking-wider text-gray-800 break-all whitespace-pre-wrap selection:bg-primary-100 selection:text-primary-900 leading-tight",
+                        password.length > 32 ? "text-xl md:text-2xl" : "text-3xl md:text-5xl"
+                    )}
                     title="Password"
                 >
                     {password}
@@ -81,7 +85,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                 {/* Strength Text */}
                 <div className="mt-6 flex flex-col items-center">
                     <span className={cn("text-sm font-bold uppercase tracking-widest mb-1", getStrengthTextColor(strength.level))}>
-                        {strength.level} Password
+                        {strength.level} Password ({strength.bits} bits)
                     </span>
                     {strength.feedback.length > 0 && (
                         <span className="text-xs text-error-500 flex items-center gap-1">

@@ -19,6 +19,7 @@ export function useJsonFormatter() {
         setOptions(prev => ({ ...prev, [key]: value }));
         if (key === 'json') {
             setValidationError(null); // Clear error on text change
+            if (typeof value === 'string' && !value.trim()) setResult(null);
         }
     }, []);
 
@@ -65,7 +66,7 @@ export function useJsonFormatter() {
         setValidationError(null);
 
         try {
-            const minified = minifyJson(options.json);
+            const minified = minifyJson(options.json, options.sortKeys);
             const endTime = performance.now();
             setResult({
                 formatted: minified,
@@ -83,7 +84,7 @@ export function useJsonFormatter() {
         } finally {
             setIsFormatting(false);
         }
-    }, [options.json]);
+    }, [options.json, options.sortKeys]);
 
     const reset = useCallback(() => {
         setOptions({
@@ -98,9 +99,6 @@ export function useJsonFormatter() {
 
     const loadSample = useCallback((sample: string) => {
         setOptions(prev => ({ ...prev, json: sample }));
-        // Format immediately after loading sample (optional, but nice)
-        // But options update is async, so we can't call format() here directly with new generic state without useEffect
-        // The component's useEffect will handle it.
     }, []);
 
     const stats: JsonFormatterStats | null = useMemo(() => {

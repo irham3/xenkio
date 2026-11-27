@@ -18,6 +18,8 @@ export default function UrlEncoderClient() {
     const [output, setOutput] = useState("");
     const [mode, setMode] = useState<"encode" | "decode">("encode");
     const [error, setError] = useState<string | null>(null);
+    const [isFullUrl, setIsFullUrl] = useState(false);
+    const [plusAsSpace, setPlusAsSpace] = useState(false);
 
     const processConversion = () => {
         if (!input) {
@@ -29,12 +31,15 @@ export default function UrlEncoderClient() {
         try {
             setError(null);
             if (mode === "encode") {
-                setOutput(encodeURIComponent(input));
+                setOutput(isFullUrl ? encodeURI(input) : encodeURIComponent(input));
             } else {
-                setOutput(decodeURIComponent(input));
+                const source = plusAsSpace ? input.replace(/\+/g, " ") : input;
+                setOutput(isFullUrl ? decodeURI(source) : decodeURIComponent(source));
             }
         } catch {
-            setError("Invalid URL format for decoding");
+            setError(mode === "encode"
+                ? "The text contains a broken character (an unpaired surrogate)."
+                : "Invalid escape sequence: every % must be followed by two hex digits forming valid UTF-8.");
             setOutput("");
         }
     };
@@ -54,6 +59,12 @@ export default function UrlEncoderClient() {
 
     const setModeAndProcess = (newMode: "encode" | "decode") => {
         setMode(newMode);
+        setOutput("");
+        setError(null);
+    };
+
+    const toggleOption = (update: (checked: boolean) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+        update(e.target.checked);
         setOutput("");
         setError(null);
     };
@@ -109,6 +120,19 @@ export default function UrlEncoderClient() {
                                 className="w-full min-h-75 p-4 text-[14px] leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400 font-mono"
                             />
 
+                            <div className="flex flex-col gap-2 text-sm text-gray-600">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked={isFullUrl} onChange={toggleOption(setIsFullUrl)} className="w-4 h-4 rounded border-gray-300" />
+                                    Treat as a full URL (keep : / ? &amp; = #)
+                                </label>
+                                {mode === 'decode' && (
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" checked={plusAsSpace} onChange={toggleOption(setPlusAsSpace)} className="w-4 h-4 rounded border-gray-300" />
+                                        Read + as a space (form and query strings)
+                                    </label>
+                                )}
+                            </div>
+
                             <div className="flex items-center gap-2">
                                 <Button
                                     onClick={processConversion}
@@ -148,7 +172,7 @@ export default function UrlEncoderClient() {
                                         exit={{ opacity: 0, y: -5 }}
                                         transition={{ duration: 0.2 }}
                                         className={cn(
-                                            "w-full h-full min-h-75 p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-all duration-300",
+                                            "w-full h-full min-h-75 max-h-150 overflow-auto whitespace-pre-wrap p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-all duration-300",
                                             error
                                                 ? "bg-red-50 border-red-200 text-red-600"
                                                 : output

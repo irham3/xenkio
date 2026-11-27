@@ -19,56 +19,44 @@ const DEFAULT_CONFIG: PasswordConfig = {
 export function usePasswordGenerator() {
   const [config, setConfig] = useState<PasswordConfig>(DEFAULT_CONFIG);
 
-  // Initialize with empty/default values to prevent hydration mismatch
+  // Empty until mounted, to prevent a hydration mismatch
   const [password, setPassword] = useState('');
-  const [strength, setStrength] = useState<PasswordStrength>({ score: 0, level: 'weak', feedback: [] });
+  const [strength, setStrength] = useState<PasswordStrength>({ score: 0, level: 'weak', bits: 0, feedback: [] });
   const [history, setHistory] = useState<PasswordHistoryItem[]>([]);
 
-  // Generate initial password on client-side only
-  useEffect(() => {
-    // Generate initial password
-    // Generate initial password
-    // Use setTimeout to avoid synchronous state update warning during effect execution
-    setTimeout(() => {
-      const pwd = generatePassword(DEFAULT_CONFIG);
-      setPassword(pwd);
-      setStrength(calculateStrength(pwd));
-
-      // Initial history item
-      setHistory([{
-        id: crypto.randomUUID(),
-        password: pwd,
-        generatedAt: Date.now(),
-        copied: false
-      }]);
-    }, 0);
-  }, []); // Run once on mount
-
-  const generateWithConfig = useCallback((targetConfig: PasswordConfig) => {
+  const generateWithConfig = useCallback((targetConfig: PasswordConfig, remember: boolean) => {
     const newPassword = generatePassword(targetConfig);
+    const newStrength = calculateStrength(targetConfig);
     setPassword(newPassword);
-    setStrength(calculateStrength(newPassword));
+    setStrength(newStrength);
+    if (!remember) return;
 
-    setHistory(prev => {
-      const newItem: PasswordHistoryItem = {
-        id: crypto.randomUUID(),
-        password: newPassword,
-        generatedAt: Date.now(),
-        copied: false
-      };
-      // Keep last 10 passwords
-      return [newItem, ...prev].slice(0, 10);
-    });
+    const item: PasswordHistoryItem = {
+      id: crypto.randomUUID(),
+      password: newPassword,
+      generatedAt: Date.now(),
+      strength: newStrength,
+    };
+    // Keep last 10 passwords
+    setHistory(prev => [item, ...prev].slice(0, 10));
   }, []);
 
+  // Generate the first password on the client only. The timeout avoids a synchronous
+  // state update inside the effect.
+  useEffect(() => {
+    const timer = setTimeout(() => generateWithConfig(DEFAULT_CONFIG, true), 0);
+    return () => clearTimeout(timer);
+  }, [generateWithConfig]);
+
   const generate = useCallback(() => {
-    generateWithConfig(config);
+    generateWithConfig(config, true);
   }, [config, generateWithConfig]);
 
+  // Settings changes (including slider drags) refresh the password without filling the history.
   const updateConfig = (updates: Partial<PasswordConfig>) => {
     const newConfig = { ...config, ...updates };
     setConfig(newConfig);
-    generateWithConfig(newConfig);
+    generateWithConfig(newConfig, false);
   };
 
   return {

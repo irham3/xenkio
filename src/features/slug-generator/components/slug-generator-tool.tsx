@@ -1,53 +1,23 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { Copy, Check, Trash, Link, Play } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-
-type SeparatorType = 'hyphen' | 'underscore' | 'dot';
+import { countWords } from '@/features/word-counter/lib/text-stats';
+import { generateSlug, type SeparatorType } from '../lib/slugify';
 
 interface SeparatorOption {
   key: SeparatorType;
   label: string;
-  char: string;
   example: string;
 }
 
 const SEPARATOR_OPTIONS: SeparatorOption[] = [
-  { key: 'hyphen', label: 'Hyphen (-)', char: '-', example: 'hello-world' },
-  { key: 'underscore', label: 'Underscore (_)', char: '_', example: 'hello_world' },
-  { key: 'dot', label: 'Dot (.)', char: '.', example: 'hello.world' },
+  { key: 'hyphen', label: 'Hyphen (-)', example: 'hello-world' },
+  { key: 'underscore', label: 'Underscore (_)', example: 'hello_world' },
+  { key: 'dot', label: 'Dot (.)', example: 'hello.world' },
 ];
-
-function generateSlug(text: string, separator: SeparatorType, maxLength: number, lowercase: boolean): string {
-  if (!text) return '';
-
-  const sep = SEPARATOR_OPTIONS.find((o) => o.key === separator)?.char ?? '-';
-
-  let slug = text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9\s-]/g, '')
-    .trim()
-    .replace(/[\s-]+/g, sep)
-    .replace(new RegExp(`[${sep === '.' ? '\\.' : sep}]+`, 'g'), sep);
-
-  if (lowercase) {
-    slug = slug.toLowerCase();
-  }
-
-  if (maxLength > 0 && slug.length > maxLength) {
-    slug = slug.slice(0, maxLength).replace(new RegExp(`${sep === '.' ? '\\.' : sep}+$`), '');
-  }
-
-  return slug;
-}
-
-function countWords(text: string): number {
-  if (!text.trim()) return 0;
-  return text.trim().split(/\s+/).length;
-}
 
 export function SlugGeneratorTool() {
   const [input, setInput] = useState<string>('');
@@ -55,14 +25,22 @@ export function SlugGeneratorTool() {
   const [lowercase, setLowercase] = useState<boolean>(true);
   const [maxLength, setMaxLength] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
-  const [output, setOutput] = useState<string>('');
+  // `source` changes only on Generate; changing an option updates the slug.
+  const [source, setSource] = useState<string>('');
+  const output = useMemo(
+    () => generateSlug(source, separator, maxLength, lowercase),
+    [source, separator, maxLength, lowercase]
+  );
 
   const handleGenerate = useCallback((): void => {
     if (!input.trim()) {
       toast.error('Please enter some text first');
       return;
     }
-    setOutput(generateSlug(input, separator, maxLength, lowercase));
+    setSource(input);
+    if (!generateSlug(input, separator, maxLength, lowercase)) {
+      toast.info('No letters or numbers to build a slug from');
+    }
   }, [input, separator, maxLength, lowercase]);
 
   const handleCopy = useCallback(async (): Promise<void> => {
@@ -79,7 +57,7 @@ export function SlugGeneratorTool() {
 
   const handleClear = useCallback((): void => {
     setInput('');
-    setOutput('');
+    setSource('');
   }, []);
 
   return (
@@ -132,6 +110,7 @@ export function SlugGeneratorTool() {
               <span className="text-xs font-medium text-gray-500">Max length</span>
               <input
                 type="number"
+                aria-label="Max length"
                 min={0}
                 max={500}
                 value={maxLength}

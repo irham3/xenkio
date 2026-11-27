@@ -4,7 +4,7 @@ import { Cpu, Hash, Info, Sliders, ArrowsClockwise } from '@phosphor-icons/react
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
-import { NAMESPACES } from '../lib/uuid-utils';
+import { isNameBased, NAMESPACES } from '../lib/uuid-utils';
 import { type UUIDConfig } from '../types';
 import { CopyButton } from '@/components/shared';
 
@@ -73,17 +73,22 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     <div className="space-y-4">
                         <div className="flex justify-between items-center px-1">
                             <label className="text-sm font-bold text-gray-700 uppercase tracking-tight">Quantity</label>
-                            <span className="text-xs font-black text-primary-600 bg-primary-50 px-3 py-1 rounded-full">{config.count}</span>
+                            <span className="text-xs font-black text-primary-600 bg-primary-50 px-3 py-1 rounded-full">{isNameBased(config.version) ? 1 : config.count}</span>
                         </div>
                         <input
                             type="range"
                             min="1"
                             max="50"
                             step="1"
+                            aria-label="Quantity"
+                            disabled={isNameBased(config.version)}
                             value={config.count}
                             onChange={(e) => updateConfig({ count: parseInt(e.target.value) })}
-                            className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                            className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600 disabled:opacity-40 disabled:cursor-not-allowed"
                         />
+                        {isNameBased(config.version) && (
+                            <p className="text-xs text-gray-500">The same name and namespace always give the same UUID.</p>
+                        )}
                     </div>
                 </div>
 
@@ -147,7 +152,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                 </div>
             </div>
 
-            {(config.version === 'v3' || config.version === 'v5') && (
+            {isNameBased(config.version) && (
                 <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}

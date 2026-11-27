@@ -1,58 +1,60 @@
-import { useState, useCallback } from 'react';
-import { RegexOptions, RegexFlags, RegexResult } from '../types';
-import { executeRegex, buildFlagsString } from '../lib/regex-utils';
+import { useState, useCallback, useEffect } from 'react';
+import type { RegexOptions, RegexFlags, RegexResult } from '../types';
+import { buildFlagsString, failedResult } from '../lib/regex-utils';
 import { DEFAULT_FLAGS } from '../constants';
 
+const DEBOUNCE_MS = 200;
+const TIMEOUT_MS = 3000;
+
+const INITIAL_OPTIONS: RegexOptions = {
+  pattern: '',
+  testText: '',
+  flags: DEFAULT_FLAGS,
+  replacement: null,
+};
+
 /**
- * Hook for managing regex tester state and functionality.
- * Provides regex matching with pattern, test text, and flags management.
- * 
- * @returns Object containing:
- * - options: Current regex options (pattern, testText, flags)
- * - result: Computed regex result with matches and validity
- * - flagsString: String representation of active flags (e.g., "gi")
- * - isProcessing: Boolean indicating if regex is being processed
- * - updatePattern: Function to update the regex pattern
- * - updateTestText: Function to update the test string
- * - updateFlag: Function to toggle individual flags
- * - test: Function to execute the regex test
- * - clearAll: Function to reset all inputs to defaults
+ * Hook for managing regex tester state. Matching runs live in a Web Worker that is
+ * terminated after a timeout, so catastrophic backtracking cannot freeze the page.
+ *
+ * `result` belongs to `evaluatedText`, which lags behind the input while `isProcessing`.
  */
 export function useRegexTester() {
-  const [options, setOptions] = useState<RegexOptions>({
-    pattern: '',
-    testText: '',
-    flags: { ...DEFAULT_FLAGS },
-  });
+  const [options, setOptions] = useState<RegexOptions>(INITIAL_OPTIONS);
+  const [outcome, setOutcome] = useState<{ options: RegexOptions; result: RegexResult } | null>(null);
 
-  const [result, setResult] = useState<RegexResult | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  // Compute flags string
   const flagsString = buildFlagsString(options.flags);
 
-  const test = useCallback(() => {
-    if (!options.pattern || !options.testText) {
-      setResult(null);
-      return;
-    }
+  useEffect(() => {
+    if (!options.pattern) return;
 
-    setIsProcessing(true);
-    try {
-      const res = executeRegex(options);
-      setResult(res);
-    } catch (error) {
-      console.error('Regex test failed', error);
-      setResult({
-        matches: [],
-        matchCount: 0,
-        isValid: false,
-        error: 'Processing failed',
-        executionTime: 0,
-      });
-    } finally {
-      setIsProcessing(false);
-    }
+    let worker: Worker | undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
+    const stop = () => {
+      clearTimeout(timeout);
+      worker?.terminate();
+    };
+    const finish = (result: RegexResult) => {
+      stop();
+      setOutcome({ options, result });
+    };
+
+    const debounce = setTimeout(() => {
+      worker = new Worker(new URL('../workers/regex.worker.ts', import.meta.url));
+      worker.onmessage = (e: MessageEvent<RegexResult>) => finish(e.data);
+      worker.onerror = () => finish(failedResult('The regex could not be run'));
+      timeout = setTimeout(
+        () => finish(failedResult(`Stopped after ${TIMEOUT_MS / 1000} seconds. The pattern may cause catastrophic backtracking.`)),
+        TIMEOUT_MS,
+      );
+      worker.postMessage(options);
+    }, DEBOUNCE_MS);
+
+    return () => {
+      clearTimeout(debounce);
+      stop();
+    };
   }, [options]);
 
   const updatePattern = useCallback((pattern: string) => {
@@ -63,6 +65,10 @@ export function useRegexTester() {
     setOptions(prev => ({ ...prev, testText }));
   }, []);
 
+  const updateReplacement = useCallback((replacement: string | null) => {
+    setOptions(prev => ({ ...prev, replacement }));
+  }, []);
+
   const updateFlag = useCallback((flag: keyof RegexFlags, value: boolean) => {
     setOptions(prev => ({
       ...prev,
@@ -71,23 +77,22 @@ export function useRegexTester() {
   }, []);
 
   const clearAll = useCallback(() => {
-    setOptions({
-      pattern: '',
-      testText: '',
-      flags: { ...DEFAULT_FLAGS },
-    });
-    setResult(null);
+    setOptions(INITIAL_OPTIONS);
+    setOutcome(null);
   }, []);
+
+  const active = options.pattern ? outcome : null;
 
   return {
     options,
-    result,
+    result: active?.result ?? null,
+    evaluatedText: active?.options.testText ?? '',
     flagsString,
-    isProcessing,
+    isProcessing: options.pattern !== '' && outcome?.options !== options,
     updatePattern,
     updateTestText,
+    updateReplacement,
     updateFlag,
-    test,
     clearAll,
   };
 }

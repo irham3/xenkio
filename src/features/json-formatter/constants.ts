@@ -12,6 +12,9 @@ export const INDENT_SIZES: { id: IndentSize; label: string }[] = [
   { id: 8, label: '8 Spaces' },
 ];
 
+// Above this size the syntax-highlight layers are skipped so the page stays responsive.
+export const HIGHLIGHT_LIMIT = 50_000;
+
 export const SAMPLE_JSON = `{
   "name": "Xenkio",
   "version": "1.0.0",

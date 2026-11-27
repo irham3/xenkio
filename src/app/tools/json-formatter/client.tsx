@@ -32,7 +32,7 @@ export default function JsonFormatterClient() {
                 } else if (activeTab === 'minify') {
                     minify();
                 }
-            }, 100);
+            }, 300);
             return () => clearTimeout(timer);
         }
     }, [options.json, options.indentSize, options.indentType, options.sortKeys, activeTab, format, minify]);

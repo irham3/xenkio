@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { SAMPLE_SQL, SQL_LANGUAGES, KEYWORD_CASES, INDENT_STYLES, TAB_WIDTHS } from '../constants';
-import type { SqlFormatterOptions, SqlFormatterResult, SqlFormatterStats, SqlLanguage, KeywordCase, IndentStyle } from '../types';
+import { SAMPLE_SQL, SQL_LANGUAGES, KEYWORD_CASES, INDENT_STYLES, INDENTATIONS } from '../constants';
+import type { SqlFormatterOptions, SqlFormatterResult, SqlFormatterStats } from '../types';
 import { CopyButton, ClearButton } from '@/components/shared';
 import { toast } from 'sonner';
 
@@ -110,7 +110,10 @@ export function SqlFormatterTool({
                                     <div className="relative">
                                         <select
                                             value={options.language}
-                                            onChange={(e) => updateOption('language', e.target.value as SqlLanguage)}
+                                            onChange={(e) => {
+                                                const language = SQL_LANGUAGES.find((l) => l.id === e.target.value);
+                                                if (language) updateOption('language', language.id);
+                                            }}
                                             className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-100"
                                         >
                                             {SQL_LANGUAGES.map((lang) => (
@@ -125,7 +128,10 @@ export function SqlFormatterTool({
                                     <div className="relative">
                                         <select
                                             value={options.keywordCase}
-                                            onChange={(e) => updateOption('keywordCase', e.target.value as KeywordCase)}
+                                            onChange={(e) => {
+                                                const keywordCase = KEYWORD_CASES.find((k) => k.id === e.target.value);
+                                                if (keywordCase) updateOption('keywordCase', keywordCase.id);
+                                            }}
                                             className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-100"
                                         >
                                             {KEYWORD_CASES.map((kc) => (
@@ -143,7 +149,10 @@ export function SqlFormatterTool({
                                     <div className="relative">
                                         <select
                                             value={options.indentStyle}
-                                            onChange={(e) => updateOption('indentStyle', e.target.value as IndentStyle)}
+                                            onChange={(e) => {
+                                                const style = INDENT_STYLES.find((s) => s.id === e.target.value);
+                                                if (style) updateOption('indentStyle', style.id);
+                                            }}
                                             className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-100"
                                         >
                                             {INDENT_STYLES.map((style) => (
@@ -154,15 +163,20 @@ export function SqlFormatterTool({
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Tab Width</Label>
+                                    <Label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Indentation</Label>
                                     <div className="relative">
                                         <select
-                                            value={options.tabWidth}
-                                            onChange={(e) => updateOption('tabWidth', parseInt(e.target.value))}
+                                            value={options.useTabs ? 'tab' : String(options.tabWidth)}
+                                            onChange={(e) => {
+                                                const indentation = INDENTATIONS.find((i) => i.id === e.target.value);
+                                                if (!indentation) return;
+                                                updateOption('useTabs', indentation.useTabs);
+                                                updateOption('tabWidth', indentation.tabWidth);
+                                            }}
                                             className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-100"
                                         >
-                                            {TAB_WIDTHS.map((tw) => (
-                                                <option key={tw.id} value={tw.id}>{tw.label}</option>
+                                            {INDENTATIONS.map((indentation) => (
+                                                <option key={indentation.id} value={indentation.id}>{indentation.label}</option>
                                             ))}
                                         </select>
                                         <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>

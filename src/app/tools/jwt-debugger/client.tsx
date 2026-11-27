@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { DEFAULT_TOKEN } from '@/features/jwt-debugger/types';
 
 export function JwtDebuggerClient() {
-    const { options, result, updateOption, trigger } = useJwtDebugger();
+    const { options, result, updateOption } = useJwtDebugger();
 
     const handleModeChange = (mode: 'encode' | 'decode') => {
         if (mode === 'decode' && !options.token) {
@@ -53,7 +53,6 @@ export function JwtDebuggerClient() {
                     <TokenInputPanel
                         options={options}
                         updateOption={updateOption}
-                        onTrigger={trigger}
                     />
                     <DecodedOutputPanel
                         mode={options.mode}

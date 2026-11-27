@@ -6,11 +6,11 @@ import { notFound } from 'next/navigation';
 const slug = 'text-encryptor';
 
 export const metadata: Metadata = {
-    title: 'Text Encryptor - Secure AES, DES, Rabbit, RC4 Encryption',
-    description: 'Encrypt and decrypt text securely using AES, DES, Rabbit, RC4, and other algorithms. Client-side processing ensures your data never leaves your browser.',
+    title: 'Text Encryptor - AES-256-GCM and OpenPGP Encryption',
+    description: 'Encrypt and decrypt text with AES-256-GCM or OpenPGP, using a passphrase or a key pair. Everything runs in your browser and nothing is uploaded.',
     openGraph: {
         title: 'Text Encryptor | Xenkio',
-        description: 'Secure text encryption tool supporting multiple algorithms.',
+        description: 'Passphrase and public key text encryption that runs in your browser.',
       images: [
         {
           url: '/og-image.jpg',
@@ -42,13 +42,12 @@ export default async function TextEncryptorPage() {
             "price": "0",
             "priceCurrency": "USD"
         },
-        "description": tool.description,
+        "description": metadata.description,
         "featureList": [
-            "AES Encryption",
-            "DES Encryption",
-            "Rabbit Stream Cipher",
-            "RC4 Encryption",
-            "RC4Drop Support",
+            "AES-256-GCM encryption with PBKDF2 key derivation",
+            "OpenPGP password and public key encryption",
+            "ECC and RSA key pair generation",
+            "Decryption of messages from earlier versions",
             "Client-side processing"
         ]
     };
@@ -62,7 +61,7 @@ export default async function TextEncryptorPage() {
             {/* Tool Header */}
             <div className="text-center mb-12">
                 <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
+                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{metadata.description}</p>
             </div>
 
             {/* Feature Component */}

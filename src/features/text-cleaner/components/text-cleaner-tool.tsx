@@ -1,17 +1,17 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { Copy, Check, Trash, Sparkle, Play } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { countWords } from '@/features/word-counter/lib/text-stats';
+import { cleanText, type CleaningKey, type CleaningOptions } from '../lib/clean-text';
 
 interface CleaningOption {
-  key: string;
+  key: CleaningKey;
   label: string;
   description: string;
 }
-
-const SPACES_PER_TAB = 4;
 
 const CLEANING_OPTIONS: CleaningOption[] = [
   { key: 'trimLines', label: 'Trim Lines', description: 'Remove leading & trailing spaces from each line' },
@@ -22,45 +22,6 @@ const CLEANING_OPTIONS: CleaningOption[] = [
   { key: 'tabs', label: 'Tabs to Spaces', description: 'Convert tab characters to spaces' },
 ];
 
-function cleanText(text: string, options: Record<string, boolean>): string {
-  if (!text) return '';
-
-  let lines = text.split('\n');
-
-  if (options.trimLines) {
-    lines = lines.map((line) => line.trim());
-  }
-
-  if (options.multipleSpaces) {
-    lines = lines.map((line) => line.replace(/ {2,}/g, ' '));
-  }
-
-  if (options.tabs) {
-    lines = lines.map((line) => line.replace(/\t/g, ' '.repeat(SPACES_PER_TAB)));
-  }
-
-  if (options.blankLines) {
-    lines = lines.filter((line) => line.trim().length > 0);
-  }
-
-  if (options.duplicateLines) {
-    lines = lines.filter((line, index) => index === 0 || line !== lines[index - 1]);
-  }
-
-  let result = lines.join('\n');
-
-  if (options.trailingNewlines) {
-    result = result.replace(/\n+$/, '');
-  }
-
-  return result;
-}
-
-function countWords(text: string): number {
-  if (!text.trim()) return 0;
-  return text.trim().split(/\s+/).length;
-}
-
 function countLines(text: string): number {
   if (!text) return 0;
   return text.split('\n').length;
@@ -68,9 +29,10 @@ function countLines(text: string): number {
 
 export function TextCleanerTool() {
   const [input, setInput] = useState<string>('');
-  const [output, setOutput] = useState<string>('');
+  // `source` changes only on Clean; toggling an option re-cleans it.
+  const [source, setSource] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
-  const [options, setOptions] = useState<Record<string, boolean>>({
+  const [options, setOptions] = useState<CleaningOptions>({
     trimLines: true,
     multipleSpaces: true,
     blankLines: false,
@@ -79,7 +41,9 @@ export function TextCleanerTool() {
     tabs: false,
   });
 
-  const toggleOption = useCallback((key: string): void => {
+  const output = useMemo(() => cleanText(source, options), [source, options]);
+
+  const toggleOption = useCallback((key: CleaningKey): void => {
     setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
@@ -88,10 +52,9 @@ export function TextCleanerTool() {
       toast.error('Please enter some text first');
       return;
     }
-    const result = cleanText(input, options);
-    setOutput(result);
+    setSource(input);
     toast.success('Text cleaned successfully');
-  }, [input, options]);
+  }, [input]);
 
   const handleCopy = useCallback(async (): Promise<void> => {
     if (!output) return;
@@ -107,7 +70,7 @@ export function TextCleanerTool() {
 
   const handleClear = useCallback((): void => {
     setInput('');
-    setOutput('');
+    setSource('');
   }, []);
 
   return (

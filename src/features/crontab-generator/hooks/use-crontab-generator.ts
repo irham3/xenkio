@@ -1,43 +1,41 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { CronConfig, CronFieldType, CronField } from '../types';
 import {
     getDefaultConfig,
     configToExpression,
     expressionToConfig,
-    cronToHumanReadable,
-    getNextExecutions,
-    isValidCronExpression,
 } from '../lib/cron-utils';
+import { describeCron, nextExecutions as findNextExecutions, parseCron } from '../lib/cron-parser';
 
 export type CrontabMode = 'generator' | 'parser';
+
+const subscribeNever = () => () => {};
 
 export function useCrontabGenerator() {
     const [mode, setMode] = useState<CrontabMode>('generator');
     const [config, setConfig] = useState<CronConfig>(getDefaultConfig());
     const [parserInput, setParserInput] = useState('');
 
+    const [isUtc, setIsUtc] = useState(false);
+    // Run times depend on the visitor's clock, so they are left out of the static render.
+    const isClient = useSyncExternalStore(subscribeNever, () => true, () => false);
+
     const generatedExpression = useMemo(() => configToExpression(config), [config]);
+    const currentExpression = mode === 'generator' ? generatedExpression : parserInput;
 
-    const humanReadable = useMemo(() => {
-        if (mode === 'generator') {
-            return cronToHumanReadable(generatedExpression);
-        }
-        return cronToHumanReadable(parserInput);
-    }, [mode, generatedExpression, parserInput]);
+    const humanReadable = useMemo(() => describeCron(currentExpression), [currentExpression]);
 
-    const nextExecutions = useMemo(() => {
-        const expr = mode === 'generator' ? generatedExpression : parserInput;
-        return getNextExecutions(expr, 5);
-    }, [mode, generatedExpression, parserInput]);
+    const nextExecutions = useMemo(
+        () => (isClient ? findNextExecutions(currentExpression, 5, new Date(), isUtc) : []),
+        [isClient, currentExpression, isUtc],
+    );
 
     const isValid = useMemo(() => {
-        if (mode === 'generator') return true;
-        return parserInput.trim() === '' || isValidCronExpression(parserInput);
-    }, [mode, parserInput]);
-
-    const currentExpression = mode === 'generator' ? generatedExpression : parserInput;
+        const trimmed = currentExpression.trim();
+        return trimmed === '' || trimmed.toLowerCase() === '@reboot' || parseCron(trimmed) !== null;
+    }, [currentExpression]);
 
     const updateField = useCallback((fieldType: CronFieldType, field: CronField) => {
         setConfig(prev => ({ ...prev, [fieldType]: field }));
@@ -70,6 +68,8 @@ export function useCrontabGenerator() {
         generatedExpression,
         humanReadable,
         nextExecutions,
+        isUtc,
+        setIsUtc,
         isValid,
         currentExpression,
         updateField,

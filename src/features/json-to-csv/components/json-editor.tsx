@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 interface JsonEditorProps {
     value: string;
     onChange: (val: string) => void;
-    error: string | null;
+    errorPosition: number | null;
     placeholder?: string;
     className?: string;
     readOnly?: boolean;
@@ -26,6 +26,8 @@ function tokenizeJson(input: string): JsonToken[] {
     // Group 3: Numbers
     // Group 4: Punctuation (braces, brackets, comma, colon)
     // Group 5: Whitespace (spaces, tabs, newlines)
+    // Sticky lookahead: slicing the rest of the input per string would be quadratic.
+    const colonAhead = /\s*:/y;
     const regex = /("(?:[^\\"]|\\.)*")|(\b(?:true|false|null)\b)|(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)|([\[\]{},:])|(\s+)/g;
 
     let lastIndex = 0;
@@ -50,9 +52,8 @@ function tokenizeJson(input: string): JsonToken[] {
         if (match[1]) {
             // It's a string, check context to see if it's a key
             // Look ahead for colon (ignoring whitespace)
-            const remaining = input.slice(endIndex);
-            const colonMatch = /^\s*:/.test(remaining);
-            type = colonMatch ? 'key' : 'string';
+            colonAhead.lastIndex = endIndex;
+            type = colonAhead.test(input) ? 'key' : 'string';
         } else if (match[2]) {
             type = 'keyword';
         } else if (match[3]) {
@@ -86,10 +87,13 @@ function tokenizeJson(input: string): JsonToken[] {
     return tokens;
 }
 
+// Above this size highlighting is skipped so typing and pasting stay responsive.
+const HIGHLIGHT_LIMIT = 50_000;
+
 export const JsonEditor: React.FC<JsonEditorProps> = ({
     value,
     onChange,
-    error,
+    errorPosition,
     placeholder,
     className,
     readOnly
@@ -105,15 +109,10 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
         }
     };
 
-    // Parse error position
-    const errorPosition = useMemo(() => {
-        if (!error) return null;
-        // Looking for standard JSON.parse error format "Unexpected token ... in JSON at position X"
-        const match = error.match(/position (\d+)/i);
-        return match ? parseInt(match[1], 10) : null;
-    }, [error]);
+    const highlighted = value.length <= HIGHLIGHT_LIMIT;
 
     const highlightContent = useMemo(() => {
+        if (!highlighted) return null;
         const tokens = tokenizeJson(value);
         return tokens.map((token, index) => {
             let className = '';
@@ -148,7 +147,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
 
             if (errorPosition !== null) {
                 // If the error position falls within this token
-                if (errorPosition >= token.start && errorPosition <= token.end) {
+                if (errorPosition >= token.start && errorPosition < token.end) {
                     isErrorContext = true;
                 }
                 // If error is at the very end of input and this is the last token (often whitespace)
@@ -169,7 +168,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
                 </span>
             );
         });
-    }, [value, errorPosition]);
+    }, [value, errorPosition, highlighted]);
 
     // Apply exact styling to match overlay perfect
     const sharedStyles = "absolute inset-0 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words border-0 outline-none w-full h-full text-left";
@@ -202,17 +201,12 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
                 placeholder={placeholder}
                 className={cn(
                     sharedStyles,
-                    "z-10 bg-transparent text-transparent caret-gray-900 resize-none tabular-nums selection:bg-blue-500/20 selection:text-transparent",
+                    "z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-blue-500/20",
+                    highlighted ? "text-transparent selection:text-transparent" : "text-gray-900",
                     "focus:ring-0 focus:outline-none focus:border-0"
                 )}
                 style={{ tabSize: 4 }}
             />
-
-            {placeholder && !value && (
-                <div className="absolute top-4 left-4 text-gray-400 font-mono text-sm pointer-events-none z-20">
-                    {/* Placeholder rendered manually to avoid interference */}
-                </div>
-            )}
         </div>
     );
 };

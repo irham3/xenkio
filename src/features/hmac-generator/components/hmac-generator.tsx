@@ -3,7 +3,8 @@
 
 
 import { useHmacGenerator } from '../hooks/use-hmac-generator';
-import { HmacAlgorithm } from '../lib/hmac-utils';
+import { HmacAlgorithm, KEY_ENCODINGS, matchesSignature, OUTPUT_FORMATS } from '../lib/hmac-utils';
+import { isDigestAlgorithm } from '../../hash-generator/lib/digests';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -23,17 +24,29 @@ export function HmacGenerator() {
         setAlgorithm,
         format,
         setFormat,
+        keyEncoding,
+        setKeyEncoding,
+        expected,
+        setExpected,
         isSecretVisible,
         toggleSecretVisibility,
         result,
         reset
     } = useHmacGenerator();
 
-    const handleCopy = () => {
+    const handleCopy = async () => {
         if (!result.signature) return;
-        navigator.clipboard.writeText(result.signature);
-        toast.success('Signature copied to clipboard');
+        try {
+            await navigator.clipboard.writeText(result.signature);
+            toast.success('Signature copied to clipboard');
+        } catch {
+            toast.error('Failed to copy');
+        }
     };
+
+    const isMatch = expected.trim() && result.signature
+        ? matchesSignature(result.signature, expected, format)
+        : null;
 
     const ALGORITHMS: { value: HmacAlgorithm; label: string }[] = [
         { value: 'MD5', label: 'MD5 (128-bit)' },
@@ -42,6 +55,7 @@ export function HmacGenerator() {
         { value: 'SHA256', label: 'SHA-256 (Standard)' },
         { value: 'SHA384', label: 'SHA-384' },
         { value: 'SHA512', label: 'SHA-512 (Secure)' },
+        { value: 'SHA3_256', label: 'SHA3-256' },
         { value: 'RIPEMD160', label: 'RIPEMD-160' },
     ];
 
@@ -60,7 +74,7 @@ export function HmacGenerator() {
                             <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                                 <ShieldCheck size={16} className="text-primary-500"  weight="duotone"/> Algorithm
                             </Label>
-                            <Select value={algorithm} onValueChange={(val) => setAlgorithm(val as HmacAlgorithm)}>
+                            <Select value={algorithm} onValueChange={(val) => { if (isDigestAlgorithm(val)) setAlgorithm(val); }}>
                                 <SelectTrigger className="h-12 border-gray-200 bg-gray-50/50 focus:ring-primary-500 text-base">
                                     <SelectValue placeholder="Select Algorithm" />
                                 </SelectTrigger>
@@ -89,10 +103,30 @@ export function HmacGenerator() {
                                 <button
                                     type="button"
                                     onClick={toggleSecretVisibility}
+                                    aria-label={isSecretVisible ? 'Hide secret key' : 'Show secret key'}
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
                                 >
                                     {isSecretVisible ? <EyeSlash size={16}  weight="duotone"/> : <Eye size={16}  weight="duotone"/>}
                                 </button>
+                            </div>
+                            <div className="flex items-center gap-2 text-xs text-gray-500">
+                                <span>Key is encoded as</span>
+                                <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
+                                    {KEY_ENCODINGS.map((encoding) => (
+                                        <button
+                                            key={encoding}
+                                            type="button"
+                                            aria-pressed={keyEncoding === encoding}
+                                            onClick={() => setKeyEncoding(encoding)}
+                                            className={cn(
+                                                "px-3 py-1 font-medium rounded-md transition-all cursor-pointer",
+                                                keyEncoding === encoding ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-700"
+                                            )}
+                                        >
+                                            {encoding}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -116,24 +150,20 @@ export function HmacGenerator() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <Label className="text-sm font-semibold text-gray-700">Calculated Signature (HMAC)</Label>
                             <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg self-start sm:self-auto">
-                                <button
-                                    onClick={() => setFormat('Hex')}
-                                    className={cn(
-                                        "px-3 py-1.5 text-xs font-medium rounded-md transition-all",
-                                        format === 'Hex' ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-700"
-                                    )}
-                                >
-                                    Hex
-                                </button>
-                                <button
-                                    onClick={() => setFormat('Base64')}
-                                    className={cn(
-                                        "px-3 py-1.5 text-xs font-medium rounded-md transition-all",
-                                        format === 'Base64' ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-700"
-                                    )}
-                                >
-                                    Base64
-                                </button>
+                                {OUTPUT_FORMATS.map((option) => (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        aria-pressed={format === option}
+                                        onClick={() => setFormat(option)}
+                                        className={cn(
+                                            "px-3 py-1.5 text-xs font-medium rounded-md transition-all cursor-pointer",
+                                            format === option ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-700"
+                                        )}
+                                    >
+                                        {option}
+                                    </button>
+                                ))}
                             </div>
                         </div>
 
@@ -142,7 +172,7 @@ export function HmacGenerator() {
                                 "w-full min-h-15 p-4 rounded-xl border border-gray-200 bg-gray-50 font-mono text-sm break-all flex items-center transition-all duration-300",
                                 result.signature ? "text-gray-800 bg-green-50/30 border-green-100" : "text-gray-400 italic"
                             )}>
-                                {result.signature || "Enter message and key to verify signature..."}
+                                {result.error || result.signature || "Enter a message and key to calculate the signature..."}
                             </div>
 
                             {result.signature && (
@@ -159,6 +189,25 @@ export function HmacGenerator() {
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="expected-signature" className="text-sm font-semibold text-gray-700">
+                            Expected Signature <span className="text-gray-400 font-normal">(optional)</span>
+                        </Label>
+                        <Input
+                            id="expected-signature"
+                            value={expected}
+                            onChange={(e) => setExpected(e.target.value)}
+                            placeholder="Paste a signature to compare..."
+                            spellCheck={false}
+                            className="h-11 border-gray-200 bg-gray-50/50 focus:ring-primary-500 font-mono text-sm"
+                        />
+                        {isMatch !== null && (
+                            <p role="status" className={cn("text-sm font-medium", isMatch ? "text-green-700" : "text-red-600")}>
+                                {isMatch ? 'Signatures match.' : 'Signatures do not match.'}
+                            </p>
+                        )}
                     </div>
 
                     {/* Actions */}

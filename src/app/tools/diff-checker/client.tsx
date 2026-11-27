@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
+import { toast } from 'sonner';
 import { useDiffChecker } from '@/features/diff-checker/hooks/use-diff-checker';
 import { DIFF_TYPES, VIEW_MODES, SAMPLE_ORIGINAL, SAMPLE_MODIFIED } from '@/features/diff-checker/constants';
-import { DiffType } from '@/features/diff-checker/types';
-import { hasChanges } from '@/features/diff-checker/lib/diff-utils';
+import { formatDiff, hasChanges } from '@/features/diff-checker/lib/diff-utils';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { CaretDown, ArrowsLeftRight, Trash, Lightning, Plus, Minus, Equals, FileText, Columns, TextAlignJustify, Check, Copy } from '@phosphor-icons/react/dist/ssr';
@@ -12,11 +12,41 @@ import { cn } from '@/lib/utils';
 import { UnifiedDiffView } from '@/features/diff-checker/components/unified-diff-view';
 import { SplitDiffView } from '@/features/diff-checker/components/split-diff-view';
 
+// Larger files would make the text areas unusable.
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+const UNIT_LABELS = { chars: 'chars', words: 'words', lines: 'lines' };
+
+function OpenFileButton({ label, onLoad }: { label: string; onLoad: (text: string) => void }) {
+  const handleChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      toast.error('Files larger than 5 MB are not supported');
+      return;
+    }
+    try {
+      onLoad((await file.text()).replace(/\r\n?/g, '\n'));
+    } catch {
+      toast.error('Could not read the file');
+    }
+  };
+
+  return (
+    <label className="text-xs font-medium text-primary-600 hover:text-primary-700 cursor-pointer rounded focus-within:ring-2 focus-within:ring-primary-500/30">
+      Open file
+      <input type="file" aria-label={label} onChange={handleChange} className="sr-only" />
+    </label>
+  );
+}
+
 export default function DiffCheckerClient() {
   const {
     options,
     viewMode,
     result,
+    error,
     isComparing,
     updateOption,
     updateDiffType,
@@ -34,20 +64,15 @@ export default function DiffCheckerClient() {
     updateOption('modifiedText', SAMPLE_MODIFIED);
   };
 
-  const handleCopyDiff = () => {
+  const handleCopyDiff = async () => {
     if (!result) return;
-
-    const diffText = result.changes
-      .map(change => {
-        if (change.added) return `+ ${change.value}`;
-        if (change.removed) return `- ${change.value}`;
-        return `  ${change.value}`;
-      })
-      .join('');
-
-    navigator.clipboard.writeText(diffText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(formatDiff(result));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error('Failed to copy');
+    }
   };
 
   const canCompare = options.originalText.length > 0 || options.modifiedText.length > 0;
@@ -86,7 +111,11 @@ export default function DiffCheckerClient() {
             <div className="relative">
               <select
                 value={options.diffType}
-                onChange={(e) => updateDiffType(e.target.value as DiffType)}
+                onChange={(e) => {
+                  const type = DIFF_TYPES.find(t => t.id === e.target.value);
+                  if (type) updateDiffType(type.id);
+                }}
+                aria-label="Comparison unit"
                 className="appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-lg pl-3 pr-8 py-2 outline-none transition-all hover:bg-gray-50 cursor-pointer"
               >
                 {DIFF_TYPES.map(type => (
@@ -180,8 +209,9 @@ export default function DiffCheckerClient() {
                   <span className="w-2 h-2 rounded-full bg-error-400"></span>
                   Original Text
                 </Label>
-                <span className="text-xs text-gray-400 font-medium tabular-nums">
+                <span className="flex items-center gap-3 text-xs text-gray-400 font-medium tabular-nums">
                   {options.originalText.length} chars • {options.originalText.split('\n').length} lines
+                  <OpenFileButton label="Open original file" onLoad={(text) => updateOption('originalText', text)} />
                 </span>
               </div>
               <textarea
@@ -202,8 +232,9 @@ export default function DiffCheckerClient() {
                   <span className="w-2 h-2 rounded-full bg-success-400"></span>
                   Modified Text
                 </Label>
-                <span className="text-xs text-gray-400 font-medium tabular-nums">
+                <span className="flex items-center gap-3 text-xs text-gray-400 font-medium tabular-nums">
                   {options.modifiedText.length} chars • {options.modifiedText.split('\n').length} lines
+                  <OpenFileButton label="Open modified file" onLoad={(text) => updateOption('modifiedText', text)} />
                 </span>
               </div>
               <textarea
@@ -238,6 +269,12 @@ export default function DiffCheckerClient() {
           </Button>
         </div>
 
+        {error && (
+          <p role="alert" className="px-4 py-3 border-t border-error-100 bg-error-50 text-sm text-error-600">
+            {error}
+          </p>
+        )}
+
         {/* Results Area */}
         {(result || isComparing) && (
           <div className="border-t border-gray-200">
@@ -247,11 +284,11 @@ export default function DiffCheckerClient() {
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-success-600 bg-success-50 px-2.5 py-1 rounded-full">
                     <Plus className="w-3 h-3"  weight="duotone"/>
-                    {result.stats.additions} added
+                    {result.stats.additions} {UNIT_LABELS[result.diffType]} added
                   </div>
                   <div className="flex items-center gap-1.5 text-xs font-medium text-error-600 bg-error-50 px-2.5 py-1 rounded-full">
                     <Minus className="w-3 h-3"  weight="duotone"/>
-                    {result.stats.deletions} removed
+                    {result.stats.deletions} {UNIT_LABELS[result.diffType]} removed
                   </div>
                   <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
                     <Equals className="w-3 h-3" />
@@ -303,7 +340,13 @@ export default function DiffCheckerClient() {
                     <Check className="w-8 h-8 text-success-600"  weight="duotone"/>
                   </div>
                   <h3 className="text-lg font-semibold text-gray-800 mb-1">No Differences Found</h3>
-                  <p className="text-sm text-gray-500">The two texts are identical.</p>
+                  <p className="text-sm text-gray-500">
+                    {options.originalText === options.modifiedText
+                      ? 'The two texts are identical.'
+                      : options.ignoreCase || options.ignoreWhitespace
+                        ? 'The texts match when the ignored differences are left out.'
+                        : 'Only line endings differ.'}
+                  </p>
                 </div>
               ) : null}
             </div>

@@ -42,6 +42,8 @@ export const FLAG_DESCRIPTIONS: Record<keyof RegexFlags, { label: string; flag: 
   },
 };
 
+export const FLAG_KEYS: (keyof RegexFlags)[] = ['global', 'caseInsensitive', 'multiline', 'dotAll', 'unicode', 'sticky'];
+
 export interface CommonPattern {
   name: string;
   pattern: string;

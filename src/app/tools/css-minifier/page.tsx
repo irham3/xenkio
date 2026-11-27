@@ -98,8 +98,8 @@ export default function CssMinifierPage() {
               <h2 className="text-xl font-bold text-gray-900">Features</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Comment Removal</strong> | Automatically strips all CSS comments
-                  to reduce file size without affecting functionality.
+                  <strong className="text-gray-800">Comment Removal</strong> | Strips CSS comments to reduce file size.
+                  License comments that start with /*! are kept.
                 </p>
                 <p>
                   <strong className="text-gray-800">Whitespace Optimization</strong> | Removes unnecessary spaces,

@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { JsonGraphView } from './json-graph-view';
 import { jsonToTypeScript } from '../lib/json-utils';
+import { parseJson } from '../lib/json-parse';
+import { HIGHLIGHT_LIMIT } from '../constants';
+import { useMemo } from 'react';
 import { CopyButton } from '@/components/shared';
 import { JsonHighlighter } from '@/components/shared/json-highlighter';
 
@@ -25,13 +28,19 @@ export function JsonOutputPanel({
     activeTab,
     onDownload
 }: JsonOutputPanelProps) {
-    const getParsedJson = () => {
+    const tree = useMemo(() => {
+        if (activeTab !== 'graph' || !options.json.trim()) return null;
         try {
-            return options.json ? JSON.parse(options.json) : null;
+            return parseJson(options.json);
         } catch {
             return null;
         }
-    };
+    }, [activeTab, options.json]);
+
+    const typeScript = useMemo(
+        () => (activeTab === 'typescript' && options.json.trim() ? jsonToTypeScript(options.json) : ''),
+        [activeTab, options.json]
+    );
 
     return (
         <div className="p-6 bg-gray-50/30 flex flex-col">
@@ -69,7 +78,9 @@ export function JsonOutputPanel({
                         </div>
                     ) : result?.isValid && result?.formatted ? (
                         <div className="w-full whitespace-pre-wrap break-all">
-                            <JsonHighlighter json={result.formatted} />
+                            {result.formatted.length <= HIGHLIGHT_LIMIT
+                                ? <JsonHighlighter json={result.formatted} />
+                                : result.formatted}
                         </div>
                     ) : (
                         <>
@@ -81,8 +92,8 @@ export function JsonOutputPanel({
 
                 {activeTab === 'graph' && (
                     <div className="absolute inset-0 bg-white z-20 overflow-hidden rounded-xl border border-gray-200">
-                        {getParsedJson() ? (
-                            <JsonGraphView data={getParsedJson()} />
+                        {tree ? (
+                            <JsonGraphView data={tree} />
                         ) : (
                             <div className="flex flex-col items-center justify-center h-full gap-4 text-gray-400">
                                 <Graph className="w-12 h-12 opacity-20"  weight="duotone"/>
@@ -97,7 +108,7 @@ export function JsonOutputPanel({
                         <div className="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
                             <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Generated TypeScript Interfaces</span>
                             <CopyButton
-                                value={jsonToTypeScript(options.json)}
+                                value={typeScript}
                                 size="sm"
                                 variant="ghost"
                                 className="h-8 px-3 text-xs font-bold text-primary-600 hover:text-primary-700 hover:bg-primary-50"
@@ -105,7 +116,7 @@ export function JsonOutputPanel({
                             />
                         </div>
                         <pre className="flex-1 overflow-auto p-4 font-mono text-[13px] leading-relaxed text-blue-800 bg-white select-all italic-comments">
-                            <code>{jsonToTypeScript(options.json)}</code>
+                            <code>{typeScript}</code>
                         </pre>
                     </div>
                 )}

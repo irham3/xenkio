@@ -67,7 +67,8 @@ export default function HtmlViewerPage() {
             'Auto-refresh and manual refresh modes',
             'Tab key support for code indentation',
             'State persistence with localStorage',
-            '100% client-side — no data sent to server',
+            'Open local files and download the page as HTML',
+            'Sandboxed preview that cannot access this site',
         ],
     };
 

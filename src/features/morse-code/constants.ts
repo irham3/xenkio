@@ -1,12 +1,12 @@
-import { MorseMode } from './types';
+import { MorseMode, MorseOptions } from './types';
 
 export const MORSE_MODES: { id: MorseMode; name: string; description: string }[] = [
   { id: 'encode', name: 'Encode', description: 'Convert text to Morse code' },
   { id: 'decode', name: 'Decode', description: 'Convert Morse code back to text' },
 ];
 
-export const DEFAULT_OPTIONS = {
-  mode: 'encode' as MorseMode,
+export const DEFAULT_OPTIONS: MorseOptions = {
+  mode: 'encode',
   input: '',
 };
 

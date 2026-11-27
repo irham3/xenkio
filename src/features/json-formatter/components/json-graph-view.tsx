@@ -2,97 +2,98 @@
 import { useState } from 'react';
 import { CaretRight, CaretDown, BracketsCurly, Cube, TextT, ListBullets, Hash } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import type { JsonNode } from '../lib/json-parse';
 
-interface JsonGraphViewProps {
-    data: unknown;
-}
+// Large documents are rendered in pages and deep levels start collapsed, so the tree stays responsive.
+const CHILD_PAGE_SIZE = 100;
+const EXPANDED_LEVELS = 2;
 
-export function JsonGraphView({ data }: JsonGraphViewProps) {
-    if (data === null || data === undefined) {
-        return <div className="p-4 text-gray-400 italic">No data</div>;
-    }
-
+export function JsonGraphView({ data }: { data: JsonNode }) {
     return (
         <div className="w-full h-full overflow-auto p-4 bg-white font-mono text-sm">
-            <JsonNode name="root" value={data} isRoot />
+            <TreeNode name="root" node={data} level={0} />
         </div>
     );
 }
 
-interface JsonNodeProps {
+interface TreeNodeProps {
     name: string;
-    value: unknown;
-    isRoot?: boolean;
-    level?: number;
+    node: JsonNode;
+    level: number;
 }
 
-function JsonNode({ name, value, isRoot = false, level = 0 }: JsonNodeProps) {
-    const [expanded, setExpanded] = useState(true);
-    const isObject = typeof value === 'object' && value !== null;
-    const isArray = Array.isArray(value);
-    const isEmpty = isObject && Object.keys(value).length === 0;
+function getChildren(node: JsonNode): { name: string; node: JsonNode }[] {
+    if (node.kind === 'array') return node.items.map((item, index) => ({ name: String(index), node: item }));
+    if (node.kind === 'object') return node.entries.map((entry) => ({ name: entry.key, node: entry.value }));
+    return [];
+}
 
-    const toggle = () => setExpanded(!expanded);
+function TreeIcon({ node }: { node: JsonNode }) {
+    if (node.kind === 'array') return <ListBullets className="w-3 h-3 text-blue-500" />;
+    if (node.kind === 'object') return <BracketsCurly className="w-3 h-3 text-purple-500"  weight="duotone"/>;
+    if (node.kind === 'string') return <TextT className="w-3 h-3 text-green-500"  weight="duotone"/>;
+    if (node.kind === 'number') return <Hash className="w-3 h-3 text-orange-500" />;
+    return <Cube className="w-3 h-3 text-gray-500" />;
+}
 
-    const getIcon = () => {
-        if (isArray) return <ListBullets className="w-3 h-3 text-blue-500" />;
-        if (isObject) return <BracketsCurly className="w-3 h-3 text-purple-500"  weight="duotone"/>;
-        if (typeof value === 'string') return <TextT className="w-3 h-3 text-green-500"  weight="duotone"/>;
-        if (typeof value === 'number') return <Hash className="w-3 h-3 text-orange-500" />;
-        return <Cube className="w-3 h-3 text-gray-500" />;
-    };
-
-    const getTypeLabel = () => {
-        if (isArray) return `Array(${value.length})`;
-        if (isObject) return 'Object';
-        return typeof value;
-    };
+function TreeNode({ name, node, level }: TreeNodeProps) {
+    const [expanded, setExpanded] = useState(level < EXPANDED_LEVELS);
+    const [limit, setLimit] = useState(CHILD_PAGE_SIZE);
+    const isContainer = node.kind === 'array' || node.kind === 'object';
+    const childCount = node.kind === 'array' ? node.items.length : node.kind === 'object' ? node.entries.length : 0;
+    const canToggle = childCount > 0;
 
     return (
         <div className="ml-2 select-none">
             <div
                 className={cn(
-                    "flex items-center gap-2 py-1 px-2 rounded hover:bg-gray-100 cursor-pointer transition-colors group",
-                    (isObject && !isEmpty) ? "cursor-pointer" : "cursor-default"
+                    "flex items-center gap-2 py-1 px-2 rounded hover:bg-gray-100 transition-colors group",
+                    canToggle ? "cursor-pointer" : "cursor-default"
                 )}
-                onClick={(isObject && !isEmpty) ? toggle : undefined}
+                onClick={canToggle ? () => setExpanded(!expanded) : undefined}
             >
-                {(isObject && !isEmpty) ? (
+                {canToggle ? (
                     expanded ? <CaretDown className="w-3 h-3 text-gray-400"  weight="duotone"/> : <CaretRight className="w-3 h-3 text-gray-400"  weight="duotone"/>
                 ) : (
                     <span className="w-3 h-3" />
                 )}
 
-                {getIcon()}
+                <TreeIcon node={node} />
 
                 <span className="text-gray-600 font-medium">
                     {name}
-                    {!isRoot && <span className="text-gray-400 mx-1">:</span>}
+                    {level > 0 && <span className="text-gray-400 mx-1">:</span>}
                 </span>
 
-                {!isObject && (
+                {node.kind !== 'array' && node.kind !== 'object' ? (
                     <span className={cn(
-                        "font-medium",
-                        typeof value === 'string' ? "text-green-700" :
-                            typeof value === 'number' ? "text-orange-700" :
-                                typeof value === 'boolean' ? "text-purple-700" : "text-gray-600"
+                        "font-medium break-all",
+                        node.kind === 'string' ? "text-green-700" :
+                            node.kind === 'number' ? "text-orange-700" :
+                                node.raw === 'null' ? "text-gray-600" : "text-purple-700"
                     )}>
-                        {JSON.stringify(value)}
+                        {node.raw}
                     </span>
-                )}
-
-                {isObject && (
+                ) : (
                     <span className="text-xs text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 group-hover:bg-white group-hover:border-gray-200 transition-colors">
-                        {getTypeLabel()}
+                        {node.kind === 'array' ? `Array(${childCount})` : 'Object'}
                     </span>
                 )}
             </div>
 
-            {isObject && expanded && !isEmpty && (
+            {isContainer && expanded && canToggle && (
                 <div className="border-l border-gray-100 ml-3 pl-1">
-                    {Object.entries(value).map(([key, val]) => (
-                        <JsonNode key={key} name={key} value={val} level={level + 1} />
+                    {getChildren(node).slice(0, limit).map((child, index) => (
+                        <TreeNode key={index} name={child.name} node={child.node} level={level + 1} />
                     ))}
+                    {childCount > limit && (
+                        <button
+                            onClick={() => setLimit(limit + CHILD_PAGE_SIZE)}
+                            className="ml-4 py-1 text-xs font-medium text-primary-600 hover:text-primary-700 cursor-pointer"
+                        >
+                            Show more ({childCount - limit} remaining)
+                        </button>
+                    )}
                 </div>
             )}
         </div>

@@ -94,7 +94,7 @@ export default function SqlFormatterPage() {
                                 {[
                                     { title: 'Multiple Dialects', desc: 'MySQL, PostgreSQL, SQLite, SQL Server, and more.' },
                                     { title: 'Keyword Case', desc: 'UPPERCASE, lowercase, or preserve original case.' },
-                                    { title: 'Custom Indentation', desc: 'Choose between spaces and tab width.' },
+                                    { title: 'Custom Indentation', desc: 'Choose 2 spaces, 4 spaces or tabs.' },
                                     { title: 'One-Click Copy', desc: 'Instantly copy formatted result to clipboard.' }
                                 ].map((f, i) => (
                                     <div key={i} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">

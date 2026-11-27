@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { INDENT_SIZES, INDENT_TYPES, SAMPLE_JSON } from '../constants';
-import { type IndentType, type IndentSize, type JsonFormatterOptions } from '../types';
+import { HIGHLIGHT_LIMIT, INDENT_SIZES, INDENT_TYPES, SAMPLE_JSON } from '../constants';
+import { type JsonFormatterOptions } from '../types';
 import { ClearButton } from '@/components/shared';
 import { useRef } from 'react';
 import { JsonHighlighter } from '@/components/shared/json-highlighter';
@@ -34,6 +34,8 @@ export function JsonInputPanel({
 }: JsonInputPanelProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const highlightRef = useRef<HTMLDivElement>(null);
+
+    const highlighted = options.json.length > 0 && options.json.length <= HIGHLIGHT_LIMIT;
 
     const handleScroll = () => {
         if (textareaRef.current && highlightRef.current) {
@@ -70,7 +72,7 @@ export function JsonInputPanel({
                             className={cn(sharedClass, "absolute inset-0 z-20 text-transparent overflow-hidden pointer-events-none select-none")}
                             aria-hidden="true"
                         >
-                            <JsonHighlighter json={options.json} />
+                            {highlighted && <JsonHighlighter json={options.json} />}
                         </div>
 
                         {/* Editor Layer (Input) */}
@@ -85,7 +87,7 @@ export function JsonInputPanel({
                             className={cn(
                                 sharedClass,
                                 "absolute inset-0 z-10 caret-gray-900 focus:ring-0",
-                                options.json
+                                highlighted
                                     ? "text-transparent placeholder:text-gray-400"
                                     : "text-gray-900 placeholder:text-gray-400"
                             )}
@@ -114,7 +116,10 @@ export function JsonInputPanel({
                             <div className="relative">
                                 <select
                                     value={options.indentType}
-                                    onChange={(e) => updateOption('indentType', e.target.value as IndentType)}
+                                    onChange={(e) => {
+                                        const type = INDENT_TYPES.find((t) => t.id === e.target.value);
+                                        if (type) updateOption('indentType', type.id);
+                                    }}
                                     className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-100"
                                 >
                                     {INDENT_TYPES.map((type) => (
@@ -129,7 +134,10 @@ export function JsonInputPanel({
                             <div className="relative">
                                 <select
                                     value={options.indentSize}
-                                    onChange={(e) => updateOption('indentSize', parseInt(e.target.value) as IndentSize)}
+                                    onChange={(e) => {
+                                        const size = INDENT_SIZES.find((s) => String(s.id) === e.target.value);
+                                        if (size) updateOption('indentSize', size.id);
+                                    }}
                                     className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-100"
                                 >
                                     {INDENT_SIZES.map((size) => (

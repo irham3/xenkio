@@ -7,27 +7,16 @@ interface StrengthVisualizationProps {
 }
 
 export function StrengthVisualization({ strength }: StrengthVisualizationProps) {
-    const getLabel = (score: number) => {
-        switch (score) {
-            case 0: return 'Very Weak';
-            case 1: return 'Weak';
-            case 2: return 'Fair';
-            case 3: return 'Strong';
-            case 4: return 'Very Strong';
-            default: return 'Enter Password';
-        }
-    };
-
-    const getColor = (score: number) => {
-        switch (score) {
-            case 0: return 'bg-gray-200';
-            case 1: return 'bg-red-500';
-            case 2: return 'bg-orange-500';
-            case 3: return 'bg-yellow-500';
-            case 4: return 'bg-green-500';
-            default: return 'bg-gray-200';
-        }
-    };
+    const levels = [
+        { label: 'Very Weak', bar: 'bg-red-600', badge: 'text-red-800 bg-red-100' },
+        { label: 'Weak', bar: 'bg-red-500', badge: 'text-red-700 bg-red-100' },
+        { label: 'Fair', bar: 'bg-orange-500', badge: 'text-orange-700 bg-orange-100' },
+        { label: 'Strong', bar: 'bg-yellow-500', badge: 'text-yellow-700 bg-yellow-100' },
+        { label: 'Very Strong', bar: 'bg-green-500', badge: 'text-green-700 bg-green-100' },
+    ];
+    const hasInput = strength.metrics.length > 0;
+    const level = levels[strength.score];
+    const filled = hasInput ? Math.max(strength.score, 1) : 0;
 
     return (
         <div className="w-full space-y-2">
@@ -35,13 +24,9 @@ export function StrengthVisualization({ strength }: StrengthVisualizationProps) 
                 <span className="text-gray-500">Strength</span>
                 <span className={cn(
                     "px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider",
-                    strength.score === 0 ? "text-gray-500 bg-gray-100" :
-                        strength.score === 1 ? "text-red-700 bg-red-100" :
-                            strength.score === 2 ? "text-orange-700 bg-orange-100" :
-                                strength.score === 3 ? "text-yellow-700 bg-yellow-100" :
-                                    "text-green-700 bg-green-100"
+                    hasInput ? level.badge : "text-gray-500 bg-gray-100"
                 )}>
-                    {getLabel(strength.score)}
+                    {hasInput ? level.label : 'Enter Password'}
                 </span>
             </div>
 
@@ -51,7 +36,7 @@ export function StrengthVisualization({ strength }: StrengthVisualizationProps) 
                         key={step}
                         className={cn(
                             "h-full flex-1 transition-all duration-500 ease-out rounded-full",
-                            step < strength.score ? getColor(strength.score) : "bg-gray-200 opacity-50"
+                            step < filled ? level.bar : "bg-gray-200 opacity-50"
                         )}
                     />
                 ))}

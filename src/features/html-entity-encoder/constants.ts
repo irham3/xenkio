@@ -3,6 +3,7 @@ import { HtmlEntityOptions } from './types';
 export const DEFAULT_OPTIONS: HtmlEntityOptions = {
   input: '',
   mode: 'encode',
+  encodeNonAscii: true,
 };
 
 export const SAMPLE_HTML = `<div class="container">

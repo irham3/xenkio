@@ -2,16 +2,26 @@
 
 import { useBase64 } from '@/features/base64-encoder/hooks/use-base64';
 import { BASE64_MODES } from '@/features/base64-encoder/constants';
-import { type Base64Mode } from '@/features/base64-encoder/types';
 import { Button } from '@/components/ui/button';
 import { Label } from "@/components/ui/label";
-import { ArrowsLeftRight, FileCode, FileText, Lightning, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsLeftRight, DownloadSimple, FileCode, FileText, Lightning, UploadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CopyButton, ClearButton } from '@/components/shared';
 
 export default function Base64EncoderClient() {
-  const { options, result, isProcessing, updateOption, process, swapInputOutput, clear } = useBase64();
+  const { options, result, updateOption, process, encodeFile, swapInputOutput, clear } = useBase64();
+
+  const downloadDecoded = () => {
+    if (!result?.file) return;
+    const url = URL.createObjectURL(new Blob([result.file.bytes], { type: result.file.mimeType }));
+    const link = document.createElement('a');
+    const subtype = result.file.mimeType.split('/')[1]?.split('+')[0];
+    link.href = url;
+    link.download = `decoded.${subtype && subtype !== 'octet-stream' ? subtype : 'bin'}`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const currentMode = BASE64_MODES.find(m => m.id === options.mode);
 
@@ -29,7 +39,7 @@ export default function Base64EncoderClient() {
             key={mode.id}
             role="tab"
             aria-selected={options.mode === mode.id}
-            onClick={() => updateOption('mode', mode.id as Base64Mode)}
+            onClick={() => updateOption('mode', mode.id)}
             className={cn(
               "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
               options.mode === mode.id
@@ -86,24 +96,42 @@ export default function Base64EncoderClient() {
                 <ClearButton onClick={clear} disabled={!options.input} className="flex-1" />
               </div>
 
+              {options.mode === 'encode' && (
+                <>
+                  <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={options.urlSafe}
+                      onChange={(e) => updateOption('urlSafe', e.target.checked)}
+                      className="w-4 h-4 rounded border-gray-300"
+                    />
+                    URL-safe alphabet, no padding
+                  </label>
+                  <label className="flex items-center justify-center gap-2 h-10 rounded-md border border-dashed border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-primary-500 cursor-pointer">
+                    <UploadSimple className="w-4 h-4" weight="duotone"/>
+                    Encode a file (up to 5 MB)
+                    <input
+                      type="file"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (file) void encodeFile(file);
+                      }}
+                    />
+                  </label>
+                </>
+              )}
+
               {/* Process Button */}
               <div className="pt-2">
                 <Button
                   onClick={process}
-                  disabled={isProcessing || !options.input}
+                  disabled={!options.input}
                   className="w-full bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all"
                 >
-                  {isProcessing ? (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2 animate-pulse"  weight="duotone"/>
-                      Processing...
-                    </>
-                  ) : (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                      {options.mode === 'encode' ? 'Encode to Base64' : 'Decode from Base64'}
-                    </>
-                  )}
+                  <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
+                  {options.mode === 'encode' ? 'Encode to Base64' : 'Decode from Base64'}
                 </Button>
               </div>
 
@@ -122,11 +150,11 @@ export default function Base64EncoderClient() {
                 <h3 className="text-sm font-semibold text-gray-800">
                   {options.mode === 'encode' ? 'Base64 Output' : 'Decoded Text'}
                 </h3>
-                {result?.executionTime !== undefined && !result.error && result.output && (
-                  <span className="flex items-center gap-1.5 text-[12px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                    <Lightning className="w-3 h-3"  weight="duotone"/>
-                    {result.executionTime.toFixed(1)}ms
-                  </span>
+                {result?.file && (
+                  <Button variant="outline" size="sm" onClick={downloadDecoded} className="gap-2 cursor-pointer">
+                    <DownloadSimple className="w-4 h-4" weight="duotone"/>
+                    Download file
+                  </Button>
                 )}
               </div>
 
@@ -140,7 +168,7 @@ export default function Base64EncoderClient() {
                     exit={{ opacity: 0, y: -5 }}
                     transition={{ duration: 0.2 }}
                     className={cn(
-                      "w-full min-h-50 p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-all duration-300",
+                      "w-full min-h-50 max-h-120 overflow-auto whitespace-pre-wrap p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-all duration-300",
                       result?.error
                         ? "bg-error-50 border-error-200 text-error-600"
                         : result?.output
@@ -151,7 +179,7 @@ export default function Base64EncoderClient() {
                     {result?.error ? (
                       <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
                         <WarningCircle className="w-10 h-10 text-error-400"  weight="duotone"/>
-                        <p className="font-semibold text-sm">Decoding Error</p>
+                        <p className="font-semibold text-sm">{result.mode === 'encode' ? 'Encoding Error' : 'Decoding Error'}</p>
                         <p className="text-xs opacity-80 text-center max-w-62.5">{result.error}</p>
                       </div>
                     ) : result?.output ? (

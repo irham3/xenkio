@@ -21,6 +21,7 @@ export function useSqlFormatter() {
         setOptions(prev => ({ ...prev, [key]: value }));
         if (key === 'sql') {
             setValidationError(null);
+            if (typeof value === 'string' && !value.trim()) setResult(null);
         }
     }, []);
 

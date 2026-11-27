@@ -70,6 +70,10 @@ export default function SlugGeneratorPage() {
                   It&apos;s typically derived from a page title and made URL-friendly by removing special characters.
                 </p>
                 <p>
+                  Latin accents and letters such as ß, ø and ł are converted to ASCII. Letters from other
+                  scripts, such as Cyrillic, Arabic or Chinese, are kept as they are.
+                </p>
+                <p>
                   Good slugs are <strong className="text-gray-800">short, descriptive, and lowercase</strong>.
                   They improve SEO and make links easier to read and share.
                 </p>

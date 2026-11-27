@@ -1,9 +1,25 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
-import { Copy, Check, Trash2, Search, ChevronDown, ChevronUp, AlertTriangle, Info } from 'lucide-react';
+import { useState, useCallback, useMemo, useDeferredValue } from 'react';
+import {
+    CaretDown,
+    CaretUp,
+    Check,
+    Copy,
+    Info,
+    MagnifyingGlass,
+    TextAa,
+    Trash,
+    Warning,
+} from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { analyzeText, formatHexBytes, getCodePointsList } from '../lib/unicode-utils';
+import {
+    MAX_ANALYZED_CODE_POINTS,
+    analyzeText,
+    formatHexBytes,
+    getCodePointsList,
+    getDisplayChar,
+} from '../lib/unicode-utils';
 import type { CharInfo, UnicodeAnalysis } from '../types';
 import { cn } from '@/lib/utils';
 
@@ -37,24 +53,21 @@ const SAMPLE_TEXTS = [
     { label: 'Mixed', value: 'café résumé naïve' },
 ];
 
-const MAX_TABLE_ROWS = 500;
+const TABLE_PAGE_SIZE = 500;
+// Rendering the full lists would lock up the page; copy buttons still get everything.
+const PREVIEW_CODE_POINTS = 2000;
 
 function CharBadge({ char, isSpecial }: { char: string; isSpecial: boolean }) {
-    const cp = char.codePointAt(0) ?? 0;
-    const isInvisible = cp <= 0x20 || (cp >= 0x200B && cp <= 0x200F) || cp === 0xFEFF || cp === 0x00AD || cp === 0x00A0;
-    if (isInvisible) {
-        return (
-            <span className="inline-flex items-center justify-center w-8 h-7 bg-red-50 border border-red-200 rounded text-[9px] font-mono text-red-500 select-none">
-                {cp === 0x20 ? 'SP' : cp === 0x09 ? 'TAB' : cp === 0x0A ? 'LF' : cp === 0x0D ? 'CR' : '·'}
-            </span>
-        );
-    }
+    const display = getDisplayChar(char);
     return (
         <span className={cn(
-            'inline-flex items-center justify-center w-8 h-7 border rounded font-mono text-sm select-none',
-            isSpecial ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-white border-gray-200 text-gray-900'
+            'inline-flex items-center justify-center w-8 h-7 border rounded font-mono select-none',
+            display.isPlaceholder ? 'text-[9px]' : 'text-sm',
+            isSpecial
+                ? 'bg-amber-50 border-amber-200 text-amber-700'
+                : 'bg-white border-gray-200 text-gray-900'
         )}>
-            {char}
+            {display.text}
         </span>
     );
 }
@@ -122,14 +135,22 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                 </td>
                 <td className="px-3 py-2 w-8 text-right">
                     {info.isSpecial ? (
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-500 inline" />
+                        <Warning className="w-3.5 h-3.5 text-amber-500 inline" aria-label="Special character" />
                     ) : (
                         <span className="w-3.5 h-3.5 inline-block" />
                     )}
-                    {expanded
-                        ? <ChevronUp className="w-3.5 h-3.5 text-gray-400 inline ml-1" />
-                        : <ChevronDown className="w-3.5 h-3.5 text-gray-400 inline ml-1" />
-                    }
+                    {/* The click bubbles to the row, which toggles. */}
+                    <button
+                        type="button"
+                        aria-expanded={expanded}
+                        aria-label={`Details for ${info.codePointHex}`}
+                        className="ml-1 align-middle rounded focus-visible:outline-2 focus-visible:outline-primary-500"
+                    >
+                        {expanded
+                            ? <CaretUp className="w-3.5 h-3.5 text-gray-400" />
+                            : <CaretDown className="w-3.5 h-3.5 text-gray-400" />
+                        }
+                    </button>
                 </td>
             </tr>
             {expanded && (
@@ -157,13 +178,14 @@ export function UnicodeAnalyzerTool() {
     const [text, setText] = useState('');
     const [activeTab, setActiveTab] = useState<TabId>('overview');
     const [search, setSearch] = useState('');
-    const [showAllRows, setShowAllRows] = useState(false);
+    const [rowLimit, setRowLimit] = useState(TABLE_PAGE_SIZE);
     const [copiedField, setCopiedField] = useState<string | null>(null);
 
+    const deferredText = useDeferredValue(text);
     const analysis = useMemo<UnicodeAnalysis | null>(() => {
-        if (!text) return null;
-        return analyzeText(text);
-    }, [text]);
+        if (!deferredText) return null;
+        return analyzeText(deferredText);
+    }, [deferredText]);
 
     const handleCopy = useCallback(async (value: string, field: string) => {
         try {
@@ -179,28 +201,26 @@ export function UnicodeAnalyzerTool() {
     const handleClear = useCallback(() => {
         setText('');
         setSearch('');
-        setShowAllRows(false);
+        setRowLimit(TABLE_PAGE_SIZE);
         setActiveTab('overview');
     }, []);
 
     const filteredChars = useMemo<CharInfo[]>(() => {
         if (!analysis) return [];
         if (!search) return analysis.chars;
+        // A single character searches for that exact character.
+        if ([...search].length === 1) return analysis.chars.filter((c) => c.char === search);
         const q = search.toLowerCase();
         return analysis.chars.filter(
             (c) =>
                 c.codePointHex.toLowerCase().includes(q) ||
                 c.category.toLowerCase().includes(q) ||
                 c.block.toLowerCase().includes(q) ||
-                c.specialNote.toLowerCase().includes(q) ||
-                c.char === search,
+                c.specialNote.toLowerCase().includes(q),
         );
     }, [analysis, search]);
 
-    const displayedChars = useMemo<CharInfo[]>(
-        () => (showAllRows ? filteredChars : filteredChars.slice(0, MAX_TABLE_ROWS)),
-        [filteredChars, showAllRows],
-    );
+    const displayedChars = filteredChars.slice(0, rowLimit);
 
     const tabs: { id: TabId; label: string }[] = [
         { id: 'overview', label: 'Overview' },
@@ -213,16 +233,16 @@ export function UnicodeAnalyzerTool() {
         <div className="space-y-6">
             {/* Input Area */}
             <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-soft">
-                <div className="p-4 border-b border-gray-100 flex items-center justify-between gap-3">
+                <div className="p-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
                     <label htmlFor="unicode-input" className="text-sm font-semibold text-gray-800">
                         Input Text
                     </label>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs text-gray-400 tabular-nums font-medium">
                             {analysis ? `${analysis.stats.totalCodePoints} code point${analysis.stats.totalCodePoints !== 1 ? 's' : ''}` : '0 code points'}
                         </span>
                         {/* Sample presets */}
-                        <div className="flex gap-1">
+                        <div className="flex flex-wrap gap-1">
                             {SAMPLE_TEXTS.map((s) => (
                                 <button
                                     key={s.label}
@@ -238,7 +258,7 @@ export function UnicodeAnalyzerTool() {
                             aria-label="Clear input text"
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                         >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash className="w-3.5 h-3.5" />
                             Clear
                         </button>
                     </div>
@@ -255,11 +275,20 @@ export function UnicodeAnalyzerTool() {
             {/* Analysis Panels */}
             {analysis && (
                 <div className="space-y-4">
+                    {analysis.truncated && (
+                        <p role="status" className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
+                            Only the first {MAX_ANALYZED_CODE_POINTS.toLocaleString()} code points are analyzed.
+                            Split longer text to inspect the rest.
+                        </p>
+                    )}
+
                     {/* Tab Bar */}
                     <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl border border-gray-200">
                         {tabs.map((tab) => (
                             <button
                                 key={tab.id}
+                                type="button"
+                                aria-pressed={activeTab === tab.id}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={cn(
                                     'flex-1 px-3 py-2 text-xs font-semibold rounded-lg transition-all duration-200',
@@ -279,7 +308,7 @@ export function UnicodeAnalyzerTool() {
                             {/* Special chars warning */}
                             {analysis.stats.specialCount > 0 && (
                                 <div className="flex items-start gap-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
-                                    <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                                    <Warning className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
                                     <p className="text-sm text-amber-800">
                                         <strong>{analysis.stats.specialCount}</strong> special or invisible character{analysis.stats.specialCount !== 1 ? 's' : ''} detected.
                                         These may affect display, parsing, or security.
@@ -301,7 +330,8 @@ export function UnicodeAnalyzerTool() {
                             {/* Stats Grid */}
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                                 <StatCard label="Code Points" value={analysis.stats.totalCodePoints} color="blue" />
-                                <StatCard label="Unique Chars" value={analysis.stats.uniqueCodePoints} />
+                                <StatCard label="Graphemes" value={analysis.stats.graphemeCount} sub="Characters as displayed" />
+                                <StatCard label="Unique Code Points" value={analysis.stats.uniqueCodePoints} />
                                 <StatCard label="ASCII" value={analysis.stats.asciiCount} color="green" sub="U+0000 – U+007F" />
                                 <StatCard
                                     label="Non-ASCII"
@@ -359,11 +389,15 @@ export function UnicodeAnalyzerTool() {
                         <div className="space-y-3">
                             {/* Search */}
                             <div className="relative">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                                 <input
                                     type="text"
+                                    aria-label="Filter characters"
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(e) => {
+                                        setSearch(e.target.value);
+                                        setRowLimit(TABLE_PAGE_SIZE);
+                                    }}
                                     placeholder="Filter by code point, category, or block..."
                                     className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
                                 />
@@ -396,13 +430,14 @@ export function UnicodeAnalyzerTool() {
                                         </tbody>
                                     </table>
                                 </div>
-                                {filteredChars.length > MAX_TABLE_ROWS && !showAllRows && (
+                                {filteredChars.length > rowLimit && (
                                     <div className="p-4 border-t border-gray-100 text-center">
                                         <button
-                                            onClick={() => setShowAllRows(true)}
+                                            type="button"
+                                            onClick={() => setRowLimit((limit) => limit + TABLE_PAGE_SIZE)}
                                             className="text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
                                         >
-                                            Show all {filteredChars.length.toLocaleString()} characters
+                                            Show more ({rowLimit.toLocaleString()} of {filteredChars.length.toLocaleString()} shown)
                                         </button>
                                     </div>
                                 )}
@@ -460,7 +495,9 @@ export function UnicodeAnalyzerTool() {
                                     </div>
                                     <div className="p-4 space-y-2">
                                         <p className="text-sm text-gray-800 font-mono break-all leading-relaxed">
-                                            {norm.result || <span className="text-gray-400 italic">empty</span>}
+                                            {norm.result.length > PREVIEW_CODE_POINTS
+                                                ? `${norm.result.slice(0, PREVIEW_CODE_POINTS)}…`
+                                                : norm.result || <span className="text-gray-400 italic">empty</span>}
                                         </p>
                                         <p className="text-xs text-gray-400 font-mono">
                                             {norm.codePoints.slice(0, 30).join(' ')}
@@ -501,7 +538,8 @@ export function UnicodeAnalyzerTool() {
                                         </div>
                                         <div className="p-4">
                                             <pre className="text-xs font-mono text-gray-600 leading-relaxed break-all whitespace-pre-wrap max-h-48 overflow-y-auto">
-                                                {value}
+                                                {getCodePointsList(analysis.chars.slice(0, PREVIEW_CODE_POINTS), sep)}
+                                                {analysis.chars.length > PREVIEW_CODE_POINTS && ' …'}
                                             </pre>
                                         </div>
                                     </div>
@@ -525,7 +563,8 @@ export function UnicodeAnalyzerTool() {
                                 </div>
                                 <div className="p-4">
                                     <pre className="text-xs font-mono text-gray-600 leading-relaxed break-all whitespace-pre-wrap max-h-48 overflow-y-auto">
-                                        {analysis.chars.map((c) => c.codePoint).join(' ')}
+                                        {analysis.chars.slice(0, PREVIEW_CODE_POINTS).map((c) => c.codePoint).join(' ')}
+                                        {analysis.chars.length > PREVIEW_CODE_POINTS && ' …'}
                                     </pre>
                                 </div>
                             </div>
@@ -537,7 +576,7 @@ export function UnicodeAnalyzerTool() {
             {/* Empty state */}
             {!analysis && (
                 <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-12 text-center">
-                    <div className="text-4xl mb-4 select-none">🔍</div>
+                    <TextAa className="w-10 h-10 mx-auto mb-4 text-gray-300" weight="duotone" />
                     <p className="text-gray-500 text-sm font-medium">Start typing to analyze Unicode characters</p>
                     <p className="text-gray-400 text-xs mt-1">Supports all Unicode scripts, emoji, and special characters</p>
                 </div>

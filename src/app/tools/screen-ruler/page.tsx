@@ -20,7 +20,7 @@ export const metadata: Metadata = {
         'screenshot measurement',
     ],
     openGraph: {
-        title: 'Screen Ruler | Xenkio Tools',
+        title: 'Screen Ruler',
         description:
             'Capture, upload, or paste a screenshot and measure objects with pixel rulers, calibration, and exportable overlays.',
         type: 'website',

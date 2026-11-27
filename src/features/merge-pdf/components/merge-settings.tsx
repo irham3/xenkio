@@ -17,6 +17,7 @@ interface MergeSettingsProps {
     error: string | null
     pdfFilesCount: number
     isProcessing: boolean
+    isLoading: boolean
     onMerge: () => void
 }
 
@@ -30,6 +31,7 @@ export function MergeSettings({
     error,
     pdfFilesCount,
     isProcessing,
+    isLoading,
     onMerge
 }: MergeSettingsProps) {
     return (
@@ -41,9 +43,10 @@ export function MergeSettings({
 
             <div className="space-y-4">
                 <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Output Filename</Label>
+                    <Label htmlFor="merge-filename" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Output Filename</Label>
                     <div className="flex items-center gap-1">
                         <input
+                            id="merge-filename"
                             type="text"
                             value={outputFilename}
                             onChange={(e) => setOutputFilename(e.target.value)}
@@ -68,7 +71,7 @@ export function MergeSettings({
                                 name="pageMode"
                                 value="default"
                                 checked={pageMode === "default"}
-                                onChange={(e) => setPageMode(e.target.value as PageSizeMode)}
+                                onChange={() => setPageMode("default")}
                                 className="w-4 h-4 mt-0.5 text-primary-600 accent-primary-600"
                             />
                             <div>
@@ -87,12 +90,12 @@ export function MergeSettings({
                                 name="pageMode"
                                 value="standard"
                                 checked={pageMode === "standard"}
-                                onChange={(e) => setPageMode(e.target.value as PageSizeMode)}
+                                onChange={() => setPageMode("standard")}
                                 className="w-4 h-4 mt-0.5 text-primary-600 accent-primary-600"
                             />
                             <div>
                                 <p className="font-medium text-sm text-gray-900">Standardize</p>
-                                <p className="text-xs text-gray-500">Resize to uniform size</p>
+                                <p className="text-xs text-gray-500">Fit every page onto the same portrait sheet</p>
                             </div>
                         </label>
                     </div>
@@ -105,10 +108,14 @@ export function MergeSettings({
                         exit={{ opacity: 0, height: 0 }}
                         className="space-y-2"
                     >
-                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Target Size</Label>
+                        <Label htmlFor="merge-target-size" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Target Size</Label>
                         <select
+                            id="merge-target-size"
                             value={standardSize}
-                            onChange={(e) => setStandardSize(e.target.value as StandardPageSize)}
+                            onChange={(e) => {
+                                const next = PAGE_SIZE_OPTIONS.find((option) => option.value === e.target.value)
+                                if (next) setStandardSize(next.value)
+                            }}
                             className="w-full h-10 px-3 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                         >
                             {PAGE_SIZE_OPTIONS.map((option) => (
@@ -122,7 +129,7 @@ export function MergeSettings({
             </div>
 
             {error && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-100">
+                <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-100">
                     <p className="text-sm text-red-600">{error}</p>
                 </div>
             )}
@@ -132,12 +139,17 @@ export function MergeSettings({
                     className="w-full h-12 cursor-pointer"
                     size="lg"
                     onClick={onMerge}
-                    disabled={pdfFilesCount < 2 || isProcessing}
+                    disabled={pdfFilesCount < 2 || isProcessing || isLoading}
                 >
                     {isProcessing ? (
                         <>
                             <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
                             Merging...
+                        </>
+                    ) : isLoading ? (
+                        <>
+                            <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
+                            Reading files...
                         </>
                     ) : (
                         <>
@@ -160,7 +172,7 @@ export function MergeSettings({
                 <ul className="text-xs text-gray-500 space-y-1 list-disc list-inside">
                     <li>Drag cards to reorder</li>
                     <li>Click rotate button to rotate pages</li>
-                    <li>Hover cards to see actions</li>
+                    <li>Form fields keep their values but may not stay editable</li>
                 </ul>
             </div>
         </div>

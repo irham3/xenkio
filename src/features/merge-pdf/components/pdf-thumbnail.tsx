@@ -2,21 +2,42 @@
 
 import { useState, useEffect, useRef } from "react"
 import { FileText } from '@phosphor-icons/react/dist/ssr';
-import { cn } from "@/lib/utils"
 import { getPdfjs } from "@/lib/pdf-worker"
 
+const THUMBNAIL_WIDTH = 200
+
 interface PdfThumbnailProps {
-    arrayBuffer: ArrayBuffer
+    file: File
     onLoad: (url: string) => void
     rotation: number
 }
 
-export function PdfThumbnail({ arrayBuffer, onLoad, rotation }: PdfThumbnailProps) {
-    const canvasRef = useRef<HTMLCanvasElement>(null)
-    const renderTaskRef = useRef<{ cancel: () => void } | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
-    const [hasError, setHasError] = useState(false)
+async function renderFirstPage(file: File, rotation: number, signal: AbortSignal): Promise<string> {
+    const pdfjs: typeof import("pdfjs-dist") = await getPdfjs()
+    const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() })
+    try {
+        const pdf = await loadingTask.promise
+        const page = await pdf.getPage(1)
+        signal.throwIfAborted()
+        // The viewport rotation replaces the page's own, so add the two.
+        const angle = (page.rotate + rotation) % 360
+        const { width } = page.getViewport({ scale: 1, rotation: angle })
+        const viewport = page.getViewport({ scale: THUMBNAIL_WIDTH / width, rotation: angle })
+        const canvas = document.createElement("canvas")
+        canvas.width = viewport.width
+        canvas.height = viewport.height
+        await page.render({ canvas, viewport }).promise
+        const url = canvas.toDataURL("image/jpeg", 0.8)
+        canvas.width = 0
+        canvas.height = 0
+        return url
+    } finally {
+        await loadingTask.destroy()
+    }
+}
 
+export function PdfThumbnail({ file, onLoad, rotation }: PdfThumbnailProps) {
+    const [hasError, setHasError] = useState(false)
     const onLoadRef = useRef(onLoad)
 
     useEffect(() => {
@@ -24,95 +45,27 @@ export function PdfThumbnail({ arrayBuffer, onLoad, rotation }: PdfThumbnailProp
     }, [onLoad])
 
     useEffect(() => {
-        let isCancelled = false
+        const controller = new AbortController()
 
-        const renderThumbnail = async () => {
-            if (!canvasRef.current) return
-
-            // Cancel any existing render task
-            if (renderTaskRef.current) {
-                renderTaskRef.current.cancel()
-                renderTaskRef.current = null
-            }
-
-            try {
-                const pdfjsLib = await getPdfjs();
-
-                const bufferCopy = arrayBuffer.slice(0)
-                const pdf = await pdfjsLib.getDocument({ data: bufferCopy }).promise
-
-                if (isCancelled) return
-
-                const page = await pdf.getPage(1)
-
-                const canvas = canvasRef.current
-                if (!canvas || isCancelled) return
-                const context = canvas.getContext("2d")
-                if (!context) return
-
-                const viewport = page.getViewport({ scale: 1, rotation })
-                const targetWidth = 200
-                const scale = targetWidth / viewport.width
-                const scaledViewport = page.getViewport({ scale, rotation })
-
-                canvas.width = scaledViewport.width
-                canvas.height = scaledViewport.height
-
-                const renderTask = page.render({
-                    canvasContext: context,
-                    viewport: scaledViewport,
-                    canvas: canvas,
-                })
-
-                renderTaskRef.current = renderTask
-
-                await renderTask.promise
-
-                if (!isCancelled) {
-                    const url = canvas.toDataURL("image/jpeg", 0.8)
-                    if (onLoadRef.current) {
-                        onLoadRef.current(url)
-                    }
-                    setIsLoading(false)
-                }
-            } catch (error) {
-                if (error instanceof Error && error.message.includes("Rendering cancelled")) {
-                    return
-                }
+        renderFirstPage(file, rotation, controller.signal).then(
+            (url) => {
+                if (!controller.signal.aborted) onLoadRef.current(url)
+            },
+            (error: unknown) => {
+                if (controller.signal.aborted) return
                 console.error("Failed to render PDF thumbnail:", error)
-                if (!isCancelled) {
-                    setIsLoading(false)
-                    setHasError(true)
-                }
+                setHasError(true)
             }
-        }
-
-        renderThumbnail()
-
-        return () => {
-            isCancelled = true
-            if (renderTaskRef.current) {
-                renderTaskRef.current.cancel()
-                renderTaskRef.current = null
-            }
-        }
-    }, [arrayBuffer, rotation])
-
-    if (hasError) {
-        return (
-            <div className="w-full h-full flex items-center justify-center bg-red-50">
-                <FileText className="w-10 h-10 text-red-300"  weight="duotone"/>
-            </div>
         )
-    }
+
+        return () => controller.abort()
+    }, [file, rotation])
+
+    if (!hasError) return null
 
     return (
-        <canvas
-            ref={canvasRef}
-            className={cn(
-                "w-full h-full object-cover rounded-lg",
-                isLoading && "opacity-0"
-            )}
-        />
+        <div className="absolute inset-0 flex items-center justify-center bg-red-50">
+            <FileText className="w-10 h-10 text-red-300" weight="duotone" aria-label="Preview unavailable" />
+        </div>
     )
 }

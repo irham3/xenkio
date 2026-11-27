@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useState, type PointerEvent } from 'react';
+import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
 import { UploadSimple, DownloadSimple, ArrowCounterClockwise, Eye, EyeSlash, CircleNotch, UserFocus, Image as ImageIcon } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ export function FaceAnonymizer() {
         canvasRef,
         handleImageUpload,
         toggleFaceSelection,
+        addManualFace,
         selectAllFaces,
         deselectAllFaces,
         handleModeChange,
@@ -50,7 +52,48 @@ export function FaceAnonymizer() {
         accept: SUPPORTED_IMAGE_TYPES,
         multiple: false,
         maxSize: MAX_FILE_SIZE,
+        onDropRejected: (rejections) => {
+            toast.error(rejections[0]?.errors[0]?.message ?? 'This file is not supported');
+        },
     });
+
+    // Drag on the preview to cover a face the detector missed.
+    const [draft, setDraft] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+
+    const toNatural = (e: PointerEvent<HTMLDivElement>) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const natW = naturalDimensions?.width ?? 1;
+        const natH = naturalDimensions?.height ?? 1;
+        return {
+            x: Math.min(Math.max(0, ((e.clientX - rect.left) / rect.width) * natW), natW),
+            y: Math.min(Math.max(0, ((e.clientY - rect.top) / rect.height) * natH), natH),
+        };
+    };
+
+    const onPreviewPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+        if (e.target !== e.currentTarget && !(e.target instanceof HTMLCanvasElement)) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const { x, y } = toNatural(e);
+        setDraft({ x0: x, y0: y, x1: x, y1: y });
+    };
+
+    const onPreviewPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+        if (!draft) return;
+        const { x, y } = toNatural(e);
+        setDraft({ ...draft, x1: x, y1: y });
+    };
+
+    const onPreviewPointerUp = () => {
+        if (!draft) return;
+        const x = Math.min(draft.x0, draft.x1);
+        const y = Math.min(draft.y0, draft.y1);
+        const w = Math.abs(draft.x1 - draft.x0);
+        const h = Math.abs(draft.y1 - draft.y0);
+        setDraft(null);
+        // Ignore plain clicks; a region must be at least ~1% of the image.
+        const minSide = Math.max(naturalDimensions?.width ?? 0, naturalDimensions?.height ?? 0) * 0.01;
+        if (w >= minSide && h >= minSide) addManualFace(x, y, w, h);
+    };
 
     const maxIntensity = mode === 'blur' ? MAX_BLUR_INTENSITY : MAX_PIXELATE_INTENSITY;
 
@@ -156,8 +199,8 @@ export function FaceAnonymizer() {
     const canvasH = imageDimensions?.height ?? 0;
     const natW = naturalDimensions?.width ?? canvasW;
     const natH = naturalDimensions?.height ?? canvasH;
-    const scaleX = natW > 0 ? canvasW / natW : 1;
-    const scaleY = natH > 0 ? canvasH / natH : 1;
+    // Overlays use percentages so they stay aligned when the canvas is scaled down by CSS.
+    const pct = (value: number, total: number) => `${total > 0 ? (value / total) * 100 : 0}%`;
 
     return (
         <div className="w-full max-w-6xl mx-auto space-y-6">
@@ -191,11 +234,11 @@ export function FaceAnonymizer() {
                 <div className="lg:col-span-8 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                     <div className="p-3 border-b border-gray-100 flex items-center justify-between">
                         <span className="text-sm font-medium text-gray-600">Preview</span>
-                        {applyTo === 'selected' && faces.length > 0 && (
-                            <span className="text-xs text-gray-400">
-                                Click a face box to select / deselect
-                            </span>
-                        )}
+                        <span className="text-xs text-gray-400">
+                            {applyTo === 'selected' && faces.length > 0
+                                ? 'Click a face box to select / deselect. Drag to add a missed face.'
+                                : 'Drag on the image to cover a face that was missed.'}
+                        </span>
                     </div>
                     <div className="p-4 flex items-center justify-center bg-gray-50 min-h-75">
                         {status.isDetecting && faces.length === 0 ? (
@@ -205,27 +248,48 @@ export function FaceAnonymizer() {
                             </div>
                         ) : (
                             <div
-                                className="relative"
-                                style={{ width: canvasW, height: canvasH, maxWidth: '100%' }}
+                                className="relative touch-none cursor-crosshair"
+                                style={{ width: canvasW, maxWidth: '100%', aspectRatio: `${canvasW} / ${canvasH}` }}
+                                onPointerDown={onPreviewPointerDown}
+                                onPointerMove={onPreviewPointerMove}
+                                onPointerUp={onPreviewPointerUp}
+                                onPointerCancel={() => setDraft(null)}
                             >
                                 <canvas
                                     ref={canvasRef}
                                     width={canvasW}
                                     height={canvasH}
-                                    className="rounded-lg shadow-sm max-w-full block"
+                                    aria-label={`Preview with ${faces.length} face${faces.length === 1 ? '' : 's'} marked`}
+                                    className="rounded-lg shadow-sm w-full h-full block"
                                 />
+                                {draft && (
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute border-2 border-dashed border-primary-500 bg-primary-500/10 pointer-events-none"
+                                        style={{
+                                            left: pct(Math.min(draft.x0, draft.x1), natW),
+                                            top: pct(Math.min(draft.y0, draft.y1), natH),
+                                            width: pct(Math.abs(draft.x1 - draft.x0), natW),
+                                            height: pct(Math.abs(draft.y1 - draft.y0), natH),
+                                        }}
+                                    />
+                                )}
 
                                 {/* Face selection overlays */}
                                 {faces.map((face, idx) => {
-                                    const left = face.topLeft[0] * scaleX;
-                                    const top = face.topLeft[1] * scaleY;
-                                    const width = (face.bottomRight[0] - face.topLeft[0]) * scaleX;
-                                    const height = (face.bottomRight[1] - face.topLeft[1]) * scaleY;
+                                    const left = pct(face.topLeft[0], natW);
+                                    const top = pct(face.topLeft[1], natH);
+                                    const width = pct(face.bottomRight[0] - face.topLeft[0], natW);
+                                    const height = pct(face.bottomRight[1] - face.topLeft[1], natH);
                                     const isActive = applyTo === 'all' || face.selected;
 
                                     return (
                                         <button
                                             key={face.id}
+                                            type="button"
+                                            tabIndex={applyTo === 'selected' ? 0 : -1}
+                                            aria-pressed={applyTo === 'selected' ? face.selected : undefined}
+                                            aria-label={`Face ${idx + 1}`}
                                             onClick={() =>
                                                 applyTo === 'selected' && toggleFaceSelection(face.id)
                                             }
@@ -373,7 +437,7 @@ export function FaceAnonymizer() {
                     {/* Download */}
                     <Button
                         onClick={handleDownload}
-                        disabled={faces.length === 0 || status.isDetecting}
+                        disabled={status.isDetecting}
                         className="w-full bg-primary-600 hover:bg-primary-700 text-white rounded-xl shadow-sm"
                         size="lg"
                     >

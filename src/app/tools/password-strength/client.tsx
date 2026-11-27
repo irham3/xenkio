@@ -19,10 +19,14 @@ export default function PasswordStrengthClient() {
         generatePassword
     } = usePasswordStrength();
 
-    const handleCopy = () => {
+    const handleCopy = async () => {
         if (!password) return;
-        navigator.clipboard.writeText(password);
-        toast.success('Password copied to clipboard');
+        try {
+            await navigator.clipboard.writeText(password);
+            toast.success('Password copied to clipboard');
+        } catch {
+            toast.error('Failed to copy');
+        }
     };
 
     return (
@@ -38,6 +42,9 @@ export default function PasswordStrengthClient() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Type a password to check..."
+                        autoComplete="off"
+                        spellCheck={false}
+                        aria-label="Password to check"
                         className="h-16 text-xl px-6 pr-32 rounded-xl border-gray-200 shadow-sm focus:ring-2 focus:ring-primary-500 transition-all bg-gray-50/50 hover:bg-white"
                     />
                     <div className="absolute right-2 top-2 h-12 flex items-center gap-1 bg-white/80 backdrop-blur rounded-lg p-1 border border-gray-100 shadow-sm">
@@ -47,6 +54,7 @@ export default function PasswordStrengthClient() {
                             onClick={toggleVisibility}
                             className="h-9 w-9 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md"
                             title={isVisible ? "Hide password" : "Show password"}
+                            aria-label={isVisible ? "Hide password" : "Show password"}
                         >
                             {isVisible ? <EyeSlash size={18}  weight="duotone"/> : <Eye size={18}  weight="duotone"/>}
                         </Button>
@@ -54,6 +62,7 @@ export default function PasswordStrengthClient() {
                             variant="ghost"
                             size="icon"
                             onClick={() => generatePassword()}
+                            aria-label="Generate new strong password"
                             className="h-9 w-9 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-md"
                             title="Generate new strong password"
                         >
@@ -66,6 +75,7 @@ export default function PasswordStrengthClient() {
                             disabled={!password}
                             className="h-9 w-9 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-md"
                             title="Copy to clipboard"
+                            aria-label="Copy to clipboard"
                         >
                             <Copy size={18}  weight="duotone"/>
                         </Button>

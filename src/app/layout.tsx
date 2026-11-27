@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import "@/lib/polyfills";
 import { Providers } from "./providers";
 import { PwaRegister } from "@/components/pwa-register";
 

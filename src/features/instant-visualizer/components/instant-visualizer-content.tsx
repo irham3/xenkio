@@ -613,7 +613,8 @@ function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove }: {
                 {config.data.length === 0 ? (
                     <p className="h-full flex items-center justify-center text-sm text-gray-500">No rows match this chart.</p>
                 ) : (
-                    <ResponsiveContainer width="100%" height="100%">
+                    // A positive first size stops recharts warning before the container is measured.
+                    <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
                         {renderChart(config)}
                     </ResponsiveContainer>
                 )}

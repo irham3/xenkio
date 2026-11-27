@@ -2,11 +2,11 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, Shuffle, Palette } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { ColorField, hexToRgba } from '@/features/box-shadow/components/css-fields';
 
 interface GlassConfig {
   blur: number;
@@ -77,22 +77,27 @@ const DEFAULT_CONFIG: GlassConfig = {
   borderRadius: 16,
 };
 
-function hexToRgba(hex: string, opacity: number): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${(opacity / 100).toFixed(2)})`;
+/** Single source for the preview and the copied rule. */
+function buildGlassStyle(config: GlassConfig) {
+  const filter = `blur(${config.blur}px) saturate(${config.saturation}%)`;
+  return {
+    background: hexToRgba(config.glassColor, config.opacity),
+    backdropFilter: filter,
+    WebkitBackdropFilter: filter,
+    borderRadius: `${config.borderRadius}px`,
+    border: `1px solid ${hexToRgba(config.glassColor, config.borderOpacity)}`,
+  };
 }
 
-function buildGlassCss(config: GlassConfig): string {
-  const lines = [
-    `background: ${hexToRgba(config.glassColor, config.opacity)};`,
-    `backdrop-filter: blur(${config.blur}px) saturate(${config.saturation}%);`,
-    `-webkit-backdrop-filter: blur(${config.blur}px) saturate(${config.saturation}%);`,
-    `border-radius: ${config.borderRadius}px;`,
-    `border: 1px solid ${hexToRgba(config.glassColor, config.borderOpacity)};`,
+function toDeclarations(style: ReturnType<typeof buildGlassStyle>): [string, string][] {
+  // The prefixed property goes first so the standard one wins where both are supported.
+  return [
+    ['background', style.background],
+    ['-webkit-backdrop-filter', style.WebkitBackdropFilter],
+    ['backdrop-filter', style.backdropFilter],
+    ['border-radius', style.borderRadius],
+    ['border', style.border],
   ];
-  return lines.join('\n');
 }
 
 export function GlassmorphismGenerator() {
@@ -103,7 +108,9 @@ export function GlassmorphismGenerator() {
   const [customColor1, setCustomColor1] = useState('#667eea');
   const [customColor2, setCustomColor2] = useState('#764ba2');
 
-  const glassCss = useMemo(() => buildGlassCss(config), [config]);
+  const glassStyle = useMemo(() => buildGlassStyle(config), [config]);
+  const declarations = toDeclarations(glassStyle);
+  const glassCss = `.glass {\n${declarations.map(([prop, val]) => `  ${prop}: ${val};`).join('\n')}\n}`;
   const customBg = `linear-gradient(135deg, ${customColor1} 0%, ${customColor2} 100%)`;
   const currentBg = useCustomBg ? customBg : BACKGROUND_PRESETS[backgroundIndex];
 
@@ -123,14 +130,14 @@ export function GlassmorphismGenerator() {
   }, [glassCss]);
 
   const handleRandom = useCallback((): void => {
-    setConfig({
+    setConfig((prev) => ({
+      ...prev,
       blur: 4 + Math.round(Math.random() * 36),
       opacity: 5 + Math.round(Math.random() * 55),
       saturation: 100 + Math.round(Math.random() * 100),
       borderOpacity: 10 + Math.round(Math.random() * 40),
-      glassColor: '#ffffff',
       borderRadius: 8 + Math.round(Math.random() * 24),
-    });
+    }));
     setUseCustomBg(false);
     setBackgroundIndex(Math.floor(Math.random() * BACKGROUND_PRESETS.length));
   }, []);
@@ -173,47 +180,23 @@ export function GlassmorphismGenerator() {
 
           <div
             className="w-56 h-40 transition-all duration-200 relative z-10"
-            style={{
-              background: hexToRgba(config.glassColor, config.opacity),
-              backdropFilter: `blur(${config.blur}px) saturate(${config.saturation}%)`,
-              WebkitBackdropFilter: `blur(${config.blur}px) saturate(${config.saturation}%)`,
-              borderRadius: `${config.borderRadius}px`,
-              border: `1px solid ${hexToRgba(config.glassColor, config.borderOpacity)}`,
-            }}
+            style={glassStyle}
           />
         </div>
 
         <div className="grid lg:grid-cols-5 gap-0">
           {/* LEFT PANEL: Controls */}
-          <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+          <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
             <div className="space-y-6">
               {/* Glass Color */}
               <div className="space-y-3">
                 <Label className="text-sm font-semibold text-gray-800">Glass Color</Label>
-                <div className="flex items-center gap-2">
-                  <div className="relative shrink-0">
-                    <div
-                      className="w-8 h-8 rounded-md border border-gray-200 cursor-pointer"
-                      style={{ backgroundColor: config.glassColor }}
-                    />
-                    <input
-                      type="color"
-                      value={config.glassColor}
-                      onChange={(e) => updateConfig('glassColor', e.target.value)}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                      aria-label="Glass color"
-                    />
-                  </div>
-                  <Input
-                    value={config.glassColor.toUpperCase()}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (/^#[0-9A-Fa-f]{0,6}$/.test(val)) updateConfig('glassColor', val);
-                    }}
-                    className="h-8 font-mono text-xs uppercase bg-gray-50"
-                    maxLength={7}
-                  />
-                </div>
+                <ColorField
+                  label="Glass color"
+                  value={config.glassColor}
+                  onChange={(color) => updateConfig('glassColor', color)}
+                  size="sm"
+                />
               </div>
 
               {/* Sliders */}
@@ -318,7 +301,7 @@ export function GlassmorphismGenerator() {
                 <div className="grid grid-cols-4 gap-2">
                   {BACKGROUND_PRESETS.map((bg, i) => (
                     <button
-                      key={i}
+                      key={bg}
                       onClick={() => {
                         setBackgroundIndex(i);
                         setUseCustomBg(false);
@@ -331,6 +314,7 @@ export function GlassmorphismGenerator() {
                       )}
                       style={{ background: bg }}
                       aria-label={`Background preset ${i + 1}`}
+                      aria-pressed={!useCustomBg && i === backgroundIndex}
                     />
                   ))}
                 </div>
@@ -344,6 +328,7 @@ export function GlassmorphismGenerator() {
                     variant={useCustomBg ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setUseCustomBg(!useCustomBg)}
+                    aria-pressed={useCustomBg}
                     className="h-7 text-xs gap-1.5"
                   >
                     <Palette className="w-3 h-3"  weight="duotone"/>
@@ -351,71 +336,29 @@ export function GlassmorphismGenerator() {
                   </Button>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <span className="text-xs text-gray-500">Start Color</span>
-                    <div className="flex items-center gap-2">
-                      <div className="relative shrink-0">
-                        <div
-                          className="w-8 h-8 rounded-md border border-gray-200 cursor-pointer"
-                          style={{ backgroundColor: customColor1 }}
-                        />
-                        <input
-                          type="color"
-                          value={customColor1}
-                          onChange={(e) => {
-                            setCustomColor1(e.target.value);
-                            setUseCustomBg(true);
-                          }}
-                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                          aria-label="Custom background start color"
-                        />
-                      </div>
-                      <Input
-                        value={customColor1.toUpperCase()}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (/^#[0-9A-Fa-f]{0,6}$/.test(val)) {
-                            setCustomColor1(val);
-                            setUseCustomBg(true);
-                          }
-                        }}
-                        className="h-8 font-mono text-xs uppercase bg-gray-50"
-                        maxLength={7}
-                      />
-                    </div>
+                    <ColorField
+                      label="Custom background start color"
+                      value={customColor1}
+                      onChange={(color) => {
+                        setCustomColor1(color);
+                        setUseCustomBg(true);
+                      }}
+                      size="sm"
+                    />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <span className="text-xs text-gray-500">End Color</span>
-                    <div className="flex items-center gap-2">
-                      <div className="relative shrink-0">
-                        <div
-                          className="w-8 h-8 rounded-md border border-gray-200 cursor-pointer"
-                          style={{ backgroundColor: customColor2 }}
-                        />
-                        <input
-                          type="color"
-                          value={customColor2}
-                          onChange={(e) => {
-                            setCustomColor2(e.target.value);
-                            setUseCustomBg(true);
-                          }}
-                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                          aria-label="Custom background end color"
-                        />
-                      </div>
-                      <Input
-                        value={customColor2.toUpperCase()}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (/^#[0-9A-Fa-f]{0,6}$/.test(val)) {
-                            setCustomColor2(val);
-                            setUseCustomBg(true);
-                          }
-                        }}
-                        className="h-8 font-mono text-xs uppercase bg-gray-50"
-                        maxLength={7}
-                      />
-                    </div>
+                    <ColorField
+                      label="Custom background end color"
+                      value={customColor2}
+                      onChange={(color) => {
+                        setCustomColor2(color);
+                        setUseCustomBg(true);
+                      }}
+                      size="sm"
+                    />
                   </div>
                 </div>
                 {useCustomBg && (
@@ -429,7 +372,7 @@ export function GlassmorphismGenerator() {
           </div>
 
           {/* RIGHT PANEL: Presets & CSS Output */}
-          <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50">
+          <div className="min-w-0 lg:col-span-3 p-5 lg:p-6 bg-gray-50/50">
             <div className="space-y-6">
               {/* Presets */}
               <div className="space-y-3">
@@ -446,12 +389,7 @@ export function GlassmorphismGenerator() {
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div
                           className="w-full h-full flex items-center justify-center"
-                          style={{
-                            background: hexToRgba('#ffffff', preset.config.opacity),
-                            backdropFilter: `blur(${preset.config.blur}px) saturate(${preset.config.saturation}%)`,
-                            WebkitBackdropFilter: `blur(${preset.config.blur}px) saturate(${preset.config.saturation}%)`,
-                            borderRadius: `${preset.config.borderRadius}px`,
-                          }}
+                          style={buildGlassStyle({ ...preset.config, glassColor: config.glassColor })}
                         >
                           <span className="text-xs font-medium text-white drop-shadow-sm">
                             {preset.name}
@@ -481,36 +419,16 @@ export function GlassmorphismGenerator() {
                   </Button>
                 </div>
                 <div className="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
-                  <div>
-                    <span className="text-blue-400">background</span>
-                    <span className="text-gray-400">: </span>
-                    <span className="text-green-400">{hexToRgba(config.glassColor, config.opacity)}</span>
-                    <span className="text-gray-400">;</span>
-                  </div>
-                  <div>
-                    <span className="text-blue-400">backdrop-filter</span>
-                    <span className="text-gray-400">: </span>
-                    <span className="text-green-400">blur({config.blur}px) saturate({config.saturation}%)</span>
-                    <span className="text-gray-400">;</span>
-                  </div>
-                  <div>
-                    <span className="text-blue-400">-webkit-backdrop-filter</span>
-                    <span className="text-gray-400">: </span>
-                    <span className="text-green-400">blur({config.blur}px) saturate({config.saturation}%)</span>
-                    <span className="text-gray-400">;</span>
-                  </div>
-                  <div>
-                    <span className="text-blue-400">border-radius</span>
-                    <span className="text-gray-400">: </span>
-                    <span className="text-green-400">{config.borderRadius}px</span>
-                    <span className="text-gray-400">;</span>
-                  </div>
-                  <div>
-                    <span className="text-blue-400">border</span>
-                    <span className="text-gray-400">: </span>
-                    <span className="text-green-400">1px solid {hexToRgba(config.glassColor, config.borderOpacity)}</span>
-                    <span className="text-gray-400">;</span>
-                  </div>
+                  <div className="text-gray-400">{'.glass {'}</div>
+                  {declarations.map(([prop, val]) => (
+                    <div key={prop} className="pl-4">
+                      <span className="text-blue-400">{prop}</span>
+                      <span className="text-gray-400">: </span>
+                      <span className="text-green-400">{val}</span>
+                      <span className="text-gray-400">;</span>
+                    </div>
+                  ))}
+                  <div className="text-gray-400">{'}'}</div>
                 </div>
               </div>
             </div>

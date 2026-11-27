@@ -7,7 +7,7 @@ const slug = 'timer';
 
 export const metadata: Metadata = {
     title: 'Event Timer & Countdown - Professional Time Management Tool',
-    description: 'A professional countdown timer with customizable deadlines, presets, and visual progress tracking. Set specific end times or fixed durations easily.',
+    description: 'A countdown timer for a fixed duration or a target date and time, with presets, an alarm sound, fullscreen display, and progress that survives a reload.',
     openGraph: {
         title: 'Event Timer & Countdown | Xenkio',
         description: 'Professional time management tool with countdown and deadline tracking.',
@@ -45,7 +45,9 @@ export default function TimerPage() {
         "description": tool.description,
         "featureList": [
             "Countdown timer",
-            "Custom deadlines",
+            "Countdown to a date and time",
+            "Alarm sound",
+            "Fullscreen display",
             "Visual progress",
             "Presets"
         ]

@@ -15,19 +15,21 @@ import {
 } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { type AsymmetricAlgorithm } from '../utils/encryption-utils';
+import { type KeyType } from '../utils/openpgp-utils';
 import { cn } from '@/lib/utils';
 import { CopyButton, ClearButton } from '@/components/shared';
 import { ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 
-const ASYMMETRIC_ALGORITHMS: { value: AsymmetricAlgorithm; label: string; description: string }[] = [
-    { value: 'RSA', label: 'RSA', description: 'Standard PKI encryption (2048/4096-bit).' },
-    { value: 'ECC', label: 'ECC (Curve25519)', description: 'Efficient, modern elliptic curve cryptography.' },
+const KEY_TYPES: { value: KeyType; label: string }[] = [
+    { value: 'ECC', label: 'ECC (Curve25519)' },
+    { value: 'RSA', label: 'RSA 4096' },
 ];
 
+const ACTIONS = ['generate', 'encrypt', 'decrypt'] as const;
+
 export function AsymmetricPanel() {
-    const [asymAction, setAsymAction] = useState<'generate' | 'encrypt' | 'decrypt'>('generate');
-    const [asymAlgo, setAsymAlgo] = useState<AsymmetricAlgorithm>('RSA');
+    const [asymAction, setAsymAction] = useState<(typeof ACTIONS)[number]>('generate');
+    const [asymAlgo, setAsymAlgo] = useState<KeyType>('ECC');
     const [asymName, setAsymName] = useState('User');
     const [asymEmail, setAsymEmail] = useState('user@example.com');
     const [asymPassphrase, setAsymPassphrase] = useState('');
@@ -42,14 +44,15 @@ export function AsymmetricPanel() {
         if (!asymName.trim() || !asymEmail.trim()) return toast.error('Name and Email are required');
         setIsAsymLoading(true);
         try {
-            const { generateKeyPair } = await import('../utils/encryption-utils');
-            const keys = await generateKeyPair(asymAlgo as 'RSA' | 'ECC', { name: asymName, email: asymEmail }, asymPassphrase);
+            const { generateKeyPair } = await import('../utils/openpgp-utils');
+            const keys = await generateKeyPair(asymAlgo, { name: asymName.trim(), email: asymEmail.trim() }, asymPassphrase);
             setGeneratedKeys({ pub: keys.publicKey, priv: keys.privateKey });
             toast.success('Key Pair Generated Successfully!');
         } catch (e) {
-            toast.error((e as Error).message);
+            toast.error(e instanceof Error ? e.message : 'Key generation failed');
+        } finally {
+            setIsAsymLoading(false);
         }
-        setIsAsymLoading(false);
     };
 
     const handleAsymProcess = async () => {
@@ -58,21 +61,17 @@ export function AsymmetricPanel() {
 
         setIsAsymLoading(true);
         try {
-            const { encryptWithOpenPGP, decryptWithOpenPGP } = await import('../utils/encryption-utils');
-            let result;
-            if (asymAction === 'encrypt') {
-                result = await encryptWithOpenPGP(asymInputText, undefined, asymKeyInput);
-            } else {
-                result = await decryptWithOpenPGP(asymInputText, asymPassphrase, asymKeyInput);
-            }
-
-            if (result.error) throw new Error(result.error);
-            setAsymOutputText(result.text);
+            const { encryptWithPublicKey, decryptWithPrivateKey } = await import('../utils/openpgp-utils');
+            setAsymOutputText(asymAction === 'encrypt'
+                ? await encryptWithPublicKey(asymInputText, asymKeyInput.trim())
+                : await decryptWithPrivateKey(asymInputText.trim(), asymKeyInput.trim(), asymPassphrase));
             toast.success(asymAction === 'encrypt' ? 'Encrypted!' : 'Decrypted!');
         } catch (e) {
-            toast.error((e as Error).message);
+            setAsymOutputText('');
+            toast.error(e instanceof Error ? e.message : 'Operation failed');
+        } finally {
+            setIsAsymLoading(false);
         }
-        setIsAsymLoading(false);
     };
 
     return (
@@ -80,10 +79,15 @@ export function AsymmetricPanel() {
             {/* Action Toggle */}
             <div className="flex justify-center mb-10">
                 <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
-                    {['generate', 'encrypt', 'decrypt'].map((action) => (
+                    {ACTIONS.map((action) => (
                         <button
                             key={action}
-                            onClick={() => setAsymAction(action as 'generate' | 'encrypt' | 'decrypt')}
+                            onClick={() => {
+                                setAsymAction(action);
+                                setAsymInputText('');
+                                setAsymKeyInput('');
+                                setAsymOutputText('');
+                            }}
                             className={cn(
                                 "px-6 py-2.5 rounded-lg text-sm font-semibold capitalize transition-all cursor-pointer",
                                 asymAction === action ? "bg-white text-primary-900 shadow-sm ring-1 ring-gray-200" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200/50"
@@ -121,10 +125,10 @@ export function AsymmetricPanel() {
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Algorithm</Label>
-                                    <Select value={asymAlgo} onValueChange={(v: AsymmetricAlgorithm) => setAsymAlgo(v)}>
+                                    <Select value={asymAlgo} onValueChange={(v) => setAsymAlgo(v === 'RSA' ? 'RSA' : 'ECC')}>
                                         <SelectTrigger className="bg-white border-gray-200"><SelectValue /></SelectTrigger>
                                         <SelectContent>
-                                            {ASYMMETRIC_ALGORITHMS.map(a => (
+                                            {KEY_TYPES.map(a => (
                                                 <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>
                                             ))}
                                         </SelectContent>

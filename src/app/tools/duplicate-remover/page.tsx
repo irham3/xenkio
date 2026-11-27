@@ -81,8 +81,8 @@ export default function DuplicateRemoverPage() {
                   and lowercase variations are treated as duplicates or unique lines.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Trim Whitespace</strong> | Automatically remove
-                  leading and trailing spaces before comparing lines for duplicates.
+                  <strong className="text-gray-800">Trim Whitespace</strong> | Strip leading and trailing spaces from every line, so
+                  lines that differ only in spacing count as duplicates. The first occurrence keeps its place.
                 </p>
               </div>
             </div>

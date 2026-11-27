@@ -1,76 +1,36 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { Copy, Check, Trash, TextT, TextAlignLeft, FunnelSimple, SortAscending, Play } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-
-interface Options {
-  caseSensitive: boolean;
-  trimWhitespace: boolean;
-  removeEmptyLines: boolean;
-  sortOutput: boolean;
-}
-
-function removeDuplicates(input: string, options: Options) {
-  const lines = input.split('\n');
-  const seen = new Set<string>();
-  const uniqueLines: string[] = [];
-
-  for (const line of lines) {
-    const processedLine = options.trimWhitespace ? line.trim() : line;
-
-    if (options.removeEmptyLines && processedLine === '') {
-      continue;
-    }
-
-    const key = options.caseSensitive ? processedLine : processedLine.toLowerCase();
-
-    if (!seen.has(key)) {
-      seen.add(key);
-      uniqueLines.push(processedLine);
-    }
-  }
-
-  if (options.sortOutput) {
-    uniqueLines.sort((a, b) =>
-      options.caseSensitive
-        ? a.localeCompare(b)
-        : a.toLowerCase().localeCompare(b.toLowerCase())
-    );
-  }
-
-  return {
-    output: uniqueLines.join('\n'),
-    totalLines: lines.length,
-    uniqueLines: uniqueLines.length,
-    duplicatesRemoved: lines.length - uniqueLines.length,
-  };
-}
+import { removeDuplicates, type DedupeOptions } from '../lib/remove-duplicates';
 
 export function DuplicateRemoverTool() {
   const [input, setInput] = useState('');
   const [copied, setCopied] = useState(false);
-  const [options, setOptions] = useState<Options>({
+  const [options, setOptions] = useState<DedupeOptions>({
     caseSensitive: true,
     trimWhitespace: true,
     removeEmptyLines: false,
     sortOutput: false,
   });
 
-  const [result, setResult] = useState({ output: '', totalLines: 0, uniqueLines: 0, duplicatesRemoved: 0 });
+  // `source` changes only on Remove; toggling an option recomputes the result.
+  const [source, setSource] = useState('');
+  const result = useMemo(() => removeDuplicates(source, options), [source, options]);
 
   const handleRemove = useCallback(() => {
     if (!input.trim()) {
       toast.error('Please enter some text first');
       return;
     }
-    setResult(removeDuplicates(input, options));
-  }, [input, options]);
+    setSource(input);
+  }, [input]);
 
-  const toggleOption = useCallback((key: keyof Options) => {
+  const toggleOption = useCallback((key: keyof DedupeOptions) => {
     setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
@@ -88,10 +48,10 @@ export function DuplicateRemoverTool() {
 
   const handleClear = useCallback(() => {
     setInput('');
-    setResult({ output: '', totalLines: 0, uniqueLines: 0, duplicatesRemoved: 0 });
+    setSource('');
   }, []);
 
-  const optionItems: { key: keyof Options; label: string; icon: React.ReactNode }[] = [
+  const optionItems: { key: keyof DedupeOptions; label: string; icon: React.ReactNode }[] = [
     { key: 'caseSensitive', label: 'Case Sensitive', icon: <TextT className="w-3.5 h-3.5"  weight="duotone"/> },
     { key: 'trimWhitespace', label: 'Trim Whitespace', icon: <TextAlignLeft className="w-3.5 h-3.5"  weight="duotone"/> },
     { key: 'removeEmptyLines', label: 'Remove Empty Lines', icon: <FunnelSimple className="w-3.5 h-3.5" /> },
@@ -109,6 +69,7 @@ export function DuplicateRemoverTool() {
               <button
                 key={key}
                 onClick={() => toggleOption(key)}
+                aria-pressed={options[key]}
                 className={cn(
                   'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border',
                   options[key]
@@ -130,6 +91,7 @@ export function DuplicateRemoverTool() {
             <div className="space-y-3">
               <Label className="text-sm font-semibold text-gray-800">Input</Label>
               <textarea
+                aria-label="Input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Paste your text here..."
@@ -183,6 +145,7 @@ export function DuplicateRemoverTool() {
                 </div>
               </div>
               <textarea
+                aria-label="Output"
                 value={result.output}
                 readOnly
                 placeholder="Unique lines will appear here..."
@@ -204,6 +167,11 @@ export function DuplicateRemoverTool() {
             <span>
               Duplicates Removed: <strong className="text-error-600">{result.duplicatesRemoved}</strong>
             </span>
+            {result.emptyRemoved > 0 && (
+              <span>
+                Empty Lines Removed: <strong className="text-gray-800">{result.emptyRemoved}</strong>
+              </span>
+            )}
           </div>
         </div>
       </div>

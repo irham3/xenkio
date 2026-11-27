@@ -1,26 +1,28 @@
 export type ColumnType = 'numeric' | 'date' | 'categorical' | 'text';
 
+export type DecimalSeparator = '.' | ',';
+
+export type NumberFormat = 'auto' | DecimalSeparator;
+
 export interface ColumnSchema {
     name: string;
     type: ColumnType;
     uniqueCount: number;
     nullCount: number;
-    sampleValues: string[];
-    hidden?: boolean;
+    decimal: DecimalSeparator;
+    /** How an ambiguous date such as 03/04/2024 is read */
+    dayFirst: boolean;
+    /** Sum for amounts, average for prices, rates, ages and percentages */
+    defaultAggregation: 'sum' | 'avg';
+    hidden: boolean;
 }
 
 export interface NumericStats {
-    column: string;
     min: number;
     max: number;
     sum: number;
     mean: number;
     count: number;
-}
-
-export interface CategoryCount {
-    name: string;
-    value: number;
 }
 
 export type ChartType = 'line' | 'bar' | 'area' | 'pie' | 'scatter';
@@ -38,7 +40,7 @@ export interface FilterCondition {
 export type DateGroupType = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
 export interface PivotConfig {
-    /** Column used for grouping rows (X-axis / labels) */
+    /** Column used for grouping rows (X-axis / labels); the X measure of a scatter plot */
     groupByColumn: string;
     /** Columns used as values (Y-axis) */
     valueColumns: string[];
@@ -50,38 +52,44 @@ export interface PivotConfig {
     dateGroup?: DateGroupType;
 }
 
-export interface ChartConfig {
+/** What the user asked for. Chart data is always rebuilt from the current rows. */
+export interface ChartSpec {
     id: string;
+    type: ChartType;
+    pivot: PivotConfig;
+}
+
+export type ChartPoint = Record<string, string | number | null>;
+
+export interface ChartConfig {
     title: string;
     type: ChartType;
     xKey: string;
-    yKeys: string[];
-    data: Record<string, unknown>[];
+    xName: string;
+    /** Generic keys keep column names with dots or clashing names out of the chart data */
+    series: { key: string; name: string }[];
+    data: ChartPoint[];
     allowedTypes: ChartType[];
-    /** If set, this chart was manually configured */
-    pivotConfig?: PivotConfig;
-    /** Whether this chart is using manual/pivot mode */
-    isManual?: boolean;
-    /** Auto-generated insights based on the chart data */
     insight?: string;
-    /** Whether the bar/area chart should be stacked */
-    stacked?: boolean;
+    /** Explains rows or groups that are not shown */
+    note?: string;
 }
 
 export interface ColumnOverride {
-    name: string;
-    newName?: string;
-    newType?: ColumnType;
+    type?: ColumnType;
     hidden?: boolean;
 }
 
 export interface DatasetAnalysis {
-    headers: string[];
     rows: Record<string, string>[];
     schema: ColumnSchema[];
-    numericStats: NumericStats[];
-    categoryCounts: Record<string, CategoryCount[]>;
-    recommendedCharts: ChartConfig[];
-    totalRows: number;
-    totalColumns: number;
+}
+
+export interface VisualizerState {
+    text: string;
+    /** True once the dashboard has been generated from `text` */
+    isOpen: boolean;
+    numberFormat: NumberFormat;
+    overrides: Record<string, ColumnOverride>;
+    charts: ChartSpec[];
 }

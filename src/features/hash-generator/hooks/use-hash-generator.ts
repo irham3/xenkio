@@ -56,6 +56,10 @@ export function useHashGenerator() {
 
   const updateOption = <K extends keyof HashOptions>(key: K, value: HashOptions[K]) => {
     setOptions(prev => ({ ...prev, [key]: value }));
+    // A shown hash must never belong to different input.
+    currentReqId.current++;
+    setResult(null);
+    setIsGenerating(false);
   };
 
   const reset = useCallback(() => {
@@ -71,7 +75,7 @@ export function useHashGenerator() {
     });
     setResult(null);
     setIsGenerating(false);
-    currentReqId.current = 0;
+    currentReqId.current++;
   }, []);
 
   return {

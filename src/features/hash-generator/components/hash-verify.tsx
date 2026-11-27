@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { verifyHash as verifyHashUtil } from '../lib/hash-utils';
+import { detectAlgorithm, verifyHash as verifyHashUtil } from '../lib/hash-utils';
 import { HASH_ALGORITHMS } from '../constants';
 import { HashAlgorithm } from '../types';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CaretDown, ShieldCheck, ShieldSlash, Lightning, CheckCircle, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
 export function HashVerify() {
@@ -29,7 +30,8 @@ export function HashVerify() {
             const match = await verifyHashUtil(verifyText, verifyHash, verifyAlgorithm);
             setIsMatch(match);
         } catch {
-            setIsMatch(false);
+            setIsMatch(null);
+            toast.error('The target is not a readable hash for this algorithm.');
         } finally {
             setIsVerifying(false);
         }
@@ -74,7 +76,8 @@ export function HashVerify() {
                                 <select
                                     value={verifyAlgorithm}
                                     onChange={(e) => {
-                                        setVerifyAlgorithm(e.target.value as HashAlgorithm);
+                                        const algorithm = HASH_ALGORITHMS.find(a => a.id === e.target.value);
+                                        if (algorithm) setVerifyAlgorithm(algorithm.id);
                                         setIsMatch(null);
                                     }}
                                     className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
@@ -99,6 +102,8 @@ export function HashVerify() {
                                 value={verifyHash}
                                 onChange={(e) => {
                                     setVerifyHash(e.target.value);
+                                    const detected = detectAlgorithm(e.target.value);
+                                    if (detected) setVerifyAlgorithm(detected);
                                     setIsMatch(null);
                                 }}
                                 placeholder="Paste hash here..."

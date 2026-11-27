@@ -1,70 +1,54 @@
-import CryptoJS from 'crypto-js';
-import bcrypt from 'bcryptjs';
-// import { argon2id } from 'hash-wasm'; // Removed in favor of dynamic import
+import { argon2id, argon2Verify, bcrypt, bcryptVerify } from 'hash-wasm';
 import { HashOptions, HashResult, HashAlgorithm } from '../types';
+import { constantTimeEqual, DIGESTS, isDigestAlgorithm } from './digests';
+import { DEFAULT_OPTIONS, LIMITS } from '../constants';
+
+const BCRYPT_MAX_BYTES = 72;
+const ARGON2_MIN_SALT_BYTES = 8;
+
+const clamp = (value: number | undefined, fallback: number, [min, max]: readonly [number, number]) =>
+  Math.min(max, Math.max(min, Number.isFinite(value) ? Math.trunc(value ?? fallback) : fallback));
+
+async function computeHash({ algorithm, text, salt = '', ...options }: HashOptions): Promise<string> {
+  if (isDigestAlgorithm(algorithm)) {
+    // An optional salt is prepended to the text before hashing.
+    const hasher = await DIGESTS[algorithm]();
+    return hasher.init().update(salt + text).digest('hex');
+  }
+
+  if (algorithm === 'BCRYPT') {
+    if (new TextEncoder().encode(text).length > BCRYPT_MAX_BYTES) {
+      throw new Error('bcrypt only reads the first 72 bytes. Use a shorter input or Argon2id.');
+    }
+    return bcrypt({
+      password: text,
+      salt: crypto.getRandomValues(new Uint8Array(16)),
+      costFactor: clamp(options.cost, DEFAULT_OPTIONS.bcryptCost, LIMITS.bcryptCost),
+      outputType: 'encoded',
+    });
+  }
+
+  const saltBytes = salt ? new TextEncoder().encode(salt) : crypto.getRandomValues(new Uint8Array(16));
+  if (saltBytes.length < ARGON2_MIN_SALT_BYTES) {
+    throw new Error('Argon2 needs a salt of at least 8 bytes. Leave it empty for a random one.');
+  }
+  return argon2id({
+    password: text,
+    salt: saltBytes,
+    parallelism: options.parallelism || DEFAULT_OPTIONS.argonParallelism,
+    iterations: clamp(options.iterations, DEFAULT_OPTIONS.argonIterations, LIMITS.argonIterations),
+    memorySize: clamp(options.memory, DEFAULT_OPTIONS.argonMemory, LIMITS.argonMemory),
+    hashLength: options.hashLength || DEFAULT_OPTIONS.argonHashLength,
+    outputType: 'encoded', // Return the full encoded string ($argon2id$...)
+  });
+}
 
 export async function generateHash(options: HashOptions): Promise<HashResult> {
   const startTime = performance.now();
-  let hash = '';
-
   try {
-    const { algorithm, text, salt = '' } = options;
-
-    // For general purpose hashes, we just prepend the salt if it exists (simple concatenation)
-    // This is a common "layman" understanding of salting for MD5/SHA
-    const textToHash = (['MD5', 'SHA1', 'SHA256', 'SHA512', 'RIPEMD160'].includes(algorithm) && salt)
-      ? `${salt}${text}`
-      : text;
-
-    switch (algorithm) {
-      case 'MD5':
-        hash = CryptoJS.MD5(textToHash).toString();
-        break;
-      case 'SHA1':
-        hash = CryptoJS.SHA1(textToHash).toString();
-        break;
-      case 'SHA256':
-        hash = CryptoJS.SHA256(textToHash).toString();
-        break;
-      case 'SHA512':
-        hash = CryptoJS.SHA512(textToHash).toString();
-        break;
-      case 'RIPEMD160':
-        hash = CryptoJS.RIPEMD160(textToHash).toString();
-        break;
-      case 'BCRYPT':
-        // Bcrypt handles salt internaly. We use the cost factor.
-        // We do typically not allow "manual" string salt in bcrypt as it requires specific format.
-        const cost = options.cost || 10;
-        hash = await bcrypt.hash(text, cost);
-        break;
-      case 'ARGON2':
-        // Argon2 requires a salt. If user provided one, we use it (hashed/converted), else random.
-        let saltArray: Uint8Array;
-        if (salt) {
-          // Basic string to bytes
-          const encoder = new TextEncoder();
-          saltArray = encoder.encode(salt);
-          // Argon2 expects at least 8 bytes salt usually, but hash-wasm handles it.
-        } else {
-          saltArray = crypto.getRandomValues(new Uint8Array(16));
-        }
-
-        const { argon2id } = await import('hash-wasm');
-        hash = await argon2id({
-          password: text,
-          salt: saltArray,
-          parallelism: options.parallelism || 1,
-          iterations: options.iterations || 3,
-          memorySize: options.memory || 65536, // in KB
-          hashLength: options.hashLength || 32,
-          outputType: 'encoded', // Return the full encoded string ($argon2id$...)
-        });
-        break;
-      default:
-        throw new Error(`Algorithm ${algorithm} not supported`);
-    }
-  } catch (err: unknown) {
+    const hash = await computeHash(options);
+    return { hash, algorithm: options.algorithm, executionTime: performance.now() - startTime };
+  } catch (err) {
     return {
       hash: '',
       algorithm: options.algorithm,
@@ -72,50 +56,26 @@ export async function generateHash(options: HashOptions): Promise<HashResult> {
       error: err instanceof Error ? err.message : 'Unknown error',
     };
   }
-
-  return {
-    hash,
-    algorithm: options.algorithm,
-    executionTime: performance.now() - startTime,
-  };
 }
 
+/** The algorithm a self-describing hash string was made with, if it says so. */
+export function detectAlgorithm(hash: string): HashAlgorithm | null {
+  const value = hash.trim();
+  if (/^\$2[aby]\$/.test(value)) return 'BCRYPT';
+  return value.startsWith('$argon2') ? 'ARGON2' : null;
+}
+
+/** Rejects when the target is not a readable bcrypt or Argon2 hash. */
 export async function verifyHash(text: string, hashToVerify: string, algorithm: HashAlgorithm): Promise<boolean> {
-  try {
-    if (!text || !hashToVerify) return false;
+  const target = hashToVerify.trim();
 
-    switch (algorithm) {
-      case 'BCRYPT':
-        return await bcrypt.compare(text, hashToVerify);
-
-      case 'ARGON2':
-        // Import dynamically if needed, or assume it's available from top-level import
-        // functionality of hash-wasm argon2Verify
-        const { argon2Verify } = await import('hash-wasm');
-        return await argon2Verify({
-          password: text,
-          hash: hashToVerify,
-        });
-
-      case 'MD5':
-      case 'SHA1':
-      case 'SHA256':
-      case 'SHA512':
-      case 'RIPEMD160':
-        // For standard hashes, verification is just checking if hash(text) == target_hash
-        // Note: This assumes no extra salt was manually added or the user included it in 'text'
-        const result = await generateHash({
-          algorithm,
-          text,
-          salt: '' // We assume raw text verification for simplicity in this mode
-        });
-        return result.hash.toLowerCase() === hashToVerify.toLowerCase();
-
-      default:
-        return false;
-    }
-  } catch (err) {
-    console.error('Verification failed:', err);
-    return false;
+  if (algorithm === 'BCRYPT') {
+    // Match standard bcrypt, which ignores everything after the first 72 bytes.
+    const password = new TextEncoder().encode(text).slice(0, BCRYPT_MAX_BYTES);
+    return bcryptVerify({ password, hash: target });
   }
+  if (algorithm === 'ARGON2') {
+    return argon2Verify({ password: text, hash: target });
+  }
+  return constantTimeEqual(await computeHash({ algorithm, text }), target.toLowerCase());
 }

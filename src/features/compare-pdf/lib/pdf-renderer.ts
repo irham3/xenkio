@@ -1,5 +1,4 @@
 import { getPdfjs } from '@/lib/pdf-worker';
-import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { PdfInfo, RenderedPage } from '../types';
 
 // Safari refuses canvases above this area.
@@ -17,8 +16,13 @@ export async function loadPdfInfo(file: File): Promise<PdfInfo> {
     const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
     try {
         const document = await loadingTask.promise;
+        // pdf.js 5.4 shares one page count between all open documents, so getPage fails
+        // once a shorter file is loaded. Take every page now, while the count is this file's.
+        const pages = await Promise.all(
+            Array.from({ length: document.numPages }, (_, index) => document.getPage(index + 1))
+        );
         return {
-            document,
+            pages,
             numPages: document.numPages,
             name: file.name,
             size: file.size,
@@ -33,13 +37,13 @@ export async function loadPdfInfo(file: File): Promise<PdfInfo> {
 
 /** Resolves to null when the document has no page with that number. */
 export async function renderPdfPage(
-    pdf: PDFDocumentProxy,
+    pdf: PdfInfo,
     pageNumber: number,
     scale: number,
     signal: AbortSignal
 ): Promise<RenderedPage | null> {
     if (pageNumber > pdf.numPages) return null;
-    const page = await pdf.getPage(pageNumber);
+    const page = pdf.pages[pageNumber - 1];
     signal.throwIfAborted();
     const base = page.getViewport({ scale: 1 });
     const maxScale = Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height));

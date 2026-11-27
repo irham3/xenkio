@@ -98,8 +98,8 @@ export function usePdfCompare() {
 
             // Pages are rendered and released one pair at a time to keep memory flat.
             for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
-                const a = await renderPdfPage(pdfA.document, pageNumber, DEFAULT_SCALE, run.signal);
-                const b = await renderPdfPage(pdfB.document, pageNumber, DEFAULT_SCALE, run.signal);
+                const a = await renderPdfPage(pdfA, pageNumber, DEFAULT_SCALE, run.signal);
+                const b = await renderPdfPage(pdfB, pageNumber, DEFAULT_SCALE, run.signal);
                 const { diffPercentage, diffImage } = await comparePages(a, b);
                 run.signal.throwIfAborted();
                 pages.push({
@@ -131,7 +131,7 @@ export function usePdfCompare() {
         async (side: 'a' | 'b', pageNumber: number, signal: AbortSignal): Promise<RenderedPage | null> => {
             const info = side === 'a' ? pdfA : pdfB;
             if (!info) return null;
-            return renderPdfPage(info.document, pageNumber, DEFAULT_SCALE, signal);
+            return renderPdfPage(info, pageNumber, DEFAULT_SCALE, signal);
         },
         [pdfA, pdfB]
     );

@@ -1,4 +1,4 @@
-import type { PDFDocumentProxy } from 'pdfjs-dist';
+import type { PDFPageProxy } from 'pdfjs-dist';
 
 export type CompareViewMode = 'ghost' | 'diff' | 'sidebyside';
 
@@ -12,7 +12,8 @@ export type CompareStatus =
     | 'error';
 
 export interface PdfInfo {
-    document: PDFDocumentProxy;
+    /** Fetched at load time; see loadPdfInfo. */
+    pages: PDFPageProxy[];
     numPages: number;
     name: string;
     size: number;

@@ -1,6 +1,4 @@
-// @ts-expect-error utif does not have types
 import UTIF from 'utif';
-// @ts-expect-error gif.js does not have types
 import GIF from 'gif.js';
 
 export async function convertToBmp(imageData: ImageData): Promise<Blob> {
@@ -104,8 +102,7 @@ export async function decodeTiffToPng(file: Blob): Promise<Blob> {
     const ifds = UTIF.decode(buffer);
     if (!ifds.length) throw new Error('No image found in TIFF file');
     UTIF.decodeImage(buffer, ifds[0]);
-    const width: number = ifds[0].width;
-    const height: number = ifds[0].height;
+    const { width, height } = ifds[0];
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -152,8 +149,7 @@ export async function convertToGif(canvas: HTMLCanvasElement, quality: number = 
 }
 
 export async function convertToSvg(imageData: ImageData, options: Record<string, unknown> = {}): Promise<Blob> {
-    // @ts-expect-error imagetracerjs does not have types
-    const ImageTracer = (await import('imagetracerjs')).default || (await import('imagetracerjs'));
+    const { default: ImageTracer } = await import('imagetracerjs');
 
     return new Promise((resolve, reject) => {
         try {

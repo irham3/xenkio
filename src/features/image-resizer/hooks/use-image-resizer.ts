@@ -2,7 +2,6 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { type Crop, type PixelCrop } from 'react-image-crop';
 import { toast } from 'sonner';
 import { ResizeConfig, ImageState, DEFAULT_RESIZE_CONFIG } from '../types';
-import { useDebounceEffect } from './use-debounce-effect';
 
 const EMPTY_IMAGE: ImageState = {
     src: null,
@@ -91,19 +90,17 @@ export function useImageResizer() {
     }, [imageState.originalWidth, imageState.originalHeight, completedCrop]);
 
     // A fresh crop (in natural pixels) becomes the new output size
-    useDebounceEffect(
-        () => {
-            if (completedCrop?.width && completedCrop?.height) {
-                setConfig(prev => ({
-                    ...prev,
-                    width: clampSide(completedCrop.width),
-                    height: clampSide(completedCrop.height)
-                }));
-            }
-        },
-        100,
-        [completedCrop],
-    );
+    useEffect(() => {
+        if (!completedCrop?.width || !completedCrop?.height) return;
+        const t = setTimeout(() => {
+            setConfig(prev => ({
+                ...prev,
+                width: clampSide(completedCrop.width),
+                height: clampSide(completedCrop.height)
+            }));
+        }, 100);
+        return () => clearTimeout(t);
+    }, [completedCrop]);
 
     // Function to generate the Final Output Blob for download
     const generateFinalImage = useCallback(async () => {
@@ -154,11 +151,8 @@ export function useImageResizer() {
     }, [config, completedCrop, imageState]);
 
     // Generate preview when config or crop changes (Live Preview)
-    useDebounceEffect(
-        async () => {
-            // If we are just starting or have no image, skip
-            // We also skip if we are strictly just initializing (previewUrl is null)
-            // But we want it to generate eventually.
+    useEffect(() => {
+        const t = setTimeout(async () => {
             if (!imageState.src || !imgRef.current) return;
 
             try {
@@ -172,10 +166,9 @@ export function useImageResizer() {
             } catch (e) {
                 console.error("Failed to generate preview", e);
             }
-        },
-        500,
-        [config, completedCrop, imageState.src]
-    );
+        }, 500);
+        return () => clearTimeout(t);
+    }, [imageState.src, generateFinalImage]);
 
     // Cleanup preview URL on unmount
     useEffect(() => {

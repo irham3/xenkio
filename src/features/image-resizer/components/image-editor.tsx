@@ -114,12 +114,15 @@ export function ImageEditor({
                         aspect={undefined} // Free crop by default
                         className="max-h-[600px]"
                     >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <Image
                             ref={imgRef}
                             alt="Image being cropped"
                             src={imageState.src}
-                            style={{ maxHeight: '600px', maxWidth: '100%', objectFit: 'contain' }}
+                            width={imageState.originalWidth}
+                            height={imageState.originalHeight}
+                            unoptimized
+                            loading="eager"
+                            style={{ width: 'auto', height: 'auto', maxHeight: '600px', maxWidth: '100%', objectFit: 'contain' }}
                         />
                     </ReactCrop>
                 ) : (

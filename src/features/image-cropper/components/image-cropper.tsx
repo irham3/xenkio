@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import ReactCrop, {
     centerCrop,
     makeAspectCrop,
@@ -247,14 +248,18 @@ export default function ImageCropper() {
                             aspect={aspect}
                             className="max-h-[600px]"
                         >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
+                            {/* width/height are required by next/image; w-auto h-auto keeps the natural size */}
+                            <Image
                                 ref={imgRef}
                                 alt={`${fileName} (crop area)`}
                                 src={imgSrc}
+                                width={0}
+                                height={0}
+                                unoptimized
+                                loading="eager"
                                 style={{ transform: `scale(${scale}) rotate(${rotate}deg)` }}
                                 onLoad={onImageLoad}
-                                className="max-w-full max-h-[600px] object-contain shadow-lg rounded-sm"
+                                className="w-auto h-auto max-w-full max-h-[600px] object-contain shadow-lg rounded-sm"
                             />
                         </ReactCrop>
                     </div>

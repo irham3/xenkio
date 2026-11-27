@@ -94,9 +94,10 @@ export default function JsonFormatterPage() {
                             <h2 className="text-2xl font-black text-gray-900 tracking-tight">Key Features</h2>
                             <div className="grid sm:grid-cols-2 gap-4">
                                 {[
-                                    { title: 'Live Validation', desc: 'Automatic syntax checking as you type.' },
+                                    { title: 'Live Validation', desc: 'Syntax errors are reported with line and column as you type.' },
                                     { title: 'Custom Spacing', desc: 'Adjust indentation (2, 4, or 8 spaces).' },
                                     { title: 'Auto-Sort Keys', desc: 'Alphabetically sort JSON keys.' },
+                                    { title: 'Exact Numbers', desc: 'Big integers and long decimals are kept digit for digit.' },
                                     { title: 'One-Click Copy', desc: 'Instantly copy result to clipboard.' }
                                 ].map((f, i) => (
                                     <div key={i} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">

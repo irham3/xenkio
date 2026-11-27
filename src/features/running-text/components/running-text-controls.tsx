@@ -16,7 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import type { RunningTextConfig, BlinkMode } from '../types';
+import type { RunningTextConfig } from '../types';
 import { FONT_FAMILY_IDS, STROBE_INTERVAL, SWAP_INTERVAL } from '../lib/config';
 import { hasFlashing } from '../lib/motion';
 
@@ -29,6 +29,8 @@ const STROBE_MODES = [
     { value: 'off', label: 'Off' },
     { value: 'custom', label: 'On' },
 ] as const;
+
+const BLINK_MODES = ['off', 'slow', 'medium', 'fast'] as const;
 
 const STROBE_PRESETS = [
     { label: 'Ambulance', strobeColor1: '#ff0000', strobeColor2: '#ffffff', strobeSpeed: 200 },
@@ -334,7 +336,7 @@ export function RunningTextControls({
             <div className="space-y-2">
                 <Label className="text-sm font-semibold text-gray-700">Blink Effect</Label>
                 <div className="grid grid-cols-4 gap-1.5">
-                    {(['off', 'slow', 'medium', 'fast'] as BlinkMode[]).map((mode) => (
+                    {BLINK_MODES.map((mode) => (
                         <button
                             key={mode}
                             onClick={() => updateConfig({ blinkMode: mode })}

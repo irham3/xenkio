@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowsOut, ArrowsIn, Pause, Play, Warning } from '@phosphor-icons/react/dist/ssr';
-import { useShortcuts } from '@/features/timer/lib/shortcuts';
+import { keepFocusOnClick, useShortcuts } from '@/features/timer/lib/shortcuts';
 import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
 import { useWakeLock } from '@/features/timer/lib/use-wake-lock';
 import { cn } from '@/lib/utils';
@@ -85,6 +85,7 @@ export function RunningTextDisplay({ config, playback }: RunningTextDisplayProps
     return (
         <div
             ref={containerRef}
+            onMouseDown={keepFocusOnClick}
             className={cn(
                 'overflow-hidden flex items-center select-none w-full',
                 isPseudo ? 'fixed inset-0 z-[100]' : 'relative',

@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { Fragment, useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
+import { formatWarning } from '../lib/review';
 import type { DataRow, DataCheckerStats } from '../types';
 import { CheckCircle, XCircle, CaretLeft, CaretRight, SkipForward, Pencil, FloppyDisk, ArrowCounterClockwise, Warning, Clock } from '@phosphor-icons/react/dist/ssr';
 
@@ -15,7 +16,8 @@ interface ReviewCardProps {
     onGoToNext: () => void;
     onGoToPrev: () => void;
     onGoToNextUnchecked: () => void;
-    onUpdateValue: (newValue: string) => void;
+    headers: string[] | null;
+    onUpdateValue: (value: string, cells?: string[]) => void;
     onUndo: () => void;
     canUndo: boolean;
     onMarkRemainingAsValid: () => void;
@@ -30,11 +32,29 @@ const QUICK_TAGS = [
     "Incomplete",
 ];
 
-const PATTERNS = {
-    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-    phone: /^(\+?\d{1,4}[-.\s]?)?\(?\d{1,3}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9}$/,
-    url: /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/,
-};
+function playTone(from: number, to: number, volume: number, seconds: number) {
+    try {
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(from, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(to, ctx.currentTime + seconds / 3);
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + seconds);
+        // Browsers cap the number of open audio contexts.
+        osc.onended = () => void ctx.close();
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + seconds);
+    } catch {
+        // Silently ignore if Web Audio API is not available
+    }
+}
+
+const playSuccessSound = () => playTone(440, 480, 0.12, 0.25);
+const playErrorSound = () => playTone(300, 180, 0.1, 0.1);
 
 export function ReviewCard({
     currentRow,
@@ -46,6 +66,7 @@ export function ReviewCard({
     onGoToNext,
     onGoToPrev,
     onGoToNextUnchecked,
+    headers,
     onUpdateValue,
     onUndo,
     canUndo,
@@ -56,118 +77,66 @@ export function ReviewCard({
     const commentInputRef = useRef<HTMLTextAreaElement>(null);
     const cardRef = useRef<HTMLDivElement>(null);
     const editInputRef = useRef<HTMLInputElement>(null);
-    const prevRowIdRef = useRef<string | undefined>(undefined);
 
     const [isEditingValue, setIsEditingValue] = useState(false);
-    const [editValueText, setEditValueText] = useState('');
+    const [draft, setDraft] = useState<string[]>([]);
 
-    // Reset comment mode when row changes (using ref comparison during render)
-    const currentRowId = currentRow?.id;
-    if (currentRowId !== prevRowIdRef.current) {
-        prevRowIdRef.current = currentRowId;
-        if (isCommentMode) setIsCommentMode(false);
-        if (isEditingValue) setIsEditingValue(false);
-        if (commentText) setCommentText('');
-        setEditValueText(currentRow?.value || '');
-    }
-
-    // Focus card or comment input based on mode
+    // Focus card or comment input based on mode. The parent remounts this card for every row.
     useEffect(() => {
-        if (isCommentMode && commentInputRef.current) {
-            commentInputRef.current.focus();
-        } else if (isEditingValue && editInputRef.current) {
-            editInputRef.current.focus();
-        } else if (!isCommentMode && !isEditingValue && cardRef.current) {
-            cardRef.current.focus();
-        }
-    }, [currentRowId, isCommentMode, isEditingValue]);
+        if (isCommentMode) commentInputRef.current?.focus();
+        else if (isEditingValue) editInputRef.current?.focus();
+        else cardRef.current?.focus({ preventScroll: true });
+    }, [isCommentMode, isEditingValue]);
 
     const handleStartEditing = useCallback(() => {
-        setEditValueText(currentRow?.value || '');
+        if (!currentRow) return;
+        setDraft(currentRow.cells ?? [currentRow.value]);
         setIsEditingValue(true);
-    }, [currentRow?.value]);
-
-    const playSuccessSound = useCallback(() => {
-        try {
-            const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(440, ctx.currentTime);       // A4 — warm, neutral
-            osc.frequency.exponentialRampToValueAtTime(480, ctx.currentTime + 0.05); // slight rise
-            gain.gain.setValueAtTime(0.12, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);  // longer fade = premium feel
-            osc.start(ctx.currentTime);
-            osc.stop(ctx.currentTime + 0.25);
-        } catch {
-            // Silently ignore if Web Audio API is not available
-        }
-    }, []);
-
-    const playErrorSound = useCallback(() => {
-        try {
-            const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(300, ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.08);
-            gain.gain.setValueAtTime(0.1, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-            osc.start(ctx.currentTime);
-            osc.stop(ctx.currentTime + 0.1);
-        } catch {
-            // Silently ignore if Web Audio API is not available
-        }
-    }, []);
+    }, [currentRow]);
 
     const handleMarkValid = useCallback(() => {
         playSuccessSound();
         onMarkValid();
-    }, [playSuccessSound, onMarkValid]);
+    }, [onMarkValid]);
 
     const handleSaveEdit = useCallback(() => {
-        if (editValueText.trim() && editValueText !== currentRow?.value) {
-            onUpdateValue(editValueText.trim());
+        const cells = draft.map((cell) => cell.trim());
+        const value = cells.filter(Boolean).join(' | ');
+        if (value && value !== currentRow?.value) {
+            onUpdateValue(value, currentRow?.cells ? cells : undefined);
         }
         setIsEditingValue(false);
-    }, [editValueText, currentRow?.value, onUpdateValue]);
+    }, [draft, currentRow, onUpdateValue]);
 
     const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
         if (isCommentMode || isEditingValue) return; // Let inputs handle their own keys
 
-        if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey) {
+        const key = e.key.toLowerCase();
+        const hasCommand = e.ctrlKey || e.metaKey;
+        const run = (action: () => void) => {
             e.preventDefault();
-            handleMarkValid();
+            action();
+        };
+
+        if (hasCommand && key === 'z') {
+            if (canUndo) run(onUndo);
+            return;
         }
-        if (e.key === 'Enter' && e.ctrlKey && e.shiftKey) {
-            e.preventDefault();
-            onMarkRemainingAsValid();
+        if (hasCommand && e.shiftKey && key === 'enter') {
+            run(onMarkRemainingAsValid);
+            return;
         }
-        if (e.key === 'ArrowRight' || e.key === 'j') {
-            e.preventDefault();
-            onGoToNext();
-        }
-        if (e.key === 'ArrowLeft' || e.key === 'k') {
-            e.preventDefault();
-            onGoToPrev();
-        }
-        if (e.key === 'n' || e.key === 'N') {
-            e.preventDefault();
-            onGoToNextUnchecked();
-        }
-        if (e.key === 'e' || e.key === 'E') {
-            e.preventDefault();
-            handleStartEditing();
-        }
-        if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) {
-            e.preventDefault();
-            if (canUndo) onUndo();
-        }
+        if (hasCommand || e.altKey) return; // leave browser shortcuts alone
+
+        if (key === 'enter' || key === ' ') {
+            // A focused button handles its own activation.
+            if (!(e.target instanceof HTMLButtonElement)) run(handleMarkValid);
+        } else if (key === 'v') run(handleMarkValid);
+        else if (key === 'x') run(() => setIsCommentMode(true));
+        else if (key === 'arrowright' || key === 'j') run(onGoToNext);
+        else if (key === 'arrowleft' || key === 'k') run(onGoToPrev);
+        else if (key === 'n') run(onGoToNextUnchecked);
+        else if (key === 'e') run(handleStartEditing);
     }, [isCommentMode, isEditingValue, handleMarkValid, onGoToNext, onGoToPrev, onGoToNextUnchecked, handleStartEditing, onUndo, canUndo, onMarkRemainingAsValid]);
 
     const handleInvalidSubmit = useCallback(() => {
@@ -175,7 +144,7 @@ export function ReviewCard({
         onMarkInvalid(commentText);
         setCommentText('');
         setIsCommentMode(false);
-    }, [commentText, onMarkInvalid, playErrorSound]);
+    }, [commentText, onMarkInvalid]);
 
     const handleCommentKeyDown = useCallback((e: React.KeyboardEvent) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -196,23 +165,10 @@ export function ReviewCard({
         }
         if (e.key === 'Escape') {
             setIsEditingValue(false);
-            setEditValueText(currentRow?.value || '');
-            cardRef.current?.focus();
         }
-    }, [handleSaveEdit, currentRow?.value]);
+    }, [handleSaveEdit]);
 
-    const patternWarning = useMemo(() => {
-        if (!currentRow) return null;
-        const val = currentRow.value;
-        const isEmail = val.includes('@');
-        const isUrl = val.includes('http') || val.includes('.com') || val.includes('.id');
-        const isPhone = /[\d+]{5,}/.test(val);
-
-        if (isEmail && !PATTERNS.email.test(val)) return "Potential invalid email format";
-        if (isUrl && !PATTERNS.url.test(val)) return "Potential invalid URL format";
-        if (isPhone && !PATTERNS.phone.test(val)) return "Potential invalid phone format";
-        return null;
-    }, [currentRow]);
+    const patternWarning = currentRow ? formatWarning(currentRow.value) : null;
 
     if (!currentRow) {
         return (
@@ -243,6 +199,7 @@ export function ReviewCard({
                     <button
                         onClick={onGoToPrev}
                         disabled={isFirst}
+                        aria-label="Previous item"
                         className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                         <CaretLeft className="w-5 h-5"  weight="duotone"/>
@@ -253,6 +210,7 @@ export function ReviewCard({
                     <button
                         onClick={onGoToNext}
                         disabled={isLast}
+                        aria-label="Next item"
                         className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                         <CaretRight className="w-5 h-5"  weight="duotone"/>
@@ -317,14 +275,24 @@ export function ReviewCard({
                 <div className="px-8 pt-10 pb-6">
                     {isEditingValue ? (
                         <div className="flex flex-col gap-3 animate-in fade-in duration-200">
-                            <input
-                                ref={editInputRef}
-                                type="text"
-                                value={editValueText}
-                                onChange={(e) => setEditValueText(e.target.value)}
-                                onKeyDown={handleEditKeyDown}
-                                className="text-2xl md:text-3xl font-semibold text-gray-900 leading-relaxed bg-white border-2 border-primary-300 rounded-xl px-4 py-2 outline-none focus:ring-4 focus:ring-primary-100 transition-all w-full"
-                            />
+                            {draft.map((cell, i) => (
+                                <label key={i} className="flex flex-col gap-1">
+                                    <span className={cn("text-xs font-semibold text-gray-500", !currentRow.cells && "sr-only")}>
+                                        {currentRow.cells ? headers?.[i] : 'Item value'}
+                                    </span>
+                                    <input
+                                        ref={i === 0 ? editInputRef : undefined}
+                                        type="text"
+                                        value={cell}
+                                        onChange={(e) => setDraft(draft.map((old, j) => (j === i ? e.target.value : old)))}
+                                        onKeyDown={handleEditKeyDown}
+                                        className={cn(
+                                            "font-semibold text-gray-900 leading-relaxed bg-white border-2 border-primary-300 rounded-xl px-4 py-2 outline-none focus:ring-4 focus:ring-primary-100 transition-all w-full",
+                                            currentRow.cells ? "text-base" : "text-2xl md:text-3xl",
+                                        )}
+                                    />
+                                </label>
+                            ))}
                             <div className="flex gap-2">
                                 <button
                                     onClick={handleSaveEdit}
@@ -342,13 +310,25 @@ export function ReviewCard({
                         </div>
                     ) : (
                         <div className="group relative">
-                            <p className="text-2xl md:text-3xl font-semibold text-gray-900 leading-relaxed wrap-break-word pr-12">
-                                {currentRow.value}
-                            </p>
+                            {currentRow.cells ? (
+                                <dl className="grid sm:grid-cols-[minmax(0,12rem)_1fr] gap-x-4 gap-y-2 pr-12">
+                                    {currentRow.cells.map((cell, i) => (
+                                        <Fragment key={i}>
+                                            <dt className="text-sm text-gray-500 wrap-break-word">{headers?.[i]}</dt>
+                                            <dd className="text-lg font-semibold text-gray-900 whitespace-pre-wrap wrap-break-word">{cell || <span className="font-normal text-gray-400">Empty</span>}</dd>
+                                        </Fragment>
+                                    ))}
+                                </dl>
+                            ) : (
+                                <p className="text-2xl md:text-3xl font-semibold text-gray-900 leading-relaxed wrap-break-word pr-12">
+                                    {currentRow.value}
+                                </p>
+                            )}
                             <button
                                 onClick={handleStartEditing}
-                                className="absolute top-0 right-0 p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                                className="absolute top-0 right-0 p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all md:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                                 title="Edit value"
+                                aria-label="Edit value"
                             >
                                 <Pencil className="w-5 h-5"  weight="duotone"/>
                             </button>
@@ -398,7 +378,8 @@ export function ReviewCard({
                                 )}
                             >
                                 <XCircle className="w-5 h-5"  weight="duotone"/>
-                                Invalid — Add Comment
+                                Invalid: add comment
+                                <kbd className="ml-1 px-2 py-0.5 bg-red-50 rounded text-xs font-mono">X</kbd>
                             </button>
                         </div>
                     ) : (
@@ -410,6 +391,7 @@ export function ReviewCard({
                                     value={commentText}
                                     onChange={(e) => setCommentText(e.target.value)}
                                     onKeyDown={handleCommentKeyDown}
+                                    aria-label="Comment"
                                     placeholder="What's wrong with this data? (optional)"
                                     rows={2}
                                     className="w-full px-4 py-3 text-sm bg-white border-2 border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-300/50 focus:border-red-300 transition-all resize-none placeholder:text-gray-400"
@@ -422,7 +404,8 @@ export function ReviewCard({
                                     <button
                                         key={tag}
                                         onClick={() => {
-                                            onMarkInvalid(tag);
+                                            playErrorSound();
+                                            onMarkInvalid(commentText.trim() ? `${tag}: ${commentText.trim()}` : tag);
                                         }}
                                         className="px-2.5 py-1 text-[10px] font-bold bg-white border border-red-100 text-red-500 hover:bg-red-500 hover:text-white rounded-full transition-all"
                                     >
@@ -461,7 +444,8 @@ export function ReviewCard({
             {!isCommentMode && (
                 <div className="flex items-center justify-center gap-4 mt-4">
                     <p className="text-[11px] text-gray-400 text-center flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-                        <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">Enter/Space</kbd> Valid</span>
+                        <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">Enter/Space/V</kbd> Valid</span>
+                        <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">X</kbd> Invalid</span>
                         <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">Ctrl+Shift+Enter</kbd> Valid All</span>
                         <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">E</kbd> Edit</span>
                         <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">Ctrl+Z</kbd> Undo</span>

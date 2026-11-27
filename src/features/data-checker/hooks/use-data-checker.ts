@@ -1,7 +1,10 @@
 'use client';
 
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCallback, useMemo, useEffect, useRef } from 'react';
+import { parseTable, toSpreadsheetText } from '@/features/data-verifier/lib/table';
+import { usePersistentState } from '@/features/data-verifier/lib/storage';
+import { exportMatrix, nextIndexAfter, undoLast, updateRows } from '../lib/review';
+import { isCheckerState } from '../lib/saved-state';
 import type { DataRow, DataCheckerState, DataCheckerStats, RowStatus } from '../types';
 
 function generateId(): string {
@@ -10,46 +13,26 @@ function generateId(): string {
 
 const EMPTY_STATE: DataCheckerState = {
     rows: [],
-    rawInput: '',
+    headers: null,
     currentIndex: 0,
     history: [],
 };
 
-export function useDataChecker() {
-    const [savedState, setSavedState, removeSavedState] = useLocalStorage<DataCheckerState>(
-        'xenkio-data-checker-state',
-        EMPTY_STATE
-    );
+function toRow(value: string, index: number, cells?: string[]): DataRow {
+    return { id: generateId(), index, value, cells, status: 'unchecked', comment: '', timeSpentMs: 0 };
+}
 
-    // Initial state is just a skeleton, the real data comes from localStorage after mount
-    const [state, setState] = useState<DataCheckerState>(EMPTY_STATE);
-    const [isMounted, setIsMounted] = useState(false);
+export function useDataChecker() {
+    const [state, setState] = usePersistentState('xenkio-data-checker-state', EMPTY_STATE, isCheckerState);
 
     // Timer refs
-    const lastTickRef = useRef<number>(0);
-    const lastActionTimeRef = useRef<number>(0);
-
-    // Initial mount sync: once client loads, pull from localStorage
-    useEffect(() => {
-        setIsMounted(true);
-        lastTickRef.current = Date.now();
-        lastActionTimeRef.current = Date.now();
-        if (savedState && savedState !== EMPTY_STATE) {
-            // Merge with EMPTY_STATE to ensure new fields like 'history' exist even for old saved data
-            setState({ ...EMPTY_STATE, ...savedState, history: savedState.history ?? [] });
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []); // Only on mount — intentionally ignoring savedState to avoid infinite loop
-
-    // Sync local state → localStorage (only after mount and when state changes)
-    useEffect(() => {
-        if (!isMounted) return;
-        setSavedState(state);
-    }, [state, setSavedState, isMounted]);
+    const lastTickRef = useRef(0);
+    const lastActionTimeRef = useRef(0);
 
     // Track active time per row
     useEffect(() => {
-        if (!isMounted) return;
+        lastTickRef.current = Date.now();
+        lastActionTimeRef.current = Date.now();
 
         const handleActivity = () => {
             lastActionTimeRef.current = Date.now();
@@ -68,17 +51,12 @@ export function useDataChecker() {
             if (now - lastActionTimeRef.current > 30000) return; // Stop counting if AFK for 30s
 
             setState((prev) => {
-                if (prev.rows.length === 0 || prev.currentIndex < 0 || prev.currentIndex >= prev.rows.length) return prev;
+                const current = prev.rows[prev.currentIndex];
                 // If all done, stop counting
-                const hasUnchecked = prev.rows.some(r => r.status === 'unchecked');
-                if (!hasUnchecked) return prev;
+                if (!current || !prev.rows.some(r => r.status === 'unchecked')) return prev;
 
                 const newRows = [...prev.rows];
-                const current = newRows[prev.currentIndex];
-                newRows[prev.currentIndex] = {
-                    ...current,
-                    timeSpentMs: (current.timeSpentMs || 0) + elapsed
-                };
+                newRows[prev.currentIndex] = { ...current, timeSpentMs: (current.timeSpentMs || 0) + elapsed };
                 return { ...prev, rows: newRows };
             });
         }, 1000);
@@ -89,20 +67,7 @@ export function useDataChecker() {
             window.removeEventListener('keydown', handleActivity);
             window.removeEventListener('click', handleActivity);
         };
-    }, [isMounted]);
-
-    // Warn before unload if there's checked progress
-    useEffect(() => {
-        const hasProgress = state.rows.length > 0 && state.rows.some((r) => r.status !== 'unchecked');
-        if (!hasProgress) return;
-
-        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-            e.preventDefault();
-        };
-
-        window.addEventListener('beforeunload', handleBeforeUnload);
-        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-    }, [state.rows]);
+    }, [setState]);
 
     const stats: DataCheckerStats = useMemo(() => {
         const total = state.rows.length;
@@ -119,7 +84,8 @@ export function useDataChecker() {
         }
 
         const checked = valid + invalid;
-        const progress = total > 0 ? Math.round((checked / total) * 100) : 0;
+        // Floor, so 100% only ever means every item has been reviewed.
+        const progress = total > 0 ? Math.floor((checked / total) * 100) : 0;
 
         const averageTimeMs = checked > 0 ? totalTimeMs / checked : 0;
         const estimatedTimeRemainingMs = unchecked > 0 ? averageTimeMs * unchecked : 0;
@@ -127,193 +93,74 @@ export function useDataChecker() {
         return { total, checked, valid, invalid, unchecked, progress, totalTimeMs, averageTimeMs, estimatedTimeRemainingMs };
     }, [state.rows]);
 
-    const currentRow = useMemo(() => {
-        return state.rows[state.currentIndex] ?? null;
-    }, [state.rows, state.currentIndex]);
+    const currentRow = state.rows[state.currentIndex] ?? null;
 
-    const addToHistory = useCallback((row: DataRow) => {
-        setState(prev => ({
-            ...prev,
-            history: [...prev.history, { ...row }].slice(-20) // Keep last 20 actions
-        }));
-    }, []);
+    /** Returns false when the input holds nothing to review. */
+    const loadData = useCallback((input: string, hasHeader: boolean): boolean => {
+        let headers: string[] | null = null;
+        let rows: DataRow[];
+        if (hasHeader) {
+            const table = parseTable(input);
+            headers = table.headers;
+            rows = table.rows.map((record, index) => {
+                const cells = table.headers.map((header) => record[header].trim());
+                return toRow(cells.filter(Boolean).join(' | '), index, cells);
+            });
+        } else {
+            rows = input.split(/\r\n|\r|\n/).filter((line) => line.trim()).map((line, index) => toRow(line.trim(), index));
+        }
+        if (rows.length === 0) return false;
+        setState({ rows, headers, currentIndex: 0, history: [] });
+        return true;
+    }, [setState]);
 
-    const undo = useCallback(() => {
-        setState(prev => {
-            if (prev.history.length === 0) return prev;
-
-            const lastAction = prev.history[prev.history.length - 1];
-            const newHistory = prev.history.slice(0, -1);
-
-            const newRows = prev.rows.map(row =>
-                row.id === lastAction.id ? { ...row, ...lastAction } : row
-            );
-
-            // Optionally move to the undone item's index
-            const undoneIndex = lastAction.index ?? prev.currentIndex;
-
-            return {
-                ...prev,
-                rows: newRows,
-                currentIndex: undoneIndex,
-                history: newHistory
-            };
-        });
-    }, []);
-
-    const loadData = useCallback((rawInput: string) => {
-        const lines = rawInput.split('\n').filter((line) => line.trim().length > 0);
-        const rows: DataRow[] = lines.map((line, idx) => ({
-            id: generateId(),
-            index: idx,
-            value: line.trim(),
-            status: 'unchecked' as RowStatus,
-            comment: '',
-            timeSpentMs: 0,
-        }));
-
-        setState({ rows, rawInput, currentIndex: 0, history: [] });
-    }, []);
-
-    const markCurrentValid = useCallback(() => {
-        const rowToSave = state.rows[state.currentIndex];
-        if (rowToSave) addToHistory(rowToSave);
-
+    const markCurrent = useCallback((status: RowStatus, comment: string) => {
         setState((prev) => {
-            const newRows = prev.rows.map((row, idx) =>
-                idx === prev.currentIndex ? { ...row, status: 'valid' as RowStatus } : row
-            );
-            const nextUnchecked = newRows.findIndex((r, idx) => idx > prev.currentIndex && r.status === 'unchecked');
-            const nextIndex = nextUnchecked !== -1 ? nextUnchecked : Math.min(prev.currentIndex + 1, prev.rows.length - 1);
-            return { ...prev, rows: newRows, currentIndex: nextIndex };
+            const next = updateRows(prev, (_, index) => index === prev.currentIndex, { status, comment });
+            return { ...next, currentIndex: nextIndexAfter(next.rows, prev.currentIndex) };
         });
-    }, [state.rows, state.currentIndex, addToHistory]);
+    }, [setState]);
 
-    const markCurrentInvalid = useCallback((comment: string) => {
-        const rowToSave = state.rows[state.currentIndex];
-        if (rowToSave) addToHistory(rowToSave);
-
-        setState((prev) => {
-            const newRows = prev.rows.map((row, idx) =>
-                idx === prev.currentIndex ? { ...row, status: 'invalid' as RowStatus, comment } : row
-            );
-            const nextUnchecked = newRows.findIndex((r, idx) => idx > prev.currentIndex && r.status === 'unchecked');
-            const nextIndex = nextUnchecked !== -1 ? nextUnchecked : Math.min(prev.currentIndex + 1, prev.rows.length - 1);
-            return { ...prev, rows: newRows, currentIndex: nextIndex };
-        });
-    }, [state.rows, state.currentIndex, addToHistory]);
+    const markCurrentValid = useCallback(() => markCurrent('valid', ''), [markCurrent]);
+    const markCurrentInvalid = useCallback((comment: string) => markCurrent('invalid', comment), [markCurrent]);
 
     const markRemainingAsValid = useCallback(() => {
-        // Find all unchecked rows after the current one
-        const rowsToSave = state.rows.filter((r, idx) => idx >= state.currentIndex && r.status === 'unchecked');
-        if (rowsToSave.length > 0) {
-            // we could save all to history, but for simplicity let's just save the current one if its unchecked
-            const current = state.rows[state.currentIndex];
-            if (current && current.status === 'unchecked') addToHistory(current);
-        }
-
         setState((prev) => {
-            const newRows = prev.rows.map((row, idx) =>
-                idx >= prev.currentIndex && row.status === 'unchecked'
-                    ? { ...row, status: 'valid' as RowStatus }
-                    : row
-            );
-            return {
-                ...prev,
-                rows: newRows,
-                currentIndex: newRows.length - 1 // Move to the end
-            };
+            const next = updateRows(prev, (row, index) => index >= prev.currentIndex && row.status === 'unchecked', { status: 'valid' });
+            return { ...next, currentIndex: next.rows.length - 1 };
         });
-    }, [state.rows, state.currentIndex, addToHistory]);
+    }, [setState]);
 
-    const setRowStatus = useCallback((rowId: string, status: RowStatus, comment?: string) => {
-        const rowToSave = state.rows.find(r => r.id === rowId);
-        if (rowToSave) addToHistory(rowToSave);
+    const setRowStatus = useCallback((rowId: string, status: RowStatus, comment = '') => {
+        setState((prev) => updateRows(prev, (row) => row.id === rowId, { status, comment }));
+    }, [setState]);
 
-        setState((prev) => ({
-            ...prev,
-            rows: prev.rows.map((row) =>
-                row.id === rowId ? { ...row, status, comment: comment ?? row.comment } : row
-            ),
-        }));
-    }, [state.rows, addToHistory]);
+    const goTo = useCallback((target: (prev: DataCheckerState) => number) => {
+        setState((prev) => ({ ...prev, currentIndex: Math.max(0, Math.min(target(prev), prev.rows.length - 1)) }));
+    }, [setState]);
 
-    const goToIndex = useCallback((index: number) => {
-        setState((prev) => ({
-            ...prev,
-            currentIndex: Math.max(0, Math.min(index, prev.rows.length - 1)),
-        }));
-    }, []);
-
-    const goToNext = useCallback(() => {
-        setState((prev) => ({
-            ...prev,
-            currentIndex: Math.min(prev.currentIndex + 1, prev.rows.length - 1),
-        }));
-    }, []);
-
-    const goToPrev = useCallback(() => {
-        setState((prev) => ({
-            ...prev,
-            currentIndex: Math.max(prev.currentIndex - 1, 0),
-        }));
-    }, []);
-
+    const goToIndex = useCallback((index: number) => goTo(() => index), [goTo]);
+    const goToNext = useCallback(() => goTo((prev) => prev.currentIndex + 1), [goTo]);
+    const goToPrev = useCallback(() => goTo((prev) => prev.currentIndex - 1), [goTo]);
     const goToNextUnchecked = useCallback(() => {
-        setState((prev) => {
-            const nextUnchecked = prev.rows.findIndex((r, idx) => idx > prev.currentIndex && r.status === 'unchecked');
-            if (nextUnchecked !== -1) {
-                return { ...prev, currentIndex: nextUnchecked };
-            }
-            const firstUnchecked = prev.rows.findIndex((r) => r.status === 'unchecked');
-            if (firstUnchecked !== -1) {
-                return { ...prev, currentIndex: firstUnchecked };
-            }
-            return prev;
-        });
-    }, []);
+        goTo((prev) => (prev.rows.some((r) => r.status === 'unchecked') ? nextIndexAfter(prev.rows, prev.currentIndex) : prev.currentIndex));
+    }, [goTo]);
 
     const resetAll = useCallback(() => {
-        setState((prev) => ({
-            ...prev,
-            rows: prev.rows.map((row) => ({ ...row, status: 'unchecked', comment: '' })),
-            currentIndex: 0,
-        }));
-    }, []);
+        setState((prev) => ({ ...updateRows(prev, () => true, { status: 'unchecked', comment: '' }), currentIndex: 0 }));
+    }, [setState]);
 
-    const clearAll = useCallback(() => {
-        setState(EMPTY_STATE);
-        removeSavedState();
-    }, [removeSavedState]);
+    const clearAll = useCallback(() => setState(EMPTY_STATE), [setState]);
 
-    const updateRowValue = useCallback((index: number, newValue: string) => {
-        const rowToSave = state.rows[index];
-        if (rowToSave) addToHistory(rowToSave);
+    const updateRowValue = useCallback((index: number, value: string, cells?: string[]) => {
+        setState((prev) => updateRows(prev, (_, i) => i === index, cells ? { value, cells } : { value }));
+    }, [setState]);
 
-        setState((prev) => ({
-            ...prev,
-            rows: prev.rows.map((row, idx) =>
-                idx === index ? { ...row, value: newValue } : row
-            ),
-        }));
-    }, [state.rows, addToHistory]);
+    const undo = useCallback(() => setState(undoLast), [setState]);
 
-    const exportAsCSV = useCallback((): string => {
-        const headerLine = 'Data,Status,Comment,Time Spent (ms)';
-        const dataLines = state.rows.map((row) => {
-            const value = row.value.includes(',') || row.value.includes('"')
-                ? `"${row.value.replace(/"/g, '""')}"`
-                : row.value;
-            const comment = row.comment.includes(',') || row.comment.includes('"')
-                ? `"${row.comment.replace(/"/g, '""')}"`
-                : row.comment;
-            return `${value},${row.status},${comment},${Math.round(row.timeSpentMs || 0)}`;
-        });
-        return [headerLine, ...dataLines].join('\n');
-    }, [state.rows]);
+    const exportAsCSV = useCallback((): string => toSpreadsheetText(exportMatrix(state)), [state]);
 
-    const nextUncheckedIndex = state.rows.findIndex((r, idx) => idx > state.currentIndex && r.status === 'unchecked');
-    const nextRow = nextUncheckedIndex !== -1 ? state.rows[nextUncheckedIndex] : null;
+    const nextRow = state.rows.find((r, idx) => idx > state.currentIndex && r.status === 'unchecked') ?? null;
 
     return {
         state,

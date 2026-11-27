@@ -22,6 +22,8 @@ async function main() {
   }
   assert.deepEqual(verifyChecksum('0'.repeat(40), sums), { status: 'mismatch', algorithm: 'SHA1' });
   assert.deepEqual(verifyChecksum('abc', sums), { status: 'unrecognized' });
+  // A matching MD5 must not hide a wrong SHA-256.
+  assert.deepEqual(verifyChecksum(`${'0'.repeat(64)} ${sums.MD5}`, sums), { status: 'mismatch', algorithm: 'SHA256' });
 
   const aborted = new AbortController();
   aborted.abort();

@@ -53,14 +53,12 @@ export type Verification =
     | { status: 'unrecognized' };
 
 export function verifyChecksum(expected: string, checksums: Checksums): Verification {
-    // Longest first, so a short hex word in a file name never wins over the real hash.
-    const candidates = findHashCandidates(expected).sort((a, b) => b.length - a.length);
-    for (const candidate of candidates) {
-        const found = CHECKSUM_ALGORITHMS.find((a) => checksums[a.id] === candidate);
-        if (found) return { status: 'match', algorithm: found.id };
-    }
-    const closest = CHECKSUM_ALGORITHMS.find((a) => a.hexLength === candidates[0]?.length);
-    return closest ? { status: 'mismatch', algorithm: closest.id } : { status: 'unrecognized' };
+    const candidates = findHashCandidates(expected);
+    // Only the longest hash present counts, so a weaker one can never rescue a failed stronger one.
+    const length = Math.max(0, ...candidates.map((candidate) => candidate.length));
+    const algorithm = CHECKSUM_ALGORITHMS.find((a) => a.hexLength === length)?.id;
+    if (!algorithm) return { status: 'unrecognized' };
+    return { status: candidates.includes(checksums[algorithm]) ? 'match' : 'mismatch', algorithm };
 }
 
 export function formatFileSize(bytes: number): string {

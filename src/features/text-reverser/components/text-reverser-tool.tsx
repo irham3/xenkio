@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { Copy, Check, Trash, TextT, ArrowsLeftRight, ArrowsDownUp, TextAa, ListNumbers, Play } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-
-type ReversalMode = 'characters' | 'words' | 'word-order' | 'lines' | 'line-order';
+import { countWords } from '@/features/word-counter/lib/text-stats';
+import { applyReversal, type ReversalMode } from '../lib/reverse-text';
 
 interface ModeOption {
   id: ReversalMode;
@@ -24,50 +24,25 @@ const MODES: ModeOption[] = [
   { id: 'line-order', label: 'Line Order', description: 'Reverse line order', icon: <ArrowsDownUp className="w-4 h-4"  weight="duotone"/> },
 ];
 
-function reverseString(str: string): string {
-  return [...str].reverse().join('');
-}
-
-function applyReversal(text: string, mode: ReversalMode): string {
-  if (!text) return '';
-
-  switch (mode) {
-    case 'characters':
-      return reverseString(text);
-    case 'words':
-      return text.replace(/\S+/g, (word) => reverseString(word));
-    case 'word-order':
-      return text
-        .split('\n')
-        .map((line) => line.split(/(\s+)/).reverse().join(''))
-        .join('\n');
-    case 'lines':
-      return text
-        .split('\n')
-        .map((line) => reverseString(line))
-        .join('\n');
-    case 'line-order':
-      return text.split('\n').reverse().join('\n');
-  }
-}
-
 export function TextReverserTool() {
   const [input, setInput] = useState('');
   const [mode, setMode] = useState<ReversalMode>('characters');
   const [copied, setCopied] = useState(false);
 
-  const [output, setOutput] = useState('');
+  // `source` changes only on Reverse; switching mode re-applies it.
+  const [source, setSource] = useState('');
+  const output = useMemo(() => applyReversal(source, mode), [source, mode]);
 
   const handleReverse = useCallback(() => {
     if (!input.trim()) {
       toast.error('Please enter some text first');
       return;
     }
-    setOutput(applyReversal(input, mode));
-  }, [input, mode]);
+    setSource(input);
+  }, [input]);
 
   const charCount = input.length;
-  const wordCount = input.trim() ? input.trim().split(/\s+/).length : 0;
+  const wordCount = countWords(input);
   const lineCount = input ? input.split('\n').length : 0;
 
   const handleCopy = useCallback(async () => {
@@ -84,7 +59,7 @@ export function TextReverserTool() {
 
   const handleClear = useCallback(() => {
     setInput('');
-    setOutput('');
+    setSource('');
   }, []);
 
   return (
@@ -98,6 +73,9 @@ export function TextReverserTool() {
               <button
                 key={m.id}
                 onClick={() => setMode(m.id)}
+                aria-label={m.label}
+                aria-pressed={mode === m.id}
+                title={m.label}
                 className={cn(
                   'inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 border',
                   mode === m.id
@@ -134,6 +112,7 @@ export function TextReverserTool() {
                 </Button>
               </div>
               <textarea
+                aria-label="Input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Type or paste your text here..."
@@ -183,6 +162,7 @@ export function TextReverserTool() {
                 </Button>
               </div>
               <textarea
+                aria-label="Output"
                 value={output}
                 readOnly
                 placeholder="Reversed text will appear here..."

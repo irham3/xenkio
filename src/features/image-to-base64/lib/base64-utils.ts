@@ -5,8 +5,11 @@
 export async function fileToDataUrl(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
+        reader.onload = () => {
+            if (typeof reader.result === 'string') resolve(reader.result);
+            else reject(new Error('Unexpected FileReader result'));
+        };
+        reader.onerror = () => reject(reader.error ?? new Error('Failed to read file'));
         reader.readAsDataURL(file);
     });
 }
@@ -26,7 +29,7 @@ export async function getImageDimensions(dataUrl: string): Promise<{ width: numb
     return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
-            resolve({ width: img.width, height: img.height });
+            resolve({ width: img.naturalWidth, height: img.naturalHeight });
         };
         img.onerror = reject;
         img.src = dataUrl;

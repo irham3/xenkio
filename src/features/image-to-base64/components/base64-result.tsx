@@ -9,6 +9,7 @@ import { Copy, Check, ImageSquare as PhosphorImage, CodeSimple, Trash } from '@p
 import { cn } from "@/lib/utils"
 import { formatBytes } from "../lib/base64-utils"
 import Image from "next/image"
+import { toast } from "sonner"
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -27,13 +28,14 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
             setTimeout(() => setCopied(null), 2000);
         } catch (err) {
             console.error('Failed to copy:', err);
+            toast.error('Could not copy to clipboard');
         }
     };
 
     const snippets = {
         raw: result.base64,
         dataUrl: result.dataUrl,
-        html: `<img src="${result.dataUrl}" alt="${result.fileName}" />`,
+        html: `<img src="${result.dataUrl}" alt="${result.fileName.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" />`,
         css: `background-image: url("${result.dataUrl}");`
     };
 
@@ -53,6 +55,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                     variant="ghost"
                                     size="sm"
                                     onClick={onClear}
+                                    aria-label="Clear image"
                                     className="h-8 text-gray-400 hover:text-error-600 hover:bg-error-50 rounded-lg cursor-pointer"
                                 >
                                     <Trash weight="duotone" className="w-3.5 h-3.5 mr-1.5" />
@@ -63,8 +66,9 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                             <div className="aspect-square relative rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden group">
                                 <Image
                                     src={result.dataUrl}
-                                    alt="Preview"
+                                    alt={`Preview of ${result.fileName}`}
                                     fill
+                                    unoptimized
                                     className="object-contain p-4 transition-transform duration-500 group-hover:scale-105"/>
                             </div>
 
@@ -127,7 +131,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                     {(['data-url', 'raw', 'html', 'css'] as const).map((type) => (
                                         <TabsContent key={type} value={type} className="flex-1 mt-0">
                                             <div className="relative group h-full min-h-[300px]">
-                                                <div className="absolute top-3 right-3 z-10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200">
+                                                <div className="absolute top-3 right-3 z-10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
                                                     <Button
                                                         size="sm"
                                                         variant="secondary"

@@ -25,7 +25,7 @@ async function readSpreadsheet(buffer: ArrayBuffer): Promise<ImportedSheet[]> {
             return excelNumberToText(cell.v, typeof cell.z === 'string' ? cell.z : 'General', cell.w, date1904);
         }
         if (cell.t === 'b') return cell.v ? 'TRUE' : 'FALSE';
-        if (cell.t === 'e') return cell.w ?? '#ERROR';
+        if (cell.t === 'e' || cell.t === 'd') return cell.w ?? String(cell.v ?? '');
         return String(cell.v ?? '');
     };
 

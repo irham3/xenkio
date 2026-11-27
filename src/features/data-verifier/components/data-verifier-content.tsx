@@ -17,7 +17,7 @@ import type { VerificationRow, ColumnMapping, MatchType, MatchStatus, DataSource
 import { compareData, applyFixes, undoChange, guessKeys, guessMappings } from '../lib/data-utils';
 import { parseTable, toSpreadsheetText } from '../lib/table';
 import { usePersistentState } from '../lib/storage';
-import { isSavedState } from '../lib/saved-state';
+import { isSavedState, projectFromLegacy } from '../lib/saved-state';
 import { FileImport, useFileImport } from './file-import';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -27,6 +27,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const STORAGE_KEY = 'xenkio_data_verifier_v2';
+const LEGACY_STORAGE_KEY = 'xenkio_data_verifier_full_state';
 const ROWS_PER_PAGE = 50;
 const EMPTY_STATE: SavedState = {
     targetText: '',
@@ -118,6 +119,22 @@ export function DataVerifierContent() {
     const [searchTerm, setSearchTerm] = useState('');
     const [activeTab, setActiveTab] = useState('verifier');
     const [page, setPage] = useState(1);
+
+    // Carry over work saved by the previous version, then free its storage.
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            try {
+                const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (raw === null) return;
+                localStorage.removeItem(LEGACY_STORAGE_KEY);
+                const legacy = projectFromLegacy(JSON.parse(raw));
+                if (legacy) setSaved(prev => (prev.project ? prev : { ...prev, project: legacy, hasRun: false }));
+            } catch {
+                // blocked storage or an unreadable old save
+            }
+        }, 0);
+        return () => clearTimeout(timer);
+    }, [setSaved]);
 
     const results = useMemo(() => (project && hasRun ? compareData(project) : []), [project, hasRun]);
 

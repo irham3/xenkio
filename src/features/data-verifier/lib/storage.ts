@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -40,7 +40,11 @@ function writeStored(key: string, value: unknown): boolean {
  * State restored from localStorage after mount (the static HTML renders `initial`) and saved on change.
  * `initial` and `isValid` must be module-level constants.
  */
-export function usePersistentState<T>(key: string, initial: T, isValid: (value: unknown) => value is T) {
+export function usePersistentState<T>(
+    key: string,
+    initial: T,
+    isValid: (value: unknown) => value is T,
+): [T, Dispatch<SetStateAction<T>>] {
     const [state, setState] = useState(initial);
     const [isLoaded, setIsLoaded] = useState(false);
     const hasWarned = useRef(false);
@@ -74,5 +78,5 @@ export function usePersistentState<T>(key: string, initial: T, isValid: (value: 
     // In-app navigation unmounts without a pagehide event.
     useEffect(() => () => flush.current(), []);
 
-    return [state, setState] as const;
+    return [state, setState];
 }

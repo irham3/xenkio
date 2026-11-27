@@ -33,6 +33,23 @@ const isProject = (value: unknown): value is Project =>
     isString(value.duplicateKey) &&
     [value.checkDuplicates, value.caseSensitive, value.ignoreWhitespace].every((flag) => typeof flag === 'boolean');
 
+/** Reads the autosave of the previous version, which stored results next to the data. */
+export function projectFromLegacy(value: unknown): Project | null {
+    if (!isRecord(value)) return null;
+    const project = {
+        targetHeaders: value.targetHeaders,
+        targetRows: value.targetRaw,
+        sources: value.sources,
+        columnMappings: value.columnMappings,
+        checkDuplicates: value.checkDuplicates,
+        duplicateKey: value.duplicateKey,
+        caseSensitive: false,
+        ignoreWhitespace: true,
+        auditLog: [],
+    };
+    return isProject(project) && project.sources.length > 0 ? project : null;
+}
+
 export const isSavedState = (value: unknown): value is SavedState =>
     isRecord(value) &&
     isString(value.targetText) &&

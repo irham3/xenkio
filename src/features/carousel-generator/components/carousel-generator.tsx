@@ -75,6 +75,7 @@ export function CarouselGenerator() {
           onChange={updateConfig}
           selectedImageId={selectedImageId}
           onSelectImage={setSelectedImageId}
+          onDeleteImage={deleteImage}
         />
       </div>
     </div >

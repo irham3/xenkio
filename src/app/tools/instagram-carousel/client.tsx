@@ -59,8 +59,11 @@ export function InstagramCarouselClient() {
 
                   <div className="grid grid-cols-2 gap-3 mt-4">
                     {config.images.map(img => (
-                      <div
+                      <button
+                        type="button"
                         key={img.id}
+                        aria-label={`Select ${img.file.name}`}
+                        aria-pressed={selectedImageId === img.id}
                         className={`
                                             relative aspect-square rounded-xl overflow-hidden border-2 cursor-pointer transition-all duration-200 group
                                             ${selectedImageId === img.id
@@ -72,7 +75,7 @@ export function InstagramCarouselClient() {
                       >
                         <div className={`absolute inset-0 bg-primary-900/10 opacity-0 group-hover:opacity-100 transition-opacity ${selectedImageId === img.id ? 'opacity-0' : ''}`} />
                         <NextImage src={img.url} alt="" fill className="object-cover" unoptimized />
-                      </div>
+                      </button>
                     ))}
                     {config.images.length === 0 && (
                       <div className="col-span-2 py-12 flex flex-col items-center justify-center text-center border-2 border-dashed border-gray-200 rounded-xl bg-gray-50/50 text-gray-400">
@@ -142,6 +145,7 @@ export function InstagramCarouselClient() {
             onChange={updateConfig}
             selectedImageId={selectedImageId}
             onSelectImage={setSelectedImageId}
+          onDeleteImage={deleteImage}
           />
 
           {/* Contextual Floating Panel - Only shows when image selected */}

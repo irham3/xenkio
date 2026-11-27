@@ -38,7 +38,8 @@ export default function DataVerifierPage() {
         "featureList": [
             "Side-by-side data comparison",
             "Real-time highlighting of mismatched cells",
-            "Missing row detection",
+            "Missing row detection in both directions",
+            "CSV, TSV and Excel file upload",
             "One-click data synchronization",
             "100% Client-side processing (Privacy focused)"
         ]
@@ -62,7 +63,7 @@ export default function DataVerifierPage() {
                             Data Verifier
                         </h1>
                         <p className="text-gray-500 max-w-2xl mx-auto">
-                            Easily compare two datasets, find differences, and synchronize them instantly. Perfect for cleaning up Excel sheets, database dumps, or mismatched records.
+                            Paste or upload CSV and Excel data, find differences against one or more reference sheets, and fix them. Perfect for cleaning up Excel sheets, database dumps, or mismatched records.
                         </p>
                     </div>
                 </div>

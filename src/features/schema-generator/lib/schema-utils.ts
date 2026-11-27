@@ -10,12 +10,12 @@ export const SCHEMA_TYPES: SchemaTypeOption[] = [
     {
         value: 'organization',
         label: 'Organization',
-        description: 'Company, startup, agency, or local business profile.',
+        description: 'Company, startup, agency, or other organization.',
     },
     {
         value: 'website',
         label: 'Website',
-        description: 'Website with optional search action markup.',
+        description: 'Site name and URL, with optional search action.',
     },
     {
         value: 'article',
@@ -68,10 +68,12 @@ export function getDefaultConfig(): SchemaGeneratorConfig {
         schemaType: 'organization',
         name: '',
         description: '',
-        url: 'https://example.com',
+        url: '',
         image: '',
+        searchUrl: '',
         headline: '',
         authorName: '',
+        authorUrl: '',
         publisherName: '',
         datePublished: '',
         dateModified: '',
@@ -79,91 +81,153 @@ export function getDefaultConfig(): SchemaGeneratorConfig {
     };
 }
 
+const SEARCH_PLACEHOLDER = '{search_term_string}';
+
+function toAbsoluteUrl(value: string): string {
+    const trimmed = value.trim();
+    if (!/^https?:\/\/[^\s/]\S*$/i.test(trimmed)) return '';
+    try {
+        new URL(trimmed);
+        return trimmed;
+    } catch {
+        return '';
+    }
+}
+
+// JSON.stringify drops undefined values, so empty fields never reach the output.
+const text = (value: string) => value.trim() || undefined;
+const link = (value: string) => toAbsoluteUrl(value) || undefined;
+
+function completeFaqs(config: SchemaGeneratorConfig) {
+    return config.faqs
+        .map((item) => ({ question: item.question.trim(), answer: item.answer.trim() }))
+        .filter((item) => item.question && item.answer);
+}
+
 export function configToSchema(config: SchemaGeneratorConfig): Record<string, unknown> {
-    const baseSchema: Record<string, unknown> = {
-        '@context': 'https://schema.org',
-    };
+    const context = 'https://schema.org';
 
     if (config.schemaType === 'organization') {
-        const schema: Record<string, unknown> = {
-            ...baseSchema,
+        return {
+            '@context': context,
             '@type': 'Organization',
-            'name': config.name || 'Your Organization Name',
+            name: text(config.name),
+            description: text(config.description),
+            url: link(config.url),
+            logo: link(config.image),
         };
-
-        if (config.description.trim()) schema.description = config.description.trim();
-        if (config.url.trim()) schema.url = config.url.trim();
-        if (config.image.trim()) schema.logo = config.image.trim();
-
-        return schema;
     }
 
     if (config.schemaType === 'website') {
-        const schema: Record<string, unknown> = {
-            ...baseSchema,
+        const searchUrl = toAbsoluteUrl(config.searchUrl);
+        return {
+            '@context': context,
             '@type': 'WebSite',
-            'name': config.name || 'Your Website Name',
-            'url': config.url || 'https://example.com',
+            name: text(config.name),
+            description: text(config.description),
+            url: link(config.url),
+            potentialAction: searchUrl.includes(SEARCH_PLACEHOLDER)
+                ? {
+                    '@type': 'SearchAction',
+                    target: { '@type': 'EntryPoint', urlTemplate: searchUrl },
+                    'query-input': 'required name=search_term_string',
+                }
+                : undefined,
         };
-
-        if (config.description.trim()) schema.description = config.description.trim();
-
-        if (config.url.trim()) {
-            schema.potentialAction = {
-                '@type': 'SearchAction',
-                target: `${config.url.trim().replace(/\/+$/, '')}/search?q={search_term_string}`,
-                'query-input': 'required name=search_term_string',
-            };
-        }
-
-        return schema;
     }
 
     if (config.schemaType === 'article') {
-        const schema: Record<string, unknown> = {
-            ...baseSchema,
+        const image = toAbsoluteUrl(config.image);
+        const authorName = text(config.authorName);
+        const publisherName = text(config.publisherName);
+        return {
+            '@context': context,
             '@type': 'Article',
-            'headline': config.headline || config.name || 'Article headline',
-            'description': config.description || 'Article summary',
-            'mainEntityOfPage': config.url || 'https://example.com/article',
+            headline: text(config.headline),
+            description: text(config.description),
+            mainEntityOfPage: link(config.url),
+            image: image ? [image] : undefined,
+            author: authorName ? { '@type': 'Person', name: authorName, url: link(config.authorUrl) } : undefined,
+            publisher: publisherName ? { '@type': 'Organization', name: publisherName } : undefined,
+            datePublished: text(config.datePublished),
+            dateModified: text(config.dateModified),
         };
-
-        if (config.image.trim()) schema.image = [config.image.trim()];
-        if (config.authorName.trim()) schema.author = { '@type': 'Person', name: config.authorName.trim() };
-        if (config.publisherName.trim()) {
-            schema.publisher = {
-                '@type': 'Organization',
-                name: config.publisherName.trim(),
-            };
-        }
-        if (config.datePublished.trim()) schema.datePublished = config.datePublished.trim();
-        if (config.dateModified.trim()) schema.dateModified = config.dateModified.trim();
-
-        return schema;
     }
 
-    const mainEntity = config.faqs
-        .map((item) => ({
-            question: item.question.trim(),
-            answer: item.answer.trim(),
-        }))
-        .filter((item) => item.question && item.answer)
-        .map((item) => ({
-            '@type': 'Question',
-            'name': item.question,
-            'acceptedAnswer': {
-                '@type': 'Answer',
-                'text': item.answer,
-            },
-        }));
+    const mainEntity = completeFaqs(config).map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    }));
 
     return {
-        ...baseSchema,
+        '@context': context,
         '@type': 'FAQPage',
-        mainEntity,
+        mainEntity: mainEntity.length > 0 ? mainEntity : undefined,
     };
 }
 
-export function configToJsonLdString(config: SchemaGeneratorConfig): string {
-    return JSON.stringify(configToSchema(config), null, 2);
+export function configToScriptTag(config: SchemaGeneratorConfig): string {
+    // Escaping "<" stops a "</script>" typed into any field from closing the block early.
+    const json = JSON.stringify(configToSchema(config), null, 2).replaceAll('<', '\\u003c');
+    return `<script type="application/ld+json">\n${json}\n</script>`;
 }
+
+export function getWarnings(config: SchemaGeneratorConfig): string[] {
+    const type = config.schemaType;
+    const warnings: string[] = [];
+    const missing = (fields: Array<[string, string]>) => {
+        const labels = fields.filter(([, value]) => !value.trim()).map(([label]) => label);
+        if (labels.length > 0) warnings.push(`Add these recommended fields: ${labels.join(', ')}.`);
+    };
+    const checkUrls = (fields: Array<[string, string]>) => {
+        for (const [label, value] of fields) {
+            if (value.trim() && !toAbsoluteUrl(value)) {
+                warnings.push(`${label} must be an absolute http(s) URL. It is left out of the output.`);
+            }
+        }
+    };
+
+    if (type === 'organization') {
+        missing([['name', config.name], ['URL', config.url], ['logo URL', config.image]]);
+        checkUrls([['URL', config.url], ['Logo URL', config.image]]);
+    }
+
+    if (type === 'website') {
+        missing([['name', config.name], ['URL', config.url]]);
+        checkUrls([['URL', config.url], ['Search URL template', config.searchUrl]]);
+        if (config.searchUrl.trim() && !config.searchUrl.includes(SEARCH_PLACEHOLDER)) {
+            warnings.push(`Search URL template must contain ${SEARCH_PLACEHOLDER}. The search action is left out.`);
+        }
+    }
+
+    if (type === 'article') {
+        missing([
+            ['headline', config.headline],
+            ['image URL', config.image],
+            ['author name', config.authorName],
+            ['date published', config.datePublished],
+        ]);
+        checkUrls([['URL', config.url], ['Image URL', config.image], ['Author URL', config.authorUrl]]);
+        // Both come from date inputs (YYYY-MM-DD), so string order is date order.
+        if (config.datePublished && config.dateModified && config.dateModified < config.datePublished) {
+            warnings.push('Date modified is earlier than date published.');
+        }
+    }
+
+    if (type === 'faq') {
+        const complete = completeFaqs(config).length;
+        const partial = config.faqs.filter((item) => item.question.trim() || item.answer.trim()).length - complete;
+        if (complete === 0) warnings.push('FAQPage needs at least one item with both a question and an answer.');
+        if (partial > 0) warnings.push(`${partial} item(s) without both a question and an answer are left out.`);
+    }
+
+    return warnings;
+}
+
+export const GOOGLE_NOTES: Record<SchemaType, string> = {
+    organization: 'Google has no required properties here. Use your official name, homepage URL and a logo of at least 112×112px.',
+    website: 'Google uses name and URL for the site name in results. It retired the sitelinks search box in November 2024, so the search action no longer changes how Google shows your site.',
+    article: 'Google has no required properties for Article. Headline, image, author and dates are recommended.',
+    faq: 'Google stopped showing FAQ rich results on May 7, 2026. The markup is still valid schema.org, but expect no visual change in Google Search.',
+};

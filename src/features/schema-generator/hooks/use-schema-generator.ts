@@ -2,14 +2,14 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { FaqItem, SchemaGeneratorConfig, SchemaType } from '../types';
-import { configToJsonLdString, createFaqItem, getDefaultConfig } from '../lib/schema-utils';
+import { configToScriptTag, createFaqItem, getDefaultConfig } from '../lib/schema-utils';
 
 const URL_REVOKE_DELAY_MS = 1000;
 
 export function useSchemaGenerator() {
     const [config, setConfig] = useState<SchemaGeneratorConfig>(getDefaultConfig());
 
-    const output = useMemo(() => configToJsonLdString(config), [config]);
+    const output = useMemo(() => configToScriptTag(config), [config]);
 
     const updateField = useCallback(<FieldKey extends keyof SchemaGeneratorConfig>(
         field: FieldKey,
@@ -20,17 +20,6 @@ export function useSchemaGenerator() {
 
     const setSchemaType = useCallback((schemaType: SchemaType) => {
         setConfig((prev) => ({ ...prev, schemaType }));
-    }, []);
-
-    const applyPreset = useCallback((schemaType: SchemaType) => {
-        setConfig((prev) => ({
-            ...getDefaultConfig(),
-            schemaType,
-            name: prev.name,
-            description: prev.description,
-            url: prev.url,
-            image: prev.image,
-        }));
     }, []);
 
     const addFaq = useCallback(() => {
@@ -67,11 +56,11 @@ export function useSchemaGenerator() {
     }, []);
 
     const downloadFile = useCallback(() => {
-        const blob = new Blob([output], { type: 'application/ld+json' });
+        const blob = new Blob([output], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'schema-markup.json';
+        a.download = 'schema-markup.html';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -83,7 +72,6 @@ export function useSchemaGenerator() {
         output,
         updateField,
         setSchemaType,
-        applyPreset,
         addFaq,
         removeFaq,
         updateFaq,

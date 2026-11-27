@@ -1,11 +1,53 @@
 'use client';
 
-import { Buildings, Code, DownloadSimple, FileText, Globe, Question, Newspaper, Plus, ArrowCounterClockwise, Sparkle, Trash } from '@phosphor-icons/react/dist/ssr';
+import { useId } from 'react';
+import { Code, DownloadSimple, Globe, Info, Question, Newspaper, Plus, ArrowCounterClockwise, Sparkle, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
-import { PRESETS, SCHEMA_TYPES } from '../lib/schema-utils';
+import { GOOGLE_NOTES, PRESETS, SCHEMA_TYPES, getWarnings } from '../lib/schema-utils';
 import { useSchemaGenerator } from '../hooks/use-schema-generator';
+import { SchemaGeneratorConfig } from '../types';
+
+const CONTROL_CLASS = 'w-full px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all';
+
+interface FieldProps {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+    type?: 'text' | 'url' | 'date';
+    multiline?: boolean;
+}
+
+function Field({ label, value, onChange, placeholder, type = 'text', multiline = false }: FieldProps) {
+    const id = useId();
+    return (
+        <div className="space-y-2 min-w-0">
+            <label htmlFor={id} className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                {label}
+            </label>
+            {multiline ? (
+                <textarea
+                    id={id}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    className={cn(CONTROL_CLASS, 'min-h-20 py-2 resize-y')}
+                    placeholder={placeholder}
+                />
+            ) : (
+                <input
+                    id={id}
+                    type={type}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    className={cn(CONTROL_CLASS, 'h-10', type === 'url' && 'font-mono')}
+                    placeholder={placeholder}
+                />
+            )}
+        </div>
+    );
+}
 
 export function SchemaGenerator() {
     const {
@@ -13,13 +55,19 @@ export function SchemaGenerator() {
         output,
         updateField,
         setSchemaType,
-        applyPreset,
         addFaq,
         removeFaq,
         updateFaq,
         resetConfig,
         downloadFile,
     } = useSchemaGenerator();
+
+    const type = config.schemaType;
+    const warnings = getWarnings(config);
+    const bind = (field: Exclude<keyof SchemaGeneratorConfig, 'schemaType' | 'faqs'>) => ({
+        value: config[field],
+        onChange: (value: string) => updateField(field, value),
+    });
 
     return (
         <div className="w-full space-y-8">
@@ -32,7 +80,7 @@ export function SchemaGenerator() {
                     {PRESETS.map((preset) => (
                         <button
                             key={preset.label}
-                            onClick={() => applyPreset(preset.schemaType)}
+                            onClick={() => setSchemaType(preset.schemaType)}
                             className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-all cursor-pointer text-left group"
                         >
                             <span className="text-sm font-bold text-gray-900 block group-hover:text-primary-600 transition-colors">
@@ -47,7 +95,7 @@ export function SchemaGenerator() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="space-y-6">
+                <div className="space-y-6 min-w-0">
                     <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
                         <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
                             <Code className="h-5 w-5 text-primary-500"  weight="duotone"/>
@@ -57,7 +105,9 @@ export function SchemaGenerator() {
                             {SCHEMA_TYPES.map((type) => (
                                 <button
                                     key={type.value}
+                                    type="button"
                                     onClick={() => setSchemaType(type.value)}
+                                    aria-pressed={config.schemaType === type.value}
                                     className={cn(
                                         'p-3 rounded-xl border-2 text-left transition-all cursor-pointer',
                                         config.schemaType === type.value
@@ -79,143 +129,49 @@ export function SchemaGenerator() {
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-5">
-                        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                            <Globe className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                            Base Fields
-                        </h3>
-
-                        <div className="space-y-2">
-                            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                Name
-                            </label>
-                            <input
-                                type="text"
-                                value={config.name}
-                                onChange={(e) => updateField('name', e.target.value)}
-                                className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                placeholder="Acme Digital Studio"
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                Description
-                            </label>
-                            <textarea
-                                value={config.description}
-                                onChange={(e) => updateField('description', e.target.value)}
-                                className="w-full min-h-[80px] px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all resize-y"
-                                placeholder="Describe your page, product, or organization."
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                URL
-                            </label>
-                            <input
-                                type="url"
-                                value={config.url}
-                                onChange={(e) => updateField('url', e.target.value)}
-                                className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                placeholder="https://example.com"
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                Image / Logo URL
-                            </label>
-                            <input
-                                type="url"
-                                value={config.image}
-                                onChange={(e) => updateField('image', e.target.value)}
-                                className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                placeholder="https://example.com/image.jpg"
-                            />
-                        </div>
-                    </div>
-
-                    {config.schemaType === 'article' && (
+                    {type !== 'faq' && (
                         <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-5">
                             <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                <Newspaper className="h-5 w-5 text-primary-500" />
-                                Article Fields
+                                {type === 'article'
+                                    ? <Newspaper className="h-5 w-5 text-primary-500" weight="duotone" />
+                                    : <Globe className="h-5 w-5 text-primary-500" weight="duotone" />}
+                                Fields
                             </h3>
 
-                            <div className="space-y-2">
-                                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                    Headline
-                                </label>
-                                <input
-                                    type="text"
-                                    value={config.headline}
-                                    onChange={(e) => updateField('headline', e.target.value)}
-                                    className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                    placeholder="How to Improve Technical SEO in 2026"
-                                />
-                            </div>
+                            {type === 'article'
+                                ? <Field label="Headline" {...bind('headline')} placeholder="How to Improve Technical SEO" />
+                                : <Field label="Name" {...bind('name')} placeholder="Acme Digital Studio" />}
+                            <Field label="Description" {...bind('description')} multiline placeholder="Describe your page, site, or organization." />
+                            <Field label="URL" type="url" {...bind('url')} placeholder="https://example.com" />
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                        Author Name
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={config.authorName}
-                                        onChange={(e) => updateField('authorName', e.target.value)}
-                                        className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                        placeholder="Jane Doe"
-                                    />
-                                </div>
+                            {type === 'organization' && (
+                                <Field label="Logo URL" type="url" {...bind('image')} placeholder="https://example.com/logo.png" />
+                            )}
 
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                        Publisher Name
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={config.publisherName}
-                                        onChange={(e) => updateField('publisherName', e.target.value)}
-                                        className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                        placeholder="Acme Media"
-                                    />
-                                </div>
-                            </div>
+                            {type === 'website' && (
+                                <Field label="Search URL Template (optional)" type="url" {...bind('searchUrl')} placeholder="https://example.com/search?q={search_term_string}" />
+                            )}
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                        Date Published
-                                    </label>
-                                    <input
-                                        type="date"
-                                        value={config.datePublished}
-                                        onChange={(e) => updateField('datePublished', e.target.value)}
-                                        className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                        Date Modified
-                                    </label>
-                                    <input
-                                        type="date"
-                                        value={config.dateModified}
-                                        onChange={(e) => updateField('dateModified', e.target.value)}
-                                        className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                    />
-                                </div>
-                            </div>
+                            {type === 'article' && (
+                                <>
+                                    <Field label="Image URL" type="url" {...bind('image')} placeholder="https://example.com/image.jpg" />
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <Field label="Author Name" {...bind('authorName')} placeholder="Jane Doe" />
+                                        <Field label="Author URL" type="url" {...bind('authorUrl')} placeholder="https://example.com/jane" />
+                                    </div>
+                                    <Field label="Publisher Name" {...bind('publisherName')} placeholder="Acme Media" />
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <Field label="Date Published" type="date" {...bind('datePublished')} />
+                                        <Field label="Date Modified" type="date" {...bind('dateModified')} />
+                                    </div>
+                                </>
+                            )}
                         </div>
                     )}
 
                     {config.schemaType === 'faq' && (
                         <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                            <div className="flex items-center justify-between mb-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                                 <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                                     <Question className="h-5 w-5 text-primary-500"  weight="duotone"/>
                                     FAQ Items
@@ -240,6 +196,8 @@ export function SchemaGenerator() {
                                             </span>
                                             {config.faqs.length > 1 && (
                                                 <button
+                                                    type="button"
+                                                    aria-label={`Remove FAQ item ${index + 1}`}
                                                     onClick={() => removeFaq(item.id)}
                                                     className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all cursor-pointer"
                                                 >
@@ -247,63 +205,39 @@ export function SchemaGenerator() {
                                                 </button>
                                             )}
                                         </div>
-                                        <div className="space-y-2">
-                                            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                                Question
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={item.question}
-                                                onChange={(e) => updateFaq(item.id, 'question', e.target.value)}
-                                                className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                                placeholder="How long does setup take?"
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                                Answer
-                                            </label>
-                                            <textarea
-                                                value={item.answer}
-                                                onChange={(e) => updateFaq(item.id, 'answer', e.target.value)}
-                                                className="w-full min-h-[70px] px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all resize-y"
-                                                placeholder="Most teams publish their first schema in under 10 minutes."
-                                            />
-                                        </div>
+                                        <Field
+                                            label="Question"
+                                            value={item.question}
+                                            onChange={(value) => updateFaq(item.id, 'question', value)}
+                                            placeholder="How long does setup take?"
+                                        />
+                                        <Field
+                                            label="Answer"
+                                            multiline
+                                            value={item.answer}
+                                            onChange={(value) => updateFaq(item.id, 'answer', value)}
+                                            placeholder="Most teams finish setup in one afternoon."
+                                        />
                                     </div>
                                 ))}
                             </div>
                         </div>
                     )}
 
-                    {config.schemaType === 'organization' && (
-                        <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-2">
-                                <Buildings className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                                Organization Tips
-                            </h3>
-                            <p className="text-sm text-gray-500 leading-relaxed">
-                                Use your official brand name, homepage URL, and logo URL for the best rich result eligibility.
-                            </p>
-                        </div>
-                    )}
-
-                    {config.schemaType === 'website' && (
-                        <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-2">
-                                <Globe className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                                Website Tips
-                            </h3>
-                            <p className="text-sm text-gray-500 leading-relaxed">
-                                Use your canonical domain in URL. The generator will include SearchAction markup automatically.
-                            </p>
-                        </div>
-                    )}
+                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
+                        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-2">
+                            <Info className="h-5 w-5 text-primary-500" weight="duotone" />
+                            Google Search
+                        </h3>
+                        <p className="text-sm text-gray-500 leading-relaxed">
+                            {GOOGLE_NOTES[type]}
+                        </p>
+                    </div>
                 </div>
 
-                <div className="space-y-6">
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 sticky top-24">
-                        <div className="flex items-center justify-between mb-6">
+                <div className="space-y-6 min-w-0">
+                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 lg:sticky lg:top-24">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                             <h3 className="text-lg font-bold text-gray-900">
                                 Generated JSON-LD
                             </h3>
@@ -330,10 +264,21 @@ export function SchemaGenerator() {
                             aria-label="Schema JSON-LD preview"
                             className="bg-gray-900 rounded-xl p-5 overflow-auto max-h-[60vh]"
                         >
-                            <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap leading-relaxed select-all">
+                            <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap wrap-anywhere leading-relaxed select-all">
                                 {output}
                             </pre>
                         </div>
+
+                        {warnings.length > 0 && (
+                            <ul aria-live="polite" className="mt-4 space-y-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                                {warnings.map((warning) => (
+                                    <li key={warning} className="flex items-start gap-2">
+                                        <Warning className="h-4 w-4 shrink-0" weight="duotone" />
+                                        {warning}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
 
                         <Button
                             onClick={downloadFile}
@@ -343,25 +288,11 @@ export function SchemaGenerator() {
                             )}
                         >
                             <DownloadSimple className="h-5 w-5 mr-2"  weight="duotone"/>
-                            Download schema-markup.json
+                            Download schema-markup.html
                         </Button>
 
                         <p className="text-xs text-gray-400 mt-3 leading-relaxed">
-                            Paste this JSON-LD script into your page head or validate it in Google Rich Results Test.
-                        </p>
-                    </div>
-
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6">
-                        <h3 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
-                            <FileText className="h-4 w-4 text-primary-500"  weight="duotone"/>
-                            Usage
-                        </h3>
-                        <p className="text-xs text-gray-500 leading-relaxed">
-                            Generated output follows schema.org format and is ready to wrap in
-                            {' '}
-                            <code className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded">{'<script type="application/ld+json">'}</code>
-                            {' '}
-                            tags.
+                            Paste this script block into your page, then check it with the Schema Markup Validator or Google Rich Results Test.
                         </p>
                     </div>
                 </div>

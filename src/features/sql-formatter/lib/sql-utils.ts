@@ -16,6 +16,8 @@ export function formatSql(
             tabWidth,
             useTabs,
             keywordCase,
+            dataTypeCase: keywordCase,
+            functionCase: keywordCase,
             indentStyle,
         });
     } catch (error: unknown) {

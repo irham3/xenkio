@@ -1,4 +1,4 @@
-import { isRecord, readBoolean, readNumber, readOption, readString } from '@/features/timer/lib/parse';
+import { isRecord, readBoolean, readColor, readNumber, readOption, readString } from '@/features/timer/lib/parse';
 import { createStoredValue } from '@/features/timer/lib/stored-value';
 import type { TeleprompterConfig } from '../types';
 
@@ -17,10 +17,6 @@ const DEFAULT_CONFIG: TeleprompterConfig = {
     segmentType: 'smart',
     lineSpacing: 1.6,
 };
-
-// The displays append an alpha channel to these, so only #rrggbb is usable.
-const readColor = (value: unknown, fallback: string) =>
-    typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
 
 function parseConfig(raw: unknown): TeleprompterConfig {
     if (!isRecord(raw)) return DEFAULT_CONFIG;

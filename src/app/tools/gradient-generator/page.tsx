@@ -39,7 +39,7 @@ export default function GradientGeneratorPage() {
       "Linear gradients",
       "Radial gradients",
       "Conic gradients",
-      "Color stops editor",
+      "Draggable color stops editor",
       "Preset gradients",
       "CSS code export"
     ]
@@ -99,8 +99,8 @@ export default function GradientGeneratorPage() {
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
                   <strong className="text-gray-800">Color Stops</strong> | Add multiple color stops
-                  to create complex gradients. Each stop has a color and position percentage that
-                  you can adjust.
+                  to create complex gradients. Drag a handle on the stop bar or use the position
+                  slider, and click the bar to add a stop.
                 </p>
                 <p>
                   <strong className="text-gray-800">Instant Export</strong> | Copy the generated CSS

@@ -1,206 +1,154 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { ProcessedImage, ModelStatus } from '../types';
-import { applyMask } from '../lib/mask-applier';
+import { toast } from 'sonner';
+import type { BgModelId, ModelStatus, ProcessedImage, WorkerRequest, WorkerResponse } from '../types';
+
+const INITIAL_STATUS: ModelStatus = {
+    modelId: 'standard',
+    isLoading: false,
+    isReady: false,
+    progress: 0,
+    device: null,
+    error: null,
+};
+
+function revokeUrls(image: ProcessedImage) {
+    URL.revokeObjectURL(image.originalUrl);
+    if (image.resultUrl) URL.revokeObjectURL(image.resultUrl);
+}
 
 export function useBackgroundRemover() {
     const [images, setImages] = useState<ProcessedImage[]>([]);
-    const [modelStatus, setModelStatus] = useState<ModelStatus>({
-        isLoading: false,
-        isReady: false,
-        progress: 0,
-        error: null,
-    });
+    const [modelStatus, setModelStatus] = useState<ModelStatus>(INITIAL_STATUS);
 
     const workerRef = useRef<Worker | null>(null);
     const imagesRef = useRef<ProcessedImage[]>([]);
+    const modelIdRef = useRef<BgModelId>(INITIAL_STATUS.modelId);
 
-    // Sync ref
     useEffect(() => {
         imagesRef.current = images;
     }, [images]);
 
-    // Handle worker messages
-    const handleWorkerMessage = useCallback(async (event: MessageEvent) => {
-        const { type, data } = event.data;
-
-        if (type === 'ready') {
-            setModelStatus(prev => ({
-                ...prev,
-                isLoading: false,
-                isReady: true,
-                progress: 100,
-                error: null
-            }));
-        } else if (type === 'progress') {
-            if (data.status === 'progress' && data.total) {
-                const pct = Math.round((data.loaded / data.total) * 100);
-                setModelStatus(prev => ({
-                    ...prev,
-                    isLoading: true,
-                    progress: pct,
-                    error: null
-                }));
-            } else if (data.status === 'initiate') {
-                setModelStatus(prev => ({ ...prev, isLoading: true, error: null }));
-            }
-        } else if (type === 'error') {
-            setModelStatus(prev => ({
-                ...prev,
-                isLoading: false,
-                error: data
-            }));
-        } else if (type === 'complete') {
-            const { id, maskBlob } = data;
-
-            const image = imagesRef.current.find(img => img.id === id);
-            if (!image) return;
-
-            try {
-                // Apply mask on main thread
-                const resultBlob = await applyMask(image.originalUrl, maskBlob);
-                const resultUrl = URL.createObjectURL(resultBlob);
-
-                setImages(prev => prev.map(img =>
-                    img.id === id
-                        ? { ...img, status: 'done', resultBlob, resultUrl }
-                        : img
-                ));
-            } catch (err) {
-                console.error('Failed to apply mask:', err);
-                setImages(prev => prev.map(img =>
-                    img.id === id
-                        ? { ...img, status: 'error', error: 'Failed to generate image' }
-                        : img
-                ));
-            }
-        }
+    const setImageState = useCallback((id: string, patch: Partial<ProcessedImage>) => {
+        setImages(prev => prev.map(img => (img.id === id ? { ...img, ...patch } : img)));
     }, []);
 
-    // Initialize worker
+    const handleWorkerMessage = useCallback((event: MessageEvent<WorkerResponse>) => {
+        const message = event.data;
+        switch (message.type) {
+            case 'progress':
+                setModelStatus(prev => ({ ...prev, isLoading: true, progress: message.progress }));
+                break;
+            case 'device':
+                setModelStatus(prev => ({ ...prev, device: message.device }));
+                break;
+            case 'ready':
+                if (message.modelId !== modelIdRef.current) break;
+                setModelStatus(prev => ({ ...prev, isLoading: false, isReady: true, progress: 100, error: null }));
+                break;
+            case 'init-error':
+                setModelStatus(prev => ({ ...prev, isLoading: false, isReady: false, error: message.error }));
+                toast.error('Could not load the AI model', { description: message.error });
+                break;
+            case 'complete': {
+                const image = imagesRef.current.find(img => img.id === message.id);
+                // The image was removed while it was being processed.
+                if (!image) break;
+                if (image.resultUrl) URL.revokeObjectURL(image.resultUrl);
+                setImageState(message.id, {
+                    status: 'done',
+                    resultBlob: message.result,
+                    resultUrl: URL.createObjectURL(message.result),
+                    error: undefined,
+                });
+                break;
+            }
+            case 'process-error':
+                setImageState(message.id, { status: 'error', error: message.error });
+                toast.error('Background removal failed', { description: message.error });
+                break;
+        }
+    }, [setImageState]);
+
     useEffect(() => {
-        // Create worker
-        const worker = new Worker(new URL('../lib/bg-remover.worker.ts', import.meta.url), {
-            type: 'module'
-        });
-
+        const worker = new Worker(new URL('../lib/bg-remover.worker.ts', import.meta.url), { type: 'module' });
         worker.onmessage = handleWorkerMessage;
-        workerRef.current = worker;
-
-        return () => {
-            worker.terminate();
+        worker.onerror = () => {
+            setModelStatus(prev => ({ ...prev, isLoading: false, error: 'The background worker crashed' }));
         };
+        workerRef.current = worker;
+        return () => worker.terminate();
     }, [handleWorkerMessage]);
 
-    // Cleanup URLs on unmount
-    useEffect(() => {
-        return () => {
-            imagesRef.current.forEach(img => {
-                URL.revokeObjectURL(img.originalUrl);
-                if (img.resultUrl) URL.revokeObjectURL(img.resultUrl);
-            });
-        };
-    }, []);
+    useEffect(() => () => imagesRef.current.forEach(revokeUrls), []);
+
+    const send = useCallback((request: WorkerRequest) => workerRef.current?.postMessage(request), []);
 
     const initModel = useCallback(() => {
         if (modelStatus.isReady || modelStatus.isLoading) return;
-
         setModelStatus(prev => ({ ...prev, isLoading: true, progress: 0, error: null }));
-        workerRef.current?.postMessage({ type: 'init' });
-    }, [modelStatus.isReady, modelStatus.isLoading]);
+        send({ type: 'init', modelId: modelIdRef.current });
+    }, [modelStatus.isReady, modelStatus.isLoading, send]);
+
+    const selectModel = useCallback((modelId: BgModelId) => {
+        if (modelId === modelIdRef.current) return;
+        modelIdRef.current = modelId;
+        setModelStatus({ ...INITIAL_STATUS, modelId });
+    }, []);
 
     const addImages = useCallback((files: File[]) => {
-        const newImages: ProcessedImage[] = files.map((file) => ({
+        const newImages: ProcessedImage[] = files.map(file => ({
             id: crypto.randomUUID(),
             originalFile: file,
-            originalUrl: URL.createObjectURL(file), // Create object URL for worker & preview
+            originalUrl: URL.createObjectURL(file),
             resultUrl: null,
             resultBlob: null,
             status: 'idle',
         }));
-        setImages((prev) => [...prev, ...newImages]);
+        setImages(prev => [...prev, ...newImages]);
     }, []);
 
     const processImage = useCallback((imageId: string) => {
         const image = imagesRef.current.find(img => img.id === imageId);
         if (!image) return;
-
-        setImages(prev => prev.map(img =>
-            img.id === imageId ? { ...img, status: 'processing', error: undefined } : img
-        ));
-
-        workerRef.current?.postMessage({
-            type: 'process',
-            data: {
-                id: image.id,
-                imageUrl: image.originalUrl
-            }
-        });
-    }, []);
-
-    const processAll = useCallback(() => {
-        const pending = imagesRef.current.filter(
-            (img) => img.status === 'idle' || img.status === 'error'
-        );
-        pending.forEach(img => processImage(img.id));
-    }, [processImage]);
+        setImageState(imageId, { status: 'processing', error: undefined });
+        send({ type: 'process', id: image.id, image: image.originalFile, modelId: modelIdRef.current });
+    }, [send, setImageState]);
 
     const removeImage = useCallback((imageId: string) => {
-        setImages((prev) => {
-            const removed = prev.find((img) => img.id === imageId);
-            if (removed) {
-                URL.revokeObjectURL(removed.originalUrl);
-                if (removed.resultUrl) URL.revokeObjectURL(removed.resultUrl);
-            }
-            return prev.filter((img) => img.id !== imageId);
-        });
+        const removed = imagesRef.current.find(img => img.id === imageId);
+        if (removed) revokeUrls(removed);
+        setImages(prev => prev.filter(img => img.id !== imageId));
     }, []);
 
     const reset = useCallback(() => {
-        imagesRef.current.forEach((img) => {
-            URL.revokeObjectURL(img.originalUrl);
-            if (img.resultUrl) URL.revokeObjectURL(img.resultUrl);
-        });
+        imagesRef.current.forEach(revokeUrls);
         setImages([]);
     }, []);
 
     const downloadResult = useCallback((image: ProcessedImage) => {
-        if (!image.resultBlob) return;
-        const url = URL.createObjectURL(image.resultBlob);
+        if (!image.resultUrl) return;
         const link = document.createElement('a');
-        link.href = url;
-        const baseName = image.originalFile.name.replace(/\.[^/.]+$/, '');
-        link.download = `${baseName}-removed-bg.png`;
-        document.body.appendChild(link);
+        link.href = image.resultUrl;
+        link.download = `${image.originalFile.name.replace(/\.[^/.]+$/, '')}-no-bg.png`;
         link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
     }, []);
 
     const updateImageResult = useCallback((id: string, resultBlob: Blob) => {
-        const resultUrl = URL.createObjectURL(resultBlob);
-        setImages((prev) => {
-            const index = prev.findIndex((img) => img.id === id);
-            if (index === -1) return prev;
-
-            const oldUrl = prev[index].resultUrl;
-            if (oldUrl) URL.revokeObjectURL(oldUrl);
-
-            const newImages = [...prev];
-            newImages[index] = { ...newImages[index], resultBlob, resultUrl };
-            return newImages;
-        });
-    }, []);
+        const image = imagesRef.current.find(img => img.id === id);
+        if (image?.resultUrl) URL.revokeObjectURL(image.resultUrl);
+        setImageState(id, { resultBlob, resultUrl: URL.createObjectURL(resultBlob) });
+    }, [setImageState]);
 
     return {
         images,
         modelStatus,
         initModel,
+        selectModel,
         addImages,
         processImage,
-        processAll,
         removeImage,
         reset,
         downloadResult,
-        updateImageResult
+        updateImageResult,
     };
 }

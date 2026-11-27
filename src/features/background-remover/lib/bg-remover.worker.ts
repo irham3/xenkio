@@ -1,72 +1,95 @@
+import type { BgModelId, WorkerRequest, WorkerResponse } from '../types';
+import { BG_MODELS } from '../constants';
 
-// Singleton pipeline instance
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let segmenter: any = null;
+type Remover = (image: Blob) => Promise<Blob>;
 
-self.addEventListener('message', async (event) => {
-    const { type, data } = event.data;
+const removers = new Map<BgModelId, Promise<Remover>>();
+// ONNX sessions cannot run two inferences at once, so jobs run one after another.
+let queue: Promise<void> = Promise.resolve();
 
-    if (type === 'init') {
-        try {
-            // Dynamically import transformers to avoid build-time WASM bundling issues
-            const { pipeline, env } = await import('@huggingface/transformers');
+function post(message: WorkerResponse) {
+    self.postMessage(message);
+}
 
-            // Skip local model checks for browser environment
-            env.allowLocalModels = false;
+// Minimal WebGPU surface; the project does not ship @webgpu/types.
+interface GpuNavigator {
+    gpu?: { requestAdapter(): Promise<{ features: ReadonlySet<string> } | null> };
+}
 
-            if (!segmenter) {
-                segmenter = await pipeline('image-segmentation', 'briaai/RMBG-1.4', {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    progress_callback: (progress: any) => {
-                        self.postMessage({
-                            type: 'progress',
-                            data: progress
-                        });
-                    }
-                });
-            }
-            self.postMessage({ type: 'ready' });
-        } catch (error) {
-            self.postMessage({
-                type: 'error',
-                data: error instanceof Error ? error.message : 'Failed to load model'
-            });
-        }
+async function supportsWebGpuF16(): Promise<boolean> {
+    const nav: typeof navigator & GpuNavigator = navigator;
+    if (!nav.gpu) return false;
+    try {
+        const adapter = await nav.gpu.requestAdapter();
+        return Boolean(adapter?.features.has('shader-f16'));
+    } catch {
+        return false;
+    }
+}
+
+async function createRemover(modelId: BgModelId): Promise<Remover> {
+    const { pipeline, env, RawImage } = await import('@huggingface/transformers');
+    env.allowLocalModels = false;
+
+    const model = BG_MODELS[modelId];
+    const gpu = await supportsWebGpuF16();
+    if (model.requiresWebGpu && !gpu) {
+        throw new Error('This model needs a browser with WebGPU (16-bit) support.');
     }
 
-    if (type === 'process') {
-        try {
-            if (!segmenter) {
-                throw new Error('Model not initialized');
+    const segmenter = await pipeline('background-removal', model.repo, {
+        device: gpu ? 'webgpu' : 'wasm',
+        dtype: gpu ? 'fp16' : 'q8',
+        progress_callback: (info) => {
+            if (info.status === 'progress' && info.file.endsWith('.onnx')) {
+                post({ type: 'progress', progress: Math.round(info.progress) });
             }
+        },
+    });
+    post({ type: 'device', device: gpu ? 'webgpu' : 'wasm' });
 
-            const { imageUrl, id } = data;
+    return async (blob: Blob) => {
+        const input = await RawImage.fromBlob(blob);
+        const [output] = await segmenter(input);
+        return output.toBlob('image/png');
+    };
+}
 
-            // Run inference
-            const result = await segmenter(imageUrl);
+function getRemover(modelId: BgModelId): Promise<Remover> {
+    let remover = removers.get(modelId);
+    if (!remover) {
+        remover = createRemover(modelId);
+        // A failed load must not stay cached, so the user can retry.
+        remover.catch(() => removers.delete(modelId));
+        removers.set(modelId, remover);
+    }
+    return remover;
+}
 
-            // The result contains the mask. We need to send it back.
-            // Transformers.js returns a RawImage or similar depending on version.
-            // For BriaAI RMBG 1.4, it returns a list of masks.
+self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
+    const request = event.data;
 
-            const mask = result[0].mask;
+    if (request.type === 'init') {
+        getRemover(request.modelId)
+            .then(() => post({ type: 'ready', modelId: request.modelId }))
+            .catch((error: unknown) => post({
+                type: 'init-error',
+                error: error instanceof Error ? error.message : 'Failed to load model',
+            }));
+        return;
+    }
 
-            // Convert mask to blob/dataURL to send back
-            const blob = await mask.toBlob(); // Transformers.js RawImage has toBlob
-
-            self.postMessage({
-                type: 'complete',
-                data: {
-                    id,
-                    maskBlob: blob
-                }
-            });
-
+    const { id, image, modelId } = request;
+    queue = queue.then(async () => {
+        try {
+            const remove = await getRemover(modelId);
+            post({ type: 'complete', id, result: await remove(image) });
         } catch (error) {
-            self.postMessage({
-                type: 'error',
-                data: error instanceof Error ? error.message : 'Processing failed'
+            post({
+                type: 'process-error',
+                id,
+                error: error instanceof Error ? error.message : 'Processing failed',
             });
         }
-    }
+    });
 });

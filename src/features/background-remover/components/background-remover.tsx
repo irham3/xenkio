@@ -2,12 +2,14 @@
 
 import Image from 'next/image';
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, type FileRejection } from 'react-dropzone';
+import { toast } from 'sonner';
 import { AnimatePresence, motion } from 'framer-motion';
 import { UploadSimple, X, DownloadSimple, ImageSquare as PhosphorImage, MagicWand, Stack, CheckCircle, Pencil, Trash, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useBackgroundRemover } from '../hooks/use-background-remover';
+import { BG_MODELS, BG_MODEL_IDS } from '../constants';
 import { CompareSlider } from './compare-slider';
 import { BackgroundEditor } from './background-editor';
 
@@ -16,6 +18,7 @@ export function BackgroundRemover() {
         images,
         modelStatus,
         initModel,
+        selectModel,
         addImages,
         processImage,
         removeImage,
@@ -34,8 +37,19 @@ export function BackgroundRemover() {
         }
     }, [addImages]);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const onDropRejected = useCallback((rejections: FileRejection[]) => {
+        rejections.forEach(({ file, errors }) => {
+            toast.error(`${file.name} was skipped`, { description: errors[0]?.message });
+        });
+    }, []);
+
+    const hasImages = images.length > 0;
+    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
         onDrop,
+        onDropRejected,
+        // In the workspace the whole panel accepts drops; clicks must not open the picker.
+        noClick: hasImages,
+        noKeyboard: hasImages,
         accept: {
             'image/*': ['.png', '.jpg', '.jpeg', '.webp']
         },
@@ -80,6 +94,28 @@ export function BackgroundRemover() {
 
     const activeImage = images.find(img => img.id === activeImageId) || images[images.length - 1];
 
+    const modelPicker = (
+        <div role="radiogroup" aria-label="AI model" className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1">
+            {BG_MODEL_IDS.map(id => (
+                <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={modelStatus.modelId === id}
+                    disabled={modelStatus.isLoading}
+                    onClick={() => selectModel(id)}
+                    className={cn(
+                        "px-3 py-1.5 rounded-md text-xs font-medium transition-colors disabled:opacity-50",
+                        modelStatus.modelId === id ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-900"
+                    )}
+                >
+                    {BG_MODELS[id].label}
+                    <span className="ml-1 text-gray-400">{BG_MODELS[id].size}</span>
+                </button>
+            ))}
+        </div>
+    );
+
     // Initial Hero View
     if (images.length === 0) {
         return (
@@ -91,6 +127,12 @@ export function BackgroundRemover() {
                     <p className="text-lg text-gray-600 max-w-2xl mx-auto">
                         Remove image backgrounds instantly with high precision AI. 100% free & private.
                     </p>
+                    <div className="flex flex-col items-center gap-2 pt-2">
+                        {modelPicker}
+                        <p className="text-xs text-gray-500">
+                            The model downloads once, then runs on your device. High detail needs WebGPU.
+                        </p>
+                    </div>
                 </div>
 
                 <div
@@ -155,7 +197,12 @@ export function BackgroundRemover() {
 
     // Workspace View
     return (
-        <div className="w-full max-w-6xl mx-auto space-y-6">
+        <div
+            {...getRootProps({
+                className: cn("w-full max-w-6xl mx-auto space-y-6 rounded-xl", isDragActive && "outline-2 outline-dashed outline-primary-500 outline-offset-4"),
+            })}
+        >
+            <input {...getInputProps()} />
             {/* Header / Nav */}
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                 <div className="flex items-center gap-3">
@@ -165,10 +212,8 @@ export function BackgroundRemover() {
                     </span>
                 </div>
                 <div className="flex items-center gap-2 w-full md:w-auto">
-                    <div {...getRootProps()} className="hidden">
-                        <input {...getInputProps()} />
-                    </div>
-                    <Button variant="outline" onClick={getRootProps().onClick} className="flex-1 md:flex-none">
+                    {modelPicker}
+                    <Button variant="outline" onClick={open} className="flex-1 md:flex-none">
                         <Plus weight="duotone" className="w-4 h-4 mr-2" />
                         Add Image
                     </Button>
@@ -193,7 +238,17 @@ export function BackgroundRemover() {
                                     initial={{ opacity: 0, x: -20 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     exit={{ opacity: 0, scale: 0.95 }}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label={`Show ${img.originalFile.name}`}
+                                    aria-current={activeImage?.id === img.id}
                                     onClick={() => setActiveImageId(img.id)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            setActiveImageId(img.id);
+                                        }
+                                    }}
                                     className={cn(
                                         "group flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all border",
                                         activeImage?.id === img.id
@@ -204,7 +259,7 @@ export function BackgroundRemover() {
                                     <div className="w-12 h-12 shrink-0 rounded-md overflow-hidden bg-gray-100 relative border border-gray-200">
                                         <Image
                                             src={img.resultUrl || img.originalUrl}
-                                            alt="Thumbnail"
+                                            alt=""
                                             fill
                                             className="object-cover"
                                             unoptimized/>
@@ -222,13 +277,14 @@ export function BackgroundRemover() {
                                             {img.status === 'processing' && <span className="text-primary-600 animate-pulse">Processing...</span>}
                                             {img.status === 'done' && <span className="text-green-600">Ready</span>}
                                             {img.status === 'error' && <span className="text-red-500">Failed</span>}
-                                            {img.status === 'idle' && <span>Tap to process</span>}
+                                            {img.status === 'idle' && <span>Waiting…</span>}
                                         </div>
                                     </div>
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-red-600"
+                                        aria-label={`Remove ${img.originalFile.name}`}
+                                        className="h-6 w-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-gray-400 hover:text-red-600"
                                         onClick={(e) => { e.stopPropagation(); removeImage(img.id); }}
                                     >
                                         <X weight="duotone" className="w-3 h-3" />
@@ -271,13 +327,13 @@ export function BackgroundRemover() {
                                             </Button>
                                         </div>
                                     )}
-                                    {activeImage.status === 'idle' && (
+                                    {(activeImage.status === 'idle' || activeImage.status === 'error') && (
                                         <Button
                                             onClick={() => handleProcess(activeImage.id)}
                                             className="bg-primary-600 text-white"
                                         >
                                             <MagicWand weight="duotone" className="w-4 h-4 mr-2" />
-                                            Remove Background
+                                            {activeImage.status === 'error' ? 'Try Again' : 'Remove Background'}
                                         </Button>
                                     )}
                                 </div>
@@ -308,7 +364,7 @@ export function BackgroundRemover() {
                                         <div className="relative w-full h-full z-10 p-4">
                                             <Image
                                                 src={activeImage.originalUrl}
-                                                alt="Preview"
+                                                alt={activeImage.originalFile.name}
                                                 fill
                                                 className="object-contain"
                                                 unoptimized/>
@@ -363,6 +419,7 @@ export function BackgroundRemover() {
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
+                        role="status"
                         className="fixed bottom-8 right-8 bg-white border border-gray-200 px-6 py-4 rounded-xl shadow-2xl z-50 flex items-center gap-4 max-w-sm"
                     >
                         <div className="relative shrink-0">
@@ -373,7 +430,9 @@ export function BackgroundRemover() {
                         </div>
                         <div>
                             <p className="font-semibold text-gray-900 text-sm">Loading AI Model</p>
-                            <p className="text-xs text-gray-500 mt-0.5">Downloading resources (once)...</p>
+                            <p className="text-xs text-gray-500 mt-0.5">
+                                {BG_MODELS[modelStatus.modelId].label} model, {BG_MODELS[modelStatus.modelId].size}. Downloaded once, then cached.
+                            </p>
                         </div>
                     </motion.div>
                 )}

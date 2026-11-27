@@ -165,20 +165,30 @@ export function inverseMatrix(matrix: Matrix): Matrix {
     return reduced.map((row) => row.slice(size));
 }
 
+const integerProduct = (a: bigint[][], b: bigint[][]) =>
+    a.map((row) => b[0].map((_, j) => row.reduce((sum, value, k) => sum + value * b[k][j], 0n)));
+
 export function matrixPower(matrix: Matrix, n: number): Matrix {
     assertSquare(matrix);
     if (!Number.isInteger(n) || Math.abs(n) > MAX_POWER) {
         throw new Error(`The power must be a whole number from -${MAX_POWER} to ${MAX_POWER}.`);
     }
-    let base = n < 0 ? inverseMatrix(matrix) : matrix;
-    let result = identityMatrix(matrix.length);
+    const source = n < 0 ? inverseMatrix(matrix) : matrix;
+    // Multiply integers over one common denominator: reducing fractions at every step
+    // freezes the page for high powers.
+    const denominator = source
+        .flat()
+        .reduce((lcm, { den }) => (lcm / gcd(lcm, den)) * den, 1n);
+    let base = source.map((row) => row.map(({ num, den }) => num * (denominator / den)));
+    let result = matrix.map((row, i) => row.map((_, j) => (i === j ? 1n : 0n)));
 
     for (let exponent = Math.abs(n); exponent > 0; exponent = Math.floor(exponent / 2)) {
-        if (exponent % 2 === 1) result = multiplyMatrices(result, base);
-        if (exponent > 1) base = multiplyMatrices(base, base);
+        if (exponent % 2 === 1) result = integerProduct(result, base);
+        if (exponent > 1) base = integerProduct(base, base);
     }
 
-    return result;
+    const scale = denominator ** BigInt(Math.abs(n));
+    return result.map((row) => row.map((value) => rational(value, scale)));
 }
 
 /** Splits text copied from a spreadsheet or typed as rows into cell strings. */

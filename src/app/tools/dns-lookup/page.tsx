@@ -7,7 +7,7 @@ const slug = 'dns-lookup';
 
 export const metadata: Metadata = {
     title: 'DNS Lookup — Query DNS Records Online | Xenkio',
-    description: 'Look up DNS records for any domain instantly. Query A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR records using Cloudflare DNS-over-HTTPS. Free, fast, and private.',
+    description: 'Look up DNS records for any domain instantly. Query A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR records using Cloudflare DNS-over-HTTPS. Free, no sign-up; queries go to cloudflare-dns.com.',
     keywords: [
         'dns lookup',
         'dns records',
@@ -20,11 +20,10 @@ export const metadata: Metadata = {
         'ns record lookup',
         'dns over https',
         'domain dns check',
-        'dns propagation checker',
     ],
     openGraph: {
         title: 'DNS Lookup | Xenkio',
-        description: 'Instantly query DNS records (A, AAAA, MX, TXT, CNAME, NS, SOA, PTR) for any domain. Free and private.',
+        description: 'Instantly query DNS records (A, AAAA, MX, TXT, CNAME, NS, SOA, PTR) for any domain through Cloudflare DNS-over-HTTPS. Free.',
         type: 'website',
         images: [
             {
@@ -39,7 +38,7 @@ export const metadata: Metadata = {
     twitter: {
         card: 'summary_large_image',
         title: 'DNS Lookup — Query DNS Records Online',
-        description: 'Instantly query DNS records for any domain. A, AAAA, MX, TXT, CNAME, NS, SOA, PTR. Free and private.',
+        description: 'Instantly query DNS records for any domain. A, AAAA, MX, TXT, CNAME, NS, SOA, PTR through Cloudflare DNS-over-HTTPS.',
         images: ['/og-image.jpg'],
     },
 };

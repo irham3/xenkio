@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { SitemapGeneratorConfig, SitemapUrlEntry } from '../types';
 import {
-    clampPriority,
-    configToSitemapXml,
+    buildSitemap,
     createUrlEntry,
     getDefaultConfig,
 } from '../lib/sitemap-utils';
@@ -15,7 +15,8 @@ export function useSitemapGenerator() {
     const [config, setConfig] = useState<SitemapGeneratorConfig>(getDefaultConfig());
     const [bulkPaths, setBulkPaths] = useState('');
 
-    const output = useMemo(() => configToSitemapXml(config), [config]);
+    const sitemap = useMemo(() => buildSitemap(config), [config]);
+    const output = sitemap.xml;
 
     const updateBaseUrl = useCallback((baseUrl: string) => {
         setConfig((prev) => ({ ...prev, baseUrl }));
@@ -35,48 +36,33 @@ export function useSitemapGenerator() {
         }));
     }, []);
 
-    const updateUrl = useCallback(<FieldKey extends keyof SitemapUrlEntry>(
-        id: string,
-        field: FieldKey,
-        value: SitemapUrlEntry[FieldKey],
-    ) => {
+    const updateUrl = useCallback((id: string, updates: Partial<Omit<SitemapUrlEntry, 'id'>>) => {
         setConfig((prev) => ({
             ...prev,
-            urls: prev.urls.map((entry) => {
-                if (entry.id !== id) {
-                    return entry;
-                }
-
-                if (field === 'priority') {
-                    return {
-                        ...entry,
-                        priority: clampPriority(Number(value)),
-                    };
-                }
-
-                return {
-                    ...entry,
-                    [field]: value,
-                };
-            }),
+            urls: prev.urls.map((entry) => (entry.id === id ? { ...entry, ...updates } : entry)),
         }));
     }, []);
 
     const importPaths = useCallback(() => {
-        const parsedPaths = bulkPaths
+        const lines = bulkPaths
             .split(/\r?\n/)
             .map((line) => line.trim())
             .filter(Boolean);
 
-        if (parsedPaths.length === 0) {
+        const existing = new Set(config.urls.map((entry) => entry.path.trim()));
+        const added = [...new Set(lines)].filter((line) => !existing.has(line));
+
+        if (lines.length === 0) {
             return;
         }
 
         setConfig((prev) => ({
             ...prev,
-            urls: [...prev.urls, ...parsedPaths.map((path) => createUrlEntry(path))],
+            urls: [...prev.urls.filter((entry) => entry.path.trim()), ...added.map((path) => createUrlEntry(path))],
         }));
-    }, [bulkPaths]);
+        setBulkPaths('');
+        toast.success(`Imported ${added.length} of ${lines.length} line(s). Duplicates were skipped.`);
+    }, [bulkPaths, config.urls]);
 
     const applyPreset = useCallback((paths: string[]) => {
         setConfig((prev) => ({
@@ -105,6 +91,8 @@ export function useSitemapGenerator() {
     return {
         config,
         output,
+        urlCount: sitemap.count,
+        warnings: sitemap.warnings,
         bulkPaths,
         setBulkPaths,
         updateBaseUrl,

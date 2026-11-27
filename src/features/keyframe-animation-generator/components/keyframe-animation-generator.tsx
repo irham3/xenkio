@@ -1,12 +1,15 @@
 'use client';
 
-import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { useState, useCallback, useMemo, useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Copy, Check, Plus, Trash, Play, Pause, ArrowsClockwise, CaretDown, CaretUp, Lightning } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { NumberField } from '@/features/box-shadow/components/css-fields';
+import { midpointOfLargestGap, rankById } from '@/features/gradient-generator/lib/positions';
+import { buildKeyframesRule, safeAnimationName } from '../lib/css';
 
 type AnimationDirection = 'normal' | 'reverse' | 'alternate' | 'alternate-reverse';
 type AnimationFillMode = 'none' | 'forwards' | 'backwards' | 'both';
@@ -269,19 +272,8 @@ const DEFAULT_CONFIG: AnimationConfig = {
 };
 
 function generateCSS(config: AnimationConfig): string {
-  const { name, duration, easing, delay, iterations, direction, fillMode, keyframes } = config;
-
-  const sorted = [...keyframes].sort((a, b) => a.offset - b.offset);
-
-  const keyframeBlock = sorted
-    .map((kf) => {
-      const props = kf.properties
-        .filter((p) => p.property.trim() && p.value.trim())
-        .map((p) => `    ${p.property}: ${p.value};`)
-        .join('\n');
-      return `  ${kf.offset}% {\n${props}\n  }`;
-    })
-    .join('\n\n');
+  const { duration, easing, delay, iterations, direction, fillMode, keyframes } = config;
+  const name = safeAnimationName(config.name);
 
   const animationValue = [
     name,
@@ -295,7 +287,7 @@ function generateCSS(config: AnimationConfig): string {
     .filter(Boolean)
     .join(' ');
 
-  return `@keyframes ${name} {\n${keyframeBlock}\n}\n\n.animated-element {\n  animation: ${animationValue};\n}`;
+  return `${buildKeyframesRule(name, keyframes)}\n\n.animated-element {\n  animation: ${animationValue};\n}`;
 }
 
 export function KeyframeAnimationGenerator(): React.ReactElement {
@@ -305,46 +297,27 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
   const [expandedKeyframes, setExpandedKeyframes] = useState<Set<string>>(
     new Set(config.keyframes.map((kf) => kf.id))
   );
-  const previewRef = useRef<HTMLDivElement>(null);
-  const styleRef = useRef<HTMLStyleElement | null>(null);
-  const animationKeyRef = useRef(0);
   const [animKey, setAnimKey] = useState(0);
+  const id = useId();
+  const propertyListId = `${id}-properties`;
+  // Private name: the preview rule is global, so a typed name could override a site animation.
+  const previewName = `xk-preview-${id.replace(/[^a-z0-9]/gi, '')}`;
 
   const generatedCSS = useMemo(() => generateCSS(config), [config]);
 
-  // Inject animation style into a <style> tag
-  useEffect(() => {
-    if (!styleRef.current) {
-      styleRef.current = document.createElement('style');
-      document.head.appendChild(styleRef.current);
+  const handleCopy = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(generatedCSS);
+      setCopied(true);
+      toast.success('CSS copied to clipboard!');
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error('Failed to copy CSS');
     }
-    styleRef.current.textContent = generatedCSS;
-  }, [generatedCSS]);
-
-  // Cleanup style element on unmount
-  useEffect(() => {
-    return () => {
-      if (styleRef.current) {
-        styleRef.current.remove();
-        styleRef.current = null;
-      }
-    };
-  }, []);
-
-  const handleCopy = useCallback(() => {
-    navigator.clipboard
-      .writeText(generatedCSS)
-      .then(() => {
-        setCopied(true);
-        toast.success('CSS copied to clipboard!');
-        setTimeout(() => setCopied(false), 2000);
-      })
-      .catch(() => toast.error('Failed to copy'));
   }, [generatedCSS]);
 
   const handleRestart = useCallback(() => {
-    animationKeyRef.current += 1;
-    setAnimKey(animationKeyRef.current);
+    setAnimKey((key) => key + 1);
   }, []);
 
   const togglePlay = useCallback(() => {
@@ -357,24 +330,13 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
       name: preset.name.toLowerCase().replace(/\s+/g, '-'),
     });
     setExpandedKeyframes(new Set(preset.config.keyframes.map((kf) => kf.id)));
-    animationKeyRef.current += 1;
-    setAnimKey(animationKeyRef.current);
+    setAnimKey((key) => key + 1);
     setIsPlaying(true);
     toast.success(`Loaded preset: ${preset.name}`);
   }, []);
 
   const addKeyframe = useCallback(() => {
-    const sorted = [...config.keyframes].sort((a, b) => a.offset - b.offset);
-    let newOffset = 50;
-    if (sorted.length >= 2) {
-      const last = sorted[sorted.length - 1].offset;
-      const secondLast = sorted[sorted.length - 2].offset;
-      newOffset = Math.round((secondLast + last) / 2);
-      if (newOffset === secondLast || newOffset === last) {
-        newOffset = Math.min(last + 10, 99);
-      }
-    }
-    const newKf = createKeyframe(newOffset);
+    const newKf = createKeyframe(midpointOfLargestGap(config.keyframes.map((kf) => kf.offset)));
     setConfig((prev) => ({ ...prev, keyframes: [...prev.keyframes, newKf] }));
     setExpandedKeyframes((prev) => new Set([...prev, newKf.id]));
   }, [config.keyframes]);
@@ -463,30 +425,29 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
     [config.keyframes]
   );
 
-  const previewStyle: React.CSSProperties = isPlaying
-    ? {
-        animationName: config.name,
-        animationDuration: `${config.duration}s`,
-        animationTimingFunction: config.easing,
-        animationDelay: `${config.delay}s`,
-        animationIterationCount: config.iterations,
-        animationDirection: config.direction,
-        animationFillMode: config.fillMode,
-        animationPlayState: 'running',
-      }
-    : {
-        animationPlayState: 'paused',
-        animationName: config.name,
-        animationDuration: `${config.duration}s`,
-        animationTimingFunction: config.easing,
-        animationDelay: `${config.delay}s`,
-        animationIterationCount: config.iterations,
-        animationDirection: config.direction,
-        animationFillMode: config.fillMode,
-      };
+  const previewStyle: React.CSSProperties = {
+    animationName: previewName,
+    animationDuration: `${config.duration}s`,
+    animationTimingFunction: config.easing,
+    animationDelay: `${config.delay}s`,
+    animationIterationCount: config.iterations,
+    animationDirection: config.direction,
+    animationFillMode: config.fillMode,
+    animationPlayState: isPlaying ? 'running' : 'paused',
+  };
+
+  const keyframeRanks = rankById(config.keyframes, (kf) => kf.offset);
+  const outputName = safeAnimationName(config.name);
 
   return (
     <div className="space-y-6">
+      <style>{buildKeyframesRule(previewName, config.keyframes)}</style>
+      <datalist id={propertyListId}>
+        {COMMON_PROPERTIES.map((p) => (
+          <option key={p} value={p} />
+        ))}
+      </datalist>
+
       {/* Preset Animations */}
       <div className="border border-gray-200 rounded-lg p-4">
         <h2 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
@@ -513,7 +474,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Left: Controls */}
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {/* Animation Settings */}
           <div className="border border-gray-200 rounded-lg p-4 space-y-4">
             <h2 className="text-sm font-semibold text-gray-700">Animation Settings</h2>
@@ -526,12 +487,18 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                 onChange={(e) =>
                   updateConfig(
                     'name',
-                    e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+                    e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '')
                   )
                 }
                 placeholder="my-animation"
                 className="h-8 text-sm"
+                aria-label="Animation name"
               />
+              {outputName !== config.name && (
+                <p className="text-xs text-gray-500" role="status">
+                  Exported as <code className="font-mono text-gray-700">{outputName}</code> to keep the CSS valid.
+                </p>
+              )}
             </div>
 
             {/* Duration & Delay */}
@@ -545,6 +512,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                   min="0.1"
                   max="10"
                   step="0.1"
+                  aria-label="Duration in seconds"
                   value={config.duration}
                   onChange={(e) => updateConfig('duration', parseFloat(e.target.value))}
                   className="w-full h-1.5 accent-gray-800"
@@ -559,6 +527,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                   min="0"
                   max="5"
                   step="0.1"
+                  aria-label="Delay in seconds"
                   value={config.delay}
                   onChange={(e) => updateConfig('delay', parseFloat(e.target.value))}
                   className="w-full h-1.5 accent-gray-800"
@@ -571,6 +540,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
               <div className="space-y-1">
                 <Label className="text-xs text-gray-600">Easing</Label>
                 <select
+                  aria-label="Easing"
                   value={config.easing}
                   onChange={(e) => updateConfig('easing', e.target.value)}
                   className="w-full h-8 border border-gray-200 rounded-md text-xs px-2 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400"
@@ -585,6 +555,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
               <div className="space-y-1">
                 <Label className="text-xs text-gray-600">Iterations</Label>
                 <select
+                  aria-label="Iterations"
                   value={config.iterations}
                   onChange={(e) => updateConfig('iterations', e.target.value)}
                   className="w-full h-8 border border-gray-200 rounded-md text-xs px-2 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400"
@@ -603,10 +574,12 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
               <div className="space-y-1">
                 <Label className="text-xs text-gray-600">Direction</Label>
                 <select
+                  aria-label="Direction"
                   value={config.direction}
-                  onChange={(e) =>
-                    updateConfig('direction', e.target.value as AnimationDirection)
-                  }
+                  onChange={(e) => {
+                    const option = DIRECTION_OPTIONS.find((o) => o.value === e.target.value);
+                    if (option) updateConfig('direction', option.value);
+                  }}
                   className="w-full h-8 border border-gray-200 rounded-md text-xs px-2 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400"
                 >
                   {DIRECTION_OPTIONS.map((opt) => (
@@ -619,10 +592,12 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
               <div className="space-y-1">
                 <Label className="text-xs text-gray-600">Fill Mode</Label>
                 <select
+                  aria-label="Fill mode"
                   value={config.fillMode}
-                  onChange={(e) =>
-                    updateConfig('fillMode', e.target.value as AnimationFillMode)
-                  }
+                  onChange={(e) => {
+                    const option = FILL_MODE_OPTIONS.find((o) => o.value === e.target.value);
+                    if (option) updateConfig('fillMode', option.value);
+                  }}
                   className="w-full h-8 border border-gray-200 rounded-md text-xs px-2 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-400"
                 >
                   {FILL_MODE_OPTIONS.map((opt) => (
@@ -653,16 +628,18 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
               </Button>
             </div>
 
-            <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-              {sortedKeyframes.map((kf) => (
+            <div className="flex flex-col gap-2 max-h-80 overflow-y-auto pr-1">
+              {config.keyframes.map((kf) => (
                 <div
                   key={kf.id}
-                  className="border border-gray-200 rounded-md overflow-hidden"
+                  style={{ order: keyframeRanks.get(kf.id) }}
+                  className="shrink-0 border border-gray-200 rounded-md overflow-hidden"
                 >
                   {/* Keyframe Header */}
                   <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 border-b border-gray-200">
                     <button
                       onClick={() => toggleKeyframeExpand(kf.id)}
+                      aria-expanded={expandedKeyframes.has(kf.id)}
                       className="flex items-center gap-1 flex-1 min-w-0"
                     >
                       {expandedKeyframes.has(kf.id) ? (
@@ -681,22 +658,18 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                       </span>
                     </button>
                     <div className="flex items-center gap-1 flex-shrink-0">
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
+                      <NumberField
                         value={kf.offset}
-                        onChange={(e) =>
-                          updateKeyframeOffset(
-                            kf.id,
-                            Math.min(100, Math.max(0, parseInt(e.target.value) || 0))
-                          )
-                        }
-                        className="w-14 h-6 border border-gray-200 rounded text-xs text-center px-1 bg-white focus:outline-none focus:ring-1 focus:ring-gray-400"
+                        onChange={(value) => updateKeyframeOffset(kf.id, Math.round(value))}
+                        min={0}
+                        max={100}
+                        aria-label="Keyframe position in percent"
+                        className="w-14 h-6 text-xs text-center px-1 py-0"
                       />
                       <button
                         onClick={() => removeKeyframe(kf.id)}
                         disabled={config.keyframes.length <= 2}
+                        aria-label={`Remove ${kf.offset}% keyframe`}
                         className={cn(
                           'p-1 rounded transition-colors',
                           config.keyframes.length <= 2
@@ -714,9 +687,11 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                     <div className="p-3 space-y-2">
                       {kf.properties.map((prop) => (
                         <div key={prop.id} className="flex items-center gap-2">
-                          <div className="relative flex-1">
+                          <div className="relative flex-1 min-w-0">
                             <Input
-                              list={`props-${kf.id}`}
+                              list={propertyListId}
+                              aria-label="CSS property"
+                              spellCheck={false}
                               value={prop.property}
                               onChange={(e) =>
                                 updateProperty(kf.id, prop.id, 'property', e.target.value)
@@ -724,11 +699,6 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                               placeholder="property"
                               className="h-7 text-xs"
                             />
-                            <datalist id={`props-${kf.id}`}>
-                              {COMMON_PROPERTIES.map((p) => (
-                                <option key={p} value={p} />
-                              ))}
-                            </datalist>
                           </div>
                           <Input
                             value={prop.value}
@@ -736,10 +706,13 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                               updateProperty(kf.id, prop.id, 'value', e.target.value)
                             }
                             placeholder="value"
-                            className="h-7 text-xs flex-1"
+                            aria-label={`Value for ${prop.property || 'property'}`}
+                            spellCheck={false}
+                            className="h-7 text-xs flex-1 min-w-0"
                           />
                           <button
                             onClick={() => removeProperty(kf.id, prop.id)}
+                            aria-label={`Remove ${prop.property || 'empty property'}`}
                             className="text-gray-400 hover:text-red-500 hover:bg-red-50 p-1 rounded transition-colors flex-shrink-0"
                           >
                             <Trash className="w-3 h-3"  weight="duotone"/>
@@ -764,7 +737,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
         </div>
 
         {/* Right: Preview & Output */}
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {/* Live Preview */}
           <div className="border border-gray-200 rounded-lg overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gray-50">
@@ -797,11 +770,10 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
             </div>
 
             {/* Preview Canvas */}
-            <div className="relative h-56 flex items-center justify-center bg-[linear-gradient(45deg,#f9fafb_25%,transparent_25%),linear-gradient(-45deg,#f9fafb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#f9fafb_75%),linear-gradient(-45deg,transparent_75%,#f9fafb_75%)] bg-[length:20px_20px] bg-[0_0,0_10px,10px_-10px,-10px_0px]">
+            <div className="relative h-56 overflow-hidden flex items-center justify-center bg-[linear-gradient(45deg,#f9fafb_25%,transparent_25%),linear-gradient(-45deg,#f9fafb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#f9fafb_75%),linear-gradient(-45deg,transparent_75%,#f9fafb_75%)] bg-[length:20px_20px] bg-[0_0,0_10px,10px_-10px,-10px_0px]">
               <div
                 key={animKey}
-                ref={previewRef}
-                className="animated-element w-20 h-20 bg-gray-900 rounded-lg flex items-center justify-center text-white text-xs font-medium select-none"
+                className="w-20 h-20 bg-gray-900 rounded-lg flex items-center justify-center text-white text-xs font-medium select-none"
                 style={previewStyle}
               >
                 Preview

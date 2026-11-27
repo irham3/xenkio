@@ -1,107 +1,31 @@
-import { useState, useCallback } from 'react';
-import { HtmlEntityOptions, HtmlEntityResult, HtmlEntityStats } from '../types';
+import { useState, useMemo, useCallback } from 'react';
+import { HtmlEntityOptions } from '../types';
 import { encodeHtmlEntities, decodeHtmlEntities, calculateStats } from '../lib/html-entity-utils';
 import { DEFAULT_OPTIONS } from '../constants';
 
 export function useHtmlEntityEncoder() {
   const [options, setOptions] = useState<HtmlEntityOptions>(DEFAULT_OPTIONS);
-  const [result, setResult] = useState<HtmlEntityResult | null>(null);
-  const [stats, setStats] = useState<HtmlEntityStats | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
 
-  const encode = useCallback(() => {
-    if (!options.input.trim()) {
-      setResult(null);
-      setStats(null);
-      return;
-    }
+  // Input is empty on the server render, so the DOM-based decoder only runs in the browser.
+  const output = useMemo(() => {
+    if (!options.input) return '';
+    return options.mode === 'encode'
+      ? encodeHtmlEntities(options.input, options.encodeNonAscii)
+      : decodeHtmlEntities(options.input);
+  }, [options]);
 
-    setIsProcessing(true);
+  const stats = useMemo(
+    () => (output ? calculateStats(options.input, output, options.mode) : null),
+    [options.input, options.mode, output],
+  );
 
-    try {
-      const startTime = performance.now();
-      const encoded = encodeHtmlEntities(options.input);
-      const executionTime = performance.now() - startTime;
-
-      setResult({
-        output: encoded,
-        originalSize: options.input.length,
-        resultSize: encoded.length,
-        executionTime,
-      });
-      setStats(calculateStats(options.input, encoded, 'encode'));
-    } catch (error) {
-      setResult({
-        output: options.input,
-        originalSize: options.input.length,
-        resultSize: options.input.length,
-        executionTime: 0,
-        error: error instanceof Error ? error.message : 'Encoding failed',
-      });
-      setStats(null);
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [options.input]);
-
-  const decode = useCallback(() => {
-    if (!options.input.trim()) {
-      setResult(null);
-      setStats(null);
-      return;
-    }
-
-    setIsProcessing(true);
-
-    try {
-      const startTime = performance.now();
-      const decoded = decodeHtmlEntities(options.input);
-      const executionTime = performance.now() - startTime;
-
-      setResult({
-        output: decoded,
-        originalSize: options.input.length,
-        resultSize: decoded.length,
-        executionTime,
-      });
-      setStats(calculateStats(options.input, decoded, 'decode'));
-    } catch (error) {
-      setResult({
-        output: options.input,
-        originalSize: options.input.length,
-        resultSize: options.input.length,
-        executionTime: 0,
-        error: error instanceof Error ? error.message : 'Decoding failed',
-      });
-      setStats(null);
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [options.input]);
-
-  const updateInput = useCallback((value: string) => {
-    setOptions(prev => ({ ...prev, input: value }));
+  const updateOption = useCallback(<K extends keyof HtmlEntityOptions>(key: K, value: HtmlEntityOptions[K]) => {
+    setOptions(prev => ({ ...prev, [key]: value }));
   }, []);
 
   const reset = useCallback(() => {
-    setOptions(DEFAULT_OPTIONS);
-    setResult(null);
-    setStats(null);
+    setOptions(prev => ({ ...DEFAULT_OPTIONS, mode: prev.mode }));
   }, []);
 
-  const loadSample = useCallback((sample: string) => {
-    setOptions(prev => ({ ...prev, input: sample }));
-  }, []);
-
-  return {
-    options,
-    result,
-    stats,
-    isProcessing,
-    updateInput,
-    encode,
-    decode,
-    reset,
-    loadSample,
-  };
+  return { options, output, stats, updateOption, reset };
 }

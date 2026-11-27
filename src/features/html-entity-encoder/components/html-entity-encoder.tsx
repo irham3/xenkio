@@ -3,56 +3,42 @@
 import { useState } from 'react';
 import { useHtmlEntityEncoder } from '../hooks/use-html-entity-encoder';
 import { SAMPLE_HTML } from '../constants';
-import { EntityMode } from '../types';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, Lightning, CodeSimple, FileCode, CornersIn, ArrowCounterClockwise, DownloadSimple, WarningCircle, Sparkle } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, CodeSimple, FileCode, CornersIn, ArrowCounterClockwise, DownloadSimple, ArrowDown } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 export function HtmlEntityEncoder() {
-  const {
-    options,
-    result,
-    stats,
-    isProcessing,
-    updateInput,
-    encode,
-    decode,
-    reset,
-    loadSample,
-  } = useHtmlEntityEncoder();
+  const { options, output, stats, updateOption, reset } = useHtmlEntityEncoder();
+  const activeTab = options.mode;
 
   const [copied, setCopied] = useState(false);
-  const [activeTab, setActiveTab] = useState<EntityMode>('encode');
 
-  const handleCopy = () => {
-    if (result?.output) {
-      navigator.clipboard.writeText(result.output);
+  const handleCopy = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error('Failed to copy');
     }
   };
 
   const handleDownload = () => {
-    if (!result?.output) return;
+    if (!output) return;
 
-    const blob = new Blob([result.output], { type: 'text/html' });
+    // Plain text, so a decoded file is never opened as a live page.
+    const blob = new Blob([output], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = activeTab === 'encode' ? 'encoded.html' : 'decoded.html';
+    a.download = activeTab === 'encode' ? 'encoded.txt' : 'decoded.txt';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  };
-
-  const handleAction = () => {
-    if (activeTab === 'encode') {
-      encode();
-    } else {
-      decode();
-    }
   };
 
   return (
@@ -60,7 +46,7 @@ export function HtmlEntityEncoder() {
       {/* Tab Switcher */}
       <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200">
         <button
-          onClick={() => setActiveTab('encode')}
+          onClick={() => updateOption('mode', 'encode')}
           className={cn(
             "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
             activeTab === 'encode'
@@ -72,7 +58,7 @@ export function HtmlEntityEncoder() {
           Encode
         </button>
         <button
-          onClick={() => setActiveTab('decode')}
+          onClick={() => updateOption('mode', 'decode')}
           className={cn(
             "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
             activeTab === 'decode'
@@ -103,10 +89,10 @@ export function HtmlEntityEncoder() {
                       {options.input.length.toLocaleString()} chars
                     </span>
                     <button
-                      onClick={() => loadSample(SAMPLE_HTML)}
+                      onClick={() => updateOption('input', SAMPLE_HTML)}
                       className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1 transition-colors"
                     >
-                      <Sparkle className="w-3 h-3"  weight="duotone"/>
+                      <ArrowDown className="w-3 h-3" weight="bold"/>
                       Load Sample
                     </button>
                   </div>
@@ -114,32 +100,27 @@ export function HtmlEntityEncoder() {
                 <textarea
                   id="html-input"
                   value={options.input}
-                  onChange={(e) => updateInput(e.target.value)}
+                  onChange={(e) => updateOption('input', e.target.value)}
                   placeholder={activeTab === 'encode' ? 'Paste your HTML here...' : 'Paste encoded HTML entities here...'}
                   spellCheck={false}
                   className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400"
                 />
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-2 pt-2">
-                <Button
-                  onClick={handleAction}
-                  disabled={isProcessing || !options.input.trim()}
-                  className="flex-1 bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all"
-                >
-                  {isProcessing ? (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2 animate-pulse"  weight="duotone"/>
-                      {activeTab === 'encode' ? 'Encoding...' : 'Decoding...'}
-                    </>
-                  ) : (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                      {activeTab === 'encode' ? 'Encode HTML' : 'Decode HTML'}
-                    </>
-                  )}
-                </Button>
+              <div className="flex items-center justify-between gap-3 pt-2">
+                {activeTab === 'encode' ? (
+                  <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={options.encodeNonAscii}
+                      onChange={(e) => updateOption('encodeNonAscii', e.target.checked)}
+                      className="w-4 h-4 rounded border-gray-300"
+                    />
+                    Also encode non-ASCII characters
+                  </label>
+                ) : (
+                  <span className="text-sm text-gray-500">All named and numeric entities are decoded.</span>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -161,13 +142,7 @@ export function HtmlEntityEncoder() {
                   {activeTab === 'encode' ? 'Encoded Output' : 'Decoded Output'}
                 </h3>
                 <div className="flex items-center gap-2">
-                  {result?.executionTime !== undefined && !result.error && result.output && (
-                    <span className="flex items-center gap-1.5 text-[11px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                      <Lightning className="w-3 h-3"  weight="duotone"/>
-                      {result.executionTime.toFixed(1)}ms
-                    </span>
-                  )}
-                  {stats && result?.output && (
+                  {stats && (
                     <span className={cn(
                       "text-[11px] font-medium px-2 py-0.5 rounded-full",
                       stats.sizeDiff > 0
@@ -184,43 +159,21 @@ export function HtmlEntityEncoder() {
 
               <div className="flex-1 relative group">
                 <div className={cn(
-                  "w-full h-full min-h-[280px] p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition-all duration-300 whitespace-pre-wrap break-all",
-                  isProcessing
-                    ? "bg-white border-primary-200 text-gray-400"
-                    : result?.error
-                      ? "bg-error-50 border-error-200 text-error-600"
-                      : result?.output
-                        ? "bg-white border-gray-200 text-gray-700 shadow-sm"
-                        : "bg-white/50 border-dashed border-gray-200 text-gray-400"
+                  "w-full h-full min-h-[280px] max-h-120 p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition-all duration-300 whitespace-pre-wrap break-all",
+                  output
+                    ? "bg-white border-gray-200 text-gray-700 shadow-sm"
+                    : "bg-white/50 border-dashed border-gray-200 text-gray-400"
                 )}>
-                  {isProcessing ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
-                      <span className="relative flex h-3 w-3">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-primary-500"></span>
-                      </span>
-                      <span className="text-xs font-medium">
-                        {activeTab === 'encode' ? 'Encoding...' : 'Decoding...'}
-                      </span>
-                    </div>
-                  ) : result?.error ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-2">
-                      <WarningCircle className="w-8 h-8 text-error-400 mb-2"  weight="duotone"/>
-                      <p className="font-semibold font-sans">Processing Failed</p>
-                      <p className="text-xs opacity-80 font-sans">{result.error}</p>
-                    </div>
-                  ) : result?.output ? (
-                    result.output
-                  ) : (
+                  {output || (
                     <div className="flex flex-col items-center justify-center h-full gap-2 opacity-50">
                       <FileCode className="w-8 h-8 text-gray-300"  weight="duotone"/>
-                      <p className="font-sans">Paste HTML and click {activeTab === 'encode' ? 'Encode' : 'Decode'}...</p>
+                      <p className="font-sans">Paste text to {activeTab === 'encode' ? 'encode' : 'decode'} it...</p>
                     </div>
                   )}
                 </div>
 
                 {/* Action Buttons */}
-                {result?.output && !result.error && (
+                {output && (
                   <div className="absolute top-3 right-3 flex gap-2">
                     <Button
                       size="sm"
@@ -248,7 +201,7 @@ export function HtmlEntityEncoder() {
               </div>
 
               {/* Stats Footer */}
-              {stats && result?.output && !result.error && (
+              {stats && (
                 <div className="mt-4 pt-4 border-t border-gray-100">
                   <div className="grid grid-cols-4 gap-4">
                     <div className="text-center">

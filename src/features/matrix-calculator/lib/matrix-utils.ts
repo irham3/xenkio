@@ -180,7 +180,7 @@ export function matrixPower(matrix: Matrix, n: number): Matrix {
         .flat()
         .reduce((lcm, { den }) => (lcm / gcd(lcm, den)) * den, 1n);
     let base = source.map((row) => row.map(({ num, den }) => num * (denominator / den)));
-    let result = matrix.map((row, i) => row.map((_, j) => (i === j ? 1n : 0n)));
+    let result: bigint[][] = matrix.map((row, i) => row.map((_, j) => (i === j ? 1n : 0n)));
 
     for (let exponent = Math.abs(n); exponent > 0; exponent = Math.floor(exponent / 2)) {
         if (exponent % 2 === 1) result = integerProduct(result, base);

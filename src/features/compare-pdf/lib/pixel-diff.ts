@@ -1,17 +1,17 @@
-import { PageDiffResult, RenderedPage } from '../types';
+import { RenderedPage } from '../types';
 
 /**
- * Compares two rendered pages pixel-by-pixel.
+ * Compares two rendered pages pixel-by-pixel. A missing page counts as blank paper.
  * Produces a diff image where:
  *  - Unchanged pixels are drawn at low opacity (greyscale)
  *  - Changed pixels glow bright red
  */
-export function comparePages(
-    pageA: RenderedPage,
-    pageB: RenderedPage
-): PageDiffResult {
-    const width = Math.max(pageA.width, pageB.width);
-    const height = Math.max(pageA.height, pageB.height);
+export async function comparePages(
+    pageA: RenderedPage | null,
+    pageB: RenderedPage | null
+): Promise<{ diffPercentage: number; diffImage: Blob }> {
+    const width = Math.max(pageA?.width ?? 0, pageB?.width ?? 0);
+    const height = Math.max(pageA?.height ?? 0, pageB?.height ?? 0);
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -22,10 +22,12 @@ export function comparePages(
     const diffImageData = ctx.createImageData(width, height);
     const out = diffImageData.data;
 
-    const dataA = pageA.imageData.data;
-    const dataB = pageB.imageData.data;
-    const wA = pageA.width;
-    const wB = pageB.width;
+    const dataA = pageA?.imageData.data;
+    const dataB = pageB?.imageData.data;
+    const wA = pageA?.width ?? 0;
+    const wB = pageB?.width ?? 0;
+    const hA = pageA?.height ?? 0;
+    const hB = pageB?.height ?? 0;
 
     let diffCount = 0;
     const threshold = 30; // colour distance threshold to count as a difference
@@ -34,19 +36,19 @@ export function comparePages(
         for (let x = 0; x < width; x++) {
             const idxOut = (y * width + x) * 4;
 
-            const inBoundsA = x < pageA.width && y < pageA.height;
-            const inBoundsB = x < pageB.width && y < pageB.height;
+            const inBoundsA = x < wA && y < hA;
+            const inBoundsB = x < wB && y < hB;
 
             const idxA = inBoundsA ? (y * wA + x) * 4 : -1;
             const idxB = inBoundsB ? (y * wB + x) * 4 : -1;
 
-            const rA = idxA >= 0 ? dataA[idxA] : 255;
-            const gA = idxA >= 0 ? dataA[idxA + 1] : 255;
-            const bA = idxA >= 0 ? dataA[idxA + 2] : 255;
+            const rA = dataA && idxA >= 0 ? dataA[idxA] : 255;
+            const gA = dataA && idxA >= 0 ? dataA[idxA + 1] : 255;
+            const bA = dataA && idxA >= 0 ? dataA[idxA + 2] : 255;
 
-            const rB = idxB >= 0 ? dataB[idxB] : 255;
-            const gB = idxB >= 0 ? dataB[idxB + 1] : 255;
-            const bB = idxB >= 0 ? dataB[idxB + 2] : 255;
+            const rB = dataB && idxB >= 0 ? dataB[idxB] : 255;
+            const gB = dataB && idxB >= 0 ? dataB[idxB + 1] : 255;
+            const bB = dataB && idxB >= 0 ? dataB[idxB + 2] : 255;
 
             const distance = Math.sqrt(
                 (rA - rB) ** 2 + (gA - gB) ** 2 + (bA - bB) ** 2
@@ -71,12 +73,9 @@ export function comparePages(
     }
 
     ctx.putImageData(diffImageData, 0, 0);
+    const diffImage = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    canvas.width = 0;
+    if (!diffImage) throw new Error('Could not create the difference image');
 
-    return {
-        pageNumber: pageA.pageNumber,
-        diffPercentage: (diffCount / (width * height)) * 100,
-        diffCount,
-        totalPixels: width * height,
-        diffDataUrl: canvas.toDataURL('image/png'),
-    };
+    return { diffPercentage: (diffCount / (width * height)) * 100, diffImage };
 }

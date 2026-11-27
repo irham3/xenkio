@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { FileText, UploadSimple, X, CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import { PdfInfo } from '../types';
 
 interface SinglePdfDropzoneProps {
@@ -24,15 +24,11 @@ function SinglePdfDropzone({
     onClear,
     disabled,
 }: SinglePdfDropzoneProps) {
-    const onDrop = useCallback(
-        (accepted: File[]) => {
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        onDrop: (accepted: File[]) => {
             if (accepted.length > 0) onFileSelect(accepted[0]);
         },
-        [onFileSelect]
-    );
-
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop,
+        onDropRejected: () => toast.error('Please choose a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
         maxFiles: 1,
         multiple: false,
@@ -74,6 +70,7 @@ function SinglePdfDropzone({
                         type="button"
                         onClick={onClear}
                         disabled={disabled}
+                        aria-label={`Remove ${pdfInfo.name}`}
                         className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-error-600 hover:bg-error-50 transition-colors"
                     >
                         <X className="w-3.5 h-3.5"  weight="duotone"/>

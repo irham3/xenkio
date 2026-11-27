@@ -1,52 +1,69 @@
 import { getPdfjs } from '@/lib/pdf-worker';
+import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { PdfInfo, RenderedPage } from '../types';
 
-export async function loadPdfInfo(file: File): Promise<PdfInfo> {
-    const pdfjsLib = await getPdfjs();
-    const arrayBuffer = await file.arrayBuffer();
-    const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-    const pdf = await loadingTask.promise;
-    return {
-        file,
-        numPages: pdf.numPages,
-        name: file.name,
-        size: file.size,
-    };
+// Safari refuses canvases above this area.
+const MAX_CANVAS_PIXELS = 16_777_216;
+
+function describeLoadError(error: unknown) {
+    const isEncrypted = error instanceof Error && error.name === 'PasswordException';
+    return new Error(isEncrypted
+        ? 'This PDF is password protected. Unlock it first, then compare it.'
+        : 'This file could not be read as a PDF. It may be damaged.');
 }
 
+export async function loadPdfInfo(file: File): Promise<PdfInfo> {
+    const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
+    const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
+    try {
+        const document = await loadingTask.promise;
+        return {
+            document,
+            numPages: document.numPages,
+            name: file.name,
+            size: file.size,
+            destroy: () => loadingTask.destroy(),
+        };
+    } catch (error) {
+        await loadingTask.destroy();
+        console.error(error);
+        throw describeLoadError(error);
+    }
+}
+
+/** Resolves to null when the document has no page with that number. */
 export async function renderPdfPage(
-    file: File,
+    pdf: PDFDocumentProxy,
     pageNumber: number,
-    scale: number
-): Promise<RenderedPage> {
-    const pdfjsLib = await getPdfjs();
-    const arrayBuffer = await file.arrayBuffer();
-    const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-    const pdf = await loadingTask.promise;
+    scale: number,
+    signal: AbortSignal
+): Promise<RenderedPage | null> {
+    if (pageNumber > pdf.numPages) return null;
     const page = await pdf.getPage(pageNumber);
-    const viewport = page.getViewport({ scale });
+    signal.throwIfAborted();
+    const base = page.getViewport({ scale: 1 });
+    const maxScale = Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height));
+    const viewport = page.getViewport({ scale: Math.min(scale, maxScale) });
 
     const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+
+    // pdf.js paints an opaque white page, so overlay opacity behaves predictably.
+    const task = page.render({ canvas, viewport });
+    const cancel = () => task.cancel();
+    signal.addEventListener('abort', cancel, { once: true });
+    try {
+        await task.promise;
+    } finally {
+        signal.removeEventListener('abort', cancel);
+    }
+
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not create canvas context');
+    const { width, height } = canvas;
+    const imageData = ctx.getImageData(0, 0, width, height);
+    canvas.width = 0;
 
-    // Keep page rendering opaque so overlay opacity behaves predictably at 0-100%.
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await page.render({ canvasContext: ctx, viewport } as any).promise;
-
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/png');
-
-    return {
-        pageNumber,
-        imageData,
-        width: canvas.width,
-        height: canvas.height,
-        dataUrl,
-    };
+    return { imageData, width, height };
 }

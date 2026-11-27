@@ -1,6 +1,6 @@
 'use client';
 
-import { Stack, MagnifyingGlass, Columns, CaretLeft, CaretRight } from '@phosphor-icons/react/dist/ssr';
+import { Stack, MagnifyingGlass, Columns, CaretLeft, CaretRight, CheckCircle, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { CompareViewMode } from '../types';
@@ -46,6 +46,7 @@ export function CompareControls({
                         <button
                             key={id}
                             type="button"
+                            aria-pressed={viewMode === id}
                             onClick={() => onViewModeChange(id)}
                             className={cn(
                                 'flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-left',
@@ -74,6 +75,7 @@ export function CompareControls({
                     </div>
                     <input
                         type="range"
+                        aria-label="Overlay opacity"
                         min={0}
                         max={100}
                         value={Math.round(opacity * 100)}
@@ -92,7 +94,7 @@ export function CompareControls({
             {diffPercentage !== undefined && (
                 <div
                     className={cn(
-                        'rounded-xl p-3 text-sm font-medium',
+                        'rounded-xl p-3 text-sm font-medium flex items-center gap-2',
                         diffPercentage > 5
                             ? 'bg-error-50 text-error-700 border border-error-100'
                             : diffPercentage > 0
@@ -101,8 +103,11 @@ export function CompareControls({
                     )}
                 >
                     {diffPercentage === 0
-                        ? '✓ Pages are identical'
-                        : `⚠ ${diffPercentage.toFixed(2)}% pixels differ`}
+                        ? <CheckCircle className="w-4 h-4 shrink-0" weight="duotone" />
+                        : <WarningCircle className="w-4 h-4 shrink-0" weight="duotone" />}
+                    {diffPercentage === 0
+                        ? 'No visible differences'
+                        : `${diffPercentage.toFixed(2)}% pixels differ`}
                 </div>
             )}
 
@@ -117,6 +122,7 @@ export function CompareControls({
                             variant="outline"
                             size="sm"
                             className="w-9 h-9 p-0 rounded-lg"
+                            aria-label="Previous page"
                             disabled={currentPage <= 1}
                             onClick={() => onPageChange(currentPage - 1)}
                         >
@@ -129,6 +135,7 @@ export function CompareControls({
                             variant="outline"
                             size="sm"
                             className="w-9 h-9 p-0 rounded-lg"
+                            aria-label="Next page"
                             disabled={currentPage >= maxPages}
                             onClick={() => onPageChange(currentPage + 1)}
                         >

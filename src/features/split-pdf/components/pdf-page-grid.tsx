@@ -8,7 +8,8 @@ import {
     DndContext,
     closestCenter,
     KeyboardSensor,
-    PointerSensor,
+    MouseSensor,
+    TouchSensor,
     useSensor,
     useSensors,
     DragEndEvent,
@@ -25,6 +26,7 @@ import { CSS } from '@dnd-kit/utilities';
 interface PdfPageGridProps {
     pdf: PdfFile;
     selectedPages: number[];
+    selectable: boolean;
     pageOrder: number[]; // 1-based page numbers
     onTogglePage: (pageNumber: number) => void;
     onReorder: (newOrder: number[]) => void;
@@ -33,11 +35,12 @@ interface PdfPageGridProps {
 interface SortablePageItemProps {
     pageNum: number;
     isSelected: boolean;
+    selectable: boolean;
     onToggle: (pageNum: number) => void;
     pdf: PdfFile;
 }
 
-function SortablePageItem({ pageNum, isSelected, onToggle, pdf }: SortablePageItemProps) {
+function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: SortablePageItemProps) {
     const {
         attributes,
         listeners,
@@ -64,7 +67,7 @@ function SortablePageItem({ pageNum, isSelected, onToggle, pdf }: SortablePageIt
                 onToggle(pageNum);
             }}
             className={cn(
-                "relative aspect-3/4 rounded-lg border-2 cursor-move transition-all group touch-none",
+                "relative aspect-3/4 rounded-lg border-2 cursor-move transition-all group select-none",
                 isSelected
                     ? "border-primary-500 ring-2 ring-primary-200"
                     : "border-transparent hover:border-primary-300"
@@ -76,20 +79,31 @@ function SortablePageItem({ pageNum, isSelected, onToggle, pdf }: SortablePageIt
             </div>
 
             {/* Selection Checkbox */}
-            <div className={cn(
-                "absolute top-2 right-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all",
-                isSelected
-                    ? "bg-primary-500 border-primary-500 text-white"
-                    : "bg-white/80 border-gray-300 text-transparent group-hover:border-primary-400"
-            )}>
-                <Check className="w-3.5 h-3.5" strokeWidth={3}  weight="duotone"/>
-            </div>
+            {selectable && (
+                <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    aria-label={`Select page ${pageNum}`}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onToggle(pageNum);
+                    }}
+                    // Otherwise the card's keyboard drag sensor swallows Enter and Space.
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className={cn(
+                        "absolute top-2 right-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer",
+                        isSelected
+                            ? "bg-primary-500 border-primary-500 text-white"
+                            : "bg-white/80 border-gray-300 text-transparent group-hover:border-primary-400"
+                    )}
+                >
+                    <Check className="w-3.5 h-3.5" weight="bold" />
+                </button>
+            )}
 
             <PdfPageThumbnail
-                pdfDocument={pdf.pdfDocument}
-                arrayBuffer={pdf.arrayBuffer}
+                pdfDocument={pdf.preview?.document}
                 pageNumber={pageNum}
-                scale={0.5}
             />
 
             {isSelected && (
@@ -99,12 +113,16 @@ function SortablePageItem({ pageNum, isSelected, onToggle, pdf }: SortablePageIt
     );
 }
 
-export function PdfPageGrid({ pdf, selectedPages, pageOrder, onTogglePage, onReorder }: PdfPageGridProps) {
+export function PdfPageGrid({ pdf, selectedPages, selectable, pageOrder, onTogglePage, onReorder }: PdfPageGridProps) {
     const sensors = useSensors(
-        useSensor(PointerSensor, {
+        useSensor(MouseSensor, {
             activationConstraint: {
                 distance: 5, // 5px movement required to start dragging, allows clicks
             },
+        }),
+        // Press and hold, so a swipe still scrolls the grid.
+        useSensor(TouchSensor, {
+            activationConstraint: { delay: 200, tolerance: 8 },
         }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
@@ -115,11 +133,13 @@ export function PdfPageGrid({ pdf, selectedPages, pageOrder, onTogglePage, onReo
         const { active, over } = event;
 
         if (over && active.id !== over.id) {
-            const oldIndex = pageOrder.indexOf(active.id as number);
-            const newIndex = pageOrder.indexOf(over.id as number);
+            const oldIndex = pageOrder.indexOf(Number(active.id));
+            const newIndex = pageOrder.indexOf(Number(over.id));
             onReorder(arrayMove(pageOrder, oldIndex, newIndex));
         }
     }
+
+    const selected = new Set(selectedPages);
 
     return (
         <DndContext
@@ -136,7 +156,8 @@ export function PdfPageGrid({ pdf, selectedPages, pageOrder, onTogglePage, onReo
                         <SortablePageItem
                             key={pageNum}
                             pageNum={pageNum}
-                            isSelected={selectedPages.includes(pageNum)}
+                            isSelected={selected.has(pageNum)}
+                            selectable={selectable}
                             onToggle={onTogglePage}
                             pdf={pdf}
                         />

@@ -1,6 +1,6 @@
 "use client"
 
-import { UploadSimple, Plus } from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, Plus, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -8,11 +8,12 @@ import { DropzoneRootProps, DropzoneInputProps } from "react-dropzone"
 
 interface PdfUploaderProps {
     isDragActive: boolean
+    isLoading: boolean
     getRootProps: <T extends DropzoneRootProps>(props?: T) => T
     getInputProps: <T extends DropzoneInputProps>(props?: T) => T
 }
 
-export function PdfUploader({ isDragActive, getRootProps, getInputProps }: PdfUploaderProps) {
+export function PdfUploader({ isDragActive, isLoading, getRootProps, getInputProps }: PdfUploaderProps) {
     return (
         <div className="w-full max-w-4xl mx-auto">
             <div
@@ -25,6 +26,12 @@ export function PdfUploader({ isDragActive, getRootProps, getInputProps }: PdfUp
                 )}
             >
                 <input {...getInputProps()} />
+                {isLoading && (
+                    <div role="status" className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-2xl bg-white/90 text-gray-700">
+                        <SpinnerGap className="w-6 h-6 animate-spin text-primary-600" />
+                        Reading PDF...
+                    </div>
+                )}
                 <div className="flex flex-col items-center justify-center text-center space-y-6">
                     <div className={cn(
                         "w-20 h-20 rounded-2xl flex items-center justify-center transition-all",

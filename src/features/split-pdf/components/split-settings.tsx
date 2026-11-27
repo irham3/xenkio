@@ -1,119 +1,70 @@
 "use client"
 
-import { useState, useMemo, useCallback } from "react"
+import { useState, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
-// import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../components/ui/tabs"
-import { PdfFile, SplitMode, SplitOptions } from "../types"
+import { formatSize } from "@/features/merge-pdf/lib/pdf-utils"
+import { PdfFile, RangeOutput, SplitMode, SplitOptions } from "../types"
+import { formatPageRanges, parsePageRanges } from "../lib/ranges"
 import { PdfPageGrid } from "./pdf-page-grid"
 import { DownloadSimple, Files, Scissors, Trash, Sliders, SpinnerGap, FileText } from '@phosphor-icons/react/dist/ssr';
+
+const UNIT_BYTES = { KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3 }
+type SizeUnit = keyof typeof UNIT_BYTES
+
+function isSizeUnit(value: string): value is SizeUnit {
+    return value in UNIT_BYTES
+}
 
 interface SplitSettingsProps {
     pdf: PdfFile;
     onReset: () => void;
-    onSplit: (mode: SplitMode, options: SplitOptions) => void;
+    onSplit: (options: SplitOptions) => void;
     isProcessing: boolean;
+    progress: number;
 }
 
-export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSettingsProps) {
+export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }: SplitSettingsProps) {
     const [mode, setMode] = useState<SplitMode>('custom');
     const [ranges, setRanges] = useState("");
-    const [mergeOutput, setMergeOutput] = useState(false);
-    const [splitEachPage, setSplitEachPage] = useState(false);
+    const [output, setOutput] = useState<RangeOutput>('ranges');
     const [limitSize, setLimitSize] = useState<string>("");
-    const [sizeUnit, setSizeUnit] = useState<'KB' | 'MB' | 'GB'>('MB');
+    const [sizeUnit, setSizeUnit] = useState<SizeUnit>('MB');
     const [pageOrder, setPageOrder] = useState<number[]>(() =>
         Array.from({ length: pdf.pageCount }, (_, i) => i + 1)
     );
 
-    const isValidRange = useCallback((input: string): boolean => {
-        if (!input) return false;
-        const regex = /^(\s*\d+(\s*-\s*\d+)?\s*)(,\s*\d+(\s*-\s*\d+)?\s*)*$/;
-        if (!regex.test(input)) return false;
-
-        const parts = input.split(',');
-        for (const part of parts) {
-            const [start, end] = part.split('-').map(p => parseInt(p.trim()));
-            if (isNaN(start) || start < 1 || start > pdf.pageCount) return false;
-            if (end !== undefined && (isNaN(end) || end < 1 || end > pdf.pageCount || start > end)) return false;
-        }
-        return true;
-    }, [pdf.pageCount]);
-
-    const pagesFromRange = useMemo(() => {
-        if (!ranges) return [];
-        const pages = new Set<number>();
-        const parts = ranges.split(',');
-        try {
-            parts.forEach(part => {
-                const [start, end] = part.split('-').map(p => parseInt(p.trim()));
-                if (!isNaN(start)) {
-                    const finalEnd = isNaN(end) ? start : end;
-                    for (let i = start; i <= finalEnd; i++) {
-                        if (i <= pdf.pageCount) pages.add(i);
-                    }
-                }
-            });
-        } catch {
-            return [];
-        }
-        return Array.from(pages);
-    }, [ranges, pdf.pageCount]);
-
-    const pagesToRanges = (pages: number[]): string => {
-        if (pages.length === 0) return "";
-        const sorted = [...pages].sort((a, b) => a - b);
-        const rangesList: string[] = [];
-        let start = sorted[0];
-        let prev = start;
-        for (let i = 1; i < sorted.length; i++) {
-            if (sorted[i] !== prev + 1) {
-                rangesList.push(start === prev ? `${start}` : `${start}-${prev}`);
-                start = sorted[i];
-            }
-            prev = sorted[i];
-        }
-        rangesList.push(start === prev ? `${start}` : `${start}-${prev}`);
-        return rangesList.join(", ");
-    };
+    const parsed = useMemo(() => parsePageRanges(ranges, pdf.pageCount), [ranges, pdf.pageCount]);
+    const selectedPages = useMemo(
+        () => ("groups" in parsed ? Array.from(new Set(parsed.groups.flat())) : []),
+        [parsed]
+    );
+    const rangeError = ranges && "error" in parsed ? parsed.error : null;
+    const limitBytes = Number(limitSize) * UNIT_BYTES[sizeUnit];
+    const canSubmit = mode === 'custom' ? "groups" in parsed : limitBytes > 0;
 
     const handleTogglePage = (pageNum: number) => {
         if (mode !== 'custom') return;
-        const currentPages = new Set(pagesFromRange);
-        if (currentPages.has(pageNum)) currentPages.delete(pageNum);
-        else currentPages.add(pageNum);
-        setRanges(pagesToRanges(Array.from(currentPages)));
+        const next = new Set(selectedPages);
+        if (!next.delete(pageNum)) next.add(pageNum);
+        setRanges(formatPageRanges(Array.from(next)));
     };
 
-    const handleSelectAll = () => {
-        setRanges(`1-${pdf.pageCount}`);
-    };
-
-    const handleDeselectAll = () => {
-        setRanges("");
-    };
-
-    const getOddPages = () => Array.from({ length: Math.ceil(pdf.pageCount / 2) }, (_, i) => i * 2 + 1);
-    const getEvenPages = () => Array.from({ length: Math.floor(pdf.pageCount / 2) }, (_, i) => (i + 1) * 2);
+    const allPages = Array.from({ length: pdf.pageCount }, (_, i) => i + 1);
+    const selectAll = () => setRanges(formatPageRanges(allPages));
+    const selectEvery = (remainder: number) =>
+        setRanges(formatPageRanges(allPages.filter((page) => page % 2 === remainder)));
 
     const handleSubmit = () => {
-        if (mode === 'custom') {
-            if (!ranges || !isValidRange(ranges)) return;
-            onSplit('custom', { ranges, mergeOutput, splitEachPage, pageOrder });
-        } else if (mode === 'fixed_size') {
-            const size = parseFloat(limitSize);
-            if (isNaN(size) || size <= 0) return;
-
-            // Convert to MB for the existing hook logic
-            let sizeInMb = size;
-            if (sizeUnit === 'KB') sizeInMb = size / 1024;
-            else if (sizeUnit === 'GB') sizeInMb = size * 1024;
-
-            onSplit('fixed_size', { limitSize: sizeInMb, pageOrder });
-        }
+        if (!canSubmit) return;
+        onSplit(mode === 'custom'
+            ? { mode, ranges, output, pageOrder }
+            : { mode, limitBytes, pageOrder });
     };
+
+    const toggleOutput = (value: RangeOutput, checked: boolean) => setOutput(checked ? value : 'ranges');
 
     return (
         <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -125,16 +76,17 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                     </h2>
                     {mode === 'custom' && (
                         <div className="flex gap-2">
-                            <Button variant="outline" size="sm" onClick={handleSelectAll} className="cursor-pointer">Select All</Button>
-                            <Button variant="ghost" size="sm" onClick={handleDeselectAll} className="cursor-pointer">Clear</Button>
+                            <Button variant="outline" size="sm" onClick={selectAll} className="cursor-pointer">Select All</Button>
+                            <Button variant="ghost" size="sm" onClick={() => setRanges("")} className="cursor-pointer">Clear</Button>
                         </div>
                     )}
                 </div>
 
                 <PdfPageGrid
                     pdf={pdf}
-                    selectedPages={mode === 'custom' ? pagesFromRange : []}
-                    onTogglePage={mode === 'custom' ? handleTogglePage : () => { }}
+                    selectedPages={mode === 'custom' ? selectedPages : []}
+                    selectable={mode === 'custom'}
+                    onTogglePage={handleTogglePage}
                     pageOrder={pageOrder}
                     onReorder={setPageOrder}
                 />
@@ -154,7 +106,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                     </div>
                     <div className="flex items-center gap-4 text-[10px] text-gray-500 font-medium uppercase tracking-wider">
                         <span>{pdf.pageCount} Pages</span>
-                        <span>{(pdf.size / 1024 / 1024).toFixed(2)} MB</span>
+                        <span>{formatSize(pdf.size)}</span>
                     </div>
                 </div>
 
@@ -165,8 +117,10 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                             variant="ghost"
                             size="icon"
                             onClick={onReset}
+                            disabled={isProcessing}
+                            aria-label="Remove PDF"
                             className="h-6 w-6 text-gray-400 hover:text-red-500 hover:bg-red-50 cursor-pointer"
-                            title="Reset all"
+                            title="Remove PDF"
                         >
                             <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                         </Button>
@@ -227,24 +181,27 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                 {mode === "custom" && (
                     <div className="space-y-4 animate-in slide-in-from-top-2 duration-200">
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Page Ranges</Label>
+                            <Label htmlFor="split-ranges" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Page Ranges</Label>
                             <Input
-                                placeholder="e.g. 1-5, 8, 11-13"
+                                id="split-ranges"
+                                placeholder="e.g. 1-5, 8, 11-"
                                 value={ranges}
                                 onChange={(e) => setRanges(e.target.value)}
-                                className={cn("bg-white focus:ring-primary-500", !isValidRange(ranges) && ranges ? "border-red-300 focus:ring-red-200" : "")}
+                                aria-invalid={rangeError !== null}
+                                aria-describedby="split-ranges-help"
+                                className={cn("bg-white focus:ring-primary-500", rangeError && "border-red-300 focus:ring-red-200")}
                             />
-                            {!isValidRange(ranges) && ranges && (
-                                <p className="text-xs text-red-500">Invalid range format</p>
-                            )}
+                            <p id="split-ranges-help" className={cn("text-xs", rangeError ? "text-red-500" : "text-gray-500")}>
+                                {rangeError ?? "Drag pages in the preview to change their order in the output."}
+                            </p>
                         </div>
 
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Quick Select</Label>
                             <div className="flex gap-2">
-                                <Button variant="outline" size="sm" onClick={() => setRanges(getOddPages().join(","))} className="text-xs h-8 cursor-pointer">Odd</Button>
-                                <Button variant="outline" size="sm" onClick={() => setRanges(getEvenPages().join(","))} className="text-xs h-8 cursor-pointer">Even</Button>
-                                <Button variant="outline" size="sm" onClick={() => setRanges(`1-${pdf.pageCount}`)} className="text-xs h-8 cursor-pointer">All</Button>
+                                <Button variant="outline" size="sm" onClick={() => selectEvery(1)} className="text-xs h-8 cursor-pointer">Odd</Button>
+                                <Button variant="outline" size="sm" onClick={() => selectEvery(0)} disabled={pdf.pageCount < 2} className="text-xs h-8 cursor-pointer">Even</Button>
+                                <Button variant="outline" size="sm" onClick={selectAll} className="text-xs h-8 cursor-pointer">All</Button>
                             </div>
                         </div>
 
@@ -252,11 +209,8 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                             <label className="flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-50 rounded-lg">
                                 <input
                                     type="checkbox"
-                                    checked={mergeOutput}
-                                    onChange={(e) => {
-                                        setMergeOutput(e.target.checked);
-                                        if (e.target.checked) setSplitEachPage(false);
-                                    }}
+                                    checked={output === 'merged'}
+                                    onChange={(e) => toggleOutput('merged', e.target.checked)}
                                     className="w-4 h-4 text-primary-600 accent-primary-600 rounded cursor-pointer"
                                 />
                                 <span className="text-sm font-medium text-gray-700">Merge all ranges into one PDF file</span>
@@ -265,20 +219,17 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                             <label className="flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-50 rounded-lg">
                                 <input
                                     type="checkbox"
-                                    checked={splitEachPage}
-                                    onChange={(e) => {
-                                        setSplitEachPage(e.target.checked);
-                                        if (e.target.checked) setMergeOutput(false);
-                                    }}
+                                    checked={output === 'pages'}
+                                    onChange={(e) => toggleOutput('pages', e.target.checked)}
                                     className="w-4 h-4 text-primary-600 accent-primary-600 rounded cursor-pointer"
                                 />
                                 <span className="text-sm font-medium text-gray-700">Each page into a separate PDF file</span>
                             </label>
 
                             <p className="text-xs text-gray-500 pl-8 pt-1 border-t border-gray-50">
-                                {splitEachPage
+                                {output === 'pages'
                                     ? "Every selected page will be saved as an individual PDF document."
-                                    : mergeOutput
+                                    : output === 'merged'
                                         ? "Selected ranges will be combined into a single downloadable PDF."
                                         : "Each defined range will be saved as a separate PDF file."}
                             </p>
@@ -290,9 +241,10 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                 {mode === "fixed_size" && (
                     <div className="space-y-4 animate-in slide-in-from-top-2 duration-200">
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Max Size per File</Label>
+                            <Label htmlFor="split-size" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Max Size per File</Label>
                             <div className="flex items-center gap-2">
                                 <Input
+                                    id="split-size"
                                     type="number"
                                     min="0.01"
                                     step="0.01"
@@ -303,7 +255,10 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                                 />
                                 <select
                                     value={sizeUnit}
-                                    onChange={(e) => setSizeUnit(e.target.value as 'KB' | 'MB' | 'GB')}
+                                    onChange={(e) => {
+                                        if (isSizeUnit(e.target.value)) setSizeUnit(e.target.value)
+                                    }}
+                                    aria-label="Size unit"
                                     className="h-10 px-2 rounded-lg border border-gray-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary-500"
                                 >
                                     <option value="KB">KB</option>
@@ -312,7 +267,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                                 </select>
                             </div>
                             <p className="text-xs text-gray-500">
-                                The file will be split into multiple parts, each estimating under {limitSize || "X"} {sizeUnit}.
+                                Each part stays within {limitSize || "X"} {sizeUnit}. A single page larger than that gets its own file.
                             </p>
                         </div>
                     </div>
@@ -323,16 +278,12 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                         size="lg"
                         className="w-full h-12 bg-linear-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg shadow-primary-500/25 cursor-pointer"
                         onClick={handleSubmit}
-                        disabled={
-                            isProcessing ||
-                            (mode === 'custom' && (!ranges || !isValidRange(ranges))) ||
-                            (mode === 'fixed_size' && (!limitSize || parseFloat(limitSize) <= 0))
-                        }
+                        disabled={isProcessing || !canSubmit}
                     >
                         {isProcessing ? (
                             <>
                                 <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
-                                Processing...
+                                Processing... {progress}%
                             </>
                         ) : (
                             <>
@@ -342,17 +293,6 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing }: SplitSett
                         )}
                     </Button>
                 </div>
-
-                {/* <div className="p-3 rounded-lg bg-gray-50 border border-gray-100 space-y-2">
-                    <p className="text-xs text-gray-500 leading-relaxed">
-                        <span className="font-semibold text-gray-600">Tips:</span>
-                    </p>
-                    <ul className="text-xs text-gray-500 space-y-1 list-disc list-inside">
-                        <li>Click pages to toggle selection</li>
-                        <li>Use ranges for bulk selection like &quot;1-5, 8&quot;</li>
-                        <li>Merge option allows combining selections</li>
-                    </ul>
-                </div> */}
             </div>
         </div>
     )

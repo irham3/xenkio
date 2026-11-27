@@ -8,6 +8,22 @@ import { generateUUID } from '../lib/uuid-utils';
 const STORAGE_KEY = 'xenkio-uuid-history';
 const MAX_HISTORY = 50;
 
+const isUUIDItem = (item: unknown): item is UUIDItem =>
+    typeof item === 'object' && item !== null &&
+    'id' in item && typeof item.id === 'string' &&
+    'value' in item && typeof item.value === 'string' &&
+    'version' in item && typeof item.version === 'string' &&
+    'timestamp' in item && typeof item.timestamp === 'number';
+
+function readHistory(): UUIDItem[] {
+    try {
+        const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+        return Array.isArray(parsed) ? parsed.filter(isUUIDItem).slice(0, MAX_HISTORY) : [];
+    } catch {
+        return [];
+    }
+}
+
 export function useUUIDGenerator() {
     const [config, setConfig] = useState<UUIDConfig>({
         version: 'v4',
@@ -23,23 +39,18 @@ export function useUUIDGenerator() {
 
     // Handle history persistence
     useEffect(() => {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-            try {
-                const parsed = JSON.parse(saved);
-                setTimeout(() => setHistory(parsed), 0);
-            } catch (e) {
-                console.error('Failed to parse UUID history', e);
-            }
-        }
-
-        // Initial generation removed as per user request
+        const saved = readHistory();
+        const timer = setTimeout(() => setHistory(saved), 0);
+        return () => clearTimeout(timer);
     }, []);
 
     // Save history to localStorage
     useEffect(() => {
-        if (history.length > 0) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)));
+        if (history.length === 0) return;
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        } catch {
+            // Storage can be full or blocked; the history then lasts for this visit only.
         }
     }, [history]);
 
@@ -48,7 +59,7 @@ export function useUUIDGenerator() {
         setUuids(newUuids);
 
         const newHistoryItems: UUIDItem[] = newUuids.map(val => ({
-            id: Math.random().toString(36).substring(2, 9),
+            id: crypto.randomUUID(),
             value: val,
             version: config.version,
             timestamp: Date.now()

@@ -8,7 +8,7 @@ import {
     v7 as uuidv7,
     validate
 } from 'uuid';
-import { UUIDConfig } from '../types';
+import { UUIDConfig, UUIDVersion } from '../types';
 
 export const NAMESPACES = {
     DNS: '6ba7b810-9dad-11d1-80b4-00c04fd430c8',
@@ -18,39 +18,31 @@ export const NAMESPACES = {
 };
 
 export function generateUUID(config: UUIDConfig): string[] {
-    const result: string[] = [];
     const { version, count, uppercase, hyphens, namespace, name } = config;
+    // Name-based versions are deterministic, so more than one would only repeat the value.
+    const total = isNameBased(version) ? 1 : count;
 
-    for (let i = 0; i < count; i++) {
+    return Array.from({ length: total }, () => {
         let val = '';
-
-        try {
-            switch (version) {
-                case 'v1': val = uuidv1(); break;
-                case 'v3': val = uuidv3(name || 'xenkio.com', namespace || NAMESPACES.DNS); break;
-                case 'v4': val = uuidv4(); break;
-                case 'v5': val = uuidv5(name || 'xenkio.com', namespace || NAMESPACES.DNS); break;
-                case 'v6': val = uuidv6(); break;
-                case 'v7': val = uuidv7(); break;
-                default: val = uuidv4();
-            }
-        } catch (error) {
-            console.error('Error generating UUID:', error);
-            val = uuidv4(); // Fallback to v4
+        switch (version) {
+            case 'v1': val = uuidv1(); break;
+            case 'v3': val = uuidv3(name ?? '', namespace || NAMESPACES.DNS); break;
+            case 'v4': val = uuidv4(); break;
+            case 'v5': val = uuidv5(name ?? '', namespace || NAMESPACES.DNS); break;
+            case 'v6': val = uuidv6(); break;
+            case 'v7': val = uuidv7(); break;
         }
 
         if (!hyphens) {
             val = val.replace(/-/g, '');
         }
 
-        if (uppercase) {
-            val = val.toUpperCase();
-        }
+        return uppercase ? val.toUpperCase() : val;
+    });
+}
 
-        result.push(val);
-    }
-
-    return result;
+export function isNameBased(version: UUIDVersion): boolean {
+    return version === 'v3' || version === 'v5';
 }
 
 export function isValidUUID(uuid: string): boolean {

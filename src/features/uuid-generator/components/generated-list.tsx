@@ -37,7 +37,7 @@ export function GeneratedList({ uuids }: GeneratedListProps) {
                                         {uuid}
                                     </span>
 
-                                    <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
+                                    <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
                                         <CopyButton
                                             value={uuid}
                                             size="icon"

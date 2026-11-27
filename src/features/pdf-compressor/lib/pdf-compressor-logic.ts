@@ -1,134 +1,235 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib';
 import { getPdfjs } from '@/lib/pdf-worker';
+import { loadPdfDocument, pdfBlob } from '@/features/merge-pdf/lib/pdf-utils';
+import { readJpegOrientation } from '@/features/image-to-pdf/lib/jpeg-orientation';
+import { COMPRESSION_LEVELS } from '../constants';
 import { CompressionSettings } from '../types';
 
-// Scale factor for rendering PDF pages (affects resolution)
-const SCALE_MAP: Record<string, number> = {
-    low: 2.0,    // High resolution, minimal compression
-    medium: 1.5, // Balanced
-    high: 1.0,   // Lower resolution, max compression
-};
+// Longest canvas side used when flattening, so poster-sized pages still render.
+const MAX_RENDER_SIDE = 4096;
 
-// JPEG quality for each level
-const QUALITY_MAP: Record<string, number> = {
-    low: 0.85,
-    medium: 0.55,
-    high: 0.30,
-};
+type Progress = (percent: number) => void;
 
-/**
- * Initialize the pdfjs-dist library with the local worker
- */
-async function initPdfWorker() {
-    return await getPdfjs();
+function filterNames(stream: PDFStream): string[] {
+    const filter = stream.dict.lookup(PDFName.of('Filter'));
+    const filters = filter instanceof PDFArray ? filter.asArray() : filter ? [filter] : [];
+    return filters.map((name) => name.toString());
 }
 
-/**
- * Render a single PDF page to a JPEG blob via canvas.
- */
-async function renderPageToJpeg(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pdfDoc: any,
-    pageNum: number,
-    scale: number,
-    quality: number
-): Promise<{ blob: Blob; width: number; height: number }> {
-    const page = await pdfDoc.getPage(pageNum);
-    const viewport = page.getViewport({ scale });
+async function encodeJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob) throw new Error('Could not encode a page image');
+    return new Uint8Array(await blob.arrayBuffer());
+}
 
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    const ctx = canvas.getContext('2d');
+/** True for colour spaces a browser can re-encode without changing how the PDF reads them. */
+function isGrayOrRgb(image: PDFRawStream): boolean {
+    const space = image.dict.lookup(PDFName.of('ColorSpace'));
+    if (space === PDFName.of('DeviceRGB') || space === PDFName.of('DeviceGray')) return true;
+    if (!(space instanceof PDFArray) || space.lookup(0) !== PDFName.of('ICCBased')) return false;
+    const profile = space.lookup(1);
+    if (!(profile instanceof PDFStream)) return false;
+    const components = profile.dict.lookup(PDFName.of('N'));
+    return components instanceof PDFNumber && (components.asNumber() === 1 || components.asNumber() === 3);
+}
 
-    if (!ctx) throw new Error('Could not create canvas context');
+/** A matte soft mask must keep the same pixel dimensions as its image. */
+function hasMatte(image: PDFRawStream): boolean {
+    const mask = image.dict.lookup(PDFName.of('SMask'));
+    return mask instanceof PDFStream && mask.dict.has(PDFName.of('Matte'));
+}
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await page.render({ canvasContext: ctx, viewport } as any).promise;
+function canRecompress(stream: PDFRawStream): boolean {
+    const { dict } = stream;
+    const filters = filterNames(stream);
+    return (
+        dict.lookup(PDFName.of('Subtype')) === PDFName.of('Image') &&
+        filters.length === 1 &&
+        filters[0] === '/DCTDecode' &&
+        // These refer to exact sample values, which lossy re-encoding changes.
+        !['Decode', 'DecodeParms', 'Mask', 'ImageMask'].some((key) => dict.has(PDFName.of(key))) &&
+        !hasMatte(stream) &&
+        isGrayOrRgb(stream) &&
+        readJpegOrientation(stream.contents) === 1
+    );
+}
 
-    const blob = await new Promise<Blob | null>((resolve) => {
-        canvas.toBlob((b) => resolve(b), 'image/jpeg', quality);
+async function recompressImage(
+    pdf: PDFDocument,
+    ref: PDFRef,
+    image: PDFRawStream,
+    { level }: CompressionSettings
+): Promise<void> {
+    const { quality, maxImageSide } = COMPRESSION_LEVELS[level];
+    // PDF viewers ignore colour profiles inside the JPEG, so the decoder must too.
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(image.contents)], { type: 'image/jpeg' }), {
+        colorSpaceConversion: 'none',
     });
+    const canvas = document.createElement('canvas');
+    try {
+        const scale = Math.min(1, maxImageSide / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Canvas is not available');
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const bytes = await encodeJpeg(canvas, quality);
+        // Not worth a generation of quality loss for less than a tenth.
+        if (bytes.length >= image.contents.length * 0.9) return;
 
-    // Release pdfjs page resources (fonts, streams, rendering pipeline)
-    page.cleanup();
-
-    // Release canvas backing store from GPU/RAM immediately after blob capture
-    canvas.width = 0;
-    canvas.height = 0;
-
-    if (!blob) throw new Error(`Failed to render page ${pageNum}`);
-
-    return { blob, width: viewport.width, height: viewport.height };
+        const dict = image.dict.clone(pdf.context);
+        dict.set(PDFName.of('Width'), PDFNumber.of(canvas.width));
+        dict.set(PDFName.of('Height'), PDFNumber.of(canvas.height));
+        dict.set(PDFName.of('BitsPerComponent'), PDFNumber.of(8));
+        dict.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
+        // Canvas always writes three channels.
+        const space = dict.lookup(PDFName.of('ColorSpace'));
+        const profile = space instanceof PDFArray ? space.lookup(1) : undefined;
+        const isGray =
+            space === PDFName.of('DeviceGray') ||
+            (profile instanceof PDFStream && profile.dict.lookup(PDFName.of('N'))?.toString() === '1');
+        if (isGray) dict.set(PDFName.of('ColorSpace'), PDFName.of('DeviceRGB'));
+        pdf.context.assign(ref, PDFRawStream.of(dict, bytes));
+    } finally {
+        bitmap.close();
+        canvas.width = 0;
+        canvas.height = 0;
+    }
 }
 
-/**
- * Compress a PDF by rendering each page as JPEG and reassembling.
- * This produces significantly smaller files, especially for image-heavy PDFs.
- */
+/** Soft masks must stay grayscale, so they are never re-encoded. */
+function findMaskRefs(streams: [PDFRef, PDFRawStream][]): Set<PDFRef> {
+    const masks = new Set<PDFRef>();
+    for (const [, stream] of streams) {
+        const mask = stream.dict.get(PDFName.of('SMask'));
+        if (mask instanceof PDFRef) masks.add(mask);
+    }
+    return masks;
+}
+
+/** Re-encodes JPEG images and deflates raw streams in place; text and vectors are untouched. */
+async function shrinkStreams(
+    pdf: PDFDocument,
+    settings: CompressionSettings,
+    signal: AbortSignal,
+    onProgress: Progress
+): Promise<void> {
+    const streams: [PDFRef, PDFRawStream][] = [];
+    for (const [ref, object] of pdf.context.enumerateIndirectObjects()) {
+        if (object instanceof PDFRawStream) streams.push([ref, object]);
+    }
+    const masks = findMaskRefs(streams);
+
+    for (const [index, [ref, stream]] of streams.entries()) {
+        signal.throwIfAborted();
+        if (!masks.has(ref) && canRecompress(stream)) {
+            try {
+                await recompressImage(pdf, ref, stream, settings);
+            } catch (error) {
+                console.warn('Kept an image that could not be re-encoded:', error);
+            }
+        } else if (!stream.dict.has(PDFName.of('Filter')) && stream.dict.lookup(PDFName.of('Type')) !== PDFName.of('Metadata')) {
+            const packed = pdf.context.flateStream(stream.contents);
+            if (packed.getContentsSize() < stream.contents.length) {
+                for (const [key, value] of stream.dict.entries()) {
+                    if (key !== PDFName.of('Length')) packed.dict.set(key, value);
+                }
+                pdf.context.assign(ref, packed);
+            }
+        }
+        onProgress(Math.round(((index + 1) / streams.length) * 100));
+    }
+}
+
+function stripMetadata(pdf: PDFDocument): void {
+    const { context, catalog } = pdf;
+    const info = context.trailerInfo.Info;
+    if (info instanceof PDFRef) context.delete(info);
+    context.trailerInfo.Info = undefined;
+
+    const xmp = catalog.get(PDFName.of('Metadata'));
+    if (xmp instanceof PDFRef) context.delete(xmp);
+    catalog.delete(PDFName.of('Metadata'));
+}
+
+function hasUnrenderableImages(pdf: PDFDocument): boolean {
+    return pdf.context.enumerateIndirectObjects().some(
+        ([, object]) =>
+            object instanceof PDFStream &&
+            filterNames(object).some((name) => name === '/JPXDecode' || name === '/JBIG2Decode')
+    );
+}
+
+function copyMetadata(source: PDFDocument, target: PDFDocument): void {
+    const title = source.getTitle();
+    const author = source.getAuthor();
+    const subject = source.getSubject();
+    const keywords = source.getKeywords();
+    if (title) target.setTitle(title);
+    if (author) target.setAuthor(author);
+    if (subject) target.setSubject(subject);
+    if (keywords) target.setKeywords([keywords]);
+}
+
+/** Replaces every page with a JPEG picture of itself, keeping the page dimensions. */
+async function flattenPages(
+    data: ArrayBuffer,
+    settings: CompressionSettings,
+    signal: AbortSignal,
+    onProgress: Progress
+): Promise<PDFDocument> {
+    const { quality, renderScale } = COMPRESSION_LEVELS[settings.level];
+    const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
+    const loadingTask = pdfjs.getDocument({ data });
+    const canvas = document.createElement('canvas');
+    try {
+        const source = await loadingTask.promise;
+        const output = await PDFDocument.create({ updateMetadata: false });
+        for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber++) {
+            signal.throwIfAborted();
+            const page = await source.getPage(pageNumber);
+            const size = page.getViewport({ scale: 1 });
+            const scale = Math.min(renderScale, MAX_RENDER_SIDE / Math.max(size.width, size.height));
+            const viewport = page.getViewport({ scale });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            // "print" renders without waiting for animation frames, so background tabs keep going.
+            await page.render({ canvas, viewport, intent: 'print' }).promise;
+            const image = await output.embedJpg(await encodeJpeg(canvas, quality));
+            output.addPage([size.width, size.height]).drawImage(image, { x: 0, y: 0, width: size.width, height: size.height });
+            page.cleanup();
+            onProgress(Math.round((pageNumber / source.numPages) * 100));
+        }
+        return output;
+    } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+        await loadingTask.destroy();
+    }
+}
+
 export async function compressPdf(
     file: File,
     settings: CompressionSettings,
-    onProgress?: (progress: number) => void
+    signal: AbortSignal,
+    onProgress: Progress
 ): Promise<Blob> {
-    const quality = QUALITY_MAP[settings.level] ?? 0.55;
-    const scale = SCALE_MAP[settings.level] ?? 1.5;
+    const source = await loadPdfDocument(await file.arrayBuffer(), { updateMetadata: false });
+    // Throws early on files whose page tree is broken.
+    if (source.getPageCount() === 0) throw new Error('This PDF has no pages.');
 
-    // 1. Load the PDF using pdfjs-dist for rendering
-    const pdfjsLib = await initPdfWorker();
-    const arrayBuffer = await file.arrayBuffer();
-    const pdfJsDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    const numPages = pdfJsDoc.numPages;
-
-    // 2. Create a new PDF document
-    const newPdfDoc = await PDFDocument.create();
-
-    try {
-        // 3. Render each page → JPEG → embed in new PDF
-        for (let pageNum = 1; pageNum <= numPages; pageNum++) {
-            const { blob, width, height } = await renderPageToJpeg(
-                pdfJsDoc, pageNum, scale, quality
-            );
-
-            // Convert blob to Uint8Array
-            const jpegBytes = new Uint8Array(await blob.arrayBuffer());
-
-            // Embed in the new PDF
-            const jpegImage = await newPdfDoc.embedJpg(jpegBytes);
-
-            // Add a page with the same dimensions as the rendered page
-            // Convert from px (at 72 DPI equivalent) to PDF points
-            const page = newPdfDoc.addPage([width, height]);
-            page.drawImage(jpegImage, {
-                x: 0,
-                y: 0,
-                width: width,
-                height: height,
-            });
-
-            // Report progress
-            onProgress?.(Math.round((pageNum / numPages) * 100));
+    let output = source;
+    if (settings.flattenPages) {
+        if (hasUnrenderableImages(source)) {
+            throw new Error('This PDF uses JPEG 2000 or JBIG2 images that cannot be flattened. Turn off flattening and try again.');
         }
-    } finally {
-        // Always destroy the pdfjs document to terminate Web Workers and release RAM
-        pdfJsDoc.destroy();
+        output = await flattenPages(await file.arrayBuffer(), settings, signal, onProgress);
+        if (!settings.removeMetadata) copyMetadata(source, output);
+    } else {
+        await shrinkStreams(source, settings, signal, onProgress);
+        if (settings.removeMetadata) stripMetadata(source);
     }
+    signal.throwIfAborted();
 
-    // 4. Set minimal metadata if removing metadata
-    if (settings.removeMetadata) {
-        newPdfDoc.setTitle('');
-        newPdfDoc.setAuthor('');
-        newPdfDoc.setSubject('');
-        newPdfDoc.setKeywords([]);
-        newPdfDoc.setProducer('');
-        newPdfDoc.setCreator('');
-    }
-
-    // 5. Save with object streams for additional structural compression
-    const pdfBytes = await newPdfDoc.save({
-        useObjectStreams: true,
-        addDefaultPage: false,
-    });
-
-    return new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
+    return pdfBlob(await output.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false }));
 }

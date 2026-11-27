@@ -49,7 +49,7 @@ export default function PDFCompressorPage() {
         "description": tool.description,
         "featureList": [
             "Three compression levels (Low, Medium, High)",
-            "Significant file size reduction",
+            "Text and vector graphics stay selectable",
             "Browser-based processing for privacy",
             "Metadata removal option",
             "Progress tracking",
@@ -80,14 +80,14 @@ export default function PDFCompressorPage() {
                             How PDF compression works
                         </h2>
                         <p className="text-gray-600 leading-relaxed mb-5">
-                            PDF compression reduces file size by optimizing the internal structure of your document.
-                            This includes removing redundant data, compressing images, and streamlining metadata
-                            without affecting the visual quality of your content.
+                            The JPEG images inside your document are re-encoded at the quality and resolution of the
+                            level you pick, and the file structure is repacked. A result is offered only when it is
+                            smaller than the original.
                         </p>
                         <ul className="space-y-2 text-gray-600">
                             <li className="flex items-start gap-3">
                                 <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
-                                <span>Structural optimization preserves text and vector quality</span>
+                                <span>Text and vector graphics are left untouched unless you flatten pages</span>
                             </li>
                             <li className="flex items-start gap-3">
                                 <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
@@ -108,7 +108,7 @@ export default function PDFCompressorPage() {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-medium text-gray-900">Low</h4>
-                                    <p className="text-sm text-gray-500">Minimal compression, best for documents with high-quality images</p>
+                                    <p className="text-sm text-gray-500">Minimal quality loss, best for documents with detailed images</p>
                                 </div>
                             </div>
                             <div className="flex gap-3">
@@ -126,7 +126,7 @@ export default function PDFCompressorPage() {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-medium text-gray-900">High</h4>
-                                    <p className="text-sm text-gray-500">Maximum compression for archiving and storage</p>
+                                    <p className="text-sm text-gray-500">Smallest files, with visibly softer images</p>
                                 </div>
                             </div>
                         </div>

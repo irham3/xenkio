@@ -1,104 +1,37 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { UploadSimple, X, Sliders, DownloadSimple, File as PhosphorFile, WarningCircle, ArrowRight, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { usePDFCompressor } from '../hooks/use-pdf-compressor';
-import { compressPdf } from '../lib/pdf-compressor-logic';
 import { COMPRESSION_LEVELS } from '../constants';
-import { CompressionLevel } from '../types';
+import { CompressionLevel, CompressionResult } from '../types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
+const LEVELS: CompressionLevel[] = ['low', 'medium', 'high'];
+
+function savedLabel({ originalSize, compressedSize }: CompressionResult): string {
+    const percent = ((originalSize - compressedSize) / originalSize) * 100;
+    return percent < 1 ? '<1%' : `${Math.floor(percent)}%`;
+}
+
 export function PDFCompressor() {
-    const {
-        file,
-        setFile,
-        settings,
-        updateSettings,
-        isProcessing,
-        setIsProcessing,
-        result,
-        setResult,
-        reset
-    } = usePDFCompressor();
-    const [, setIsDragging] = useState(false);
-    const [progress, setProgress] = useState(0);
-
-    // Track the active Object URL so we can revoke it when no longer needed,
-    // preventing the underlying Blob from being pinned in memory indefinitely.
-    const objectUrlRef = useRef<string | null>(null);
-
-    const revokeCurrentUrl = useCallback(() => {
-        if (objectUrlRef.current) {
-            URL.revokeObjectURL(objectUrlRef.current);
-            objectUrlRef.current = null;
-        }
-    }, []);
-
-    // Revoke on unmount
-    useEffect(() => revokeCurrentUrl, [revokeCurrentUrl]);
-
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-        if (acceptedFiles.length > 0) {
-            const selectedFile = acceptedFiles[0];
-            if (selectedFile.type !== 'application/pdf') {
-                toast.error('Please select a PDF file');
-                return;
-            }
-            setFile(selectedFile);
-            setResult(null);
-        }
-    }, [setFile, setResult]);
+    const { file, selectFile, settings, updateSettings, progress, result, compress } = usePDFCompressor();
+    const isProcessing = progress !== null;
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop,
+        onDrop: ([selected]) => {
+            if (selected) selectFile(selected);
+        },
+        onDropRejected: () => toast.error('Drop a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
-        maxFiles: 1,
+        multiple: false,
     });
-
-    const handleCompress = async () => {
-        if (!file) return;
-
-        setIsProcessing(true);
-        setProgress(0);
-        try {
-            const compressedBlob = await compressPdf(file, settings, (p) => setProgress(p));
-            const compressedFile = new File([compressedBlob], file.name, { type: 'application/pdf' });
-
-            // Revoke the previous URL before creating a new one to free the old Blob from memory
-            revokeCurrentUrl();
-            const newUrl = URL.createObjectURL(compressedBlob);
-            objectUrlRef.current = newUrl;
-
-            setResult({
-                originalSize: file.size,
-                compressedSize: compressedFile.size,
-                savings: Math.max(0, Math.round(((file.size - compressedFile.size) / file.size) * 100)),
-                url: newUrl
-            });
-
-            toast.success('PDF compressed successfully');
-        } catch (error) {
-            console.error(error);
-            toast.error('Failed to compress PDF. The file may be corrupted or password protected.');
-        } finally {
-            setIsProcessing(false);
-            setProgress(0);
-        }
-    };
-
-    const formatSize = (bytes: number) => {
-        if (bytes === 0) return '0 B';
-        const k = 1024;
-        const sizes = ['B', 'KB', 'MB', 'GB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-    };
 
     return (
         <div className="w-full">
@@ -108,8 +41,6 @@ export function PDFCompressor() {
                     {!file ? (
                         <div
                             {...getRootProps()}
-                            onDragEnter={() => setIsDragging(true)}
-                            onDragLeave={() => setIsDragging(false)}
                             className={cn(
                                 "relative border-2 border-dashed rounded-2xl p-16 transition-all duration-300 cursor-pointer",
                                 isDragActive
@@ -163,7 +94,8 @@ export function PDFCompressor() {
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        onClick={() => { revokeCurrentUrl(); reset(); }}
+                                        onClick={() => selectFile(null)}
+                                        aria-label="Remove file"
                                         className="text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg h-9 w-9"
                                     >
                                         <X className="w-5 h-5"  weight="duotone"/>
@@ -172,9 +104,20 @@ export function PDFCompressor() {
                             </Card>
 
                             {/* Results */}
-                            {result && (
+                            {result && !result.url && (
+                                <div role="status" className="bg-amber-50 border border-amber-100 rounded-xl p-5 space-y-1">
+                                    <p className="font-semibold text-amber-900">No smaller version found</p>
+                                    <p className="text-sm text-amber-800">
+                                        These settings would not make the file smaller, so keep your original.
+                                        {settings.flattenPages
+                                            ? ' Text-heavy files are usually smallest without flattening.'
+                                            : ' Try a higher level, or flatten pages if this is a scanned document.'}
+                                    </p>
+                                </div>
+                            )}
+                            {result?.url && (
                                 <div className="space-y-6">
-                                    <div className="grid grid-cols-2 gap-4">
+                                    <div role="status" className="grid grid-cols-2 gap-4">
                                         <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-5">
                                             <p className="text-emerald-700 text-xs font-medium uppercase tracking-wide mb-1">
                                                 New Size
@@ -188,7 +131,7 @@ export function PDFCompressor() {
                                                 Saved
                                             </p>
                                             <p className="text-2xl font-semibold text-primary-900">
-                                                {result.savings}%
+                                                {savedLabel(result)}
                                             </p>
                                         </div>
                                     </div>
@@ -210,7 +153,7 @@ export function PDFCompressor() {
                             {!result && (
                                 <div className="space-y-3">
                                     <Button
-                                        onClick={handleCompress}
+                                        onClick={compress}
                                         disabled={isProcessing}
                                         size="lg"
                                         className="w-full h-12 bg-linear-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg shadow-primary-500/25 disabled:opacity-70"
@@ -228,7 +171,14 @@ export function PDFCompressor() {
                                         )}
                                     </Button>
                                     {isProcessing && (
-                                        <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                        <div
+                                            role="progressbar"
+                                            aria-label="Compression progress"
+                                            aria-valuenow={progress}
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                            className="w-full bg-gray-200 rounded-full h-2 overflow-hidden"
+                                        >
                                             <div
                                                 className="bg-primary-500 h-2 rounded-full transition-all duration-300 ease-out"
                                                 style={{ width: `${progress}%` }}
@@ -246,30 +196,30 @@ export function PDFCompressor() {
                     <Card className="p-6 border border-gray-200 rounded-xl bg-white space-y-6">
                         <div className="flex items-center gap-2 pb-4 border-b border-gray-100">
                             <Sliders className="w-4 h-4 text-primary-600"  weight="duotone"/>
-                            <h3 className="font-semibold text-gray-900">Gear</h3>
+                            <h3 className="font-semibold text-gray-900">Settings</h3>
                         </div>
 
                         <div className="space-y-6">
                             {/* Compression Level */}
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <Label className="text-sm font-medium text-gray-700">
+                                    <p className="text-sm font-medium text-gray-700">
                                         Compression Level
-                                    </Label>
+                                    </p>
                                     <span className="text-xs font-medium text-primary-600 capitalize">
                                         {settings.level}
                                     </span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-1 p-1 bg-gray-100 rounded-lg">
-                                    {(['low', 'medium', 'high'] as CompressionLevel[]).map((level) => (
+                                    {LEVELS.map((level) => (
                                         <button
                                             key={level}
-                                            onClick={() => updateSettings({
-                                                level,
-                                                ...COMPRESSION_LEVELS[level]
-                                            })}
+                                            type="button"
+                                            aria-pressed={settings.level === level}
+                                            disabled={isProcessing}
+                                            onClick={() => updateSettings({ level })}
                                             className={cn(
-                                                "py-2 text-xs font-medium rounded-md transition-all capitalize",
+                                                "py-2 text-xs font-medium rounded-md transition-all capitalize cursor-pointer disabled:cursor-not-allowed",
                                                 settings.level === level
                                                     ? "bg-white text-gray-900 shadow-sm"
                                                     : "text-gray-500 hover:text-gray-700"
@@ -280,17 +230,15 @@ export function PDFCompressor() {
                                     ))}
                                 </div>
                                 <p className="text-xs text-gray-500">
-                                    {settings.level === 'low' && 'Best quality, smaller file reduction'}
-                                    {settings.level === 'medium' && 'Balanced for everyday use'}
-                                    {settings.level === 'high' && 'Maximum compression, smaller file size'}
+                                    {COMPRESSION_LEVELS[settings.level].description}
                                 </p>
                             </div>
 
                             {/* Options */}
                             <div className="space-y-4 pt-4 border-t border-gray-100">
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <div className="space-y-0.5">
-                                        <Label className="text-sm font-medium text-gray-700">
+                                        <Label htmlFor="pdf-remove-metadata" className="text-sm font-medium text-gray-700">
                                             Remove metadata
                                         </Label>
                                         <p className="text-xs text-gray-500">
@@ -298,8 +246,26 @@ export function PDFCompressor() {
                                         </p>
                                     </div>
                                     <Switch
+                                        id="pdf-remove-metadata"
                                         checked={settings.removeMetadata}
+                                        disabled={isProcessing}
                                         onCheckedChange={(checked) => updateSettings({ removeMetadata: checked })}
+                                    />
+                                </div>
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="space-y-0.5">
+                                        <Label htmlFor="pdf-flatten" className="text-sm font-medium text-gray-700">
+                                            Flatten pages to images
+                                        </Label>
+                                        <p className="text-xs text-gray-500">
+                                            For scans. Text can no longer be selected, and links and forms are removed.
+                                        </p>
+                                    </div>
+                                    <Switch
+                                        id="pdf-flatten"
+                                        checked={settings.flattenPages}
+                                        disabled={isProcessing}
+                                        onCheckedChange={(checked) => updateSettings({ flattenPages: checked })}
                                     />
                                 </div>
                             </div>
@@ -309,7 +275,7 @@ export function PDFCompressor() {
                         <div className="p-4 rounded-lg bg-amber-50 border border-amber-100 flex gap-3">
                             <WarningCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5"  weight="duotone"/>
                             <p className="text-xs text-amber-800 leading-relaxed">
-                                PDFs with many images benefit most from high compression.
+                                PDFs with many photos shrink the most. Text-only files are often already close to their smallest size.
                             </p>
                         </div>
                     </Card>

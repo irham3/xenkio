@@ -42,7 +42,7 @@ export function WordUploader({ isDragActive, getRootProps, getInputProps }: Word
                             or drag and drop Word file here to convert
                         </p>
                         <p className="text-xs text-gray-400 pt-2">
-                            Supports .docx, .doc
+                            Supports .docx. Save old .doc files as .docx first.
                         </p>
                     </div>
                     <Button size="lg" className="mt-4 rounded-xl shadow-primary hover:shadow-primary-lg transition-all" type="button">

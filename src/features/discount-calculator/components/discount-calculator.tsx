@@ -92,14 +92,14 @@ export function DiscountCalculator() {
     return (
         <div className="w-full space-y-5">
             {/* Main Calculator */}
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+            <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* Left: Inputs */}
                     <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
                         <div className="space-y-5">
                             {/* Price Input */}
                             <div className="space-y-1.5">
-                                <label htmlFor="discount-price" className="text-sm font-semibold text-gray-800 block">
+                                <label htmlFor="discount-price" className="text-sm font-semibold text-ink block">
                                     Original Price
                                 </label>
                                 <input
@@ -110,17 +110,17 @@ export function DiscountCalculator() {
                                     onChange={(e) => setPrice(keepNumeric(e.target.value))}
                                     aria-describedby={inputError ? 'discount-error' : undefined}
                                     placeholder="0"
-                                    className="w-full h-14 text-xl font-semibold bg-gray-50 focus:bg-white border border-gray-200 rounded-xl px-4 outline-none transition-colors focus:border-primary-400 focus:ring-2 focus:ring-primary-100 text-gray-900 placeholder:text-gray-300"
+                                    className="field w-full h-14 text-xl font-semibold px-4"
                                 />
                             </div>
 
                             {/* Discount Input */}
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between gap-2">
-                                    <label htmlFor="discount-value" className="text-sm font-semibold text-gray-800">
+                                    <label htmlFor="discount-value" className="text-sm font-semibold text-ink">
                                         Discount
                                     </label>
-                                    <div role="group" aria-label="Discount type" className="flex gap-1 bg-gray-100 rounded-lg p-1">
+                                    <div role="group" aria-label="Discount type" className="flex gap-1 bg-washi-deep rounded-full p-1 [&_button]:min-h-11 [&_button]:rounded-full">
                                         {DISCOUNT_TYPES.map((type) => (
                                             <button
                                                 key={type.value}
@@ -132,10 +132,10 @@ export function DiscountCalculator() {
                                                     setDiscount('');
                                                 }}
                                                 className={cn(
-                                                    'px-2.5 py-1 text-xs font-semibold rounded-md transition-all',
+                                                    'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors',
                                                     discountType === type.value
-                                                        ? 'bg-white text-gray-900 shadow-sm'
-                                                        : 'text-gray-500 hover:text-gray-700'
+                                                        ? 'bg-ink text-white'
+                                                        : 'text-gray-600 hover:text-gray-700'
                                                 )}
                                             >
                                                 {type.label}
@@ -152,7 +152,7 @@ export function DiscountCalculator() {
                                         onChange={(e) => setDiscount(keepNumeric(e.target.value))}
                                         aria-describedby={inputError ? 'discount-error' : undefined}
                                         placeholder="0"
-                                        className="w-full h-12 text-lg font-semibold bg-gray-50 focus:bg-white border border-gray-200 rounded-xl px-4 pr-10 outline-none transition-colors focus:border-primary-400 focus:ring-2 focus:ring-primary-100 text-gray-900 placeholder:text-gray-300"
+                                        className="field w-full h-12 text-lg font-semibold px-4 pr-10"
                                     />
                                     {isPercent && (
                                         <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-semibold pointer-events-none">
@@ -170,7 +170,7 @@ export function DiscountCalculator() {
                             {/* Quick Presets */}
                             {isPercent && (
                             <div className="space-y-2">
-                                <span className="text-xs font-medium text-gray-400 uppercase tracking-wider block">
+                                <span className="text-xs font-medium text-gray-400 block">
                                     Quick select
                                 </span>
                                 <div className="flex flex-wrap gap-1.5">
@@ -181,10 +181,10 @@ export function DiscountCalculator() {
                                             aria-pressed={discount === String(d)}
                                             onClick={() => setDiscount(String(d))}
                                             className={cn(
-                                                'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-all',
+                                                'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors',
                                                 discount === String(d)
                                                     ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                                    : 'bg-gray-50 border-gray-150 text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                                                    : 'bg-gray-50 border-gray-150 text-gray-600 hover:bg-gray-100 hover:text-gray-700'
                                             )}
                                         >
                                             {d}%
@@ -202,7 +202,7 @@ export function DiscountCalculator() {
                                 type="button"
                                 aria-expanded={showAdvanced}
                                 onClick={() => setShowAdvanced(!showAdvanced)}
-                                className="text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors flex items-center gap-1.5"
+                                className="text-xs font-medium text-gray-600 hover:text-gray-700 transition-colors flex items-center gap-1.5"
                             >
                                 <CaretRight
                                     weight="bold"
@@ -232,7 +232,7 @@ export function DiscountCalculator() {
                                                 value={additionalDiscount}
                                                 onChange={(e) => setAdditionalDiscount(keepNumeric(e.target.value))}
                                                 placeholder="0"
-                                                className="w-full h-11 text-base font-medium bg-gray-50 focus:bg-white border border-gray-200 rounded-xl px-4 pr-10 outline-none transition-colors focus:border-primary-400 focus:ring-2 focus:ring-primary-100 text-gray-900 placeholder:text-gray-300"
+                                                className="field w-full h-11 text-base font-medium px-4 pr-10"
                                             />
                                             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium pointer-events-none">
                                                 %
@@ -256,7 +256,7 @@ export function DiscountCalculator() {
                                                 value={taxRate}
                                                 onChange={(e) => setTaxRate(keepNumeric(e.target.value))}
                                                 placeholder="0"
-                                                className="w-full h-11 text-base font-medium bg-gray-50 focus:bg-white border border-gray-200 rounded-xl px-4 pr-10 outline-none transition-colors focus:border-primary-400 focus:ring-2 focus:ring-primary-100 text-gray-900 placeholder:text-gray-300"
+                                                className="field w-full h-11 text-base font-medium px-4 pr-10"
                                             />
                                             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium pointer-events-none">
                                                 %
@@ -292,17 +292,17 @@ export function DiscountCalculator() {
                             </div>
                         ) : (
                             <div className="space-y-4">
-                                <h3 className="text-sm font-semibold text-gray-800">
+                                <h3 className="text-sm font-semibold text-ink">
                                     Price Breakdown
                                 </h3>
 
                                 {/* Final Price | Highlight */}
-                                <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+                                <div className="p-6 panel">
                                     <div className="text-center">
-                                        <span className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold block mb-1">
+                                        <span className="text-[11px] text-gray-400 font-semibold block mb-1">
                                             {hasTax ? 'Final Price (incl. tax)' : 'Final Price'}
                                         </span>
-                                        <p className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">
+                                        <p className="text-4xl md:text-5xl font-semibold text-ink tracking-tight">
                                             {formatCents(result.finalPrice)}
                                         </p>
                                         {result.effectiveDiscount > 0 && (
@@ -318,7 +318,7 @@ export function DiscountCalculator() {
                                             type="button"
                                             onClick={() => handleCopy(formatCents(result.finalPrice), 'final')}
                                             className={cn(
-                                                'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-all',
+                                                'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors',
                                                 copiedField === 'final'
                                                     ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
@@ -410,8 +410,8 @@ export function DiscountCalculator() {
             </div>
 
             {/* Quick Examples */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-5 lg:p-6 shadow-sm">
-                <h3 className="text-sm font-semibold text-gray-800 mb-4">Common Calculations</h3>
+            <div className="panel p-5 lg:p-6">
+                <h3 className="text-sm font-semibold text-ink mb-4">Common Calculations</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {EXAMPLES.map((ex) => (
                         <button
@@ -423,13 +423,13 @@ export function DiscountCalculator() {
                                 setDiscount(ex.d);
                             }}
                             className={cn(
-                                'p-3 rounded-xl border text-left transition-all',
+                                'p-3 rounded-xl border text-left transition-colors',
                                 isPercent && price === ex.p && discount === ex.d
                                     ? 'border-primary-200 bg-primary-50'
                                     : 'border-gray-100 bg-gray-50/50 hover:bg-gray-50 hover:border-gray-200'
                             )}
                         >
-                            <p className="text-xs font-medium text-gray-800">{ex.label}</p>
+                            <p className="text-xs font-medium text-ink">{ex.label}</p>
                             <p className="text-[11px] text-gray-400 mt-0.5">
                                 = {formatCents(Number(ex.p) * (100 - Number(ex.d)))}
                             </p>
@@ -457,16 +457,16 @@ function BreakdownRow({
     copied?: boolean;
 }) {
     const valueColor = {
-        default: 'text-gray-900',
+        default: 'text-ink',
         saving: 'text-emerald-600',
         tax: 'text-amber-600',
-        subtotal: 'text-gray-500',
+        subtotal: 'text-gray-600',
         'total-saving': 'text-emerald-700 font-semibold',
     }[variant];
 
     return (
         <div className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-100">
-            <span className="text-sm text-gray-500">{label}</span>
+            <span className="text-sm text-gray-600">{label}</span>
             <div className="flex items-center gap-2">
                 <span className={cn('text-sm font-medium tabular-nums', valueColor)}>{value}</span>
                 {onCopy && (
@@ -475,7 +475,7 @@ function BreakdownRow({
                         onClick={onCopy}
                         aria-label={`Copy ${label.toLowerCase()}`}
                         className={cn(
-                            'p-1 rounded-md transition-all',
+                            'p-1 rounded-md transition-colors',
                             copied
                                 ? 'text-emerald-500 bg-emerald-50'
                                 : 'text-gray-400 hover:text-gray-600'

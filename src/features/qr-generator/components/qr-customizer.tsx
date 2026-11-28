@@ -25,7 +25,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
   return (
     <div className="space-y-6">
       {/* Tabs */}
-      <div className="flex p-1 bg-gray-100 rounded-lg">
+      <div className="flex rounded-full bg-washi-deep p-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -35,10 +35,10 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
               aria-pressed={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-all",
+                "flex-1 flex min-h-10 items-center justify-center gap-2 rounded-full px-2 text-sm font-medium transition-colors",
                 activeTab === tab.id
-                  ? "bg-white text-gray-900 shadow-sm"
-                  : "text-gray-500 hover:text-gray-900"
+                  ? "bg-ink text-white"
+                  : "text-gray-600 hover:text-ink"
               )}
             >
               <Icon className="w-4 h-4"/>
@@ -54,7 +54,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
           <div className="space-y-6">
             {/* Shapes Section */}
             <div className="space-y-4">
-              <h3 className="text-sm font-medium text-gray-900">Shapes</h3>
+              <h3 className="text-sm font-semibold text-ink">Shapes</h3>
 
               <div className="space-y-3">
                 <div className="space-y-2">
@@ -65,10 +65,10 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                         key={style}
                         onClick={() => onChange({ dotStyle: style })}
                         className={cn(
-                          "px-2 py-1.5 text-xs rounded-md border transition-all",
+                          "min-h-11 rounded-full px-3 text-sm font-medium transition-colors",
                           config.dotStyle === style
-                            ? "border-primary-600 bg-primary-50 text-primary-700 font-medium"
-                            : "border-gray-200 hover:border-gray-300"
+                            ? "bg-ink text-white"
+                            : "bg-washi-deep text-ink hover:bg-primary-100"
                         )}
                       >
                         {style.charAt(0).toUpperCase() + style.slice(1)}
@@ -85,10 +85,10 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                         key={style}
                         onClick={() => onChange({ cornerStyle: style })}
                         className={cn(
-                          "px-2 py-1.5 text-xs rounded-md border transition-all",
+                          "min-h-11 rounded-full px-3 text-sm font-medium transition-colors",
                           config.cornerStyle === style
-                            ? "border-primary-600 bg-primary-50 text-primary-700 font-medium"
-                            : "border-gray-200 hover:border-gray-300"
+                            ? "bg-ink text-white"
+                            : "bg-washi-deep text-ink hover:bg-primary-100"
                         )}
                       >
                         {style.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
@@ -100,8 +100,8 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
             </div>
 
             {/* Colors Section */}
-            <div className="space-y-4 pt-4 border-t border-gray-100">
-              <h3 className="text-sm font-medium text-gray-900">Colors</h3>
+            <div className="space-y-4 pt-4 border-t border-gray-200">
+              <h3 className="text-sm font-semibold text-ink">Colors</h3>
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -119,7 +119,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                         }
                       });
                     }}
-                    className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                    className="h-5 w-5 accent-primary"
                   />
                 </div>
 
@@ -135,7 +135,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                             onChange={(e) => onChange({
                               gradient: { ...config.gradient!, startColor: e.target.value }
                             })}
-                            className="h-8 w-8 rounded border p-0.5"
+                            className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                           />
                           <input
                             type="text"
@@ -143,7 +143,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                             onChange={(e) => onChange({
                               gradient: { ...config.gradient!, startColor: e.target.value }
                             })}
-                            className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs"
+                            className="field min-w-0 flex-1 font-mono text-sm"
                           />
                         </div>
                       </div>
@@ -156,7 +156,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                             onChange={(e) => onChange({
                               gradient: { ...config.gradient!, endColor: e.target.value }
                             })}
-                            className="h-8 w-8 rounded border p-0.5"
+                            className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                           />
                           <input
                             type="text"
@@ -164,7 +164,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                             onChange={(e) => onChange({
                               gradient: { ...config.gradient!, endColor: e.target.value }
                             })}
-                            className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs"
+                            className="field min-w-0 flex-1 font-mono text-sm"
                           />
                         </div>
                       </div>
@@ -189,13 +189,13 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                           type="color"
                           value={config.bgColor}
                           onChange={(e) => onChange({ bgColor: e.target.value })}
-                          className="h-8 w-8 rounded border p-0.5"
+                          className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                         />
                         <input
                           type="text"
                           value={config.bgColor}
                           onChange={(e) => onChange({ bgColor: e.target.value })}
-                          className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs"
+                          className="field min-w-0 flex-1 font-mono text-sm"
                         />
                       </div>
                     </div>
@@ -209,13 +209,13 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                           type="color"
                           value={config.fgColor}
                           onChange={(e) => onChange({ fgColor: e.target.value })}
-                          className="h-8 w-8 rounded border p-0.5"
+                          className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                         />
                         <input
                           type="text"
                           value={config.fgColor}
                           onChange={(e) => onChange({ fgColor: e.target.value })}
-                          className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs text uppercase"
+                          className="field min-w-0 flex-1 font-mono text-sm"
                         />
                       </div>
                     </div>
@@ -226,20 +226,20 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                           type="color"
                           value={config.bgColor}
                           onChange={(e) => onChange({ bgColor: e.target.value })}
-                          className="h-8 w-8 rounded border p-0.5"
+                          className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                         />
                         <input
                           type="text"
                           value={config.bgColor}
                           onChange={(e) => onChange({ bgColor: e.target.value })}
-                          className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs text uppercase"
+                          className="field min-w-0 flex-1 font-mono text-sm"
                         />
                       </div>
                     </div>
                   </div>
                 )}
 
-                <div className="pt-4 border-t border-gray-100 space-y-4">
+                <div className="pt-4 border-t border-gray-200 space-y-4">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-semibold">Custom Corner Colors</Label>
                     <input
@@ -252,43 +252,43 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                           onChange({ cornerColor: undefined, cornerDotColor: undefined });
                         }
                       }}
-                      className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                      className="h-5 w-5 accent-primary"
                     />
                   </div>
 
                   {config.cornerColor && (
-                    <div className="grid grid-cols-1 gap-3 animate-in fade-in slide-in-from-top-2">
+                    <div className="grid grid-cols-1 gap-3">
                       <div className="space-y-1.5">
-                        <Label className="text-[10px] uppercase text-gray-500 font-bold">Outer Corner Color</Label>
+                        <Label className="text-xs text-gray-600 font-semibold">Outer Corner Color</Label>
                         <div className="flex gap-2">
                           <input
                             type="color"
                             value={config.cornerColor}
                             onChange={(e) => onChange({ cornerColor: e.target.value })}
-                            className="h-8 w-8 rounded border p-0.5"
+                            className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                           />
                           <input
                             type="text"
                             value={config.cornerColor}
                             onChange={(e) => onChange({ cornerColor: e.target.value })}
-                            className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs"
+                            className="field min-w-0 flex-1 font-mono text-sm"
                           />
                         </div>
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-[10px] uppercase text-gray-500 font-bold">Inner Corner Color</Label>
+                        <Label className="text-xs text-gray-600 font-semibold">Inner Corner Color</Label>
                         <div className="flex gap-2">
                           <input
                             type="color"
                             value={config.cornerDotColor}
                             onChange={(e) => onChange({ cornerDotColor: e.target.value })}
-                            className="h-8 w-8 rounded border p-0.5"
+                            className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                           />
                           <input
                             type="text"
                             value={config.cornerDotColor}
                             onChange={(e) => onChange({ cornerDotColor: e.target.value })}
-                            className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs"
+                            className="field min-w-0 flex-1 font-mono text-sm"
                           />
                         </div>
                       </div>
@@ -313,10 +313,10 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                         frame: { ...(config.frame || { text: 'SCAN ME', color: '#000000' }), style }
                       })}
                       className={cn(
-                        "px-3 py-2 text-sm rounded-md border transition-all",
+                        "min-h-11 rounded-full px-3 text-sm font-medium transition-colors",
                         config.frame?.style === style
-                          ? "border-primary-600 bg-primary-50 text-primary-700 font-medium"
-                          : "border-gray-200 hover:border-gray-300"
+                          ? "bg-ink text-white"
+                          : "bg-washi-deep text-ink hover:bg-primary-100"
                       )}
                     >
                       {style.charAt(0).toUpperCase() + style.slice(1)}
@@ -337,7 +337,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                       onChange={(e) => onChange({
                         frame: { ...config.frame!, text: e.target.value }
                       })}
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                      className="field text-sm"
                       placeholder="ENTER TEXT"
                     />
                   </div>
@@ -351,7 +351,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                         onChange={(e) => onChange({
                           frame: { ...config.frame!, color: e.target.value }
                         })}
-                        className="h-9 w-9 rounded border p-0.5"
+                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                       />
                       <input
                         type="text"
@@ -360,7 +360,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                         onChange={(e) => onChange({
                           frame: { ...config.frame!, color: e.target.value }
                         })}
-                        className="flex-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                        className="field min-w-0 flex-1 font-mono text-sm"
                       />
                     </div>
                   </div>
@@ -381,7 +381,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                   const level = QR_ERROR_LEVELS.find((l) => l.value === e.target.value)?.value;
                   if (level) onChange({ level });
                 }}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="field text-sm"
               >
                 {QR_ERROR_LEVELS.map((level) => (
                   <option key={level.value} value={level.value}>
@@ -389,7 +389,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600">
                 Higher levels allow for more damage to the QR code but produce complex patterns.
                 Choose &apos;High&apos; if you plan to add a logo.
               </p>
@@ -403,7 +403,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                   type="checkbox"
                   checked={config.includeMargin}
                   onChange={(e) => onChange({ includeMargin: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300"
+                  className="h-5 w-5 accent-primary"
                 />
                 <span className="text-sm text-gray-700">Include White Margin</span>
               </div>

@@ -53,23 +53,12 @@ export default function ImageToPdfPage() {
   }
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="container mx-auto py-12 px-4">
-        <div className="text-center space-y-4 max-w-2xl mx-auto mb-12">
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
-            Image to PDF
-          </h1>
-          <p className="text-lg text-gray-500">
-            Convert your images to PDF documents. Support JPG, PNG, WebP. Drag and drop to reorder.
-          </p>
-        </div>
-        <ImageToPdfClient />
-      </div>
-
-    </>
-  )
+      <ImageToPdfClient />
+    </div>
+  );
 }

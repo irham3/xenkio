@@ -72,40 +72,27 @@ export default function DnsLookupPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            DNS Lookup
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            Query DNS records for any domain instantly — A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR
-                        </p>
-                    </div>
-                </div>
-            </section>
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <DnsLookupClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="grid lg:grid-cols-2 gap-12">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">What is a DNS Record?</h2>
+                            <h2 className="text-xl font-semibold text-ink">What is a DNS record?</h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">DNS (Domain Name System)</strong> records
+                                    <strong className="text-ink">DNS (Domain Name System)</strong> records
                                     map human-readable domain names to machine-readable addresses and other data.
                                     Every domain on the internet relies on DNS to function.
                                 </p>
@@ -118,7 +105,7 @@ export default function DnsLookupPage() {
                         </div>
 
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Common DNS Record Types</h2>
+                            <h2 className="text-xl font-semibold text-ink">Common DNS record types</h2>
                             <div className="space-y-2 text-sm text-gray-600">
                                 {[
                                     { type: 'A', desc: 'Maps a domain to an IPv4 address' },
@@ -129,7 +116,7 @@ export default function DnsLookupPage() {
                                     { type: 'NS', desc: 'Identifies the authoritative name servers' },
                                 ].map(({ type, desc }) => (
                                     <div key={type} className="flex items-baseline gap-2">
-                                        <span className="inline-block font-bold font-mono text-primary-700 bg-primary-50 px-1.5 rounded text-xs shrink-0">
+                                        <span className="inline-block font-semibold font-mono text-primary-800 bg-primary-50 px-1.5 rounded text-xs shrink-0">
                                             {type}
                                         </span>
                                         <span>{desc}</span>
@@ -140,45 +127,45 @@ export default function DnsLookupPage() {
                     </div>
 
                     <div className="mt-12 pt-8 border-t border-gray-200">
-                        <h2 className="text-xl font-bold text-gray-900 mb-6">Common Use Cases</h2>
+                        <h2 className="text-xl font-semibold text-ink mb-6">Common use cases</h2>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Domain Verification</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Domain verification</h3>
                                 <p className="text-sm text-gray-600">
                                     Confirm TXT records for Google Search Console, domain ownership proofs,
                                     or SPF/DKIM email authentication.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Email Troubleshooting</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Email troubleshooting</h3>
                                 <p className="text-sm text-gray-600">
                                     Check MX records to diagnose email delivery issues and verify mail server
                                     configuration.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">DNS Propagation</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">DNS propagation</h3>
                                 <p className="text-sm text-gray-600">
                                     Verify whether updated DNS records have propagated by checking the
                                     current values returned by Cloudflare DNS.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Security Audits</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Security audits</h3>
                                 <p className="text-sm text-gray-600">
                                     Inspect NS records to identify the hosting provider and validate
                                     authoritative name server configuration.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">CDN Configuration</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">CDN configuration</h3>
                                 <p className="text-sm text-gray-600">
                                     Verify CNAME records pointing to CDN providers like Cloudflare,
                                     Fastly, or AWS CloudFront.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Reverse DNS Lookup</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Reverse DNS lookup</h3>
                                 <p className="text-sm text-gray-600">
                                     Use PTR records to resolve an IP address back to its associated
                                     hostname for network diagnostics.

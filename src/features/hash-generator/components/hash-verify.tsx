@@ -46,7 +46,7 @@ export function HashVerify() {
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+        <div className="panel overflow-hidden">
             <div className="grid lg:grid-cols-5 gap-0">
 
                 {/* LEFT PANEL: Inputs */}
@@ -54,7 +54,7 @@ export function HashVerify() {
                     <div className="space-y-5">
                         {/* Verify Text Input */}
                         <div className="space-y-2">
-                            <Label htmlFor="verify-text" className="text-sm font-semibold text-gray-800">
+                            <Label htmlFor="verify-text" className="text-sm font-semibold text-ink">
                                 Original Text
                             </Label>
                             <textarea
@@ -65,13 +65,13 @@ export function HashVerify() {
                                     setIsMatch(null);
                                 }}
                                 placeholder="Enter the original text..."
-                                className="w-full min-h-25 p-3 text-[14px] leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400"
+                                className="field w-full min-h-25 text-[14px] leading-relaxed resize-none"
                             />
                         </div>
 
                         {/* Verify Algorithm Select */}
                         <div className="space-y-2">
-                            <Label className="text-sm font-semibold text-gray-800">Algorithm</Label>
+                            <Label className="text-sm font-semibold text-ink">Algorithm</Label>
                             <div className="relative">
                                 <select
                                     value={verifyAlgorithm}
@@ -80,7 +80,7 @@ export function HashVerify() {
                                         if (algorithm) setVerifyAlgorithm(algorithm.id);
                                         setIsMatch(null);
                                     }}
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
+                                    className="field w-full appearance-none text-sm pr-10 cursor-pointer"
                                 >
                                     {HASH_ALGORITHMS.map((algo) => (
                                         <option key={algo.id} value={algo.id}>
@@ -88,13 +88,13 @@ export function HashVerify() {
                                         </option>
                                     ))}
                                 </select>
-                                <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"  weight="duotone"/>
+                                <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"  weight="duotone"/>
                             </div>
                         </div>
 
                         {/* Hash to Verify Input */}
                         <div className="space-y-2">
-                            <Label htmlFor="verify-hash" className="text-sm font-semibold text-gray-800">
+                            <Label htmlFor="verify-hash" className="text-sm font-semibold text-ink">
                                 Target Hash
                             </Label>
                             <Input
@@ -120,7 +120,7 @@ export function HashVerify() {
                             <Button
                                 onClick={handleVerify}
                                 disabled={isVerifying || !verifyText || !verifyHash}
-                                className="flex-1 bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all"
+                                className="flex-1 bg-ink hover:bg-primary-900 text-white shadow-sm transition-colors"
                             >
                                 {isVerifying ? (
                                     <>
@@ -152,20 +152,19 @@ export function HashVerify() {
                         {isVerifying ? (
                             <div className="flex flex-col items-center justify-center p-8 opacity-60">
                                 <span className="relative flex h-8 w-8 mb-4">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
                                     <span className="relative inline-flex rounded-full h-8 w-8 bg-primary-500 justify-center items-center">
                                         <Lightning className="w-4 h-4 text-white"  weight="duotone"/>
                                     </span>
                                 </span>
-                                <h3 className="text-sm font-semibold text-gray-800 mb-1">Verifying...</h3>
-                                <p className="text-xs text-gray-500">Comparing cryptographic signatures</p>
+                                <h3 className="text-sm font-semibold text-ink mb-1">Verifying...</h3>
+                                <p className="text-xs text-gray-600">Comparing cryptographic signatures</p>
                             </div>
                         ) : isMatch !== null ? (
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 className={cn(
-                                    "p-8 rounded-2xl border-2 text-center transition-all duration-300 bg-white shadow-sm mx-auto w-full max-w-sm",
+                                    "p-8 rounded-2xl border-2 text-center transition-colors duration-300 bg-white shadow-sm mx-auto w-full max-w-sm",
                                     isMatch
                                         ? "border-success-200 ring-4 ring-success-50"
                                         : "border-error-200 ring-4 ring-error-50"
@@ -182,7 +181,7 @@ export function HashVerify() {
                                 </div>
 
                                 <h4 className={cn(
-                                    "text-xl font-bold mb-2 tracking-tight",
+                                    "text-xl font-semibold mb-2 tracking-tight",
                                     isMatch ? "text-success-700" : "text-error-700"
                                 )}>
                                     {isMatch ? "Match Confirmed" : "Match Failed"}
@@ -203,8 +202,8 @@ export function HashVerify() {
                                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
                                     <CheckCircle className="w-8 h-8 text-gray-400"  weight="duotone"/>
                                 </div>
-                                <h3 className="text-sm font-semibold text-gray-800 mb-1">Ready to Verify</h3>
-                                <p className="text-xs text-gray-500 max-w-50">Enter original text and the hash to compare them instantly.</p>
+                                <h3 className="text-sm font-semibold text-ink mb-1">Ready to Verify</h3>
+                                <p className="text-xs text-gray-600 max-w-50">Enter original text and the hash to compare them instantly.</p>
                             </div>
                         )}
                     </div>

@@ -144,42 +144,26 @@ export function ImageToPdfClient() {
   if (images.length === 0) {
     return (
 
-      <div className="py-12">
+      <div>
         <ImageUploader
           isDragActive={isDragActive}
           getRootProps={getRootProps}
           getInputProps={getInputProps}
         />
 
-        {/* Features Section */}
-        <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto px-4 text-center">
-          <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-            <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-              <Plus className="w-6 h-6"  weight="duotone"/>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900">Easy to Use</h3>
-            <p className="text-gray-600 text-sm leading-relaxed">
-              Drag & drop your images, reorder them as needed, and convert them to PDF in seconds.
-            </p>
-          </div>
-          <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-            <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="8" height="18" x="3" y="3" rx="1" /><path d="M7 3v18" /><rect width="8" height="18" x="13" y="3" rx="1" /></svg>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900">Custom Formatting</h3>
-            <p className="text-gray-600 text-sm leading-relaxed">
-              Choose between standard page sizes (A4, Letter) or keep original image dimensions.
-            </p>
-          </div>
-          <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-            <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22h6a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v10" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10.4 12.6a2 2 0 1 1 3 3L8 21l-4 1 1-4Z" /></svg>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900">Secure & Private</h3>
-            <p className="text-gray-600 text-sm leading-relaxed">
-              File processing happens entirely in your browser. No files are uploaded to any server.
-            </p>
-          </div>
+        <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-3">
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold tracking-tight text-ink">Easy to use</h2>
+            <p className="text-sm leading-relaxed">Drag and drop your images, reorder them as needed, and convert them to PDF in seconds.</p>
+          </section>
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold tracking-tight text-ink">Custom formatting</h2>
+            <p className="text-sm leading-relaxed">Choose between standard page sizes (A4, Letter) or keep original image dimensions.</p>
+          </section>
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold tracking-tight text-ink">Secure and private</h2>
+            <p className="text-sm leading-relaxed">File processing happens entirely in your browser. No files are uploaded to any server.</p>
+          </section>
         </div>
       </div>
     )
@@ -188,24 +172,24 @@ export function ImageToPdfClient() {
 
   // Active Workspace View
   return (
-    <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div className="grid w-full grid-cols-1 lg:grid-cols-4 gap-6">
       {/* Left: Preview Grid, also the drop target for more images */}
       <div
-        {...getRootProps({ className: cn("space-y-4 lg:col-span-3 rounded-2xl", isDragActive && "ring-2 ring-primary-500 ring-offset-4") })}
+        {...getRootProps({ className: cn("space-y-4 lg:col-span-3 rounded-2xl", isDragActive && "ring-2 ring-primary ring-offset-4") })}
       >
         <input {...getInputProps()} />
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-gray-900">
-            Preview & Reorder
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-ink">
+            Preview and reorder
           </h2>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={openFileDialog} className="cursor-pointer">
+            <Button variant="outline" onClick={openFileDialog}>
               <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
-              Add Images
+              Add images
             </Button>
-            <Button variant="ghost" size="sm" onClick={handleReset} disabled={isProcessing} className="text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">
+            <Button variant="ghost" onClick={handleReset} disabled={isProcessing} className="text-red-600 hover:bg-red-50 hover:text-red-700">
               <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
-              Clear All
+              Clear all
             </Button>
           </div>
         </div>
@@ -217,7 +201,7 @@ export function ImageToPdfClient() {
         />
 
         {/* Helper text */}
-        <p role="status" className="text-sm text-center text-gray-400 mt-2">
+        <p role="status" className="text-sm text-center text-gray-600 mt-2">
           {pendingLoads > 0 ? "Reading images..." : "Drag to reorder. Drop more images here to add them."}
         </p>
       </div>

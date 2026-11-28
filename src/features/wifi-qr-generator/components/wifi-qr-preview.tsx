@@ -98,20 +98,20 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
     // Empty state
     if (!hasSSID) {
         return (
-            <div className="flex flex-col items-center justify-center space-y-4 rounded-xl border border-gray-200 bg-gray-50/50 p-8 shadow-sm min-h-[400px]">
+            <div className="flex min-h-80 flex-col items-center justify-center gap-4 rounded-xl bg-washi p-8">
                 <div className="flex items-center justify-center w-20 h-20 rounded-full bg-gray-100">
                     <WifiHigh className="w-10 h-10 text-gray-300"  weight="duotone"/>
                 </div>
                 <div className="text-center space-y-1">
-                    <p className="text-sm font-medium text-gray-500">Enter your WiFi details</p>
-                    <p className="text-xs text-gray-400">QR code will appear here</p>
+                    <p className="text-sm font-medium text-gray-600">Enter your WiFi details</p>
+                    <p className="text-xs text-gray-500">QR code will appear here</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="flex flex-col items-center justify-center space-y-6 rounded-xl border border-gray-200 bg-gray-50/50 p-8 shadow-sm">
+        <div className="flex flex-col items-center justify-center gap-6">
             {/* Hidden source SVG; its module matrix drives the styled render below */}
             <QRCodeSVG
                 ref={sourceRef}
@@ -122,21 +122,21 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
                 aria-hidden="true"
             />
 
-            <div className="relative flex items-center justify-center bg-white p-4 rounded-xl shadow-sm overflow-hidden">
+            <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-washi p-4 pt-10 [&>svg]:h-auto [&>svg]:max-w-full">
                 {/* Scannability Badge */}
                 <div className="absolute top-2 right-2 z-10" aria-live="polite">
                     {scanStatus === 'checking' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-500 text-[10px] font-bold uppercase tracking-wider animate-pulse">
+                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
                             <CircleNotch className="w-3 h-3 animate-spin"  weight="duotone"/>
                             Validating...
                         </div>
                     ) : scanStatus === 'ok' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-50 text-green-600 text-[10px] font-bold uppercase tracking-wider border border-green-100 shadow-sm">
+                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
                             <CheckCircle className="w-3 h-3"  weight="duotone"/>
                             Safe to Scan
                         </div>
                     ) : scanStatus === 'fail' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-red-50 text-red-600 text-[10px] font-bold uppercase tracking-wider border border-red-100 shadow-sm">
+                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
                             <XCircle className="w-3 h-3"  weight="duotone"/>
                             Unscannable
                         </div>
@@ -169,7 +169,7 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
                 <p className="text-sm font-medium text-gray-700 truncate">
                     {config.wifi.ssid}
                 </p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500">
                     {config.wifi.encryption === 'nopass' ? 'Open Network' : config.wifi.encryption}
                     {config.wifi.hidden ? ' · Hidden' : ''}
                 </p>

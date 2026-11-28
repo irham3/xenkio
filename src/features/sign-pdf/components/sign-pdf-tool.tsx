@@ -52,36 +52,23 @@ export function SignPdfTool() {
 
     if (!pdf) {
         return (
-            <div className="w-full max-w-4xl mx-auto py-12">
+            <div className="mx-auto w-full max-w-4xl">
                 <div
                     {...getRootProps()}
-                    className={cn(
-                        "relative border-2 border-dashed rounded-2xl p-16 transition-all duration-300 cursor-pointer bg-white",
-                        isDragActive
-                            ? "border-primary-500 bg-primary-50"
-                            : "border-gray-200 hover:border-primary-400 hover:bg-gray-50"
-                    )}
+                    className={cn("dropzone cursor-pointer px-6 py-12", isDragActive && "border-primary bg-primary-50")}
                 >
                     <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center text-center space-y-6">
-                        <div className={cn(
-                            "w-20 h-20 rounded-2xl flex items-center justify-center transition-all",
-                            isDragActive ? "bg-primary-100" : "bg-gray-100"
-                        )}>
-                            <UploadSimple className={cn(
-                                "w-10 h-10 transition-colors",
-                                isDragActive ? "text-primary-600" : "text-gray-400"
-                            )}  weight="duotone"/>
-                        </div>
+                    <div className="flex flex-col items-center justify-center text-center gap-4">
+                        <UploadSimple className="size-10 text-primary" weight="duotone"/>
                         <div className="space-y-2">
-                            <p className="text-xl font-semibold text-gray-900">
+                            <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? "Drop your PDF here" : "Select PDF file"}
                             </p>
-                            <p className="text-gray-500">
+                            <p className="text-gray-600">
                                 or drag and drop a PDF file here (max 20MB)
                             </p>
                         </div>
-                        <Button size="lg" className="mt-4" type="button" disabled={isLoading}>
+                        <Button size="lg" type="button" disabled={isLoading}>
                             <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
                             {isLoading ? 'Loading PDF...' : 'Select PDF file'}
                         </Button>
@@ -95,9 +82,9 @@ export function SignPdfTool() {
     }
 
     return (
-        <div className="flex flex-col lg:flex-row gap-6 h-auto lg:h-[calc(100vh-250px)] lg:min-h-[750px] mb-32">
+        <div className="flex h-auto flex-col gap-4 lg:h-[calc(100vh-8rem)] lg:min-h-[750px] lg:flex-row">
             {/* Left Sidebar - Pdf Viewer */}
-            <div className="lg:w-2/3 h-[600px] lg:h-full flex flex-col gap-4">
+            <div className="flex h-[600px] min-w-0 flex-col gap-4 lg:h-full lg:w-2/3">
                 <PdfViewer
                     pdf={pdf}
                     pageIndex={pageIndex}
@@ -111,12 +98,12 @@ export function SignPdfTool() {
             </div>
 
             {/* Right Sidebar - Tools */}
-            <div className="flex flex-col gap-6 bg-white p-6 rounded-xl border border-gray-200 lg:w-1/3 h-full overflow-y-auto scrollbar-hide shadow-sm">
+            <div className="panel scrollbar-hide flex h-full flex-col gap-6 overflow-y-auto p-5 lg:w-1/3">
                 <div className="flex items-center justify-between pb-2 border-b">
-                    <h3 className="text-lg font-bold text-gray-900">
-                        {editingSignature ? 'Edit Signature' : 'Add Signature'}
-                    </h3>
-                    <Button variant="ghost" size="sm" onClick={reset} className="text-red-500 hover:text-red-600 hover:bg-red-50 h-8 px-2">
+                    <h2 className="text-lg font-semibold text-ink">
+                        {editingSignature ? 'Edit signature' : 'Add signature'}
+                    </h2>
+                    <Button variant="ghost" onClick={reset} className="text-red-500 hover:text-red-600 hover:bg-red-50">
                         Reset
                     </Button>
                 </div>
@@ -125,9 +112,9 @@ export function SignPdfTool() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
                             <Palette className="w-4 h-4"  weight="duotone"/>
-                            Signature Color
+                            Signature color
                         </div>
-                        <span className="text-xs text-gray-400">For new/edited signs</span>
+                        <span className="text-xs text-gray-600">For new/edited signs</span>
                     </div>
                     <div className="flex gap-2">
                         {Object.entries(COLORS).map(([name, value]) => (
@@ -138,8 +125,8 @@ export function SignPdfTool() {
                                 aria-pressed={signatureColor === value}
                                 onClick={() => setSignatureColor(value)}
                                 className={cn(
-                                    "w-7 h-7 rounded-full border-2 transition-all",
-                                    signatureColor === value ? "border-primary-500 scale-110" : "border-gray-200 hover:scale-105"
+                                    "size-11 rounded-full border-2 border-white transition-shadow",
+                                    signatureColor === value ? "ring-2 ring-primary ring-offset-1" : "ring-1 ring-gray-300"
                                 )}
                                 style={{ backgroundColor: value }}
                                 title={name}
@@ -149,28 +136,28 @@ export function SignPdfTool() {
                 </div>
 
                 {/* Signature Tabs */}
-                <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6 space-y-6">
+                <div>
                     <Tabs value={activeTab} onValueChange={(value) => {
                         const mode = SIGN_MODES.find((m) => m === value);
                         if (mode) setActiveTab(mode);
                         setEditingId(null);
                     }} className="w-full">
-                        <TabsList className="grid w-full grid-cols-3 h-12 bg-gray-100/50 p-1 rounded-lg">
-                            <TabsTrigger value="draw" className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-primary-600 data-[state=active]:shadow-sm rounded-md transition-all text-sm font-medium">
+                        <TabsList className="grid w-full grid-cols-3">
+                            <TabsTrigger value="draw" className="gap-2">
                                 <PenNib className="w-4 h-4" />
                                 Draw
                             </TabsTrigger>
-                            <TabsTrigger value="type" className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-primary-600 data-[state=active]:shadow-sm rounded-md transition-all text-sm font-medium">
+                            <TabsTrigger value="type" className="gap-2">
                                 <TextT className="w-4 h-4"  weight="duotone"/>
                                 Type
                             </TabsTrigger>
-                            <TabsTrigger value="upload" className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-primary-600 data-[state=active]:shadow-sm rounded-md transition-all text-sm font-medium">
+                            <TabsTrigger value="upload" className="gap-2">
                                 <UploadSimple className="w-4 h-4"  weight="duotone"/>
                                 Upload
                             </TabsTrigger>
                         </TabsList>
 
-                        <TabsContent value="draw" className="mt-4 outline-none animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        <TabsContent value="draw" className="mt-4 outline-none">
                             <SignatureCanvas
                                 key={editingId || 'new-draw'}
                                 onSave={(image) => applySignature(image, 'draw')}
@@ -178,13 +165,13 @@ export function SignPdfTool() {
                                 initialImage={editingSignature?.type === 'draw' ? editingSignature.dataUrl : undefined}
                             />
                         </TabsContent>
-                        <TabsContent value="type" className="mt-4 outline-none animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        <TabsContent value="type" className="mt-4 outline-none">
                             <TextSignature
                                 onSave={(image) => applySignature(image, 'type')}
                                 color={signatureColor}
                             />
                         </TabsContent>
-                        <TabsContent value="upload" className="mt-4 outline-none animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        <TabsContent value="upload" className="mt-4 outline-none">
                             <UploadSignature onSave={(image) => applySignature(image, 'upload')} />
                         </TabsContent>
                     </Tabs>
@@ -194,15 +181,15 @@ export function SignPdfTool() {
                     <div className="space-y-3 mt-2">
                         <div className="flex items-center gap-2 text-sm font-medium text-gray-700 pb-2 border-b">
                             <Gear className="w-4 h-4"  weight="duotone"/>
-                            Manage Signatures ({signatures.length})
+                            Manage signatures ({signatures.length})
                         </div>
                         <div className="space-y-2 max-h-56 overflow-y-auto pr-2 no-scrollbar">
                             {signatures.map((sig) => (
                                 <div
                                     key={sig.id}
                                     className={cn(
-                                        "flex items-center justify-between p-2 rounded-lg border transition-all",
-                                        selectedId === sig.id ? "border-primary-500 bg-primary-50 shadow-sm" : "border-gray-100 hover:bg-gray-50"
+                                        "flex items-center justify-between p-2 rounded-xl border transition-colors",
+                                        selectedId === sig.id ? "border-primary bg-primary-50" : "border-gray-200 hover:bg-washi-deep"
                                     )}
                                 >
                                     <button
@@ -224,16 +211,16 @@ export function SignPdfTool() {
                                                 className="max-w-full max-h-full w-auto h-auto object-contain"
                                             />
                                         </span>
-                                        <span className="text-[11px] truncate">
-                                            <span className="block font-semibold text-gray-900 capitalize">{sig.type}</span>
-                                            <span className="block text-gray-500">Page {sig.pageIndex + 1}</span>
+                                        <span className="truncate text-xs">
+                                            <span className="block font-semibold text-ink capitalize">{sig.type}</span>
+                                            <span className="block text-gray-600">Page {sig.pageIndex + 1}</span>
                                         </span>
                                     </button>
                                     <div className="flex items-center gap-1">
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-7 w-7 text-gray-400 hover:text-primary-600 hover:bg-primary-50"
+                                            className="size-11 text-gray-600 hover:text-primary hover:bg-primary-50"
                                             onClick={() => {
                                                 setEditingId(sig.id);
                                                 setActiveTab(sig.type);
@@ -248,7 +235,7 @@ export function SignPdfTool() {
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-7 w-7 text-gray-400 hover:text-red-500 hover:bg-red-50"
+                                            className="size-11 text-gray-600 hover:text-red-500 hover:bg-red-50"
                                             onClick={() => removeSignature(sig.id)}
                                             aria-label={`Remove signature on page ${sig.pageIndex + 1}`}
                                             title="Remove"
@@ -267,14 +254,14 @@ export function SignPdfTool() {
                         <p role="alert" className="text-sm text-red-600">{error}</p>
                     )}
                     <Button
-                        className="w-full h-12 text-base font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-lg shadow-primary-500/20 transition-all hover:-translate-y-0.5"
+                        className="h-12 w-full text-base"
                         onClick={download}
                         disabled={signatures.length === 0 || isSaving}
                     >
                         {isSaving ? 'Processing...' : (
                             <>
                                 <DownloadSimple className="w-5 h-5 mr-2"  weight="duotone"/>
-                                Sign & Download PDF
+                                Sign and download PDF
                             </>
                         )}
                     </Button>

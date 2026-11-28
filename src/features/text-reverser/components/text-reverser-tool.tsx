@@ -64,10 +64,10 @@ export function TextReverserTool() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Mode Selector */}
-        <div className="p-4 lg:p-5 border-b border-gray-100 bg-white">
-          <Label className="text-sm font-semibold text-gray-800 mb-3 block">Reversal Mode</Label>
+        <div className="border-b border-gray-200 p-4 sm:p-5">
+          <Label className="text-sm font-semibold text-ink mb-3 block">Reversal mode</Label>
           <div className="flex flex-wrap gap-2">
             {MODES.map((m) => (
               <button
@@ -76,36 +76,30 @@ export function TextReverserTool() {
                 aria-label={m.label}
                 aria-pressed={mode === m.id}
                 title={m.label}
-                className={cn(
-                  'inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 border',
-                  mode === m.id
-                    ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                )}
+                className="inline-flex min-h-11 items-center min-w-11 justify-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
               >
                 {m.icon}
                 <span className="hidden sm:inline">{m.label}</span>
               </button>
             ))}
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-gray-600 mt-2">
             {MODES.find((m) => m.id === mode)?.description}
           </p>
         </div>
 
         {/* Input / Output Panels */}
-        <div className="grid lg:grid-cols-2 gap-0">
+        <div className="grid lg:grid-cols-2">
           {/* Input Panel */}
-          <div className="p-4 lg:p-5 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+          <div className="min-w-0 border-b border-gray-200 p-4 sm:p-5 lg:border-b-0 lg:border-r">
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-semibold text-gray-800">Input</Label>
+              <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                <Label className="text-sm font-semibold text-ink">Input</Label>
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="outline"
                   onClick={handleClear}
                   disabled={!input}
-                  className="h-7 text-xs gap-1.5 text-gray-500 hover:text-gray-700"
+                  className="gap-1.5"
                 >
                   <Trash className="w-3 h-3"  weight="duotone"/>
                   Clear
@@ -116,25 +110,20 @@ export function TextReverserTool() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Type or paste your text here..."
-                className="w-full h-56 lg:h-72 p-3 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-300 focus:ring-2 focus:ring-primary-100 text-sm text-gray-900 placeholder:text-gray-400 resize-none outline-none transition-all"
+                className="field h-64 resize-y text-sm leading-relaxed lg:h-72"
               />
               {/* Stats */}
-              <div className="flex items-center gap-4 text-xs text-gray-500">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
                 <span>{charCount} characters</span>
-                <span className="w-px h-3 bg-gray-200" />
+                <span aria-hidden="true" className="h-3 w-px bg-gray-200" />
                 <span>{wordCount} words</span>
-                <span className="w-px h-3 bg-gray-200" />
+                <span aria-hidden="true" className="h-3 w-px bg-gray-200" />
                 <span>{lineCount} {lineCount === 1 ? 'line' : 'lines'}</span>
               </div>
               <button
                 onClick={handleReverse}
                 disabled={!input.trim()}
-                className={cn(
-                  'w-full mt-3 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200',
-                  input.trim()
-                    ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
-                    : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                )}
+                className="btn-primary mt-3 w-full text-sm"
               >
                 <Play className="w-4 h-4"  weight="duotone"/>
                 Reverse
@@ -143,19 +132,15 @@ export function TextReverserTool() {
           </div>
 
           {/* Output Panel */}
-          <div className="p-4 lg:p-5 bg-gray-50/50">
+          <div className="min-w-0 p-4 sm:p-5">
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-semibold text-gray-800">Output</Label>
+              <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                <Label className="text-sm font-semibold text-ink">Output</Label>
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="outline"
                   onClick={handleCopy}
                   disabled={!output}
-                  className={cn(
-                    'h-7 text-xs gap-1.5',
-                    copied ? 'text-success-600' : 'text-gray-500 hover:text-gray-700'
-                  )}
+                  className={cn('gap-1.5', copied && 'text-success-700')}
                 >
                   {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
                   {copied ? 'Copied' : 'Copy'}
@@ -166,7 +151,7 @@ export function TextReverserTool() {
                 value={output}
                 readOnly
                 placeholder="Reversed text will appear here..."
-                className="w-full h-56 lg:h-72 p-3 rounded-lg border border-gray-200 bg-white text-sm text-gray-900 placeholder:text-gray-400 resize-none outline-none"
+                className="field h-64 resize-y text-sm leading-relaxed lg:h-72 bg-washi"
               />
             </div>
           </div>

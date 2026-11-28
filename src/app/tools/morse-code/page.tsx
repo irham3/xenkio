@@ -44,36 +44,25 @@ export default function MorseCodePage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Morse Code Encoder & Decoder
-            </h1>
-          </div>
-        </div>
-      </section>
-
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <MorseCodeClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">What is Morse Code?</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">What is Morse Code?</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Morse code</strong> is a character encoding system that represents letters and numbers as sequences of dots (.) and dashes (-). It was developed in the 1830s by Samuel Morse for use with the telegraph.
+                  <strong className="font-semibold text-ink">Morse code</strong> is a character encoding system that represents letters and numbers as sequences of dots (.) and dashes (-). It was developed in the 1830s by Samuel Morse for use with the telegraph.
                 </p>
                 <p>
                   Each letter is separated by a space, and words are separated by a slash (/). Morse code is still used today in amateur radio, aviation, and emergency signaling such as the famous SOS signal (... --- ...).
@@ -81,13 +70,13 @@ export default function MorseCodePage() {
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">How to Use</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Encode</strong> | Enter any text in the input field and get the Morse code representation instantly. Supports letters, numbers, and common punctuation; accents are dropped and unsupported characters are listed. Press Play to hear the code at 20 words per minute.
+                  <strong className="font-semibold text-ink">Encode</strong> | Enter any text in the input field and get the Morse code representation instantly. Supports letters, numbers, and common punctuation; accents are dropped and unsupported characters are listed. Press Play to hear the code at 20 words per minute.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Decode</strong> | Paste Morse code using dots (.) and dashes (-), spaces between letters, and slashes (/) between words to convert it back to text.
+                  <strong className="font-semibold text-ink">Decode</strong> | Paste Morse code using dots (.) and dashes (-), spaces between letters, and slashes (/) between words to convert it back to text.
                 </p>
               </div>
             </div>

@@ -32,7 +32,7 @@ export default function PasswordStrengthClient() {
     return (
         <div className="max-w-4xl mx-auto space-y-8 p-6">
             {/* Main Input Card */}
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 space-y-6 relative overflow-hidden">
+            <div className="panel p-8 space-y-6 relative overflow-hidden">
                 {/* Background Decoration */}
                 <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50 rounded-full blur-3xl -z-10 opacity-50 transform translate-x-1/2 -translate-y-1/2" />
 
@@ -45,9 +45,9 @@ export default function PasswordStrengthClient() {
                         autoComplete="off"
                         spellCheck={false}
                         aria-label="Password to check"
-                        className="h-16 text-xl px-6 pr-32 rounded-xl border-gray-200 shadow-sm focus:ring-2 focus:ring-primary-500 transition-all bg-gray-50/50 hover:bg-white"
+                        className="h-16 pl-4 pr-32 text-sm sm:pl-6 sm:text-xl"
                     />
-                    <div className="absolute right-2 top-2 h-12 flex items-center gap-1 bg-white/80 backdrop-blur rounded-lg p-1 border border-gray-100 shadow-sm">
+                    <div className="absolute right-2 top-2 h-12 flex items-center gap-1 p-1">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -102,8 +102,8 @@ export default function PasswordStrengthClient() {
 
             {/* Detailed Feedback & Tips */}
             <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-                    <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <div className="panel p-6">
+                    <h3 className="font-semibold text-ink mb-4 flex items-center gap-2">
                         <Check className="text-green-500" size={20}  weight="duotone"/>
                         What makes a strong password?
                     </h3>
@@ -127,8 +127,8 @@ export default function PasswordStrengthClient() {
                     </ul>
                 </div>
 
-                <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-                    <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <div className="panel p-6">
+                    <h3 className="font-semibold text-ink mb-4 flex items-center gap-2">
                         <X className="text-red-500" size={20}  weight="duotone"/>
                         What to avoid?
                     </h3>
@@ -159,7 +159,7 @@ export default function PasswordStrengthClient() {
 function RequirementItem({ label, met }: { label: string; met: boolean }) {
     return (
         <div className={cn(
-            "flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border transition-all duration-300",
+            "flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border transition-colors duration-300",
             met
                 ? "bg-green-50 text-green-700 border-green-200"
                 : "bg-gray-50 text-gray-400 border-gray-100"

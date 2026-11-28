@@ -51,8 +51,8 @@ export default function UUIDCollisionClient() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 pb-10">
             {/* Left: Settings */}
             <div className="lg:col-span-2 space-y-8">
-                <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-8">
-                    <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <div className="panel p-6 md:p-8 space-y-8">
+                    <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
                         <Hash className="h-5 w-5 text-primary-500" weight="duotone" />
                         Configuration
                     </h2>
@@ -67,10 +67,10 @@ export default function UUIDCollisionClient() {
                     {/* ID count slider */}
                     <div className="space-y-3">
                         <div className="flex justify-between items-center px-1">
-                            <label htmlFor="id-count" className="text-sm font-bold text-gray-700 uppercase tracking-tight">
+                            <label htmlFor="id-count" className="text-sm font-semibold text-gray-700 tracking-tight">
                                 IDs Generated
                             </label>
-                            <span className="text-xs font-black text-primary-600 bg-primary-50 px-3 py-1 rounded-full font-mono">
+                            <span className="text-xs font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full font-mono">
                                 {formatCount(config.idCount)}
                             </span>
                         </div>
@@ -104,13 +104,13 @@ export default function UUIDCollisionClient() {
                             }}
                             className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                         />
-                        <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">
+                        <div className="flex justify-between text-[10px] font-semibold text-gray-400 px-1">
                             {SLIDER_LABELS.map((label) => (
                                 <span key={label}>{label}</span>
                             ))}
                         </div>
                         {isTimeOrdered && (
-                            <p className="text-xs text-gray-500 leading-relaxed">
+                            <p className="text-xs text-gray-600 leading-relaxed">
                                 {currentType.shortLabel} only collides within one millisecond, so count the IDs
                                 generated in the same millisecond.
                             </p>
@@ -121,8 +121,8 @@ export default function UUIDCollisionClient() {
                     {config.idType !== 'custom' && (
                         <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 flex items-start gap-3">
                             <Info className="h-4 w-4 text-primary-400 shrink-0 mt-0.5" weight="duotone" />
-                            <p className="text-xs text-gray-500 leading-relaxed">
-                                <span className="font-black text-gray-700">{currentType.label}</span>
+                            <p className="text-xs text-gray-600 leading-relaxed">
+                                <span className="font-semibold text-gray-700">{currentType.label}</span>
                                 {' — '}{currentType.description}
                             </p>
                         </div>
@@ -132,10 +132,10 @@ export default function UUIDCollisionClient() {
 
             {/* Right: Result */}
             <div className="lg:col-span-3 space-y-8">
-                <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                    <h2 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <div className="panel p-6 md:p-8">
+                    <h2 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
                         Collision Analysis
-                        <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full ml-auto normal-case tracking-normal">
+                        <span className="text-xs font-semibold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full ml-auto normal-case tracking-normal">
                             Based on Birthday Problem
                         </span>
                     </h2>
@@ -143,12 +143,12 @@ export default function UUIDCollisionClient() {
                 </div>
 
                 {/* Info box */}
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-soft p-6 space-y-4">
-                    <h2 className="text-sm font-black text-gray-800 uppercase tracking-tight flex items-center gap-2">
+                <div className="panel p-6 space-y-4">
+                    <h2 className="text-sm font-semibold text-ink tracking-tight flex items-center gap-2">
                         <Info className="h-4 w-4 text-primary-400" weight="duotone" />
                         How It Works
                     </h2>
-                    <div className="space-y-3 text-sm text-gray-500 leading-relaxed">
+                    <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                         <p>
                             The <span className="font-semibold text-gray-700">Birthday Problem</span> tells us the probability
                             that at least two values collide when drawing <em>n</em> items uniformly from a space of <em>N</em>{' '}

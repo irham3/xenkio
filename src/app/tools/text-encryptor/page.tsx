@@ -53,16 +53,11 @@ export default async function TextEncryptorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{metadata.description}</p>
-            </div>
 
             {/* Feature Component */}
             <TextEncryptorClient />

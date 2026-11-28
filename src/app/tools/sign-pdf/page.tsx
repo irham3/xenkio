@@ -46,50 +46,28 @@ export default function SignPdfPage() {
         ]
     };
 
-    return (
-        <div className="min-h-screen bg-gray-50/30">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Hero Section */}
-            <section className="bg-white border-b border-gray-100">
-                <div className="container mx-auto px-4 py-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            Sign PDF Online
-                        </h1>
-                        <p className="text-lg text-gray-500 max-w-2xl mx-auto">
-                            Add your signature to PDF documents in seconds. Secure, private, and free.
-                        </p>
-                    </div>
-                </div>
-            </section>
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <SignPdfClient />
 
-            {/* Tool Section */}
-            <section className="container mx-auto px-4 py-8 max-w-7xl">
-                <SignPdfClient />
-            </section>
-
-            {/* SEO Content */}
-            <section className="bg-white py-16 border-t border-gray-100">
-                <div className="container mx-auto px-4 max-w-4xl">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Easy PDF Signing</h2>
-                            <p className="text-gray-600 leading-relaxed">
-                                Our PDF signing tool allows you to create a signature by drawing with your mouse or finger, typing your name, or uploading an image. Open your PDF, create your signature, and drag it into position. It is a visual signature, not a certificate-based digital signature.
-                            </p>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Secure & Private</h2>
-                            <p className="text-gray-600 leading-relaxed">
-                                All processing happens in your browser. Your files are never uploaded to our servers, ensuring complete privacy and security for your sensitive documents.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
+      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Easy PDF signing</h2>
+          <p className="leading-relaxed">
+            Our PDF signing tool allows you to create a signature by drawing with your mouse or finger, typing your name, or uploading an image. Open your PDF, create your signature, and drag it into position. It is a visual signature, not a certificate-based digital signature.
+          </p>
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Secure and private</h2>
+          <p className="leading-relaxed">
+            All processing happens in your browser. Your files are never uploaded to our servers, ensuring complete privacy and security for your sensitive documents.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
 }

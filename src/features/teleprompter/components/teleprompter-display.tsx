@@ -127,19 +127,19 @@ export function TeleprompterDisplay({
         >
             {/* Top controls bar */}
             <div
-                className="flex items-center justify-between px-4 py-3 z-10 flex-shrink-0"
+                className="flex items-start justify-between gap-2 px-4 py-3 z-10 flex-shrink-0"
                 style={{ backgroundColor: `${config.backgroundColor}dd` }}
             >
                 <button
                     onClick={onBack}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
+                    className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80"
                     style={{ color: config.textColor, border: `1.5px solid ${config.textColor}44` }}
                 >
                     <ArrowLeft className="w-4 h-4"  weight="duotone"/>
                     <span className="hidden sm:inline">Setup</span>
                 </button>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                     {/* Scroll time left */}
                     <div
                         className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl"
@@ -151,12 +151,12 @@ export function TeleprompterDisplay({
 
                     {/* Font size controls */}
                     <div
-                        className="flex items-center gap-1 rounded-xl px-2 py-1"
+                        className="flex items-center rounded-full"
                         style={{ border: `1.5px solid ${config.textColor}33` }}
                     >
                         <button
                             onClick={() => onFontSizeChange(-4)}
-                            className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
+                            className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                             title="Decrease font size (–)"
                             aria-label="Decrease font size"
@@ -171,7 +171,7 @@ export function TeleprompterDisplay({
                         </span>
                         <button
                             onClick={() => onFontSizeChange(4)}
-                            className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
+                            className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                             title="Increase font size (+)"
                             aria-label="Increase font size"
@@ -182,12 +182,12 @@ export function TeleprompterDisplay({
 
                     {/* Speed controls */}
                     <div
-                        className="flex items-center gap-1 rounded-xl px-2 py-1"
+                        className="flex items-center rounded-full"
                         style={{ border: `1.5px solid ${config.textColor}33` }}
                     >
                         <button
                             onClick={() => onSpeedChange(-1)}
-                            className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
+                            className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                             title="Slow down (↓)"
                             aria-label="Slow down"
@@ -202,7 +202,7 @@ export function TeleprompterDisplay({
                         </span>
                         <button
                             onClick={() => onSpeedChange(1)}
-                            className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
+                            className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                             title="Speed up (↑)"
                             aria-label="Speed up"
@@ -214,7 +214,7 @@ export function TeleprompterDisplay({
                     {/* Reset */}
                     <button
                         onClick={onReset}
-                        className="p-2 rounded-xl hover:opacity-70 transition-opacity"
+                        className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                         style={{ color: config.textColor, border: `1.5px solid ${config.textColor}33` }}
                         title="Restart (R)"
                         aria-label="Restart"
@@ -226,7 +226,7 @@ export function TeleprompterDisplay({
                     {fullscreen.isSupported && (
                         <button
                             onClick={fullscreen.toggle}
-                            className="p-2 rounded-xl hover:opacity-70 transition-opacity"
+                            className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor, border: `1.5px solid ${config.textColor}33` }}
                             title={fullscreen.isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
                             aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
@@ -253,7 +253,7 @@ export function TeleprompterDisplay({
             {/* Mirror warning */}
             {config.mirror && (
                 <div
-                    className="text-center text-xs py-1.5 flex-shrink-0 font-semibold tracking-wide"
+                    className="px-4 text-center text-xs py-1.5 flex-shrink-0 font-semibold"
                     style={{ backgroundColor: `${config.textColor}18`, color: `${config.textColor}cc` }}
                 >
                     Mirror mode: text appears reversed. Read it through a mirror or beam splitter glass.
@@ -264,8 +264,8 @@ export function TeleprompterDisplay({
             {state.countdown !== null && (
                 <div className="absolute inset-x-0 inset-y-0 z-50 flex items-center justify-center pointer-events-none mt-20">
                     <div
-                        className="text-9xl font-bold motion-safe:animate-pulse drop-shadow-2xl bg-black/40 backdrop-blur px-8 py-4 rounded-3xl"
-                        style={{ color: config.textColor }}
+                        className="rounded-3xl border-2 px-8 py-4 text-9xl font-semibold tabular-nums"
+                        style={{ color: config.textColor, backgroundColor: config.backgroundColor, borderColor: `${config.textColor}44` }}
                     >
                         {state.countdown}
                     </div>
@@ -316,7 +316,7 @@ export function TeleprompterDisplay({
             <div className="flex flex-col items-center pb-6 pt-3 flex-shrink-0 gap-2">
                 <button
                     onClick={onTogglePlay}
-                    className="flex items-center gap-3 px-8 py-4 rounded-2xl text-lg font-bold transition-all hover:scale-105 active:scale-95 shadow-lg"
+                    className="flex min-h-14 items-center gap-3 rounded-full px-8 text-lg font-semibold transition-opacity hover:opacity-85"
                     style={{
                         backgroundColor: config.textColor,
                         color: config.backgroundColor,

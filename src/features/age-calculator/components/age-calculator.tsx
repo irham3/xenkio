@@ -29,14 +29,14 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
         >
             <div className="flex items-start justify-between">
                 <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <p className="text-xs font-medium text-gray-600">
                         {label}
                     </p>
-                    <p className="text-2xl font-bold text-gray-900 tracking-tight">
+                    <p className="text-2xl font-semibold text-ink tracking-tight">
                         {value}
                     </p>
                     {sublabel && (
-                        <p className="text-xs text-gray-500">{sublabel}</p>
+                        <p className="text-xs text-gray-600">{sublabel}</p>
                     )}
                 </div>
                 <div className={cn('p-2 rounded-lg', bgColor)}>
@@ -54,7 +54,7 @@ interface DetailRowProps {
     color?: string;
 }
 
-function DetailRow({ icon, label, value, color = 'text-gray-500' }: DetailRowProps) {
+function DetailRow({ icon, label, value, color = 'text-gray-600' }: DetailRowProps) {
     return (
         <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
             <div className="flex items-center gap-3">
@@ -63,7 +63,7 @@ function DetailRow({ icon, label, value, color = 'text-gray-500' }: DetailRowPro
                 </div>
                 <span className="text-sm text-gray-600">{label}</span>
             </div>
-            <span className="text-sm font-semibold text-gray-900">{value}</span>
+            <span className="text-sm font-semibold text-ink">{value}</span>
         </div>
     );
 }
@@ -86,7 +86,7 @@ export function AgeCalculator() {
     return (
         <div className="w-full space-y-6">
             {/* Input Section */}
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+            <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* Left Panel: Input */}
                     <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
@@ -94,7 +94,7 @@ export function AgeCalculator() {
                             <div className="space-y-2">
                                 <Label
                                     htmlFor="birth-date"
-                                    className="text-sm font-semibold text-gray-800"
+                                    className="text-sm font-semibold text-ink"
                                 >
                                     Date of Birth
                                 </Label>
@@ -119,7 +119,7 @@ export function AgeCalculator() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="as-of-date" className="text-sm font-semibold text-gray-800">
+                                <Label htmlFor="as-of-date" className="text-sm font-semibold text-ink">
                                     Age on
                                 </Label>
                                 <Input
@@ -133,7 +133,7 @@ export function AgeCalculator() {
 
                             {/* Quick Presets */}
                             <div className="pt-4 border-t border-gray-100">
-                                <p className="text-xs font-medium text-gray-500 mb-2">
+                                <p className="text-xs font-medium text-gray-600 mb-2">
                                     Quick presets
                                 </p>
                                 <div className="flex flex-wrap gap-2">
@@ -149,7 +149,7 @@ export function AgeCalculator() {
                                                 aria-pressed={active}
                                                 onClick={() => setBirthDateStr(val)}
                                                 className={cn(
-                                                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all',
+                                                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
                                                     active
                                                         ? 'bg-primary-50 border-primary-200 text-primary-700'
                                                         : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
@@ -163,7 +163,7 @@ export function AgeCalculator() {
                                         <button
                                             type="button"
                                             onClick={reset}
-                                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all"
+                                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors"
                                         >
                                             Clear
                                         </button>
@@ -174,7 +174,7 @@ export function AgeCalculator() {
                             {/* Today's Date Info */}
                             {todayDate && (
                                 <div className="pt-4 border-t border-gray-100">
-                                    <div className="flex items-center gap-2 text-xs text-gray-500">
+                                    <div className="flex items-center gap-2 text-xs text-gray-600">
                                         <CalendarDots weight="duotone" className="w-3.5 h-3.5" />
                                         <span>Today: {formatDate(todayDate)}</span>
                                     </div>
@@ -201,11 +201,11 @@ export function AgeCalculator() {
                                     <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
                                         <Cake className="w-8 h-8 text-gray-400" />
                                     </div>
-                                    <h3 className="text-sm font-semibold text-gray-800 mb-1">
+                                    <h3 className="text-sm font-semibold text-ink mb-1">
                                         Enter Your Birth Date
                                     </h3>
                                     <p
-                                        className="text-xs text-gray-500"
+                                        className="text-xs text-gray-600"
                                         style={{ maxWidth: '220px' }}
                                     >
                                         Pick your date of birth to see your exact age and fun facts
@@ -221,20 +221,20 @@ export function AgeCalculator() {
                                 >
                                     {ageDetails && (
                                         <div className="space-y-4">
-                                            <h3 className="text-sm font-semibold text-gray-800">
+                                            <h3 className="text-sm font-semibold text-ink">
                                                 Your Age
                                             </h3>
 
                                             {/* Main Age Display */}
-                                            <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+                                            <div className="p-6 panel">
                                                 <div className="text-center">
                                                     <div className="flex items-center justify-center gap-3 mb-3">
                                                         {ageDetails.age.years > 0 && (
                                                             <div className="text-center">
-                                                                <p className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">
+                                                                <p className="text-4xl md:text-5xl font-semibold text-ink tracking-tight">
                                                                     {ageDetails.age.years}
                                                                 </p>
-                                                                <p className="text-sm text-gray-500 font-medium">
+                                                                <p className="text-sm text-gray-600 font-medium">
                                                                     {ageDetails.age.years === 1
                                                                         ? 'Year'
                                                                         : 'Years'}
@@ -247,10 +247,10 @@ export function AgeCalculator() {
                                                             </span>
                                                         )}
                                                         <div className="text-center">
-                                                            <p className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">
+                                                            <p className="text-4xl md:text-5xl font-semibold text-ink tracking-tight">
                                                                 {ageDetails.age.months}
                                                             </p>
-                                                            <p className="text-sm text-gray-500 font-medium">
+                                                            <p className="text-sm text-gray-600 font-medium">
                                                                 {ageDetails.age.months === 1
                                                                     ? 'Month'
                                                                     : 'Months'}
@@ -260,10 +260,10 @@ export function AgeCalculator() {
                                                             ·
                                                         </span>
                                                         <div className="text-center">
-                                                            <p className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">
+                                                            <p className="text-4xl md:text-5xl font-semibold text-ink tracking-tight">
                                                                 {ageDetails.age.days}
                                                             </p>
-                                                            <p className="text-sm text-gray-500 font-medium">
+                                                            <p className="text-sm text-gray-600 font-medium">
                                                                 {ageDetails.age.days === 1
                                                                     ? 'Day'
                                                                     : 'Days'}
@@ -280,23 +280,23 @@ export function AgeCalculator() {
                                                         <Confetti weight="duotone" className="w-4 h-4 text-accent-600" />
                                                     </div>
                                                     <div className="flex-1">
-                                                        <p className="text-xs text-gray-500">
+                                                        <p className="text-xs text-gray-600">
                                                             {ageDetails.daysUntilBirthday === 0
                                                                 ? 'Happy birthday'
                                                                 : `Turns ${ageDetails.turningAge} in`}
                                                         </p>
-                                                        <p className="text-sm font-semibold text-gray-900">
+                                                        <p className="text-sm font-semibold text-ink">
                                                             {ageDetails.daysUntilBirthday === 0
                                                                 ? `Turns ${ageDetails.turningAge} on this date`
                                                                 : `${ageDetails.daysUntilBirthday} ${ageDetails.daysUntilBirthday === 1 ? 'day' : 'days'}`}
                                                         </p>
                                                     </div>
-                                                    <p className="text-xs text-gray-500 text-right">
+                                                    <p className="text-xs text-gray-600 text-right">
                                                         {formatDate(ageDetails.nextBirthday)}
                                                     </p>
                                                 </div>
                                                 {ageDetails.leapDayBorn && (
-                                                    <p className="mt-2 text-xs text-gray-500">
+                                                    <p className="mt-2 text-xs text-gray-600">
                                                         Born on February 29: in common years the birthday is counted on February 28.
                                                     </p>
                                                 )}
@@ -350,8 +350,8 @@ export function AgeCalculator() {
 
             {/* Fun Facts Section */}
             {isCalculated && ageDetails && (
-                <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-soft">
-                    <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <div className="panel p-5">
+                    <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
                         <Star weight="duotone" className="w-4 h-4 text-accent-500" />
                         Birth Details
                     </h3>

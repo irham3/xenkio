@@ -13,7 +13,7 @@ function RemoteImage({ src, alt, isPlayer = false }: { src: string; alt: string;
 
     if (!src || failed) {
         return (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-400">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-600">
                 <Placeholder className="h-8 w-8" weight="duotone" />
                 {failed && <span className="text-xs px-2 text-center">Image could not be loaded</span>}
             </div>
@@ -36,9 +36,9 @@ function RemoteImage({ src, alt, isPlayer = false }: { src: string; alt: string;
 function CardText({ domain, title, description }: { domain: string; title: string; description: string }) {
     return (
         <div className="p-3 min-w-0">
-            <p className="text-xs text-gray-500 truncate">{domain}</p>
-            <p className="text-sm font-semibold text-gray-900 truncate mt-0.5">{title}</p>
-            <p className="text-xs text-gray-500 mt-0.5 line-clamp-2 wrap-anywhere">{description}</p>
+            <p className="text-xs text-gray-600 truncate">{domain}</p>
+            <p className="text-sm font-semibold text-ink truncate mt-0.5">{title}</p>
+            <p className="text-xs text-gray-600 mt-0.5 line-clamp-2 wrap-anywhere">{description}</p>
         </div>
     );
 }
@@ -52,7 +52,7 @@ function TwitterPreview({ config, domain }: { config: MetaTagConfig; domain: str
         return (
             <div className="rounded-xl border border-gray-200 overflow-hidden bg-white flex items-center gap-3 p-3">
                 <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
-                    <DeviceMobile className="h-7 w-7 text-gray-400" weight="duotone" />
+                    <DeviceMobile className="h-7 w-7 text-gray-600" weight="duotone" />
                 </div>
                 <CardText domain="App card" title={config.appNameIphone.trim() || title} description={description} />
             </div>
@@ -80,17 +80,17 @@ export function Previews({ config }: { config: MetaTagConfig }) {
     const social = resolveSocial(config);
     const pageUrl = social.ogUrl || toAbsoluteUrl(config.canonical);
     const domain = pageUrl ? new URL(pageUrl).hostname : 'example.com';
-    const headingClass = 'text-xs font-semibold text-gray-600 uppercase tracking-wider mb-3';
+    const headingClass = 'text-xs font-semibold text-gray-600 mb-3';
 
     return (
-        <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-6">
+        <div className="panel p-6 md:p-8 space-y-6">
             <div>
-                <h3 className={headingClass}>Google Search Preview</h3>
+                <h3 className={headingClass}>Google Search preview</h3>
                 <div className="p-4 rounded-xl bg-white border border-gray-200">
                     <p className="text-blue-700 text-lg font-medium leading-snug truncate">
                         {config.title || 'Page Title'}
                     </p>
-                    <p className="text-green-700 text-xs font-mono mt-1 truncate">
+                    <p className="text-success-700 text-xs font-mono mt-1 truncate">
                         {toAbsoluteUrl(config.canonical) || 'https://example.com/page'}
                     </p>
                     <p className="text-gray-600 text-sm mt-1 line-clamp-2 leading-relaxed wrap-anywhere">
@@ -100,7 +100,7 @@ export function Previews({ config }: { config: MetaTagConfig }) {
             </div>
 
             <div>
-                <h3 className={headingClass}>Facebook / LinkedIn Preview</h3>
+                <h3 className={headingClass}>Facebook / LinkedIn preview</h3>
                 <div className="rounded-xl border border-gray-200 overflow-hidden bg-white">
                     <div className="relative aspect-[1.91/1] bg-gray-100">
                         <RemoteImage key={social.ogImage} src={social.ogImage} alt={social.ogImageAlt || 'Open Graph image preview'} />
@@ -114,11 +114,11 @@ export function Previews({ config }: { config: MetaTagConfig }) {
             </div>
 
             <div>
-                <h3 className={headingClass}>X (Twitter) Preview</h3>
+                <h3 className={headingClass}>X (Twitter) preview</h3>
                 <TwitterPreview config={config} domain={domain} />
             </div>
 
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-600">
                 Previews are approximations. Your browser loads preview images directly from the URL you enter.
             </p>
         </div>

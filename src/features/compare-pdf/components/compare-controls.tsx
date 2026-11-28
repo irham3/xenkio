@@ -18,9 +18,9 @@ interface CompareControlsProps {
 }
 
 const MODES: { id: CompareViewMode; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'ghost', label: 'Ghost Overlay', icon: Stack },
-    { id: 'diff', label: 'Pixel Diff', icon: MagnifyingGlass },
-    { id: 'sidebyside', label: 'Side by Side', icon: Columns },
+    { id: 'ghost', label: 'Ghost overlay', icon: Stack },
+    { id: 'diff', label: 'Pixel diff', icon: MagnifyingGlass },
+    { id: 'sidebyside', label: 'Side by side', icon: Columns },
 ];
 
 export function CompareControls({
@@ -38,8 +38,8 @@ export function CompareControls({
         <div className="space-y-5">
             {/* View Mode */}
             <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                    View Mode
+                <p className="text-xs font-semibold text-gray-600 mb-2">
+                    View mode
                 </p>
                 <div className="flex flex-col gap-1.5">
                     {MODES.map(({ id, label, icon: Icon }) => (
@@ -49,10 +49,10 @@ export function CompareControls({
                             aria-pressed={viewMode === id}
                             onClick={() => onViewModeChange(id)}
                             className={cn(
-                                'flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-left',
+                                'flex min-h-11 items-center gap-3 rounded-full px-4 text-left text-sm font-medium transition-colors',
                                 viewMode === id
-                                    ? 'bg-gray-900 text-white'
-                                    : 'text-gray-600 hover:bg-gray-100'
+                                    ? 'bg-ink text-white'
+                                    : 'bg-washi-deep text-gray-700 hover:text-ink'
                             )}
                         >
                             <Icon className="w-4 h-4 shrink-0"/>
@@ -62,14 +62,14 @@ export function CompareControls({
                 </div>
             </div>
 
-            {/* Opacity slider — only relevant in ghost mode */}
+            {/* Opacity slider, ghost mode only */}
             {viewMode === 'ghost' && (
                 <div>
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Overlay Opacity
+                        <p className="text-xs font-semibold text-gray-600">
+                            Overlay opacity
                         </p>
-                        <span className="text-xs font-mono text-gray-700 bg-gray-100 px-2 py-0.5 rounded-md">
+                        <span className="font-mono text-xs text-ink">
                             {Math.round(opacity * 100)}%
                         </span>
                     </div>
@@ -80,9 +80,9 @@ export function CompareControls({
                         max={100}
                         value={Math.round(opacity * 100)}
                         onChange={(e) => onOpacityChange(Number(e.target.value) / 100)}
-                        className="w-full accent-gray-900 cursor-pointer"
+                        className="h-11 w-full cursor-pointer accent-primary"
                     />
-                    <div className="flex justify-between text-xs text-gray-400 mt-1">
+                    <div className="flex justify-between text-xs text-gray-600">
                         <span>A only</span>
                         <span>50/50</span>
                         <span>B only</span>
@@ -98,7 +98,7 @@ export function CompareControls({
                         diffPercentage > 5
                             ? 'bg-error-50 text-error-700 border border-error-100'
                             : diffPercentage > 0
-                            ? 'bg-warning-50 text-warning-700 border border-warning-100'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-100'
                             : 'bg-success-50 text-success-700 border border-success-100'
                     )}
                 >
@@ -114,27 +114,25 @@ export function CompareControls({
             {/* Page Navigation */}
             {maxPages > 1 && (
                 <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                    <p className="text-xs font-semibold text-gray-600 mb-2">
                         Page
                     </p>
                     <div className="flex items-center gap-2">
                         <Button
                             variant="outline"
-                            size="sm"
-                            className="w-9 h-9 p-0 rounded-lg"
+                            size="icon"
                             aria-label="Previous page"
                             disabled={currentPage <= 1}
                             onClick={() => onPageChange(currentPage - 1)}
                         >
                             <CaretLeft className="w-4 h-4"  weight="duotone"/>
                         </Button>
-                        <span className="flex-1 text-center text-sm font-medium text-gray-900">
+                        <span className="flex-1 text-center text-sm font-medium text-ink">
                             {currentPage} / {maxPages}
                         </span>
                         <Button
                             variant="outline"
-                            size="sm"
-                            className="w-9 h-9 p-0 rounded-lg"
+                            size="icon"
                             aria-label="Next page"
                             disabled={currentPage >= maxPages}
                             onClick={() => onPageChange(currentPage + 1)}
@@ -147,11 +145,10 @@ export function CompareControls({
 
             <Button
                 variant="outline"
-                size="sm"
                 onClick={onReset}
-                className="w-full text-gray-500 hover:text-error-600 hover:bg-error-50 hover:border-error-200 rounded-xl"
+                className="w-full hover:bg-error-50 hover:text-error-600"
             >
-                Start Over
+                Start over
             </Button>
         </div>
     );

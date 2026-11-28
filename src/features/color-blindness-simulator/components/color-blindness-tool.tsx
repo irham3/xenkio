@@ -185,53 +185,39 @@ export function ColorBlindnessTool() {
         <div
           {...getRootProps()}
           className={cn(
-            'relative border-2 border-dashed rounded-2xl p-12 lg:p-16 transition-all duration-300 cursor-pointer group',
-            isDragActive
-              ? 'border-primary-500 bg-primary-50/50'
-              : 'border-gray-200 hover:border-primary-400 hover:bg-gray-50 bg-white shadow-soft'
+            'dropzone relative p-8 lg:p-16 cursor-pointer group',
+            isDragActive && 'border-primary bg-primary-50'
           )}
         >
           <input {...getInputProps()} />
           <div className="flex flex-col items-center justify-center text-center space-y-6">
-            <div
-              className={cn(
-                'w-20 h-20 rounded-2xl flex items-center justify-center transition-all bg-white shadow-medium',
-                isDragActive ? 'scale-110 shadow-primary' : 'group-hover:scale-105'
-              )}
-            >
-              <UploadSimple
-                className={cn(
-                  'w-10 h-10 transition-colors',
-                  isDragActive ? 'text-primary-600' : 'text-primary-500'
-                )}
-               weight="duotone"/>
-            </div>
+            <UploadSimple className="w-10 h-10 text-primary" weight="duotone" />
             <div className="space-y-2">
-              <h3 className="text-xl font-bold text-gray-900">
+              <h3 className="text-xl font-semibold text-ink">
                 {isDragActive ? 'Drop your image here' : 'Upload an Image'}
               </h3>
-              <p className="text-sm text-gray-500 max-w-xs mx-auto">
+              <p className="text-sm text-gray-600 max-w-xs mx-auto">
                 Drop an image or paste one from the clipboard. It is processed on your device.
               </p>
               <div className="flex flex-wrap justify-center gap-2 pt-2">
-                <span className="px-2 py-1 bg-gray-100 text-[10px] font-bold text-gray-500 rounded uppercase tracking-wider">
+                <span className="px-2 py-1 bg-gray-100 text-xs font-semibold text-gray-600 rounded">
                   JPG
                 </span>
-                <span className="px-2 py-1 bg-gray-100 text-[10px] font-bold text-gray-500 rounded uppercase tracking-wider">
+                <span className="px-2 py-1 bg-gray-100 text-xs font-semibold text-gray-600 rounded">
                   PNG
                 </span>
-                <span className="px-2 py-1 bg-gray-100 text-[10px] font-bold text-gray-500 rounded uppercase tracking-wider">
+                <span className="px-2 py-1 bg-gray-100 text-xs font-semibold text-gray-600 rounded">
                   WebP
                 </span>
               </div>
             </div>
             <Button
               size="lg"
-              className="mt-4 rounded-xl px-8 bg-primary-600 hover:bg-primary-700 shadow-primary hover:shadow-primary-lg transition-all cursor-pointer"
+              className="mt-4 rounded-xl px-8 bg-ink hover:bg-primary-900 transition-colors cursor-pointer"
               type="button"
             >
               <Eye className="w-4 h-4 mr-2"  weight="duotone"/>
-              Choose Image
+              Choose image
             </Button>
           </div>
         </div>
@@ -241,13 +227,12 @@ export function ColorBlindnessTool() {
       {image && (
         <>
           {/* Type Selector */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-soft p-5 lg:p-6">
+          <div className="panel p-5 lg:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h3 className="text-sm font-bold text-gray-900">Color Blindness Type</h3>
+              <h3 className="text-sm font-semibold text-ink">Color blindness type</h3>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={handleDownload}
                   className="rounded-lg text-xs cursor-pointer"
                 >
@@ -256,12 +241,11 @@ export function ColorBlindnessTool() {
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={handleReset}
                   className="rounded-lg text-xs cursor-pointer"
                 >
                   <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>
-                  New Image
+                  New image
                 </Button>
               </div>
             </div>
@@ -272,17 +256,17 @@ export function ColorBlindnessTool() {
                   onClick={() => setSelectedType(type.id)}
                   aria-pressed={selectedType === type.id}
                   className={cn(
-                    'px-3 py-2.5 rounded-xl text-xs font-medium transition-all text-left cursor-pointer',
+                    'min-h-11 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left cursor-pointer',
                     selectedType === type.id
-                      ? 'bg-primary-500 text-white shadow-primary'
+                      ? 'bg-ink text-white'
                       : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200'
                   )}
                 >
-                  <span className="block font-bold">{type.label}</span>
+                  <span className="block font-semibold">{type.label}</span>
                   <span
                     className={cn(
                       'block mt-0.5',
-                      selectedType === type.id ? 'text-primary-100' : 'text-gray-400'
+                      selectedType === type.id ? 'text-primary-100' : 'text-gray-600'
                     )}
                   >
                     {type.prevalence}
@@ -295,12 +279,12 @@ export function ColorBlindnessTool() {
           {/* Info Banner */}
           {currentSimulation && (
             <div className="flex items-start gap-3 bg-primary-50 border border-primary-100 rounded-xl px-4 py-3">
-              <Info className="w-4 h-4 text-primary-600 mt-0.5 shrink-0"  weight="duotone"/>
+              <Info className="w-4 h-4 text-primary mt-0.5 shrink-0"  weight="duotone"/>
               <div>
                 <p className="text-sm font-semibold text-primary-900">
                   {currentSimulation.label}
                 </p>
-                <p className="text-xs text-primary-700 mt-0.5">
+                <p className="text-xs text-primary-800 mt-0.5">
                   {currentSimulation.description} Prevalence: {currentSimulation.prevalence}.
                 </p>
               </div>
@@ -312,9 +296,9 @@ export function ColorBlindnessTool() {
 
       {/* Image Comparison (always mounted: the upload draws straight into it) */}
       <div className={cn('grid md:grid-cols-2 gap-4', !image && 'hidden')}>
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
+        <div className="panel overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100">
-            <h4 className="text-sm font-bold text-gray-900">Original</h4>
+            <h4 className="text-sm font-semibold text-ink">Original</h4>
           </div>
           <div className="p-3 flex items-center justify-center bg-gray-50 min-h-50">
             <canvas
@@ -326,9 +310,9 @@ export function ColorBlindnessTool() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
+        <div className="panel overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100">
-            <h4 className="text-sm font-bold text-gray-900">
+            <h4 className="text-sm font-semibold text-ink">
               Simulated | {currentSimulation?.label}
             </h4>
           </div>

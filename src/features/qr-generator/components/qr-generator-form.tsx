@@ -22,7 +22,7 @@ export function QrGeneratorForm({ config, onChange }: QrGeneratorFormProps) {
           placeholder="Enter text or URL"
           className="w-full"
         />
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           Enter the link or text you want to encode.
         </p>
       </div>

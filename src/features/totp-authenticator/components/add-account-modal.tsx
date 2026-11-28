@@ -23,7 +23,7 @@ const DEFAULT_FORM: AccountForm = {
     period: 30,
 };
 
-const INPUT_CLASS = 'w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent bg-white';
+const INPUT_CLASS = 'field w-full px-3 text-sm';
 const LABEL_CLASS = 'block space-y-1.5 text-xs font-semibold text-gray-600';
 
 export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
@@ -77,10 +77,10 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
     return (
         <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
             <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-2xl">
-                <DialogTitle className="text-base font-bold text-gray-900">Add Account</DialogTitle>
+                <DialogTitle className="text-base font-semibold text-ink">Add Account</DialogTitle>
                 <DialogDescription className="sr-only">Enter a secret key or scan a setup QR code image.</DialogDescription>
 
-                <div className="flex items-center gap-1 p-1.5 bg-gray-100 rounded-xl border border-gray-200">
+                <div className="flex items-center gap-1 p-1.5 bg-washi-deep rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
                     {tabs.map(({ id, label, Icon }) => (
                         <button
                             key={id}
@@ -90,8 +90,8 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                             className={cn(
                                 'flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
                                 tab === id
-                                    ? 'bg-white text-primary-600 shadow-sm border border-gray-100'
-                                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
+                                    ? 'bg-ink text-white'
+                                    : 'text-gray-600 hover:text-gray-700 hover:bg-white'
                             )}
                         >
                             <Icon className="w-3.5 h-3.5" aria-hidden />
@@ -125,7 +125,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                             <span className="block text-sm font-medium text-gray-700">
                                 {isScanning ? 'Scanning...' : 'Drop QR image here or click to browse'}
                             </span>
-                            <span className="block text-xs text-gray-500 mt-1">You can also paste an image</span>
+                            <span className="block text-xs text-gray-600 mt-1">You can also paste an image</span>
                         </button>
                         <input
                             ref={fileInputRef}
@@ -175,7 +175,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                                 value={form.secret}
                                 onChange={(e) => setForm((prev) => ({ ...prev, secret: e.target.value }))}
                                 placeholder="JBSWY3DPEHPK3PXP"
-                                className={cn(INPUT_CLASS, 'font-mono uppercase')}
+                                className={cn(INPUT_CLASS, 'font-mono')}
                                 autoComplete="off"
                                 autoCapitalize="characters"
                                 spellCheck={false}
@@ -231,14 +231,14 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="flex-1 px-4 py-2.5 text-sm font-semibold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors cursor-pointer"
+                                className="btn-secondary flex-1 text-sm cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={!isValid}
-                                className="flex-1 px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors cursor-pointer bg-primary-500 text-white hover:bg-primary-600 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                                className="flex-1 px-4 py-2.5 text-sm font-semibold rounded-full transition-colors cursor-pointer bg-ink text-white hover:bg-ink disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                             >
                                 Add Account
                             </button>

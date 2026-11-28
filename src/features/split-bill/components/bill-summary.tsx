@@ -21,8 +21,8 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                     <Users className="w-10 h-10 text-gray-300"  weight="duotone"/>
                 </div>
                 <div className="max-w-xs mx-auto">
-                    <h4 className="font-bold text-gray-900 text-lg">No Results Yet</h4>
-                    <p className="text-sm text-gray-500 mt-2">
+                    <h4 className="font-semibold text-ink text-lg">No Results Yet</h4>
+                    <p className="text-sm text-gray-600 mt-2">
                         Add people and items. Each person&apos;s share will appear here.
                     </p>
                 </div>
@@ -40,11 +40,11 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full">
             <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-wrap gap-4 items-center justify-between">
                 <div>
-                    <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                    <h3 className="font-semibold text-ink flex items-center gap-2">
                         <Calculator className="w-5 h-5 text-primary-600" />
                         Final Breakdown
                     </h3>
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-gray-600 mt-1">
                         Subtotal: <span className="font-semibold text-gray-700">{formatMoney(summary.subtotal)}</span>
                         {summary.discountTotal > 0 && ` • Discount: -${formatMoney(summary.discountTotal)}`}
                     </p>
@@ -82,18 +82,18 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                     )}
 
                     {summary.peopleSummaries.map((ps) => (
-                        <div key={ps.person.id} className="bg-white border text-left border-gray-100 rounded-xl p-4 shadow-sm relative overflow-hidden group">
+                        <div key={ps.person.id} className="panel text-left p-4 relative overflow-hidden group">
                             <div className="absolute top-0 left-0 bottom-0 w-1 bg-gray-100 group-hover:bg-primary-400 transition-colors" />
 
                             <div className="flex items-start justify-between mb-3">
                                 <div>
-                                    <h4 className="font-bold text-gray-900 text-base">{ps.person.name}</h4>
+                                    <h4 className="font-semibold text-ink text-base">{ps.person.name}</h4>
                                     <p className="text-xs font-semibold text-gray-400 mt-0.5">
                                         Pays for {ps.items.length} item(s)
                                     </p>
                                 </div>
                                 <div className="text-right">
-                                    <div className="text-xl font-black text-primary-600 tracking-tight">
+                                    <div className="text-xl font-semibold text-primary-600 tracking-tight">
                                         {formatMoney(ps.total)}
                                     </div>
                                 </div>
@@ -124,13 +124,13 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                                                 </div>
                                             )}
                                             {ps.serviceChargeShare > 0 && (
-                                                <div className="flex justify-between text-[11px] font-medium text-gray-500">
+                                                <div className="flex justify-between text-[11px] font-medium text-gray-600">
                                                     <span>Share of Service (SVC)</span>
                                                     <span>+{formatMoney(ps.serviceChargeShare)}</span>
                                                 </div>
                                             )}
                                             {ps.taxShare > 0 && (
-                                                <div className="flex justify-between text-[11px] font-medium text-gray-500">
+                                                <div className="flex justify-between text-[11px] font-medium text-gray-600">
                                                     <span>Share of Tax</span>
                                                     <span>+{formatMoney(ps.taxShare)}</span>
                                                 </div>
@@ -145,7 +145,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                     {summary.peopleSummaries.length === 0 && (
                         <div className="text-center py-10 px-4">
                             <Users className="w-10 h-10 text-gray-200 mx-auto mb-3"  weight="duotone"/>
-                            <p className="text-sm font-medium text-gray-500">Add people and items to see breakdown</p>
+                            <p className="text-sm font-medium text-gray-600">Add people and items to see breakdown</p>
                         </div>
                     )}
                 </div>
@@ -153,12 +153,12 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
 
             {/* Global Bill Footer */}
             {summary.grandTotal > 0 && (
-                <div className="bg-gray-900 text-white p-5">
+                <div className="bg-ink text-white p-5">
                     <div className="flex justify-between items-end border-b border-gray-800 pb-4 mb-4">
                         <div>
-                            <p className="text-xs text-gray-400 font-medium mb-1 uppercase tracking-widest">Grand Total</p>
+                            <p className="text-xs text-gray-400 font-medium mb-1">Grand Total</p>
                             <div className="flex items-center gap-2">
-                                <span className="text-3xl font-black">{formatMoney(summary.grandTotal)}</span>
+                                <span className="text-3xl font-semibold">{formatMoney(summary.grandTotal)}</span>
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
@@ -174,27 +174,27 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                             </div>
                         </div>
                         <div className="text-right">
-                            <p className="text-[10px] text-gray-500 font-medium uppercase">Total Items</p>
-                            <p className="text-lg font-bold text-gray-100">{itemCount}</p>
+                            <p className="text-[10px] text-gray-400 font-medium">Total Items</p>
+                            <p className="text-lg font-semibold text-gray-100">{itemCount}</p>
                         </div>
                     </div>
 
                     {/* Payment Info */}
                     {(paymentInfo.method || paymentInfo.accountName || paymentInfo.accountNumber) && (
                         <div className="pt-2">
-                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-2">Payment Instruction</p>
+                            <p className="text-[10px] text-gray-400 font-semibold mb-2">Payment Instruction</p>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-[10px] text-gray-600 uppercase">Transfer to</p>
-                                    <p className="text-sm font-bold text-primary-400">{paymentInfo.method || 'Not Specified'}</p>
+                                    <p className="text-[10px] text-gray-400">Transfer to</p>
+                                    <p className="text-sm font-semibold text-primary-400">{paymentInfo.method || 'Not Specified'}</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-[10px] text-gray-600 uppercase">Account Name</p>
-                                    <p className="text-sm font-bold text-gray-100">{paymentInfo.accountName || '-'}</p>
+                                    <p className="text-[10px] text-gray-400">Account Name</p>
+                                    <p className="text-sm font-semibold text-gray-100">{paymentInfo.accountName || '-'}</p>
                                 </div>
                                 <div className="col-span-2">
-                                    <p className="text-[10px] text-gray-600 uppercase">Account Number</p>
-                                    <p className="text-base font-mono font-bold text-gray-100 tracking-wider">
+                                    <p className="text-[10px] text-gray-400">Account Number</p>
+                                    <p className="text-base font-mono font-semibold text-gray-100">
                                         {paymentInfo.accountNumber || '-'}
                                     </p>
                                 </div>

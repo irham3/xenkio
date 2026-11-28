@@ -148,7 +148,7 @@ export function GlassmorphismGenerator() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Preview */}
         <div
           className="w-full flex items-center justify-center rounded-t-2xl relative"
@@ -179,7 +179,7 @@ export function GlassmorphismGenerator() {
           </div>
 
           <div
-            className="w-56 h-40 transition-all duration-200 relative z-10"
+            className="w-56 h-40 transition-colors duration-200 relative z-10"
             style={glassStyle}
           />
         </div>
@@ -190,7 +190,7 @@ export function GlassmorphismGenerator() {
             <div className="space-y-6">
               {/* Glass Color */}
               <div className="space-y-3">
-                <Label className="text-sm font-semibold text-gray-800">Glass Color</Label>
+                <Label className="text-sm font-semibold text-ink">Glass color</Label>
                 <ColorField
                   label="Glass color"
                   value={config.glassColor}
@@ -203,8 +203,8 @@ export function GlassmorphismGenerator() {
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">Blur</span>
-                    <span className="text-xs text-gray-500 tabular-nums">{config.blur}px</span>
+                    <span className="text-xs text-gray-600">Blur</span>
+                    <span className="text-xs text-gray-600 tabular-nums">{config.blur}px</span>
                   </div>
                   <input
                     type="range"
@@ -213,14 +213,14 @@ export function GlassmorphismGenerator() {
                     value={config.blur}
                     onChange={(e) => updateConfig('blur', parseInt(e.target.value))}
                     aria-label="Blur amount"
-                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">Opacity</span>
-                    <span className="text-xs text-gray-500 tabular-nums">{config.opacity}%</span>
+                    <span className="text-xs text-gray-600">Opacity</span>
+                    <span className="text-xs text-gray-600 tabular-nums">{config.opacity}%</span>
                   </div>
                   <input
                     type="range"
@@ -229,14 +229,14 @@ export function GlassmorphismGenerator() {
                     value={config.opacity}
                     onChange={(e) => updateConfig('opacity', parseInt(e.target.value))}
                     aria-label="Glass opacity"
-                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">Saturation</span>
-                    <span className="text-xs text-gray-500 tabular-nums">{config.saturation}%</span>
+                    <span className="text-xs text-gray-600">Saturation</span>
+                    <span className="text-xs text-gray-600 tabular-nums">{config.saturation}%</span>
                   </div>
                   <input
                     type="range"
@@ -245,14 +245,14 @@ export function GlassmorphismGenerator() {
                     value={config.saturation}
                     onChange={(e) => updateConfig('saturation', parseInt(e.target.value))}
                     aria-label="Backdrop saturation"
-                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">Border Opacity</span>
-                    <span className="text-xs text-gray-500 tabular-nums">{config.borderOpacity}%</span>
+                    <span className="text-xs text-gray-600">Border opacity</span>
+                    <span className="text-xs text-gray-600 tabular-nums">{config.borderOpacity}%</span>
                   </div>
                   <input
                     type="range"
@@ -261,14 +261,14 @@ export function GlassmorphismGenerator() {
                     value={config.borderOpacity}
                     onChange={(e) => updateConfig('borderOpacity', parseInt(e.target.value))}
                     aria-label="Border opacity"
-                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">Border Radius</span>
-                    <span className="text-xs text-gray-500 tabular-nums">{config.borderRadius}px</span>
+                    <span className="text-xs text-gray-600">Border radius</span>
+                    <span className="text-xs text-gray-600 tabular-nums">{config.borderRadius}px</span>
                   </div>
                   <input
                     type="range"
@@ -277,7 +277,7 @@ export function GlassmorphismGenerator() {
                     value={config.borderRadius}
                     onChange={(e) => updateConfig('borderRadius', parseInt(e.target.value))}
                     aria-label="Border radius"
-                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                   />
                 </div>
               </div>
@@ -286,7 +286,6 @@ export function GlassmorphismGenerator() {
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={handleRandom}
                   className="flex-1 gap-1.5"
                 >
@@ -297,7 +296,7 @@ export function GlassmorphismGenerator() {
 
               {/* Background Presets */}
               <div className="space-y-2 pt-4 border-t border-gray-200">
-                <Label className="text-sm font-semibold text-gray-800">Background</Label>
+                <Label className="text-sm font-semibold text-ink">Background</Label>
                 <div className="grid grid-cols-4 gap-2">
                   {BACKGROUND_PRESETS.map((bg, i) => (
                     <button
@@ -307,9 +306,9 @@ export function GlassmorphismGenerator() {
                         setUseCustomBg(false);
                       }}
                       className={cn(
-                        'aspect-square rounded-lg border-2 transition-all',
+                        'aspect-square rounded-lg border-2 transition-colors',
                         !useCustomBg && i === backgroundIndex
-                          ? 'border-primary-500 ring-2 ring-primary-500 ring-offset-1'
+                          ? 'border-primary ring-2 ring-primary ring-offset-1'
                           : 'border-gray-200 hover:border-gray-300'
                       )}
                       style={{ background: bg }}
@@ -323,13 +322,12 @@ export function GlassmorphismGenerator() {
               {/* Custom Background */}
               <div className="space-y-3 pt-4 border-t border-gray-200">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-semibold text-gray-800">Custom Background</Label>
+                  <Label className="text-sm font-semibold text-ink">Custom background</Label>
                   <Button
                     variant={useCustomBg ? 'default' : 'outline'}
-                    size="sm"
                     onClick={() => setUseCustomBg(!useCustomBg)}
                     aria-pressed={useCustomBg}
-                    className="h-7 text-xs gap-1.5"
+                    className="h-11 text-xs gap-1.5"
                   >
                     <Palette className="w-3 h-3"  weight="duotone"/>
                     {useCustomBg ? 'Active' : 'Use Custom'}
@@ -337,7 +335,7 @@ export function GlassmorphismGenerator() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5 min-w-0">
-                    <span className="text-xs text-gray-500">Start Color</span>
+                    <span className="text-xs text-gray-600">Start color</span>
                     <ColorField
                       label="Custom background start color"
                       value={customColor1}
@@ -349,7 +347,7 @@ export function GlassmorphismGenerator() {
                     />
                   </div>
                   <div className="space-y-1.5 min-w-0">
-                    <span className="text-xs text-gray-500">End Color</span>
+                    <span className="text-xs text-gray-600">End color</span>
                     <ColorField
                       label="Custom background end color"
                       value={customColor2}
@@ -363,7 +361,7 @@ export function GlassmorphismGenerator() {
                 </div>
                 {useCustomBg && (
                   <div
-                    className="h-8 rounded-lg border-2 border-primary-500 ring-2 ring-primary-500 ring-offset-1"
+                    className="h-8 rounded-lg border-2 border-primary ring-2 ring-primary ring-offset-1"
                     style={{ background: customBg }}
                   />
                 )}
@@ -376,13 +374,13 @@ export function GlassmorphismGenerator() {
             <div className="space-y-6">
               {/* Presets */}
               <div className="space-y-3">
-                <Label className="text-sm font-semibold text-gray-800">Presets</Label>
+                <Label className="text-sm font-semibold text-ink">Presets</Label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {PRESET_GLASSES.map((preset) => (
                     <button
                       key={preset.name}
                       onClick={() => applyPreset(preset)}
-                      className="group relative overflow-hidden rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary-500 hover:ring-offset-1 transition-all h-16"
+                      className="group relative overflow-hidden rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors h-16"
                       style={{ background: currentBg }}
                       title={preset.name}
                     >
@@ -404,31 +402,30 @@ export function GlassmorphismGenerator() {
               {/* CSS Output */}
               <div className="space-y-2 pt-4 border-t border-gray-200">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-semibold text-gray-800">CSS Code</Label>
+                  <Label className="text-sm font-semibold text-ink">CSS code</Label>
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={handleCopy}
                     className={cn(
-                      'h-7 text-xs gap-1.5 transition-all',
-                      copied && 'text-green-600 border-green-500 bg-green-50'
+                      'h-11 text-xs gap-1.5 transition-colors',
+                      copied && 'text-success-600 border-success-500 bg-success-50'
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
                     {copied ? 'Copied!' : 'Copy CSS'}
                   </Button>
                 </div>
-                <div className="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
-                  <div className="text-gray-400">{'.glass {'}</div>
+                <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
+                  <div className="text-gray-600">{'.glass {'}</div>
                   {declarations.map(([prop, val]) => (
                     <div key={prop} className="pl-4">
-                      <span className="text-blue-400">{prop}</span>
+                      <span className="text-primary-400">{prop}</span>
                       <span className="text-gray-400">: </span>
-                      <span className="text-green-400">{val}</span>
+                      <span className="text-success-500">{val}</span>
                       <span className="text-gray-400">;</span>
                     </div>
                   ))}
-                  <div className="text-gray-400">{'}'}</div>
+                  <div className="text-gray-600">{'}'}</div>
                 </div>
               </div>
             </div>

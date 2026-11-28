@@ -62,21 +62,12 @@ export default function LinkShortenerPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-4xl">
+        <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Link Shortener
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Turn long URLs into short links with an optional custom alias, no account required.
-                    The links are created and hosted by v.gd, so the URL you shorten is sent to that service.
-                </p>
-            </div>
 
             <LinkShortenerClient />
         </div>

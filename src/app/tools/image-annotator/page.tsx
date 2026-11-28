@@ -34,17 +34,7 @@ export const metadata: Metadata = {
 
 export default function ImageAnnotatorPage() {
     return (
-        <div className="container mx-auto max-w-7xl pb-20 pt-10 px-4">
-            <div className="text-center space-y-4 mb-12">
-                <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
-                    Image Annotator
-                </h1>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                    Upload or paste an image, then add arrows, shapes, and text annotations.
-                    <br className="hidden md:inline" /> Everything runs locally — your images never leave your device.
-                </p>
-            </div>
-
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <ImageAnnotatorClient />
         </div>
     );

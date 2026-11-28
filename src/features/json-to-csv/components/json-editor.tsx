@@ -120,13 +120,13 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
             // Standard Syntax Highlighting
             switch (token.type) {
                 case 'key':
-                    className = 'text-blue-600 font-semibold';
+                    className = 'text-primary-600 font-semibold';
                     break;
                 case 'string':
                     className = 'text-green-600';
                     break;
                 case 'keyword':
-                    className = 'text-purple-600 font-bold';
+                    className = 'text-primary-600 font-semibold';
                     break;
                 case 'number':
                     className = 'text-orange-600';
@@ -201,8 +201,8 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
                 placeholder={placeholder}
                 className={cn(
                     sharedStyles,
-                    "z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-blue-500/20",
-                    highlighted ? "text-transparent selection:text-transparent" : "text-gray-900",
+                    "z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-primary-500/20",
+                    highlighted ? "text-transparent selection:text-transparent" : "text-ink",
                     "focus:ring-0 focus:outline-none focus:border-0"
                 )}
                 style={{ tabSize: 4 }}

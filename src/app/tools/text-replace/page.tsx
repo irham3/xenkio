@@ -34,54 +34,40 @@ export default function TextReplacePage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Text Replace
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Find and replace text with plain text or regex patterns
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <TextReplaceClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Text Replace Features</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Text Replace Features</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Find &amp; Replace</strong> | Search for specific text and replace it with new content.
+                  <strong className="font-semibold text-ink">Find &amp; Replace</strong> | Search for specific text and replace it with new content.
                   Works with any length of text.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Case Sensitive</strong> | Toggle case-sensitive matching to control whether uppercase and lowercase letters are treated differently.
+                  <strong className="font-semibold text-ink">Case Sensitive</strong> | Toggle case-sensitive matching to control whether uppercase and lowercase letters are treated differently.
                 </p>
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Advanced Options</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Advanced Options</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Regex Support</strong> | Use JavaScript regular expressions with $1 capture groups. A pattern that runs longer than 5 seconds is stopped.
+                  <strong className="font-semibold text-ink">Regex Support</strong> | Use JavaScript regular expressions with $1 capture groups. A pattern that runs longer than 5 seconds is stopped.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Replace All</strong> | Choose to replace all occurrences or just the first match found in your text.
+                  <strong className="font-semibold text-ink">Replace All</strong> | Choose to replace all occurrences or just the first match found in your text.
                 </p>
               </div>
             </div>

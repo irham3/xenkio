@@ -63,7 +63,7 @@ export function HmacGenerator() {
         <div className="max-w-4xl mx-auto space-y-8 p-6">
 
             {/* Main Container */}
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden relative">
+            <div className="panel overflow-hidden relative">
                 {/* Background Decoration */}
                 <div className="absolute top-0 right-0 w-96 h-96 bg-primary-50/50 rounded-full blur-3xl -z-10 opacity-60 transform translate-x-1/2 -translate-y-1/2" />
 
@@ -109,9 +109,9 @@ export function HmacGenerator() {
                                     {isSecretVisible ? <EyeSlash size={16}  weight="duotone"/> : <Eye size={16}  weight="duotone"/>}
                                 </button>
                             </div>
-                            <div className="flex items-center gap-2 text-xs text-gray-500">
+                            <div className="flex items-center gap-2 text-xs text-gray-600">
                                 <span>Key is encoded as</span>
-                                <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
+                                <div className="flex items-center gap-1 bg-washi-deep p-1 rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
                                     {KEY_ENCODINGS.map((encoding) => (
                                         <button
                                             key={encoding}
@@ -119,8 +119,8 @@ export function HmacGenerator() {
                                             aria-pressed={keyEncoding === encoding}
                                             onClick={() => setKeyEncoding(encoding)}
                                             className={cn(
-                                                "px-3 py-1 font-medium rounded-md transition-all cursor-pointer",
-                                                keyEncoding === encoding ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-700"
+                                                "px-3 py-1 font-medium rounded-md transition-colors cursor-pointer",
+                                                keyEncoding === encoding ? "bg-ink text-white" : "text-gray-600 hover:text-gray-700"
                                             )}
                                         >
                                             {encoding}
@@ -149,7 +149,7 @@ export function HmacGenerator() {
                     <div className="space-y-4 pt-4 border-t border-gray-100">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <Label className="text-sm font-semibold text-gray-700">Calculated Signature (HMAC)</Label>
-                            <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg self-start sm:self-auto">
+                            <div className="flex items-center gap-2 bg-washi-deep p-1 rounded-full self-start sm:self-auto [&_button]:min-h-11 [&_button]:rounded-full">
                                 {OUTPUT_FORMATS.map((option) => (
                                     <button
                                         key={option}
@@ -157,8 +157,8 @@ export function HmacGenerator() {
                                         aria-pressed={format === option}
                                         onClick={() => setFormat(option)}
                                         className={cn(
-                                            "px-3 py-1.5 text-xs font-medium rounded-md transition-all cursor-pointer",
-                                            format === option ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-700"
+                                            "px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer",
+                                            format === option ? "bg-ink text-white" : "text-gray-600 hover:text-gray-700"
                                         )}
                                     >
                                         {option}
@@ -169,8 +169,8 @@ export function HmacGenerator() {
 
                         <div className="relative group">
                             <div className={cn(
-                                "w-full min-h-15 p-4 rounded-xl border border-gray-200 bg-gray-50 font-mono text-sm break-all flex items-center transition-all duration-300",
-                                result.signature ? "text-gray-800 bg-green-50/30 border-green-100" : "text-gray-400 italic"
+                                "w-full min-h-15 p-4 rounded-xl border border-gray-200 bg-gray-50 font-mono text-sm break-all flex items-center transition-colors duration-300",
+                                result.signature ? "text-ink bg-green-50/30 border-green-100" : "text-gray-400"
                             )}>
                                 {result.error || result.signature || "Enter a message and key to calculate the signature..."}
                             </div>
@@ -180,7 +180,7 @@ export function HmacGenerator() {
                                     <Button
                                         size="icon"
                                         variant="secondary"
-                                        className="h-8 w-8 bg-white shadow-xs hover:bg-gray-50 text-gray-500"
+                                        className="h-8 w-8 bg-white shadow-xs hover:bg-gray-50 text-gray-600"
                                         onClick={handleCopy}
                                         title="Copy Result"
                                     >
@@ -215,7 +215,7 @@ export function HmacGenerator() {
                         <Button
                             variant="ghost"
                             onClick={reset}
-                            className="text-gray-500 hover:text-red-500 hover:bg-red-50"
+                            className="text-gray-600 hover:text-red-500 hover:bg-red-50"
                         >
                             <ArrowCounterClockwise size={16} className="mr-2"  weight="duotone"/> Reset All
                         </Button>
@@ -225,30 +225,30 @@ export function HmacGenerator() {
 
             {/* Info Cards */}
             <div className="grid md:grid-cols-3 gap-6">
-                <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                <div className="panel p-6">
+                    <h3 className="font-semibold text-ink mb-2 flex items-center gap-2">
                         <ShieldCheck className="text-green-500" size={18}  weight="duotone"/>
                         Secure Hashing
                     </h3>
-                    <p className="text-sm text-gray-500 leading-relaxed">
+                    <p className="text-sm text-gray-600 leading-relaxed">
                         Uses standard algorithms (SHA-256, SHA-512) to verify data integrity and authenticity without exposing the key.
                     </p>
                 </div>
-                <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                        <KeyReturn className="text-blue-500" size={18} />
+                <div className="panel p-6">
+                    <h3 className="font-semibold text-ink mb-2 flex items-center gap-2">
+                        <KeyReturn className="text-primary-500" size={18} />
                         Key Protection
                     </h3>
-                    <p className="text-sm text-gray-500 leading-relaxed">
+                    <p className="text-sm text-gray-600 leading-relaxed">
                         Your secret key is processed entirely in your browser. It is never sent to any server.
                     </p>
                 </div>
-                <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                        <FileCode className="text-purple-500" size={18}  weight="duotone"/>
+                <div className="panel p-6">
+                    <h3 className="font-semibold text-ink mb-2 flex items-center gap-2">
+                        <FileCode className="text-primary-500" size={18}  weight="duotone"/>
                         API Compatible
                     </h3>
-                    <p className="text-sm text-gray-500 leading-relaxed">
+                    <p className="text-sm text-gray-600 leading-relaxed">
                         Perfect for debugging API webhooks, payment gateway signatures (Stripe, PayPal), and JWTs.
                     </p>
                 </div>

@@ -74,66 +74,52 @@ export default function ScientificCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <ScientificCalculatorClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section className="border-t border-gray-200">
+                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
                     <div className="grid md:grid-cols-2 gap-12">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
+                            <h2 className="text-xl font-semibold text-ink">
                                 Full Scientific Functions
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">Trigonometry:</strong>{' '}
+                                    <strong className="text-ink">Trigonometry:</strong>{' '}
                                     sin, cos, tan and their inverses (arcsin, arccos, arctan).
                                     Switch between degree and radian mode as needed.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Logarithms & Exponents:</strong>{' '}
+                                    <strong className="text-ink">Logarithms & Exponents:</strong>{' '}
                                     Common log (log₁₀), natural log (ln), log₂, exponential (eˣ),
                                     and arbitrary powers (xⁿ).
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Order of operations:</strong>{' '}
+                                    <strong className="text-ink">Order of operations:</strong>{' '}
                                     powers come before the minus sign (-2^2 = -4) and are read right
                                     to left (2^3^2 = 512). Multiplication, including implied forms
                                     such as 2π or 2(3), and division are read left to right.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Other Functions:</strong>{' '}
+                                    <strong className="text-ink">Other Functions:</strong>{' '}
                                     Square root, cube root, factorial (n!), absolute value,
                                     reciprocal (1/x), and hyperbolic functions (sinh, cosh, tanh).
                                 </p>
                             </div>
                         </div>
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
+                            <h2 className="text-xl font-semibold text-ink">
                                 Keyboard Shortcuts
                             </h2>
                             <div className="space-y-1.5 text-sm text-gray-600">
@@ -152,7 +138,7 @@ export default function ScientificCalculatorPage() {
                                 ].map((s) => (
                                     <div key={s.key} className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0">
                                         <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">{s.key}</code>
-                                        <span className="text-gray-500">{s.desc}</span>
+                                        <span className="text-gray-600">{s.desc}</span>
                                     </div>
                                 ))}
                             </div>

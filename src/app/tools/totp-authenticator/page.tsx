@@ -3,7 +3,7 @@ import { TotpAuthenticatorClient } from './client';
 import { ShieldCheck, Clock, QrCode } from '@phosphor-icons/react/dist/ssr';
 
 export const metadata: Metadata = {
-    title: '2FA TOTP Authenticator | Generate Time-Based One-Time Passwords',
+    title: '2FA TOTP Authenticator',
     description: 'Generate TOTP 2FA codes from your secret keys or QR codes. Supports SHA1, SHA256, SHA512 algorithms. 100% client-side.',
     keywords: ['totp', '2fa', 'two-factor authentication', 'authenticator', 'otp', 'time-based one-time password', 'google authenticator'],
     openGraph: {
@@ -48,56 +48,44 @@ export default function TotpAuthenticatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            <section className="bg-white pt-16 pb-12">
-                <div className="container mx-auto px-4 max-w-5xl text-center space-y-3">
-                    <h1 className="text-4xl md:text-5xl font-extrabold text-gray-950 tracking-tight">
-                        2FA TOTP Authenticator
-                    </h1>
-                    <p className="text-lg text-gray-500 max-w-2xl mx-auto font-medium">
-                        Generate time-based one-time passwords for your 2FA accounts.
-                        <br className="hidden md:inline" /> All secrets are stored locally in your browser — never sent anywhere.
-                    </p>
-                </div>
-            </section>
-
-            <section className="container mx-auto px-4 pb-20 max-w-6xl">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <TotpAuthenticatorClient />
             </section>
 
-            <section className="bg-gray-50 py-20 border-t border-gray-100">
-                <div className="container mx-auto px-4 max-w-5xl">
+            <section className="border-t border-gray-200 py-12">
+                <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                     <div className="space-y-16">
                         <div className="grid md:grid-cols-3 gap-8 text-center">
-                            <div className="p-6 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                            <div className="p-6 space-y-4 panel">
                                 <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto">
                                     <ShieldCheck className="w-6 h-6 text-primary-600" />
                                 </div>
-                                <h3 className="font-bold text-gray-900">100% Private</h3>
-                                <p className="text-sm text-gray-500 leading-relaxed">
+                                <h3 className="font-semibold text-ink">Stored on this device</h3>
+                                <p className="text-sm text-gray-600 leading-relaxed">
                                     Your secret keys are never sent to a server. They are saved unencrypted in this browser&apos;s localStorage, so use it only on a device you trust.
                                 </p>
                             </div>
-                            <div className="p-6 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                            <div className="p-6 space-y-4 panel">
                                 <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto">
                                     <Clock className="w-6 h-6 text-primary-600" />
                                 </div>
-                                <h3 className="font-bold text-gray-900">Live Countdown</h3>
-                                <p className="text-sm text-gray-500 leading-relaxed">
+                                <h3 className="font-semibold text-ink">Live Countdown</h3>
+                                <p className="text-sm text-gray-600 leading-relaxed">
                                     Each code shows a real-time countdown bar so you always know when it expires and the next code generates.
                                 </p>
                             </div>
-                            <div className="p-6 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                            <div className="p-6 space-y-4 panel">
                                 <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto">
                                     <QrCode className="w-6 h-6 text-primary-600" />
                                 </div>
-                                <h3 className="font-bold text-gray-900">QR Code Support</h3>
-                                <p className="text-sm text-gray-500 leading-relaxed">
+                                <h3 className="font-semibold text-ink">QR Code Support</h3>
+                                <p className="text-sm text-gray-600 leading-relaxed">
                                     Add accounts by uploading, dragging, or pasting the setup QR code image a service shows you. Google Authenticator transfer codes are not supported.
                                 </p>
                             </div>
@@ -105,7 +93,7 @@ export default function TotpAuthenticatorPage() {
 
                         <div className="space-y-8 max-w-4xl mx-auto">
                             <div className="space-y-4">
-                                <h2 className="text-3xl font-bold text-gray-900 uppercase tracking-tight">
+                                <h2 className="text-3xl font-semibold text-ink tracking-tight">
                                     How TOTP Works
                                 </h2>
                                 <p className="text-gray-600 leading-relaxed">
@@ -115,7 +103,7 @@ export default function TotpAuthenticatorPage() {
 
                             <div className="grid md:grid-cols-2 gap-8">
                                 <div className="space-y-4">
-                                    <h3 className="text-xl font-semibold text-gray-900">Supported Standards</h3>
+                                    <h3 className="text-xl font-semibold text-ink">Supported Standards</h3>
                                     <ul className="space-y-3 text-gray-600 text-sm">
                                         <li className="flex gap-2">
                                             <div className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
@@ -133,12 +121,12 @@ export default function TotpAuthenticatorPage() {
                                 </div>
 
                                 <div className="space-y-4">
-                                    <h3 className="text-xl font-semibold text-gray-900">Algorithms Supported</h3>
+                                    <h3 className="text-xl font-semibold text-ink">Algorithms Supported</h3>
                                     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden text-sm">
                                         <div className="divide-y divide-gray-100 font-mono">
-                                            <div className="p-3 text-gray-700 font-bold">SHA1 (default — most compatible)</div>
-                                            <div className="p-3 text-gray-700 font-bold">SHA256 (more secure)</div>
-                                            <div className="p-3 text-gray-700 font-bold">SHA512 (highest security)</div>
+                                            <div className="p-3 text-gray-700 font-semibold">SHA1 (default — most compatible)</div>
+                                            <div className="p-3 text-gray-700 font-semibold">SHA256 (more secure)</div>
+                                            <div className="p-3 text-gray-700 font-semibold">SHA512 (highest security)</div>
                                         </div>
                                     </div>
                                 </div>

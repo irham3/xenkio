@@ -8,7 +8,7 @@ const slug = 'screen-ruler';
 export const metadata: Metadata = {
     title: 'Screen Ruler | Measure Objects in Screenshots Online',
     description:
-        'Measure objects in screenshots or screen captures with pixel rulers, line and box measurements, real-world calibration, and exportable results. Everything runs in your browser.',
+        'Measure screenshots or screen captures with line and box rulers, real-world calibration and export. Everything runs in your browser.',
     keywords: [
         'screen ruler',
         'screen measurement tool',
@@ -74,67 +74,55 @@ export default function ScreenRulerPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-10 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
 
-            <section className="container mx-auto px-4 max-w-7xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <ScreenRulerClient />
             </section>
 
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="grid md:grid-cols-2 gap-12">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                Screenshot Measurement
+                            <h2 className="text-xl font-semibold text-ink">
+                                Screenshot measurement
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">Capture or Upload:</strong>{' '}
+                                    <strong className="text-ink">Capture or upload:</strong>{' '}
                                     Use a screen capture, pasted image, or uploaded screenshot as the measuring surface.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Measure Objects:</strong>{' '}
+                                    <strong className="text-ink">Measure objects:</strong>{' '}
                                     Draw ruler lines for distances or boxes for object width, height, and area.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Export Results:</strong>{' '}
+                                    <strong className="text-ink">Export results:</strong>{' '}
                                     Download a marked PNG with your measurement overlays included.
                                 </p>
                             </div>
                         </div>
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                Private Calibration
+                            <h2 className="text-xl font-semibold text-ink">
+                                Private calibration
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">Pixel Accurate:</strong>{' '}
+                                    <strong className="text-ink">Pixel accurate:</strong>{' '}
                                     Rulers and coordinates are based on the source image pixels.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Real Units:</strong>{' '}
+                                    <strong className="text-ink">Real units:</strong>{' '}
                                     Draw a reference line with a known size to convert later measurements to mm, cm, or inches.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Local Only:</strong>{' '}
+                                    <strong className="text-ink">Local only:</strong>{' '}
                                     Screenshots and images stay on your device and are never uploaded.
                                 </p>
                             </div>

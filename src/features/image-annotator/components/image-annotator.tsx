@@ -779,38 +779,36 @@ export default function ImageAnnotator() {
 
     if (!imageSrc) {
         return (
-            <div className="w-full max-w-4xl mx-auto">
+            <div className="w-full max-w-3xl mx-auto">
                 <div
                     {...getRootProps()}
                     className={cn(
-                        'relative border-2 border-dashed rounded-2xl p-16 transition-all duration-300 cursor-pointer',
-                        isDragActive
-                            ? 'border-primary-500 bg-primary-50'
-                            : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50',
+                        'dropzone cursor-pointer p-8 sm:p-16',
+                        isDragActive && 'border-primary bg-primary-50',
                     )}
                 >
                     <input {...getInputProps()} aria-label="Upload image" />
-                    <div className="flex flex-col items-center justify-center text-center space-y-6">
+                    <div className="flex flex-col items-center justify-center gap-4 text-center">
                         <div className={cn(
-                            'w-20 h-20 rounded-2xl flex items-center justify-center transition-all',
-                            isDragActive ? 'bg-primary-100' : 'bg-gray-100',
+                            'w-20 h-20 rounded-2xl flex items-center justify-center transition',
+                            'bg-primary-50',
                         )}>
                             <UploadSimple className={cn(
                                 'w-10 h-10 transition-colors',
-                                isDragActive ? 'text-primary-600' : 'text-gray-400',
+                                'text-primary-600',
                             )}  weight="duotone"/>
                         </div>
                         <div className="space-y-2">
-                            <p className="text-xl font-semibold text-gray-900">
+                            <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop your image here' : 'Select an image to annotate'}
                             </p>
-                            <p className="text-gray-500 text-sm">
+                            <p className="text-gray-600 text-sm">
                                 Drag & drop, click to browse, or{' '}
                                 <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 border border-gray-200 rounded font-mono">Ctrl+V</kbd>{' '}
                                 to paste
                             </p>
                         </div>
-                        <Button size="lg" className="mt-4 pointer-events-none">
+                        <Button size="lg" className="pointer-events-none">
                             <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
                             Select Image
                         </Button>
@@ -825,7 +823,7 @@ export default function ImageAnnotator() {
     // ─────────────────────────────────────────────────────────────────────────
 
     return (
-        <div className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row gap-4">
+        <div className="flex w-full flex-col lg:flex-row lg:items-start gap-4">
 
             {/* ── Toolbar ───────────────────────────────────────────────────── */}
             <div className="flex lg:flex-col gap-2 flex-wrap lg:flex-nowrap">
@@ -838,9 +836,9 @@ export default function ImageAnnotator() {
                         aria-pressed={activeTool === t.id}
                         onClick={() => { setActiveTool(t.id); setTextInput(null); setSelectedAnnotationId(null); }}
                         className={cn(
-                            'w-10 h-10 rounded-xl flex items-center justify-center border transition-all cursor-pointer',
+                            'w-11 h-11 rounded-xl flex items-center justify-center border transition cursor-pointer',
                             activeTool === t.id
-                                ? 'bg-primary-600 border-primary-600 text-white shadow-md'
+                                ? 'bg-ink border-ink text-white'
                                 : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300',
                         )}
                     >
@@ -848,7 +846,7 @@ export default function ImageAnnotator() {
                     </button>
                 ))}
 
-                <div className="my-0 lg:my-2 h-px lg:h-[1px] w-full bg-gray-200 hidden lg:block" />
+                <div className="my-0 lg:my-2 h-px w-full bg-gray-200 hidden lg:block" />
 
                 {/* Undo */}
                 <button
@@ -857,7 +855,7 @@ export default function ImageAnnotator() {
                     aria-label="Undo"
                     onClick={undo}
                     disabled={historyIdx === 0}
-                    className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all"
+                    className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
                 >
                     <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
                 </button>
@@ -869,7 +867,7 @@ export default function ImageAnnotator() {
                     aria-label="Redo"
                     onClick={redo}
                     disabled={historyIdx >= history.length - 1}
-                    className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all"
+                    className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
                 >
                     <ArrowClockwise className="w-4 h-4"  weight="duotone"/>
                 </button>
@@ -880,7 +878,7 @@ export default function ImageAnnotator() {
                     title="Zoom In"
                     aria-label="Zoom in"
                     onClick={() => setZoom((z) => Math.min(z + 0.25, 4))}
-                    className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition-all"
+                    className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
                 >
                     <MagnifyingGlassPlus className="w-4 h-4"  weight="duotone"/>
                 </button>
@@ -891,7 +889,7 @@ export default function ImageAnnotator() {
                     title="Zoom Out"
                     aria-label="Zoom out"
                     onClick={() => setZoom((z) => Math.max(z - 0.25, 0.25))}
-                    className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition-all"
+                    className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
                 >
                     <MagnifyingGlassMinus className="w-4 h-4"  weight="duotone"/>
                 </button>
@@ -900,7 +898,7 @@ export default function ImageAnnotator() {
             {/* ── Canvas area ───────────────────────────────────────────────── */}
             <div
                 ref={containerRef}
-                className="flex-1 bg-[url('/transparent-grid.svg')] rounded-2xl border-2 border-dashed border-gray-200 overflow-auto min-h-[500px] flex items-start justify-start p-4"
+                className="min-w-0 flex-1 self-stretch bg-[url('/transparent-grid.svg')] rounded-2xl border border-gray-300 overflow-auto flex items-start justify-start p-4"
                 style={{ minHeight: '500px' }}
             >
                 <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', position: 'relative' }}>
@@ -910,7 +908,7 @@ export default function ImageAnnotator() {
                         onPointerMove={handlePointerMove}
                         onPointerUp={handlePointerUp}
                         onPointerCancel={handlePointerCancel}
-                        className="block shadow-xl rounded-sm"
+                        className="block shadow-medium rounded-sm"
                         style={{ cursor, maxWidth: '100%', touchAction: 'none' }}
                         role="img"
                         aria-label={`Annotation canvas for ${fileName}, ${annotations.length} annotations`}
@@ -928,16 +926,16 @@ export default function ImageAnnotator() {
             </div>
 
             {/* ── Settings panel ────────────────────────────────────────────── */}
-            <div className="w-full lg:w-64 bg-white border border-gray-200 rounded-2xl p-5 space-y-5 sticky top-6 h-fit">
-                <div className="flex items-center gap-2 pb-4 border-b border-gray-100">
+            <div className="panel w-full lg:w-64 p-5 space-y-5 h-fit lg:sticky lg:top-24">
+                <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
                     <Gear className="w-5 h-5 text-primary-600"  weight="duotone"/>
-                    <h2 className="font-semibold text-sm">Settings</h2>
+                    <h2 className="font-semibold text-sm text-ink">Settings</h2>
                     <button
                         type="button"
                         title="New image"
                         aria-label="Remove image and start over"
                         onClick={resetImage}
-                        className="ml-auto p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 cursor-pointer transition-all"
+                        className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-gray-600 hover:text-error-600 hover:bg-error-50 cursor-pointer transition-colors"
                     >
                         <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                     </button>
@@ -945,7 +943,7 @@ export default function ImageAnnotator() {
 
                 {/* Colour presets */}
                 <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Color</Label>
+                    <Label className="text-xs font-semibold text-gray-600">Color</Label>
                     <div className="flex flex-wrap gap-2">
                         {COLOR_PRESETS.map((c) => (
                             <button
@@ -956,8 +954,8 @@ export default function ImageAnnotator() {
                                 aria-label={`Color ${c}`}
                                 aria-pressed={activeColor.toLowerCase() === c.toLowerCase()}
                                 className={cn(
-                                    'w-7 h-7 rounded-full border-2 cursor-pointer transition-all',
-                                    activeColor === c ? 'border-primary-500 scale-110 shadow-md' : 'border-transparent hover:scale-105',
+                                    'w-8 h-8 rounded-full border-2 cursor-pointer',
+                                    activeColor === c ? 'border-white ring-2 ring-primary' : 'border-transparent',
                                 )}
                                 style={{ backgroundColor: c, outline: c === '#FFFFFF' ? '1px solid #d1d5db' : undefined }}
                             />
@@ -967,7 +965,7 @@ export default function ImageAnnotator() {
                         type="color"
                         value={activeColor}
                         onChange={(e) => setActiveColor(e.target.value)}
-                        className="w-full h-8 rounded cursor-pointer border border-gray-200"
+                        className="w-full h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
                         title="Custom color"
                         aria-label="Custom color"
                     />
@@ -976,13 +974,13 @@ export default function ImageAnnotator() {
                 {/* Stroke width */}
                 <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Stroke</Label>
-                        <span className="text-[10px] text-gray-500 font-mono bg-gray-100 px-1.5 py-0.5 rounded">{strokeWidth}px</span>
+                        <Label className="text-xs font-semibold text-gray-600">Stroke</Label>
+                        <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{strokeWidth}px</span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Minus className="w-3 h-3 text-gray-400"  weight="duotone"/>
+                        <Minus className="w-3 h-3 text-gray-500"  weight="duotone"/>
                         <Slider value={[strokeWidth]} min={1} max={20} step={1} onValueChange={(v) => setStrokeWidth(v[0])} className="cursor-pointer" />
-                        <Plus className="w-3 h-3 text-gray-400"  weight="duotone"/>
+                        <Plus className="w-3 h-3 text-gray-500"  weight="duotone"/>
                     </div>
                 </div>
 
@@ -990,13 +988,13 @@ export default function ImageAnnotator() {
                 {activeTool === 'text' && (
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Font Size</Label>
-                            <span className="text-[10px] text-gray-500 font-mono bg-gray-100 px-1.5 py-0.5 rounded">{fontSize}px</span>
+                            <Label className="text-xs font-semibold text-gray-600">Font Size</Label>
+                            <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{fontSize}px</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <Minus className="w-3 h-3 text-gray-400"  weight="duotone"/>
+                            <Minus className="w-3 h-3 text-gray-500"  weight="duotone"/>
                             <Slider value={[fontSize]} min={10} max={120} step={2} onValueChange={(v) => setFontSize(v[0])} className="cursor-pointer" />
-                            <Plus className="w-3 h-3 text-gray-400"  weight="duotone"/>
+                            <Plus className="w-3 h-3 text-gray-500"  weight="duotone"/>
                         </div>
                     </div>
                 )}
@@ -1005,7 +1003,7 @@ export default function ImageAnnotator() {
                 {(activeTool === 'rectangle' || activeTool === 'ellipse') && (
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <Label id="annotator-fill-label" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Fill Shape</Label>
+                            <Label id="annotator-fill-label" className="text-xs font-semibold text-gray-600">Fill Shape</Label>
                             <button
                                 type="button"
                                 role="switch"
@@ -1014,7 +1012,7 @@ export default function ImageAnnotator() {
                                 onClick={() => setFillShape((f) => !f)}
                                 className={cn(
                                     'w-10 h-5 rounded-full transition-colors cursor-pointer relative',
-                                    fillShape ? 'bg-primary-500' : 'bg-gray-200',
+                                    fillShape ? 'bg-primary' : 'bg-gray-300',
                                 )}
                             >
                                 <span className={cn(
@@ -1026,8 +1024,8 @@ export default function ImageAnnotator() {
                         {fillShape && (
                             <div className="space-y-2">
                                 <div className="flex justify-between items-center">
-                                    <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Fill Opacity</Label>
-                                    <span className="text-[10px] text-gray-500 font-mono bg-gray-100 px-1.5 py-0.5 rounded">{Math.round(fillOpacity * 100)}%</span>
+                                    <Label className="text-xs font-semibold text-gray-600">Fill Opacity</Label>
+                                    <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{Math.round(fillOpacity * 100)}%</span>
                                 </div>
                                 <Slider value={[fillOpacity]} min={0.05} max={1} step={0.05} onValueChange={(v) => setFillOpacity(v[0])} className="cursor-pointer" />
                             </div>
@@ -1036,13 +1034,13 @@ export default function ImageAnnotator() {
                 )}
 
                 {/* Zoom display */}
-                <div className="flex justify-between items-center text-xs text-gray-500">
-                    <span className="font-semibold uppercase tracking-wider">Zoom</span>
+                <div className="flex justify-between items-center text-xs text-gray-600">
+                    <span className="font-semibold">Zoom</span>
                     <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded">{Math.round(zoom * 100)}%</span>
                 </div>
 
                 {/* Annotation count */}
-                <div className="flex justify-between items-center text-xs text-gray-500 pt-1 border-t border-gray-100">
+                <div className="flex justify-between items-center text-xs text-gray-600 pt-1 border-t border-gray-200">
                     <span>Annotations</span>
                     <span className="font-mono">{annotations.length}</span>
                 </div>
@@ -1063,7 +1061,7 @@ export default function ImageAnnotator() {
                 <Button
                     onClick={handleDownload}
                     size="lg"
-                    className="w-full h-12 bg-linear-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg shadow-primary-500/25 cursor-pointer"
+                    className="w-full cursor-pointer"
                 >
                     <DownloadSimple className="w-5 h-5 mr-2"  weight="duotone"/>
                     Download

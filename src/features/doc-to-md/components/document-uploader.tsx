@@ -15,50 +15,35 @@ interface DocumentUploaderProps {
 
 export function DocumentUploader({ isDragActive, openDialog, strategy, onStrategyChange }: DocumentUploaderProps) {
     return (
-        <div className="w-full max-w-4xl mx-auto space-y-6">
+        <div className="w-full space-y-4">
             <div
                 onClick={openDialog}
-                className={cn(
-                    "relative border-2 border-dashed rounded-2xl p-16 transition-all duration-300 cursor-pointer",
-                    isDragActive
-                        ? "border-primary-500 bg-primary-50"
-                        : "border-gray-300 hover:border-primary-400 hover:bg-gray-50"
-                )}
+                className={cn("dropzone cursor-pointer px-6 py-12", isDragActive && "border-primary bg-primary-50")}
             >
-                <div className="flex flex-col items-center justify-center text-center space-y-6">
-                    <div className={cn(
-                        "w-20 h-20 rounded-2xl flex items-center justify-center transition-all",
-                        isDragActive ? "bg-primary-100" : "bg-gray-100"
-                    )}>
-                        <UploadSimple className={cn(
-                            "w-10 h-10 transition-colors",
-                            isDragActive ? "text-primary-600" : "text-gray-400"
-                        )}  weight="duotone"/>
-                    </div>
+                <div className="flex flex-col items-center justify-center text-center gap-4">
+                    <UploadSimple className="size-10 text-primary" weight="duotone"/>
                     <div className="space-y-2">
-                        <h3 className="text-xl font-semibold text-gray-900">
+                        <h2 className="text-lg font-semibold text-ink">
                             {isDragActive ? "Drop your document here" : "Select document to convert"}
-                        </h3>
-                        <p className="text-gray-500">
+                        </h2>
+                        <p className="text-gray-600">
                             or drag and drop your file here (PDF, DOCX, XLSX, PPTX, HTML, CSV and more)
                         </p>
                     </div>
                     {/* The click bubbles to the drop area, which opens the file dialog once. */}
-                    <Button size="lg" className="mt-4" type="button">
+                    <Button size="lg" type="button">
                         <FileText className="w-4 h-4 mr-2"  weight="duotone"/>
-                        Choose File
+                        Choose file
                     </Button>
                 </div>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between">
+            <div className="panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-gray-50 rounded-lg">
-                        <Gear className="w-5 h-5 text-gray-500" />
-                    </div>
+                    <Gear className="size-5 shrink-0 text-gray-600" />
                     <div>
-                        <h4 className="text-sm font-medium text-gray-900">Dependency Loading Strategy</h4>
-                        <p className="text-xs text-gray-500">
+                        <h2 className="text-sm font-semibold text-ink">Dependency loading strategy</h2>
+                        <p className="text-xs text-gray-600">
                             {strategy === 'preload' 
                                 ? "Downloads MarkItDown up front. Needed for EPUB and ZIP." 
                                 : "Downloads a small parser per format when needed."}
@@ -69,10 +54,10 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                     aria-label="Dependency loading strategy"
                     value={strategy}
                     onChange={(e) => onStrategyChange(e.target.value === 'lazy' ? 'lazy' : 'preload')}
-                    className="text-sm border border-gray-200 bg-white rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                    className="field text-sm sm:w-auto"
                 >
-                    <option value="preload">Preload All (Recommended)</option>
-                    <option value="lazy">Lazy Load (Bandwidth Saver)</option>
+                    <option value="preload">Preload all (recommended)</option>
+                    <option value="lazy">Lazy load (bandwidth saver)</option>
                 </select>
             </div>
         </div>

@@ -80,8 +80,8 @@ export function ComparisonView({
 
     if (loading) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-100 text-gray-400">
-                <CircleNotch className="w-10 h-10 animate-spin mb-4 text-primary-500"  weight="duotone"/>
+            <div className="flex flex-col items-center justify-center min-h-100 text-gray-500">
+                <CircleNotch className="w-10 h-10 animate-spin mb-4 text-primary"  weight="duotone"/>
                 <p className="text-sm font-medium">Loading page…</p>
             </div>
         );
@@ -107,7 +107,7 @@ export function ComparisonView({
         return (
             <div className="flex flex-col items-center gap-4">
                 <div
-                    className="relative w-full bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100"
+                    className="panel relative w-full overflow-hidden"
                     style={{ maxWidth: frameWidth, aspectRatio: `${frameWidth} / ${frameHeight}` }}
                 >
                     {pageA && (
@@ -129,9 +129,9 @@ export function ComparisonView({
                         />
                     )}
                 </div>
-                <div className="flex items-center gap-6 text-xs text-gray-500">
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-600">
                     <div className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded-sm bg-blue-200 border border-blue-300 inline-block" />
+                        <span className="w-3 h-3 rounded-sm bg-primary-200 border border-primary-300 inline-block" />
                         Version A (base)
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -146,7 +146,7 @@ export function ComparisonView({
     if (viewMode === 'diff' && diffPage) {
         return (
             <div className="flex flex-col items-center gap-4">
-                <div className="relative inline-block rounded-xl overflow-hidden shadow-lg border border-gray-100">
+                <div className="relative inline-block rounded-xl overflow-hidden border border-gray-200">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={diffPage.diffUrl}
@@ -154,7 +154,7 @@ export function ComparisonView({
                         className="block max-w-full"
                     />
                 </div>
-                <div className="flex items-center gap-6 text-xs text-gray-500">
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-600">
                     <div className="flex items-center gap-1.5">
                         <span className="w-3 h-3 rounded-sm bg-red-600 inline-block" />
                         Changed pixels
@@ -179,10 +179,10 @@ export function ComparisonView({
                 >
                     {pageA && (
                         <div className="space-y-2">
-                            <p className="text-xs font-semibold text-center text-blue-700 bg-blue-50 py-1 rounded-lg">
+                            <p className="text-xs font-semibold text-center text-primary-700 bg-primary-50 py-1 rounded-xl">
                                 Version A
                             </p>
-                            <div className="rounded-xl overflow-hidden shadow-sm border border-blue-100">
+                            <div className="overflow-hidden rounded-xl border border-primary-200">
                                 <canvas
                                     ref={canvasARef}
                                     role="img"
@@ -194,10 +194,10 @@ export function ComparisonView({
                     )}
                     {pageB && (
                         <div className="space-y-2">
-                            <p className="text-xs font-semibold text-center text-orange-700 bg-orange-50 py-1 rounded-lg">
+                            <p className="text-xs font-semibold text-center text-orange-700 bg-orange-50 py-1 rounded-xl">
                                 Version B
                             </p>
-                            <div className="rounded-xl overflow-hidden shadow-sm border border-orange-100">
+                            <div className="overflow-hidden rounded-xl border border-orange-200">
                                 <canvas
                                     ref={canvasBRef}
                                     role="img"

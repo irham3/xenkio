@@ -67,45 +67,30 @@ export default function HttpStatusCheckerPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-6xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            HTTP Status Code Checker
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            Check a public URL for its HTTP status code, redirect chain and
-                            headers. Browsers cannot read these for most sites, so the full check
-                            uses an outside service that receives the URL you enter.
-                        </p>
-                    </div>
-                </div>
-            </section>
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-4xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <HttpStatusCheckerClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="grid md:grid-cols-2 gap-12">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                What Is an HTTP Status Code Checker?
+                            <h2 className="text-xl font-semibold text-ink">
+                                What is an HTTP status code checker?
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
                                     An{' '}
-                                    <strong className="text-gray-800">
+                                    <strong className="text-ink">
                                         HTTP status code checker
                                     </strong>{' '}
                                     sends a request to a URL and reports the HTTP response code
@@ -115,26 +100,26 @@ export default function HttpStatusCheckerPage() {
                                 </p>
                                 <p>
                                     It also reveals the{' '}
-                                    <strong className="text-gray-800">Content-Type</strong>,{' '}
-                                    <strong className="text-gray-800">response time</strong>, and
-                                    the <strong className="text-gray-800">final URL</strong> after
+                                    <strong className="text-ink">Content-Type</strong>,{' '}
+                                    <strong className="text-ink">response time</strong>, and
+                                    the <strong className="text-ink">final URL</strong> after
                                     any redirects.
                                 </p>
                             </div>
                         </div>
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                Why Check HTTP Status Codes?
+                            <h2 className="text-xl font-semibold text-ink">
+                                Why check HTTP status codes?
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">For developers</strong>,
+                                    <strong className="text-ink">For developers</strong>,
                                     verifying status codes is essential for debugging APIs, checking
                                     if pages are accessible, and confirming that redirects work
                                     correctly.
                                 </p>
                                 <p>
-                                    For <strong className="text-gray-800">SEO</strong>, monitoring
+                                    For <strong className="text-ink">SEO</strong>, monitoring
                                     status codes helps ensure search engines can index your pages
                                     and that broken links (404s) or misconfigured redirects are
                                     quickly identified and fixed.
@@ -144,17 +129,17 @@ export default function HttpStatusCheckerPage() {
                     </div>
 
                     <div className="mt-12 pt-8 border-t border-gray-200">
-                        <h2 className="text-xl font-bold text-gray-900 mb-6">
-                            Common HTTP Status Codes
+                        <h2 className="text-xl font-semibold text-ink mb-6">
+                            Common HTTP status codes
                         </h2>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {[
                                 {
                                     code: '200 OK',
                                     desc: 'The request succeeded. The resource was found and returned.',
-                                    color: 'text-green-700',
-                                    bg: 'bg-green-50',
-                                    border: 'border-green-200',
+                                    color: 'text-success-700',
+                                    bg: 'bg-success-50',
+                                    border: 'border-success-100',
                                 },
                                 {
                                     code: '301 Moved Permanently',
@@ -187,9 +172,9 @@ export default function HttpStatusCheckerPage() {
                                 {
                                     code: '500 Internal Server Error',
                                     desc: 'The server encountered an unexpected error.',
-                                    color: 'text-purple-700',
-                                    bg: 'bg-purple-50',
-                                    border: 'border-purple-200',
+                                    color: 'text-ink',
+                                    bg: 'bg-washi-deep',
+                                    border: 'border-gray-300',
                                 },
                             ].map((item) => (
                                 <div

@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import InstantVisualizerClient from './client';
-import { ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 
 export const metadata: Metadata = {
     title: 'Instant Visualizer',
@@ -55,32 +54,15 @@ export default function InstantVisualizerPage(): React.ReactElement {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* Hero Section */}
-            <section className="bg-white border-b border-gray-100">
-                <div className="container mx-auto px-4 py-12 max-w-7xl">
-                    <div className="text-center space-y-4">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary-50 rounded-full text-xs font-medium text-primary-600 mb-2">
-                            <ShieldCheck className="w-4 h-4"  weight="duotone"/>
-                            100% Secure Client-Side Processing
-                        </div>
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            Instant Visualizer
-                        </h1>
-                        <p className="text-gray-500 max-w-2xl mx-auto">
-                            Paste your data or upload a CSV or Excel file and get an interactive dashboard instantly.
-                            Auto-detects column types and generates the best charts for your data.
-                        </p>
-                    </div>
-                </div>
-            </section>
+
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-7xl mt-8">
+            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
                 <InstantVisualizerClient />
             </section>
         </div>

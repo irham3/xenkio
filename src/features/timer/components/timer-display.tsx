@@ -27,14 +27,14 @@ export function TimerDisplay({ remainingMs, totalMs, status, large }: TimerDispl
             <div className={cn("relative", large ? "w-[min(90vw,70dvh)] h-[min(90vw,70dvh)]" : "w-64 h-64 md:w-80 md:h-80")}>
                 {/* Progress Circle Background */}
                 <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 100 100" aria-hidden="true">
-                    <circle cx="50" cy="50" r={RADIUS} className="stroke-gray-100 fill-none" strokeWidth="4" />
+                    <circle cx="50" cy="50" r={RADIUS} className="stroke-washi-deep fill-none" strokeWidth="4" />
                     {/* Progress Circle Foreground */}
                     <circle
                         cx="50"
                         cy="50"
                         r={RADIUS}
                         className={cn(
-                            "fill-none motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-linear",
+                            "fill-none motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 motion-safe:ease-linear",
                             isDone ? "stroke-success-500" : isPaused ? "stroke-amber-400" : "stroke-primary-500"
                         )}
                         strokeWidth="4"
@@ -54,17 +54,17 @@ export function TimerDisplay({ remainingMs, totalMs, status, large }: TimerDispl
                     <div
                         role="timer"
                         className={cn(
-                            "font-mono font-bold tracking-tighter tabular-nums transition-colors",
+                            "font-mono font-semibold tracking-tighter tabular-nums transition-colors",
                             large
                                 ? isLong ? "text-[min(13vw,10dvh)]" : "text-[min(21vw,16dvh)]"
                                 : isLong ? "text-4xl md:text-5xl" : "text-6xl md:text-7xl",
-                            isDone ? "text-success-600" : isPaused ? "text-amber-600" : "text-gray-900"
+                            isDone ? "text-success-600" : isPaused ? "text-amber-600" : "text-ink"
                         )}
                     >
                         {clock}
                     </div>
                     {isDone && (
-                        <div className="mt-2 text-success-600 font-semibold motion-safe:animate-bounce">
+                        <div className="mt-2 text-success-600 font-semibold">
                             Time&apos;s up!
                         </div>
                     )}

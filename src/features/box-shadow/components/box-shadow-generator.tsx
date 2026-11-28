@@ -179,7 +179,7 @@ export function BoxShadowGenerator() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Preview */}
         <div
           className="w-full flex items-center justify-center rounded-t-2xl"
@@ -200,14 +200,14 @@ export function BoxShadowGenerator() {
             <div className="space-y-6">
               {/* Colors */}
               <div className="space-y-3">
-                <Label className="text-sm font-semibold text-gray-800">Colors</Label>
+                <Label className="text-sm font-semibold text-ink">Colors</Label>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5 min-w-0">
-                    <span className="text-xs text-gray-500">Background</span>
+                    <span className="text-xs text-gray-600">Background</span>
                     <ColorField label="Background color" value={bgColor} onChange={setBgColor} size="sm" />
                   </div>
                   <div className="space-y-1.5 min-w-0">
-                    <span className="text-xs text-gray-500">Box</span>
+                    <span className="text-xs text-gray-600">Box</span>
                     <ColorField label="Box color" value={boxColor} onChange={setBoxColor} size="sm" />
                   </div>
                 </div>
@@ -217,7 +217,6 @@ export function BoxShadowGenerator() {
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={handleRandom}
                   className="flex-1 gap-1.5"
                 >
@@ -226,24 +225,23 @@ export function BoxShadowGenerator() {
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={addLayer}
                   className="flex-1 gap-1.5"
                 >
                   <Plus className="w-4 h-4"  weight="duotone"/>
-                  Add Layer
+                  Add layer
                 </Button>
               </div>
 
               {/* Presets */}
               <div className="space-y-2 pt-4 border-t border-gray-200">
-                <Label className="text-sm font-semibold text-gray-800">Presets</Label>
+                <Label className="text-sm font-semibold text-ink">Presets</Label>
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {PRESET_SHADOWS.map((preset) => (
                     <button
                       key={preset.name}
                       onClick={() => applyPreset(preset)}
-                      className="group relative aspect-square rounded-lg border border-gray-200 overflow-hidden hover:ring-2 hover:ring-primary-500 hover:ring-offset-1 transition-all bg-white flex items-center justify-center"
+                      className="group relative aspect-square rounded-lg border border-gray-200 overflow-hidden hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors bg-white flex items-center justify-center"
                       title={preset.name}
                     >
                       <div
@@ -253,7 +251,7 @@ export function BoxShadowGenerator() {
                         }}
                       />
                       <div className="absolute inset-x-0 bottom-0 bg-black/50 px-1 py-0.5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
-                        <span className="text-white text-[10px] font-medium truncate block text-center">
+                        <span className="text-white text-xs font-medium truncate block text-center">
                           {preset.name}
                         </span>
                       </div>
@@ -270,7 +268,7 @@ export function BoxShadowGenerator() {
               {/* Shadow Layers */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-semibold text-gray-800">
+                  <Label className="text-sm font-semibold text-ink">
                     Shadow Layers ({layers.length})
                   </Label>
                 </div>
@@ -289,10 +287,10 @@ export function BoxShadowGenerator() {
                             onClick={() => updateLayer(layer.id, { inset: !layer.inset })}
                             aria-pressed={layer.inset}
                             className={cn(
-                              'px-2 py-1 text-xs rounded-md border transition-all',
+                              'min-h-11 px-3 text-xs rounded-full border transition-colors',
                               layer.inset
-                                ? 'bg-primary-500 text-white border-primary-500'
-                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                                ? 'bg-ink text-white border-ink'
+                                : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink'
                             )}
                           >
                             Inset
@@ -304,7 +302,7 @@ export function BoxShadowGenerator() {
                               'p-1.5 rounded-md transition-colors',
                               layers.length <= 1
                                 ? 'text-gray-300 cursor-not-allowed'
-                                : 'text-gray-400 hover:text-red-500 hover:bg-red-50'
+                                : 'text-gray-600 hover:text-red-500 hover:bg-red-50'
                             )}
                             aria-label={`Remove shadow layer ${index + 1}`}
                           >
@@ -322,7 +320,7 @@ export function BoxShadowGenerator() {
                           inputClassName="w-24"
                         />
                         <div className="flex items-center gap-1 flex-1 basis-40 min-w-0">
-                          <span className="text-xs text-gray-500 shrink-0">Opacity</span>
+                          <span className="text-xs text-gray-600 shrink-0">Opacity</span>
                           <input
                             type="range"
                             min={0}
@@ -330,9 +328,9 @@ export function BoxShadowGenerator() {
                             value={layer.opacity}
                             onChange={(e) => updateLayer(layer.id, { opacity: parseInt(e.target.value) })}
                             aria-label={`Opacity for layer ${index + 1}`}
-                            className="flex-1 min-w-0 h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                            className="flex-1 min-w-0 h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                           />
-                          <span className="text-xs text-gray-500 w-8 text-right tabular-nums">
+                          <span className="text-xs text-gray-600 w-8 text-right tabular-nums">
                             {layer.opacity}%
                           </span>
                         </div>
@@ -342,8 +340,8 @@ export function BoxShadowGenerator() {
                       <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-500">X Offset</span>
-                            <span className="text-xs text-gray-500 tabular-nums">{layer.horizontalOffset}px</span>
+                            <span className="text-xs text-gray-600">X offset</span>
+                            <span className="text-xs text-gray-600 tabular-nums">{layer.horizontalOffset}px</span>
                           </div>
                           <input
                             type="range"
@@ -352,13 +350,13 @@ export function BoxShadowGenerator() {
                             value={layer.horizontalOffset}
                             onChange={(e) => updateLayer(layer.id, { horizontalOffset: parseInt(e.target.value) })}
                             aria-label={`Horizontal offset for layer ${index + 1}`}
-                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                           />
                         </div>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-500">Y Offset</span>
-                            <span className="text-xs text-gray-500 tabular-nums">{layer.verticalOffset}px</span>
+                            <span className="text-xs text-gray-600">Y offset</span>
+                            <span className="text-xs text-gray-600 tabular-nums">{layer.verticalOffset}px</span>
                           </div>
                           <input
                             type="range"
@@ -367,13 +365,13 @@ export function BoxShadowGenerator() {
                             value={layer.verticalOffset}
                             onChange={(e) => updateLayer(layer.id, { verticalOffset: parseInt(e.target.value) })}
                             aria-label={`Vertical offset for layer ${index + 1}`}
-                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                           />
                         </div>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-500">Blur</span>
-                            <span className="text-xs text-gray-500 tabular-nums">{layer.blur}px</span>
+                            <span className="text-xs text-gray-600">Blur</span>
+                            <span className="text-xs text-gray-600 tabular-nums">{layer.blur}px</span>
                           </div>
                           <input
                             type="range"
@@ -382,13 +380,13 @@ export function BoxShadowGenerator() {
                             value={layer.blur}
                             onChange={(e) => updateLayer(layer.id, { blur: parseInt(e.target.value) })}
                             aria-label={`Blur for layer ${index + 1}`}
-                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                           />
                         </div>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-500">Spread</span>
-                            <span className="text-xs text-gray-500 tabular-nums">{layer.spread}px</span>
+                            <span className="text-xs text-gray-600">Spread</span>
+                            <span className="text-xs text-gray-600 tabular-nums">{layer.spread}px</span>
                           </div>
                           <input
                             type="range"
@@ -397,7 +395,7 @@ export function BoxShadowGenerator() {
                             value={layer.spread}
                             onChange={(e) => updateLayer(layer.id, { spread: parseInt(e.target.value) })}
                             aria-label={`Spread for layer ${index + 1}`}
-                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                           />
                         </div>
                       </div>
@@ -409,24 +407,23 @@ export function BoxShadowGenerator() {
               {/* CSS Output */}
               <div className="space-y-2 pt-4 border-t border-gray-200">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-semibold text-gray-800">CSS Code</Label>
+                  <Label className="text-sm font-semibold text-ink">CSS code</Label>
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={handleCopy}
                     className={cn(
-                      'h-7 text-xs gap-1.5 transition-all',
-                      copied && 'text-green-600 border-green-500 bg-green-50'
+                      'h-11 text-xs gap-1.5 transition-colors',
+                      copied && 'text-success-600 border-success-500 bg-success-50'
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
                     {copied ? 'Copied!' : 'Copy CSS'}
                   </Button>
                 </div>
-                <div className="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
-                  <span className="text-blue-400">box-shadow</span>
+                <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
+                  <span className="text-primary-400">box-shadow</span>
                   <span className="text-gray-400">: </span>
-                  <span className="text-green-400 break-all">{shadowCss}</span>
+                  <span className="text-success-500 break-all">{shadowCss}</span>
                   <span className="text-gray-400">;</span>
                 </div>
               </div>

@@ -3,7 +3,7 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
-import { UploadSimple, FileText, ArrowsOut, Hand, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, FileText, ArrowsOut } from '@phosphor-icons/react/dist/ssr';
 
 import { usePdfReader } from '../hooks/use-pdf-reader';
 import { useGestureControl } from '../hooks/use-gesture-control';
@@ -95,60 +95,38 @@ export function PdfReader() {
     // Upload state
     if (!pdfDoc && !isLoading) {
         return (
-            <div className="space-y-6">
+            <div>
                 <div
                     {...getRootProps()}
-                    className={`
-                        relative flex flex-col items-center justify-center
-                        border-2 border-dashed rounded-xl py-20 px-8
-                        cursor-pointer transition-all duration-200
-                        ${isDragActive
-                            ? 'border-primary-400 bg-primary-50'
-                            : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'
-                        }
-                    `}
+                    className={`dropzone flex cursor-pointer flex-col items-center gap-2 px-6 py-12 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
                 >
                     <input {...getInputProps()} />
-                    <div
-                        className={`
-                            w-16 h-16 rounded-2xl flex items-center justify-center mb-5
-                            ${isDragActive ? 'bg-primary-100' : 'bg-gray-100'}
-                            transition-colors
-                        `}
-                    >
-                        <UploadSimple
-                            className={`w-7 h-7 ${isDragActive ? 'text-primary-600' : 'text-gray-400'}`}
-                         weight="duotone"/>
-                    </div>
-                    <p className="text-base font-medium text-gray-900 mb-1">
+                    <UploadSimple className="mb-2 size-10 text-primary" weight="duotone"/>
+                    <p className="text-lg font-semibold text-ink">
                         {isDragActive ? 'Drop your PDF here' : 'Drop a PDF file or click to browse'}
                     </p>
-                    <p className="text-sm text-gray-400">Your PDF is opened on this device and never uploaded</p>
+                    <p className="text-sm text-gray-500">Your PDF is opened on this device and never uploaded</p>
                 </div>
 
                 {error && (
-                    <div role="alert" className="flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-100">
+                    <div role="alert" className="mt-4 flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-100">
                         <span className="text-sm text-red-700">{error}</span>
                     </div>
                 )}
 
-                {/* Feature highlight */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <FeatureCard
-                        icon={<FileText className="w-5 h-5 text-blue-500"  weight="duotone"/>}
-                        title="Read PDF"
-                        description="Read PDF pages in your browser, with zoom and full screen"
-                    />
-                    <FeatureCard
-                        icon={<Hand className="w-5 h-5 text-purple-500" weight="duotone"/>}
-                        title="Gesture Navigation"
-                        description="Swipe in the air to flip pages. Hands-free reading."
-                    />
-                    <FeatureCard
-                        icon={<ShieldCheck className="w-5 h-5 text-emerald-500"  weight="duotone"/>}
-                        title="Local hand tracking"
-                        description="Camera frames stay on your device. The model downloads when you turn gestures on."
-                    />
+                <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-3">
+                    <section className="space-y-2">
+                        <h2 className="text-lg font-semibold tracking-tight text-ink">Read PDF</h2>
+                        <p className="text-sm leading-relaxed">Read PDF pages in your browser, with zoom and full screen</p>
+                    </section>
+                    <section className="space-y-2">
+                        <h2 className="text-lg font-semibold tracking-tight text-ink">Gesture navigation</h2>
+                        <p className="text-sm leading-relaxed">Swipe in the air to flip pages. Hands-free reading.</p>
+                    </section>
+                    <section className="space-y-2">
+                        <h2 className="text-lg font-semibold tracking-tight text-ink">Local hand tracking</h2>
+                        <p className="text-sm leading-relaxed">Camera frames stay on your device. The model downloads when you turn gestures on.</p>
+                    </section>
                 </div>
             </div>
         );
@@ -158,12 +136,10 @@ export function PdfReader() {
     if (isLoading) {
         return (
             <div className="flex flex-col items-center justify-center py-32">
-                <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-4 animate-pulse">
-                    <FileText className="w-6 h-6 text-primary-600"  weight="duotone"/>
-                </div>
+                <FileText className="mb-3 size-10 animate-pulse text-primary" weight="duotone"/>
                 <p className="text-sm font-medium text-gray-600">Loading PDF...</p>
                 {file && (
-                    <p className="text-xs text-gray-400 mt-1">{file.name}</p>
+                    <p className="text-xs text-gray-500 mt-1">{file.name}</p>
                 )}
             </div>
         );
@@ -171,17 +147,17 @@ export function PdfReader() {
 
     // Reader view
     return (
-        <div ref={containerRef} className={`space-y-4 ${isFullscreen ? 'bg-gray-50 p-6 h-full flex flex-col' : ''}`}>
+        <div ref={containerRef} className={`space-y-4 ${isFullscreen ? 'bg-washi p-6 h-full flex flex-col' : ''}`}>
             {/* Header info - Hide in fullscreen to maximize space */}
             {!isFullscreen && (
-                <div className="flex items-center gap-3 px-4 py-2.5 bg-white border border-gray-200 rounded-xl">
-                    <FileText className="w-4 h-4 text-primary-600 shrink-0"  weight="duotone"/>
-                    <span className="text-sm font-medium text-gray-900 truncate">
+                <div className="panel flex items-center gap-3 py-1.5 pl-4 pr-1.5">
+                    <FileText className="w-4 h-4 text-primary shrink-0"  weight="duotone"/>
+                    <span className="text-sm font-medium text-ink truncate">
                         {file?.name}
                     </span>
                     <button
                         onClick={toggleFullscreen}
-                        className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 ml-auto transition-colors"
+                        className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-washi-deep hover:text-ink"
                         title="Fullscreen"
                         aria-label="Enter fullscreen"
                     >
@@ -191,7 +167,7 @@ export function PdfReader() {
             )}
 
             {/* PDF Viewer with Page Turn Effect */}
-            <div className={`relative flex-1 min-h-0 bg-gray-200 rounded-xl border border-gray-200 overflow-hidden shadow-inner`} style={{ perspective: '1200px' }}>
+            <div className={`relative flex-1 min-h-0 overflow-hidden rounded-xl border border-gray-200 bg-washi-deep`} style={{ perspective: '1200px' }}>
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                         key={currentPage}
@@ -205,7 +181,7 @@ export function PdfReader() {
                             mass: 0.8
                         }}
                         style={{ transformOrigin: 'left center' }}
-                        className="h-full shadow-2xl"
+                        className="h-full shadow-lift"
                     >
                         {pdfDoc && (
                             <PdfViewer
@@ -221,9 +197,9 @@ export function PdfReader() {
                 {/* Gesture Indicator in corner */}
                 {gesture.isActive && (
                     <div className="absolute top-4 right-4 z-10">
-                        <div className="flex items-center gap-2 px-3 py-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-sm border border-primary-100">
-                            <span className="w-2 h-2 rounded-full bg-primary-600 animate-pulse" />
-                            <span className="text-[10px] font-bold text-primary-900 uppercase tracking-wider">Gesture Mode</span>
+                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary-200 bg-white">
+                            <span className="w-2 h-2 rounded-full bg-primary" />
+                            <span className="text-xs font-semibold text-primary-900">Gesture mode</span>
                         </div>
                     </div>
                 )}
@@ -269,26 +245,6 @@ export function PdfReader() {
             {showGestureGuide && (
                 <GestureGuide onClose={dismissGuide} />
             )}
-        </div>
-    );
-}
-
-function FeatureCard({
-    icon,
-    title,
-    description,
-}: {
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-}) {
-    return (
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-white border border-gray-100 transition-all hover:border-primary-100 hover:shadow-sm">
-            <div className="flex-shrink-0 mt-0.5">{icon}</div>
-            <div>
-                <h3 className="text-sm font-semibold text-gray-900 mb-0.5">{title}</h3>
-                <p className="text-xs text-gray-500 leading-relaxed">{description}</p>
-            </div>
         </div>
     );
 }

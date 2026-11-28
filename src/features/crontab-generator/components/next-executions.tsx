@@ -12,13 +12,13 @@ export function NextExecutions({ dates, isUtc, onUtcChange, emptyText }: NextExe
     const timeZone = isUtc ? 'UTC' : undefined;
 
     return (
-        <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
+        <div className="panel p-6 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
                     <Calendar className="h-5 w-5 text-primary-500" weight="duotone"/>
                     Next Executions
                 </h3>
-                <div className="flex gap-1 p-1 bg-gray-100 rounded-lg">
+                <div className="flex gap-1 p-1 bg-washi-deep rounded-full">
                     {[false, true].map((utc) => (
                         <button
                             key={String(utc)}
@@ -26,8 +26,8 @@ export function NextExecutions({ dates, isUtc, onUtcChange, emptyText }: NextExe
                             aria-pressed={isUtc === utc}
                             onClick={() => onUtcChange(utc)}
                             className={cn(
-                                "px-3 py-1.5 text-xs font-bold rounded-md cursor-pointer",
-                                isUtc === utc ? "bg-white text-primary-600 shadow-sm" : "text-gray-500 hover:text-gray-700"
+                                "px-3 min-h-11 py-1.5 text-xs font-semibold rounded-full cursor-pointer",
+                                isUtc === utc ? "bg-ink text-white" : "text-gray-700 hover:text-ink"
                             )}
                         >
                             {utc ? 'UTC' : 'Local time'}
@@ -42,11 +42,11 @@ export function NextExecutions({ dates, isUtc, onUtcChange, emptyText }: NextExe
                             key={date.getTime()}
                             className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100"
                         >
-                            <span className="text-xs font-black text-primary-500 bg-primary-50 px-2.5 py-1 rounded-lg">
+                            <span className="text-xs font-semibold text-primary-500 bg-primary-50 px-2.5 py-1 rounded-lg">
                                 #{idx + 1}
                             </span>
                             <div className="flex-1">
-                                <p className="text-sm font-bold text-gray-900">
+                                <p className="text-sm font-semibold text-ink">
                                     {date.toLocaleDateString('en-US', {
                                         timeZone,
                                         weekday: 'long',

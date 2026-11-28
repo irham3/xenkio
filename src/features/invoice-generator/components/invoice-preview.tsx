@@ -82,7 +82,7 @@ function ModernBlue({ company, client, items, settings, invoiceNumber, issueDate
                     <div className="flex items-center gap-3">
                         <Logo src={company.logo} size={44} className="rounded" />
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight" style={{ color: c.primary }}>INVOICE</h1>
+                            <div className="text-2xl font-bold tracking-tight" style={{ color: c.primary }}>INVOICE</div>
                             <p className="text-xs mt-0.5 opacity-50">{invoiceNumber || 'INV-00000'}</p>
                         </div>
                     </div>
@@ -156,7 +156,7 @@ function ExecutiveDark({ company, client, items, settings, invoiceNumber, issueD
             {/* Top banner */}
             <div className="p-6 text-center" style={{ backgroundColor: c.primary }}>
                 <Logo src={company.logo} size={40} className="mx-auto mb-2 rounded" />
-                <h1 className="text-3xl font-extrabold tracking-widest text-white">INVOICE</h1>
+                <div className="text-3xl font-extrabold tracking-widest text-white">INVOICE</div>
                 <p className="text-white/60 text-xs mt-1 font-mono">{invoiceNumber || 'INV-00000'}</p>
             </div>
 
@@ -336,7 +336,7 @@ function CorporateGreen({ company, client, items, settings, invoiceNumber, issue
                 </div>
                 {/* Invoice detail card */}
                 <div className="p-5 min-w-[180px] text-white text-right" style={{ backgroundColor: c.primary }}>
-                    <h1 className="text-xl font-bold tracking-wider mb-3">INVOICE</h1>
+                    <div className="text-xl font-bold tracking-wider mb-3">INVOICE</div>
                     <div className="space-y-1 text-xs">
                         <div className="flex justify-between gap-3">
                             <span className="opacity-70">Number:</span>
@@ -421,7 +421,7 @@ function CreativePurple({ company, client, items, settings, invoiceNumber, issue
             {/* Sidebar */}
             <div className="w-[140px] shrink-0 p-4 text-white flex flex-col" style={{ background: `linear-gradient(180deg, ${c.primary}, ${c.accent})` }}>
                 <Logo src={company.logo} size={32} className="rounded mb-3" />
-                <h1 className="text-lg font-extrabold tracking-wider mb-1">INVOICE</h1>
+                <div className="text-lg font-extrabold tracking-wider mb-1">INVOICE</div>
                 <p className="text-white/60 text-[10px] font-mono mb-6">{invoiceNumber || 'INV-00000'}</p>
 
                 <div className="space-y-4 mt-auto text-[10px]">
@@ -494,7 +494,7 @@ function ElegantGold({ company, client, items, settings, invoiceNumber, issueDat
                 {/* Centered header */}
                 <div className="text-center mb-8">
                     <Logo src={company.logo} size={44} className="mx-auto mb-3 rounded" />
-                    <h1 className="text-2xl font-light tracking-[0.3em] uppercase" style={{ color: c.primary }}>Invoice</h1>
+                    <div className="text-2xl font-light tracking-[0.3em] uppercase" style={{ color: c.primary }}>Invoice</div>
                     <div className="flex items-center justify-center gap-2 mt-2">
                         <div className="h-px w-12" style={{ backgroundColor: c.primary }} />
                         <p className="text-[10px] font-mono opacity-50">{invoiceNumber || 'INV-00000'}</p>
@@ -576,7 +576,7 @@ function TechGradient({ company, client, items, settings, invoiceNumber, issueDa
                 <div className="flex justify-between items-start">
                     <div>
                         <Logo src={company.logo} size={36} className="rounded mb-2" />
-                        <h1 className="text-xl font-bold text-white">INVOICE</h1>
+                        <div className="text-xl font-bold text-white">INVOICE</div>
                     </div>
                     <div className="text-right text-white">
                         <p className="font-mono text-xs bg-white/20 px-2 py-1 rounded-md inline-block">{invoiceNumber || 'INV-00000'}</p>
@@ -666,7 +666,7 @@ function ClassicFormal({ company, client, items, settings, invoiceNumber, issueD
                             </div>
                         </div>
                         <div className="text-right">
-                            <h1 className="text-2xl font-bold tracking-wide" style={{ color: c.primary, fontVariant: 'small-caps' }}>Invoice</h1>
+                            <div className="text-2xl font-bold tracking-wide" style={{ color: c.primary, fontVariant: 'small-caps' }}>Invoice</div>
                         </div>
                     </div>
                 </div>

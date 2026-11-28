@@ -123,7 +123,7 @@ export function BoxOverlay({
             aria-label={`${label}. Arrow keys move, plus and minus resize, Delete removes.`}
             className={cn(
                 'absolute cursor-grab touch-none select-none outline-none active:cursor-grabbing',
-                selected ? 'z-50 ring-2 ring-primary-500' : 'z-10 hover:ring-1 hover:ring-gray-400 focus-visible:ring-2 focus-visible:ring-primary-500',
+                selected ? 'z-50 ring-2 ring-primary' : 'z-10 hover:ring-1 hover:ring-gray-400 focus-visible:ring-2 focus-visible:ring-primary',
             )}
             style={{
                 left: `${(box.x / page.width) * 100}%`,
@@ -147,7 +147,7 @@ export function BoxOverlay({
                         type="button"
                         aria-label={`Remove ${label}`}
                         title="Remove"
-                        className="absolute -right-3 -top-3 z-20 rounded-full border border-gray-200 bg-white p-1 shadow-md transition-colors hover:bg-red-50 hover:text-red-500"
+                        className="absolute -right-3 -top-3 z-20 rounded-full border border-gray-300 bg-white p-1.5 shadow-medium transition-colors after:absolute after:-inset-2 hover:bg-red-50 hover:text-red-600"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={onRemove}
                     >
@@ -160,10 +160,10 @@ export function BoxOverlay({
                     )}
                     <div
                         aria-hidden="true"
-                        className="absolute -bottom-3 -right-3 z-20 flex h-6 w-6 cursor-se-resize touch-none items-center justify-center rounded-full border-2 border-primary-500 bg-white shadow-sm"
+                        className="absolute -bottom-3 -right-3 z-20 flex h-6 w-6 cursor-se-resize touch-none items-center justify-center rounded-full border-2 border-primary bg-white shadow-sm"
                         onPointerDown={(e) => start('resize', e)}
                     >
-                        <ArrowsOut className="h-3 w-3 rotate-90 text-primary-500" weight="duotone" />
+                        <ArrowsOut className="h-3 w-3 rotate-90 text-primary" weight="duotone" />
                     </div>
                 </>
             )}

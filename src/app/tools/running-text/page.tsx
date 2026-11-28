@@ -73,22 +73,11 @@ export default function RunningTextPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-
-            {/* Tool Header */}
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Running Text
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Create animated scrolling text with strobe effects, blink animations, and
-                    fullscreen display. Perfect for events, presentations, or LED-style displays.
-                </p>
-            </div>
 
             <Suspense fallback={null}>
                 <RunningTextClient />

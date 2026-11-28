@@ -50,50 +50,28 @@ export default function StampPdfPage() {
         ]
     };
 
-    return (
-        <div className="min-h-screen bg-gray-50/30">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Hero Section */}
-            <section className="bg-white border-b border-gray-100">
-                <div className="container mx-auto px-4 py-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            Stamp PDF Online
-                        </h1>
-                        <p className="text-lg text-gray-500 max-w-2xl mx-auto">
-                            Add professional stamps to your PDF documents — approval, date, checklist, notes, and more. Secure and private.
-                        </p>
-                    </div>
-                </div>
-            </section>
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <StampPdfClient />
 
-            {/* Tool Section */}
-            <section className="container mx-auto px-4 py-8 max-w-7xl">
-                <StampPdfClient />
-            </section>
-
-            {/* SEO Content */}
-            <section className="bg-white py-16 border-t border-gray-100">
-                <div className="container mx-auto px-4 max-w-4xl">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Professional PDF Stamping</h2>
-                            <p className="text-gray-600 leading-relaxed">
-                                Add approval stamps, date marks, checklists, notes, or cost information to any PDF document. Simply upload your file, choose a stamp template, drag it to the desired position, and fill in the details.
-                            </p>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Secure & Private</h2>
-                            <p className="text-gray-600 leading-relaxed">
-                                All processing happens in your browser. Your files are never uploaded to our servers, ensuring complete privacy and security for your sensitive documents.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
+      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Professional PDF stamping</h2>
+          <p className="leading-relaxed">
+            Add approval stamps, date marks, checklists, notes, or cost information to any PDF document. Simply upload your file, choose a stamp template, drag it to the desired position, and fill in the details.
+          </p>
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Secure and private</h2>
+          <p className="leading-relaxed">
+            All processing happens in your browser. Your files are never uploaded to our servers, ensuring complete privacy and security for your sensitive documents.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
 }

@@ -60,14 +60,14 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             {...attributes}
             {...listeners}
             className={cn(
-                "relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition-all group select-none overflow-hidden hover:shadow-md",
+                "relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition-colors group select-none overflow-hidden",
                 isDragging
-                    ? "border-primary-500 ring-2 ring-primary-200 shadow-xl scale-105"
+                    ? "border-primary ring-2 ring-primary-200 shadow-lift"
                     : "border-gray-200 hover:border-primary-300"
             )}
         >
             {/* Page Number Badge */}
-            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center backdrop-blur-sm shadow-sm">
+            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center shadow-sm">
                 {index + 1}
             </div>
 
@@ -78,7 +78,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
                     aria-label={`Remove ${image.name}`}
                     variant="destructive"
                     size="icon"
-                    className="h-7 w-7 rounded-full shadow-sm"
+                    className="relative size-8 rounded-full after:absolute after:-inset-1.5"
                     onClick={(e) => {
                         e.stopPropagation(); // Prevent drag start
                         onRemove(image.id);
@@ -106,8 +106,8 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             </div>
 
             {/* Image Info Overlay on Hover */}
-            <div className="absolute bottom-0 left-0 right-0 p-2 bg-linear-to-t from-black/60 to-transparent text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                <p className="text-[10px] truncate px-1 text-center font-medium">
+            <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                <p className="text-xs truncate px-1 text-center font-medium">
                     {image.name}
                 </p>
             </div>
@@ -153,7 +153,7 @@ export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}
         >
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4 max-h-[70vh] overflow-y-auto bg-gray-50 rounded-xl border border-gray-200 min-h-[300px]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4 max-h-[70vh] overflow-y-auto panel min-h-[300px]">
                 <SortableContext
                     items={itemIds}
                     strategy={rectSortingStrategy}

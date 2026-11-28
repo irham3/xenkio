@@ -70,14 +70,7 @@ export default function TeleprompterClient() {
     }
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-4xl">
-            <div className="text-center mb-12">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4">Teleprompter</h1>
-                <p className="text-gray-500 text-lg max-w-xl mx-auto">
-                    Read scripts with ease — auto-scroll teleprompter mode or reading mode with
-                    next/prev navigation.
-                </p>
-            </div>
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <TeleprompterSetup
                 config={config}
                 updateConfig={updateConfig}

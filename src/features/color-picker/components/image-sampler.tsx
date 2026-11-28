@@ -48,7 +48,7 @@ export function ImageSampler({ onPick }: { onPick: (hex: string) => void }) {
 
   return (
     <div className="space-y-2">
-      <Button variant="outline" size="sm" className="w-full gap-2" onClick={() => inputRef.current?.click()}>
+      <Button variant="outline" className="w-full gap-2" onClick={() => inputRef.current?.click()}>
         <ImageIcon className="w-4 h-4" weight="duotone" />
         {hasImage ? 'Use another image' : 'Pick from an image'}
       </Button>
@@ -69,7 +69,7 @@ export function ImageSampler({ onPick }: { onPick: (hex: string) => void }) {
         aria-label="Loaded image. Click a pixel to select its color."
         className={cn('w-full h-auto rounded-lg border border-gray-200 cursor-crosshair', !hasImage && 'hidden')}
       />
-      {hasImage && <p className="text-xs text-gray-500">Click the image to take a color. It stays on your device.</p>}
+      {hasImage && <p className="text-xs text-gray-600">Click the image to take a color. It stays on your device.</p>}
     </div>
   );
 }

@@ -81,13 +81,13 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-gray-900">Logo Customization</h3>
+        <h3 className="text-sm font-semibold text-ink">Logo Customization</h3>
         {config.imageSettings?.src && (
           <Button
             variant="ghost"
             size="sm"
             onClick={removeLogo}
-            className="h-8 text-red-500 hover:text-red-600 hover:bg-red-50"
+            className="h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
           >
             <X className="w-3 h-3 mr-1"  weight="duotone"/>
             Remove
@@ -114,15 +114,15 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           className={cn(
-            "border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer hover:border-primary-500 hover:bg-primary-50 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
-            isDragging && "border-primary-500 bg-primary-50"
+            "dropzone p-8 flex flex-col items-center justify-center cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            isDragging && "border-primary bg-primary-50"
           )}
         >
-          <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center mb-3 group-hover:bg-primary-100 transition-colors">
-            <UploadSimple className="w-6 h-6 text-gray-400 group-hover:text-primary-600"  weight="duotone"/>
+          <div className="w-12 h-12 rounded-2xl bg-primary-50 flex items-center justify-center mb-3">
+            <UploadSimple className="w-6 h-6 text-primary-600"  weight="duotone"/>
           </div>
           <p className="text-sm font-medium text-gray-700">Drop your logo here</p>
-          <p className="text-xs text-gray-500 mt-1">PNG, JPG or SVG up to 2MB</p>
+          <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG up to 2MB</p>
           <input
             ref={fileInputRef}
             type="file"
@@ -133,9 +133,9 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
           />
         </div>
       ) : (
-        <div className="space-y-6 bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+        <div className="space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 relative bg-white rounded-xl shadow-sm border border-gray-100 flex items-center justify-center overflow-hidden">
+            <div className="w-16 h-16 relative bg-white rounded-xl shadow-sm border border-gray-200 flex items-center justify-center overflow-hidden">
               <Image
                 src={config.imageSettings.src}
                 alt="Logo preview"
@@ -145,8 +145,8 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                 className="max-w-full max-h-full object-contain"/>
             </div>
             <div>
-              <p className="text-sm font-semibold text-gray-900">Active Logo</p>
-              <p className="text-xs text-gray-500">Customize how it looks on QR</p>
+              <p className="text-sm font-semibold text-ink">Active Logo</p>
+              <p className="text-xs text-gray-600">Customize how it looks on QR</p>
             </div>
           </div>
 
@@ -155,7 +155,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
                   <Label htmlFor="logo-size">Logo Size</Label>
-                  <span className="text-gray-500">{config.imageSettings.width}px</span>
+                  <span className="text-gray-600">{config.imageSettings.width}px</span>
                 </div>
                 <input
                   id="logo-size"
@@ -174,7 +174,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
                   <Label htmlFor="logo-radius">Corner Radius</Label>
-                  <span className="text-gray-500">{config.imageSettings.borderRadius || 0}px</span>
+                  <span className="text-gray-600">{config.imageSettings.borderRadius || 0}px</span>
                 </div>
                 <input
                   id="logo-radius"
@@ -190,7 +190,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
                   <Label htmlFor="logo-opacity">Opacity</Label>
-                  <span className="text-gray-500">{Math.round((config.imageSettings.opacity ?? 1) * 100)}%</span>
+                  <span className="text-gray-600">{Math.round((config.imageSettings.opacity ?? 1) * 100)}%</span>
                 </div>
                 <input
                   id="logo-opacity"
@@ -208,7 +208,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
                   <Label htmlFor="logo-border">Border Size</Label>
-                  <span className="text-gray-500">{config.imageSettings.borderSize || 0}px</span>
+                  <span className="text-gray-600">{config.imageSettings.borderSize || 0}px</span>
                 </div>
                 <input
                   id="logo-border"
@@ -229,14 +229,14 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                     type="color"
                     value={config.imageSettings.borderColor || '#ffffff'}
                     onChange={(e) => updateImageSettings({ borderColor: e.target.value })}
-                    className="h-8 w-8 rounded border p-0.5"
+                    className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
                   />
                   <input
                     type="text"
                     aria-label="Border color hex"
                     value={config.imageSettings.borderColor || '#ffffff'}
                     onChange={(e) => updateImageSettings({ borderColor: e.target.value })}
-                    className="flex-1 rounded-md border border-gray-300 px-3 py-1 text-xs"
+                    className="field min-w-0 flex-1 font-mono text-sm"
                   />
                 </div>
               </div>

@@ -141,11 +141,11 @@ export function SignatureCanvas({
     };
 
     const toolClass = (active: boolean) =>
-        cn("h-9 w-9 rounded-full", active ? "bg-primary-600 text-white" : "bg-white text-gray-700");
+        cn("size-11", active && "border-ink bg-ink text-white hover:bg-primary-900 hover:text-white");
 
     return (
         <div className="space-y-4">
-            <div className="relative bg-white border rounded-xl shadow-sm w-full overflow-hidden select-none">
+            <div className="relative w-full rounded-xl border border-gray-300 bg-white overflow-hidden select-none">
                 {/* Checkerboard background */}
                 <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
                     style={{ backgroundImage: 'conic-gradient(#000 0.25turn, #fff 0.25turn 0.5turn, #000 0.5turn 0.75turn, #fff 0.75turn)', backgroundSize: '16px 16px' }} />
@@ -173,7 +173,7 @@ export function SignatureCanvas({
                 <Button type="button" variant="outline" size="icon" onClick={() => setDrawMode('eraser')} aria-pressed={drawMode === 'eraser'} aria-label="Eraser" title="Eraser" className={toolClass(drawMode === 'eraser')}>
                     <Eraser className="w-4 h-4" />
                 </Button>
-                <Button type="button" variant="outline" size="icon" onClick={applyColorToAll} disabled={step < 0} aria-label="Tint all with the selected color" title="Tint All" className={toolClass(false)}>
+                <Button type="button" variant="outline" size="icon" onClick={applyColorToAll} disabled={step < 0} aria-label="Tint all with the selected color" title="Tint all" className={toolClass(false)}>
                     <Palette className="w-4 h-4"  weight="duotone"/>
                 </Button>
                 <Button type="button" variant="outline" size="icon" onClick={() => goTo(step - 1)} disabled={step <= floor} aria-label="Undo" title="Undo" className={toolClass(false)}>
@@ -182,14 +182,14 @@ export function SignatureCanvas({
                 <Button type="button" variant="outline" size="icon" onClick={() => goTo(step + 1)} disabled={step >= length - 1} aria-label="Redo" title="Redo" className={toolClass(false)}>
                     <ArrowClockwise className="w-4 h-4"  weight="duotone"/>
                 </Button>
-                <Button type="button" variant="outline" size="icon" onClick={clearCanvas} disabled={step < 0} aria-label="Clear all" title="Clear All" className={toolClass(false)}>
+                <Button type="button" variant="outline" size="icon" onClick={clearCanvas} disabled={step < 0} aria-label="Clear all" title="Clear all" className={toolClass(false)}>
                     <Trash className="w-4 h-4"  weight="duotone"/>
                 </Button>
             </div>
 
-            <Button type="button" onClick={handleSave} disabled={step < 0} className="w-full bg-primary-600 hover:bg-primary-700 h-11 text-base font-semibold shadow-lg shadow-primary-500/20">
+            <Button type="button" onClick={handleSave} disabled={step < 0} className="h-11 w-full text-base">
                 <Check className="w-4 h-4 mr-2"  weight="duotone"/>
-                Apply Signature
+                Apply signature
             </Button>
         </div>
     );

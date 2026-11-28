@@ -65,7 +65,7 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
                     maxLength={MAX_LENGTH}
                     onChange={(e) => setText(e.target.value)}
                     placeholder="Signature text..."
-                    className="w-full p-3 border rounded-xl focus:ring-2 focus:ring-primary-500 outline-none transition-all"
+                    className="field"
                 />
             </label>
 
@@ -78,8 +78,8 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
                         aria-pressed={selectedFont === font.family}
                         aria-label={`${font.name} style`}
                         className={cn(
-                            "p-4 border rounded-xl text-xl text-center break-words transition-all bg-gray-50 hover:bg-white hover:shadow-md",
-                            selectedFont === font.family ? "border-primary-500 bg-white shadow-sm ring-1 ring-primary-500" : "border-gray-200"
+                            "min-h-14 break-words rounded-xl border bg-white p-4 text-center text-xl transition-colors hover:bg-washi-deep",
+                            selectedFont === font.family ? "border-primary ring-1 ring-primary" : "border-gray-200"
                         )}
                         style={{ fontFamily: font.family, color: color }}
                     >
@@ -91,10 +91,10 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
             <Button
                 type="submit"
                 disabled={!text.trim()}
-                className="w-full bg-primary-600 hover:bg-primary-700 h-11 text-base font-semibold transition-all shadow-lg shadow-primary-600/20"
+                className="h-11 w-full text-base"
             >
                 <Check className="w-4 h-4 mr-2"  weight="duotone"/>
-                Use Text Signature
+                Use text signature
             </Button>
         </form>
     );

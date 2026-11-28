@@ -158,19 +158,19 @@ export function LoremIpsumTool() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Options Section */}
-        <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+        <div className="border-b border-gray-200 p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
             <NotePencil className="w-4 h-4 text-gray-500"  weight="duotone"/>
-            <span className="text-sm font-semibold text-gray-800">
+            <span className="text-sm font-semibold text-ink">
               Options
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             {/* Count input */}
             <div className="flex items-center gap-2">
-              <label htmlFor="lorem-count" className="text-sm text-gray-600">
+              <label htmlFor="lorem-count" className="text-sm text-ink">
                 Generate
               </label>
               <input
@@ -184,7 +184,7 @@ export function LoremIpsumTool() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleGenerate();
                 }}
-                className="w-20 px-3 py-1.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
+                className="field w-24 text-sm"
               />
             </div>
 
@@ -198,29 +198,24 @@ export function LoremIpsumTool() {
                     setCountText(String(parseCount(countText, option.key)));
                   }}
                   aria-pressed={unit === option.key}
-                  className={cn(
-                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                    unit === option.key
-                      ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800'
-                  )}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                 >
                   {option.label}
                 </button>
               ))}
             </div>
 
-            <span className="text-xs text-gray-400">Max {MAX_COUNT[unit]}</span>
+            <span className="text-xs text-gray-600">Max {MAX_COUNT[unit]}</span>
 
             {/* Start with Lorem Ipsum toggle */}
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+            <label className="flex min-h-11 cursor-pointer select-none items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={startWithLorem}
                 onChange={(e) => setStartWithLorem(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500/20"
+                className="h-5 w-5 shrink-0 accent-primary"
               />
-              <span className="text-xs font-medium text-gray-600">
+              <span>
                 Start with &ldquo;Lorem ipsum...&rdquo;
               </span>
             </label>
@@ -228,11 +223,11 @@ export function LoremIpsumTool() {
         </div>
 
         {/* Generate Button + Output */}
-        <div className="p-5">
-          <div className="flex items-center gap-2 mb-4">
+        <div className="p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             <button
               onClick={handleGenerate}
-              className="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold bg-primary-500 text-white rounded-xl hover:bg-primary-600 shadow-sm transition-all duration-200"
+              className="btn-primary text-sm"
             >
               <ArrowsClockwise className="w-4 h-4"  weight="duotone"/>
               Generate
@@ -240,14 +235,7 @@ export function LoremIpsumTool() {
             <button
               onClick={handleCopy}
               disabled={!output}
-              className={cn(
-                'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-xl border transition-all duration-200',
-                copied
-                  ? 'text-success-600 bg-success-50 border-success-200'
-                  : output
-                    ? 'text-gray-600 bg-white border-gray-200 hover:border-gray-300 hover:text-gray-800'
-                    : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
-              )}
+              className={cn('btn-secondary gap-1.5 text-sm', copied && 'text-success-700')}
             >
               {copied ? (
                 <Check className="w-4 h-4"  weight="duotone"/>
@@ -259,12 +247,7 @@ export function LoremIpsumTool() {
             <button
               onClick={handleClear}
               disabled={!output}
-              className={cn(
-                'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-xl border transition-all duration-200',
-                output
-                  ? 'text-gray-500 bg-white border-gray-200 hover:text-gray-700 hover:border-gray-300'
-                  : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
-              )}
+              className="btn-secondary gap-1.5 text-sm"
             >
               <Trash className="w-3.5 h-3.5"  weight="duotone"/>
               Clear
@@ -279,9 +262,9 @@ export function LoremIpsumTool() {
               value={output}
               readOnly
               placeholder="Click &quot;Generate&quot; to create placeholder text..."
-              className="w-full h-72 p-4 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl resize-none focus:outline-none placeholder:text-gray-400"
+              className="field h-72 resize-y text-sm leading-relaxed bg-washi"
             />
-            <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
               <span>{countParagraphs(output)} paragraphs</span>
               <span>{countWords(output)} words</span>
               <span>{output.length} characters</span>

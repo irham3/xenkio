@@ -67,16 +67,16 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
     const toggleOutput = (value: RangeOutput, checked: boolean) => setOutput(checked ? value : 'ranges');
 
     return (
-        <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid w-full grid-cols-1 lg:grid-cols-4 gap-6">
             {/* Left: Preview Grid */}
             <div className="space-y-4 lg:col-span-3">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold text-gray-900">
-                        {mode === 'custom' ? "Select Pages or Enter Range" : "PDF Preview"}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-lg font-semibold text-ink">
+                        {mode === 'custom' ? "Select pages or enter a range" : "PDF preview"}
                     </h2>
                     {mode === 'custom' && (
                         <div className="flex gap-2">
-                            <Button variant="outline" size="sm" onClick={selectAll} className="cursor-pointer">Select All</Button>
+                            <Button variant="outline" size="sm" onClick={selectAll} className="cursor-pointer">Select all</Button>
                             <Button variant="ghost" size="sm" onClick={() => setRanges("")} className="cursor-pointer">Clear</Button>
                         </div>
                     )}
@@ -93,18 +93,18 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
             </div>
 
             {/* Right: Gear Panel */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-5 sticky top-6 h-fit lg:col-span-1">
-                <div className="flex items-center gap-2 pb-4 border-b border-gray-100">
-                    <Sliders className="w-5 h-5 text-primary-600"  weight="duotone"/>
-                    <h2 className="font-semibold">Settings</h2>
+            <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:col-span-1">
+                <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
+                    <Sliders className="w-5 h-5 text-primary"  weight="duotone"/>
+                    <h2 className="font-semibold text-ink">Settings</h2>
                 </div>
 
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-100 space-y-2">
-                    <div className="flex items-center gap-2 text-gray-900">
-                        <FileText className="w-4 h-4 text-primary-500"  weight="duotone"/>
+                <div className="space-y-1 rounded-xl bg-washi-deep p-3">
+                    <div className="flex items-center gap-2 text-ink">
+                        <FileText className="w-4 h-4 text-primary"  weight="duotone"/>
                         <span className="text-sm font-medium truncate" title={pdf.name}>{pdf.name}</span>
                     </div>
-                    <div className="flex items-center gap-4 text-[10px] text-gray-500 font-medium uppercase tracking-wider">
+                    <div className="flex items-center gap-4 font-mono text-xs text-gray-600">
                         <span>{pdf.pageCount} Pages</span>
                         <span>{formatSize(pdf.size)}</span>
                     </div>
@@ -112,14 +112,14 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
 
                 <div className="space-y-4">
                     <div className="flex items-center justify-between mb-2">
-                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Split Mode</Label>
+                        <Label className="text-xs font-semibold text-gray-600">Split mode</Label>
                         <Button
                             variant="ghost"
                             size="icon"
                             onClick={onReset}
                             disabled={isProcessing}
                             aria-label="Remove PDF"
-                            className="h-6 w-6 text-gray-400 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                            className="size-11 text-gray-500 hover:text-red-500 hover:bg-red-50 cursor-pointer"
                             title="Remove PDF"
                         >
                             <Trash className="w-3.5 h-3.5"  weight="duotone"/>
@@ -129,9 +129,9 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                     <div className="space-y-2">
                         {/* Custom Mode */}
                         <label className={cn(
-                            "flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all hover:border-gray-300",
+                            "flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors hover:border-gray-300",
                             mode === "custom"
-                                ? "border-primary-200 bg-primary-50/50"
+                                ? "border-primary bg-primary-50"
                                 : "border-gray-200"
                         )}>
                             <input
@@ -140,22 +140,22 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                 value="custom"
                                 checked={mode === "custom"}
                                 onChange={() => setMode("custom")}
-                                className="w-4 h-4 mt-0.5 text-primary-600 accent-primary-600 cursor-pointer"
+                                className="w-4 h-4 mt-0.5 accent-primary cursor-pointer"
                             />
                             <div>
                                 <div className="flex items-center gap-2">
                                     <Scissors className="w-4 h-4 text-gray-700"  weight="duotone"/>
-                                    <p className="font-medium text-sm text-gray-900">Custom Ranges</p>
+                                    <p className="font-medium text-sm text-ink">Custom ranges</p>
                                 </div>
-                                <p className="text-xs text-gray-500 mt-0.5">Select pages or define ranges</p>
+                                <p className="text-xs text-gray-600 mt-0.5">Select pages or define ranges</p>
                             </div>
                         </label>
 
                         {/* Fixed Size Mode (New) */}
                         <label className={cn(
-                            "flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all hover:border-gray-300",
+                            "flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors hover:border-gray-300",
                             mode === "fixed_size"
-                                ? "border-primary-200 bg-primary-50/50"
+                                ? "border-primary bg-primary-50"
                                 : "border-gray-200"
                         )}>
                             <input
@@ -164,14 +164,14 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                 value="fixed_size"
                                 checked={mode === "fixed_size"}
                                 onChange={() => setMode("fixed_size")}
-                                className="w-4 h-4 mt-0.5 text-primary-600 accent-primary-600 cursor-pointer"
+                                className="w-4 h-4 mt-0.5 accent-primary cursor-pointer"
                             />
                             <div>
                                 <div className="flex items-center gap-2">
                                     <Files className="w-4 h-4 text-gray-700" />
-                                    <p className="font-medium text-sm text-gray-900">Split by File Size</p>
+                                    <p className="font-medium text-sm text-ink">Split by file size</p>
                                 </div>
-                                <p className="text-xs text-gray-500 mt-0.5">Split into chunk size limit</p>
+                                <p className="text-xs text-gray-600 mt-0.5">Split into chunk size limit</p>
                             </div>
                         </label>
                     </div>
@@ -179,9 +179,9 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
 
                 {/* Custom Mode Controls */}
                 {mode === "custom" && (
-                    <div className="space-y-4 animate-in slide-in-from-top-2 duration-200">
+                    <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="split-ranges" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Page Ranges</Label>
+                            <Label htmlFor="split-ranges" className="text-xs font-semibold text-gray-600">Page ranges</Label>
                             <Input
                                 id="split-ranges"
                                 placeholder="e.g. 1-5, 8, 11-"
@@ -189,44 +189,44 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                 onChange={(e) => setRanges(e.target.value)}
                                 aria-invalid={rangeError !== null}
                                 aria-describedby="split-ranges-help"
-                                className={cn("bg-white focus:ring-primary-500", rangeError && "border-red-300 focus:ring-red-200")}
+                                className={cn(rangeError && "border-red-300")}
                             />
-                            <p id="split-ranges-help" className={cn("text-xs", rangeError ? "text-red-500" : "text-gray-500")}>
+                            <p id="split-ranges-help" className={cn("text-xs", rangeError ? "text-red-500" : "text-gray-600")}>
                                 {rangeError ?? "Drag pages in the preview to change their order in the output."}
                             </p>
                         </div>
 
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Quick Select</Label>
+                            <Label className="text-xs font-semibold text-gray-600">Quick select</Label>
                             <div className="flex gap-2">
-                                <Button variant="outline" size="sm" onClick={() => selectEvery(1)} className="text-xs h-8 cursor-pointer">Odd</Button>
-                                <Button variant="outline" size="sm" onClick={() => selectEvery(0)} disabled={pdf.pageCount < 2} className="text-xs h-8 cursor-pointer">Even</Button>
-                                <Button variant="outline" size="sm" onClick={selectAll} className="text-xs h-8 cursor-pointer">All</Button>
+                                <Button variant="outline" size="sm" onClick={() => selectEvery(1)} className="h-11 cursor-pointer">Odd</Button>
+                                <Button variant="outline" size="sm" onClick={() => selectEvery(0)} disabled={pdf.pageCount < 2} className="h-11 cursor-pointer">Even</Button>
+                                <Button variant="outline" size="sm" onClick={selectAll} className="h-11 cursor-pointer">All</Button>
                             </div>
                         </div>
 
-                        <div className="pt-2 border-t border-gray-100 space-y-2">
-                            <label className="flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-50 rounded-lg">
+                        <div className="pt-2 border-t border-gray-200 space-y-2">
+                            <label className="flex items-center gap-2 cursor-pointer min-h-11 p-2 hover:bg-washi-deep rounded-xl">
                                 <input
                                     type="checkbox"
                                     checked={output === 'merged'}
                                     onChange={(e) => toggleOutput('merged', e.target.checked)}
-                                    className="w-4 h-4 text-primary-600 accent-primary-600 rounded cursor-pointer"
+                                    className="w-4 h-4 accent-primary rounded cursor-pointer"
                                 />
                                 <span className="text-sm font-medium text-gray-700">Merge all ranges into one PDF file</span>
                             </label>
 
-                            <label className="flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-50 rounded-lg">
+                            <label className="flex items-center gap-2 cursor-pointer min-h-11 p-2 hover:bg-washi-deep rounded-xl">
                                 <input
                                     type="checkbox"
                                     checked={output === 'pages'}
                                     onChange={(e) => toggleOutput('pages', e.target.checked)}
-                                    className="w-4 h-4 text-primary-600 accent-primary-600 rounded cursor-pointer"
+                                    className="w-4 h-4 accent-primary rounded cursor-pointer"
                                 />
                                 <span className="text-sm font-medium text-gray-700">Each page into a separate PDF file</span>
                             </label>
 
-                            <p className="text-xs text-gray-500 pl-8 pt-1 border-t border-gray-50">
+                            <p className="text-xs text-gray-600 pl-8 pt-1 border-t border-gray-200">
                                 {output === 'pages'
                                     ? "Every selected page will be saved as an individual PDF document."
                                     : output === 'merged'
@@ -239,9 +239,9 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
 
                 {/* Fixed Size Controls */}
                 {mode === "fixed_size" && (
-                    <div className="space-y-4 animate-in slide-in-from-top-2 duration-200">
+                    <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="split-size" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Max Size per File</Label>
+                            <Label htmlFor="split-size" className="text-xs font-semibold text-gray-600">Max size per file</Label>
                             <div className="flex items-center gap-2">
                                 <Input
                                     id="split-size"
@@ -251,7 +251,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                     placeholder="e.g. 5"
                                     value={limitSize}
                                     onChange={(e) => setLimitSize(e.target.value)}
-                                    className="bg-white focus:ring-primary-500 flex-1"
+                                    className="flex-1"
                                 />
                                 <select
                                     value={sizeUnit}
@@ -259,24 +259,24 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                         if (isSizeUnit(e.target.value)) setSizeUnit(e.target.value)
                                     }}
                                     aria-label="Size unit"
-                                    className="h-10 px-2 rounded-lg border border-gray-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary-500"
+                                    className="field w-24 text-sm font-medium"
                                 >
                                     <option value="KB">KB</option>
                                     <option value="MB">MB</option>
                                     <option value="GB">GB</option>
                                 </select>
                             </div>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-gray-600">
                                 Each part stays within {limitSize || "X"} {sizeUnit}. A single page larger than that gets its own file.
                             </p>
                         </div>
                     </div>
                 )}
 
-                <div className="pt-4 border-t border-gray-100 space-y-3">
+                <div className="pt-4 border-t border-gray-200 space-y-3">
                     <Button
                         size="lg"
-                        className="w-full h-12 bg-linear-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg shadow-primary-500/25 cursor-pointer"
+                        className="w-full h-12"
                         onClick={handleSubmit}
                         disabled={isProcessing || !canSubmit}
                     >

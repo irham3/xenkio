@@ -8,7 +8,7 @@ const slug = 'uuid-collision-calculator';
 
 export const metadata: Metadata = {
     title: 'UUID Collision Probability Calculator',
-    description: 'Calculate the probability of UUID, ULID, NanoID, or any unique identifier collision using the Birthday Problem formula. Visualize collision risk for any identifier type.',
+    description: 'Calculate the chance of a collision for UUID, ULID, NanoID or any random identifier using the birthday problem formula.',
     keywords: [
         'uuid collision probability',
         'birthday problem calculator',
@@ -65,22 +65,11 @@ export default function UUIDCollisionPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-
-            {/* Header */}
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    UUID Collision Calculator
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed text-lg">
-                    Calculate the probability of a collision when generating UUIDs, ULIDs, NanoIDs, or any
-                    unique string — based on the Birthday Problem.
-                </p>
-            </div>
 
             {/* Feature UI */}
             <UUIDCollisionClient />

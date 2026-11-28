@@ -80,7 +80,7 @@ export default function DiffCheckerClient() {
   return (
     <div className="w-full">
       {/* Main Tool Area */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100 bg-gray-50/50">
           <div className="flex flex-wrap items-center gap-2">
@@ -91,10 +91,10 @@ export default function DiffCheckerClient() {
                   key={mode.id}
                   onClick={() => setViewMode(mode.id)}
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all",
+                    "flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition",
                     viewMode === mode.id
                       ? "bg-primary-100 text-primary-700"
-                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                      : "text-gray-700 hover:text-ink hover:bg-gray-100"
                   )}
                 >
                   {mode.id === 'split' ? (
@@ -116,7 +116,7 @@ export default function DiffCheckerClient() {
                   if (type) updateDiffType(type.id);
                 }}
                 aria-label="Comparison unit"
-                className="appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-lg pl-3 pr-8 py-2 outline-none transition-all hover:bg-gray-50 cursor-pointer"
+                className="min-h-11 appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-xl pl-3 pr-8 py-2 outline-none transition hover:bg-gray-50 cursor-pointer"
               >
                 {DIFF_TYPES.map(type => (
                   <option key={type.id} value={type.id}>
@@ -131,7 +131,7 @@ export default function DiffCheckerClient() {
             <button
               onClick={() => setShowAdvanced(!showAdvanced)}
               className={cn(
-                "px-3 py-1.5 text-xs font-medium rounded-lg transition-all border",
+                "px-3 min-h-11 py-1.5 text-xs font-medium rounded-full transition border",
                 showAdvanced
                   ? "bg-primary-50 text-primary-700 border-primary-200"
                   : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
@@ -144,14 +144,14 @@ export default function DiffCheckerClient() {
           <div className="flex items-center gap-2">
             <button
               onClick={handleLoadSample}
-              className="px-3 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-all"
+              className="px-3 min-h-11 py-1.5 text-xs font-medium text-gray-700 hover:text-ink rounded-full hover:bg-gray-100 transition"
             >
               Load Sample
             </button>
             <button
               onClick={swapTexts}
               disabled={!canCompare}
-              className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex h-11 w-11 items-center justify-center text-gray-700 hover:text-ink rounded-xl hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
               title="Swap texts"
             >
               <ArrowsLeftRight className="w-4 h-4"  weight="duotone"/>
@@ -159,7 +159,7 @@ export default function DiffCheckerClient() {
             <button
               onClick={clearAll}
               disabled={!canCompare}
-              className="p-2 text-gray-500 hover:text-error-600 rounded-lg hover:bg-error-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex h-11 w-11 items-center justify-center text-gray-500 hover:text-error-600 rounded-xl hover:bg-error-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
               title="Clear all"
             >
               <Trash className="w-4 h-4"  weight="duotone"/>
@@ -205,8 +205,8 @@ export default function DiffCheckerClient() {
           )}>
             <div className="space-y-2">
               <div className="flex items-baseline justify-between">
-                <Label htmlFor="original-text" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-error-400"></span>
+                <Label htmlFor="original-text" className="text-sm font-semibold text-ink flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-red-400"></span>
                   Original Text
                 </Label>
                 <span className="flex items-center gap-3 text-xs text-gray-400 font-medium tabular-nums">
@@ -219,7 +219,7 @@ export default function DiffCheckerClient() {
                 value={options.originalText}
                 onChange={(e) => updateOption('originalText', e.target.value)}
                 placeholder="Paste original text here..."
-                className="w-full min-h-50 p-3 text-[14px] font-mono leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-y placeholder:text-gray-400"
+                className="w-full min-h-50 p-3 text-[14px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-y placeholder:text-gray-400"
               />
             </div>
           </div>
@@ -228,8 +228,8 @@ export default function DiffCheckerClient() {
           <div className="p-5">
             <div className="space-y-2">
               <div className="flex items-baseline justify-between">
-                <Label htmlFor="modified-text" className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-success-400"></span>
+                <Label htmlFor="modified-text" className="text-sm font-semibold text-ink flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-green-400"></span>
                   Modified Text
                 </Label>
                 <span className="flex items-center gap-3 text-xs text-gray-400 font-medium tabular-nums">
@@ -242,7 +242,7 @@ export default function DiffCheckerClient() {
                 value={options.modifiedText}
                 onChange={(e) => updateOption('modifiedText', e.target.value)}
                 placeholder="Paste modified text here..."
-                className="w-full min-h-50 p-3 text-[14px] font-mono leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-y placeholder:text-gray-400"
+                className="w-full min-h-50 p-3 text-[14px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-y placeholder:text-gray-400"
               />
             </div>
           </div>
@@ -253,11 +253,11 @@ export default function DiffCheckerClient() {
           <Button
             onClick={compare}
             disabled={isComparing || !canCompare}
-            className="w-full bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all h-11"
+            className="w-full bg-ink hover:bg-primary-900 text-white transition h-11"
           >
             {isComparing ? (
               <>
-                <Lightning className="w-4 h-4 mr-2 animate-pulse"  weight="duotone"/>
+                <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
                 Comparing...
               </>
             ) : (
@@ -270,7 +270,7 @@ export default function DiffCheckerClient() {
         </div>
 
         {error && (
-          <p role="alert" className="px-4 py-3 border-t border-error-100 bg-error-50 text-sm text-error-600">
+          <p role="alert" className="px-4 py-3 border-t border-red-100 bg-error-50 text-sm text-error-600">
             {error}
           </p>
         )}
@@ -305,7 +305,7 @@ export default function DiffCheckerClient() {
                     variant="outline"
                     onClick={handleCopyDiff}
                     className={cn(
-                      "h-7 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-all",
+                      "h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition",
                       copied && "text-success-600 border-success-500 bg-success-50"
                     )}
                   >
@@ -320,12 +320,7 @@ export default function DiffCheckerClient() {
             <div className="p-4 bg-white">
               {isComparing ? (
                 <div className="flex flex-col items-center justify-center py-12 opacity-60">
-                  <span className="relative flex h-8 w-8 mb-4">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-8 w-8 bg-primary-500 justify-center items-center">
-                      <Lightning className="w-4 h-4 text-white"  weight="duotone"/>
-                    </span>
-                  </span>
+                  <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />
                   <p className="text-sm font-medium text-gray-600">Computing differences...</p>
                 </div>
               ) : result && hasChanges(result) ? (
@@ -339,7 +334,7 @@ export default function DiffCheckerClient() {
                   <div className="w-16 h-16 bg-success-100 rounded-full flex items-center justify-center mb-4">
                     <Check className="w-8 h-8 text-success-600"  weight="duotone"/>
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-1">No Differences Found</h3>
+                  <h3 className="text-lg font-semibold text-ink mb-1">No Differences Found</h3>
                   <p className="text-sm text-gray-500">
                     {options.originalText === options.modifiedText
                       ? 'The two texts are identical.'
@@ -360,7 +355,7 @@ export default function DiffCheckerClient() {
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
                 <FileText className="w-8 h-8 text-gray-400"  weight="duotone"/>
               </div>
-              <h3 className="text-sm font-semibold text-gray-800 mb-1">Ready to Compare</h3>
+              <h3 className="text-sm font-semibold text-ink mb-1">Ready to Compare</h3>
               <p className="text-xs text-gray-500 max-w-62.5">
                 Enter or paste two texts above and click &quot;Compare Differences&quot; to see the changes.
               </p>

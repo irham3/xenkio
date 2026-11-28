@@ -80,17 +80,17 @@ export function SymmetricPanel() {
     };
 
     return (
-        <Card className="p-8 border border-gray-200 shadow-sm bg-white rounded-2xl space-y-8">
+        <Card className="p-8 panel space-y-8">
             {/* Top Controls: Mode & Algo */}
             <div className="grid md:grid-cols-2 gap-8 items-start">
                 <div className="space-y-4">
-                    <Label className="text-base font-semibold text-gray-900">Operation Mode</Label>
+                    <Label className="text-base font-semibold text-ink">Operation Mode</Label>
                     <div className="flex bg-gray-50 p-1.5 rounded-xl border border-gray-200">
                         <button
                             onClick={() => { setSymMode('encrypt'); setSymOutput(''); }}
                             className={cn(
-                                "flex-1 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
-                                symMode === 'encrypt' ? "bg-white text-primary-600 shadow-sm ring-1 ring-gray-200" : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                                "flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer",
+                                symMode === 'encrypt' ? "bg-ink text-white" : "text-gray-600 hover:text-gray-700 hover:bg-white"
                             )}
                         >
                             <Lock className="w-4 h-4"  weight="duotone"/> Encrypt
@@ -98,8 +98,8 @@ export function SymmetricPanel() {
                         <button
                             onClick={() => { setSymMode('decrypt'); setSymOutput(''); }}
                             className={cn(
-                                "flex-1 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
-                                symMode === 'decrypt' ? "bg-white text-primary-600 shadow-sm ring-1 ring-gray-200" : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                                "flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer",
+                                symMode === 'decrypt' ? "bg-ink text-white" : "text-gray-600 hover:text-gray-700 hover:bg-white"
                             )}
                         >
                             <LockOpen className="w-4 h-4"  weight="duotone"/> Decrypt
@@ -108,7 +108,7 @@ export function SymmetricPanel() {
                 </div>
 
                 <div className="space-y-4">
-                    <Label className="text-base font-semibold text-gray-900">Format</Label>
+                    <Label className="text-base font-semibold text-ink">Format</Label>
                     {symMode === 'encrypt' ? (
                         <Select
                             value={encryptFormat}
@@ -138,12 +138,12 @@ export function SymmetricPanel() {
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-gray-600">
                                 This text uses an older format of this tool. Pick the algorithm it was encrypted with.
                             </p>
                         </>
                     ) : (
-                        <p className="text-sm text-gray-500 py-3">The format is detected from the pasted text.</p>
+                        <p className="text-sm text-gray-600 py-3">The format is detected from the pasted text.</p>
                     )}
                 </div>
             </div>
@@ -159,13 +159,13 @@ export function SymmetricPanel() {
                         value={symInput}
                         onChange={(e) => setSymInput(e.target.value)}
                         placeholder={symMode === 'encrypt' ? "Type your plain text message here..." : "Paste the encrypted text here..."}
-                        className="min-h-[200px] font-mono text-sm bg-gray-50/50 border-gray-200 focus:ring-primary-500 focus:bg-white transition-all rounded-xl resize-none p-4"
+                        className="min-h-[200px] font-mono text-sm bg-gray-50/50 border-gray-200 focus:ring-primary-500 focus:bg-white transition-colors rounded-xl resize-none p-4"
                     />
                 </div>
 
                 <div className="space-y-6">
                     <div className="space-y-4 p-5 bg-gray-50 rounded-xl border border-gray-100">
-                        <Label className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                        <Label className="flex items-center gap-2 text-sm font-semibold text-ink">
                             <Key className="w-4 h-4 text-primary-500" /> Secret Passphrase
                         </Label>
                         <div className="relative">
@@ -185,7 +185,7 @@ export function SymmetricPanel() {
                                 {showSymKey ? <EyeSlash className="w-4 h-4"  weight="duotone"/> : <Eye className="w-4 h-4"  weight="duotone"/>}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-gray-600">
                             All encryption happens locally in your browser. Your key never leaves this device.
                         </p>
                         {isLegacyInput && legacyAlgorithm === 'RC4Drop' && (
@@ -200,8 +200,8 @@ export function SymmetricPanel() {
                         onClick={handleSymmetricProcess}
                         disabled={isSymLoading}
                         className={cn(
-                            "w-full h-12 text-base font-semibold shadow-lg transition-all cursor-pointer",
-                            "bg-primary-600 hover:bg-primary-700 text-white"
+                            "w-full h-12 text-base font-semibold transition-colors cursor-pointer",
+                            "bg-ink hover:bg-primary-900 text-white"
                         )}
                     >
                         {isSymLoading ? (
@@ -217,7 +217,7 @@ export function SymmetricPanel() {
             {/* Output */}
             <div className="space-y-3 pt-4 border-t border-gray-100">
                 <div className="flex justify-between items-center">
-                    <Label className="text-sm font-semibold text-gray-900">Result Output</Label>
+                    <Label className="text-sm font-semibold text-ink">Result Output</Label>
                     <CopyButton value={symOutput} label="Copy Result" />
                 </div>
                 <Textarea

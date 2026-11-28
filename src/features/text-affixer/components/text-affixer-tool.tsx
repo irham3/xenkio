@@ -116,16 +116,16 @@ export function TextAffixerTool() {
 
   return (
     <div className="w-full">
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft">
-        <div className="border-b border-gray-100 bg-gray-50/50 p-4">
+      <div className="panel overflow-hidden">
+        <div className="border-b border-gray-200 p-4 sm:p-5">
           <div className="mb-3 flex items-center gap-2">
             <BracketsCurly className="h-4 w-4 text-gray-500" weight="duotone" />
-            <span className="text-sm font-semibold text-gray-800">Affix Options</span>
+            <span className="text-sm font-semibold text-ink">Affix options</span>
           </div>
 
           <div className="grid gap-3 md:grid-cols-2">
             <div>
-              <label htmlFor="affix-prefix" className="mb-1 block text-xs font-medium text-gray-500">
+              <label htmlFor="affix-prefix" className="mb-1 block text-sm font-medium text-ink">
                 Prefix
               </label>
               <input
@@ -134,11 +134,11 @@ export function TextAffixerTool() {
                 value={prefix}
                 onChange={(event) => setPrefix(event.target.value)}
                 placeholder="Text to add before..."
-                className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-500/20"
+                className="field text-sm"
               />
             </div>
             <div>
-              <label htmlFor="affix-suffix" className="mb-1 block text-xs font-medium text-gray-500">
+              <label htmlFor="affix-suffix" className="mb-1 block text-sm font-medium text-ink">
                 Suffix
               </label>
               <input
@@ -147,7 +147,7 @@ export function TextAffixerTool() {
                 value={suffix}
                 onChange={(event) => setSuffix(event.target.value)}
                 placeholder="Text to add after..."
-                className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-500/20"
+                className="field text-sm"
               />
             </div>
           </div>
@@ -157,38 +157,24 @@ export function TextAffixerTool() {
               type="button"
               aria-pressed={mode === 'lines'}
               onClick={() => setMode('lines')}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200',
-                mode === 'lines'
-                  ? 'border-primary-500 bg-primary-500 text-white shadow-sm'
-                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-800'
-              )}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
             >
               <TextT className="h-3.5 w-3.5" weight="duotone" />
-              Each Line
+              Each line
             </button>
             <button
               type="button"
               aria-pressed={mode === 'whole'}
               onClick={() => setMode('whole')}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200',
-                mode === 'whole'
-                  ? 'border-primary-500 bg-primary-500 text-white shadow-sm'
-                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-800'
-              )}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
             >
               <BracketsCurly className="h-3.5 w-3.5" weight="duotone" />
-              Whole Text
+              Whole text
             </button>
             <label
               className={cn(
-                'inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200',
-                mode === 'whole'
-                  ? 'cursor-not-allowed border-gray-100 bg-gray-100 text-gray-300'
-                  : skipEmptyLines
-                    ? 'border-primary-200 bg-primary-50 text-primary-700'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-800'
+                'flex min-h-11 items-center gap-2 px-2 text-sm text-ink',
+                mode === 'whole' ? 'cursor-not-allowed opacity-45' : 'cursor-pointer'
               )}
             >
               <input
@@ -196,29 +182,24 @@ export function TextAffixerTool() {
                 checked={skipEmptyLines}
                 onChange={(event) => setSkipEmptyLines(event.target.checked)}
                 disabled={mode === 'whole'}
-                className="h-3.5 w-3.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                className="h-5 w-5 shrink-0 accent-primary"
               />
-              Skip Empty Lines
+              Skip empty lines
             </label>
           </div>
         </div>
 
-        <div className="grid gap-0 md:grid-cols-2">
-          <div className="border-b border-gray-100 p-5 md:border-b-0 md:border-r">
-            <div className="mb-3 flex items-center justify-between">
-              <label htmlFor="affix-input" className="text-sm font-semibold text-gray-800">
+        <div className="grid lg:grid-cols-2">
+          <div className="min-w-0 border-b border-gray-200 p-4 sm:p-5 lg:border-b-0 lg:border-r">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
+              <label htmlFor="affix-input" className="text-sm font-semibold text-ink">
                 Input
               </label>
               <button
                 type="button"
                 onClick={handleClear}
                 disabled={!input && !prefix && !suffix}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all',
-                  input || prefix || suffix
-                    ? 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
-                    : 'cursor-not-allowed text-gray-300'
-                )}
+                className="btn-secondary gap-1.5 px-4 text-sm"
               >
                 <Trash className="h-3.5 w-3.5" weight="duotone" />
                 Clear
@@ -229,9 +210,9 @@ export function TextAffixerTool() {
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder="Type or paste your text here..."
-              className="h-56 w-full resize-none rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-500/20"
+              className="field h-64 resize-y text-sm leading-relaxed"
             />
-            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-gray-600">
               <span>{countCharacters(input)} characters</span>
               <span>{countWords(input)} words</span>
               <span>{countLines(input)} lines</span>
@@ -240,24 +221,19 @@ export function TextAffixerTool() {
               type="button"
               onClick={handleAffix}
               disabled={!canAffix}
-              className={cn(
-                'mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200',
-                canAffix
-                  ? 'bg-primary-500 text-white shadow-sm hover:bg-primary-600'
-                  : 'cursor-not-allowed bg-gray-100 text-gray-400'
-              )}
+              className="btn-primary mt-3 w-full text-sm"
             >
               <Play className="h-4 w-4" weight="duotone" />
-              Add Prefix/Suffix
+              Add prefix/suffix
             </button>
           </div>
 
-          <div className="bg-gray-50/30 p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <label htmlFor="affix-output" className="text-sm font-semibold text-gray-800">
+          <div className="min-w-0 p-4 sm:p-5">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
+              <label htmlFor="affix-output" className="text-sm font-semibold text-ink">
                 Output
                 {output && (
-                  <span className="ml-2 text-xs font-normal text-gray-400">
+                  <span className="ml-2 text-xs font-normal text-gray-600">
                     {mode === 'whole'
                       ? '1 block updated'
                       : `${affectedCount} line${affectedCount === 1 ? '' : 's'} updated`}
@@ -268,14 +244,7 @@ export function TextAffixerTool() {
                 type="button"
                 onClick={handleCopy}
                 disabled={!output}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all',
-                  copied
-                    ? 'bg-success-50 text-success-600'
-                    : output
-                      ? 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
-                      : 'cursor-not-allowed text-gray-300'
-                )}
+                className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5" weight="duotone" />
@@ -290,9 +259,9 @@ export function TextAffixerTool() {
               value={output}
               readOnly
               placeholder="Affixed text will appear here..."
-              className="h-56 w-full resize-none rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none placeholder:text-gray-400"
+              className="field h-64 resize-y text-sm leading-relaxed bg-washi"
             />
-            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-gray-600">
               <span>{countCharacters(output)} characters</span>
               <span>{countWords(output)} words</span>
               <span>{countLines(output)} lines</span>

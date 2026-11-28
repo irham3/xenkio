@@ -76,70 +76,56 @@ export default function VideoToGifPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <VideoToGifClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section className="border-t border-gray-200">
+                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
                     <div className="grid md:grid-cols-2 gap-12">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">
                                 How It Works
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">1. Upload:</strong>{' '}
+                                    <strong className="text-ink">1. Upload:</strong>{' '}
                                     Drag and drop your video file or click to browse. Supports MP4, WebM, MOV, AVI, and MKV formats up to 500MB.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">2. Trim & Adjust:</strong>{' '}
+                                    <strong className="text-ink">2. Trim & Adjust:</strong>{' '}
                                     Select the portion of video you want to convert. Adjust frame rate and resolution using presets or custom sliders.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">3. Convert & Download:</strong>{' '}
+                                    <strong className="text-ink">3. Convert & Download:</strong>{' '}
                                     Click convert and your GIF is created instantly in your browser. Download with no watermarks.
                                 </p>
                             </div>
                         </div>
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">
                                 Why Use This Tool?
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">100% Private:</strong>{' '}
+                                    <strong className="text-ink">100% Private:</strong>{' '}
                                     Your video never leaves your device. All processing happens directly in your browser using WebAssembly.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">High Quality:</strong>{' '}
+                                    <strong className="text-ink">High Quality:</strong>{' '}
                                     Uses two-pass palette generation for optimal GIF colors, producing sharper results than most online converters.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">No Limits:</strong>{' '}
+                                    <strong className="text-ink">No Limits:</strong>{' '}
                                     No file count limits, no daily caps, no sign-up required. Convert as many videos as you need.
                                 </p>
                             </div>

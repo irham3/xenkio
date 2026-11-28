@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import DataVerifierClient from './client';
-import { ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 
 export const metadata: Metadata = {
     title: 'Data Verifier | Compare & Sync Excel/CSV Data Online',
@@ -46,31 +45,15 @@ export default function DataVerifierPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* Hero Section */}
-            <section className="bg-white border-b border-gray-100">
-                <div className="container mx-auto px-4 py-12 max-w-7xl">
-                    <div className="text-center space-y-4">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary-50 rounded-full text-xs font-medium text-primary-600 mb-2">
-                            <ShieldCheck className="w-4 h-4"  weight="duotone"/>
-                            100% Secure Client-Side Processing
-                        </div>
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            Data Verifier
-                        </h1>
-                        <p className="text-gray-500 max-w-2xl mx-auto">
-                            Paste or upload CSV and Excel data, find differences against one or more reference sheets, and fix them. Perfect for cleaning up Excel sheets, database dumps, or mismatched records.
-                        </p>
-                    </div>
-                </div>
-            </section>
+
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-7xl mt-8">
+            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
                 <DataVerifierClient />
             </section>
         </div>

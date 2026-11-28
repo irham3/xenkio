@@ -66,7 +66,7 @@ export function PdfViewer({ pdfDoc, currentPage, zoom, isFullscreen }: PdfViewer
     return (
         <div
             ref={containerRef}
-            className="overflow-auto bg-gray-100 h-full"
+            className="h-full overflow-auto bg-washi-deep"
             style={{
                 height: isFullscreen ? '100%' : 'calc(100vh - 280px)',
                 minHeight: isFullscreen ? 'auto' : '500px'
@@ -82,7 +82,7 @@ export function PdfViewer({ pdfDoc, currentPage, zoom, isFullscreen }: PdfViewer
                     ref={canvasRef}
                     role="img"
                     aria-label={`Page ${currentPage}`}
-                    className="shadow-2xl rounded-sm bg-white"
+                    className="rounded-sm bg-white shadow-medium"
                     style={{ display: 'block' }}
                 />
             </div>

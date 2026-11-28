@@ -49,13 +49,13 @@ export function TimerClient() {
     });
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mx-auto w-full">
             {/* Left Column: Gear & Presets */}
             <div className="lg:col-span-4 space-y-6">
-                <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                <div className="panel p-6">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-lg font-semibold flex items-center gap-2">
-                            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 text-primary-600 text-sm">1</span>
+                            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">1</span>
                             Configure
                         </h2>
                         <button
@@ -63,7 +63,7 @@ export function TimerClient() {
                             aria-pressed={config.soundEnabled}
                             aria-label="Alarm sound"
                             onClick={() => updateConfig({ soundEnabled: !config.soundEnabled })}
-                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-400 hover:text-primary-600"
+                            className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-washi-deep hover:text-ink"
                             title={config.soundEnabled ? "Disable Alarm" : "Enable Alarm"}
                         >
                             {config.soundEnabled ? <Bell className="w-5 h-5"  weight="duotone"/> : <BellSlash className="w-5 h-5"  weight="duotone"/>}
@@ -73,9 +73,9 @@ export function TimerClient() {
                     <TimerSettings config={config} onChange={updateConfig} />
                 </div>
 
-                <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                <div className="panel p-6">
                     <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 text-primary-600 text-sm">2</span>
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">2</span>
                         Quick Presets
                     </h2>
                     <TimerPresets
@@ -103,23 +103,15 @@ export function TimerClient() {
                         "bg-white p-8 overflow-hidden",
                         isFullscreen
                             ? "flex flex-col justify-center overflow-y-auto"
-                            : "relative rounded-3xl border border-gray-200 shadow-xl",
+                            : "panel relative",
                         isPseudo && "fixed inset-0 z-[100]"
                     )}
                 >
-                    {/* Subtle Background Pattern */}
-                    {!isFullscreen && (
-                        <div className="absolute top-0 right-0 p-8 opacity-5" aria-hidden="true">
-                            <span className="text-9xl font-bold font-mono">
-                                {config.mode === 'countdown' ? 'COUNT' : 'TARGET'}
-                            </span>
-                        </div>
-                    )}
 
                     <button
                         type="button"
                         onClick={toggleFullscreen}
-                        className="absolute top-4 right-4 z-20 p-3 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-gray-100 transition-colors"
+                        className="absolute top-4 right-4 z-20 p-3 rounded-xl text-gray-400 hover:text-primary-600 hover:bg-gray-100 transition-colors"
                         title={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
                         aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     >
@@ -131,7 +123,7 @@ export function TimerClient() {
                     <div className="relative z-10">
                         {config.label && (
                             <div className="text-center mb-4">
-                                <span className="px-4 py-1.5 bg-gray-100 text-gray-600 rounded-full text-sm font-semibold tracking-wide uppercase">
+                                <span className="px-4 py-1.5 bg-gray-100 text-gray-600 rounded-full text-sm font-semibold ">
                                     {config.label}
                                 </span>
                             </div>
@@ -163,8 +155,8 @@ export function TimerClient() {
 
                 {/* Motivation Quote / Info */}
                 <div className="mt-8 text-center text-gray-500 max-w-lg mx-auto">
-                    <p className="italic">&quot;Time is what we want most, but what we use worst.&quot;</p>
-                    <p className="text-xs mt-2 uppercase font-medium tracking-widest">| William Penn</p>
+                    <p>&quot;Time is what we want most, but what we use worst.&quot;</p>
+                    <p className="text-xs mt-2 font-medium ">William Penn</p>
                 </div>
             </div>
         </div>

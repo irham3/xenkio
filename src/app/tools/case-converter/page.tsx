@@ -35,56 +35,42 @@ export default function CaseConverterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Case Converter
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Convert text between uppercase, lowercase, title case, camelCase, and more formats
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <CaseConverterClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Text Case Formats</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Text Case Formats</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Title Case</strong> | Capitalize the first letter of each word.
+                  <strong className="font-semibold text-ink">Title Case</strong> | Capitalize the first letter of each word.
                   Ideal for headings and titles.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Sentence case</strong> | Capitalize the first letter of each sentence and lowercase the rest.
+                  <strong className="font-semibold text-ink">Sentence case</strong> | Capitalize the first letter of each sentence and lowercase the rest.
                   Standard for body text.
                 </p>
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Developer Cases</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Developer Cases</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">camelCase</strong> | Common in JavaScript, Java.
+                  <strong className="font-semibold text-ink">camelCase</strong> | Common in JavaScript, Java.
                   Join words with first letter lowercase.
                 </p>
                 <p>
-                  <strong className="text-gray-800">snake_case</strong> | Common in Python, Ruby.
+                  <strong className="font-semibold text-ink">snake_case</strong> | Common in Python, Ruby.
                   Words separated by underscores. Developer cases convert each line separately.
                 </p>
               </div>

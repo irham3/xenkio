@@ -71,54 +71,41 @@ export default function TimeComplexityCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-3xl pb-16">
+            <section className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
                 <TimeComplexityCalculatorClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
-                    <div className="grid md:grid-cols-2 gap-12">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
+                    <div className="grid gap-10 border-t border-gray-200 pt-12 md:grid-cols-2">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">
                                 What is Time Complexity?
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">Big O Notation</strong> describes
+                                    <strong className="text-ink">Big O Notation</strong> describes
                                     how the running time or memory usage of an algorithm grows relative
                                     to the input size <em>n</em>. It focuses on the dominant term and
                                     ignores constants.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Time complexity</strong> measures
+                                    <strong className="text-ink">Time complexity</strong> measures
                                     the number of operations performed. A single loop is O(n); two nested
                                     loops are O(n²); divide-and-conquer algorithms like binary search are
                                     O(log n).
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Space complexity</strong> measures
+                                    <strong className="text-ink">Space complexity</strong> measures
                                     the additional memory your algorithm uses. Iterative solutions often
                                     need O(1) extra space, while recursive ones use stack space in
                                     proportion to their depth.
@@ -132,7 +119,7 @@ export default function TimeComplexityCalculatorPage() {
                             </div>
                         </div>
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">
                                 How to Use This Tool
                             </h2>
                             <div className="space-y-2 text-sm text-gray-600">
@@ -144,7 +131,7 @@ export default function TimeComplexityCalculatorPage() {
                                     { step: '5', text: 'Expand the reference table to compare all common complexities.' },
                                 ].map((s) => (
                                     <div key={s.step} className="flex items-start gap-3 py-2 border-b border-gray-100 last:border-0">
-                                        <span className="flex-none w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">
+                                        <span className="flex-none w-6 h-6 rounded-full bg-washi-deep text-ink text-xs font-semibold flex items-center justify-center">
                                             {s.step}
                                         </span>
                                         <span>{s.text}</span>

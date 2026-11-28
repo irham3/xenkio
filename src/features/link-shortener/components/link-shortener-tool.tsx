@@ -35,15 +35,15 @@ export function LinkShortenerTool() {
     return (
         <div className="space-y-8">
             {/* Main Input Card */}
-            <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-6">
-                <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <Scissors className="h-5 w-5 text-primary-500"  weight="duotone"/>
+            <div className="panel p-6 md:p-8 space-y-6">
+                <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
+                    <Scissors className="h-5 w-5 text-primary"  weight="duotone"/>
                     Shorten a URL
                 </h2>
 
                 {/* URL Input */}
                 <div className="space-y-2">
-                    <label htmlFor="long-url" className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <label htmlFor="long-url" className="text-xs font-semibold text-gray-600">
                         Long URL <span className="text-red-500">*</span>
                     </label>
                     <div className="flex gap-2">
@@ -54,7 +54,7 @@ export function LinkShortenerTool() {
                             onChange={(e) => setUrl(e.target.value)}
                             onKeyDown={(e) => { if (e.key === 'Enter') shorten(); }}
                             disabled={isLoading}
-                            className="flex-1 h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all disabled:opacity-50"
+                            className="field flex-1 text-sm font-mono disabled:opacity-50"
                             placeholder="https://your-very-long-url.com/path?query=value"
                         />
                     </div>
@@ -62,11 +62,11 @@ export function LinkShortenerTool() {
 
                 {/* Alias */}
                 <div className="space-y-2 sm:max-w-sm">
-                    <label htmlFor="alias" className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                        Custom Alias <span className="text-gray-400 font-normal">(optional)</span>
+                    <label htmlFor="alias" className="text-xs font-semibold text-gray-600">
+                        Custom alias <span className="text-gray-600 font-normal">(optional)</span>
                     </label>
-                    <div className="flex items-center h-10 bg-gray-50 border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-500/20 focus-within:border-primary-400 transition-all">
-                        <span className="px-3 text-xs text-gray-400 font-mono shrink-0">
+                    <div className="flex items-center h-10 bg-gray-50 border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary-400 transition-colors">
+                        <span className="px-3 text-xs text-gray-600 font-mono shrink-0">
                             v.gd/
                         </span>
                         <input
@@ -80,7 +80,7 @@ export function LinkShortenerTool() {
                             maxLength={30}
                         />
                     </div>
-                    <p className="text-xs text-gray-400">5 to 30 characters: letters, numbers, underscore</p>
+                    <p className="text-xs text-gray-600">5 to 30 characters: letters, numbers, underscore</p>
                 </div>
 
                 <p className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
@@ -98,8 +98,8 @@ export function LinkShortenerTool() {
                         onClick={shorten}
                         disabled={isLoading || !state.url.trim()}
                         className={cn(
-                            'h-11 px-6 rounded-xl font-bold text-sm cursor-pointer flex-1 sm:flex-none',
-                            'bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-all'
+                            'h-11 px-6 rounded-xl font-semibold text-sm cursor-pointer flex-1 sm:flex-none',
+                            'bg-ink hover:bg-primary-900 text-white transition-colors'
                         )}
                     >
                         {isLoading ? (
@@ -130,18 +130,18 @@ export function LinkShortenerTool() {
 
                 {/* Success Result */}
                 {state.status === 'success' && state.result && (
-                    <div className="p-4 rounded-xl bg-green-50 border border-green-200 space-y-3">
-                        <div className="flex items-center gap-2 text-green-700">
+                    <div className="p-4 rounded-xl bg-success-50 border border-success-100 space-y-3">
+                        <div className="flex items-center gap-2 text-success-700">
                             <CheckCircle className="h-4 w-4 shrink-0"  weight="duotone"/>
                             <span className="text-sm font-semibold">URL shortened successfully!</span>
                         </div>
-                        <div className="flex items-center gap-2 bg-white rounded-lg border border-green-200 px-3 py-2">
-                            <Link className="h-4 w-4 text-green-600 shrink-0"/>
+                        <div className="flex items-center gap-2 bg-white rounded-lg border border-success-100 px-3 py-2">
+                            <Link className="h-4 w-4 text-success-600 shrink-0"/>
                             <a
                                 href={state.result}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 text-sm font-mono font-semibold text-green-700 hover:underline truncate"
+                                className="flex-1 text-sm font-mono font-semibold text-success-700 hover:underline truncate"
                             >
                                 {state.result}
                             </a>
@@ -153,21 +153,20 @@ export function LinkShortenerTool() {
 
             {/* History */}
             {state.history.length > 0 && (
-                <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-4">
+                <div className="panel p-6 md:p-8 space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                            <Clock className="h-5 w-5 text-primary-500"  weight="duotone"/>
+                        <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
+                            <Clock className="h-5 w-5 text-primary"  weight="duotone"/>
                             History
-                            <span className="text-sm font-normal text-gray-400">({state.history.length})</span>
+                            <span className="text-sm font-normal text-gray-600">({state.history.length})</span>
                         </h2>
                         <Button
                             variant="outline"
-                            size="sm"
                             onClick={clearHistory}
-                            className="rounded-xl border-gray-200 hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-gray-500 cursor-pointer transition-colors"
+                            className="rounded-xl border-gray-200 hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-gray-600 cursor-pointer transition-colors"
                         >
                             <Trash className="h-3.5 w-3.5 mr-1.5"  weight="duotone"/>
-                            Clear All
+                            Clear all
                         </Button>
                     </div>
 
@@ -183,13 +182,13 @@ export function LinkShortenerTool() {
                                             href={item.shortUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-sm font-semibold font-mono text-primary-600 hover:underline"
+                                            className="text-sm font-semibold font-mono text-primary hover:underline"
                                         >
                                             {item.shortUrl}
                                         </a>
-                                        <ArrowSquareOut className="h-3 w-3 text-gray-300 group-hover:text-gray-400 transition-colors"  weight="duotone"/>
+                                        <ArrowSquareOut className="h-3 w-3 text-gray-300 group-hover:text-gray-600 transition-colors"  weight="duotone"/>
                                     </div>
-                                    <p className="text-xs text-gray-400 truncate">
+                                    <p className="text-xs text-gray-600 truncate">
                                         {truncate(item.originalUrl, 70)}
                                     </p>
                                     <p className="text-xs text-gray-300">{formatDate(item.createdAt)}</p>
@@ -217,7 +216,7 @@ export function LinkShortenerTool() {
                 </div>
             )}
 
-            <p className="text-xs text-gray-500 leading-relaxed">
+            <p className="text-xs text-gray-600 leading-relaxed">
                 History is saved only in this browser. Removing an entry here does not remove the short link from v.gd.
             </p>
         </div>

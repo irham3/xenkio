@@ -64,13 +64,13 @@ export function CaseConverterTool() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Case Type Selector */}
-        <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+        <div className="border-b border-gray-200 p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
             <TextT className="w-4 h-4 text-gray-500"  weight="duotone"/>
-            <span className="text-sm font-semibold text-gray-800">
-              Select Case
+            <span className="text-sm font-semibold text-ink">
+              Select case
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -79,12 +79,8 @@ export function CaseConverterTool() {
                 key={option.key}
                 onClick={() => setSelectedCase(option.key)}
                 title={option.example}
-                className={cn(
-                  'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                  selectedCase === option.key
-                    ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800'
-                )}
+                aria-pressed={selectedCase === option.key}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
               >
                 {option.label}
               </button>
@@ -92,25 +88,20 @@ export function CaseConverterTool() {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-0">
+        <div className="grid lg:grid-cols-2">
           {/* Input Panel */}
-          <div className="p-5 border-b md:border-b-0 md:border-r border-gray-100">
-            <div className="flex items-center justify-between mb-3">
+          <div className="min-w-0 border-b border-gray-200 p-4 sm:p-5 lg:border-b-0 lg:border-r">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
               <label
                 htmlFor="case-input"
-                className="text-sm font-semibold text-gray-800"
+                className="text-sm font-semibold text-ink"
               >
                 Input
               </label>
               <button
                 onClick={handleClear}
                 disabled={!input}
-                className={cn(
-                  'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                  input
-                    ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                    : 'text-gray-300 cursor-not-allowed'
-                )}
+                className="btn-secondary gap-1.5 px-4 text-sm"
               >
                 <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                 Clear
@@ -121,21 +112,16 @@ export function CaseConverterTool() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type or paste your text here..."
-              className="w-full h-56 p-3 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all placeholder:text-gray-400"
+              className="field h-64 resize-y text-sm leading-relaxed"
             />
-            <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
               <span>{input.length} characters</span>
               <span>{countWords(input)} words</span>
             </div>
             <button
               onClick={handleConvert}
               disabled={!input.trim()}
-              className={cn(
-                'w-full mt-3 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200',
-                input.trim()
-                  ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
-                  : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-              )}
+              className="btn-primary mt-3 w-full text-sm"
             >
               <Play className="w-4 h-4"  weight="duotone"/>
               Convert
@@ -143,28 +129,21 @@ export function CaseConverterTool() {
           </div>
 
           {/* Output Panel */}
-          <div className="p-5 bg-gray-50/30">
-            <div className="flex items-center justify-between mb-3">
+          <div className="min-w-0 p-4 sm:p-5">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
               <label
                 htmlFor="case-output"
-                className="text-sm font-semibold text-gray-800"
+                className="text-sm font-semibold text-ink"
               >
                 Output
-                <span className="ml-2 text-xs font-normal text-gray-400">
+                <span className="ml-2 text-xs font-normal text-gray-600">
                   {CASE_OPTIONS.find((o) => o.key === selectedCase)?.label}
                 </span>
               </label>
               <button
                 onClick={handleCopy}
                 disabled={!output}
-                className={cn(
-                  'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                  copied
-                    ? 'text-success-600 bg-success-50'
-                    : output
-                      ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                      : 'text-gray-300 cursor-not-allowed'
-                )}
+                className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
               >
                 {copied ? (
                   <Check className="w-3.5 h-3.5"  weight="duotone"/>
@@ -179,9 +158,9 @@ export function CaseConverterTool() {
               value={output}
               readOnly
               placeholder="Converted text will appear here..."
-              className="w-full h-56 p-3 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl resize-none focus:outline-none placeholder:text-gray-400"
+              className="field h-64 resize-y text-sm leading-relaxed bg-washi"
             />
-            <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
               <span>{output.length} characters</span>
               <span>{countWords(output)} words</span>
             </div>

@@ -36,16 +36,17 @@ export function MarkdownHeader({
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100 bg-gray-50/50 shrink-0">
             <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1 p-1 bg-white rounded-lg border border-gray-200">
+                <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full">
                     {VIEW_MODES.map(mode => (
                         <button
                             key={mode.id}
+                            aria-pressed={viewMode === mode.id}
                             onClick={() => setViewMode(mode.id)}
                             className={cn(
-                                "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all cursor-pointer",
+                                "flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition cursor-pointer",
                                 viewMode === mode.id
-                                    ? "bg-primary-100 text-primary-700"
-                                    : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                                    ? "bg-ink text-white"
+                                    : "text-gray-700 hover:bg-white"
                             )}
                         >
                             <mode.icon className="w-3.5 h-3.5" />
@@ -67,7 +68,7 @@ export function MarkdownHeader({
                 {!hideSampleButton && (
                     <button
                         onClick={onLoadSample}
-                        className="px-3 py-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition-all flex items-center gap-1 cursor-pointer"
+                        className="px-3 min-h-11 py-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 rounded-full hover:bg-primary-50 transition flex items-center gap-1 cursor-pointer"
                     >
                         <Sparkle className="w-3 h-3"  weight="duotone"/>
                         Load Sample
@@ -75,7 +76,7 @@ export function MarkdownHeader({
                 )}
                 <button
                     onClick={() => setIsFullscreen(!isFullscreen)}
-                    className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-full text-gray-700 hover:text-ink hover:bg-washi-deep transition cursor-pointer"
                     title={isFullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen"}
                 >
                     {isFullscreen ? <X className="w-4 h-4"  weight="duotone"/> : <ArrowsOut className="w-4 h-4"  weight="duotone"/>}

@@ -119,24 +119,17 @@ export function AsciiTableGeneratorTool() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Data Rows" value={dataRows} />
-        <StatCard label="Columns" value={columnCount} />
-        <StatCard label="Input Chars" value={cellCharacters} />
-        <StatCard label="Output Lines" value={tableOutput ? tableOutput.split('\n').length : 0} />
-      </div>
-
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
-        <div className="p-4 border-b border-gray-100 bg-gray-50/50 space-y-4">
-          <div className="flex items-center gap-2">
+      <div className="panel overflow-hidden">
+        <div className="space-y-4 border-b border-gray-200 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-gray-500" weight="duotone" />
-            <span className="text-sm font-semibold text-gray-800">Table Options</span>
-            <span className="text-xs text-gray-400">
+            <span className="text-sm font-semibold text-ink">Table options</span>
+            <span className="text-xs text-gray-600">
               Detected: {detectedLabel}
             </span>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid gap-4 lg:grid-cols-2">
             <ControlGroup label="Table style">
               {STYLE_OPTIONS.map((option) => (
                 <button
@@ -145,12 +138,7 @@ export function AsciiTableGeneratorTool() {
                   onClick={() => setStyle(option.value)}
                   title={option.hint}
                   aria-pressed={style === option.value}
-                  className={cn(
-                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                    style === option.value
-                      ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800',
-                  )}
+                  className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                 >
                   {option.label}
                 </button>
@@ -165,12 +153,7 @@ export function AsciiTableGeneratorTool() {
                   onClick={() => setDelimiter(option.value)}
                   title={option.hint}
                   aria-pressed={delimiter === option.value}
-                  className={cn(
-                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                    delimiter === option.value
-                      ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800',
-                  )}
+                  className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                 >
                   {option.label}
                 </button>
@@ -185,12 +168,7 @@ export function AsciiTableGeneratorTool() {
                   onClick={() => setAlign(option.value)}
                   title={option.hint}
                   aria-pressed={align === option.value}
-                  className={cn(
-                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                    align === option.value
-                      ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800',
-                  )}
+                  className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                 >
                   {option.label}
                 </button>
@@ -198,10 +176,10 @@ export function AsciiTableGeneratorTool() {
             </ControlGroup>
 
             <div className="space-y-2">
-              <label htmlFor="max-column-width" className="text-xs font-semibold text-gray-500">
+              <label htmlFor="max-column-width" className="block text-sm font-medium text-ink">
                 Max column width
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex min-h-11 flex-wrap items-center gap-2">
                 <input
                   id="max-column-width"
                   type="range"
@@ -210,7 +188,7 @@ export function AsciiTableGeneratorTool() {
                   value={maxColumnWidth}
                   disabled={style === 'markdown'}
                   onChange={(event) => setMaxColumnWidth(Number(event.target.value))}
-                  className="w-32 accent-primary-500 disabled:opacity-40"
+                  className="h-11 w-40 accent-primary disabled:opacity-40"
                 />
                 <span className="text-xs text-gray-600 tabular-nums">
                   {style === 'markdown' ? 'Markdown cells do not wrap' : maxColumnWidth}
@@ -219,7 +197,7 @@ export function AsciiTableGeneratorTool() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap gap-x-6">
             <CheckboxControl
               checked={hasHeader}
               label="First row is header"
@@ -239,17 +217,17 @@ export function AsciiTableGeneratorTool() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-0">
-          <div className="p-5 border-b lg:border-b-0 lg:border-r border-gray-100">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <label htmlFor="ascii-table-input" className="text-sm font-semibold text-gray-800">
-                Input Data
+        <div className="grid lg:grid-cols-2">
+          <div className="min-w-0 border-b border-gray-200 p-4 sm:p-5 lg:border-b-0 lg:border-r">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
+              <label htmlFor="ascii-table-input" className="text-sm font-semibold text-ink">
+                Input data
               </label>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setInput(SAMPLE_INPUT)}
-                  className="px-2.5 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-md hover:bg-gray-50 transition-colors"
+                  className="btn-secondary px-4 text-sm"
                 >
                   Sample
                 </button>
@@ -257,12 +235,7 @@ export function AsciiTableGeneratorTool() {
                   type="button"
                   onClick={handleClear}
                   disabled={!input}
-                  className={cn(
-                    'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                    input
-                      ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                      : 'text-gray-300 cursor-not-allowed',
-                  )}
+                  className="btn-secondary gap-1.5 px-4 text-sm"
                 >
                   <Trash className="w-3.5 h-3.5" weight="duotone" />
                   Clear
@@ -274,20 +247,20 @@ export function AsciiTableGeneratorTool() {
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder="Paste CSV, TSV, semicolon-separated, or pipe-separated data..."
-              className="w-full h-80 p-3 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl resize-y focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all placeholder:text-gray-400 font-mono"
+              className="field h-80 resize-y font-mono text-sm leading-relaxed"
               spellCheck={false}
             />
-            <p className="mt-2 text-xs text-gray-400">
+            <p className="mt-2 text-xs text-gray-600">
               Quoted CSV values and multi-line cells are supported.
             </p>
           </div>
 
-          <div className="p-5 bg-gray-50/30">
-            <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="min-w-0 p-4 sm:p-5">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <GridFour className="w-4 h-4 text-primary-500" weight="duotone" />
-                <label htmlFor="ascii-table-output" className="text-sm font-semibold text-gray-800">
-                  Table Output
+                <GridFour className="w-4 h-4 text-primary" weight="duotone" />
+                <label htmlFor="ascii-table-output" className="text-sm font-semibold text-ink">
+                  Table output
                 </label>
               </div>
               <div className="flex items-center gap-2">
@@ -295,12 +268,7 @@ export function AsciiTableGeneratorTool() {
                   type="button"
                   onClick={handleDownload}
                   disabled={!tableOutput}
-                  className={cn(
-                    'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                    tableOutput
-                      ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                      : 'text-gray-300 cursor-not-allowed',
-                  )}
+                  className="btn-secondary gap-1.5 px-4 text-sm"
                 >
                   <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
                   TXT
@@ -309,14 +277,7 @@ export function AsciiTableGeneratorTool() {
                   type="button"
                   onClick={handleCopy}
                   disabled={!tableOutput}
-                  className={cn(
-                    'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                    copied
-                      ? 'text-success-600 bg-success-50'
-                      : tableOutput
-                        ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                        : 'text-gray-300 cursor-not-allowed',
-                  )}
+                  className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
                 >
                   {copied ? (
                     <Check className="w-3.5 h-3.5" weight="duotone" />
@@ -333,24 +294,31 @@ export function AsciiTableGeneratorTool() {
               readOnly
               wrap="off"
               placeholder="Your ASCII table will appear here..."
-              className="w-full h-80 p-3 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl resize-y focus:outline-none placeholder:text-gray-400 font-mono leading-relaxed"
+              className="field h-80 resize-y bg-washi font-mono text-sm leading-relaxed"
               spellCheck={false}
             />
-            <p className="mt-2 text-xs text-gray-400">
+            <p className="mt-2 text-xs text-gray-600">
               Wide characters and emoji count as two columns, as terminals draw them. Some fonts differ.
             </p>
           </div>
         </div>
       </div>
+
+      <dl className="panel grid grid-cols-2 gap-px overflow-hidden bg-gray-200 md:grid-cols-4">
+        <Stat label="Data rows" value={dataRows} />
+        <Stat label="Columns" value={columnCount} />
+        <Stat label="Input chars" value={cellCharacters} />
+        <Stat label="Output lines" value={tableOutput ? tableOutput.split('\n').length : 0} />
+      </dl>
     </div>
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-4 text-center space-y-1">
-      <div className="text-2xl font-bold text-gray-900 tabular-nums">{value.toLocaleString('en-US')}</div>
-      <div className="text-xs text-gray-500 font-medium">{label}</div>
+    <div className="flex flex-col-reverse gap-0.5 bg-white px-4 py-3">
+      <dt className="text-xs text-gray-600">{label}</dt>
+      <dd className="text-2xl font-semibold tabular-nums text-ink">{value.toLocaleString('en-US')}</dd>
     </div>
   );
 }
@@ -358,7 +326,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
 function ControlGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="space-y-2" role="group" aria-label={label}>
-      <p className="text-xs font-semibold text-gray-500">{label}</p>
+      <p className="block text-sm font-medium text-ink">{label}</p>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
@@ -376,13 +344,13 @@ function CheckboxControl({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="h-4 w-4 rounded border-gray-300 text-primary-500 accent-primary-500"
+        className="h-5 w-5 shrink-0 accent-primary"
       />
       {label}
     </label>

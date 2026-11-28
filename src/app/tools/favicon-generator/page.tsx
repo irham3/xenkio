@@ -56,21 +56,11 @@ export default function FaviconGeneratorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* Tool Header */}
-            <div className="text-center mb-12 animate-slide-up">
-                <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
-                    {tool.title}
-                </h1>
-                <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                    {tool.description}
-                </p>
-            </div>
-
             {/* Feature UI (Client Component) */}
             <FaviconGeneratorClient />
         </div>

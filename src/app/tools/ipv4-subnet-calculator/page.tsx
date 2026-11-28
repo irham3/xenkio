@@ -6,7 +6,7 @@ import Ipv4SubnetCalculatorClient from './client';
 const slug = 'ipv4-subnet-calculator';
 
 export const metadata: Metadata = {
-    title: 'IPv4 Subnet Calculator | CIDR, Netmask, and Host Range Tool',
+    title: 'IPv4 Subnet Calculator for CIDR and Netmasks',
     description:
         'Calculate IPv4 subnets instantly. Convert CIDR to subnet mask, wildcard mask, network address, broadcast address, usable host range, and binary values.',
     keywords: [
@@ -75,35 +75,23 @@ export default function Ipv4SubnetCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            <section className="bg-white">
-                <div className="container mx-auto max-w-5xl px-4 pb-12 pt-16">
-                    <div className="space-y-4 text-center">
-                        <h1 className="text-3xl font-bold tracking-tight text-gray-900 md:text-4xl lg:text-5xl">
-                            {tool.title}
-                        </h1>
-                        <p className="mx-auto max-w-2xl text-lg text-gray-600">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
 
-            <section className="container mx-auto max-w-6xl px-4 pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <Ipv4SubnetCalculatorClient />
             </section>
 
-            <section className="border-t border-gray-200 bg-gray-50">
-                <div className="container mx-auto max-w-4xl px-4 py-16">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="grid gap-12 md:grid-cols-2">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                How IPv4 Subnetting Works
+                            <h2 className="text-xl font-semibold text-ink">
+                                How IPv4 subnetting works
                             </h2>
                             <div className="space-y-3 text-sm leading-relaxed text-gray-600">
                                 <p>
@@ -119,8 +107,8 @@ export default function Ipv4SubnetCalculatorPage() {
                             </div>
                         </div>
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                Common Network Planning Uses
+                            <h2 className="text-xl font-semibold text-ink">
+                                Common network planning uses
                             </h2>
                             <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
                                 <li>Plan LAN, VLAN, VPC, and container network ranges</li>

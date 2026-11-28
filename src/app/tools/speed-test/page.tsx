@@ -77,37 +77,24 @@ export default function SpeedTestPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            Internet Speed Test
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            Measure your download speed, upload speed, ping, and jitter — instantly, right in your browser
-                        </p>
-                    </div>
-                </div>
-            </section>
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <SpeedTestClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="grid lg:grid-cols-2 gap-12">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">What Does a Speed Test Measure?</h2>
+                            <h2 className="text-xl font-semibold text-ink">What does a speed test measure?</h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
                                     An internet speed test measures the performance of your connection between
@@ -123,7 +110,7 @@ export default function SpeedTestPage() {
                         </div>
 
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Understanding the Metrics</h2>
+                            <h2 className="text-xl font-semibold text-ink">Understanding the metrics</h2>
                             <div className="space-y-2 text-sm text-gray-600">
                                 {[
                                     { term: 'Download', desc: 'How fast data travels from the internet to your device (Mbps)' },
@@ -132,7 +119,7 @@ export default function SpeedTestPage() {
                                     { term: 'Jitter', desc: 'Variation in ping over time — lower is more stable (ms)' },
                                 ].map(({ term, desc }) => (
                                     <div key={term} className="flex items-baseline gap-2">
-                                        <span className="inline-block font-bold font-mono text-primary-700 bg-primary-50 px-1.5 rounded text-xs shrink-0">
+                                        <span className="w-20 shrink-0 font-semibold text-ink">
                                             {term}
                                         </span>
                                         <span>{desc}</span>
@@ -143,45 +130,45 @@ export default function SpeedTestPage() {
                     </div>
 
                     <div className="mt-12 pt-8 border-t border-gray-200">
-                        <h2 className="text-xl font-bold text-gray-900 mb-6">Speed Reference Guide</h2>
+                        <h2 className="text-xl font-semibold text-ink mb-6">Speed reference guide</h2>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Streaming Video</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Streaming video</h3>
                                 <p className="text-sm text-gray-600">
                                     HD Netflix requires ~5 Mbps. 4K Ultra HD needs 25 Mbps or more. Live
                                     streaming to platforms like YouTube needs 10+ Mbps upload.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Online Gaming</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Online gaming</h3>
                                 <p className="text-sm text-gray-600">
                                     Gaming needs low ping (under 50 ms) and low jitter more than raw speed.
                                     A 10 Mbps connection with 20 ms ping beats 100 Mbps with 80 ms ping.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Video Calls</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Video calls</h3>
                                 <p className="text-sm text-gray-600">
                                     HD Zoom or Teams calls need around 3 Mbps download and 3 Mbps upload.
                                     Group calls require 10+ Mbps for the best quality.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Working From Home</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Working from home</h3>
                                 <p className="text-sm text-gray-600">
                                     A general guide: 25 Mbps download and 5 Mbps upload is sufficient for
                                     a single remote worker with video calls and cloud apps.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Smart Home / IoT</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Smart home / IoT</h3>
                                 <p className="text-sm text-gray-600">
                                     Each smart device uses a small amount of bandwidth. A household with
                                     many devices should target 100+ Mbps to avoid congestion.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Cloud Backups</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Cloud backups</h3>
                                 <p className="text-sm text-gray-600">
                                     Upload speed is critical for cloud storage. A 50 MB file takes roughly
                                     8 seconds at 50 Mbps upload vs. 80 seconds at 5 Mbps.

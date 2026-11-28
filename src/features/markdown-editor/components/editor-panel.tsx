@@ -30,7 +30,7 @@ export function EditorPanel({
     return (
         <div className="p-5 flex-1 flex flex-col overflow-hidden">
             <div className="flex items-baseline justify-between mb-3 shrink-0">
-                <label htmlFor={id} className="text-sm font-semibold text-gray-800">
+                <label htmlFor={id} className="text-sm font-semibold text-ink">
                     Markdown
                 </label>
                 <span className="text-xs text-gray-400 font-medium tabular-nums">
@@ -46,7 +46,7 @@ export function EditorPanel({
                 placeholder="Start writing your markdown here..."
                 spellCheck={false}
                 className={cn(
-                    "w-full p-4 text-[14px] font-mono leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400 overflow-y-auto",
+                    "w-full p-4 text-[14px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400 overflow-y-auto",
                     heightClass
                 )}
             />
@@ -56,7 +56,7 @@ export function EditorPanel({
                     variant="outline"
                     onClick={onDownload}
                     disabled={!markdown.trim()}
-                    className="h-8 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100 cursor-pointer"
+                    className="h-11 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100 cursor-pointer"
                 >
                     <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
                     Download .md
@@ -65,7 +65,7 @@ export function EditorPanel({
                     value={markdown}
                     size="sm"
                     variant="outline"
-                    className="h-8 gap-1.5 text-xs font-medium border-gray-200"
+                    className="h-11 gap-1.5 text-xs font-medium border-gray-200"
                 />
             </div>
         </div>

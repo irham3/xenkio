@@ -171,7 +171,7 @@ export function MergePdfClient() {
           getRootProps={getRootProps}
           getInputProps={getInputProps}
         />
-        <p role="status" className="text-center text-sm text-gray-500">
+        <p role="status" className="text-center text-sm text-gray-600">
           {pendingLoads > 0 ? "Reading files..." : ""}
         </p>
         {error && <p role="alert" className="text-center text-sm text-red-600">{error}</p>}
@@ -186,22 +186,22 @@ export function MergePdfClient() {
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="w-full max-w-6xl mx-auto space-y-6">
+      <div className="w-full space-y-4">
         {/* Top Bar Info */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <span className="font-medium">{pdfFiles.length}</span>
               <span>file{pdfFiles.length !== 1 ? "s" : ""}</span>
-              <span className="text-gray-300">•</span>
+              <span aria-hidden="true" className="text-gray-300">/</span>
               <span className="font-medium">{totalPages}</span>
               <span>page{totalPages !== 1 ? "s" : ""}</span>
-              <span className="text-gray-300">•</span>
-              <span className="font-medium">{formatSize(totalSize)}</span>
+              <span aria-hidden="true" className="text-gray-300">/</span>
+              <span className="font-mono">{formatSize(totalSize)}</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={clearAll} className="text-gray-500 hover:text-red-600 cursor-pointer">
+            <Button variant="ghost" size="sm" onClick={clearAll} className="h-11 text-gray-600 hover:text-red-600">
               <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
               Clear all
             </Button>
@@ -212,8 +212,8 @@ export function MergePdfClient() {
           <div
             {...getRootProps()}
             className={cn(
-              "lg:col-span-3 min-h-100 rounded-2xl border-2 border-dashed p-6 transition-colors relative",
-              isDragActive ? "border-primary-500 bg-primary-50/50" : "border-transparent bg-gray-50/50"
+              "relative min-h-100 rounded-3xl border-2 border-dashed p-4 transition-colors sm:p-6 lg:col-span-3",
+              isDragActive ? "border-primary bg-primary-50" : "border-gray-300"
             )}
           >
             <input {...getInputProps()} />
@@ -234,13 +234,11 @@ export function MergePdfClient() {
                 {/* Add More Card */}
                 <motion.button
                   type="button"
-                  className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] bg-white/60 rounded-xl border-2 border-dashed border-gray-200 p-4 cursor-pointer hover:border-primary-300 hover:bg-primary-50/30 transition-all duration-200 flex flex-col items-center justify-center text-center min-h-50"
+                  className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] dropzone p-4 cursor-pointer flex flex-col items-center justify-center text-center min-h-50"
                   onClick={open}
                 >
-                  <span className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                    <Plus className="w-6 h-6 text-gray-400"  weight="duotone"/>
-                  </span>
-                  <span className="text-sm text-gray-500 font-medium">Add PDF</span>
+                  <Plus className="mb-2 size-7 text-primary" weight="duotone"/>
+                  <span className="text-sm font-medium text-ink">Add PDF</span>
                 </motion.button>
               </div>
             </SortableContext>
@@ -260,7 +258,7 @@ export function MergePdfClient() {
 
             {isDragActive && (
               <div className="absolute inset-0 flex items-center justify-center bg-primary-50/90 rounded-2xl z-20">
-                <p className="text-lg font-medium text-primary-600">Drop PDFs here to add</p>
+                <p className="text-lg font-semibold text-primary">Drop PDFs here to add</p>
               </div>
             )}
           </div>

@@ -54,18 +54,18 @@ export function InvoiceGenerator() {
     return (
         <div className="w-full">
             {/* Action Bar - Sticky */}
-            <div className="sticky top-20 z-30 bg-white/80 backdrop-blur-sm border-b border-gray-100 -mx-4 px-4 py-4 mb-6 shadow-sm">
+            <div className="panel z-30 mb-4 p-4 sm:sticky sm:top-20">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-lg font-bold text-gray-900">Create Your Invoice</h2>
-                        <p className="text-sm text-gray-500">Your draft is saved in this browser</p>
+                        <h2 className="text-lg font-semibold text-ink">Create your invoice</h2>
+                        <p className="text-sm text-gray-600">Your draft is saved in this browser</p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
                         {/* Mobile Preview Toggle */}
                         <button
                             onClick={() => setShowMobilePreview(!showMobilePreview)}
                             aria-expanded={showMobilePreview}
-                            className="lg:hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
+                            className="btn-secondary cursor-pointer text-sm lg:hidden"
                         >
                             <Eye className="w-4 h-4"  weight="duotone"/>
                             Preview
@@ -74,7 +74,6 @@ export function InvoiceGenerator() {
                         <Button
                             onClick={handleDownloadPDF}
                             disabled={isGenerating}
-                            className="bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-all"
                         >
                             <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
                             {isGenerating ? 'Generating...' : 'Download PDF'}
@@ -82,7 +81,6 @@ export function InvoiceGenerator() {
                         <Button
                             onClick={handleReset}
                             variant="outline"
-                            className="border-gray-300 hover:bg-gray-50"
                         >
                             <ArrowCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
                             Reset
@@ -93,8 +91,8 @@ export function InvoiceGenerator() {
 
             {/* Mobile Preview - Collapsible */}
             {showMobilePreview && (
-                <div className="lg:hidden mb-6 bg-gray-50 rounded-2xl p-4 border border-gray-200">
-                    <h3 className="font-semibold text-gray-900 mb-3">Live Preview</h3>
+                <div className="mb-4 rounded-2xl border border-gray-200 bg-washi-deep p-3 lg:hidden">
+                    <h2 className="mb-3 font-semibold text-ink">Live preview</h2>
                     <div className="overflow-auto max-h-[60vh]">
                         <InvoicePreview
                             invoiceData={invoiceData}
@@ -106,9 +104,9 @@ export function InvoiceGenerator() {
             )}
 
             {/* Main Layout */}
-            <div className="grid lg:grid-cols-5 gap-8">
+            <div className="grid gap-4 lg:grid-cols-5">
                 {/* Form Section - 3 columns */}
-                <div className="lg:col-span-3 space-y-6">
+                <div className="min-w-0 space-y-4 lg:col-span-3">
                     <InvoiceForm
                         invoiceData={invoiceData}
                         setInvoiceNumber={setInvoiceNumber}
@@ -129,20 +127,16 @@ export function InvoiceGenerator() {
                 {/* Preview Section - 2 columns - Desktop only */}
                 <div className="hidden lg:block lg:col-span-2">
                     <div className="sticky top-40">
-                        <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
-                            <div className="p-4 border-b border-gray-100 bg-linear-to-r from-gray-50 to-white">
+                        <div className="panel overflow-hidden">
+                            <div className="border-b border-gray-200 p-4">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h3 className="font-semibold text-gray-900">Live Preview</h3>
-                                        <p className="text-xs text-gray-500 mt-0.5">The PDF uses a simpler layout with the same details</p>
+                                        <h2 className="font-semibold text-ink">Live preview</h2>
+                                        <p className="text-xs text-gray-600 mt-0.5">The PDF uses a simpler layout with the same details</p>
                                     </div>
-                                    <div
-                                        className="w-3 h-3 rounded-full animate-pulse"
-                                        style={{ backgroundColor: activeColors.primary }}
-                                    />
                                 </div>
                             </div>
-                            <div className="p-4 bg-gray-100/50 overflow-auto max-h-[calc(100vh-220px)]">
+                            <div className="overflow-auto bg-washi-deep p-4 max-h-[calc(100vh-220px)]">
                                 <div className="transform scale-[0.85] origin-top">
                                     <InvoicePreview
                                         invoiceData={invoiceData}
@@ -157,27 +151,15 @@ export function InvoiceGenerator() {
             </div>
 
             {/* Quick Tips */}
-            <div className="mt-12 p-6 bg-linear-to-r from-primary-50 to-blue-50 rounded-2xl border border-primary-100">
-                <h3 className="font-semibold text-primary-900 mb-3">Tips</h3>
-                <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-primary-800">
-                    <li className="flex items-start gap-2">
-                        <span className="text-primary-500 mt-0.5">•</span>
-                        <span>Upload your company logo for a professional look</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                        <span className="text-primary-500 mt-0.5">•</span>
-                        <span>Use custom colors to match your brand identity</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                        <span className="text-primary-500 mt-0.5">•</span>
-                        <span>Add bank details for easy client payments</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                        <span className="text-primary-500 mt-0.5">•</span>
-                        <span>Latin text stays searchable in the PDF; other scripts are added as images</span>
-                    </li>
+            <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-8">
+                <h2 className="text-xl font-semibold tracking-tight text-ink">Tips</h2>
+                <ul className="grid list-disc gap-x-8 gap-y-2 pl-5 text-sm marker:text-primary sm:grid-cols-2">
+                    <li>Upload your company logo for a professional look</li>
+                    <li>Use custom colors to match your brand identity</li>
+                    <li>Add bank details for easy client payments</li>
+                    <li>Latin text stays searchable in the PDF; other scripts are added as images</li>
                 </ul>
-            </div>
+            </section>
         </div>
     );
 }

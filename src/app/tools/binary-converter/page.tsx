@@ -56,37 +56,24 @@ export default function BinaryConverterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Binary Converter
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Convert text into binary byte groups, then decode binary back to readable text.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <BinaryConverterClient />
       </section>
 
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
+      <section className="border-t border-gray-200">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
           <div className="grid lg:grid-cols-2 gap-12">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">What is Binary Code?</h2>
+              <h2 className="text-xl font-semibold text-ink">What is Binary Code?</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Binary code</strong> represents data with
+                  <strong className="text-ink">Binary code</strong> represents data with
                   only 0s and 1s. Text is encoded into bytes, and each byte can be shown as an
                   8-bit binary group such as <code className="bg-gray-100 px-1 rounded text-xs">01000001</code>.
                 </p>
@@ -98,19 +85,19 @@ export default function BinaryConverterPage() {
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
+              <h2 className="text-xl font-semibold text-ink">How to Use</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Text to Binary</strong> converts your input
+                  <strong className="text-ink">Text to Binary</strong> converts your input
                   to 8-bit binary groups with a space, dash, or no separator between bytes.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Binary to Text</strong> accepts
+                  <strong className="text-ink">Binary to Text</strong> accepts
                   space-separated, dash-separated, newline-separated, or continuous binary and
                   decodes it back to UTF-8 text.
                 </p>
                 <p>
-                  Use the <strong className="text-gray-800">Swap</strong> button to run the
+                  Use the <strong className="text-ink">Swap</strong> button to run the
                   output back through the reverse conversion.
                 </p>
               </div>

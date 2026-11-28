@@ -65,21 +65,12 @@ export default function SitemapGeneratorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Sitemap Generator
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Build a valid XML sitemap for your website in seconds. Add your page paths,
-                    customize SEO hints, and export a ready-to-upload sitemap.xml file.
-                </p>
-            </div>
 
             <SitemapGeneratorClient />
         </div>

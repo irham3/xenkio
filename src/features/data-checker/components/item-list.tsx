@@ -64,7 +64,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                         aria-label="Search items"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-100 outline-none transition-all"
+                        className="field pl-8 text-sm"
                     />
                 </div>
                 <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
@@ -74,10 +74,10 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                             onClick={() => setStatusFilter(s)}
                             aria-pressed={statusFilter === s}
                             className={cn(
-                                "whitespace-nowrap px-2 py-1 text-[10px] font-medium rounded-md border transition-all",
+                                "min-h-11 whitespace-nowrap px-3 text-xs font-medium rounded-full border transition-colors",
                                 statusFilter === s
-                                    ? "bg-primary-50 text-primary-700 border-primary-200"
-                                    : "bg-white text-gray-500 border-gray-100 hover:bg-gray-50"
+                                    ? "bg-ink text-white border-ink"
+                                    : "bg-white text-gray-600 border-gray-300 hover:bg-washi-deep"
                             )}
                         >
                             {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -94,7 +94,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 onClick={() => onGoToIndex(row.originalIndex)}
                                 aria-current={row.originalIndex === currentIndex}
                                 className={cn(
-                                    "w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-left transition-all duration-200 border relative",
+                                    "w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-left transition duration-200 border relative",
                                     row.originalIndex === currentIndex
                                         ? "bg-primary-50 border-primary-200 shadow-sm ring-1 ring-primary-100"
                                         : "bg-white/50 border-transparent hover:border-gray-200 hover:bg-white",
@@ -107,15 +107,15 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-500 rounded-r-full" />
                                 )}
 
-                                <span className="flex items-center justify-center w-6 h-6 rounded-full group-hover:bg-white/80 transition-all shrink-0">
+                                <span className="flex items-center justify-center w-6 h-6 rounded-full group-hover:bg-white/80 transition shrink-0">
                                     <StatusDot status={row.status} />
                                     <span className="sr-only">{row.status}</span>
                                 </span>
 
-                                <span className="text-[10px] font-mono text-gray-400 min-w-4.5 tabular-nums">{row.originalIndex + 1}</span>
+                                <span className="text-xs font-mono text-gray-400 min-w-4.5 tabular-nums">{row.originalIndex + 1}</span>
                                 <span className={cn(
                                     "text-sm truncate flex-1",
-                                    row.originalIndex === currentIndex ? "font-bold text-gray-900" : "text-gray-600",
+                                    row.originalIndex === currentIndex ? "font-semibold text-ink" : "text-gray-600",
                                 )}>
                                     {row.value}
                                 </span>
@@ -128,17 +128,17 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 )}
 
                                 {row.comment && (
-                                    <span title={row.comment} className="text-[9px] px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full font-bold shrink-0 shadow-sm border border-red-200">
+                                    <span title={row.comment} className="text-xs px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full font-semibold shrink-0 shadow-sm border border-red-200">
                                         !
                                     </span>
                                 )}
                             </button>
 
                             {/* Hover Quick Actions */}
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto flex items-center gap-1 bg-white/90 backdrop-blur-sm px-1 py-1 rounded-md shadow-sm border border-gray-100 transition-all">
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto flex items-center gap-1 bg-white/90 px-1 py-1 rounded-xl shadow-sm border border-gray-100 transition">
                                 <button
                                     onClick={() => onSetRowStatus(row.id, 'valid')}
-                                    className="p-1 text-emerald-500 hover:bg-emerald-50 rounded"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full text-emerald-600 hover:bg-emerald-50"
                                     title="Mark Valid"
                                     aria-label={`Mark item ${row.originalIndex + 1} valid`}
                                 >
@@ -146,7 +146,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 </button>
                                 <button
                                     onClick={() => onSetRowStatus(row.id, 'invalid', 'Quick Reject')}
-                                    className="p-1 text-red-500 hover:bg-red-50 rounded"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full text-red-600 hover:bg-red-50"
                                     title="Mark Invalid"
                                     aria-label={`Mark item ${row.originalIndex + 1} invalid`}
                                 >
@@ -162,7 +162,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                 )}
             </div>
             {filteredRows.length > WINDOW_SIZE && (
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs text-gray-500">
                     Showing {windowStart + 1} to {windowStart + visibleRows.length} of {filteredRows.length}. Search to narrow the list.
                 </p>
             )}

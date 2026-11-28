@@ -29,10 +29,10 @@ export function VoiceSelector({
     if (displayVoices.length === 0) {
         return (
             <div className="w-full">
-                <label className="text-sm font-medium mb-1.5 block">
+                <label className="mb-1.5 block text-sm font-medium text-ink">
                     Voice
                 </label>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-gray-600">
                     No voices available. Your browser will use the default voice.
                 </p>
             </div>
@@ -41,7 +41,7 @@ export function VoiceSelector({
 
     return (
         <div className="w-full">
-            <label id="tts-voice-label" className="text-sm font-medium mb-1.5 block">
+            <label id="tts-voice-label" className="mb-1.5 block text-sm font-medium text-ink">
                 Voice
             </label>
             <Select
@@ -52,10 +52,10 @@ export function VoiceSelector({
                 }}
                 disabled={disabled}
             >
-                <SelectTrigger className="bg-background" aria-labelledby="tts-voice-label">
+                <SelectTrigger className="h-11 rounded-xl border-gray-300 bg-white text-ink" aria-labelledby="tts-voice-label">
                     <SelectValue placeholder="Default voice" />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-slate-950 border shadow-xl z-[100] min-w-[200px] max-h-[300px]">
+                <SelectContent className="z-[100] max-h-[300px] min-w-[200px] border bg-white text-ink shadow-medium">
                     {displayVoices.map((voice) => (
                         <SelectItem key={voice.voiceURI} value={voice.voiceURI}>
                             {voice.name}

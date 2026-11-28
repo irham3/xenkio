@@ -106,7 +106,7 @@ export function SvgOptimizer() {
   return (
     <div className="w-full">
       {/* Main Tool Area */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         <div className="grid lg:grid-cols-2 gap-0">
 
           {/* LEFT PANEL: Input & Options */}
@@ -115,7 +115,7 @@ export function SvgOptimizer() {
             {/* SVG Input */}
             <div className="space-y-2">
               <div className="flex items-baseline justify-between">
-                <Label htmlFor="svg-input" className="text-sm font-semibold text-gray-800">
+                <Label htmlFor="svg-input" className="text-sm font-semibold text-ink">
                   SVG Input
                 </Label>
                 <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ export function SvgOptimizer() {
                   <button
                     type="button"
                     onClick={() => { updateSvg(SAMPLE_SVG); setFileName('sample'); }}
-                    className="text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors cursor-pointer"
+                    className="min-h-11 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors cursor-pointer"
                   >
                     Sample
                   </button>
@@ -143,7 +143,7 @@ export function SvgOptimizer() {
                 }}
                 placeholder="Paste SVG code or drop a file here"
                 spellCheck={false}
-                className="w-full min-h-[220px] lg:min-h-[280px] p-4 text-[13px] font-mono leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400"
+                className="w-full min-h-[220px] lg:min-h-[280px] p-4 text-[13px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400"
               />
             </div>
 
@@ -162,7 +162,7 @@ export function SvgOptimizer() {
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary-600 transition-colors"
+                className="flex min-h-11 items-center gap-2 text-sm text-gray-600 hover:text-primary-600 transition-colors"
               >
                 <UploadSimple className="w-4 h-4" />
                 Upload SVG file
@@ -184,7 +184,7 @@ export function SvgOptimizer() {
                   aria-label="Multipass"
                   onClick={toggleMultipass}
                   className={cn(
-                    'relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2',
+                    'relative inline-flex h-5 w-9 shrink-0 items-center after:absolute after:-inset-3 rounded-full transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2',
                     multipass ? 'bg-primary-600' : 'bg-gray-200'
                   )}
                 >
@@ -203,7 +203,7 @@ export function SvgOptimizer() {
                   type="button"
                   aria-expanded={showPlugins}
                   onClick={() => setShowPlugins((v) => !v)}
-                  className="flex items-center justify-between w-full text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors"
+                  className="flex min-h-11 items-center justify-between w-full text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors"
                 >
                   <span className="flex items-center gap-2">
                     Plugins
@@ -232,14 +232,14 @@ export function SvgOptimizer() {
                         <div className="flex gap-2">
                           <button
                             onClick={() => setAllPlugins(true)}
-                            className="text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
+                            className="min-h-11 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                           >
                             Enable All
                           </button>
                           <span className="text-gray-300">·</span>
                           <button
                             onClick={() => setAllPlugins(false)}
-                            className="text-xs text-gray-500 hover:text-gray-700 font-medium transition-colors"
+                            className="min-h-11 text-xs text-gray-700 hover:text-ink font-medium transition-colors"
                           >
                             Disable All
                           </button>
@@ -260,7 +260,7 @@ export function SvgOptimizer() {
                                 <p className="text-xs font-medium text-gray-700 group-hover:text-primary-600 transition-colors leading-tight">
                                   {plugin.label}
                                 </p>
-                                <p className="text-[11px] text-gray-400 leading-tight mt-0.5">
+                                <p className="text-xs text-gray-400 leading-tight mt-0.5">
                                   {plugin.description}
                                 </p>
                               </div>
@@ -279,7 +279,7 @@ export function SvgOptimizer() {
               <Button
                 onClick={optimize}
                 disabled={isProcessing || !svg.trim()}
-                className="flex-1 bg-primary-600 hover:bg-primary-700 text-white shadow-sm"
+                className="flex-1 bg-ink hover:bg-primary-900 text-white"
               >
                 <Lightning className="w-4 h-4 mr-2" aria-hidden />
                 {isProcessing ? 'Optimizing...' : 'Optimize SVG'}
@@ -288,7 +288,7 @@ export function SvgOptimizer() {
                 variant="outline"
                 size="sm"
                 onClick={reset}
-                className="h-9 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100"
+                className="h-11 gap-1.5 text-xs font-medium"
               >
                 <ArrowCounterClockwise className="w-3.5 h-3.5" />
                 Reset
@@ -307,10 +307,10 @@ export function SvgOptimizer() {
                     aria-pressed={previewTab === 'code'}
                     onClick={() => setPreviewTab('code')}
                     className={cn(
-                      'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200',
+                      'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition duration-200',
                       previewTab === 'code'
-                        ? 'bg-white text-primary-600 shadow-sm border border-gray-100'
-                        : 'text-gray-500 hover:text-gray-700'
+                        ? 'bg-ink text-white'
+                        : 'text-gray-700 hover:text-ink'
                     )}
                   >
                     <Code className="w-3.5 h-3.5" />
@@ -320,10 +320,10 @@ export function SvgOptimizer() {
                     aria-pressed={previewTab === 'preview'}
                     onClick={() => setPreviewTab('preview')}
                     className={cn(
-                      'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200',
+                      'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition duration-200',
                       previewTab === 'preview'
-                        ? 'bg-white text-primary-600 shadow-sm border border-gray-100'
-                        : 'text-gray-500 hover:text-gray-700'
+                        ? 'bg-ink text-white'
+                        : 'text-gray-700 hover:text-ink'
                     )}
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -334,11 +334,11 @@ export function SvgOptimizer() {
                 <div className="flex items-center gap-2">
                   {success && (
                     <>
-                      <span className="text-[11px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
                         {success.executionTime.toFixed(1)} ms
                       </span>
                       <span className={cn(
-                        'text-[11px] font-medium px-2 py-0.5 rounded-full',
+                        'text-xs font-medium px-2 py-0.5 rounded-full',
                         success.resultSize < success.originalSize
                           ? 'text-success-600 bg-success-50'
                           : 'text-gray-600 bg-gray-100'
@@ -367,7 +367,7 @@ export function SvgOptimizer() {
                         className={cn(
                           'w-full h-full min-h-[280px] max-h-[560px] p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto whitespace-pre-wrap break-all',
                           failure
-                            ? 'bg-error-50 border-error-200 text-error-600'
+                            ? 'bg-error-50 border-red-200 text-error-600'
                             : success
                               ? 'bg-white border-gray-200 text-gray-700 shadow-sm pt-14'
                               : 'bg-white/50 border-dashed border-gray-200 text-gray-500'
@@ -375,7 +375,7 @@ export function SvgOptimizer() {
                       >
                         {failure ? (
                           <div className="flex flex-col items-center justify-center h-full gap-2 whitespace-normal">
-                            <WarningCircle className="w-8 h-8 text-error-400 mb-2" aria-hidden />
+                            <WarningCircle className="w-8 h-8 text-red-400 mb-2" aria-hidden />
                             <p className="font-semibold font-sans">Optimization failed</p>
                             <p className="text-xs font-sans">{failure}</p>
                           </div>
@@ -395,7 +395,7 @@ export function SvgOptimizer() {
                             size="sm"
                             variant="outline"
                             onClick={handleDownload}
-                            className="h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition-all"
+                            className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition"
                           >
                             <DownloadSimple className="w-3.5 h-3.5" />
                             Download
@@ -405,7 +405,7 @@ export function SvgOptimizer() {
                             variant="outline"
                             onClick={handleCopy}
                             className={cn(
-                              'h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-all',
+                              'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
                               copied && 'text-success-600 border-success-500 bg-success-50'
                             )}
                           >
@@ -428,11 +428,11 @@ export function SvgOptimizer() {
                         {success ? (
                           <div className="grid grid-cols-2 h-full divide-x divide-gray-100">
                             <div className="p-4 flex flex-col items-center gap-3">
-                              <p className="text-[11px] font-semibold text-gray-500">Before</p>
+                              <p className="text-xs font-semibold text-gray-500">Before</p>
                               <SvgImage key={originalPreviewUrl} src={originalPreviewUrl} label="Original SVG preview" />
                             </div>
                             <div className="p-4 flex flex-col items-center gap-3">
-                              <p className="text-[11px] font-semibold text-primary-600">After</p>
+                              <p className="text-xs font-semibold text-primary-600">After</p>
                               <SvgImage key={outputPreviewUrl} src={outputPreviewUrl} label="Optimized SVG preview" />
                             </div>
                           </div>
@@ -457,7 +457,7 @@ export function SvgOptimizer() {
                 <div className="pt-4 border-t border-gray-100">
                   <div className="grid grid-cols-4 gap-4">
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">
+                      <p className="text-xs text-gray-400 font-medium mb-1">
                         Original
                       </p>
                       <p className="text-sm font-semibold text-gray-700">
@@ -465,7 +465,7 @@ export function SvgOptimizer() {
                       </p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">
+                      <p className="text-xs text-gray-400 font-medium mb-1">
                         Optimized
                       </p>
                       <p className="text-sm font-semibold text-primary-600">
@@ -473,7 +473,7 @@ export function SvgOptimizer() {
                       </p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">
+                      <p className="text-xs text-gray-400 font-medium mb-1">
                         Difference
                       </p>
                       <p className="text-sm font-semibold text-success-600">
@@ -481,7 +481,7 @@ export function SvgOptimizer() {
                       </p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">
+                      <p className="text-xs text-gray-400 font-medium mb-1">
                         Change
                       </p>
                       <p className="text-sm font-semibold text-success-600">

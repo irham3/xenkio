@@ -27,7 +27,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
     ];
 
     // Explicitly define text/hover colors for better visibility
-    const textColor = isWhite ? 'text-white' : 'text-slate-900';
+    const textColor = isWhite ? 'text-white' : 'text-ink';
     const bgHover = isWhite ? 'hover:bg-white/10' : 'hover:bg-black/5';
 
     const copy = async (text: string) => {
@@ -60,7 +60,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
 
     return (
         <div
-            className="group relative flex-1 flex flex-col items-center justify-center min-h-30 md:min-h-0 transition-all duration-500 ease-in-out hover:flex-2"
+            className="group relative min-w-0 flex-1 flex flex-col items-center justify-center min-h-30 md:min-h-0 transition duration-500 ease-in-out hover:flex-2"
             style={{ backgroundColor: color.hex }}
         >
             {/* Overlay for visual depth */}
@@ -68,7 +68,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
 
             {/* Main Controls */}
             <div className={cn(
-                "flex flex-col items-center gap-6 transition-all duration-300 transform",
+                "flex flex-col items-center gap-6 transition-colors duration-300 transform",
                 "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:translate-y-4 md:group-hover:translate-y-0 md:group-focus-within:translate-y-0",
                 textColor
             )}>
@@ -80,7 +80,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className={cn("rounded-full h-10 w-10 transition-all hover:scale-110", bgHover, textColor)}
+                                    className={cn("rounded-full h-11 w-11 transition", bgHover, textColor)}
                                     onClick={(e) => { e.stopPropagation(); onToggleLock(color.id); }}
                                     aria-label={`Lock ${color.hex}`}
                                     aria-pressed={color.locked}
@@ -95,7 +95,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <Button variant="ghost" size="icon" className={cn("rounded-full h-10 w-10", bgHover, textColor)} onClick={handleCopyRGB} title="Copy RGB" aria-label={`Copy RGB of ${color.hex}`}>
+                                <Button variant="ghost" size="icon" className={cn("rounded-full h-11 w-11", bgHover, textColor)} onClick={handleCopyRGB} title="Copy RGB" aria-label={`Copy RGB of ${color.hex}`}>
                                     <Hash className="w-5 h-5" />
                                 </Button>
                             </TooltipTrigger>
@@ -106,7 +106,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <Button variant="ghost" size="icon" className={cn("rounded-full h-10 w-10", bgHover, textColor)} onClick={() => void copy(color.hex)} title="Copy HEX" aria-label={`Copy ${color.hex}`}>
+                                <Button variant="ghost" size="icon" className={cn("rounded-full h-11 w-11", bgHover, textColor)} onClick={() => void copy(color.hex)} title="Copy HEX" aria-label={`Copy ${color.hex}`}>
                                     <Copy className="w-5 h-5"  weight="duotone"/>
                                 </Button>
                             </TooltipTrigger>
@@ -117,8 +117,8 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
 
                 {/* Hex Code Area & Input */}
                 <div className="flex flex-col items-center gap-1 group/hex relative">
-                    <div className="flex items-center gap-1.5 relative px-2 py-1 rounded-lg bg-black/5 backdrop-blur-sm border border-black/5">
-                        <span className="text-xl md:text-2xl font-black opacity-30 pointer-events-none pr-1">#</span>
+                    <div className="flex items-center gap-1.5 relative px-2 py-1 rounded-lg bg-black/5 border border-black/5">
+                        <span className="text-xl md:text-2xl font-semibold opacity-30 pointer-events-none pr-1">#</span>
                         <input
                             type="text"
                             value={draft ?? color.hex.replace('#', '')}
@@ -128,7 +128,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                             onKeyDown={(e) => { if (e.key === 'Enter') commitDraft(); }}
                             aria-label={`HEX value of ${color.hex}`}
                             spellCheck={false}
-                            className="text-2xl md:text-3xl font-black uppercase tracking-tighter font-mono bg-transparent border-none focus:outline-none focus-visible:ring-2 focus-visible:ring-current rounded w-[6ch] text-center transition-transform hover:scale-105"
+                            className="text-2xl font-semibold uppercase tracking-tighter font-mono bg-transparent border-none focus:outline-none focus-visible:ring-2 focus-visible:ring-current rounded w-[6ch] text-center"
                         />
                         <label className="cursor-pointer ml-1 p-1 hover:bg-black/10 rounded-full transition-colors relative flex items-center justify-center w-6 h-6 border border-black/10 focus-within:ring-2 focus-within:ring-current">
                             <input
@@ -141,14 +141,14 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                             <div className="w-4 h-4 rounded-full" style={{ backgroundColor: color.hex }} />
                         </label>
                     </div>
-                    <div className={cn("h-1 w-0 group-hover/hex:w-full transition-all duration-300 rounded-full", isWhite ? "bg-white" : "bg-black")} />
-                    <span className="text-[8px] font-bold opacity-0 group-hover/hex:opacity-60 transition-opacity uppercase tracking-[0.2em] mt-2">Manual Input</span>
+                    <div className={cn("h-1 w-0 group-hover/hex:w-full transition duration-300 rounded-full", isWhite ? "bg-white" : "bg-black")} />
+                    <span className="text-xs font-semibold opacity-0 group-hover/hex:opacity-60 transition-opacity mt-2">Manual input</span>
                 </div>
 
                 {/* Accessibility Indicators (WCAG Contrast) */}
-                <div className="flex flex-col items-center gap-2 px-4 py-2 rounded-2xl bg-black/5 backdrop-blur-sm group/acc">
-                    <span className="text-[8px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1 opacity-60">Text Readability</span>
-                    <div className="flex items-center gap-4 text-[10px] uppercase font-bold tracking-widest opacity-80">
+                <div className="flex flex-col items-center gap-2 px-4 py-2 rounded-2xl bg-black/5 group/acc">
+                    <span className={cn("text-xs font-semibold mb-1 opacity-80", textColor)}>Text readability</span>
+                    <div className={cn("flex items-center gap-4 text-xs font-semibold", textColor)}>
                         {contrasts.map(({ name, ratio, dot }) => (
                             <div key={name} className="flex flex-col items-center gap-0.5" title={`Contrast ratio with ${name} text`}>
                                 <div className="flex items-center gap-1">
@@ -156,7 +156,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                     <span className="sr-only">{name} text</span>
                                     <span>{formatRatio(ratio)}:1</span>
                                 </div>
-                                <span className={cn("text-[8px] px-1 rounded bg-white", ratio >= 4.5 ? "text-green-700" : "text-red-700")}>
+                                <span className={cn("text-xs px-1 rounded bg-white", ratio >= 4.5 ? "text-success-700" : "text-red-700")}>
                                     {ratio >= 4.5 ? 'PASS' : 'FAIL'}
                                 </span>
                             </div>
@@ -171,7 +171,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                 textColor
             )}>
                 {color.locked && <Lock className="w-4 h-4 mb-2 opacity-60"  weight="duotone"/>}
-                <span className="text-sm font-bold opacity-40 uppercase tracking-widest">{color.hex}</span>
+                <span className="text-sm font-semibold opacity-40">{color.hex}</span>
             </div>
         </div>
     );

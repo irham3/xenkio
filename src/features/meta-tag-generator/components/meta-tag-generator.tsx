@@ -23,13 +23,13 @@ import {
 import { CollapsibleCard, SelectField, TextAreaField, TextField } from './form-fields';
 import { Previews } from './previews';
 
-const ICON_CLASS = 'h-5 w-5 text-primary-500';
+const ICON_CLASS = 'h-5 w-5 text-primary';
 const toOption = (value: string) => ({ value, label: value });
 
 function CharCounter({ count, status, label }: { count: number; status: LengthStatus; label: string }) {
     if (count === 0) return null;
     const colors = {
-        good: 'text-green-700 bg-green-50',
+        good: 'text-success-700 bg-success-50',
         warning: 'text-amber-700 bg-amber-50',
         danger: 'text-red-700 bg-red-50',
     };
@@ -42,7 +42,7 @@ function CharCounter({ count, status, label }: { count: number; status: LengthSt
 
 function LimitCounter({ value, max }: { value: string; max: number }) {
     return (
-        <span className={cn('text-xs tabular-nums', value.length > max ? 'text-red-700 font-semibold' : 'text-gray-500')}>
+        <span className={cn('text-xs tabular-nums', value.length > max ? 'text-red-700 font-semibold' : 'text-gray-600')}>
             {value.length}/{max}
         </span>
     );
@@ -72,10 +72,10 @@ export function MetaTagGenerator() {
     return (
         <div className="w-full space-y-8">
             {/* Presets */}
-            <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <Sparkle className="h-4 w-4 text-primary-500" weight="duotone" />
-                    Quick Presets
+            <div className="panel p-6 md:p-8">
+                <h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                    <Sparkle className="h-4 w-4 text-primary" weight="duotone" />
+                    Quick presets
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     {PRESETS.map((preset) => (
@@ -83,12 +83,12 @@ export function MetaTagGenerator() {
                             key={preset.label}
                             type="button"
                             onClick={() => applyPreset(preset.config)}
-                            className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-all cursor-pointer text-left group"
+                            className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors cursor-pointer text-left group"
                         >
-                            <span className="text-sm font-bold text-gray-900 block group-hover:text-primary-600 transition-colors">
+                            <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
                                 {preset.label}
                             </span>
-                            <span className="text-xs text-gray-500 mt-1 block leading-snug">
+                            <span className="text-xs text-gray-600 mt-1 block leading-snug">
                                 {preset.description}
                             </span>
                         </button>
@@ -99,21 +99,21 @@ export function MetaTagGenerator() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Configuration Panel */}
                 <div className="space-y-6 min-w-0">
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                        <h2 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+                    <div className="panel p-6 md:p-8">
+                        <h2 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
                             <MagnifyingGlass className={ICON_CLASS} weight="duotone" />
                             Basic SEO
                         </h2>
                         <div className="space-y-5">
                             <TextField
-                                label="Page Title"
+                                label="Page title"
                                 {...bind('title')}
                                 placeholder="Acme Studio: Web Design in Jakarta"
                                 hint="Recommended: 30 to 60 characters"
                                 aside={<CharCounter count={titleInfo.count} status={titleInfo.status} label={getTitleStatusLabel(titleInfo.count)} />}
                             />
                             <TextAreaField
-                                label="Meta Description"
+                                label="Meta description"
                                 {...bind('description')}
                                 placeholder="A short description of your page for search results."
                                 hint="Recommended: 120 to 160 characters"
@@ -127,7 +127,7 @@ export function MetaTagGenerator() {
                             />
                             <TextField label="Author" {...bind('author')} placeholder="Jane Doe" />
                             <TextField label="Canonical URL" type="url" {...bind('canonical')} placeholder="https://example.com/page" />
-                            <SelectField label="Robots Directive" {...bind('robots')} options={ROBOTS_OPTIONS.map(toOption)} />
+                            <SelectField label="Robots directive" {...bind('robots')} options={ROBOTS_OPTIONS.map(toOption)} />
                         </div>
                     </div>
 
@@ -136,25 +136,25 @@ export function MetaTagGenerator() {
                         icon={<ShareNetwork className={ICON_CLASS} weight="duotone" />}
                         defaultOpen
                     >
-                        <TextField label="OG Title" {...bind('ogTitle')} placeholder={config.title || 'Falls back to page title'} />
-                        <TextAreaField label="OG Description" {...bind('ogDescription')} placeholder={config.description || 'Falls back to meta description'} />
-                        <TextField label="OG Image URL" type="url" {...bind('ogImage')} placeholder="https://example.com/og-image.jpg" hint="Absolute URL. Recommended: 1200×630px" />
+                        <TextField label="OG title" {...bind('ogTitle')} placeholder={config.title || 'Falls back to page title'} />
+                        <TextAreaField label="OG description" {...bind('ogDescription')} placeholder={config.description || 'Falls back to meta description'} />
+                        <TextField label="OG image URL" type="url" {...bind('ogImage')} placeholder="https://example.com/og-image.jpg" hint="Absolute URL. Recommended: 1200×630px" />
                         <div className="grid grid-cols-2 gap-4">
-                            <TextField label="Image Width" {...bind('ogImageWidth')} placeholder="1200" />
-                            <TextField label="Image Height" {...bind('ogImageHeight')} placeholder="630" />
+                            <TextField label="Image width" {...bind('ogImageWidth')} placeholder="1200" />
+                            <TextField label="Image height" {...bind('ogImageHeight')} placeholder="630" />
                         </div>
-                        <TextField label="Image Alt Text" {...bind('ogImageAlt')} placeholder="Describe the preview image" />
+                        <TextField label="Image alt text" {...bind('ogImageAlt')} placeholder="Describe the preview image" />
                         <TextField label="OG URL" type="url" {...bind('ogUrl')} placeholder={config.canonical || 'Falls back to canonical URL'} />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <SelectField label="OG Type" {...bind('ogType')} options={OG_TYPES.map(toOption)} />
-                            <TextField label="Site Name" {...bind('ogSiteName')} placeholder="My Website" />
+                            <SelectField label="OG type" {...bind('ogType')} options={OG_TYPES.map(toOption)} />
+                            <TextField label="Site name" {...bind('ogSiteName')} placeholder="My Website" />
                             <TextField label="Locale" {...bind('ogLocale')} placeholder="en_US" />
                         </div>
                     </CollapsibleCard>
 
-                    <CollapsibleCard title="Twitter Card (X)" icon={<XLogo className={ICON_CLASS} weight="duotone" />} defaultOpen>
+                    <CollapsibleCard title="Twitter card (X)" icon={<XLogo className={ICON_CLASS} weight="duotone" />} defaultOpen>
                         <SelectField
-                            label="Card Type"
+                            label="Card type"
                             {...bind('twitterCard')}
                             options={TWITTER_CARD_TYPES}
                             hint={TWITTER_CARD_TYPES.find((type) => type.value === config.twitterCard)?.description}
@@ -164,13 +164,13 @@ export function MetaTagGenerator() {
                             <TextField label="@Creator" {...bind('twitterCreator')} placeholder="@creator" />
                         </div>
                         <TextField
-                            label="Twitter Title"
+                            label="Twitter title"
                             {...bind('twitterTitle')}
                             placeholder={config.ogTitle || config.title || 'Falls back to OG or page title'}
                             aside={<LimitCounter value={config.twitterTitle || config.ogTitle || config.title} max={TWITTER_TITLE_MAX} />}
                         />
                         <TextAreaField
-                            label="Twitter Description"
+                            label="Twitter description"
                             {...bind('twitterDescription')}
                             placeholder={config.ogDescription || config.description || 'Falls back to OG or meta description'}
                             aside={<LimitCounter value={config.twitterDescription || config.ogDescription || config.description} max={TWITTER_DESCRIPTION_MAX} />}
@@ -178,21 +178,21 @@ export function MetaTagGenerator() {
                         {!isApp && (
                             <>
                                 <TextField
-                                    label="Twitter Image URL"
+                                    label="Twitter image URL"
                                     type="url"
                                     {...bind('twitterImage')}
                                     placeholder={config.ogImage || 'Falls back to OG image'}
                                     hint={config.twitterCard === 'summary' ? 'Square image, at least 144×144px' : 'Recommended: 1200×600px, at least 300×157px'}
                                 />
-                                <TextField label="Twitter Image Alt Text" {...bind('twitterImageAlt')} placeholder={config.ogImageAlt || 'Describe the card image'} />
+                                <TextField label="Twitter image alt text" {...bind('twitterImageAlt')} placeholder={config.ogImageAlt || 'Describe the card image'} />
                             </>
                         )}
                         {isPlayer && (
                             <>
                                 <TextField label="Player URL" type="url" {...bind('playerUrl')} placeholder="https://example.com/player" hint="HTTPS page that can be shown in an iframe" />
                                 <div className="grid grid-cols-2 gap-4">
-                                    <TextField label="Player Width" {...bind('playerWidth')} placeholder="480" />
-                                    <TextField label="Player Height" {...bind('playerHeight')} placeholder="270" />
+                                    <TextField label="Player width" {...bind('playerWidth')} placeholder="480" />
+                                    <TextField label="Player height" {...bind('playerHeight')} placeholder="270" />
                                 </div>
                             </>
                         )}
@@ -202,13 +202,13 @@ export function MetaTagGenerator() {
                                 <TextField label="iPhone App ID" {...bind('appIdIphone')} placeholder="123456789" />
                                 <TextField label="iPad App Name" {...bind('appNameIpad')} placeholder="App name" />
                                 <TextField label="iPad App ID" {...bind('appIdIpad')} placeholder="123456789" />
-                                <TextField label="Google Play App Name" {...bind('appNameGooglePlay')} placeholder="App name" />
-                                <TextField label="Google Play App ID" {...bind('appIdGooglePlay')} placeholder="com.example.app" />
+                                <TextField label="Google Play app name" {...bind('appNameGooglePlay')} placeholder="App name" />
+                                <TextField label="Google Play app ID" {...bind('appIdGooglePlay')} placeholder="com.example.app" />
                             </div>
                         )}
                     </CollapsibleCard>
 
-                    <CollapsibleCard title="Advanced Options" icon={<Globe className={ICON_CLASS} weight="duotone" />}>
+                    <CollapsibleCard title="Advanced options" icon={<Globe className={ICON_CLASS} weight="duotone" />}>
                         <TextField label="Viewport" {...bind('viewport')} placeholder="width=device-width, initial-scale=1.0" />
                         <div className="flex items-end gap-3">
                             <input
@@ -219,7 +219,7 @@ export function MetaTagGenerator() {
                                 className="h-10 w-12 shrink-0 rounded-lg border border-gray-200 cursor-pointer p-1"
                             />
                             <div className="flex-1 min-w-0">
-                                <TextField label="Theme Color" {...bind('themeColor')} placeholder="#ffffff" />
+                                <TextField label="Theme color" {...bind('themeColor')} placeholder="#ffffff" />
                             </div>
                         </div>
                     </CollapsibleCard>
@@ -227,26 +227,24 @@ export function MetaTagGenerator() {
 
                 {/* Output Panel */}
                 <div className="space-y-6 min-w-0">
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
+                    <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                            <h2 className="text-lg font-bold text-gray-900">
-                                Generated Meta Tags
+                            <h2 className="text-lg font-semibold text-ink">
+                                Generated meta tags
                             </h2>
                             <div className="flex items-center gap-2">
                                 <Button
                                     onClick={resetConfig}
                                     variant="outline"
-                                    size="sm"
-                                    className="rounded-xl border-gray-200 hover:bg-gray-50 cursor-pointer"
                                 >
                                     <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
                                     Reset
                                 </Button>
-                                <CopyButton value={output} label="Copy" className="rounded-xl" />
+                                <CopyButton value={output} label="Copy" className="min-h-11 rounded-full" />
                             </div>
                         </div>
 
-                        <div className="bg-gray-900 rounded-xl p-5 overflow-auto max-h-[60vh]">
+                        <div className="bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]">
                             <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap wrap-anywhere leading-relaxed select-all">
                                 {output}
                             </pre>
@@ -265,14 +263,14 @@ export function MetaTagGenerator() {
 
                         <Button
                             onClick={downloadFile}
-                            className="w-full mt-4 h-12 rounded-xl font-bold text-base cursor-pointer bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-all"
+                            className="w-full mt-4 h-12 rounded-xl font-semibold text-base cursor-pointer bg-ink hover:bg-primary-900 text-white transition-colors"
                         >
                             <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />
                             Download meta-tags.html
                         </Button>
 
                         <div className="mt-6 p-4 rounded-xl bg-primary-50/30 border border-primary-200">
-                            <p className="text-xs text-primary-700 leading-relaxed">
+                            <p className="text-xs text-primary-800 leading-relaxed">
                                 <strong>Tip:</strong> Place these meta tags inside the{' '}
                                 <code className="bg-primary-100 px-1.5 py-0.5 rounded text-primary-800 font-mono">&lt;head&gt;</code>{' '}
                                 section of your HTML document. Open Graph and Twitter Card tags control how your link looks when shared.

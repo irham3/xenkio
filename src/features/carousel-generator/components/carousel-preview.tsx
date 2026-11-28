@@ -119,7 +119,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
 
   return (
     <div
-      className="flex flex-col h-full bg-gray-900 rounded-2xl overflow-hidden shadow-2xl border border-gray-800"
+      className="flex flex-col h-full bg-ink rounded-2xl overflow-hidden"
       onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
       onMouseUp={handleEnd}
       onMouseLeave={handleEnd}
@@ -130,10 +130,10 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
       onTouchEnd={handleEnd}
     >
       {/* Toolbar */}
-      <div className="h-12 bg-gray-950 border-b border-gray-800 flex items-center px-4 justify-between shrink-0 z-30">
+      <div className="h-12 border-b border-white/10 flex items-center px-4 justify-between shrink-0 z-30">
         <div className="flex items-center gap-3">
-          <div className="h-2 w-2 rounded-full bg-primary-500 animate-pulse" />
-          <span className="text-xs font-bold text-gray-400 font-mono tracking-tight">
+          <div className="h-2 w-2 rounded-full bg-primary-500" />
+          <span className="text-xs font-semibold text-gray-400 font-mono tracking-tight">
             {totalWidth} x {height}px
           </span>
         </div>
@@ -165,7 +165,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
       {/* Canvas Area */}
       <div
         ref={areaRef}
-        className="flex-1 overflow-hidden relative touch-none bg-gray-950/50 cursor-move"
+        className="flex-1 overflow-hidden relative touch-none cursor-move"
         onMouseDown={() => onSelectImage(null)}
       >
         <div
@@ -178,7 +178,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
 
         <div
           ref={containerRef}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 ease-out origin-center bg-white"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] transition duration-300 ease-out origin-center bg-white"
           style={{
             width: totalWidth * zoom,
             height: height * zoom,
@@ -220,7 +220,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
               >
                 <div className={cn(
                   "relative w-full h-full transition-shadow duration-200",
-                  isSelected && "ring-2 ring-primary-500 shadow-xl"
+                  isSelected && "ring-2 ring-primary-500 shadow-medium"
                 )}>
                   <Image
                     src={img.url}
@@ -239,7 +239,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
                         <div
                           key={idx}
                           className={cn(
-                            "absolute w-3.5 h-3.5 bg-white border-2 border-primary-500 rounded-full shadow-sm z-50 cursor-nwse-resize hover:scale-110 hover:bg-primary-50 transition-all",
+                            "absolute w-3.5 h-3.5 bg-white border-2 border-primary-500 rounded-full shadow-sm z-50 cursor-nwse-resize hover:bg-primary-50 transition",
                             pos
                           )}
                           onMouseDown={(e) => handleStart(e, img.id, 'resize')}
@@ -249,7 +249,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
 
                       {/* Rotate Handle */}
                       <div
-                        className="absolute -top-10 left-1/2 -translate-x-1/2 w-8 h-8 bg-white border border-gray-200 rounded-full shadow-lg z-50 flex items-center justify-center cursor-ew-resize hover:scale-105 hover:border-primary-500 hover:text-primary-600 transition-all text-gray-500"
+                        className="absolute -top-10 left-1/2 -translate-x-1/2 w-8 h-8 bg-white border border-gray-200 rounded-full shadow-medium z-50 flex items-center justify-center cursor-ew-resize hover:border-primary-500 hover:text-primary-600 transition text-gray-500"
                         onMouseDown={(e) => handleStart(e, img.id, 'rotate')}
                         onTouchStart={(e) => handleStart(e, img.id, 'rotate')}
                       >
@@ -263,7 +263,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
                       <button
                         type="button"
                         aria-label="Delete image"
-                        className="absolute -top-3 -right-3 bg-red-500 text-white w-6 h-6 flex items-center justify-center rounded-full shadow-lg hover:bg-red-600 hover:scale-110 transition-all z-50"
+                        className="absolute -top-3 -right-3 bg-red-500 text-white w-6 h-6 flex items-center justify-center rounded-full shadow-medium hover:bg-red-600 transition z-50"
                         onClick={(e) => handleDelete(img.id, e)}
                         onMouseDown={(e) => e.stopPropagation()}
                         onTouchStart={(e) => e.stopPropagation()}

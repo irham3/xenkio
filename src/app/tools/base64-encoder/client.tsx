@@ -30,7 +30,7 @@ export default function Base64EncoderClient() {
     <div className="w-full">
       {/* Mode Switcher */}
       <div
-        className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200"
+        className="flex items-center gap-1 p-1 bg-washi-deep rounded-full mb-6 w-full [&_button]:min-h-11 [&_button]:rounded-full"
         role="tablist"
         aria-label="Base64 mode selection"
       >
@@ -41,10 +41,10 @@ export default function Base64EncoderClient() {
             aria-selected={options.mode === mode.id}
             onClick={() => updateOption('mode', mode.id)}
             className={cn(
-              "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+              "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200",
               options.mode === mode.id
-                ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-                : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                ? "bg-ink text-white"
+                : "text-gray-600 hover:text-gray-700 hover:bg-white"
             )}
           >
             {mode.id === 'encode' ? <FileCode className="w-4 h-4"  weight="duotone"/> : <FileText className="w-4 h-4"  weight="duotone"/>}
@@ -54,7 +54,7 @@ export default function Base64EncoderClient() {
       </div>
 
       {/* Main Tool Area */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         <div className="grid lg:grid-cols-2 gap-0">
 
           {/* LEFT PANEL: Input */}
@@ -62,7 +62,7 @@ export default function Base64EncoderClient() {
             <div className="space-y-4">
               {/* Input Header */}
               <div className="flex items-baseline justify-between">
-                <Label htmlFor="input-text" className="text-sm font-semibold text-gray-800">
+                <Label htmlFor="input-text" className="text-sm font-semibold text-ink">
                   {options.mode === 'encode' ? 'Text to Encode' : 'Base64 to Decode'}
                 </Label>
                 <span className="text-xs text-gray-400 font-medium tabular-nums">
@@ -79,7 +79,7 @@ export default function Base64EncoderClient() {
                   ? "Type or paste text to encode..."
                   : "Paste Base64 string to decode..."
                 }
-                className="w-full min-h-50 p-4 text-[14px] leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400 font-mono"
+                className="field w-full min-h-50 text-[14px] leading-relaxed resize-none font-mono"
               />
 
               <div className="flex items-center gap-2">
@@ -107,7 +107,7 @@ export default function Base64EncoderClient() {
                     />
                     URL-safe alphabet, no padding
                   </label>
-                  <label className="flex items-center justify-center gap-2 h-10 rounded-md border border-dashed border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-primary-500 cursor-pointer">
+                  <label className="field flex items-center justify-center gap-2 h-10 text-sm font-medium focus-within:ring-2 focus-within:ring-primary-500 cursor-pointer">
                     <UploadSimple className="w-4 h-4" weight="duotone"/>
                     Encode a file (up to 5 MB)
                     <input
@@ -128,7 +128,7 @@ export default function Base64EncoderClient() {
                 <Button
                   onClick={process}
                   disabled={!options.input}
-                  className="w-full bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all"
+                  className="w-full bg-ink hover:bg-primary-900 text-white shadow-sm transition-colors"
                 >
                   <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
                   {options.mode === 'encode' ? 'Encode to Base64' : 'Decode from Base64'}
@@ -136,7 +136,7 @@ export default function Base64EncoderClient() {
               </div>
 
               {/* Mode Description */}
-              <p className="text-xs text-gray-500 leading-relaxed">
+              <p className="text-xs text-gray-600 leading-relaxed">
                 {currentMode?.description}
               </p>
             </div>
@@ -147,7 +147,7 @@ export default function Base64EncoderClient() {
             <div className="flex flex-col h-auto">
               {/* Output Header */}
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-gray-800">
+                <h3 className="text-sm font-semibold text-ink">
                   {options.mode === 'encode' ? 'Base64 Output' : 'Decoded Text'}
                 </h3>
                 {result?.file && (
@@ -168,7 +168,7 @@ export default function Base64EncoderClient() {
                     exit={{ opacity: 0, y: -5 }}
                     transition={{ duration: 0.2 }}
                     className={cn(
-                      "w-full min-h-50 max-h-120 overflow-auto whitespace-pre-wrap p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-all duration-300",
+                      "w-full min-h-50 max-h-120 overflow-auto whitespace-pre-wrap p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300",
                       result?.error
                         ? "bg-error-50 border-error-200 text-error-600"
                         : result?.output
@@ -211,7 +211,7 @@ export default function Base64EncoderClient() {
 
               {/* Stats */}
               {result?.output && !result.error && (
-                <div className="mt-4 flex items-center justify-center gap-4 text-xs text-gray-500">
+                <div className="mt-4 flex items-center justify-center gap-4 text-xs text-gray-600">
                   <span>Input: <strong className="text-gray-700">{result.inputLength}</strong> chars</span>
                   <span className="text-gray-300">→</span>
                   <span>Output: <strong className="text-gray-700">{result.outputLength}</strong> chars</span>

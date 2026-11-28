@@ -33,10 +33,10 @@ const RISK_CONFIG: Record<RiskLevel, {
     },
     low: {
         label: 'Low',
-        color: 'text-blue-700',
-        bg: 'bg-blue-50',
-        border: 'border-blue-200',
-        barColor: 'bg-blue-500',
+        color: 'text-primary-700',
+        bg: 'bg-primary-50',
+        border: 'border-primary-200',
+        barColor: 'bg-primary-500',
         Icon: Info,
     },
     moderate: {
@@ -86,14 +86,14 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
             <div className={cn('rounded-2xl border-2 p-6', risk.border, risk.bg)}>
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-4" aria-live="polite">
                     <div>
-                        <p className="text-xs font-black uppercase tracking-widest text-gray-500 mb-1">
+                        <p className="text-xs font-semibold text-gray-600 mb-1">
                             Collision Probability
                         </p>
-                        <p className={cn('break-all text-3xl font-black tracking-tight', risk.color)}>
+                        <p className={cn('break-all text-3xl font-semibold tracking-tight', risk.color)}>
                             {result.probabilityPct}
                         </p>
                     </div>
-                    <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-widest', risk.bg, risk.color, 'border', risk.border)}>
+                    <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold', risk.bg, risk.color, 'border', risk.border)}>
                         <Icon size={13} weight="duotone" />
                         {risk.label} Risk
                     </div>
@@ -103,11 +103,11 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
                 <div className="mt-2 space-y-1.5">
                     <div className="h-2.5 w-full bg-white/60 rounded-full overflow-hidden border border-white/80">
                         <div
-                            className={cn('h-full rounded-full transition-all duration-700', risk.barColor)}
+                            className={cn('h-full rounded-full transition-[width] duration-700', risk.barColor)}
                             style={{ width: `${barWidth}%` }}
                         />
                     </div>
-                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                    <div className="flex justify-between text-[10px] font-semibold text-gray-400">
                         <span>Negligible</span>
                         <span>Critical</span>
                     </div>
@@ -139,16 +139,16 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
             {/* Details row */}
             <div className="grid grid-cols-2 gap-3">
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
+                    <p className="text-[10px] font-semibold text-gray-400 mb-1">
                         Bits of Entropy
                     </p>
-                    <p className="text-xl font-black text-gray-800">{result.bitsOfEntropy}</p>
+                    <p className="text-xl font-semibold text-ink">{result.bitsOfEntropy}</p>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
+                    <p className="text-[10px] font-semibold text-gray-400 mb-1">
                         Total Space
                     </p>
-                    <p className="text-sm font-black text-gray-800 font-mono">{result.spaceSize}</p>
+                    <p className="text-sm font-semibold text-ink font-mono">{result.spaceSize}</p>
                 </div>
             </div>
         </div>
@@ -171,13 +171,13 @@ const ACCENT = {
 function StatCard({ label, sublabel, value, accent }: StatCardProps) {
     const a = ACCENT[accent];
     return (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-2">
+        <div className="panel p-4 space-y-2">
             <div className="flex items-center gap-2">
                 <span className={cn('w-2 h-2 rounded-full shrink-0', a.dot)} />
-                <span className="text-xs font-black text-gray-600 uppercase tracking-tight">{label}</span>
+                <span className="text-xs font-semibold text-gray-600 tracking-tight">{label}</span>
             </div>
-            <p className={cn('text-base font-black font-mono leading-tight', a.text)}>{value}</p>
-            <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-widest">{sublabel}</p>
+            <p className={cn('text-base font-semibold font-mono leading-tight', a.text)}>{value}</p>
+            <p className="text-[10px] text-gray-400 font-semibold">{sublabel}</p>
         </div>
     );
 }

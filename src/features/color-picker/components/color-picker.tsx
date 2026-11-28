@@ -97,21 +97,21 @@ export function ColorPicker() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         <div className="grid lg:grid-cols-5 gap-0">
           {/* LEFT PANEL: Color Selection */}
           <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
             <div className="space-y-6">
               {/* Color Preview with Native Picker */}
               <div className="space-y-3">
-                <Label className="text-sm font-semibold text-gray-800">Selected Color</Label>
+                <Label className="text-sm font-semibold text-ink">Selected color</Label>
                 <div className="relative w-full h-32 rounded-xl border border-gray-200 overflow-hidden group focus-within:ring-2 focus-within:ring-gray-800">
                   <div
                     className="absolute inset-0 transition-colors duration-300"
                     style={{ backgroundColor: color.hex }}
                   />
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 bg-black/10">
-                    <div className="flex items-center gap-2 px-3 py-1.5 bg-white/90 rounded-full shadow-sm">
+                    <div className="flex items-center gap-2 px-3 py-1.5 bg-white/90 rounded-full">
                       <Palette className="w-4 h-4" />
                       <span className="text-sm font-medium">Click to pick</span>
                     </div>
@@ -125,7 +125,7 @@ export function ColorPicker() {
                   />
                 </div>
                 {hasEyeDropper && (
-                  <Button variant="outline" size="sm" className="w-full gap-2" onClick={handleEyeDropper}>
+                  <Button variant="outline" className="w-full gap-2" onClick={handleEyeDropper}>
                     <Eyedropper className="w-4 h-4" weight="duotone" />
                     Pick from screen
                   </Button>
@@ -135,7 +135,7 @@ export function ColorPicker() {
 
               {/* HEX Input */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-800">HEX Code</Label>
+                <Label className="text-sm font-semibold text-ink">HEX code</Label>
                 <div className="flex gap-2">
                   <Input
                     value={hexDraft ?? color.hex}
@@ -153,7 +153,7 @@ export function ColorPicker() {
                     onClick={() => handleCopy('hex', hexString)}
                     aria-label="Copy HEX"
                     className={cn(
-                      "shrink-0 transition-all",
+                      "shrink-0 transition-colors",
                       copiedFormat === 'hex' && "text-success-600 border-success-500 bg-success-50"
                     )}
                   >
@@ -164,7 +164,7 @@ export function ColorPicker() {
 
               {/* Preset Colors */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-800">Preset Colors</Label>
+                <Label className="text-sm font-semibold text-ink">Preset colors</Label>
                 <div className="grid grid-cols-6 gap-2">
                   {PRESET_COLORS.map((presetHex) => (
                     <button
@@ -172,7 +172,7 @@ export function ColorPicker() {
                       onClick={() => selectColor(presetHex)}
                       aria-label={`Select color ${presetHex}`}
                       className={cn(
-                        "w-full aspect-square rounded-lg border-2 transition-all duration-200 hover:scale-105",
+                        "w-full aspect-square rounded-lg border-2 transition duration-200",
                         color.hex === presetHex
                           ? "border-gray-800 ring-2 ring-gray-800/20"
                           : "border-gray-200 hover:border-gray-300"
@@ -187,9 +187,9 @@ export function ColorPicker() {
               {/* Recent Colors */}
               {recentColors.length > 0 && (
                 <div className="space-y-2">
-                  <Label className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <Label className="text-sm font-semibold text-ink flex items-center gap-2">
                     <Palette className="w-4 h-4"  weight="duotone"/>
-                    Recent Colors
+                    Recent colors
                   </Label>
                   <div className="flex flex-wrap gap-2">
                     {recentColors.map((recentHex, index) => (
@@ -198,7 +198,7 @@ export function ColorPicker() {
                         onClick={() => updateFromHex(recentHex)}
                         aria-label={`Select recent color ${recentHex}`}
                         className={cn(
-                          "w-8 h-8 rounded-md border-2 transition-all duration-200 hover:scale-110",
+                          "w-11 h-11 rounded-md border-2 transition duration-200",
                           color.hex === recentHex
                             ? "border-gray-800"
                             : "border-gray-200 hover:border-gray-300"
@@ -219,13 +219,12 @@ export function ColorPicker() {
               {/* RGB Controls */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-semibold text-gray-800">RGB</Label>
+                  <Label className="text-sm font-semibold text-ink">RGB</Label>
                   <Button
                     variant="ghost"
-                    size="sm"
                     onClick={() => handleCopy('rgb', rgbString)}
                     className={cn(
-                      "h-7 text-xs gap-1.5",
+                      "h-11 text-xs gap-1.5",
                       copiedFormat === 'rgb' && "text-success-600"
                     )}
                   >
@@ -236,7 +235,7 @@ export function ColorPicker() {
                 <div className="grid grid-cols-3 gap-3">
                   {(['r', 'g', 'b'] as const).map((channel) => (
                     <div key={channel} className="space-y-1">
-                      <Label className="text-xs font-medium text-gray-500 uppercase">{channel}</Label>
+                      <Label className="text-xs font-medium text-gray-600">{channel.toUpperCase()}</Label>
                       <Input
                         type="number"
                         aria-label={`${channel === 'r' ? 'Red' : channel === 'g' ? 'Green' : 'Blue'} value`}
@@ -263,7 +262,7 @@ export function ColorPicker() {
                         "w-full h-2 rounded-lg appearance-none cursor-pointer",
                         channel === 'r' && "accent-red-500",
                         channel === 'g' && "accent-green-500",
-                        channel === 'b' && "accent-blue-500"
+                        channel === 'b' && "accent-primary"
                       )}
                       style={{
                         background: channel === 'r'
@@ -280,13 +279,12 @@ export function ColorPicker() {
               {/* HSL Controls */}
               <div className="space-y-3 pt-4 border-t border-gray-200">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-semibold text-gray-800">HSL</Label>
+                  <Label className="text-sm font-semibold text-ink">HSL</Label>
                   <Button
                     variant="ghost"
-                    size="sm"
                     onClick={() => handleCopy('hsl', hslString)}
                     className={cn(
-                      "h-7 text-xs gap-1.5",
+                      "h-11 text-xs gap-1.5",
                       copiedFormat === 'hsl' && "text-success-600"
                     )}
                   >
@@ -296,7 +294,7 @@ export function ColorPicker() {
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs font-medium text-gray-500 uppercase">H</Label>
+                    <Label className="text-xs font-medium text-gray-600">H</Label>
                     <Input
                       type="number"
                       aria-label="Hue value"
@@ -309,7 +307,7 @@ export function ColorPicker() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs font-medium text-gray-500 uppercase">S</Label>
+                    <Label className="text-xs font-medium text-gray-600">S</Label>
                     <Input
                       type="number"
                       aria-label="Saturation value"
@@ -322,7 +320,7 @@ export function ColorPicker() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs font-medium text-gray-500 uppercase">L</Label>
+                    <Label className="text-xs font-medium text-gray-600">L</Label>
                     <Input
                       type="number"
                       aria-label="Lightness value"
@@ -379,14 +377,13 @@ export function ColorPicker() {
               <ul className="space-y-2 pt-4 border-t border-gray-200">
                 {extraFormats.map(({ label, value }) => (
                   <li key={label} className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-gray-800">{label}</span>
+                    <span className="text-sm font-semibold text-ink">{label}</span>
                     <Button
                       variant="ghost"
-                      size="sm"
                       onClick={() => handleCopy(label, value)}
                       aria-label={`Copy ${value}`}
                       className={cn(
-                        "h-auto min-w-0 min-h-7 whitespace-normal text-right font-mono text-xs gap-1.5",
+                        "h-auto min-w-0 min-h-11 whitespace-normal text-right font-mono text-xs gap-1.5",
                         copiedFormat === label && "text-success-600"
                       )}
                     >
@@ -396,7 +393,7 @@ export function ColorPicker() {
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-gray-500">CMYK is a formula conversion without a print color profile.</p>
+              <p className="text-xs text-gray-600">CMYK is a formula conversion without a print color profile.</p>
             </div>
           </div>
         </div>

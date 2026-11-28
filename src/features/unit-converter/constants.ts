@@ -238,10 +238,10 @@ export const CATEGORY_ICONS: Record<
     temperature: { icon: 'Thermometer', color: 'text-red-600', bgColor: 'bg-red-50' },
     volume: { icon: 'Droplet', color: 'text-cyan-600', bgColor: 'bg-cyan-50' },
     area: { icon: 'Square', color: 'text-emerald-600', bgColor: 'bg-emerald-50' },
-    speed: { icon: 'Gauge', color: 'text-violet-600', bgColor: 'bg-violet-50' },
+    speed: { icon: 'Gauge', color: 'text-sky-600', bgColor: 'bg-sky-50' },
     pressure: { icon: 'ArrowDown', color: 'text-slate-600', bgColor: 'bg-slate-50' },
     energy: { icon: 'Zap', color: 'text-yellow-600', bgColor: 'bg-yellow-50' },
     power: { icon: 'Battery', color: 'text-green-600', bgColor: 'bg-green-50' },
-    data: { icon: 'HardDrive', color: 'text-indigo-600', bgColor: 'bg-indigo-50' },
+    data: { icon: 'HardDrive', color: 'text-cyan-700', bgColor: 'bg-cyan-50' },
     time: { icon: 'Clock', color: 'text-gray-600', bgColor: 'bg-gray-50' },
 };

@@ -75,7 +75,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
         <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white space-y-6">
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                    <Label className="text-sm font-semibold text-gray-900 uppercase tracking-tight">
+                    <Label className="text-sm font-semibold text-ink tracking-tight">
                         {isDecode ? 'Encoded Token' : 'Payload (JSON)'}
                     </Label>
                     <div className="flex gap-2">
@@ -92,7 +92,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                 </div>
 
                 <TooltipProvider delayDuration={0}>
-                    <div className="relative w-full h-[300px] bg-white border border-gray-200 rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 transition-all group">
+                    <div className="field relative w-full h-[300px] overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 group">
                         {/* Highlight Layer (Visual) */}
                         <div
                             ref={highlightRef}
@@ -107,9 +107,9 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                             index === 0 && "text-red-500",
                                             index === 1 && "text-purple-500",
                                             index === 2 && "text-blue-500",
-                                            index > 2 && "text-gray-500"
+                                            index > 2 && "text-gray-600"
                                         )}>{part}</span>
-                                        {index < array.length - 1 && <span className="text-gray-400 font-bold">.</span>}
+                                        {index < array.length - 1 && <span className="text-gray-400 font-semibold">.</span>}
                                     </span>
                                 ))
                             ) : !isDecode && options.payload ? (
@@ -130,7 +130,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                 // Hide text if content exists to show highlight layer
                                 ((isDecode && options.token) || (!isDecode && options.payload))
                                     ? "text-transparent placeholder:text-gray-400"
-                                    : "text-gray-900 placeholder:text-gray-400"
+                                    : "text-ink placeholder:text-gray-400"
                             )}
                             spellCheck={false}
                         />
@@ -143,7 +143,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                     value={isDecode ? options.token : options.payload}
                                     size="sm"
                                     variant="outline"
-                                    className="h-7 px-2 text-xs bg-white/80 backdrop-blur-sm border-gray-200 hover:bg-white shadow-sm"
+                                    className="h-7 px-2 text-xs bg-white/80 border-gray-200 hover:bg-white shadow-sm"
                                 />
                             </div>
                         )}
@@ -155,12 +155,12 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                 <div className="space-y-4">
                     <div className="grid grid-cols-1 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Algorithm</Label>
+                            <Label className="text-xs font-semibold text-gray-600">Algorithm</Label>
                             <div className="relative">
                                 <select
                                     value={options.algorithm}
                                     onChange={(e) => updateOption('algorithm', e.target.value)}
-                                    className="w-full appearance-none bg-white border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-50"
+                                    className="field w-full appearance-none text-sm font-medium pr-10 cursor-pointer"
                                 >
                                     {JWT_ALGORITHMS.map((alg) => (
                                         <option key={alg.id} value={alg.id}>{alg.label}</option>
@@ -174,7 +174,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
             )}
 
             <div className="space-y-3">
-                <Label htmlFor="jwt-key" className="text-sm font-semibold text-gray-900 uppercase tracking-tight">
+                <Label htmlFor="jwt-key" className="text-sm font-semibold text-ink tracking-tight">
                     {isSharedSecret ? 'Shared Secret' : isDecode ? 'Public Key' : 'Private Key'}
                 </Label>
                 {isSharedSecret ? (
@@ -191,7 +191,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                 placeholder="your-256-bit-secret"
                                 autoComplete="off"
                                 spellCheck={false}
-                                className="w-full h-11 p-3 pl-10 pr-12 text-sm font-mono bg-white border border-gray-200 rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                                className="field w-full h-11 pl-10 pr-12 text-sm font-mono"
                             />
                             {options.secret && (
                                 <div className="absolute right-2 top-0 bottom-0 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
@@ -199,7 +199,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                         value={options.secret}
                                         size="icon"
                                         variant="ghost"
-                                        className="h-8 w-8 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg bg-transparent"
+                                        className="h-8 w-8 text-gray-600 hover:text-ink hover:bg-gray-100 rounded-lg bg-transparent"
                                     />
                                 </div>
                             )}
@@ -223,10 +223,10 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                             ? '-----BEGIN PUBLIC KEY----- or a public JWK'
                             : '-----BEGIN PRIVATE KEY----- or a private JWK'}
                         spellCheck={false}
-                        className="w-full h-32 p-3 text-xs font-mono bg-white border border-gray-200 rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-y"
+                        className="field w-full h-32 text-xs font-mono resize-y"
                     />
                 )}
-                <p className="text-[11px] text-gray-400 italic font-medium">
+                <p className="text-[11px] text-gray-400 font-medium">
                     {isDecode ? 'Used to verify the token signature' : 'Used to sign the generated token'}
                 </p>
             </div>
@@ -235,7 +235,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                 <div className="pt-2">
                     <Button
                         onClick={handleReSign}
-                        className="w-full h-11 bg-primary-600 hover:bg-primary-700 text-white font-semibold shadow-sm transition-all"
+                        className="w-full h-11 bg-ink hover:bg-primary-900 text-white font-semibold shadow-sm transition-colors"
                     >
                         <ArrowsCounterClockwise className="w-4 h-4 mr-2" />
                         Re-Sign Token

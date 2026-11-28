@@ -52,10 +52,10 @@ export function PdfCard({
             {...listeners}
             className={cn(
                 isOverlay ? "relative group w-60" : "relative group w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)]",
-                "bg-white rounded-xl border border-gray-200 p-3",
+                "panel p-3",
                 "transition-[box-shadow,background-color,border-color] duration-200",
                 "flex flex-col items-center text-center ",
-                isOverlay ? "cursor-grabbing shadow-2xl z-50" : "hover:shadow-lg hover:border-primary-200 cursor-move"
+                isOverlay ? "cursor-grabbing shadow-lift z-50" : "hover:shadow-lift hover:border-primary-300 cursor-move"
             )}
         >
             {/* Drag Handle Indicator */}
@@ -63,17 +63,17 @@ export function PdfCard({
                 "absolute top-2 left-1/2 -translate-x-1/2 transition-opacity",
                 isOverlay ? "hidden" : "opacity-0 group-hover:opacity-100"
             )}>
-                <DotsSixVertical className="w-4 h-4 text-gray-400"  weight="duotone"/>
+                <DotsSixVertical className="w-4 h-4 text-gray-500"  weight="duotone"/>
             </div>
 
             {/* Order Badge */}
-            <div className="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-primary-500 text-white text-xs font-bold flex items-center justify-center shadow-sm z-10">
+            <div className="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-primary text-white text-xs font-semibold flex items-center justify-center shadow-sm z-10">
                 {index + 1}
             </div>
 
             {/* Action Buttons */}
             <div className={cn(
-                "absolute -top-2 -right-2 flex items-center gap-1 transition-all z-10 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100",
+                "absolute -top-2 -right-2 flex items-center gap-1 transition-colors z-10 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100",
             )}>
                 <button
                     type="button"
@@ -84,7 +84,7 @@ export function PdfCard({
                         e.stopPropagation()
                         onRotate?.(pdf.id)
                     }}
-                    className="w-6 h-6 rounded-full bg-white border border-gray-200 text-gray-400 hover:text-primary-500 hover:border-primary-200 flex items-center justify-center shadow-sm cursor-pointer"
+                    className="relative w-8 h-8 rounded-full bg-white border border-gray-200 after:absolute after:-inset-1.5 text-gray-500 hover:text-primary hover:border-primary-200 flex items-center justify-center shadow-sm cursor-pointer"
                     aria-label={`Rotate ${pdf.name}`}
                     title="Rotate 90°"
                 >
@@ -99,7 +99,7 @@ export function PdfCard({
                         e.stopPropagation()
                         onRemove?.(pdf.id)
                     }}
-                    className="w-6 h-6 rounded-full bg-white border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 flex items-center justify-center shadow-sm cursor-pointer"
+                    className="relative w-8 h-8 rounded-full bg-white border border-gray-200 after:absolute after:-inset-1.5 text-gray-500 hover:text-red-500 hover:border-red-200 flex items-center justify-center shadow-sm cursor-pointer"
                     aria-label={`Remove ${pdf.name}`}
                     title="Remove"
                 >
@@ -108,14 +108,14 @@ export function PdfCard({
             </div>
 
             {/* PDF Preview */}
-            <div className="w-full aspect-3/4 rounded-lg bg-gray-100 flex items-center justify-center mb-3 mt-2 relative overflow-hidden">
+            <div className="w-full aspect-3/4 rounded-xl bg-gray-100 flex items-center justify-center mb-3 mt-2 relative overflow-hidden">
                 {pdf.thumbnailUrl ? (
                     <Image
                         src={pdf.thumbnailUrl}
                         alt={`Preview of ${pdf.name}`}
                         fill
                         unoptimized
-                        className="object-cover rounded-lg pointer-events-none"
+                        className="object-cover rounded-xl pointer-events-none"
                     />
                 ) : (
                     <>
@@ -135,7 +135,7 @@ export function PdfCard({
                 </div>
                 {/* Rotation indicator */}
                 {pdf.rotation !== 0 && (
-                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-primary-500/80 text-xs font-medium text-white pointer-events-none">
+                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-primary text-xs font-medium text-white pointer-events-none">
                         {pdf.rotation}°
                     </div>
                 )}
@@ -143,10 +143,10 @@ export function PdfCard({
 
             {/* File Info */}
             <div className="w-full space-y-0.5 pointer-events-none">
-                <p className="text-sm font-medium text-gray-900 truncate" title={pdf.name}>
+                <p className="text-sm font-medium text-ink truncate" title={pdf.name}>
                     {pdf.name}
                 </p>
-                <p className="text-xs text-gray-400">
+                <p className="font-mono text-xs text-gray-600">
                     {formatSize(pdf.size)}
                 </p>
             </div>

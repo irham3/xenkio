@@ -42,21 +42,21 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
 
     return (
         <div className="space-y-3">
-            <label className="text-sm font-bold text-gray-700 uppercase tracking-tight">
+            <label className="text-sm font-semibold text-gray-700">
                 {meta.label}
             </label>
 
             {/* Type selector */}
-            <div className="grid grid-cols-4 gap-1.5 bg-gray-50 p-1.5 rounded-xl border border-gray-100">
+            <div className="grid grid-cols-4 gap-1 bg-washi-deep p-1 rounded-full">
                 {types.map(t => (
-                    <button
+                    <button aria-pressed={field.type === t}
                         key={t}
                         onClick={() => handleTypeChange(t)}
                         className={cn(
-                            "py-2 text-xs font-bold rounded-lg transition-all cursor-pointer",
+                            "min-h-11 text-xs font-semibold rounded-full transition-colors cursor-pointer",
                             field.type === t
-                                ? "bg-white text-primary-600 border border-gray-100 shadow-sm"
-                                : "text-gray-500 hover:text-gray-900 hover:bg-gray-100/50"
+                                ? "bg-ink text-white"
+                                : "text-gray-700 hover:bg-white"
                         )}
                     >
                         {typeLabels[t]}
@@ -79,10 +79,10 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                                 key={val}
                                 onClick={() => handleToggleValue(val)}
                                 className={cn(
-                                    "min-w-9 h-8 text-xs font-bold rounded-lg transition-all cursor-pointer",
+                                    "min-w-11 h-11 text-xs font-semibold rounded-xl transition-colors cursor-pointer",
                                     field.values.includes(val)
-                                        ? "bg-primary-500 text-white shadow-sm"
-                                        : "bg-white text-gray-500 hover:text-gray-900 border border-gray-100 hover:border-gray-200"
+                                        ? "bg-ink text-white"
+                                        : "bg-white text-gray-500 hover:text-ink border border-gray-100 hover:border-gray-200"
                                 )}
                             >
                                 {label}
@@ -107,7 +107,7 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                                 onChange(fieldType, { ...field, stepValue: val });
                             }
                         }}
-                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all"
+                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
                     />
                     <span className="text-sm text-gray-500">{meta.label.toLowerCase()}(s)</span>
                 </div>
@@ -128,7 +128,7 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                                 onChange(fieldType, { ...field, rangeStart: val });
                             }
                         }}
-                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all"
+                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
                     />
                     <span className="text-sm text-gray-500">to</span>
                     <input
@@ -142,7 +142,7 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                                 onChange(fieldType, { ...field, rangeEnd: val });
                             }
                         }}
-                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all"
+                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
                     />
                 </div>
             )}

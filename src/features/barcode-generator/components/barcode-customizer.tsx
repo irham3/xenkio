@@ -80,13 +80,13 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                             type="color"
                             value={config.lineColor}
                             onChange={(e) => onChange({ lineColor: e.target.value })}
-                            className="w-12 h-10 p-1 cursor-pointer"
+                            className="w-14 shrink-0 p-1 cursor-pointer"
                         />
                         <Input
                             type="text"
                             value={config.lineColor}
                             onChange={(e) => onChange({ lineColor: e.target.value })}
-                            className="flex-1 font-mono uppercase"
+                            className="flex-1 font-mono"
                         />
                     </div>
                 </div>
@@ -99,13 +99,13 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                             type="color"
                             value={config.background}
                             onChange={(e) => onChange({ background: e.target.value })}
-                            className="w-12 h-10 p-1 cursor-pointer"
+                            className="w-14 shrink-0 p-1 cursor-pointer"
                         />
                         <Input
                             type="text"
                             value={config.background}
                             onChange={(e) => onChange({ background: e.target.value })}
-                            className="flex-1 font-mono uppercase"
+                            className="flex-1 font-mono"
                         />
                     </div>
                 </div>
@@ -113,8 +113,8 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
 
             {/* Text Options */}
             {config.displayValue && (
-                <div className="space-y-4 pt-4 border-t border-gray-100">
-                    <h3 className="text-sm font-semibold text-gray-900">Text Options</h3>
+                <div className="space-y-4 pt-4 border-t border-gray-200">
+                    <h3 className="text-sm font-semibold text-ink">Text Options</h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">

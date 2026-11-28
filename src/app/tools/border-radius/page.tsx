@@ -46,68 +46,55 @@ export default function BorderRadiusPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              CSS Border Radius Generator
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Create custom rounded corners with a visual editor and copy the CSS instantly
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <BorderRadiusClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
           <div className="grid lg:grid-cols-2 gap-12">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Understanding Border Radius</h2>
+              <h2 className="text-xl font-semibold text-ink">Understanding border radius</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Single Value</strong> | Apply the same radius to
+                  <strong className="text-ink">Single value</strong> | Apply the same radius to
                   all four corners for uniform rounded corners. Link all corners together for quick
                   adjustments.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Individual Corners</strong> | Control each corner
+                  <strong className="text-ink">Individual corners</strong> | Control each corner
                   independently to create unique shapes like speech bubbles, tabs, tickets, and organic
                   blob shapes.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Elliptical Corners</strong> | Give each corner a
+                  <strong className="text-ink">Elliptical corners</strong> | Give each corner a
                   separate horizontal and vertical radius. The output uses the slash syntax, for
                   example 30% 70% / 40% 60%.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Units</strong> | Choose between px for fixed
+                  <strong className="text-ink">Units</strong> | Choose between px for fixed
                   sizes, % for responsive shapes, or rem/em for scalable designs that adapt to font
                   size.
                 </p>
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
+              <h2 className="text-xl font-semibold text-ink">How to use</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Preset Shapes</strong> | Start with a preset
+                  <strong className="text-ink">Preset shapes</strong> | Start with a preset
                   shape like Pill, Leaf, or Drop and fine-tune the values to match your design.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Instant Export</strong> | Copy the generated CSS
+                  <strong className="text-ink">Instant export</strong> | Copy the generated CSS
                   code with one click. The live preview updates in real-time as you adjust the
                   border-radius parameters.
                 </p>

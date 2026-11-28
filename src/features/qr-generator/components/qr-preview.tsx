@@ -216,7 +216,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
   const viewBox = cropToCode ? `${OFFSET} ${OFFSET} ${QR_SIZE} ${QR_SIZE}` : `0 0 ${SIZE} ${SIZE}`;
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-6 rounded-xl border border-gray-200 bg-gray-50/50 p-8 shadow-sm">
+    <div className="flex flex-col items-center justify-center gap-6">
 
       {/* Hidden source SVG; its module matrix drives the styled render below */}
       {canRender && (
@@ -230,21 +230,21 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
         />
       )}
 
-      <div className="relative flex items-center justify-center bg-white p-4 rounded-xl shadow-sm overflow-hidden">
+      <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-washi p-4 pt-10 [&>svg]:h-auto [&>svg]:max-w-full">
         {/* Scannability Status Badge */}
         <div className="absolute top-2 right-2 z-10" aria-live="polite">
           {scanStatus === 'checking' ? (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-500 text-[10px] font-bold uppercase tracking-wider animate-pulse">
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
               <SpinnerGap className="w-3 h-3 animate-spin" />
               Validating...
             </div>
           ) : scanStatus === 'ok' ? (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-50 text-green-600 text-[10px] font-bold uppercase tracking-wider border border-green-100 shadow-sm">
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
               <CheckCircle className="w-3 h-3"  weight="duotone"/>
               Safe to Scan
             </div>
           ) : scanStatus === 'fail' ? (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-red-50 text-red-600 text-[10px] font-bold uppercase tracking-wider border border-red-100 shadow-sm">
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
               <XCircle className="w-3 h-3"  weight="duotone"/>
               Unscannable
             </div>
@@ -252,7 +252,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
         </div>
 
         {!canRender && (
-          <p role="alert" className="absolute inset-x-8 top-1/2 -translate-y-1/2 z-10 text-center text-sm font-medium text-gray-500">
+          <p role="alert" className="absolute inset-x-8 top-1/2 -translate-y-1/2 z-10 text-center text-sm font-medium text-gray-600">
             {tooLong
               ? `Content is too long: ${byteLength} of ${capacity} bytes allowed at this error correction level.`
               : 'Enter content to generate a QR code.'}

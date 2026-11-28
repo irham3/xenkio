@@ -65,40 +65,27 @@ export default function UserAgentCheckerPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            User Agent Checker
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            Instantly detect your browser, operating system, device type, and rendering engine
-                        </p>
-                    </div>
-                </div>
-            </section>
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <UserAgentCheckerClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="grid lg:grid-cols-2 gap-12">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">What is a User Agent?</h2>
+                            <h2 className="text-xl font-semibold text-ink">What is a user agent?</h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    A <strong className="text-gray-800">user agent</strong> is a string sent
+                                    A <strong className="text-ink">user agent</strong> is a string sent
                                     by your browser to every web server it connects to. It identifies your
                                     browser, version, operating system, and rendering engine.
                                 </p>
@@ -110,7 +97,7 @@ export default function UserAgentCheckerPage() {
                         </div>
 
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">User Agent Format</h2>
+                            <h2 className="text-xl font-semibold text-ink">User agent format</h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
                                     A typical user agent looks like:
@@ -127,45 +114,45 @@ export default function UserAgentCheckerPage() {
                     </div>
 
                     <div className="mt-12 pt-8 border-t border-gray-200">
-                        <h2 className="text-xl font-bold text-gray-900 mb-6">Common Use Cases</h2>
+                        <h2 className="text-xl font-semibold text-ink mb-6">Common use cases</h2>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Browser Compatibility</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Browser compatibility</h3>
                                 <p className="text-sm text-gray-600">
                                     Verify which browser and version is being used to debug rendering
                                     issues or test browser-specific CSS and JavaScript behavior.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Mobile Detection</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Mobile detection</h3>
                                 <p className="text-sm text-gray-600">
                                     Determine if a visitor is on a mobile device, tablet, or desktop to
                                     serve appropriate layouts and redirect strategies.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Bot Identification</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Bot identification</h3>
                                 <p className="text-sm text-gray-600">
                                     Detect web crawlers, search engine bots, and scrapers by checking
                                     known bot signatures in the user agent string.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Web Scraping Debug</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Web scraping debug</h3>
                                 <p className="text-sm text-gray-600">
                                     Test custom user agent strings used in web scraping or automated
                                     testing tools to see how they are interpreted.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Security Analysis</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">Security analysis</h3>
                                 <p className="text-sm text-gray-600">
                                     Inspect suspicious user agent strings from server logs to identify
                                     automated attacks, bots, or spoofed browsers.
                                 </p>
                             </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">QA Testing</h3>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h3 className="font-semibold text-ink mb-2">QA testing</h3>
                                 <p className="text-sm text-gray-600">
                                     Validate that your application correctly handles user agent overrides
                                     during cross-browser testing or device emulation.

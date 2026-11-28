@@ -59,20 +59,18 @@ export function ConversionPanel({
     const convert = () => onConvert(useOcr ? ocrLanguage : null);
 
     return (
-        <div className="w-full max-w-4xl mx-auto">
+        <div className="mx-auto w-full max-w-3xl space-y-4">
             {/* File Info Card */}
-            <div className="bg-white border border-gray-200 rounded-xl p-6 mb-6">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 bg-error-50 rounded-xl flex items-center justify-center shrink-0">
-                            <FileText className="w-7 h-7 text-error-500"  weight="duotone"/>
-                        </div>
+            <div className="panel p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <FileText className="size-8 shrink-0 text-primary" weight="duotone"/>
                         <div className="min-w-0">
-                            <h3 className="text-lg font-semibold text-gray-900 truncate max-w-xs">
+                            <h2 className="max-w-xs truncate text-lg font-semibold text-ink">
                                 {file.name}
-                            </h3>
-                            <p className="text-sm text-gray-500">
-                                {formatFileSize(file.size)} • {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'}
+                            </h2>
+                            <p className="font-mono text-sm text-gray-600">
+                                {formatFileSize(file.size)} / {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'}
                             </p>
                         </div>
                     </div>
@@ -80,9 +78,7 @@ export function ConversionPanel({
                     {!isProcessing && (
                         <Button
                             variant="ghost"
-                            size="sm"
                             onClick={onReset}
-                            className="text-gray-500 hover:text-gray-700"
                         >
                             Change file
                         </Button>
@@ -92,30 +88,22 @@ export function ConversionPanel({
 
             {/* Conversion Arrow */}
             {(isReady || isInitializing) && (
-                <div className="flex items-center justify-center gap-6 mb-6">
-                    <div className="flex items-center gap-3 px-4 py-2 bg-error-50 rounded-lg">
-                        <FileText className="w-5 h-5 text-error-500"  weight="duotone"/>
-                        <span className="font-medium text-gray-700">PDF</span>
-                    </div>
-                    <ArrowRight className="w-6 h-6 text-gray-400"  weight="duotone"/>
-                    <div className="flex items-center gap-3 px-4 py-2 bg-primary-50 rounded-lg">
-                        <FileArrowDown className="w-5 h-5 text-primary-600" />
-                        <span className="font-medium text-gray-700">DOCX</span>
-                    </div>
+                <div className="flex items-center justify-center gap-3 font-mono text-sm text-ink">
+                    <span>PDF</span>
+                    <ArrowRight className="size-5 text-primary" weight="duotone"/>
+                    <span>DOCX</span>
                 </div>
             )}
 
             {/* Main Action Area */}
-            <div className="bg-white border border-gray-200 rounded-xl p-8">
+            <div className="panel p-5 sm:p-8">
                 {isInitializing && (
                     <div className="text-center py-8" role="status">
-                        <div className="w-16 h-16 mx-auto mb-6 relative">
-                            <SpinnerGap className="w-16 h-16 animate-spin text-primary-500" />
-                        </div>
-                        <h4 className="text-lg font-semibold text-gray-900 mb-2">
+                        <SpinnerGap className="mx-auto mb-4 size-10 animate-spin text-primary" />
+                        <h3 className="text-lg font-semibold text-ink mb-2">
                             Loading converter...
-                        </h4>
-                        <p className="text-gray-500 text-sm">
+                        </h3>
+                        <p className="text-gray-600 text-sm">
                             Downloading the Python runtime and PDF libraries. Your file is not uploaded.
                         </p>
                     </div>
@@ -124,33 +112,33 @@ export function ConversionPanel({
                 {isReady && (
                     <div className="text-center">
                         <div className="max-w-md mx-auto mb-8">
-                            <h4 className="text-lg font-semibold text-gray-900 mb-2">
-                                Ready to Convert
-                            </h4>
-                            <p className="text-gray-500 text-sm mb-6">
+                            <h3 className="text-lg font-semibold text-ink mb-2">
+                                Ready to convert
+                            </h3>
+                            <p className="text-gray-600 text-sm mb-6">
                                 Text, <strong>bold</strong>, <em>italic</em>, font sizes and tables are carried over to Word.
                             </p>
                             
-                            <label className="flex items-center justify-center gap-3 mb-4 cursor-pointer group">
+                            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-3 mb-2">
                                 <div className="relative flex items-center">
                                     <input 
                                         type="checkbox" 
-                                        className="w-5 h-5 border-2 border-gray-300 rounded cursor-pointer text-primary-600 focus:ring-primary-500"
+                                        className="size-5 cursor-pointer accent-primary"
                                         checked={useOcr}
                                         onChange={(e) => setUseOcr(e.target.checked)}
                                     />
                                 </div>
-                                <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 select-none">
+                                <span className="text-sm font-medium text-gray-700 select-none">
                                     Use OCR for scanned pages (slower)
                                 </span>
                             </label>
                             {useOcr && (
-                                <label className="flex items-center justify-center gap-2 text-sm text-gray-600">
+                                <label className="flex flex-wrap items-center justify-center gap-2 text-sm text-gray-600">
                                     Document language
                                     <select
                                         value={ocrLanguage}
                                         onChange={(e) => setOcrLanguage(e.target.value)}
-                                        className="border border-gray-200 bg-white rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 outline-none"
+                                        className="field w-auto text-sm"
                                     >
                                         {OCR_LANGUAGES.map((language) => (
                                             <option key={language.value} value={language.value}>{language.label}</option>
@@ -162,7 +150,6 @@ export function ConversionPanel({
 
                         <Button
                             size="lg"
-                            className="px-12 py-6 text-base h-auto"
                             onClick={convert}
                         >
                             <FileArrowDown className="w-5 h-5 mr-3" />
@@ -174,7 +161,7 @@ export function ConversionPanel({
                 {isProcessing && (
                     <div className="text-center py-8" role="status">
                         <div className="w-16 h-16 mx-auto mb-6 relative">
-                            <div className="absolute inset-0 rounded-full border-4 border-gray-100"></div>
+                            <div className="absolute inset-0 rounded-full border-4 border-gray-200"></div>
                             <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
                                 <circle
                                     cx="32"
@@ -183,21 +170,21 @@ export function ConversionPanel({
                                     stroke="currentColor"
                                     strokeWidth="4"
                                     fill="none"
-                                    className="text-primary-500"
+                                    className="text-primary"
                                     strokeDasharray={175.93}
                                     strokeDashoffset={175.93 * (1 - progress / 100)}
                                     strokeLinecap="round"
                                 />
                             </svg>
                             <div className="absolute inset-0 flex items-center justify-center">
-                                <span className="text-sm font-semibold text-gray-900">{progress}%</span>
+                                <span className="text-sm font-semibold text-ink">{progress}%</span>
                             </div>
                         </div>
 
-                        <h4 className="text-lg font-semibold text-gray-900 mb-2">
+                        <h3 className="text-lg font-semibold text-ink mb-2">
                             Converting your PDF...
-                        </h4>
-                        <p className="text-gray-500 text-sm flex items-center justify-center gap-2">
+                        </h3>
+                        <p className="text-gray-600 text-sm flex items-center justify-center gap-2">
                             <SpinnerGap className="w-4 h-4 animate-spin" />
                             Extracting text, tables and styles. The page may pause briefly.
                         </p>
@@ -206,14 +193,12 @@ export function ConversionPanel({
 
                 {isCompleted && result && (
                     <div className="text-center py-4">
-                        <div className="w-16 h-16 mx-auto mb-6 bg-success-50 rounded-full flex items-center justify-center">
-                            <CheckCircle className="w-8 h-8 text-success-500"  weight="duotone"/>
-                        </div>
+                        <CheckCircle className="mx-auto mb-4 size-12 text-success-600" weight="duotone"/>
 
-                        <h4 className="text-lg font-semibold text-gray-900 mb-2">
-                            Conversion Complete!
-                        </h4>
-                        <p className="text-gray-500 text-sm mb-6">
+                        <h3 className="text-lg font-semibold text-ink mb-2">
+                            Conversion complete
+                        </h3>
+                        <p className="text-gray-600 text-sm mb-6">
                             Converted {result.pageCount} {result.pageCount === 1 ? 'page' : 'pages'}.
                         </p>
                         {result.unreadScannedPages > 0 && (
@@ -223,14 +208,14 @@ export function ConversionPanel({
                             </p>
                         )}
 
-                        <div className="flex items-center justify-center gap-4">
+                        <div className="flex flex-wrap items-center justify-center gap-3">
                             <Button
                                 size="lg"
                                 onClick={onDownload}
                                 className="px-8"
                             >
                                 <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
-                                Download Word File
+                                Download Word file
                             </Button>
                             <Button
                                 variant="outline"
@@ -238,7 +223,7 @@ export function ConversionPanel({
                                 onClick={onReset}
                             >
                                 <ArrowsClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
-                                Convert Another
+                                Convert another
                             </Button>
                         </div>
                     </div>
@@ -246,31 +231,29 @@ export function ConversionPanel({
 
                 {isError && (
                     <div className="text-center py-4" role="alert">
-                        <div className="w-16 h-16 mx-auto mb-6 bg-error-50 rounded-full flex items-center justify-center">
-                            <WarningCircle className="w-8 h-8 text-error-500"  weight="duotone"/>
-                        </div>
+                        <WarningCircle className="mx-auto mb-4 size-12 text-error-600" weight="duotone"/>
 
-                        <h4 className="text-lg font-semibold text-gray-900 mb-2">
-                            Conversion Failed
-                        </h4>
-                        <p className="text-gray-500 text-sm mb-6 max-w-md mx-auto">
+                        <h3 className="text-lg font-semibold text-ink mb-2">
+                            Conversion failed
+                        </h3>
+                        <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
                             {error || "An unexpected error occurred. Please try again or use a different PDF file."}
                         </p>
 
-                        <div className="flex items-center justify-center gap-4">
+                        <div className="flex flex-wrap items-center justify-center gap-3">
                             <Button
                                 size="lg"
                                 onClick={convert}
                             >
                                 <ArrowsClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
-                                Try Again
+                                Try again
                             </Button>
                             <Button
                                 variant="outline"
                                 size="lg"
                                 onClick={onReset}
                             >
-                                Choose Different File
+                                Choose different file
                             </Button>
                         </div>
                     </div>
@@ -279,8 +262,8 @@ export function ConversionPanel({
 
             {/* Info Note */}
             {(isReady || isInitializing) && (
-                <div className="mt-6 p-4 bg-gray-50 border border-gray-100 rounded-xl">
-                    <p className="text-xs text-gray-500 leading-relaxed">
+                <div className="border-t border-dashed border-gray-300 pt-4">
+                    <p className="text-xs text-gray-600 leading-relaxed">
                         <span className="font-semibold text-gray-600">What gets preserved:</span> text, bold, italic, font names and sizes, tables, page size, and most images (they may move).{' '}
                         <span className="font-semibold text-gray-600">Not recreated:</span> text colors, heading styles, columns and vector graphics; each line becomes its own paragraph.{' '}
                         Your PDF stays on this device. The converter and OCR language data are downloaded from a public CDN.

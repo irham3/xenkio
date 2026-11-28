@@ -59,13 +59,13 @@ export function ImageEditor({
         return (
             <div
                 {...getRootProps()}
-                className={`border-2 border-dashed rounded-xl p-12 flex flex-col items-center justify-center cursor-pointer hover:border-primary-500 hover:bg-primary-50 transition-all duration-200 group h-[400px] ${isDragActive ? 'border-primary-500 bg-primary-50' : 'border-gray-200'}`}
+                className={`dropzone flex min-h-80 cursor-pointer flex-col items-center justify-center p-8 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
             >
-                <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4 group-hover:bg-primary-100 transition-colors">
-                    <UploadSimple className="w-8 h-8 text-gray-400 group-hover:text-primary-600"  weight="duotone"/>
+                <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mb-4">
+                    <UploadSimple className="w-8 h-8 text-primary-600"  weight="duotone"/>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">{isDragActive ? 'Drop the image here' : 'Upload or drop an image'}</h3>
-                <p className="text-sm text-gray-500 mb-4">JPG, PNG or WEBP</p>
+                <p className="text-lg font-semibold text-ink mb-1">{isDragActive ? 'Drop the image here' : 'Upload or drop an image'}</p>
+                <p className="text-sm text-gray-600 mb-4">JPG, PNG or WEBP</p>
                 <Button variant="outline" className="pointer-events-none">
                     Select File
                 </Button>
@@ -77,19 +77,19 @@ export function ImageEditor({
     return (
         <div className="space-y-4">
             {/* Toolbar */}
-            <div className="flex items-center justify-between bg-white p-2 rounded-xl border border-gray-100 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
                 <Button
                     variant="ghost"
                     size="sm"
                     onClick={onClear}
-                    className="h-9 text-error-500 hover:text-error-600 hover:bg-error-50 px-3 rounded-lg transition-colors"
+                    className="h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
                 >
                     <X className="w-4 h-4 mr-2"  weight="duotone"/>
                     Clear
                 </Button>
 
                 <Button
-                    variant={isCropping ? "default" : "secondary"}
+                    variant={isCropping ? "default" : "outline"}
                     size="sm"
                     onClick={() => {
                         if (!isCropping && !crop) {
@@ -97,7 +97,7 @@ export function ImageEditor({
                         }
                         setIsCropping(!isCropping);
                     }}
-                    className={`h-9 gap-2 px-4 rounded-lg shadow-sm transition-all ${isCropping ? 'bg-primary-600 hover:bg-primary-700' : ''}`}
+                    className="h-11 gap-2"
                 >
                     <CropIcon className="w-4 h-4" />
                     {isCropping ? 'Done' : 'Crop Image'}
@@ -105,7 +105,7 @@ export function ImageEditor({
             </div>
 
             {/* Editor Area */}
-            <div className="relative bg-gray-900/5 rounded-xl border border-gray-200 overflow-hidden min-h-[400px] flex items-center justify-center p-4">
+            <div className="relative bg-washi-deep rounded-xl overflow-hidden min-h-80 lg:min-h-100 flex items-center justify-center p-4">
                 {isCropping ? (
                     <ReactCrop
                         crop={crop}
@@ -150,7 +150,7 @@ export function ImageEditor({
                 )}
             </div>
 
-            <p className="text-center text-xs text-gray-500">
+            <p className="text-center text-xs text-gray-600">
                 Original: {imageState.originalWidth} x {imageState.originalHeight}px
             </p>
         </div>

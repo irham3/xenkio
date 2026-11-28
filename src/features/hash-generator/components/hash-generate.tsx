@@ -31,7 +31,7 @@ export function HashGenerate() {
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+        <div className="panel overflow-hidden">
             <div className="grid lg:grid-cols-5 gap-0">
 
                 {/* LEFT PANEL: Inputs & Options */}
@@ -40,7 +40,7 @@ export function HashGenerate() {
                         {/* Text Input */}
                         <div className="space-y-2">
                             <div className="flex items-baseline justify-between">
-                                <Label htmlFor="input-text" className="text-sm font-semibold text-gray-800">
+                                <Label htmlFor="input-text" className="text-sm font-semibold text-ink">
                                     Input Text
                                 </Label>
                                 <span className="text-xs text-gray-400 font-medium tabular-nums">
@@ -52,13 +52,13 @@ export function HashGenerate() {
                                 value={options.text}
                                 onChange={(e) => updateOption('text', e.target.value)}
                                 placeholder="Type something to hash..."
-                                className="w-full min-h-30 p-3 text-[14px] leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400"
+                                className="field w-full min-h-30 text-[14px] leading-relaxed resize-none"
                             />
                         </div>
 
                         {/* Algorithm Select Dropdown */}
                         <div className="space-y-2">
-                            <Label className="text-sm font-semibold text-gray-800">Algorithm</Label>
+                            <Label className="text-sm font-semibold text-ink">Algorithm</Label>
                             <div className="relative">
                                 <select
                                     value={options.algorithm}
@@ -66,7 +66,7 @@ export function HashGenerate() {
                                         const algorithm = HASH_ALGORITHMS.find(a => a.id === e.target.value);
                                         if (algorithm) updateOption('algorithm', algorithm.id);
                                     }}
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
+                                    className="field w-full appearance-none text-sm pr-10 cursor-pointer"
                                 >
                                     {HASH_ALGORITHMS.map((algo) => (
                                         <option key={algo.id} value={algo.id}>
@@ -74,7 +74,7 @@ export function HashGenerate() {
                                         </option>
                                     ))}
                                 </select>
-                                <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"  weight="duotone"/>
+                                <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"  weight="duotone"/>
                             </div>
                         </div>
 
@@ -115,7 +115,7 @@ export function HashGenerate() {
                             {options.algorithm === 'ARGON2' && (
                                 <div className="grid grid-cols-2 gap-3 animate-in slide-in-from-top-2 fade-in duration-300">
                                     <div className="space-y-1">
-                                        <Label className="text-[12px] font-medium text-gray-500 uppercase">Memory (KB)</Label>
+                                        <Label className="text-[12px] font-medium text-gray-600">Memory (KB)</Label>
                                         <Input
                                             type="number"
                                             value={Number.isFinite(options.memory) ? options.memory : ''}
@@ -124,7 +124,7 @@ export function HashGenerate() {
                                         />
                                     </div>
                                     <div className="space-y-1">
-                                        <Label className="text-[12px] font-medium text-gray-500 uppercase">Iterations</Label>
+                                        <Label className="text-[12px] font-medium text-gray-600">Iterations</Label>
                                         <Input
                                             type="number"
                                             value={Number.isFinite(options.iterations) ? options.iterations : ''}
@@ -156,7 +156,7 @@ export function HashGenerate() {
                             <Button
                                 onClick={generate}
                                 disabled={isGenerating || !options.text}
-                                className="flex-1 bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all"
+                                className="flex-1 bg-ink hover:bg-primary-900 text-white shadow-sm transition-colors"
                             >
                                 {isGenerating ? (
                                     <>
@@ -186,7 +186,7 @@ export function HashGenerate() {
                 <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-75 border-l border-gray-100">
                     <div className="flex flex-col h-auto">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-sm font-semibold text-gray-800">Generated Hash</h3>
+                            <h3 className="text-sm font-semibold text-ink">Generated Hash</h3>
                             {result?.executionTime !== undefined && !result.error && (
                                 <span className="flex items-center gap-1.5 text-[12px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
                                     <Lightning className="w-3 h-3"  weight="duotone"/>
@@ -197,7 +197,7 @@ export function HashGenerate() {
 
                         <div className="flex-1 relative group">
                             <div className={cn(
-                                "w-full min-h-30 p-5 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-all duration-300",
+                                "w-full min-h-30 p-5 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300",
                                 isGenerating
                                     ? "bg-white border-primary-200 text-gray-400"
                                     : result?.error
@@ -209,7 +209,6 @@ export function HashGenerate() {
                                 {isGenerating ? (
                                     <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
                                         <span className="relative flex h-3 w-3">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
                                             <span className="relative inline-flex rounded-full h-3 w-3 bg-primary-500"></span>
                                         </span>
                                         <span className="text-xs font-medium">Computing hash...</span>
@@ -238,7 +237,7 @@ export function HashGenerate() {
                                         variant="outline"
                                         onClick={handleCopy}
                                         className={cn(
-                                            "h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-all",
+                                            "h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-colors",
                                             copied && "text-success-600 border-success-500 bg-success-50"
                                         )}
                                     >

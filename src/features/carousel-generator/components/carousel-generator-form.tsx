@@ -26,7 +26,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
       <div className="space-y-6">
         {/* Size Selection */}
         <div className="space-y-3">
-          <Label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Canvas Format</Label>
+          <Label className="text-xs font-semibold text-gray-600">Canvas Format</Label>
           <div className="grid grid-cols-3 gap-2">
             {SIZES.map((key) => (
               <button
@@ -35,14 +35,14 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                 aria-pressed={config.size === key}
                 onClick={() => onChange({ size: key })}
                 className={`
-                    flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-200
+                    flex flex-col items-center justify-center p-3 rounded-xl border transition-colors
                     ${config.size === key
                     ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm ring-1 ring-primary-200'
                     : 'border-gray-200 bg-white hover:border-primary-300 hover:bg-gray-50 text-gray-600'}
                 `}
               >
-                <span className="font-bold text-sm">{INSTAGRAM_SIZES[key].label.split(' ')[0]}</span>
-                <span className="text-[10px] opacity-80 mt-1 font-medium tracking-wide uppercase">{key}</span>
+                <span className="font-semibold text-sm">{INSTAGRAM_SIZES[key].label.split(' ')[0]}</span>
+                <span className="text-[10px] opacity-80 mt-1 font-medium">{key}</span>
               </button>
             ))}
           </div>
@@ -50,11 +50,11 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
 
         {/* Layout Mode */}
         <div className="space-y-3">
-          <Label htmlFor="layout-mode-select" className="text-xs font-bold text-gray-500 uppercase tracking-wider">Layout Style</Label>
+          <Label htmlFor="layout-mode-select" className="text-xs font-semibold text-gray-600">Layout Style</Label>
           <div className="relative">
             <select
               id="layout-mode-select"
-              className="flex h-11 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer hover:border-gray-300"
+              className="field appearance-none cursor-pointer pr-9 text-sm"
               value={config.layout}
               onChange={(e) => {
                 const layout = LAYOUTS.find((l) => l === e.target.value);
@@ -72,7 +72,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
               </svg>
             </div>
           </div>
-          <p className="text-xs text-gray-500 leading-relaxed px-1">
+          <p className="text-xs text-gray-600 leading-relaxed px-1">
             {config.layout === 'grid' && 'One image per slide, fitted and centered.'}
             {config.layout === 'split' && 'The first image is stretched across slides for a seamless swipe.'}
             {config.layout === 'collage' && 'Create artistic layouts with overlapping images.'}
@@ -82,7 +82,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
 
         {/* Background Color */}
         <div className="space-y-3">
-          <Label htmlFor="bg-color-hex" className="text-xs font-bold text-gray-500 uppercase tracking-wider">Background</Label>
+          <Label htmlFor="bg-color-hex" className="text-xs font-semibold text-gray-600">Background</Label>
           <div className="flex gap-2 items-center p-2 rounded-xl border border-gray-200 bg-gray-50/50">
             <div className="relative group shrink-0">
               <input
@@ -107,26 +107,26 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
               onBlur={() => setHexDraft(null)}
               aria-invalid={hexDraft !== null && !HEX_COLOR.test(hexDraft)}
               maxLength={7}
-              className="flex-1 font-mono uppercase bg-transparent border-none focus-visible:ring-0 h-9 text-gray-700 rounded-md shadow-sm"
+              className="flex-1 font-mono bg-transparent border-none focus-visible:ring-0 h-9 text-gray-700 rounded-md shadow-sm"
               placeholder="#FFFFFF"
             />
           </div>
         </div>
 
         {/* Slide Count control */}
-        <div className="space-y-4 pt-2 border-t border-gray-100">
+        <div className="space-y-4 pt-2 border-t border-gray-200">
           <div className="flex justify-between items-center">
-            <Label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Canvas Length</Label>
+            <Label className="text-xs font-semibold text-gray-600">Canvas Length</Label>
             <div className="flex items-center gap-1 bg-white border border-gray-200 p-1 rounded-lg shadow-sm">
               <Button
-                variant="ghost" size="sm" className="h-7 w-7 p-0 hover:bg-gray-100 rounded-md text-gray-600"
+                variant="ghost" size="sm" className="h-9 w-9 p-0 text-gray-700"
                 aria-label="Remove a slide"
                 disabled={isGrid}
                 onClick={() => onChange({ slideCount: Math.max(1, config.slideCount - 1) })}
               >-</Button>
-              <span className="text-sm font-bold w-10 text-center text-gray-900">{config.slideCount}</span>
+              <span className="text-sm font-semibold w-10 text-center text-ink">{config.slideCount}</span>
               <Button
-                variant="ghost" size="sm" className="h-7 w-7 p-0 hover:bg-gray-100 rounded-md text-gray-600"
+                variant="ghost" size="sm" className="h-9 w-9 p-0 text-gray-700"
                 aria-label="Add a slide"
                 disabled={isGrid}
                 onClick={() => onChange({ slideCount: Math.min(MAX_SLIDES, config.slideCount + 1) })}
@@ -137,8 +137,8 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
           {isGrid && (
             <>
             <div className="flex justify-between items-center">
-              <Label htmlFor="slide-gap-input" className="text-xs font-bold text-gray-500 uppercase tracking-wider">Image Padding</Label>
-              <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-600 border border-gray-200">{config.gap}px</span>
+              <Label htmlFor="slide-gap-input" className="text-xs font-semibold text-gray-600">Image Padding</Label>
+              <span className="text-xs font-semibold px-2 py-1 rounded bg-gray-100 text-gray-600 border border-gray-200">{config.gap}px</span>
             </div>
             <input
               id="slide-gap-input"

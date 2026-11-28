@@ -224,17 +224,17 @@ export function VideoToGif() {
     // ─── Loading FFmpeg ───
     if (!loaded) {
         return (
-            <div className="w-full max-w-4xl mx-auto">
-                <div className="bg-white rounded-2xl border border-gray-200 p-12 shadow-sm">
+            <div className="w-full max-w-3xl mx-auto">
+                <div className="panel p-8 sm:p-12">
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
                         {ffmpegError ? (
                             <>
-                                <WarningCircle className="w-10 h-10 text-red-400"  weight="duotone"/>
-                                <p className="text-red-600 text-sm">{ffmpegError}</p>
+                                <WarningCircle className="w-10 h-10 text-error-500"  weight="duotone"/>
+                                <p className="text-error-600 text-sm">{ffmpegError}</p>
                                 <button
                                     type="button"
                                     onClick={() => window.location.reload()}
-                                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                                    className="btn-secondary text-sm"
                                 >
                                     Reload Page
                                 </button>
@@ -251,12 +251,12 @@ export function VideoToGif() {
                                     {downloadProgress && (
                                         <div className="w-48 h-1.5 bg-gray-100 rounded-full overflow-hidden mx-auto">
                                             <div
-                                                className="h-full bg-primary-500 rounded-full transition-all duration-500"
+                                                className="h-full bg-primary-500 rounded-full transition-[width] duration-500"
                                                 style={{ width: `${downloadProgress.overallPercent}%` }}
                                             />
                                         </div>
                                     )}
-                                    <p className="text-xs text-gray-400">Loading video engine (~5MB)</p>
+                                    <p className="text-xs text-gray-500">Loading video engine (~5MB)</p>
                                 </div>
                             </>
                         )}
@@ -269,32 +269,30 @@ export function VideoToGif() {
     // ─── No Video Selected ───
     if (!video) {
         return (
-            <div className="w-full max-w-4xl mx-auto">
+            <div className="w-full max-w-3xl mx-auto">
                 <div
                     {...getRootProps()}
                     className={cn(
-                        'bg-white rounded-2xl border-2 border-dashed p-16 transition-all cursor-pointer shadow-sm',
-                        isDragActive
-                            ? 'border-primary-400 bg-primary-50/30'
-                            : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50/50'
+                        'dropzone cursor-pointer p-8 sm:p-16',
+                        isDragActive && 'border-primary bg-primary-50'
                     )}
                 >
                     <input {...getInputProps()} id="video-upload" />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
                         <div className={cn(
                             'p-4 rounded-2xl transition-colors',
-                            isDragActive ? 'bg-primary-100' : 'bg-gray-100'
+                            'bg-primary-50'
                         )}>
-                            <UploadSimple className={cn('w-8 h-8', isDragActive ? 'text-primary-600' : 'text-gray-400')}  weight="duotone"/>
+                            <UploadSimple className={cn('w-8 h-8', 'text-primary-600')}  weight="duotone"/>
                         </div>
                         <div className="space-y-1.5">
                             <p className="text-base font-semibold text-gray-700">
                                 {isDragActive ? 'Drop your video here' : 'Upload a Video'}
                             </p>
-                            <p className="text-sm text-gray-400">
+                            <p className="text-sm text-gray-500">
                                 Drag & drop or click to browse · MP4, WebM, MOV, AVI, MKV
                             </p>
-                            <p className="text-xs text-gray-300">Maximum file size: 500MB</p>
+                            <p className="text-xs text-gray-600">Maximum file size: 500MB</p>
                         </div>
                     </div>
                 </div>
@@ -304,13 +302,13 @@ export function VideoToGif() {
 
     // ─── Main UI ───
     return (
-        <div className="w-full max-w-4xl mx-auto space-y-5">
+        <div className="w-full space-y-5">
             {/* Top Row: VideoCamera Preview + Settings */}
-            <div className="grid lg:grid-cols-5 gap-5">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:items-start">
                 {/* Video Preview | 3 cols */}
-                <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                <div className="min-w-0 lg:col-span-3 panel overflow-hidden">
                     {/* Video */}
-                    <div className="relative bg-gray-950 aspect-video">
+                    <div className="relative bg-ink aspect-video">
                         <video
                             ref={videoRef}
                             src={video.url}
@@ -329,7 +327,7 @@ export function VideoToGif() {
                             className="absolute inset-0 flex items-center justify-center group"
                         >
                             <div className={cn(
-                                'p-3 rounded-full bg-black/40 backdrop-blur-sm transition-all group-hover:bg-black/60',
+                                'p-3 rounded-full bg-black/40 transition group-hover:bg-black/60',
                                 isPlaying ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'
                             )}>
                                 {isPlaying
@@ -340,11 +338,11 @@ export function VideoToGif() {
                     </div>
 
                     {/* Timeline / Range */}
-                    <div className="px-4 py-3 border-t border-gray-100">
+                    <div className="px-4 py-3 border-t border-gray-200">
                         <div className="flex items-center gap-2 mb-2">
-                            <Scissors className="w-3.5 h-3.5 text-gray-400"  weight="duotone"/>
-                            <span className="text-xs font-medium text-gray-500">Trim</span>
-                            <span className="text-[11px] text-gray-400 ml-auto font-mono">
+                            <Scissors className="w-3.5 h-3.5 text-gray-500"  weight="duotone"/>
+                            <span className="text-xs font-medium text-gray-600">Trim</span>
+                            <span className="text-xs text-gray-500 ml-auto font-mono">
                                 {formatTime(settings.startTime)} – {formatTime(settings.startTime + settings.duration)} / {formatTime(video.duration)}
                             </span>
                         </div>
@@ -385,7 +383,7 @@ export function VideoToGif() {
 
                         {/* Duration input */}
                         <div className="flex items-center gap-3 mt-2">
-                            <label htmlFor="gif-duration" className="text-xs text-gray-500">Duration:</label>
+                            <label htmlFor="gif-duration" className="text-xs text-gray-600">Duration:</label>
                             <input
                                 id="gif-duration"
                                 type="range"
@@ -396,29 +394,29 @@ export function VideoToGif() {
                                 onChange={(e) => setSettings(prev => ({ ...prev, duration: parseFloat(e.target.value) }))}
                                 className="flex-1 h-1.5 accent-primary-600"
                             />
-                            <span className="text-xs font-mono text-gray-500 w-10 text-right">{settings.duration.toFixed(1)}s</span>
+                            <span className="text-xs font-mono text-gray-600 w-10 text-right">{settings.duration.toFixed(1)}s</span>
                         </div>
                     </div>
 
                     {/* File info */}
-                    <div className="px-4 py-2.5 bg-gray-50/80 border-t border-gray-100 flex items-center gap-2">
-                        <FileVideo className="w-3.5 h-3.5 text-gray-400" />
-                        <span className="text-xs text-gray-500 truncate flex-1">{video.name}</span>
-                        <span className="text-xs text-gray-400">{formatSize(video.size)}</span>
+                    <div className="px-4 py-2.5 border-t border-gray-200 flex items-center gap-2">
+                        <FileVideo className="w-3.5 h-3.5 text-gray-500" />
+                        <span className="text-xs text-gray-600 truncate flex-1">{video.name}</span>
+                        <span className="text-xs text-gray-500">{formatSize(video.size)}</span>
                     </div>
                 </div>
 
                 {/* Settings Panel | 2 cols */}
-                <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/80 flex items-center gap-2">
-                        <Sliders className="w-4 h-4 text-gray-500"  weight="duotone"/>
-                        <span className="text-sm font-semibold text-gray-800">Settings</span>
+                <div className="lg:col-span-2 panel overflow-hidden">
+                    <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2">
+                        <Sliders className="w-4 h-4 text-gray-600"  weight="duotone"/>
+                        <span className="text-sm font-semibold text-ink">Settings</span>
                     </div>
 
                     <div className="p-4 space-y-5">
                         {/* Quality Presets */}
                         <div className="space-y-2">
-                            <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Quality</label>
+                            <label className="text-xs font-medium text-gray-600">Quality</label>
                             <div className="grid grid-cols-2 gap-2">
                                 {PRESETS.map((preset, i) => (
                                     <button
@@ -427,10 +425,10 @@ export function VideoToGif() {
                                         aria-pressed={activePreset === i}
                                         onClick={() => applyPreset(i)}
                                         className={cn(
-                                            'p-2.5 rounded-xl text-left transition-all border',
+                                            'p-2.5 rounded-xl text-left transition-colors border',
                                             activePreset === i
-                                                ? 'bg-primary-50 border-primary-200 ring-1 ring-primary-200'
-                                                : 'bg-gray-50 border-gray-100 hover:bg-gray-100'
+                                                ? 'bg-primary-50 border-primary ring-1 ring-primary'
+                                                : 'bg-white border-gray-300 hover:bg-washi-deep'
                                         )}
                                     >
                                         <p className={cn(
@@ -439,7 +437,7 @@ export function VideoToGif() {
                                         )}>
                                             {preset.label}
                                         </p>
-                                        <p className="text-[10px] text-gray-400">{preset.description}</p>
+                                        <p className="text-xs text-gray-600">{preset.description}</p>
                                     </button>
                                 ))}
                             </div>
@@ -448,8 +446,8 @@ export function VideoToGif() {
                         {/* FPS */}
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <label htmlFor="gif-fps" className="text-xs font-medium text-gray-500 uppercase tracking-wider">Frame Rate</label>
-                                <span className="text-xs font-mono text-gray-500">{settings.fps} fps</span>
+                                <label htmlFor="gif-fps" className="text-xs font-medium text-gray-600">Frame Rate</label>
+                                <span className="text-xs font-mono text-gray-600">{settings.fps} fps</span>
                             </div>
                             <input
                                 id="gif-fps"
@@ -464,7 +462,7 @@ export function VideoToGif() {
                                 }}
                                 className="w-full h-1.5 accent-primary-600"
                             />
-                            <div className="flex justify-between text-[10px] text-gray-300">
+                            <div className="flex justify-between text-xs text-gray-600">
                                 <span>5 fps</span>
                                 <span>30 fps</span>
                             </div>
@@ -473,8 +471,8 @@ export function VideoToGif() {
                         {/* Width */}
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <label htmlFor="gif-width" className="text-xs font-medium text-gray-500 uppercase tracking-wider">Width</label>
-                                <span className="text-xs font-mono text-gray-500">{settings.width}px</span>
+                                <label htmlFor="gif-width" className="text-xs font-medium text-gray-600">Width</label>
+                                <span className="text-xs font-mono text-gray-600">{settings.width}px</span>
                             </div>
                             <input
                                 id="gif-width"
@@ -489,15 +487,15 @@ export function VideoToGif() {
                                 }}
                                 className="w-full h-1.5 accent-primary-600"
                             />
-                            <div className="flex justify-between text-[10px] text-gray-300">
+                            <div className="flex justify-between text-xs text-gray-600">
                                 <span>160px</span>
                                 <span>1280px</span>
                             </div>
                         </div>
 
                         {/* Estimated info */}
-                        <div className="bg-gray-50 rounded-xl p-3 space-y-1.5">
-                            <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Estimated</p>
+                        <div className="bg-washi rounded-xl p-3 space-y-1.5">
+                            <p className="text-xs font-medium text-gray-600">Estimated</p>
                             <div className="flex justify-between text-xs text-gray-600">
                                 <span>Total frames</span>
                                 <span className="font-mono">{Math.ceil(settings.fps * settings.duration)}</span>
@@ -515,10 +513,7 @@ export function VideoToGif() {
                             onClick={handleConvert}
                             disabled={isConverting}
                             className={cn(
-                                'w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition-all',
-                                isConverting
-                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                    : 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm active:scale-[0.98]'
+                                'btn-primary w-full disabled:cursor-not-allowed'
                             )}
                         >
                             {isConverting ? (
@@ -538,7 +533,7 @@ export function VideoToGif() {
                             <button
                                 type="button"
                                 onClick={cancel}
-                                className="w-full py-2.5 rounded-xl text-sm font-medium text-gray-700 border border-gray-200 hover:bg-gray-50 transition-colors"
+                                className="btn-secondary w-full text-sm"
                             >
                                 Cancel
                             </button>
@@ -548,7 +543,7 @@ export function VideoToGif() {
                             type="button"
                             onClick={handleReset}
                             disabled={isConverting}
-                            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-medium text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors"
+                            className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-medium text-gray-600 hover:bg-washi-deep hover:text-ink transition-colors disabled:opacity-45"
                         >
                             <ArrowsClockwise className="w-3 h-3"  weight="duotone"/>
                             Upload different video
@@ -559,13 +554,13 @@ export function VideoToGif() {
 
             {/* Converting Progress Bar */}
             {isConverting && (
-                <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                <div className="panel p-5">
                     <div className="flex items-center gap-3">
                         <SpinnerGap className="w-5 h-5 text-primary-600 animate-spin shrink-0" />
                         <div className="flex-1 space-y-2">
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-gray-700">Creating GIF...</span>
-                                <span className="text-sm font-mono text-gray-500">{progress}%</span>
+                                <span className="text-sm font-mono text-gray-600">{progress}%</span>
                             </div>
                             <div
                                 className="h-2 bg-gray-100 rounded-full overflow-hidden"
@@ -576,11 +571,11 @@ export function VideoToGif() {
                                 aria-valuenow={progress}
                             >
                                 <div
-                                    className="h-full bg-primary-500 rounded-full transition-all duration-300"
+                                    className="h-full bg-primary-500 rounded-full transition-[width] duration-300"
                                     style={{ width: `${progress}%` }}
                                 />
                             </div>
-                            <p className="text-[11px] text-gray-400">
+                            <p className="text-xs text-gray-500">
                                 Generating palette and encoding frames. This may take a moment for longer clips.
                             </p>
                         </div>
@@ -590,21 +585,21 @@ export function VideoToGif() {
 
             {/* Result */}
             {result && (
-                <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-                    <div className="px-5 py-3 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between">
+                <div className="panel overflow-hidden">
+                    <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <ImageIcon className="w-4 h-4 text-emerald-500" aria-hidden="true" />
-                            <span className="text-sm font-semibold text-gray-800">Result</span>
+                            <ImageIcon className="w-4 h-4 text-success-700" aria-hidden="true" />
+                            <span className="text-sm font-semibold text-ink">Result</span>
                         </div>
-                        <div className="flex items-center gap-3 text-xs text-gray-500">
+                        <div className="flex items-center gap-3 text-xs text-gray-600">
                             <span>{formatSize(result.size)}</span>
-                            <span className="text-gray-300">·</span>
+                            <span aria-hidden="true">·</span>
                             <span>{(result.timeTaken / 1000).toFixed(1)}s</span>
                         </div>
                     </div>
 
                     {/* GIF Preview */}
-                    <div className="bg-gray-950 flex items-center justify-center p-4" style={{ maxHeight: '400px' }}>
+                    <div className="bg-ink flex items-center justify-center p-4" style={{ maxHeight: '400px' }}>
                         <Image
                             src={result.url}
                             alt="Converted GIF preview"
@@ -616,18 +611,18 @@ export function VideoToGif() {
                     </div>
 
                     {/* Stats + Download */}
-                    <div className="px-5 py-4 flex items-center justify-between">
-                        <div className="space-y-0.5">
+                    <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-0.5 break-all">
                             <p className="text-sm font-medium text-gray-700">{result.fileName}</p>
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-gray-500">
                                 {formatSize(video.size)} → {formatSize(result.size)}
                                 {result.size < video.size && (
-                                    <span className="text-emerald-500 ml-1">
+                                    <span className="text-success-700 ml-1">
                                         ({Math.round((1 - result.size / video.size) * 100)}% smaller)
                                     </span>
                                 )}
                                 {result.size >= video.size && (
-                                    <span className="text-amber-500 ml-1">
+                                    <span className="text-accent-700 ml-1">
                                         (GIFs are typically larger than compressed video)
                                     </span>
                                 )}
@@ -636,7 +631,7 @@ export function VideoToGif() {
                         <button
                             type="button"
                             onClick={handleDownload}
-                            className="flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold hover:bg-primary-700 transition-colors shadow-sm active:scale-[0.98]"
+                            className="btn-primary text-sm"
                         >
                             <DownloadSimple className="w-4 h-4"  weight="duotone"/>
                             Download

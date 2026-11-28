@@ -42,7 +42,7 @@ function CopyButton({ text }: { text: string }) {
       type="button"
       onClick={handleCopy}
       className={cn(
-        'p-1.5 rounded-lg transition-all duration-200 hover:bg-gray-100',
+        'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary-50',
         copied ? 'text-green-600 bg-green-50' : 'text-gray-400 hover:text-gray-600'
       )}
       title="Copy"
@@ -66,12 +66,12 @@ function PermissionRow({ entity, label, sublabel, permissions, onToggle }: Permi
   const types: PermissionType[] = ['read', 'write', 'execute'];
 
   return (
-    <div className="flex items-center gap-3 py-3">
-      <div className="w-20 shrink-0">
-        <div className="text-sm font-semibold text-gray-800">{label}</div>
+    <div className="flex items-center gap-2 py-3 sm:gap-3">
+      <div className="w-14 shrink-0 sm:w-20">
+        <div className="text-sm font-semibold text-ink">{label}</div>
         <div className="text-xs text-gray-400">{sublabel}</div>
       </div>
-      <div className="flex gap-2 flex-1">
+      <div className="flex min-w-0 gap-1 flex-1 sm:gap-2">
         {types.map((type) => {
           const active = bits[type];
           return (
@@ -82,14 +82,10 @@ function PermissionRow({ entity, label, sublabel, permissions, onToggle }: Permi
               aria-label={`${label} ${type}`}
               onClick={() => onToggle(entity, type)}
               className={cn(
-                'flex-1 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 select-none',
+                'flex-1 min-h-11 min-w-0 rounded-full text-xs font-semibold border transition-colors select-none',
                 active
-                  ? type === 'read'
-                    ? 'bg-blue-500 border-blue-500 text-white shadow-sm'
-                    : type === 'write'
-                    ? 'bg-amber-500 border-amber-500 text-white shadow-sm'
-                    : 'bg-green-500 border-green-500 text-white shadow-sm'
-                  : 'bg-white border-gray-200 text-gray-400 hover:border-gray-300 hover:text-gray-500'
+                  ? 'bg-ink border-ink text-white'
+                  : 'bg-white border-gray-300 text-gray-600 hover:bg-washi-deep'
               )}
             >
               {type.charAt(0).toUpperCase() + type.slice(1)}
@@ -97,7 +93,7 @@ function PermissionRow({ entity, label, sublabel, permissions, onToggle }: Permi
           );
         })}
       </div>
-      <div className="w-8 text-center text-sm font-mono font-bold text-gray-700">
+      <div className="w-8 text-center text-sm font-mono font-semibold text-gray-700">
         {(bits.read ? 4 : 0) + (bits.write ? 2 : 0) + (bits.execute ? 1 : 0)}
       </div>
     </div>
@@ -118,16 +114,16 @@ function SpecialBitRow({ label, description, active, onToggle }: SpecialBitRowPr
       aria-pressed={active}
       onClick={onToggle}
       className={cn(
-        'flex items-center gap-3 w-full px-3 py-2 rounded-xl border text-left transition-all duration-200',
+        'flex min-h-11 items-center gap-3 w-full px-3 py-2 rounded-xl border text-left transition-colors',
         active
-          ? 'bg-purple-50 border-purple-300 text-purple-700'
+          ? 'bg-primary-50 border-primary-300 text-primary-700'
           : 'bg-white border-gray-200 text-gray-500 hover:border-gray-300'
       )}
     >
       <div
         className={cn(
-          'w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all',
-          active ? 'bg-purple-500 border-purple-500' : 'border-gray-300'
+          'w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition',
+          active ? 'bg-primary-500 border-primary-500' : 'border-gray-300'
         )}
       >
         {active && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
@@ -202,9 +198,9 @@ export function ChmodCalculator() {
   return (
     <div className="space-y-6">
       {/* Main Calculator Card */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="panel overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-4 sm:px-5 border-b border-gray-100">
           <h2 className="text-sm font-semibold text-gray-700">Permission Bits</h2>
           <div className="flex items-center gap-2">
             <span className="hidden text-xs text-gray-400 sm:inline">or type it:</span>
@@ -218,7 +214,7 @@ export function ChmodCalculator() {
               onChange={(e) => handleOctalInput(e.target.value)}
               maxLength={12}
               className={cn(
-                'w-40 h-8 text-sm font-mono text-center',
+                'w-44 h-11 text-sm font-mono text-center',
                 octalError && 'border-red-400 focus-visible:ring-red-300'
               )}
             />
@@ -226,7 +222,7 @@ export function ChmodCalculator() {
               type="button"
               aria-label="Reset"
               onClick={handleReset}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 hover:text-ink hover:bg-washi-deep transition-colors"
               title="Reset"
             >
               <ArrowCounterClockwise className="w-4 h-4" />
@@ -235,8 +231,8 @@ export function ChmodCalculator() {
         </div>
 
         {/* Column headers */}
-        <div className="flex items-center gap-3 px-5 py-2 bg-gray-50 border-b border-gray-100">
-          <div className="w-20 text-xs text-gray-400 font-medium">Entity</div>
+        <div className="flex items-center gap-2 px-3 sm:gap-3 sm:px-5 py-2 bg-gray-50 border-b border-gray-100">
+          <div className="w-14 sm:w-20 text-xs text-gray-400 font-medium">Entity</div>
           <div className="flex-1 grid grid-cols-3 gap-2 text-xs text-gray-400 font-medium text-center">
             <span>Read (4)</span>
             <span>Write (2)</span>
@@ -246,7 +242,7 @@ export function ChmodCalculator() {
         </div>
 
         {/* Permission rows */}
-        <div className="px-5 divide-y divide-gray-50">
+        <div className="px-3 sm:px-5 divide-y divide-gray-50">
           <PermissionRow
             entity="owner"
             label="Owner"
@@ -272,7 +268,7 @@ export function ChmodCalculator() {
 
         {/* Special bits */}
         <div className="px-5 pt-3 pb-4 border-t border-gray-100 space-y-2">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Special Bits</p>
+          <p className="text-xs font-semibold text-gray-400 mb-2">Special Bits</p>
           <div className="grid sm:grid-cols-3 gap-2">
             <SpecialBitRow
               label="Sticky"
@@ -297,43 +293,43 @@ export function ChmodCalculator() {
       </div>
 
       {/* Results Card */}
-      <div className="bg-gray-900 rounded-2xl p-5 text-white">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Result</p>
+      <div className="bg-ink rounded-2xl p-5 text-white">
+        <p className="text-xs font-semibold text-gray-400 mb-4">Result</p>
         <div className="grid sm:grid-cols-3 gap-4">
           {/* Octal */}
-          <div className="bg-gray-800 rounded-xl p-4">
+          <div className="rounded-xl bg-white/10 p-4">
             <div className="flex items-center justify-between mb-1">
               <span className="text-xs text-gray-400">Octal</span>
               <CopyButton text={result.octal} />
             </div>
-            <div className="text-2xl font-mono font-bold text-white">{result.octal}</div>
-            <div className="text-xs text-gray-500 mt-1">chmod {result.octal}</div>
+            <div className="text-2xl font-mono font-semibold text-white">{result.octal}</div>
+            <div className="text-xs text-gray-400 mt-1">chmod {result.octal}</div>
           </div>
 
           {/* Symbolic */}
-          <div className="bg-gray-800 rounded-xl p-4">
+          <div className="rounded-xl bg-white/10 p-4">
             <div className="flex items-center justify-between mb-1">
               <span className="text-xs text-gray-400">Symbolic</span>
               <CopyButton text={result.symbolic} />
             </div>
-            <div className="text-2xl font-mono font-bold text-white tracking-widest">{result.symbolic}</div>
-            <div className="text-xs text-gray-500 mt-1">ls -la format</div>
+            <div className="text-2xl font-mono font-semibold text-white ">{result.symbolic}</div>
+            <div className="text-xs text-gray-400 mt-1">ls -la format</div>
           </div>
 
           {/* Numeric */}
-          <div className="bg-gray-800 rounded-xl p-4">
+          <div className="rounded-xl bg-white/10 p-4">
             <div className="flex items-center justify-between mb-1">
               <span className="text-xs text-gray-400">Numeric</span>
               <CopyButton text={String(result.numeric)} />
             </div>
-            <div className="text-2xl font-mono font-bold text-white">{result.numeric}</div>
-            <div className="text-xs text-gray-500 mt-1">decimal value</div>
+            <div className="text-2xl font-mono font-semibold text-white">{result.numeric}</div>
+            <div className="text-xs text-gray-400 mt-1">decimal value</div>
           </div>
         </div>
 
         {/* Command preview */}
         {[`chmod ${result.octal} filename`, symbolicCommand].map((command) => (
-          <div key={command} className="mt-3 bg-gray-800 rounded-xl p-3 flex items-center justify-between gap-3">
+          <div key={command} className="mt-3 rounded-xl bg-white/10 p-3 flex items-center justify-between gap-3">
             <code className="min-w-0 break-all text-sm font-mono text-green-400">{command}</code>
             <CopyButton text={command} />
           </div>
@@ -348,7 +344,7 @@ export function ChmodCalculator() {
       </div>
 
       {/* Quick Presets */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+      <div className="panel p-5">
         <p className="text-sm font-semibold text-gray-700 mb-3">Common Presets</p>
         <div className="grid sm:grid-cols-2 gap-2">
           {COMMON_PRESETS.map((preset) => (
@@ -358,17 +354,17 @@ export function ChmodCalculator() {
               aria-pressed={result.octal === preset.octal}
               onClick={() => applyPreset(preset.octal)}
               className={cn(
-                'h-auto py-2 px-3 justify-start gap-3 hover:bg-gray-50 transition-all',
-                result.octal === preset.octal && 'border-blue-400 bg-blue-50 hover:bg-blue-50'
+                'h-auto min-h-11 whitespace-normal rounded-xl py-2 px-3 justify-start gap-3',
+                result.octal === preset.octal && 'border-primary-400 bg-primary-50 hover:bg-primary-50'
               )}
             >
               <span className={cn(
-                'font-mono font-bold text-base w-10 shrink-0',
-                result.octal === preset.octal ? 'text-blue-600' : 'text-gray-700'
+                'font-mono font-semibold text-base w-10 shrink-0',
+                result.octal === preset.octal ? 'text-primary-600' : 'text-gray-700'
               )}>
                 {preset.label}
               </span>
-              <span className="text-xs text-gray-500 text-left leading-tight">{preset.description}</span>
+              <span className="min-w-0 text-xs text-gray-600 text-left leading-tight">{preset.description}</span>
             </Button>
           ))}
         </div>

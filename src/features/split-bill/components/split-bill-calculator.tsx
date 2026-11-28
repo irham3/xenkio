@@ -73,18 +73,18 @@ export function SplitBillCalculator() {
                 <div className="xl:col-span-8 space-y-6">
 
                     {/* Unified Top Banner / Settings */}
-                    <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+                    <div className="panel p-5">
                         <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-50">
-                            <Sliders className="w-5 h-5 text-gray-500"  weight="duotone"/>
-                            <h3 className="font-semibold text-gray-800">Global Settings</h3>
+                            <Sliders className="w-5 h-5 text-gray-600"  weight="duotone"/>
+                            <h3 className="font-semibold text-ink">Global Settings</h3>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                             <div>
-                                <label htmlFor="bill-currency" className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">Currency</label>
+                                <label htmlFor="bill-currency" className="text-[11px] font-semibold text-gray-600 mb-1.5 block">Currency</label>
                                 <select
                                     id="bill-currency"
-                                    className="w-full h-10 px-3 text-sm font-medium bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all cursor-pointer"
+                                    className="field w-full h-10 px-3 text-sm font-medium cursor-pointer"
                                     value={state.currency.code}
                                     onChange={(e) => {
                                         const curr = POPULAR_CURRENCIES.find(c => c.code === e.target.value);
@@ -98,7 +98,7 @@ export function SplitBillCalculator() {
                             </div>
 
                             <div>
-                                <label htmlFor="bill-tax" className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">Tax %</label>
+                                <label htmlFor="bill-tax" className="text-[11px] font-semibold text-gray-600 mb-1.5 block">Tax %</label>
                                 <div className="relative">
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                                         <Percent className="w-4 h-4" />
@@ -109,13 +109,13 @@ export function SplitBillCalculator() {
                                         max={MAX_PERCENT}
                                         placeholder="0"
                                         onValueChange={(taxPercentage) => updateGlobalSettings({ taxPercentage })}
-                                        className="w-full h-10 px-3 pr-8 text-sm font-medium bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
+                                        className="field w-full h-10 px-3 pr-8 text-sm font-medium"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label htmlFor="bill-service" className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">Service Charge %</label>
+                                <label htmlFor="bill-service" className="text-[11px] font-semibold text-gray-600 mb-1.5 block">Service Charge %</label>
                                 <div className="relative">
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                                         <Percent className="w-4 h-4" />
@@ -126,13 +126,13 @@ export function SplitBillCalculator() {
                                         max={MAX_PERCENT}
                                         placeholder="0"
                                         onValueChange={(serviceChargePercentage) => updateGlobalSettings({ serviceChargePercentage })}
-                                        className="w-full h-10 px-3 pr-8 text-sm font-medium bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
+                                        className="field w-full h-10 px-3 pr-8 text-sm font-medium"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label htmlFor="bill-discount" className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">Global Discount</label>
+                                <label htmlFor="bill-discount" className="text-[11px] font-semibold text-gray-600 mb-1.5 block">Global Discount</label>
                                 <div className="relative">
                                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">
                                         {state.currency.symbol}
@@ -143,13 +143,13 @@ export function SplitBillCalculator() {
                                         max={MAX_AMOUNT}
                                         placeholder="0"
                                         onValueChange={(discountAmount) => updateGlobalSettings({ discountAmount })}
-                                        className="w-full h-10 pl-10 pr-3 text-sm font-medium bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
+                                        className="field w-full h-10 pl-10 pr-3 text-sm font-medium"
                                     />
                                 </div>
                             </div>
                         </div>
 
-                        <p className="mt-3 text-xs text-gray-500">
+                        <p className="mt-3 text-xs text-gray-600">
                             Applied in this order: discount, then service charge, then tax on the discounted amount plus service.
                         </p>
                         {discountCapped && (
@@ -160,13 +160,13 @@ export function SplitBillCalculator() {
 
                         {/* Payment Destination Settings */}
                         <div className="mt-6 pt-6 border-t border-gray-50">
-                            <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                            <h4 className="text-[11px] font-semibold text-gray-400 mb-4 flex items-center gap-2">
                                 <CreditCard className="w-3.5 h-3.5" />
                                 Payment Instructions (Optional)
                             </h4>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-method" className="text-[10px] font-semibold text-gray-500 uppercase flex items-center gap-1.5">
+                                    <label htmlFor="pay-method" className="text-[10px] font-semibold text-gray-600 flex items-center gap-1.5">
                                         <CreditCard className="w-3 h-3 text-gray-400" />
                                         Bank / Method
                                     </label>
@@ -175,11 +175,11 @@ export function SplitBillCalculator() {
                                         placeholder="e.g. BCA, GoPay"
                                         value={state.paymentMethod}
                                         onChange={(e) => updateGlobalSettings({ paymentMethod: e.target.value })}
-                                        className="w-full h-9 px-3 text-xs font-medium bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
+                                        className="field w-full h-9 px-3 text-xs font-medium"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-name" className="text-[10px] font-semibold text-gray-500 uppercase flex items-center gap-1.5">
+                                    <label htmlFor="pay-name" className="text-[10px] font-semibold text-gray-600 flex items-center gap-1.5">
                                         <User className="w-3 h-3 text-gray-400"  weight="duotone"/>
                                         Account Name
                                     </label>
@@ -188,11 +188,11 @@ export function SplitBillCalculator() {
                                         placeholder="e.g. John Doe"
                                         value={state.paymentAccountName}
                                         onChange={(e) => updateGlobalSettings({ paymentAccountName: e.target.value })}
-                                        className="w-full h-9 px-3 text-xs font-medium bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
+                                        className="field w-full h-9 px-3 text-xs font-medium"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-number" className="text-[10px] font-semibold text-gray-500 uppercase flex items-center gap-1.5">
+                                    <label htmlFor="pay-number" className="text-[10px] font-semibold text-gray-600 flex items-center gap-1.5">
                                         <Hash className="w-3 h-3 text-gray-400" />
                                         Account Number
                                     </label>
@@ -201,7 +201,7 @@ export function SplitBillCalculator() {
                                         placeholder="e.g. 12345678"
                                         value={state.paymentAccountNumber}
                                         onChange={(e) => updateGlobalSettings({ paymentAccountNumber: e.target.value })}
-                                        className="w-full h-9 px-3 text-xs font-medium bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
+                                        className="field w-full h-9 px-3 text-xs font-medium"
                                     />
                                 </div>
                             </div>

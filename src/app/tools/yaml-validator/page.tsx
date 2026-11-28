@@ -66,42 +66,30 @@ export default function YamlValidatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-20 pb-10 max-w-5xl text-center">
-                    <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 tracking-tighter mb-6">
-                        YAML Validator
-                    </h1>
-                    <p className="text-gray-500 text-lg md:text-xl max-w-2xl mx-auto font-medium leading-relaxed">
-                        Validate, format, and convert YAML in real-time.
-                        <span className="text-gray-900"> Free, secure, and 100% client-side.</span>
-                    </p>
-                </div>
-            </section>
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 pb-10 max-w-5xl">
+            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
                 <YamlValidatorClient />
             </section>
 
             {/* Educational Content */}
-            <section className="bg-gray-50/50 border-t border-gray-100">
-                <div className="container mx-auto px-4 py-20 max-w-5xl">
-                    <div className="grid md:grid-cols-2 gap-16">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
+                    <div className="grid gap-10 border-t border-gray-200 pt-12 md:grid-cols-2">
                         <div className="space-y-6">
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">
                                 What is a YAML Validator?
                             </h2>
                             <div className="space-y-4 text-gray-600 leading-relaxed font-medium">
                                 <p>
                                     A{' '}
-                                    <strong className="text-gray-900">YAML Validator</strong> checks
+                                    <strong className="text-ink">YAML Validator</strong> checks
                                     your YAML (YAML Ain&apos;t Markup Language) files for syntax
                                     errors and structural issues before they reach production. Even a
                                     single indentation mistake can crash a CI/CD pipeline or
@@ -116,7 +104,7 @@ export default function YamlValidatorPage() {
                             </div>
                         </div>
                         <div className="space-y-6">
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">
                                 Key Features
                             </h2>
                             <div className="grid sm:grid-cols-2 gap-4">
@@ -148,9 +136,9 @@ export default function YamlValidatorPage() {
                                 ].map((f, i) => (
                                     <div
                                         key={i}
-                                        className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm"
+                                        className="border-t border-gray-200 pt-3"
                                     >
-                                        <h3 className="font-bold text-gray-900 mb-1">
+                                        <h3 className="font-semibold text-ink mb-1">
                                             {f.title}
                                         </h3>
                                         <p className="text-xs text-gray-500 font-medium">

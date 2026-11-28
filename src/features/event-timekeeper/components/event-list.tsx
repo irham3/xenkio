@@ -103,7 +103,7 @@ function SortableRow({
             ref={setNodeRef}
             style={style}
             className={cn(
-                "flex items-center gap-2 md:gap-3 px-3 py-2.5 rounded-xl border transition-all group",
+                "flex flex-wrap items-center gap-2 sm:flex-nowrap md:gap-3 px-3 py-2.5 rounded-xl border transition-colors group",
                 isDragging && "opacity-50 z-50",
                 event.status === 'ongoing' && "bg-emerald-50 border-emerald-200 shadow-sm",
                 event.status === 'completed' && "bg-gray-50 border-gray-100 opacity-60",
@@ -116,7 +116,7 @@ function SortableRow({
                 {...listeners}
                 type="button"
                 aria-label={`Reorder ${event.title}`}
-                className="cursor-grab active:cursor-grabbing touch-none text-gray-300 hover:text-gray-500 shrink-0"
+                className="cursor-grab active:cursor-grabbing touch-none text-gray-300 hover:text-gray-600 shrink-0"
             >
                 <DotsSixVertical className="w-4 h-4"  weight="duotone"/>
             </button>
@@ -133,7 +133,7 @@ function SortableRow({
                 <span className="text-xs font-mono text-gray-400">{event.startTime}</span>
                 {isRunning && event.delayMinutes !== 0 && (
                     <span className={cn(
-                        "text-[9px] font-bold px-1 rounded-sm uppercase tracking-tighter",
+                        "text-[9px] font-semibold px-1 rounded-sm tracking-tight",
                         event.delayMinutes > 0 ? "bg-red-100 text-red-600" : "bg-emerald-100 text-emerald-600"
                     )}>
                         {event.delayMinutes > 0 ? `+${event.delayMinutes}m` : `${event.delayMinutes}m`}
@@ -144,7 +144,7 @@ function SortableRow({
             {/* Content */}
             {isEditing ? (
                 <form
-                    className="flex-1 flex flex-wrap gap-2 min-w-0"
+                    className="order-last flex min-w-0 basis-full flex-wrap gap-2 sm:order-none sm:flex-1 sm:basis-0"
                     onSubmit={e => {
                         e.preventDefault();
                         handleSave();
@@ -157,7 +157,7 @@ function SortableRow({
                         type="text"
                         value={editTitle}
                         onChange={e => setEditTitle(e.target.value)}
-                        className="flex-1 px-2 py-1 text-sm border border-gray-200 rounded-md bg-white focus:ring-1 focus:ring-primary-500 outline-none min-w-32"
+                        className="field flex-1 px-2 text-sm min-w-32"
                         placeholder="Session title"
                         aria-label="Session title"
                         autoFocus
@@ -166,7 +166,7 @@ function SortableRow({
                         type="text"
                         value={editPresenter}
                         onChange={e => setEditPresenter(e.target.value)}
-                        className="w-24 px-2 py-1 text-sm border border-gray-200 rounded-md bg-white focus:ring-1 focus:ring-primary-500 outline-none"
+                        className="field w-24 px-2 text-sm"
                         placeholder="Speaker"
                         aria-label="Speaker"
                     />
@@ -176,30 +176,30 @@ function SortableRow({
                         max={MAX_DURATION_MINUTES}
                         value={editDuration}
                         onChange={e => setEditDuration(e.target.value)}
-                        className="w-16 px-2 py-1 text-sm text-center border border-gray-200 rounded-md bg-white focus:ring-1 focus:ring-primary-500 outline-none"
+                        className="field w-16 px-2 text-sm text-center"
                         aria-label="Duration in minutes"
                     />
                     <input
                         type="text"
                         value={editNotes}
                         onChange={e => setEditNotes(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-gray-200 rounded-md bg-white focus:ring-1 focus:ring-primary-500 outline-none"
+                        className="field w-full px-2 text-sm"
                         placeholder="Notes"
                         aria-label="Notes"
                     />
-                    <button type="submit" className="px-2 py-1 text-xs bg-primary-600 text-white rounded-md hover:bg-primary-700">
+                    <button type="submit" className="px-2 py-1 text-xs bg-ink text-white rounded-full hover:bg-primary-900">
                         Save
                     </button>
                 </form>
             ) : (
                 <div
-                    className="flex-1 min-w-0 cursor-pointer"
+                    className="order-last min-w-0 basis-full cursor-pointer sm:order-none sm:flex-1 sm:basis-0"
                     onDoubleClick={openEditor}
                 >
                     <div className="flex items-center gap-2">
                         <p className={cn(
                             "text-sm font-medium truncate",
-                            event.status === 'completed' ? "text-gray-400 line-through" : "text-gray-800"
+                            event.status === 'completed' ? "text-gray-400 line-through" : "text-ink"
                         )}>
                             {event.title}
                         </p>
@@ -219,7 +219,7 @@ function SortableRow({
             )}
 
             {/* Duration Adjust */}
-            <div className="flex items-center gap-0.5 shrink-0">
+            <div className="ml-auto flex items-center gap-0.5 shrink-0 sm:ml-0">
                 <button
                     onClick={() => onAdjust(event.id, -1)}
                     className="p-1 text-gray-300 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
@@ -228,7 +228,7 @@ function SortableRow({
                 >
                     <Minus className="w-3 h-3"  weight="duotone"/>
                 </button>
-                <span className="text-xs font-mono text-gray-500 w-8 text-center">{event.durationMinutes}m</span>
+                <span className="text-xs font-mono text-gray-600 w-8 text-center">{event.durationMinutes}m</span>
                 <button
                     onClick={() => onAdjust(event.id, 1)}
                     className="p-1 text-gray-300 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
@@ -355,7 +355,7 @@ export function EventList({
                             onChange={e => setNewTitle(e.target.value)}
                             placeholder="Session title"
                             aria-label="Session title"
-                            className="flex-1 min-w-32 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-1 focus:ring-primary-500 outline-none"
+                            className="field flex-1 min-w-32 px-3 text-sm"
                             autoFocus
                         />
                         <input
@@ -364,7 +364,7 @@ export function EventList({
                             onChange={e => setNewPresenter(e.target.value)}
                             placeholder="Speaker"
                             aria-label="Speaker"
-                            className="w-28 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-1 focus:ring-primary-500 outline-none"
+                            className="field w-28 px-3 text-sm"
                         />
                         <input
                             type="number"
@@ -373,20 +373,20 @@ export function EventList({
                             min={1}
                             max={MAX_DURATION_MINUTES}
                             aria-label="Duration in minutes"
-                            className="w-16 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-center focus:ring-1 focus:ring-primary-500 outline-none"
+                            className="field w-16 px-3 text-sm text-center"
                         />
                     </div>
                     <div className="flex gap-2 justify-end">
                         <button
                             type="button"
                             onClick={() => setShowAddForm(false)}
-                            className="px-3 py-1.5 text-xs text-gray-500 hover:text-gray-700"
+                            className="px-3 py-1.5 text-xs text-gray-600 hover:text-gray-700"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
-                            className="px-4 py-1.5 text-xs bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium"
+                            className="px-4 py-1.5 text-xs bg-ink text-white rounded-full hover:bg-primary-900 font-medium"
                         >
                             Add Session
                         </button>

@@ -66,7 +66,7 @@ export function BinaryConverterTool() {
   return (
     <div className="w-full">
       <div
-        className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200"
+        className="flex items-center gap-1 p-1 bg-washi-deep rounded-full mb-6 w-full [&_button]:min-h-11 [&_button]:rounded-full"
         role="group"
         aria-label="Binary converter mode selection"
       >
@@ -77,10 +77,10 @@ export function BinaryConverterTool() {
             aria-pressed={mode === item.id}
             onClick={() => setMode(item.id)}
             className={cn(
-              'flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200',
+              'flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200',
               mode === item.id
-                ? 'bg-white text-primary-600 shadow-sm border border-gray-100'
-                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
+                ? 'bg-ink text-white'
+                : 'text-gray-600 hover:text-gray-700 hover:bg-white'
             )}
           >
             {item.id === 'encode' ? (
@@ -95,7 +95,7 @@ export function BinaryConverterTool() {
 
       {mode === 'encode' && (
         <div className="flex flex-wrap items-center gap-3 mb-4">
-          <span className="text-sm text-gray-500 font-medium">Byte separator:</span>
+          <span className="text-sm text-gray-600 font-medium">Byte separator:</span>
           <div className="flex items-center gap-1">
             {SEPARATORS.map((item) => (
               <button
@@ -104,10 +104,10 @@ export function BinaryConverterTool() {
                 aria-pressed={separator === item.id}
                 onClick={() => setSeparator(item.id)}
                 className={cn(
-                  'px-3 py-1 text-xs rounded-lg border font-medium transition-all duration-150',
+                  'px-3 py-1 text-xs rounded-lg border font-medium transition-colors duration-150',
                   separator === item.id
                     ? 'bg-primary-50 border-primary-300 text-primary-700'
-                    : 'bg-white border-gray-200 text-gray-500 hover:border-gray-300 hover:text-gray-700'
+                    : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-700'
                 )}
               >
                 {item.label}
@@ -117,12 +117,12 @@ export function BinaryConverterTool() {
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         <div className="grid lg:grid-cols-2 gap-0">
           <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
             <div className="space-y-4">
               <div className="flex items-baseline justify-between">
-                <Label htmlFor="binary-input" className="text-sm font-semibold text-gray-800">
+                <Label htmlFor="binary-input" className="text-sm font-semibold text-ink">
                   {mode === 'encode' ? 'Text Input' : 'Binary Input'}
                 </Label>
                 <span className="text-xs text-gray-400 font-medium tabular-nums">{inputLength.toLocaleString('en-US')} chars</span>
@@ -138,7 +138,7 @@ export function BinaryConverterTool() {
                     ? 'Type or paste text to convert to binary...'
                     : 'Paste binary such as 01001000 01100101 01101100 01101100 01101111...'
                 }
-                className="w-full min-h-50 p-4 text-[14px] leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400 font-mono"
+                className="field w-full min-h-50 text-[14px] leading-relaxed resize-none font-mono"
               />
 
               <div className="flex items-center gap-2">
@@ -155,14 +155,14 @@ export function BinaryConverterTool() {
                 <ClearButton onClick={() => setInput('')} disabled={!input} className="flex-1" />
               </div>
 
-              <p className="text-xs text-gray-500 leading-relaxed">{activeMode.description}</p>
+              <p className="text-xs text-gray-600 leading-relaxed">{activeMode.description}</p>
             </div>
           </div>
 
           <div className="p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-75">
             <div className="flex flex-col h-auto">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-gray-800">
+                <h2 className="text-sm font-semibold text-ink">
                   {mode === 'encode' ? 'Binary Output' : 'Decoded Text'}
                 </h2>
               </div>
@@ -170,7 +170,7 @@ export function BinaryConverterTool() {
               <div className="flex-1 relative group">
                 <div
                   className={cn(
-                    'w-full min-h-50 p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap transition-all duration-300',
+                    'w-full min-h-50 p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap transition-colors duration-300',
                     result?.error
                       ? 'bg-error-50 border-error-200 text-error-600'
                       : result?.output
@@ -210,7 +210,7 @@ export function BinaryConverterTool() {
               </div>
 
               {result?.output && !result.error && (
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-gray-500">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-gray-600">
                   <span>
                     Input: <strong className="text-gray-700">{inputLength.toLocaleString('en-US')}</strong> chars
                   </span>

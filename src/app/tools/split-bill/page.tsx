@@ -30,18 +30,9 @@ export const metadata: Metadata = {
 
 export default function SplitBillPage() {
     return (
-        <main className="min-h-screen bg-gray-50/50 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-350 mx-auto mb-8 text-center space-y-4">
-                <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight">
-                    Split Bill
-                </h1>
-
-                <p className="text-gray-500 max-w-2xl mx-auto text-sm sm:text-base">
-                    Not just a simple divider. Assign items to specific people, calculate proportional tax and service charges, and export receipts to PDF instantly.
-                </p>
-            </div>
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
 
             <SplitBillClient />
-        </main>
+        </div>
     );
 }

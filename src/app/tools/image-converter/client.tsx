@@ -315,7 +315,7 @@ export function ImageConverterClient() {
 
     if (images.length === 0) {
         return (
-            <div className="py-12">
+            <div className="space-y-8">
                 <ImageUploader
                     isDragActive={isDragActive}
                     getRootProps={getRootProps}
@@ -324,45 +324,28 @@ export function ImageConverterClient() {
                 />
 
                 {/* Features Section */}
-                <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto px-4 text-center">
-                    <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7l5-5-5-5v5z" /><path d="M3 7v5l-5 5 5 5v-5z" /><path d="M12 21a9 9 0 0 0 0-18 9 9 0 0 0 0 18z" /></svg>
-                        </div>
-                        <h3 className="text-lg font-semibold text-gray-900">Universal Format Support</h3>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            Convert between JPG, PNG, WebP, BMP, and ICO formats instantly. Support for HEIC, SVG, TIFF reading.
-                        </p>
-                    </div>
-                    <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-                            <Plus className="w-6 h-6"  weight="duotone"/>
-                        </div>
-                        <h3 className="text-lg font-semibold text-gray-900">Batch Processing</h3>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            Upload multiple images and convert them all at once. Download as a single ZIP file.
-                        </p>
-                    </div>
-                    <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22h6a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v10" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10.4 12.6a2 2 0 1 1 3 3L8 21l-4 1 1-4Z" /></svg>
-                        </div>
-                        <h3 className="text-lg font-semibold text-gray-900">Secure & Private</h3>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            All conversions happen locally in your browser. Your photos never leave your device.
-                        </p>
-                    </div>
-                </div>
+                <ul className="grid gap-4 md:grid-cols-3">
+                    {[
+                        ['Universal Format Support', 'Convert between JPG, PNG, WebP, BMP, and ICO formats instantly. Support for HEIC, SVG, TIFF reading.'],
+                        ['Batch Processing', 'Upload multiple images and convert them all at once. Download as a single ZIP file.'],
+                        ['Secure & Private', 'All conversions happen locally in your browser. Your photos never leave your device.'],
+                    ].map(([title, body]) => (
+                        <li key={title} className="border-t border-dashed border-gray-300 pt-3">
+                            <h2 className="font-semibold text-ink">{title}</h2>
+                            <p className="mt-1 text-sm leading-relaxed text-gray-600">{body}</p>
+                        </li>
+                    ))}
+                </ul>
             </div>
         )
     }
 
     return (
-        <div {...getRootProps({ tabIndex: -1 })} className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div {...getRootProps({ tabIndex: -1 })} className="grid w-full grid-cols-1 gap-6 lg:grid-cols-4">
             {/* Left: Preview Grid */}
             <div className="space-y-4 lg:col-span-3">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold text-gray-900">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-xl font-semibold text-ink">
                         Preview & Reorder
                     </h2>
                     <div className="flex gap-2">
@@ -383,7 +366,7 @@ export function ImageConverterClient() {
                     onRemove={removeImage}
                 />
 
-                <p className="text-sm text-center text-gray-400 mt-2">
+                <p className="text-sm text-center text-gray-500 mt-2">
                     Drag thumbnails to reorder, or drop more files anywhere here.
                 </p>
 

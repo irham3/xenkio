@@ -37,13 +37,13 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
 
     const tabClass = (active: boolean) =>
         cn(
-            "flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-md text-sm font-medium transition-all",
-            active ? "bg-white text-primary-600 shadow-sm" : "text-gray-500 hover:text-gray-700"
+            "flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-sm font-medium transition",
+            active ? "bg-ink text-white" : "text-gray-700 hover:text-ink"
         );
 
     return (
         <div className="space-y-6">
-            <div className="flex p-1 bg-gray-100 rounded-lg">
+            <div className="flex p-1 bg-washi-deep rounded-full">
                 <button
                     type="button"
                     onClick={() => onChange({ mode: 'countdown' })}
@@ -68,7 +68,7 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
                 <div className="grid grid-cols-3 gap-4">
                     {FIELDS.map(({ label, unit, max }) => (
                         <label key={label} className="block space-y-2">
-                            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</span>
+                            <span className="text-xs font-semibold text-gray-500 ">{label}</span>
                             <input
                                 type="number"
                                 inputMode="numeric"
@@ -81,7 +81,7 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
                                     const total = config.duration + (value - parts[label]) * unit;
                                     onChange({ duration: Math.min(MAX_DURATION_SECONDS, total) });
                                 }}
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-center text-xl font-mono"
+                                className="field text-center text-xl font-mono"
                             />
                         </label>
                     ))}
@@ -89,29 +89,29 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
             ) : (
                 <div className="space-y-4">
                     <label className="block space-y-2">
-                        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Target date and time</span>
+                        <span className="text-xs font-semibold text-gray-500 ">Target date and time</span>
                         <input
                             type="datetime-local"
                             value={config.deadline}
                             onChange={(e) => onChange({ deadline: e.target.value })}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-center text-lg font-mono"
+                            className="field text-center text-lg font-mono"
                         />
                     </label>
-                    <p className="text-sm text-gray-400 italic">
+                    <p className="text-sm text-gray-400 ">
                         Counts down to a moment in the future, in your local time. Press Start to arm the alarm.
                     </p>
                 </div>
             )}
 
             <label className="block space-y-2 pt-4 border-t border-gray-100">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Timer Label (Optional)</span>
+                <span className="text-xs font-semibold text-gray-500 ">Timer Label (Optional)</span>
                 <span className="relative block">
                     <input
                         type="text"
                         placeholder="Go home, Meeting, Pizza..."
                         value={config.label}
                         onChange={(e) => onChange({ label: e.target.value })}
-                        className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
+                        className="field pl-10"
                     />
                     <Hash className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 </span>

@@ -46,63 +46,50 @@ export default function GlassmorphismGeneratorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Glassmorphism Generator
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Create stunning frosted glass UI effects with live preview and export CSS code instantly
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <GlassmorphismGeneratorClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
           <div className="grid lg:grid-cols-2 gap-12">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Glassmorphism CSS Properties</h2>
+              <h2 className="text-xl font-semibold text-ink">Glassmorphism CSS properties</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Backdrop Filter</strong> | The key property for
+                  <strong className="text-ink">Backdrop filter</strong> | The key property for
                   glassmorphism. Applies blur and saturation effects to the area behind the element,
                   creating the frosted glass look.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Background Opacity</strong> | A semi-transparent
+                  <strong className="text-ink">Background opacity</strong> | A semi-transparent
                   background color lets the blur effect show through while providing enough contrast
                   for content readability.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Border</strong> | A subtle semi-transparent border
+                  <strong className="text-ink">Border</strong> | A subtle semi-transparent border
                   enhances the glass edge effect and helps distinguish the element from the background.
                 </p>
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
+              <h2 className="text-xl font-semibold text-ink">How to use</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Adjust Controls</strong> | Use the sliders to fine-tune
+                  <strong className="text-ink">Adjust controls</strong> | Use the sliders to fine-tune
                   the blur amount, background opacity, saturation, border opacity, and border radius
                   until you achieve the desired glass effect.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Copy &amp; Use</strong> | Click the {'"'}Copy CSS{'"'}
+                  <strong className="text-ink">Copy &amp; use</strong> | Click the {'"'}Copy CSS{'"'}
                   button to copy the generated CSS code. Paste it into your stylesheet and apply the
                   class to any element for an instant glassmorphism effect.
                 </p>

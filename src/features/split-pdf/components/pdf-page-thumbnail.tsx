@@ -24,8 +24,8 @@ export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailPr
                     <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={GRID_WIDTH} />
                 </div>
             </HoverCardTrigger>
-            <HoverCardContent side="right" align="center" className="w-[min(600px,90vw)] p-2 bg-white rounded-xl shadow-2xl border-gray-200 z-50">
-                <div className="w-full aspect-3/4 bg-gray-50 rounded-lg overflow-hidden relative">
+            <HoverCardContent side="right" align="center" className="w-[min(600px,90vw)] p-2 bg-white rounded-xl shadow-lift border-gray-200 z-50">
+                <div className="w-full aspect-3/4 bg-gray-50 rounded-xl overflow-hidden relative">
                     <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={ZOOM_WIDTH} />
                     <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/70 text-white text-xs rounded">
                         Page {pageNumber}
@@ -38,7 +38,7 @@ export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailPr
 
 function PreviewUnavailable() {
     return (
-        <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-lg">
+        <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-xl">
             <FileText className="w-10 h-10 text-gray-300" weight="duotone" aria-label="Preview unavailable" />
         </div>
     )
@@ -107,8 +107,8 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
     return (
         <div className="relative w-full h-full">
             {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-lg z-10">
-                    <SpinnerGap className="w-6 h-6 text-primary-500 animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-xl z-10">
+                    <SpinnerGap className="w-6 h-6 text-primary animate-spin" />
                 </div>
             )}
             <canvas
@@ -116,7 +116,7 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
                 role="img"
                 aria-label={`Page ${pageNumber}`}
                 className={cn(
-                    "w-full h-full object-contain rounded-lg bg-white shadow-sm transition-opacity duration-300",
+                    "w-full h-full object-contain rounded-xl bg-white shadow-sm transition-opacity duration-300",
                     isLoading ? "opacity-0" : "opacity-100"
                 )}
             />

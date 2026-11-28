@@ -39,7 +39,7 @@ function CopyButton({ text, field, copiedField, onCopy }: CopyButtonProps) {
         <button
             onClick={() => onCopy(text, field)}
             className={cn(
-                'p-1.5 rounded-lg transition-all duration-200 hover:bg-gray-100',
+                'p-1.5 rounded-lg transition-colors duration-200 hover:bg-gray-100',
                 copiedField === field
                     ? 'text-success-600 bg-success-50'
                     : 'text-gray-400 hover:text-gray-600'
@@ -91,8 +91,8 @@ export function UnitConverter() {
     return (
         <div className="w-full space-y-6">
             {/* Category Selector */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-soft">
-                <Label className="text-sm font-semibold text-gray-800 mb-3 block">
+            <div className="panel p-4">
+                <Label className="text-sm font-semibold text-ink mb-3 block">
                     Select Category
                 </Label>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
@@ -107,7 +107,7 @@ export function UnitConverter() {
                                 onClick={() => setCategory(cat.id)}
                                 aria-pressed={isActive}
                                 className={cn(
-                                    'flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all duration-200 border',
+                                    'flex flex-col items-center gap-1.5 p-2 rounded-xl transition-colors duration-200 border',
                                     isActive
                                         ? cn(
                                               'border-primary-200 bg-primary-50',
@@ -121,7 +121,7 @@ export function UnitConverter() {
                                         'w-5 h-5',
                                         isActive
                                             ? colors?.color || 'text-primary-600'
-                                            : 'text-gray-500'
+                                            : 'text-gray-600'
                                     )}/>
                                 <span className="text-[10px] font-medium text-center leading-tight">
                                     {cat.name}
@@ -133,7 +133,7 @@ export function UnitConverter() {
             </div>
 
             {/* Main Converter */}
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+            <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* Left Panel: Inputs */}
                     <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
@@ -148,7 +148,7 @@ export function UnitConverter() {
                             >
                                 {/* From Unit */}
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-gray-800">
+                                    <Label className="text-sm font-semibold text-ink">
                                         From
                                     </Label>
                                     <div className="space-y-2">
@@ -179,7 +179,7 @@ export function UnitConverter() {
                                                 onChange={(e) =>
                                                     setFromUnit(e.target.value)
                                                 }
-                                                className="w-full appearance-none bg-white border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition-all hover:border-gray-300 cursor-pointer"
+                                                className="field w-full appearance-none text-sm pr-10 cursor-pointer"
                                             >
                                                 {availableUnits.map((unit) => (
                                                     <option
@@ -190,7 +190,7 @@ export function UnitConverter() {
                                                     </option>
                                                 ))}
                                             </select>
-                                            <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"  weight="duotone"/>
+                                            <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"  weight="duotone"/>
                                         </div>
                                     </div>
                                 </div>
@@ -204,13 +204,13 @@ export function UnitConverter() {
                                         aria-label="Swap units"
                                         className="h-10 w-10 rounded-full border-gray-200 hover:bg-gray-50 hover:border-gray-300"
                                     >
-                                        <ArrowsLeftRight className="w-4 h-4 text-gray-500"  weight="duotone"/>
+                                        <ArrowsLeftRight className="w-4 h-4 text-gray-600"  weight="duotone"/>
                                     </Button>
                                 </div>
 
                                 {/* To Unit */}
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-gray-800">
+                                    <Label className="text-sm font-semibold text-ink">
                                         To
                                     </Label>
                                     <div className="relative">
@@ -220,7 +220,7 @@ export function UnitConverter() {
                                             onChange={(e) =>
                                                 setToUnit(e.target.value)
                                             }
-                                            className="w-full appearance-none bg-white border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition-all hover:border-gray-300 cursor-pointer"
+                                            className="field w-full appearance-none text-sm pr-10 cursor-pointer"
                                         >
                                             {availableUnits.map((unit) => (
                                                 <option key={unit.id} value={unit.id}>
@@ -228,13 +228,13 @@ export function UnitConverter() {
                                                 </option>
                                             ))}
                                         </select>
-                                        <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"  weight="duotone"/>
+                                        <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"  weight="duotone"/>
                                     </div>
                                 </div>
 
                                 {/* Quick Presets */}
                                 <div className="pt-4 border-t border-gray-100">
-                                    <Label className="text-xs font-medium text-gray-500 mb-2 block">
+                                    <Label className="text-xs font-medium text-gray-600 mb-2 block">
                                         Quick Values
                                     </Label>
                                     <div className="flex flex-wrap gap-2">
@@ -243,7 +243,7 @@ export function UnitConverter() {
                                                 key={val}
                                                 onClick={() => setInputValue(val)}
                                                 className={cn(
-                                                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all',
+                                                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
                                                     inputValue === val
                                                         ? 'bg-primary-50 border-primary-200 text-primary-700'
                                                         : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
@@ -254,7 +254,7 @@ export function UnitConverter() {
                                         ))}
                                         <button
                                             onClick={() => setInputValue('')}
-                                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all"
+                                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors"
                                         >
                                             Clear
                                         </button>
@@ -278,10 +278,10 @@ export function UnitConverter() {
                                     <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
                                         <ArrowCounterClockwise className="w-8 h-8 text-gray-400"  weight="duotone"/>
                                     </div>
-                                    <h3 className="text-sm font-semibold text-gray-800 mb-1">
+                                    <h3 className="text-sm font-semibold text-ink mb-1">
                                         {inputValue.trim() ? 'Not a Valid Number' : 'Enter a Value'}
                                     </h3>
-                                    <p className="text-xs text-gray-500" style={{ maxWidth: '200px' }}>
+                                    <p className="text-xs text-gray-600" style={{ maxWidth: '200px' }}>
                                         {inputValue.trim()
                                             ? 'Examples: 1500.5, 1,500 or 2.5e6'
                                             : 'Type a number to see the conversion result'}
@@ -296,17 +296,17 @@ export function UnitConverter() {
                                     className="h-full"
                                 >
                                     <div className="space-y-4">
-                                        <h3 className="text-sm font-semibold text-gray-800">
+                                        <h3 className="text-sm font-semibold text-ink">
                                             Conversion Result
                                         </h3>
 
                                         {/* Main Result Display */}
-                                        <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+                                        <div className="p-6 panel">
                                             <div className="text-center">
-                                                <p className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 tracking-tight break-all">
+                                                <p className="text-4xl md:text-5xl font-semibold text-ink mb-2 tracking-tight break-all">
                                                     {result.formatted}
                                                 </p>
-                                                <p className="text-lg text-gray-500 font-medium">
+                                                <p className="text-lg text-gray-600 font-medium">
                                                     {getUnitSymbol(toUnit)}
                                                 </p>
                                                 {isBelowAbsoluteZero && (
@@ -352,7 +352,7 @@ export function UnitConverter() {
                                         <div className="grid gap-3">
                                             <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                 <div className="flex items-center justify-between mb-1">
-                                                    <span className="text-[11px] text-gray-500 uppercase tracking-wider font-semibold">
+                                                    <span className="text-[11px] text-gray-600 font-semibold">
                                                         Original
                                                     </span>
                                                     <CopyButton
@@ -362,7 +362,7 @@ export function UnitConverter() {
                                                         onCopy={onCopy}
                                                     />
                                                 </div>
-                                                <p className="text-sm text-gray-900">
+                                                <p className="text-sm text-ink">
                                                     {inputValue}{' '}
                                                     {getUnitSymbol(fromUnit)}
                                                 </p>
@@ -370,7 +370,7 @@ export function UnitConverter() {
 
                                             <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                 <div className="flex items-center justify-between mb-1">
-                                                    <span className="text-[11px] text-gray-500 uppercase tracking-wider font-semibold">
+                                                    <span className="text-[11px] text-gray-600 font-semibold">
                                                         Converted
                                                     </span>
                                                     <CopyButton
@@ -380,7 +380,7 @@ export function UnitConverter() {
                                                         onCopy={onCopy}
                                                     />
                                                 </div>
-                                                <p className="text-sm text-gray-900">
+                                                <p className="text-sm text-ink">
                                                     {result.formatted}{' '}
                                                     {getUnitSymbol(toUnit)}
                                                 </p>
@@ -388,7 +388,7 @@ export function UnitConverter() {
 
                                             <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                 <div className="flex items-center justify-between mb-1">
-                                                    <span className="text-[11px] text-gray-500 uppercase tracking-wider font-semibold">
+                                                    <span className="text-[11px] text-gray-600 font-semibold">
                                                         Full Precision
                                                     </span>
                                                     <CopyButton
@@ -398,7 +398,7 @@ export function UnitConverter() {
                                                         onCopy={onCopy}
                                                     />
                                                 </div>
-                                                <p className="text-sm font-mono text-gray-900 break-all">
+                                                <p className="text-sm font-mono text-ink break-all">
                                                     {String(Number(result.value.toPrecision(15)))}
                                                 </p>
                                             </div>
@@ -413,8 +413,8 @@ export function UnitConverter() {
 
             {/* All Units */}
             {allResults.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-soft">
-                    <h3 className="text-sm font-semibold text-gray-800 mb-3">
+                <div className="panel p-4">
+                    <h3 className="text-sm font-semibold text-ink mb-3">
                         {inputValue} {getUnitSymbol(fromUnit)} in every unit
                     </h3>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -430,8 +430,8 @@ export function UnitConverter() {
                                         : 'bg-gray-50 border-gray-100 hover:bg-gray-100'
                                 )}
                             >
-                                <span className="block text-xs text-gray-500">{unit.name}</span>
-                                <span className="block text-sm font-medium text-gray-900 break-all">
+                                <span className="block text-xs text-gray-600">{unit.name}</span>
+                                <span className="block text-sm font-medium text-ink break-all">
                                     {formatted} {unit.symbol}
                                 </span>
                             </button>
@@ -442,23 +442,23 @@ export function UnitConverter() {
 
             {/* History Section */}
             {history.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-soft">
+                <div className="panel p-4">
                     <button
                         onClick={() => setShowHistory(!showHistory)}
                         className="w-full flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition-colors"
                     >
                         <div className="flex items-center gap-2">
-                            <ClockCounterClockwise className="w-4 h-4 text-gray-500"  weight="duotone"/>
-                            <span className="text-sm font-semibold text-gray-800">
+                            <ClockCounterClockwise className="w-4 h-4 text-gray-600"  weight="duotone"/>
+                            <span className="text-sm font-semibold text-ink">
                                 Recent Conversions
                             </span>
-                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                            <span className="text-xs text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
                                 {history.length}
                             </span>
                         </div>
                         <CaretDown
                             className={cn(
-                                'w-4 h-4 text-gray-500 transition-transform',
+                                'w-4 h-4 text-gray-600 transition-transform',
                                 showHistory && 'rotate-180'
                             )}
                          weight="duotone"/>
@@ -486,14 +486,14 @@ export function UnitConverter() {
                                                         .toUpperCase()}
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-medium text-gray-900">
+                                                    <p className="text-sm font-medium text-ink">
                                                         {item.fromValue}{' '}
                                                         {getUnitById(item.category, item.fromUnit)?.symbol}{' '}
                                                         →{' '}
                                                         {formatResult(item.toValue).formatted}{' '}
                                                         {getUnitById(item.category, item.toUnit)?.symbol}
                                                     </p>
-                                                    <p className="text-xs text-gray-500">
+                                                    <p className="text-xs text-gray-600">
                                                         {new Date(
                                                             item.timestamp
                                                         ).toLocaleTimeString()}
@@ -508,7 +508,7 @@ export function UnitConverter() {
                                         variant="ghost"
                                         size="sm"
                                         onClick={clearHistory}
-                                        className="w-full text-gray-500 hover:text-red-600 hover:bg-red-50"
+                                        className="w-full text-gray-600 hover:text-red-600 hover:bg-red-50"
                                     >
                                         <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
                                         Clear History

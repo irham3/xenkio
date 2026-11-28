@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'time-calculator';
 
 export const metadata: Metadata = {
-    title: 'Time Calculator | Free Online Time Difference & Add/Subtract Tool',
+    title: 'Time Calculator: Add and Subtract Time',
     description:
         'Calculate the exact difference between two times in hours, minutes, and seconds. Add or subtract any duration from a given time.',
     keywords: [
@@ -58,28 +58,14 @@ export default function TimeCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <TimeCalculatorClient />
             </section>
         </div>

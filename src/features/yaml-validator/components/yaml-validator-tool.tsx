@@ -106,7 +106,7 @@ export function YamlValidatorTool() {
     return (
         <div className="w-full space-y-4">
             {/* Tab Switcher */}
-            <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl border border-gray-200">
+            <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full">
                 {TABS.map((tab) => (
                     <button
                         key={tab.id}
@@ -115,10 +115,10 @@ export function YamlValidatorTool() {
                         aria-label={tab.label}
                         onClick={() => setMode(tab.id)}
                         className={cn(
-                            'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer',
+                            'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
                             state.mode === tab.id
-                                ? 'bg-white text-primary-600 shadow-sm border border-gray-100'
-                                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
+                                ? 'bg-ink text-white'
+                                : 'text-gray-700 hover:bg-white'
                         )}
                     >
                         {tab.icon}
@@ -129,14 +129,14 @@ export function YamlValidatorTool() {
             </div>
 
             {/* Editor Area */}
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+            <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     {/* Input Panel */}
                     <div className="flex flex-col h-[480px] relative border-b lg:border-b-0 lg:border-r border-gray-100">
                         <div className="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-b border-gray-100">
                             <div className="flex items-center gap-2">
                                 <FileCode className="w-3.5 h-3.5 text-gray-400" />
-                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                <span className="text-xs font-semibold text-gray-500 ">
                                     {activeTab.inputLabel}
                                 </span>
                             </div>
@@ -146,7 +146,7 @@ export function YamlValidatorTool() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={loadSample}
-                                    className="text-xs text-gray-500 hover:text-gray-700 h-7 px-2"
+                                    className="text-xs text-gray-700 hover:text-ink h-11 px-2"
                                 >
                                     Sample
                                 </Button>
@@ -156,7 +156,7 @@ export function YamlValidatorTool() {
                                     onClick={reset}
                                     title="Clear"
                                     aria-label="Clear input"
-                                    className="h-7 w-7 text-gray-400 hover:text-red-500 hover:bg-red-50"
+                                    className="h-11 w-11 text-gray-500 hover:text-red-500 hover:bg-red-50"
                                 >
                                     <Trash className="w-3.5 h-3.5" />
                                 </Button>
@@ -171,7 +171,7 @@ export function YamlValidatorTool() {
                                     ? 'Paste your JSON here...'
                                     : 'Paste your YAML here...'
                             }
-                            className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-gray-800 bg-transparent"
+                            className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-ink bg-transparent"
                             spellCheck={false}
                         />
 
@@ -196,11 +196,11 @@ export function YamlValidatorTool() {
                     </div>
 
                     {/* Output Panel */}
-                    <div className="flex flex-col h-[480px] bg-gray-900">
-                        <div className="flex items-center justify-between px-4 py-2.5 bg-gray-800/60 border-b border-gray-700">
+                    <div className="flex flex-col h-[480px] bg-ink">
+                        <div className="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
                             <div className="flex items-center gap-2">
-                                <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-primary-600 to-primary-400 pointer-events-none" />
-                                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary pointer-events-none" />
+                                <span className="text-xs font-semibold text-gray-400 ">
                                     {activeTab.outputLabel}
                                 </span>
                                 {result?.executionTime !== undefined && (
@@ -215,7 +215,7 @@ export function YamlValidatorTool() {
                                     variant="ghost"
                                     onClick={handleCopy}
                                     disabled={!result?.output}
-                                    className="h-7 w-7 text-gray-400 hover:text-white hover:bg-gray-700 rounded"
+                                    className="h-11 w-11 text-gray-500 hover:text-white hover:bg-gray-700 rounded"
                                     title="Copy output"
                                     aria-label="Copy output"
                                 >
@@ -226,7 +226,7 @@ export function YamlValidatorTool() {
                                     variant="ghost"
                                     onClick={handleDownload}
                                     disabled={!result?.output}
-                                    className="h-7 w-7 text-gray-400 hover:text-white hover:bg-gray-700 rounded"
+                                    className="h-11 w-11 text-gray-500 hover:text-white hover:bg-gray-700 rounded"
                                     title="Download output"
                                     aria-label="Download output"
                                 >

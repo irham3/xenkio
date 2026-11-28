@@ -31,7 +31,7 @@ export function WhisperPanel({ phase, progress, device, onStartRecording, onStop
         <div className="space-y-4">
             <div className="flex flex-col gap-2">
                 {phase === 'recording' ? (
-                    <Button onClick={onStopRecording} className="bg-red-500 hover:bg-red-600 text-white">
+                    <Button onClick={onStopRecording} className="bg-error-600 hover:bg-error-600/90">
                         <Stop className="h-4 w-4 mr-2" weight="duotone" />
                         Stop and transcribe
                     </Button>
@@ -41,7 +41,7 @@ export function WhisperPanel({ phase, progress, device, onStartRecording, onStop
                         Record from microphone
                     </Button>
                 )}
-                <Button variant="outline" onClick={() => fileInputRef.current?.click()} disabled={busy || phase === 'recording'}>
+                <Button variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => fileInputRef.current?.click()} disabled={busy || phase === 'recording'}>
                     <UploadSimple className="h-4 w-4 mr-2" weight="duotone" />
                     Transcribe audio or video file
                 </Button>
@@ -60,7 +60,7 @@ export function WhisperPanel({ phase, progress, device, onStartRecording, onStop
             </div>
 
             {phase !== 'idle' && (
-                <div role="status" className="space-y-2 text-sm text-muted-foreground">
+                <div role="status" className="space-y-2 text-sm text-gray-600">
                     <p className="flex items-center gap-2">
                         {phase !== 'recording' && <CircleNotch className="h-4 w-4 animate-spin" weight="duotone" />}
                         {PHASE_LABEL[phase]}
@@ -69,7 +69,7 @@ export function WhisperPanel({ phase, progress, device, onStartRecording, onStop
                 </div>
             )}
 
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-gray-600">
                 Runs OpenAI Whisper inside your browser{device ? ` (${device === 'webgpu' ? 'GPU' : 'CPU'})` : ''}. Audio never leaves your device.
             </p>
         </div>

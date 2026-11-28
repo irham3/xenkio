@@ -45,28 +45,28 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
     }
 
     return (
-        <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-medium overflow-hidden">
+        <div className="w-full">
+            <div className="panel overflow-hidden">
                 {/* Header */}
-                <div className="p-6 border-b border-gray-50 bg-gray-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
+                <div className="flex flex-col justify-between gap-4 border-b border-gray-200 p-4 md:flex-row md:items-center">
+                    <div className="flex min-w-0 items-center gap-3">
                         <button
                             onClick={onReset}
                             aria-label="Open another archive"
-                            className="p-2 hover:bg-white hover:shadow-soft rounded-xl transition-all cursor-pointer text-gray-400 hover:text-primary-600"
+                            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink"
                         >
                             <ArrowLeft className="w-5 h-5"  weight="duotone"/>
                         </button>
-                        <div>
-                            <h3 className="font-bold text-gray-900 truncate max-w-[200px] md:max-w-xs" title={zipName}>
+                        <div className="min-w-0">
+                            <h2 className="font-semibold text-ink truncate max-w-[200px] md:max-w-xs" title={zipName}>
                                 {zipName}
-                            </h3>
-                            <p className="text-xs text-gray-500 font-medium">{fileCount} files, {formatSize(totalSize)} uncompressed</p>
+                            </h2>
+                            <p className="font-mono text-xs text-gray-600">{fileCount} files, {formatSize(totalSize)} uncompressed</p>
                         </div>
                     </div>
 
-                    <div className="flex flex-1 max-w-md relative group">
-                        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-primary-500 transition-colors"  weight="duotone"/>
+                    <div className="group relative flex flex-1 md:max-w-md">
+                        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-primary transition-colors"  weight="duotone"/>
                         <input
                             type="search"
                             aria-label="Search files by name"
@@ -76,7 +76,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                                 setSearch(e.target.value)
                                 setLimit(PAGE_SIZE)
                             }}
-                            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium"
+                            className="field pl-10 text-sm"
                         />
                     </div>
 
@@ -84,13 +84,13 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                         <Button
                             onClick={downloadAll}
                             disabled={progress !== null || matches.length === 0}
-                            className="h-10 rounded-xl px-4 bg-primary-600 hover:bg-primary-700 shadow-primary cursor-pointer text-sm font-bold"
+                            className="flex-1 md:flex-none"
                         >
                             <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
                             <span aria-live="polite">
                                 {progress
                                     ? `Extracting ${progress.done + 1} of ${progress.total}`
-                                    : search ? `Download Matches (${matches.length})` : "Download All"}
+                                    : search ? `Download matches (${matches.length})` : "Download all"}
                             </span>
                         </Button>
                         <Button
@@ -98,7 +98,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                             size="icon"
                             onClick={onReset}
                             aria-label="Close archive"
-                            className="h-10 w-10 rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                            className="shrink-0 text-gray-600 hover:bg-red-50 hover:text-red-600"
                         >
                             <Trash className="w-4 h-4"  weight="duotone"/>
                         </Button>
@@ -107,35 +107,32 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
 
                 {/* File List */}
                 <div className="max-h-[600px] overflow-auto scrollbar-themed">
-                    <div className="divide-y divide-gray-50">
+                    <div className="divide-y divide-gray-200">
                         {filteredFiles.length > 0 ? (
                             filteredFiles.slice(0, limit).map((file) => (
                                 <div
                                     key={file.path}
                                     className={cn(
-                                        "flex items-center justify-between p-4 hover:bg-gray-50 transition-colors group/file",
-                                        file.isDirectory ? "bg-gray-50/20" : "bg-white"
+                                        "group/file flex items-center justify-between gap-3 px-4 py-2 transition-colors hover:bg-washi-deep",
+                                        file.isDirectory ? "bg-washi" : "bg-white"
                                     )}
                                 >
-                                    <div className="flex items-center gap-4 min-w-0">
-                                        <div className={cn(
-                                            "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
-                                            file.isDirectory ? "bg-amber-50 text-amber-500" : "bg-blue-50 text-blue-500"
-                                        )}>
-                                            {file.isDirectory ? <Folder className="w-5 h-5" /> : <File className="w-5 h-5" />}
-                                        </div>
+                                    <div className="flex min-w-0 items-center gap-3">
+                                        {file.isDirectory
+                                            ? <Folder className="size-6 shrink-0 text-amber-600" weight="duotone" />
+                                            : <File className="size-6 shrink-0 text-primary" weight="duotone" />}
                                         <div className="min-w-0">
-                                            <p className="text-sm font-bold text-gray-900 truncate" title={displayName(file.path)}>
+                                            <p className="text-sm font-semibold text-ink truncate" title={displayName(file.path)}>
                                                 {displayName(file.path)}
                                             </p>
                                             <div className="flex items-center gap-2 mt-0.5">
                                                 {file.size !== undefined && (
-                                                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-100/50 px-1.5 py-0.5 rounded">
+                                                    <span className="font-mono text-xs text-gray-600">
                                                         {formatSize(file.size)}
                                                     </span>
                                                 )}
                                                 {file.isDirectory && (
-                                                    <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest bg-amber-50/50 px-1.5 py-0.5 rounded">
+                                                    <span className="text-xs text-gray-600">
                                                         Directory
                                                     </span>
                                                 )}
@@ -148,7 +145,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                                             onClick={() => onDownload([file])}
                                             disabled={progress !== null}
                                             aria-label={`Download ${file.name}`}
-                                            className="p-2.5 rounded-xl bg-gray-50 text-gray-400 hover:bg-primary-50 hover:text-primary-600 transition-all cursor-pointer disabled:cursor-wait md:opacity-0 md:group-hover/file:opacity-100 md:focus-visible:opacity-100"
+                                            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-primary-50 hover:text-primary disabled:cursor-wait md:opacity-0 md:group-hover/file:opacity-100 md:focus-visible:opacity-100"
                                             title="Download this file"
                                         >
                                             <DownloadSimple className="w-4 h-4"  weight="duotone"/>
@@ -158,19 +155,17 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                             ))
                         ) : (
                             <div className="py-20 flex flex-col items-center justify-center text-center space-y-4">
-                                <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center">
-                                    <HardDrive className="w-8 h-8 text-gray-300"  weight="duotone"/>
-                                </div>
+                                <HardDrive className="size-10 text-gray-500" weight="duotone"/>
                                 <div className="space-y-1">
-                                    <p className="font-bold text-gray-900">No files found</p>
-                                    <p className="text-sm text-gray-400">Try searching for something else</p>
+                                    <p className="font-semibold text-ink">No files found</p>
+                                    <p className="text-sm text-gray-600">Try searching for something else</p>
                                 </div>
                             </div>
                         )}
                         {filteredFiles.length > limit && (
                             <button
                                 onClick={() => setLimit(limit + PAGE_SIZE)}
-                                className="w-full p-4 text-sm font-bold text-primary-600 hover:bg-gray-50 cursor-pointer"
+                                className="w-full p-4 text-sm font-semibold text-primary hover:bg-washi-deep cursor-pointer"
                             >
                                 Show more ({filteredFiles.length - limit} hidden)
                             </button>

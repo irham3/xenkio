@@ -131,24 +131,24 @@ export function VideoCompressor() {
     const estimatedSize = file ? file.size * settings.ratio : 0
 
     return (
-        <div className="w-full max-w-5xl mx-auto space-y-8">
+        <div className="w-full space-y-6">
             {/* Engine Loading State */}
             {isLoading && downloadProgress && (
-                <div className="bg-white border border-gray-200 rounded-2xl p-8 space-y-5">
+                <div className="panel p-8 space-y-5">
                     <div className="flex items-center gap-3">
                         <div className="p-2 rounded-full bg-primary-50">
                             <ArrowsClockwise className="w-5 h-5 text-primary-600 animate-spin"  weight="duotone"/>
                         </div>
                         <div>
-                            <p className="font-semibold text-gray-900">Downloading Video Engine</p>
-                            <p className="text-sm text-gray-500">
+                            <p className="font-semibold text-ink">Downloading Video Engine</p>
+                            <p className="text-sm text-gray-600">
                                 {downloadProgress.label}
                             </p>
                         </div>
                     </div>
                     <div className="space-y-2">
                         <Progress value={downloadProgress.overallPercent} className="h-2" />
-                        <div className="flex justify-between text-xs text-gray-400">
+                        <div className="flex justify-between text-xs text-gray-500">
                             <span>First time only (~31MB)</span>
                             <span>{Math.round(downloadProgress.overallPercent)}%</span>
                         </div>
@@ -181,25 +181,22 @@ export function VideoCompressor() {
                 <div
                     {...getRootProps()}
                     className={cn(
-                        "relative group border-2 border-dashed rounded-2xl px-12 py-32 transition-all duration-300 ease-in-out cursor-pointer overflow-hidden bg-white shadow-sm hover:shadow-md",
-                        isDragActive
-                            ? 'border-primary-600 bg-primary-50 scale-[1.01]'
-                            : 'border-gray-200 hover:border-primary-600/50 hover:bg-gray-50'
+                        "dropzone cursor-pointer px-6 py-14 sm:py-20",
+                        isDragActive && 'border-primary bg-primary-50'
                     )}
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center text-center space-y-4">
                         <div className={cn(
-                            'p-4 rounded-full bg-gray-100 transition-transform duration-300 group-hover:scale-110',
-                            isDragActive && 'bg-white'
+                            'rounded-2xl bg-primary-50 p-4'
                         )}>
-                            <UploadSimple className="w-8 h-8 text-gray-900"  weight="duotone"/>
+                            <UploadSimple className="w-8 h-8 text-ink"  weight="duotone"/>
                         </div>
                         <div className="space-y-1">
-                            <p className="text-lg font-medium text-gray-900">
+                            <p className="text-lg font-medium text-ink">
                                 {isDragActive ? 'Drop your video here' : 'Drop a video file here or click to browse'}
                             </p>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-gray-600">
                                 Supports MP4, WebM, MOV, MKV, AVI • Max 500MB
                             </p>
                         </div>
@@ -213,13 +210,13 @@ export function VideoCompressor() {
                     {/* File Info + Compress Button */}
                     <div className="col-span-1 md:col-span-2 space-y-6">
                         {/* File Card */}
-                        <div className="bg-white border border-gray-200 rounded-2xl p-6 flex items-center gap-4">
+                        <div className="panel p-6 flex items-center gap-4">
                             <div className="p-3 rounded-xl bg-gray-100 shrink-0">
-                                <FileVideo className="w-6 h-6 text-gray-900" />
+                                <FileVideo className="w-6 h-6 text-ink" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <h4 className="font-medium truncate max-w-md">{file.name}</h4>
-                                <p className="text-sm text-gray-500">{formatSize(file.size)}</p>
+                                <p className="font-medium truncate max-w-md text-ink">{file.name}</p>
+                                <p className="text-sm text-gray-600">{formatSize(file.size)}</p>
                             </div>
                             <Button variant="ghost" size="sm" onClick={handleReset} disabled={isCompressing}>
                                 Change
@@ -227,11 +224,11 @@ export function VideoCompressor() {
                         </div>
 
                         {/* Estimated size indicator */}
-                        <div className="bg-primary-50 border border-primary-100 rounded-xl px-5 py-3 flex items-center justify-between">
+                        <div className="bg-primary-50 border border-primary-100 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-2">
                             <span className="text-sm text-primary-700">
                                 Target: ~{formatSize(estimatedSize)} ({Math.round(settings.ratio * 100)}% of original)
                             </span>
-                            <span className="text-xs text-primary-500">
+                            <span className="text-xs text-primary-700">
                                 {settings.resolution !== 'original' && `${settings.resolution}p • `}
                                 {settings.audioMode === 'remove' ? 'No audio' : settings.audioMode === 'copy' ? 'Audio copied' : `Audio ${settings.audioBitrate}k`}
                             </span>
@@ -239,16 +236,16 @@ export function VideoCompressor() {
 
                         {/* Progress or Compress Button */}
                         {isCompressing ? (
-                            <div className="bg-white border border-gray-200 rounded-2xl p-8 space-y-4">
+                            <div className="panel p-8 space-y-4">
                                 <div className="flex items-center justify-between text-sm">
                                     <div className="flex items-center gap-2">
                                         <ArrowsClockwise className="w-4 h-4 text-primary-600 animate-spin"  weight="duotone"/>
-                                        <span className="font-medium text-gray-900">Compressing...</span>
+                                        <span className="font-medium text-ink">Compressing...</span>
                                     </div>
-                                    <span className="text-gray-500">{progress}%</span>
+                                    <span className="text-gray-600">{progress}%</span>
                                 </div>
                                 <Progress value={progress} className="h-2" />
-                                <p className="text-xs text-gray-400 text-center">
+                                <p className="text-xs text-gray-500 text-center">
                                     This may take a while depending on file size and settings.
                                 </p>
                                 <Button variant="outline" size="sm" onClick={cancel} className="w-full">
@@ -269,8 +266,8 @@ export function VideoCompressor() {
                     </div>
 
                     {/* Settings Panel */}
-                    <div className="col-span-1 bg-white border border-gray-200 rounded-2xl p-6 space-y-6 h-fit sticky top-6">
-                        <div className="flex items-center gap-2 pb-4 border-b border-gray-100">
+                    <div className="col-span-1 panel p-6 space-y-6 h-fit md:sticky md:top-24">
+                        <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
                             <Sliders className="w-5 h-5 text-primary-600"  weight="duotone"/>
                             <h2 className="font-semibold text-lg">Settings</h2>
                         </div>
@@ -289,21 +286,21 @@ export function VideoCompressor() {
                                         aria-pressed={activeQualityPreset === idx}
                                         onClick={() => handlePresetClick(idx)}
                                         className={cn(
-                                            'w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all',
+                                            'w-full flex items-center justify-between p-3 rounded-xl border text-left transition',
                                             activeQualityPreset === idx
-                                                ? 'border-primary-600 bg-primary-50'
+                                                ? 'border-primary bg-primary-50'
                                                 : 'border-gray-200 hover:border-primary-600/50 hover:bg-gray-50'
                                         )}
                                     >
                                         <div>
-                                            <p className="font-medium text-sm text-gray-900">{preset.label}</p>
-                                            <p className="text-xs text-gray-500">{preset.description}</p>
+                                            <p className="font-medium text-sm text-ink">{preset.label}</p>
+                                            <p className="text-xs text-gray-600">{preset.description}</p>
                                         </div>
                                         <div className="text-right shrink-0 ml-2">
                                             <p className="text-sm font-semibold text-primary-600">
                                                 ~{formatSize(file.size * preset.ratio)}
                                             </p>
-                                            <p className="text-xs text-gray-400">
+                                            <p className="text-xs text-gray-500">
                                                 {Math.round((1 - preset.ratio) * 100)}% smaller
                                             </p>
                                         </div>
@@ -315,8 +312,8 @@ export function VideoCompressor() {
                                 {/* Compression Ratio Slider */}
                                 <div className="space-y-2">
                                     <div className="flex justify-between text-sm">
-                                        <span className="font-medium text-gray-900">Compression</span>
-                                        <span className="text-gray-500">{Math.round(settings.ratio * 100)}% of original</span>
+                                        <span className="font-medium text-ink">Compression</span>
+                                        <span className="text-gray-600">{Math.round(settings.ratio * 100)}% of original</span>
                                     </div>
                                     <Slider
                                         value={[settings.ratio * 100]}
@@ -325,7 +322,7 @@ export function VideoCompressor() {
                                         max={90}
                                         step={5}
                                     />
-                                    <div className="flex justify-between text-xs text-gray-400">
+                                    <div className="flex justify-between text-xs text-gray-500">
                                         <span>Smallest (5%)</span>
                                         <span>Largest (90%)</span>
                                     </div>
@@ -336,7 +333,7 @@ export function VideoCompressor() {
 
                                 {/* Resolution */}
                                 <div className="space-y-2">
-                                    <span className="text-sm font-medium text-gray-900">Resolution</span>
+                                    <span className="text-sm font-medium text-ink">Resolution</span>
                                     <Select
                                         value={settings.resolution}
                                         onValueChange={(v) => setSettings((s) => ({ ...s, resolution: v }))}
@@ -355,8 +352,8 @@ export function VideoCompressor() {
                                 </div>
 
                                 {/* Audio Settings */}
-                                <div className="space-y-3 pt-3 border-t border-gray-100">
-                                    <span className="text-sm font-medium text-gray-900">Audio</span>
+                                <div className="space-y-3 pt-3 border-t border-gray-200">
+                                    <span className="text-sm font-medium text-ink">Audio</span>
                                     <Select
                                         value={settings.audioMode}
                                         onValueChange={(v: 'copy' | 'compress' | 'remove') => setSettings(s => ({ ...s, audioMode: v }))}
@@ -375,7 +372,7 @@ export function VideoCompressor() {
                                         <div className="space-y-2">
                                             <div className="flex justify-between text-sm">
                                                 <span className="text-gray-600">Audio Bitrate</span>
-                                                <span className="text-gray-500">{settings.audioBitrate} kbps</span>
+                                                <span className="text-gray-600">{settings.audioBitrate} kbps</span>
                                             </div>
                                             <Slider
                                                 value={[settings.audioBitrate]}
@@ -395,38 +392,38 @@ export function VideoCompressor() {
 
             {/* Results */}
             {result && (
-                <div className="bg-white border border-gray-200 rounded-2xl p-8 space-y-6">
+                <div className="panel p-8 space-y-6">
                     <div className="flex items-center gap-3">
                         <div className="p-2 rounded-full bg-green-100">
                             <CheckCircle className="w-5 h-5 text-green-600"  weight="duotone"/>
                         </div>
-                        <h3 className="text-xl font-semibold text-gray-900">Compression Complete</h3>
+                        <h2 className="text-xl font-semibold text-ink">Compression Complete</h2>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4">
-                        <div className="text-center p-4 rounded-xl bg-gray-50 border border-gray-100">
-                            <p className="text-sm text-gray-500">Original</p>
-                            <p className="text-lg font-bold text-gray-900 mt-1">{formatSize(file!.size)}</p>
+                    <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                        <div className="text-center p-4 rounded-xl bg-gray-50 border border-gray-200">
+                            <p className="text-sm text-gray-600">Original</p>
+                            <p className="text-lg font-semibold text-ink mt-1">{formatSize(file!.size)}</p>
                         </div>
-                        <div className="text-center p-4 rounded-xl bg-gray-50 border border-gray-100">
-                            <p className="text-sm text-gray-500">Compressed</p>
-                            <p className="text-lg font-bold text-primary-600 mt-1">{formatSize(result.size)}</p>
+                        <div className="text-center p-4 rounded-xl bg-gray-50 border border-gray-200">
+                            <p className="text-sm text-gray-600">Compressed</p>
+                            <p className="text-lg font-semibold text-primary-600 mt-1">{formatSize(result.size)}</p>
                         </div>
                         <div className="text-center p-4 rounded-xl bg-green-50 border border-green-100">
-                            <p className="text-sm text-gray-500">Saved</p>
-                            <p className="text-lg font-bold text-green-600 mt-1">
+                            <p className="text-sm text-gray-600">Saved</p>
+                            <p className="text-lg font-semibold text-green-600 mt-1">
                                 {savedPct > 0 ? `${savedPct}%` : '<1%'}
                             </p>
                         </div>
                     </div>
 
                     {result.timeTaken > 0 && (
-                        <p className="text-xs text-gray-400 text-center">
+                        <p className="text-xs text-gray-500 text-center">
                             Processed in {formatTime(result.timeTaken)}
                         </p>
                     )}
 
-                    <div className="flex gap-3 pt-2 border-t border-gray-100">
+                    <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-200">
                         <Button onClick={handleDownload} size="lg" className="flex-1 gap-2">
                             <DownloadSimple className="w-4 h-4"  weight="duotone"/>
                             Download ({formatSize(result.size)})
@@ -441,25 +438,25 @@ export function VideoCompressor() {
             {/* Info Cards */}
             {!file && loaded && (
                 <div className="grid sm:grid-cols-3 gap-4">
-                    <div className="flex items-start gap-3 p-4 bg-white border border-gray-200 rounded-xl">
+                    <div className="flex items-start gap-3 border-t border-dashed border-gray-300 pt-4">
                         <Shield className="w-5 h-5 text-primary-600 shrink-0 mt-0.5"  weight="duotone"/>
                         <div>
-                            <p className="font-medium text-sm text-gray-900">100% Private</p>
-                            <p className="text-xs text-gray-500 mt-0.5">Videos are processed in your browser. Nothing is uploaded.</p>
+                            <p className="font-medium text-sm text-ink">100% Private</p>
+                            <p className="text-xs text-gray-600 mt-0.5">Videos are processed in your browser. Nothing is uploaded.</p>
                         </div>
                     </div>
-                    <div className="flex items-start gap-3 p-4 bg-white border border-gray-200 rounded-xl">
+                    <div className="flex items-start gap-3 border-t border-dashed border-gray-300 pt-4">
                         <Sliders className="w-5 h-5 text-primary-600 shrink-0 mt-0.5"  weight="duotone"/>
                         <div>
-                            <p className="font-medium text-sm text-gray-900">Target Size Control</p>
-                            <p className="text-xs text-gray-500 mt-0.5">Set your desired output size — guaranteed smaller every time.</p>
+                            <p className="font-medium text-sm text-ink">Target Size Control</p>
+                            <p className="text-xs text-gray-600 mt-0.5">Set your desired output size — guaranteed smaller every time.</p>
                         </div>
                     </div>
-                    <div className="flex items-start gap-3 p-4 bg-white border border-gray-200 rounded-xl">
+                    <div className="flex items-start gap-3 border-t border-dashed border-gray-300 pt-4">
                         <FilmStrip className="w-5 h-5 text-primary-600 shrink-0 mt-0.5"  weight="duotone"/>
                         <div>
-                            <p className="font-medium text-sm text-gray-900">H.264 Output</p>
-                            <p className="text-xs text-gray-500 mt-0.5">Universal MP4 format playable on all devices.</p>
+                            <p className="font-medium text-sm text-ink">H.264 Output</p>
+                            <p className="text-xs text-gray-600 mt-0.5">Universal MP4 format playable on all devices.</p>
                         </div>
                     </div>
                 </div>

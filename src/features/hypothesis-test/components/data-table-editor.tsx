@@ -183,7 +183,7 @@ export function DataTableEditor({
                         {data.map((row, ri) => (
                             <tr
                                 key={ri}
-                                className="group hover:bg-blue-50/30 transition-colors"
+                                className="group hover:bg-primary-50/30 transition-colors"
                             >
                                 {/* Row number */}
                                 <td className="px-2 py-1 text-xs text-gray-400 text-center font-mono border-b border-gray-100">
@@ -216,7 +216,7 @@ export function DataTableEditor({
                                             placeholder={
                                                 columns[ci]?.placeholder ?? '0'
                                             }
-                                            className={`h-8 text-sm font-mono text-center px-2 ${cellClass(cell)} transition-all`}
+                                            className={`h-8 text-sm font-mono text-center px-2 ${cellClass(cell)} transition-colors`}
                                         />
                                     </td>
                                 ))}
@@ -226,7 +226,7 @@ export function DataTableEditor({
                                     <button
                                         onClick={() => removeRow(ri)}
                                         disabled={numRows <= minRows}
-                                        className="p-1 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-red-100 text-gray-400 hover:text-red-500 transition-all disabled:opacity-0"
+                                        className="p-1 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-red-100 text-gray-400 hover:text-red-500 transition-opacity disabled:opacity-0"
                                         title="Remove row"
                                         aria-label={`Remove row ${ri + 1}`}
                                     >

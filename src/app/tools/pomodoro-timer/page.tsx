@@ -1,4 +1,4 @@
-import { Viewport, Metadata } from 'next';
+import { Metadata } from 'next';
 import { PomodoroClient } from './client';
 
 export const metadata: Metadata = {
@@ -22,13 +22,9 @@ export const metadata: Metadata = {
     },
 };
 
-export const viewport: Viewport = {
-    themeColor: '#ef4444',
-};
-
 export default function PomodoroPage() {
     return (
-        <main className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+        <main>
             <PomodoroClient />
         </main>
     );

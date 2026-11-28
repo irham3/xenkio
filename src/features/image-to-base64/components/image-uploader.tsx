@@ -30,21 +30,18 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
     });
 
     return (
-        <div className="w-full max-w-4xl mx-auto">
+        <div className="w-full max-w-3xl mx-auto">
             <div
                 {...getRootProps()}
                 className={cn(
-                    "relative border-2 border-dashed rounded-3xl p-12 lg:p-16 transition-all duration-300 cursor-pointer group",
-                    isDragActive
-                        ? "border-primary-500 bg-primary-50/50"
-                        : "border-gray-200 hover:border-primary-400 hover:bg-gray-50 bg-white shadow-soft"
+                    "dropzone cursor-pointer p-8 sm:p-12",
+                    isDragActive && "border-primary bg-primary-50"
                 )}
             >
                 <input {...getInputProps()} aria-label="Upload image" />
-                <div className="flex flex-col items-center justify-center text-center space-y-6">
+                <div className="flex flex-col items-center justify-center gap-4 text-center">
                     <div className={cn(
-                        "w-20 h-20 rounded-2xl flex items-center justify-center transition-all bg-white shadow-medium",
-                        isDragActive ? "scale-110 shadow-primary" : "group-hover:scale-105"
+                        "flex h-20 w-20 items-center justify-center rounded-2xl bg-primary-50"
                     )}>
                         <FileImage className={cn(
                             "w-10 h-10 transition-colors",
@@ -52,22 +49,22 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
                         )} />
                     </div>
                     <div className="space-y-2">
-                        <h3 className="text-xl font-bold text-gray-900">
+                        <p className="text-xl font-semibold text-ink">
                             {isDragActive ? "Drop your image here" : "Select Image"}
-                        </h3>
-                        <p className="text-sm text-gray-500 max-w-xs mx-auto">
+                        </p>
+                        <p className="text-sm text-gray-600 max-w-xs mx-auto">
                             Drag and drop your image here to convert it to Base64 instantly (max 10 MB)
                         </p>
                         <div className="flex flex-wrap justify-center gap-2 pt-2">
-                            <span className="px-2 py-1 bg-gray-100 text-[10px] font-bold text-gray-500 rounded uppercase tracking-wider">PNG</span>
-                            <span className="px-2 py-1 bg-gray-100 text-[10px] font-bold text-gray-500 rounded uppercase tracking-wider">JPG</span>
-                            <span className="px-2 py-1 bg-gray-100 text-[10px] font-bold text-gray-500 rounded uppercase tracking-wider">WEBP</span>
-                            <span className="px-2 py-1 bg-gray-100 text-[10px] font-bold text-gray-500 rounded uppercase tracking-wider">SVG</span>
+                            <span className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded">PNG</span>
+                            <span className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded">JPG</span>
+                            <span className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded">WEBP</span>
+                            <span className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded">SVG</span>
                         </div>
                     </div>
                     <Button
                         size="lg"
-                        className="mt-4 rounded-xl px-8 bg-primary-600 hover:bg-primary-700 shadow-primary hover:shadow-primary-lg transition-all cursor-pointer"
+                        className="cursor-pointer"
                         type="button"
                         disabled={isProcessing}
                     >

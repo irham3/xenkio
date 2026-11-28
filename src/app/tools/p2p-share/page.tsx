@@ -66,21 +66,12 @@ export default function P2PSharePage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    P2P Local Data Transfer
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Send text and files directly between devices via WebRTC — no
-                    uploads, no accounts, nothing stored on any server.
-                </p>
-            </div>
 
             <P2PShareClient />
         </div>

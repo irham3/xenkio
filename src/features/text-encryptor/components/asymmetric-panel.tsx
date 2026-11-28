@@ -75,10 +75,10 @@ export function AsymmetricPanel() {
     };
 
     return (
-        <Card className="p-8 border border-gray-200 shadow-sm bg-white rounded-2xl">
+        <Card className="p-8 panel">
             {/* Action Toggle */}
             <div className="flex justify-center mb-10">
-                <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                <div className="flex bg-washi-deep p-1 rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
                     {ACTIONS.map((action) => (
                         <button
                             key={action}
@@ -89,8 +89,8 @@ export function AsymmetricPanel() {
                                 setAsymOutputText('');
                             }}
                             className={cn(
-                                "px-6 py-2.5 rounded-lg text-sm font-semibold capitalize transition-all cursor-pointer",
-                                asymAction === action ? "bg-white text-primary-900 shadow-sm ring-1 ring-gray-200" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200/50"
+                                "px-6 py-2.5 rounded-lg text-sm font-semibold capitalize transition-colors cursor-pointer",
+                                asymAction === action ? "bg-ink text-white" : "text-gray-600 hover:text-ink hover:bg-white"
                             )}
                         >
                             {action === 'generate' ? 'Generate Keys' : action}
@@ -109,8 +109,8 @@ export function AsymmetricPanel() {
                                     <Sliders className="w-5 h-5 text-gray-700"  weight="duotone"/>
                                 </div>
                                 <div>
-                                    <h3 className="font-semibold text-gray-900">Identity Details</h3>
-                                    <p className="text-xs text-gray-500">Required for PGP key generation</p>
+                                    <h3 className="font-semibold text-ink">Identity Details</h3>
+                                    <p className="text-xs text-gray-600">Required for PGP key generation</p>
                                 </div>
                             </div>
 
@@ -142,7 +142,7 @@ export function AsymmetricPanel() {
                                 <Button
                                     onClick={handleGenerateKeys}
                                     disabled={isAsymLoading}
-                                    className="w-full h-11 bg-primary-600 hover:bg-primary-700 font-semibold text-white shadow-md mt-4 cursor-pointer"
+                                    className="w-full h-11 bg-ink hover:bg-primary-900 font-semibold text-white mt-4 cursor-pointer"
                                 >
                                     {isAsymLoading ? <ArrowsClockwise className="w-4 h-4 animate-spin mr-2"  weight="duotone"/> : <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>}
                                     Generate Key Pair
@@ -158,7 +158,7 @@ export function AsymmetricPanel() {
                                 <CopyButton value={generatedKeys?.pub || ''} />
                             </div>
                             <Textarea readOnly value={generatedKeys?.pub || ''} className="h-[160px] font-mono text-xs bg-gray-50 border-gray-200 text-gray-600 resize-none rounded-xl" placeholder="Generated Public Key will appear here..." />
-                            <p className="text-xs text-gray-500">Share this key with anyone who wants to send you encrypted messages.</p>
+                            <p className="text-xs text-gray-600">Share this key with anyone who wants to send you encrypted messages.</p>
                         </div>
 
                         <div className="space-y-4 pt-2 border-t border-gray-100">
@@ -185,14 +185,14 @@ export function AsymmetricPanel() {
                             <Textarea
                                 value={asymInputText}
                                 onChange={e => setAsymInputText(e.target.value)}
-                                className="min-h-[240px] bg-gray-50/50 border-gray-200 focus:bg-white transition-all rounded-xl p-4 font-mono text-sm"
+                                className="min-h-[240px] bg-gray-50/50 border-gray-200 focus:bg-white transition-colors rounded-xl p-4 font-mono text-sm"
                                 placeholder={asymAction === 'encrypt' ? "Enter text you want to encrypt..." : "Paste the PGP message block to decrypt..."}
                             />
                         </div>
 
                         <div className="p-6 bg-gray-50 rounded-2xl border border-gray-200 space-y-4">
                             <div className="space-y-3">
-                                <Label className="flex items-center gap-2 font-semibold text-gray-900">
+                                <Label className="flex items-center gap-2 font-semibold text-ink">
                                     {asymAction === 'encrypt' ? <ShieldCheck className="w-4 h-4 text-primary-500"  weight="duotone"/> : <Key className="w-4 h-4 text-primary-500" />}
                                     {asymAction === 'encrypt' ? "Recipient's Public Key" : "Your Private Key"}
                                 </Label>
@@ -220,7 +220,7 @@ export function AsymmetricPanel() {
                             <Button
                                 onClick={handleAsymProcess}
                                 disabled={isAsymLoading}
-                                className="w-full h-11 mt-2 font-semibold shadow-md bg-primary-600 hover:bg-primary-700 text-white cursor-pointer"
+                                className="w-full h-11 mt-2 font-semibold bg-ink hover:bg-primary-900 text-white cursor-pointer"
                             >
                                 {isAsymLoading ? (
                                     <span className="flex items-center gap-2"><ArrowsClockwise className="w-4 h-4 animate-spin"  weight="duotone"/> Processing...</span>

@@ -60,32 +60,32 @@ export function CssMinifier() {
   return (
     <div className="w-full">
       {/* Tab Switcher */}
-      <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200">
-        <button
+      <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full mb-6 w-full">
+        <button aria-pressed={activeTab === 'minify'}
           onClick={() => {
             setActiveTab('minify');
             minify();
           }}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+            "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200",
             activeTab === 'minify'
-              ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-              : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+              ? "bg-ink text-white"
+              : "text-gray-700 hover:bg-white"
           )}
         >
           <CornersIn className="w-4 h-4" />
           Minify
         </button>
-        <button
+        <button aria-pressed={activeTab === 'beautify'}
           onClick={() => {
             setActiveTab('beautify');
             beautify();
           }}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+            "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200",
             activeTab === 'beautify'
-              ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-              : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+              ? "bg-ink text-white"
+              : "text-gray-700 hover:bg-white"
           )}
         >
           <CodeSimple className="w-4 h-4" />
@@ -94,7 +94,7 @@ export function CssMinifier() {
       </div>
 
       {/* Main Tool Area */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         <div className="grid lg:grid-cols-2 gap-0">
 
           {/* LEFT PANEL: Input & Options */}
@@ -103,7 +103,7 @@ export function CssMinifier() {
               {/* CSS Input */}
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between">
-                  <Label htmlFor="css-input" className="text-sm font-semibold text-gray-800">
+                  <Label htmlFor="css-input" className="text-sm font-semibold text-ink">
                     CSS Input
                   </Label>
                   <div className="flex items-center gap-2">
@@ -112,7 +112,7 @@ export function CssMinifier() {
                     </span>
                     <button
                       onClick={() => loadSample(SAMPLE_CSS)}
-                      className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1 transition-colors"
+                      className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                     >
                       <Sparkle className="w-3 h-3"  weight="duotone"/>
                       Load Sample
@@ -125,7 +125,7 @@ export function CssMinifier() {
                   onChange={(e) => updateOption('css', e.target.value)}
                   placeholder="Paste your CSS code here..."
                   spellCheck={false}
-                  className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400"
+                  className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400"
                 />
               </div>
 
@@ -148,7 +148,7 @@ export function CssMinifier() {
                               const size = INDENT_SIZES.find((s) => String(s.id) === e.target.value);
                               if (size) updateOption('indentSize', size.id);
                             }}
-                            className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition-all hover:bg-gray-100 cursor-pointer"
+                            className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
                           >
                             {INDENT_SIZES.map((size) => (
                               <option key={size.id} value={size.id}>
@@ -169,11 +169,11 @@ export function CssMinifier() {
                 <Button
                   onClick={handleAction}
                   disabled={isProcessing || !options.css.trim()}
-                  className="flex-1 bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-all"
+                  className="flex-1 bg-ink hover:bg-primary-900 text-white transition"
                 >
                   {isProcessing ? (
                     <>
-                      <Lightning className="w-4 h-4 mr-2 animate-pulse"  weight="duotone"/>
+                      <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
                       {activeTab === 'minify' ? 'Minifying...' : 'Beautifying...'}
                     </>
                   ) : (
@@ -187,7 +187,7 @@ export function CssMinifier() {
                   variant="outline"
                   size="sm"
                   onClick={reset}
-                  className="h-9 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100"
+                  className="h-11 gap-1.5 text-xs font-medium"
                 >
                   <ArrowCounterClockwise className="w-3.5 h-3.5"  weight="duotone"/>
                   Reset
@@ -200,19 +200,19 @@ export function CssMinifier() {
           <div className="p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-100">
             <div className="flex flex-col h-full">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-gray-800">
+                <h3 className="text-sm font-semibold text-ink">
                   {activeTab === 'minify' ? 'Minified CSS' : 'Beautified CSS'}
                 </h3>
                 <div className="flex items-center gap-2">
                   {result?.executionTime !== undefined && !result.error && result.output && (
-                    <span className="flex items-center gap-1.5 text-[11px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
+                    <span className="flex items-center gap-1.5 text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
                       <Lightning className="w-3 h-3"  weight="duotone"/>
                       {result.executionTime.toFixed(1)}ms
                     </span>
                   )}
                   {stats && result?.output && (
                     <span className={cn(
-                      "text-[11px] font-medium px-2 py-0.5 rounded-full",
+                      "text-xs font-medium px-2 py-0.5 rounded-full",
                       stats.sizeDiff > 0
                         ? "text-amber-600 bg-amber-50"
                         : stats.sizeDiff < 0
@@ -227,28 +227,25 @@ export function CssMinifier() {
 
               <div className="flex-1 relative group">
                 <div className={cn(
-                  "w-full h-full min-h-70 p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition-all duration-300 whitespace-pre",
+                  "w-full h-full min-h-70 p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition duration-300 whitespace-pre",
                   isProcessing
                     ? "bg-white border-primary-200 text-gray-400"
                     : result?.error
-                      ? "bg-error-50 border-error-200 text-error-600"
+                      ? "bg-error-50 border-red-200 text-error-600"
                       : result?.output
                         ? "bg-white border-gray-200 text-gray-700 shadow-sm"
                         : "bg-white/50 border-dashed border-gray-200 text-gray-400"
                 )}>
                   {isProcessing ? (
                     <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
-                      <span className="relative flex h-3 w-3">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-primary-500"></span>
-                      </span>
+                      <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />
                       <span className="text-xs font-medium">
                         {activeTab === 'minify' ? 'Minifying...' : 'Beautifying...'}
                       </span>
                     </div>
                   ) : result?.error ? (
                     <div className="flex flex-col items-center justify-center h-full gap-2">
-                      <WarningCircle className="w-8 h-8 text-error-400 mb-2"  weight="duotone"/>
+                      <WarningCircle className="w-8 h-8 text-red-400 mb-2"  weight="duotone"/>
                       <p className="font-semibold font-sans">Processing Failed</p>
                       <p className="text-xs opacity-80 font-sans">{result.error}</p>
                     </div>
@@ -269,7 +266,7 @@ export function CssMinifier() {
                       size="sm"
                       variant="outline"
                       onClick={handleDownload}
-                      className="h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition-all"
+                      className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition"
                     >
                       <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
                       Download
@@ -279,7 +276,7 @@ export function CssMinifier() {
                       variant="outline"
                       onClick={handleCopy}
                       className={cn(
-                        "h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-all",
+                        "h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition",
                         copied && "text-success-600 border-success-500 bg-success-50"
                       )}
                     >
@@ -295,19 +292,19 @@ export function CssMinifier() {
                 <div className="mt-4 pt-4 border-t border-gray-100">
                   <div className="grid grid-cols-4 gap-4">
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">Original</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Original</p>
                       <p className="text-sm font-semibold text-gray-700">{stats.originalLines} lines</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">Result</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Result</p>
                       <p className="text-sm font-semibold text-gray-700">{stats.resultLines} lines</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">Original Size</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Original Size</p>
                       <p className="text-sm font-semibold text-gray-700">{(stats.originalSize / 1024).toFixed(2)} KB</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">New Size</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">New Size</p>
                       <p className="text-sm font-semibold text-gray-700">{(stats.resultSize / 1024).toFixed(2)} KB</p>
                     </div>
                   </div>

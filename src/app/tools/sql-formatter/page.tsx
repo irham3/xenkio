@@ -50,38 +50,27 @@ export default function SqlFormatterPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-20 pb-10 max-w-5xl text-center">
-                    <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 tracking-tighter mb-6">
-                        SQL Formatter
-                    </h1>
-                    <p className="text-gray-500 text-lg md:text-xl max-w-2xl mx-auto font-medium leading-relaxed">
-                        Instantly format and beautify your SQL queries with support for multiple dialects.
-                        <span className="text-gray-900"> Free, secure, and 100% client-side.</span>
-                    </p>
-                </div>
-            </section>
+
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 pb-10 max-w-5xl">
+            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
                 <SqlFormatterClient />
             </section>
 
             {/* Educational Content */}
-            <section className="bg-gray-50/50 border-t border-gray-100">
-                <div className="container mx-auto px-4 py-20 max-w-5xl">
-                    <div className="grid md:grid-cols-2 gap-16">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
+                    <div className="grid gap-10 border-t border-gray-200 pt-12 md:grid-cols-2">
                         <div className="space-y-6">
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">What is a SQL Formatter?</h2>
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">What is a SQL Formatter?</h2>
                             <div className="space-y-4 text-gray-600 leading-relaxed font-medium">
                                 <p>
-                                    A <strong className="text-gray-900">SQL Formatter</strong> is a developer tool that transforms compact or messy SQL queries into well-structured, readable code with consistent indentation and formatting.
+                                    A <strong className="text-ink">SQL Formatter</strong> is a developer tool that transforms compact or messy SQL queries into well-structured, readable code with consistent indentation and formatting.
                                 </p>
                                 <p>
                                     SQL is the standard language for managing relational databases. This tool helps you improve query readability, identify logic errors, and maintain coding standards across your team.
@@ -89,7 +78,7 @@ export default function SqlFormatterPage() {
                             </div>
                         </div>
                         <div className="space-y-6">
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">Key Features</h2>
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">Key Features</h2>
                             <div className="grid sm:grid-cols-2 gap-4">
                                 {[
                                     { title: 'Multiple Dialects', desc: 'MySQL, PostgreSQL, SQLite, SQL Server, and more.' },
@@ -97,8 +86,8 @@ export default function SqlFormatterPage() {
                                     { title: 'Custom Indentation', desc: 'Choose 2 spaces, 4 spaces or tabs.' },
                                     { title: 'One-Click Copy', desc: 'Instantly copy formatted result to clipboard.' }
                                 ].map((f, i) => (
-                                    <div key={i} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
-                                        <h3 className="font-bold text-gray-900 mb-1">{f.title}</h3>
+                                    <div key={i} className="border-t border-gray-200 pt-3">
+                                        <h3 className="font-semibold text-ink mb-1">{f.title}</h3>
                                         <p className="text-xs text-gray-500 font-medium">{f.desc}</p>
                                     </div>
                                 ))}

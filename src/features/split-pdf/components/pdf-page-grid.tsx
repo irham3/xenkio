@@ -67,14 +67,14 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
                 onToggle(pageNum);
             }}
             className={cn(
-                "relative aspect-3/4 rounded-lg border-2 cursor-move transition-all group select-none",
+                "relative aspect-3/4 rounded-xl border-2 cursor-move transition-colors group select-none",
                 isSelected
-                    ? "border-primary-500 ring-2 ring-primary-200"
+                    ? "border-primary ring-2 ring-primary-200"
                     : "border-transparent hover:border-primary-300"
             )}
         >
             {/* Page Number Badge */}
-            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center backdrop-blur-xs">
+            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center">
                 {pageNum}
             </div>
 
@@ -91,9 +91,9 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
                     // Otherwise the card's keyboard drag sensor swallows Enter and Space.
                     onKeyDown={(e) => e.stopPropagation()}
                     className={cn(
-                        "absolute top-2 right-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer",
+                        "absolute top-2 right-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors cursor-pointer",
                         isSelected
-                            ? "bg-primary-500 border-primary-500 text-white"
+                            ? "bg-primary border-primary text-white"
                             : "bg-white/80 border-gray-300 text-transparent group-hover:border-primary-400"
                     )}
                 >
@@ -107,7 +107,7 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
             />
 
             {isSelected && (
-                <div className="absolute inset-0 bg-primary-500/10 rounded-lg pointer-events-none" />
+                <div className="absolute inset-0 bg-primary/10 rounded-xl pointer-events-none" />
             )}
         </div>
     );

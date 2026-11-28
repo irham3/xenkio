@@ -285,7 +285,7 @@ export function ScientificCalculator() {
             <div className="flex items-start justify-center gap-5">
                 {/* Calculator Body */}
                 <div className="w-full max-w-xl space-y-3">
-                    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                    <div className="panel overflow-hidden">
                         {/* Mode & Angle Toggle */}
                         <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-100 bg-gray-50/80">
                             <div className="flex items-center gap-1.5">
@@ -294,9 +294,9 @@ export function ScientificCalculator() {
                                         key={m}
                                         onClick={() => setMode(m)}
                                         className={cn(
-                                            'px-3 py-1.5 text-xs font-medium rounded-lg transition-all',
+                                            'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
                                             mode === m
-                                                ? 'bg-white text-gray-800 shadow-sm border border-gray-200'
+                                                ? 'bg-ink text-white'
                                                 : 'text-gray-400 hover:text-gray-600'
                                         )}
                                     >
@@ -312,7 +312,7 @@ export function ScientificCalculator() {
                                                 key={u}
                                                 onClick={() => setAngleUnit(u)}
                                                 className={cn(
-                                                    'px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider rounded-md transition-all',
+                                                    'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors',
                                                     angleUnit === u
                                                         ? 'bg-primary-50 text-primary-700 border border-primary-200'
                                                         : 'text-gray-400 hover:text-gray-600'
@@ -327,7 +327,7 @@ export function ScientificCalculator() {
                                 <button
                                     onClick={() => setShowHistory(!showHistory)}
                                     className={cn(
-                                        'relative p-1.5 rounded-lg transition-all',
+                                        'relative p-1.5 rounded-lg transition-colors',
                                         showHistory
                                             ? 'bg-primary-50 text-primary-600'
                                             : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'
@@ -337,7 +337,7 @@ export function ScientificCalculator() {
                                 >
                                     <ClockCounterClockwise className="w-4 h-4"  weight="duotone"/>
                                     {history.length > 0 && (
-                                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-ink text-white text-[9px] font-semibold rounded-full flex items-center justify-center">
                                             {history.length > 9 ? '9+' : history.length}
                                         </span>
                                     )}
@@ -348,7 +348,7 @@ export function ScientificCalculator() {
                         {/* Display */}
                         <div className="px-5 pt-5 pb-4">
                             <div className="flex justify-between gap-3 text-sm mb-1 font-mono min-h-5">
-                                <span className="text-gray-500 shrink-0">
+                                <span className="text-gray-600 shrink-0">
                                     {memory !== null && `M = ${formatNumber(memory)}`}
                                 </span>
                                 {error ? (
@@ -366,7 +366,7 @@ export function ScientificCalculator() {
                                     className={cn(
                                         'flex-1 min-w-0 text-right font-semibold tracking-tight overflow-x-auto whitespace-nowrap scrollbar-none font-mono',
                                         display.length > 14 ? 'text-2xl' : display.length > 10 ? 'text-3xl' : 'text-4xl',
-                                        error ? 'text-red-500' : 'text-gray-900'
+                                        error ? 'text-red-500' : 'text-ink'
                                     )}
                                 >
                                     {display}
@@ -374,10 +374,10 @@ export function ScientificCalculator() {
                                 <button
                                     onClick={() => handleCopy(display, 'display')}
                                     className={cn(
-                                        'p-1.5 rounded-lg transition-all shrink-0 mb-1',
+                                        'p-1.5 rounded-lg transition-colors shrink-0 mb-1',
                                         copiedField === 'display'
                                             ? 'text-emerald-500 bg-emerald-50'
-                                            : 'text-gray-300 hover:text-gray-500 hover:bg-gray-50'
+                                            : 'text-gray-300 hover:text-gray-600 hover:bg-gray-50'
                                     )}
                                     title="Copy result"
                                     aria-label="Copy result"
@@ -424,7 +424,7 @@ export function ScientificCalculator() {
                 {/* History Sidebar | Desktop */}
                 <div
                     className={cn(
-                        'hidden lg:block transition-all duration-300 ease-in-out overflow-hidden shrink-0',
+                        'hidden lg:block transition-colors duration-300 ease-in-out overflow-hidden shrink-0',
                         showHistory ? 'w-72 opacity-100' : 'w-0 opacity-0'
                     )}
                 >
@@ -445,10 +445,10 @@ export function ScientificCalculator() {
             {showHistory && (
                 <div className="lg:hidden fixed inset-0 z-50">
                     <div
-                        className="absolute inset-0 bg-black/20 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/20"
                         onClick={() => setShowHistory(false)}
                     />
-                    <div className="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl animate-in slide-in-from-right duration-200">
+                    <div className="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white animate-in slide-in-from-right duration-200">
                         <HistorySidebar
                             history={history}
                             copiedField={copiedField}
@@ -466,15 +466,15 @@ export function ScientificCalculator() {
 
 // ─── Button Component ───
 function CalcBtn({ btn, onAction }: { btn: CalcButton; onAction: (action: string) => void }) {
-    const baseStyles = 'flex items-center justify-center rounded-xl font-medium transition-all active:scale-[0.96] select-none';
+    const baseStyles = 'flex items-center justify-center rounded-xl font-medium transition-colors select-none';
 
     const variantStyles = {
-        default: 'bg-gray-50 hover:bg-gray-100 text-gray-800 text-lg h-14',
+        default: 'bg-gray-50 hover:bg-gray-100 text-ink text-lg h-14',
         op: 'bg-primary-50 hover:bg-primary-100 text-primary-700 text-lg font-semibold h-14',
         func: 'bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-semibold h-11',
-        equal: 'bg-primary-600 hover:bg-primary-700 text-white text-lg font-bold h-14 shadow-sm',
+        equal: 'bg-ink hover:bg-primary-900 text-white text-lg font-semibold h-14 shadow-sm',
         clear: 'bg-gray-100 hover:bg-gray-200 text-gray-600 text-lg h-14',
-        danger: 'bg-red-50 hover:bg-red-100 text-red-500 text-sm font-bold h-14',
+        danger: 'bg-red-50 hover:bg-red-100 text-red-500 text-sm font-semibold h-14',
     };
 
     return (
@@ -513,8 +513,8 @@ function HistorySidebar({
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/80 shrink-0">
                 <div className="flex items-center gap-2">
-                    <ClockCounterClockwise className="w-4 h-4 text-gray-500"  weight="duotone"/>
-                    <span className="text-sm font-semibold text-gray-800">History</span>
+                    <ClockCounterClockwise className="w-4 h-4 text-gray-600"  weight="duotone"/>
+                    <span className="text-sm font-semibold text-ink">History</span>
                     {history.length > 0 && (
                         <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full">
                             {history.length}
@@ -549,7 +549,7 @@ function HistorySidebar({
                         >
                             <div className="min-w-0 flex-1">
                                 <p className="text-[11px] text-gray-400 truncate font-mono">{entry.expression}</p>
-                                <p className="text-sm font-semibold text-gray-900 font-mono">= {entry.result}</p>
+                                <p className="text-sm font-semibold text-ink font-mono">= {entry.result}</p>
                             </div>
                             <button
                                 onClick={(e) => {
@@ -558,10 +558,10 @@ function HistorySidebar({
                                 }}
                                 aria-label={`Copy ${entry.result}`}
                                 className={cn(
-                                    'p-1 rounded-md transition-all shrink-0 ml-1.5',
+                                    'p-1 rounded-md transition-colors shrink-0 ml-1.5',
                                     copiedField === 'h-' + entry.id
                                         ? 'text-emerald-500 bg-emerald-50'
-                                        : 'text-gray-300 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-gray-500'
+                                        : 'text-gray-300 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-gray-600'
                                 )}
                             >
                                 {copiedField === 'h-' + entry.id ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}

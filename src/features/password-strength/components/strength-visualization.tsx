@@ -21,10 +21,10 @@ export function StrengthVisualization({ strength }: StrengthVisualizationProps) 
     return (
         <div className="w-full space-y-2">
             <div className="flex justify-between items-center text-sm font-medium">
-                <span className="text-gray-500">Strength</span>
+                <span className="text-gray-600">Strength</span>
                 <span className={cn(
-                    "px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider",
-                    hasInput ? level.badge : "text-gray-500 bg-gray-100"
+                    "px-2 py-0.5 rounded-full text-xs font-semibold",
+                    hasInput ? level.badge : "text-gray-600 bg-gray-100"
                 )}>
                     {hasInput ? level.label : 'Enter Password'}
                 </span>
@@ -35,7 +35,7 @@ export function StrengthVisualization({ strength }: StrengthVisualizationProps) 
                     <div
                         key={step}
                         className={cn(
-                            "h-full flex-1 transition-all duration-500 ease-out rounded-full",
+                            "h-full flex-1 transition-[width] duration-500 ease-out rounded-full",
                             step < filled ? level.bar : "bg-gray-200 opacity-50"
                         )}
                     />

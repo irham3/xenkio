@@ -39,17 +39,17 @@ export function ConversionControls({
     };
 
     return (
-        <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-6 shadow-sm sticky top-6">
-            <div className="flex items-center gap-2 pb-4 border-b border-gray-100">
-                <Sliders className="w-5 h-5 text-primary-600"  weight="duotone"/>
-                <h2 className="font-semibold text-gray-900">Conversion Settings</h2>
+        <div className="panel space-y-6 p-5">
+            <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
+                <Sliders className="w-5 h-5 text-primary"  weight="duotone"/>
+                <h2 className="font-semibold text-ink">Conversion settings</h2>
             </div>
 
             <div className="space-y-6">
                 {/* Format Selection */}
                 <div className="space-y-3">
-                    <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Output Format</Label>
-                    <div className="flex bg-gray-50 p-1 rounded-xl border border-gray-200">
+                    <Label className="text-xs font-semibold text-gray-600">Output format</Label>
+                    <div className="flex gap-1 rounded-full bg-washi-deep p-1">
                         {FORMATS.map((fmt) => (
                             <button
                                 key={fmt}
@@ -57,19 +57,14 @@ export function ConversionControls({
                                 disabled={disabled}
                                 aria-pressed={options.format === fmt}
                                 onClick={() => handleFormatChange(fmt)}
-                                className={cn(
-                                    "flex-1 py-2 rounded-lg text-sm font-medium transition-all duration-200 uppercase",
-                                    options.format === fmt
-                                        ? "bg-white text-primary-600 shadow-sm ring-1 ring-gray-200"
-                                        : "text-gray-500 hover:text-gray-900"
-                                )}
+                                className="min-h-11 flex-1 rounded-full text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                             >
                                 {fmt}
                             </button>
                         ))}
                     </div>
                     {/* Format Description */}
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-600">
                         {options.format === 'jpg' ? 'Best for photos & web. Smaller size.' : 'Best for text & sharpness. Lossless.'}
                     </p>
                 </div>
@@ -77,8 +72,8 @@ export function ConversionControls({
                 {/* Quality Slider (JPG only) */}
                 <div className={cn("space-y-3 transition-opacity duration-200", options.format === 'png' && "hidden")}>
                     <div className="flex justify-between items-center">
-                        <Label htmlFor="image-quality" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Image Quality</Label>
-                        <span className="text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full border border-primary-100">
+                        <Label htmlFor="image-quality" className="text-xs font-semibold text-gray-600">Image quality</Label>
+                        <span className="font-mono text-xs text-ink">
                             {Math.round(options.quality * 100)}%
                         </span>
                     </div>
@@ -92,24 +87,24 @@ export function ConversionControls({
                             max={1}
                             min={0.1}
                             step={0.1}
-                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                            className="h-11 w-full cursor-pointer accent-primary"
                         />
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-600">
                         Lower quality reduces file size significantly.
                     </p>
                 </div>
 
                 {/* Resolution Selection */}
                 <div className="space-y-3">
-                    <Label htmlFor="resolution" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Resolution (DPI)</Label>
+                    <Label htmlFor="resolution" className="text-xs font-semibold text-gray-600">Resolution (DPI)</Label>
                     <div className="relative">
                         <select
                             id="resolution"
                             disabled={disabled}
                             value={options.scale.toString()}
                             onChange={handleScaleChange}
-                            className="w-full h-10 pl-3 pr-8 rounded-lg border border-gray-200 bg-white text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-shadow cursor-pointer appearance-none"
+                            className="field cursor-pointer appearance-none pr-8 text-sm"
                         >
                             <option value="1">Standard (72 DPI)</option>
                             <option value="1.5">High (108 DPI)</option>
@@ -117,20 +112,20 @@ export function ConversionControls({
                             <option value="3">Ultra (216 DPI)</option>
                             <option value={PRINT_SCALE}>Print (300 DPI)</option>
                         </select>
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-600">
                             <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
                         </div>
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-600">
                         Higher resolution means sharper text but larger files.
                     </p>
                 </div>
 
                 {/* Page Selection */}
                 <div className="space-y-3">
-                    <Label htmlFor="page-range" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pages</Label>
+                    <Label htmlFor="page-range" className="text-xs font-semibold text-gray-600">Pages</Label>
                     <input
                         id="page-range"
                         type="text"
@@ -140,20 +135,17 @@ export function ConversionControls({
                         onChange={(e) => onChange({ ...options, pageRange: e.target.value })}
                         placeholder="All pages"
                         aria-describedby="page-range-help"
-                        className="w-full h-10 px-3 rounded-lg border border-gray-200 bg-white text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-shadow"
+                        className="field text-sm"
                     />
-                    <p id="page-range-help" className="text-xs text-gray-500">
+                    <p id="page-range-help" className="text-xs text-gray-600">
                         Leave empty for every page, or enter a selection such as 1-3, 5.
                     </p>
                 </div>
 
                 {/* Action Button */}
-                <div className="pt-4 border-t border-gray-100 space-y-3">
+                <div className="pt-4 border-t border-gray-200 space-y-3">
                     <Button
-                        className={cn(
-                            "w-full h-12 text-base font-semibold shadow-lg transition-all duration-300",
-                            isProcessing ? "bg-gray-100 text-gray-400 cursor-not-allowed shadow-none" : "bg-primary-600 hover:bg-primary-700 text-white shadow-primary-600/20 hover:shadow-primary-600/30 hover:-translate-y-0.5"
-                        )}
+                        className="h-12 w-full text-base"
                         size="lg"
                         onClick={onConvert}
                         disabled={isProcessing}
@@ -166,7 +158,7 @@ export function ConversionControls({
                         ) : converted ? (
                             <>
                                 <ArrowCounterClockwise className="mr-2 h-5 w-5"  weight="duotone"/>
-                                Convert Again
+                                Convert again
                             </>
                         ) : (
                             <>

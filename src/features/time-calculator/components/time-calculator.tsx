@@ -34,14 +34,14 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
         >
             <div className="flex items-start justify-between">
                 <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <p className="text-xs font-medium text-gray-600">
                         {label}
                     </p>
-                    <p className="text-2xl font-bold text-gray-900 tracking-tight">
+                    <p className="text-2xl font-semibold text-ink tracking-tight">
                         {value}
                     </p>
                     {sublabel && (
-                        <p className="text-xs text-gray-500">{sublabel}</p>
+                        <p className="text-xs text-gray-600">{sublabel}</p>
                     )}
                 </div>
                 <div className={cn('p-2 rounded-lg', bgColor)}>
@@ -84,7 +84,7 @@ export function TimeCalculator() {
             <div className="space-y-8">
                 {/* Mode Tabs */}
                 <div className="flex justify-center">
-                    <div className="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1">
+                    <div className="inline-flex rounded-full bg-washi-deep p-1">
                         {MODE_OPTIONS.map(({ key, label, icon: Icon }) => (
                             <button
                                 key={key}
@@ -92,10 +92,10 @@ export function TimeCalculator() {
                                 aria-pressed={mode === key}
                                 onClick={() => setMode(key)}
                                 className={cn(
-                                    'flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all duration-200',
+                                    'flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-200',
                                     mode === key
-                                        ? 'bg-white text-gray-900 shadow-sm'
-                                        : 'text-gray-500 hover:text-gray-700'
+                                        ? 'bg-ink text-white'
+                                        : 'text-gray-600 hover:text-gray-700'
                                 )}
                             >
                                 <Icon size={16} weight="duotone" />
@@ -152,7 +152,7 @@ export function TimeCalculator() {
                     )}
                 </AnimatePresence>
 
-                <p className="text-center text-xs text-gray-500">
+                <p className="text-center text-xs text-gray-600">
                     Plain clock arithmetic on 24-hour days, without dates or daylight saving changes.
                 </p>
 
@@ -161,7 +161,7 @@ export function TimeCalculator() {
                     <button
                         type="button"
                         onClick={resetAll}
-                        className="text-sm text-gray-500 hover:text-gray-700 underline underline-offset-4 transition-colors"
+                        className="text-sm text-gray-600 hover:text-gray-700 underline underline-offset-4 transition-colors"
                     >
                         Reset all fields
                     </button>
@@ -194,14 +194,14 @@ function DifferencePanel({
 }: DifferencePanelProps) {
     return (
         <div className="space-y-6">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8">
+            <div className="panel p-6 md:p-8">
                 <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 rounded-lg bg-blue-50">
-                        <ArrowsLeftRight size={20} className="text-blue-600" weight="duotone" />
+                    <div className="p-2 rounded-lg bg-primary-50">
+                        <ArrowsLeftRight size={20} className="text-primary-600" weight="duotone" />
                     </div>
                     <div>
-                        <h2 className="text-lg font-semibold text-gray-900">Time Difference</h2>
-                        <p className="text-sm text-gray-500">Find the duration between two times</p>
+                        <h2 className="text-lg font-semibold text-ink">Time Difference</h2>
+                        <p className="text-sm text-gray-600">Find the duration between two times</p>
                     </div>
                 </div>
 
@@ -212,7 +212,7 @@ function DifferencePanel({
                             <button
                                 type="button"
                                 onClick={() => setNow('start')}
-                                className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                                className="text-xs text-primary-600 hover:text-primary-700 font-medium"
                             >
                                 Use now
                             </button>
@@ -237,7 +237,7 @@ function DifferencePanel({
                             <button
                                 type="button"
                                 onClick={() => setNow('end')}
-                                className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                                className="text-xs text-primary-600 hover:text-primary-700 font-medium"
                             >
                                 Use now
                             </button>
@@ -275,9 +275,9 @@ function DifferencePanel({
                         className="space-y-4"
                     >
                         {/* Main result */}
-                        <div className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8 text-center">
-                            <p className="text-sm text-gray-500 mb-2">Time Difference</p>
-                            <p aria-live="polite" className="break-all text-4xl md:text-5xl font-bold text-gray-900 font-mono tracking-tight">
+                        <div className="panel p-6 md:p-8 text-center">
+                            <p className="text-sm text-gray-600 mb-2">Time Difference</p>
+                            <p aria-live="polite" className="break-all text-4xl md:text-5xl font-semibold text-ink font-mono tracking-tight">
                                 {timeDifference.formatted}
                             </p>
                             {timeDifference.overnight && (
@@ -294,8 +294,8 @@ function DifferencePanel({
                                 value={formatNumber(timeDifference.hours)}
                                 sublabel="hours"
                                 icon={<Clock size={20} weight="duotone" />}
-                                color="text-blue-600"
-                                bgColor="bg-blue-50"
+                                color="text-primary-600"
+                                bgColor="bg-primary-50"
                             />
                             <StatCard
                                 label="Minutes"
@@ -310,8 +310,8 @@ function DifferencePanel({
                                 value={formatNumber(timeDifference.seconds)}
                                 sublabel="seconds"
                                 icon={<Hash size={20} weight="duotone" />}
-                                color="text-violet-600"
-                                bgColor="bg-violet-50"
+                                color="text-primary-600"
+                                bgColor="bg-primary-50"
                             />
                             <StatCard
                                 label="Total Minutes"
@@ -385,14 +385,14 @@ function AddSubtractPanel({
 }: AddSubtractPanelProps) {
     return (
         <div className="space-y-6">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8">
+            <div className="panel p-6 md:p-8">
                 <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 rounded-lg bg-violet-50">
-                        <Plus size={20} className="text-violet-600" weight="duotone" />
+                    <div className="p-2 rounded-lg bg-primary-50">
+                        <Plus size={20} className="text-primary-600" weight="duotone" />
                     </div>
                     <div>
-                        <h2 className="text-lg font-semibold text-gray-900">Add / Subtract Time</h2>
-                        <p className="text-sm text-gray-500">Add or subtract a duration from a time</p>
+                        <h2 className="text-lg font-semibold text-ink">Add / Subtract Time</h2>
+                        <p className="text-sm text-gray-600">Add or subtract a duration from a time</p>
                     </div>
                 </div>
 
@@ -404,7 +404,7 @@ function AddSubtractPanel({
                             <button
                                 type="button"
                                 onClick={() => setNow('base')}
-                                className="text-xs text-violet-600 hover:text-violet-700 font-medium"
+                                className="text-xs text-primary-600 hover:text-primary-700 font-medium"
                             >
                                 Use now
                             </button>
@@ -426,7 +426,7 @@ function AddSubtractPanel({
                             aria-pressed={operation === 'add'}
                             onClick={() => setOperation('add')}
                             className={cn(
-                                'flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all',
+                                'flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors',
                                 operation === 'add'
                                     ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
                                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
@@ -440,7 +440,7 @@ function AddSubtractPanel({
                             aria-pressed={operation === 'subtract'}
                             onClick={() => setOperation('subtract')}
                             className={cn(
-                                'flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all',
+                                'flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors',
                                 operation === 'subtract'
                                     ? 'border-rose-300 bg-rose-50 text-rose-700'
                                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
@@ -475,9 +475,9 @@ function AddSubtractPanel({
                                         aria-pressed={unit === key}
                                         onClick={() => setUnit(key)}
                                         className={cn(
-                                            'flex-1 text-sm font-medium transition-all',
+                                            'flex-1 text-sm font-medium transition-colors',
                                             unit === key
-                                                ? 'bg-gray-900 text-white'
+                                                ? 'bg-ink text-white'
                                                 : 'bg-white text-gray-600 hover:bg-gray-50'
                                         )}
                                     >
@@ -510,9 +510,9 @@ function AddSubtractPanel({
                         exit={{ opacity: 0, y: -16 }}
                         className="space-y-4"
                     >
-                        <div className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8 text-center">
-                            <p className="text-sm text-gray-500 mb-2">Result</p>
-                            <p aria-live="polite" className="text-4xl md:text-5xl font-bold text-gray-900 font-mono tracking-tight">
+                        <div className="panel p-6 md:p-8 text-center">
+                            <p className="text-sm text-gray-600 mb-2">Result</p>
+                            <p aria-live="polite" className="text-4xl md:text-5xl font-semibold text-ink font-mono tracking-tight">
                                 {addSubtractResult.formatted}
                             </p>
                             {addSubtractResult.dayOffset !== 0 && (
@@ -527,8 +527,8 @@ function AddSubtractPanel({
                                 label="Hours"
                                 value={String(addSubtractResult.result.hours)}
                                 icon={<Clock size={20} weight="duotone" />}
-                                color="text-blue-600"
-                                bgColor="bg-blue-50"
+                                color="text-primary-600"
+                                bgColor="bg-primary-50"
                             />
                             <StatCard
                                 label="Minutes"
@@ -541,8 +541,8 @@ function AddSubtractPanel({
                                 label="Seconds"
                                 value={String(addSubtractResult.result.seconds)}
                                 icon={<Hash size={20} weight="duotone" />}
-                                color="text-violet-600"
-                                bgColor="bg-violet-50"
+                                color="text-primary-600"
+                                bgColor="bg-primary-50"
                             />
                         </div>
                     </motion.div>

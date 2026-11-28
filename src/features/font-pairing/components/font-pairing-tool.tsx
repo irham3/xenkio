@@ -76,15 +76,15 @@ export function FontPairingTool() {
             {/* Main Preview Area */}
             <main className="flex-1 flex flex-col gap-4 min-w-0">
                 {/* Header Controls */}
-                <div className="bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row items-center gap-4 justify-between">
+                <div className="panel p-3 md:p-4 flex flex-col md:flex-row items-center gap-4 justify-between">
                     <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
                         <Button
                             size="lg"
                             onClick={handleRandomPair}
-                            className="font-bold px-6 h-12 bg-primary-600 hover:bg-primary-700 text-white rounded-xl transition-all active:scale-95 group shadow-lg shadow-primary/20"
+                            className="font-semibold px-6 h-12 bg-ink hover:bg-primary-900 text-white rounded-xl transition group"
                         >
                             <Shuffle className="w-4 h-4 mr-2 group-hover:rotate-180 transition-transform duration-500"  weight="duotone"/>
-                            Random Pair
+                            Random pair
                         </Button>
 
                         <div className="h-10 w-px bg-gray-100 hidden md:block" />
@@ -98,10 +98,10 @@ export function FontPairingTool() {
                                     aria-label={`${opt.label} layout`}
                                     aria-pressed={previewLayout === opt.value}
                                     className={cn(
-                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all",
+                                        "flex items-center gap-1.5 min-h-11 min-w-11 justify-center px-3 rounded-full text-xs font-semibold transition-colors",
                                         previewLayout === opt.value
-                                            ? "bg-white shadow-sm text-primary-600 border border-gray-100"
-                                            : "text-gray-400 hover:text-gray-600"
+                                            ? "bg-ink text-white"
+                                            : "text-gray-700 hover:text-ink"
                                     )}
                                 >
                                     {opt.icon}
@@ -114,8 +114,8 @@ export function FontPairingTool() {
                     <div className="flex items-center gap-4 w-full md:w-auto">
                         <div className="flex-1 md:w-40 space-y-1">
                             <div className="flex items-center justify-between px-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Size</span>
-                                <span className="text-xs font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">{fontSize}px</span>
+                                <span className="text-xs font-semibold text-gray-600">Size</span>
+                                <span className="text-xs font-semibold text-primary bg-primary-50 px-2 py-0.5 rounded-full">{fontSize}px</span>
                             </div>
                             <Slider
                                 value={[fontSize]}
@@ -129,12 +129,11 @@ export function FontPairingTool() {
 
                         <Button
                             variant="ghost"
-                            size="sm"
                             onClick={() => handleCopyCSS(selectedPair)}
-                            className="text-xs font-bold text-gray-500 hover:text-gray-900 px-3"
+                            className="text-xs font-semibold text-gray-600 hover:text-ink px-3"
                         >
                             {copiedId === selectedPair.id ? (
-                                <Check className="w-3.5 h-3.5 mr-2 text-green-500"  weight="duotone"/>
+                                <Check className="w-3.5 h-3.5 mr-2 text-success-500"  weight="duotone"/>
                             ) : (
                                 <Copy className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
                             )}
@@ -144,16 +143,16 @@ export function FontPairingTool() {
                 </div>
 
                 {/* Preview Canvas */}
-                <div className="flex-1 w-full bg-white rounded-3xl shadow-xl border-8 border-white overflow-hidden p-8 md:p-12 flex flex-col justify-center">
+                <div className="flex-1 w-full bg-white rounded-3xl border-8 border-white overflow-hidden p-8 md:p-12 flex flex-col justify-center">
                     {previewLayout === 'card' && (
                         <div className="max-w-xl mx-auto w-full space-y-6">
                             <div className="space-y-2">
-                                <span className="text-[10px] font-black text-primary-600 uppercase tracking-[0.2em]"
+                                <span className="text-xs font-semibold text-primary"
                                     style={{ fontFamily: bodyStack(selectedPair) }}>
                                     {selectedPair.name}
                                 </span>
                                 <h2
-                                    className="text-gray-900 font-bold leading-tight"
+                                    className="text-ink font-semibold leading-tight"
                                     style={{
                                         ...headingStyle(selectedPair),
                                         fontSize: `${fontSize}px`,
@@ -163,7 +162,7 @@ export function FontPairingTool() {
                                 </h2>
                             </div>
                             <p
-                                className="text-gray-500 leading-relaxed"
+                                className="text-gray-600 leading-relaxed"
                                 style={{
                                     fontFamily: bodyStack(selectedPair),
                                     fontSize: `${Math.max(14, fontSize * 0.45)}px`,
@@ -173,14 +172,14 @@ export function FontPairingTool() {
                             </p>
                             <div className="pt-4 border-t border-gray-100 flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center">
-                                    <TextT className="w-4 h-4 text-primary-600"  weight="duotone"/>
+                                    <TextT className="w-4 h-4 text-primary"  weight="duotone"/>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-bold text-gray-700"
+                                    <p className="text-xs font-semibold text-gray-700"
                                         style={headingStyle(selectedPair)}>
                                         {selectedPair.heading}
                                     </p>
-                                    <p className="text-[10px] text-gray-400"
+                                    <p className="text-xs text-gray-600"
                                         style={{ fontFamily: bodyStack(selectedPair) }}>
                                         paired with {selectedPair.body}
                                     </p>
@@ -192,12 +191,12 @@ export function FontPairingTool() {
                     {previewLayout === 'article' && (
                         <div className="max-w-2xl mx-auto w-full space-y-6">
                             <div className="space-y-4">
-                                <span className="text-[10px] font-black text-primary-600 uppercase tracking-[0.2em]"
+                                <span className="text-xs font-semibold text-primary"
                                     style={{ fontFamily: bodyStack(selectedPair) }}>
-                                    Article Preview
+                                    Article preview
                                 </span>
                                 <h2
-                                    className="text-gray-900 font-bold leading-tight"
+                                    className="text-ink font-semibold leading-tight"
                                     style={{
                                         ...headingStyle(selectedPair),
                                         fontSize: `${fontSize}px`,
@@ -206,7 +205,7 @@ export function FontPairingTool() {
                                     {PREVIEW_TEXT.heading}
                                 </h2>
                                 <p
-                                    className="text-gray-400 font-medium"
+                                    className="text-gray-600 font-medium"
                                     style={{
                                         fontFamily: bodyStack(selectedPair),
                                         fontSize: `${Math.max(14, fontSize * 0.45)}px`,
@@ -227,13 +226,13 @@ export function FontPairingTool() {
                                 {PREVIEW_TEXT.body}
                             </p>
                             <h3
-                                className="text-gray-800 font-bold"
+                                className="text-ink font-semibold"
                                 style={{
                                     ...headingStyle(selectedPair),
                                     fontSize: `${Math.max(18, fontSize * 0.6)}px`,
                                 }}
                             >
-                                Section Heading Example
+                                Section heading example
                             </h3>
                             <p
                                 className="text-gray-600 leading-relaxed"
@@ -250,12 +249,12 @@ export function FontPairingTool() {
 
                     {previewLayout === 'hero' && (
                         <div className="text-center max-w-3xl mx-auto w-full space-y-6">
-                            <span className="text-[10px] font-black text-primary-600 uppercase tracking-[0.3em]"
+                            <span className="text-xs font-semibold text-primary"
                                 style={{ fontFamily: bodyStack(selectedPair) }}>
-                                Hero Preview
+                                Hero preview
                             </span>
                             <h2
-                                className="text-gray-900 font-bold leading-tight"
+                                className="text-ink font-semibold leading-tight"
                                 style={{
                                     ...headingStyle(selectedPair),
                                     fontSize: `${fontSize * 1.2}px`,
@@ -264,7 +263,7 @@ export function FontPairingTool() {
                                 {PREVIEW_TEXT.heading}
                             </h2>
                             <p
-                                className="text-gray-500 max-w-lg mx-auto leading-relaxed"
+                                className="text-gray-600 max-w-lg mx-auto leading-relaxed"
                                 style={{
                                     fontFamily: bodyStack(selectedPair),
                                     fontSize: `${Math.max(14, fontSize * 0.5)}px`,
@@ -274,23 +273,23 @@ export function FontPairingTool() {
                             </p>
                             <div className="flex items-center justify-center gap-3 pt-2">
                                 <div
-                                    className="px-6 py-3 bg-gray-900 text-white rounded-xl font-bold text-sm"
+                                    className="px-6 py-3 bg-ink text-white rounded-xl font-semibold text-sm"
                                     style={{ fontFamily: bodyStack(selectedPair) }}
                                 >
-                                    Get Started
+                                    Get started
                                 </div>
                                 <div
-                                    className="px-6 py-3 border border-gray-200 text-gray-700 rounded-xl font-bold text-sm"
+                                    className="px-6 py-3 border border-gray-200 text-gray-700 rounded-xl font-semibold text-sm"
                                     style={{ fontFamily: bodyStack(selectedPair) }}
                                 >
-                                    Learn More
+                                    Learn more
                                 </div>
                             </div>
                         </div>
                     )}
                 </div>
 
-                <p className="text-xs text-gray-500 text-center">
+                <p className="text-xs text-gray-600 text-center">
                     Previews load fonts from Google Fonts (fonts.googleapis.com and fonts.gstatic.com), so Google receives your IP address. The copied CSS imports from the same host.
                 </p>
                 {fontsFailed && (
@@ -301,7 +300,7 @@ export function FontPairingTool() {
 
                 {/* Font Info Bar */}
                 <div className="flex items-center justify-center gap-2 py-2">
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-[10px] font-bold text-gray-500 uppercase tracking-tighter">
+                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-600">
                         <TextT className="w-3 h-3"  weight="duotone"/>
                         {selectedPair.heading} + {selectedPair.body}
                     </div>
@@ -309,22 +308,22 @@ export function FontPairingTool() {
             </main>
 
             {/* Sidebar - Font Pair Library */}
-            <aside className="w-full lg:w-80 shrink-0 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col overflow-hidden lg:h-175">
+            <aside className="panel w-full lg:w-80 shrink-0 flex flex-col overflow-hidden lg:h-175">
                 {/* Category Filter */}
                 <div className="p-4 border-b border-gray-100 space-y-3">
-                    <div className="flex items-center gap-2 font-bold text-gray-900 text-[10px] uppercase tracking-widest">
-                        <TextT className="w-3 h-3 text-primary-500"  weight="duotone"/>
-                        <span>Font Pairs</span>
+                    <div className="flex items-center gap-2 font-semibold text-ink text-xs">
+                        <TextT className="w-3 h-3 text-primary"  weight="duotone"/>
+                        <span>Font pairs</span>
                     </div>
                     <Select
                         value={categoryFilter}
                         onValueChange={(val) => setCategoryFilter(FONT_PAIR_CATEGORIES.find(c => c.id === val)?.id ?? 'all')}
                     >
-                        <SelectTrigger aria-label="Category" className="h-8 text-xs font-bold border-gray-200 bg-gray-50 focus:ring-2 focus:ring-primary-500/20 rounded-lg">
+                        <SelectTrigger aria-label="Category" className="field text-xs font-semibold">
                             <SelectValue placeholder="Category" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Categories</SelectItem>
+                            <SelectItem value="all">All categories</SelectItem>
                             {FONT_PAIR_CATEGORIES.map(cat => (
                                 <SelectItem key={cat.id} value={cat.id}>{cat.label}</SelectItem>
                             ))}
@@ -340,30 +339,30 @@ export function FontPairingTool() {
                             onClick={() => setSelectedPair(pair)}
                             aria-pressed={selectedPair.id === pair.id}
                             className={cn(
-                                "group w-full flex flex-col gap-2 p-3 rounded-xl border transition-all duration-200 text-left",
+                                "group w-full flex flex-col gap-2 p-3 rounded-xl border transition-colors duration-200 text-left",
                                 selectedPair.id === pair.id
-                                    ? "border-primary-300 bg-primary-50/50 shadow-sm"
+                                    ? "border-primary-300 bg-primary-50/50"
                                     : "border-gray-100 hover:border-primary-200 hover:bg-primary-50/30"
                             )}
                         >
                             {/* Font preview strip */}
                             <div className="w-full rounded-lg overflow-hidden bg-gray-50 p-3 space-y-1">
                                 <p
-                                    className="text-gray-900 font-bold text-sm truncate"
+                                    className="text-ink font-semibold text-sm truncate"
                                     style={headingStyle(pair)}
                                 >
                                     {pair.heading}
                                 </p>
                                 <p
-                                    className="text-gray-500 text-xs truncate"
+                                    className="text-gray-600 text-xs truncate"
                                     style={{ fontFamily: bodyStack(pair) }}
                                 >
                                     {pair.body}
                                 </p>
                             </div>
                             <div className="flex items-center justify-between">
-                                <span className="font-bold text-gray-700 text-[11px] truncate">{pair.name}</span>
-                                <span className="text-[9px] text-gray-400 font-mono">{FONT_PAIR_CATEGORIES.find(c => c.id === pair.category)?.label}</span>
+                                <span className="font-semibold text-gray-700 text-xs truncate">{pair.name}</span>
+                                <span className="text-xs text-gray-600 font-mono">{FONT_PAIR_CATEGORIES.find(c => c.id === pair.category)?.label}</span>
                             </div>
                         </button>
                     ))}
@@ -372,7 +371,7 @@ export function FontPairingTool() {
                 {/* Copy CSS */}
                 <div className="p-4 border-t border-gray-100">
                     <Button
-                        className="w-full h-11 font-bold bg-primary-600 hover:bg-primary-700 text-white rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95"
+                        className="w-full h-11 font-semibold bg-ink hover:bg-primary-900 text-white rounded-xl transition"
                         onClick={() => handleCopyCSS(selectedPair)}
                     >
                         {copiedId === selectedPair.id ? (
@@ -383,8 +382,8 @@ export function FontPairingTool() {
                         Copy CSS for {selectedPair.name}
                     </Button>
                     <div className="mt-3 p-3 rounded-xl bg-orange-50 border border-orange-100 space-y-2">
-                        <span className="text-[10px] font-black text-orange-700 uppercase tracking-widest block">Pro Tip</span>
-                        <p className="text-[10px] text-orange-600 leading-tight">
+                        <span className="text-xs font-semibold text-orange-700 block">Pro tip</span>
+                        <p className="text-xs text-orange-600 leading-tight">
                             {selectedPair.description}
                         </p>
                     </div>

@@ -94,13 +94,13 @@ const PASTE_HINT_COLS = 'Paste directly from Excel (2 columns, tab-separated).\n
 
 function InputModeToggle({ mode, onModeChange }: { mode: InputMode; onModeChange: (m: InputMode) => void }) {
     return (
-        <div className="inline-flex items-center rounded-lg bg-gray-100 p-0.5">
+        <div className="inline-flex items-center rounded-full bg-washi-deep p-0.5 [&_button]:min-h-11 [&_button]:rounded-full">
             <button
                 onClick={() => onModeChange('form')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                     mode === 'form'
-                        ? 'bg-white text-gray-900 shadow-sm'
-                        : 'text-gray-500 hover:text-gray-700'
+                        ? 'bg-ink text-white'
+                        : 'text-gray-600 hover:text-gray-700'
                 }`}
             >
                 <Table className="w-3.5 h-3.5"  weight="duotone"/>
@@ -108,10 +108,10 @@ function InputModeToggle({ mode, onModeChange }: { mode: InputMode; onModeChange
             </button>
             <button
                 onClick={() => onModeChange('paste')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                     mode === 'paste'
-                        ? 'bg-white text-gray-900 shadow-sm'
-                        : 'text-gray-500 hover:text-gray-700'
+                        ? 'bg-ink text-white'
+                        : 'text-gray-600 hover:text-gray-700'
                 }`}
             >
                 <ClipboardText className="w-3.5 h-3.5"  weight="duotone"/>
@@ -464,9 +464,9 @@ export function HypothesisTestTool() {
     return (
         <div className="space-y-6">
             {/* ── Test selector ── */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-                <h2 className="font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <Flask className="w-4 h-4 text-blue-500"  weight="duotone"/>
+            <div className="panel p-5">
+                <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
+                    <Flask className="w-4 h-4 text-primary-500"  weight="duotone"/>
                     Select Hypothesis Test Type
                 </h2>
                 <Tabs
@@ -476,7 +476,7 @@ export function HypothesisTestTool() {
                         if (category) updateConfig({ testType: category.tests[0].id });
                     }}
                 >
-                    <TabsList className="grid grid-cols-2 sm:grid-cols-4 w-full mb-4 h-auto gap-1">
+                    <TabsList className="grid grid-cols-2 sm:grid-cols-4 w-full mb-4 h-auto gap-1 rounded-3xl sm:rounded-full">
                         {TEST_CATEGORIES.map((cat) => (
                             <TabsTrigger
                                 key={cat.label}
@@ -495,14 +495,14 @@ export function HypothesisTestTool() {
                                         key={t.id}
                                         onClick={() => updateConfig({ testType: t.id })}
                                         aria-pressed={testType === t.id}
-                                        className={`text-left p-3 rounded-xl border-2 transition-all ${
+                                        className={`text-left p-3 rounded-xl border-2 transition-colors ${
                                             testType === t.id
-                                                ? 'border-blue-500 bg-blue-50'
-                                                : 'border-gray-200 bg-white hover:border-blue-200 hover:bg-blue-50/40'
+                                                ? 'border-primary-500 bg-primary-50'
+                                                : 'border-gray-200 bg-white hover:border-primary-200 hover:bg-primary-50/40'
                                         }`}
                                     >
-                                        <div className="font-medium text-sm text-gray-800">{t.label}</div>
-                                        <div className="text-xs text-gray-500 mt-0.5 leading-snug">{t.description}</div>
+                                        <div className="font-medium text-sm text-ink">{t.label}</div>
+                                        <div className="text-xs text-gray-600 mt-0.5 leading-snug">{t.description}</div>
                                     </button>
                                 ))}
                             </div>
@@ -514,8 +514,8 @@ export function HypothesisTestTool() {
             {/* ── Configuration & Data ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {/* Config panel */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-4">
-                    <h2 className="font-semibold text-gray-800">Settings</h2>
+                <div className="panel p-5 space-y-4">
+                    <h2 className="font-semibold text-ink">Settings</h2>
 
                     {/* Alpha */}
                     <div>
@@ -609,7 +609,7 @@ export function HypothesisTestTool() {
                                 type="checkbox"
                                 checked={config.pooled}
                                 onChange={(e) => updateConfig({ pooled: e.target.checked })}
-                                className="w-4 h-4 rounded border-gray-300 text-blue-600"
+                                className="w-4 h-4 rounded border-gray-300 text-primary-600"
                             />
                             <Label htmlFor="pooled" className="text-sm font-medium text-gray-700 cursor-pointer">
                                 Pooled variance (assume equal variances)
@@ -619,9 +619,9 @@ export function HypothesisTestTool() {
                 </div>
 
                 {/* Data panel */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-4">
+                <div className="panel p-5 space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="font-semibold text-gray-800">Input Data</h2>
+                        <h2 className="font-semibold text-ink">Input Data</h2>
                         <InputModeToggle mode={inputMode} onModeChange={handleModeSwitch} />
                     </div>
 
@@ -651,11 +651,11 @@ export function HypothesisTestTool() {
 
             {/* ── Results ── */}
             {result && (
-                <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-5">
+                <div className="panel p-5 space-y-5">
                     {/* Header */}
                     <div className="flex items-start justify-between gap-4 flex-wrap">
                         <div>
-                            <h2 className="text-lg font-bold text-gray-900">{result.testName}</h2>
+                            <h2 className="text-lg font-semibold text-ink">{result.testName}</h2>
                             <div className="mt-1 flex flex-wrap gap-2 text-sm text-gray-600">
                                 <span><strong>H₀:</strong> {result.h0}</span>
                                 <span className="text-gray-300">|</span>
@@ -698,8 +698,8 @@ export function HypothesisTestTool() {
                             ...(result.interval ? [{ label: result.interval.label, value: `${fmt(result.interval.low)} to ${fmt(result.interval.high)}` }] : []),
                         ].map((item) => (
                             <div key={item.label} className="bg-gray-50 rounded-xl p-3">
-                                <div className="text-xs text-gray-500 mb-0.5">{item.label}</div>
-                                <div className="font-bold text-gray-900 text-base break-words">{item.value}</div>
+                                <div className="text-xs text-gray-600 mb-0.5">{item.label}</div>
+                                <div className="font-semibold text-ink text-base break-words">{item.value}</div>
                             </div>
                         ))}
                     </div>
@@ -750,7 +750,7 @@ export function HypothesisTestTool() {
                                             <td className="px-3 py-2 border border-gray-200">{fmt(result.ssb!)}</td>
                                             <td className="px-3 py-2 border border-gray-200">{result.dfb}</td>
                                             <td className="px-3 py-2 border border-gray-200">{fmt(result.msb!)}</td>
-                                            <td className="px-3 py-2 font-bold border border-gray-200">{fmt(result.statistic)}</td>
+                                            <td className="px-3 py-2 font-semibold border border-gray-200">{fmt(result.statistic)}</td>
                                         </tr>
                                         <tr className="bg-gray-50/50">
                                             <td className="px-3 py-2 font-medium border border-gray-200">Within Groups</td>
@@ -777,7 +777,7 @@ export function HypothesisTestTool() {
                         <div>
                             <button
                                 onClick={() => setShowDesc((v) => !v)}
-                                className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-gray-900"
+                                className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-ink"
                             >
                                 {showDesc ? <CaretUp className="w-4 h-4"  weight="duotone"/> : <CaretDown className="w-4 h-4"  weight="duotone"/>}
                                 Descriptive Statistics

@@ -54,57 +54,44 @@ export default function LineNumbererPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Line Numberer
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Add line numbers to text or remove copied numbering from code snippets, lists, and notes.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <LineNumbererClient />
       </section>
 
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Add Line Numbers</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Add Line Numbers</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Quick Numbered Lists</strong> | Prefix each line with sequential
+                  <strong className="font-semibold text-ink">Quick Numbered Lists</strong> | Prefix each line with sequential
                   formats such as <code>1.</code>, <code>1)</code>, <code>[1]</code>, <code>A.</code>, <code>I.</code>, and <code>i.</code> for drafts, instructions, or
                   checklist-style text.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Code and Notes</strong> | Add visible line references before sharing
+                  <strong className="font-semibold text-ink">Code and Notes</strong> | Add visible line references before sharing
                   snippets, logs, or meeting notes with teammates.
                 </p>
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Remove Copied Prefixes</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Remove Copied Prefixes</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Clean Blog Snippets</strong> | Strip common prefixes like
+                  <strong className="font-semibold text-ink">Clean Blog Snippets</strong> | Strip common prefixes like{' '}
                   <code>1.</code>, <code>1)</code>, <code>[1]</code>, <code>A.</code>, <code>I.</code>, and <code>i.</code> from copied
                   code without manually editing every line. Letters, Roman numerals and bare numbers are removed only
                   when they run in sequence, so ordinary words and values stay put.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Private by Default</strong> | All processing happens locally in your
+                  <strong className="font-semibold text-ink">Private by Default</strong> | All processing happens locally in your
                   browser, so pasted text never needs to leave your device.
                 </p>
               </div>

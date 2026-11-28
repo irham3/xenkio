@@ -43,13 +43,13 @@ export function PdfControls({
     }
 
     return (
-        <div className="flex items-center justify-between gap-3 px-5 py-3 bg-white border border-gray-200 rounded-xl shadow-soft">
+        <div className="panel flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-2 sm:justify-between">
             {/* Left: Page navigation */}
             <div className="flex items-center gap-2">
                 <button
                     onClick={onPrevPage}
                     disabled={currentPage <= 1}
-                    className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Previous page"
                 >
                     <CaretLeft className="w-5 h-5"  weight="duotone"/>
@@ -66,17 +66,17 @@ export function PdfControls({
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') commitPageInput(e.currentTarget);
                         }}
-                        className="w-12 text-center border border-gray-200 rounded-md py-1 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent"
+                        className="field w-14 px-1 text-center font-mono text-sm"
                         aria-label="Current page"
                     />
-                    <span className="text-gray-400">/</span>
-                    <span className="text-gray-600 font-medium">{totalPages}</span>
+                    <span className="text-gray-500">/</span>
+                    <span className="font-mono text-gray-600">{totalPages}</span>
                 </div>
 
                 <button
                     onClick={onNextPage}
                     disabled={currentPage >= totalPages}
-                    className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Next page"
                 >
                     <CaretRight className="w-5 h-5"  weight="duotone"/>
@@ -88,18 +88,18 @@ export function PdfControls({
                 <button
                     onClick={() => onZoomChange(zoom - 0.2)}
                     disabled={zoom <= 0.5}
-                    className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Zoom out"
                 >
                     <MagnifyingGlassMinus className="w-4 h-4"  weight="duotone"/>
                 </button>
-                <span className="text-sm font-medium text-gray-700 w-12 text-center tabular-nums">
+                <span className="w-12 text-center font-mono text-sm text-gray-700">
                     {Math.round(zoom * 100)}%
                 </span>
                 <button
                     onClick={() => onZoomChange(zoom + 0.2)}
                     disabled={zoom >= 3}
-                    className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Zoom in"
                 >
                     <MagnifyingGlassPlus className="w-4 h-4"  weight="duotone"/>
@@ -112,10 +112,10 @@ export function PdfControls({
                     onClick={onToggleGesture}
                     aria-pressed={isGestureActive}
                     className={`
-                        flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all
+                        flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors
                         ${isGestureActive
-                            ? 'bg-primary-600 text-white shadow-primary hover:bg-primary-700'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'
+                            ? 'bg-ink text-white hover:bg-primary-900'
+                            : 'bg-washi-deep text-gray-700 hover:text-ink'
                         }
                     `}
                     aria-label={isGestureLoading ? 'Cancel loading gesture control' : isGestureActive ? 'Disable gesture control' : 'Enable gesture control'}
@@ -129,14 +129,14 @@ export function PdfControls({
                         {isGestureLoading
                             ? 'Cancel loading'
                             : isGestureActive
-                                ? 'Gesture On'
+                                ? 'Gesture on'
                                 : 'Gesture'}
                     </span>
                 </button>
 
                 <button
                     onClick={onToggleFullscreen}
-                    className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                    className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
                 >
                     {isFullscreen ? (
@@ -148,7 +148,7 @@ export function PdfControls({
 
                 <button
                     onClick={onReset}
-                    className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                    className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Close this PDF"
                     title="Close this PDF"
                 >

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import {
-    Microphone,
     Record,
     Pause,
     Stop,
@@ -33,8 +32,8 @@ const FORMAT_OPTIONS = [
 
 function StatusBadge({ status }: { status: 'recording' | 'paused' }) {
     const config = {
-        recording: { label: 'Recording', color: 'bg-red-50 text-red-600' },
-        paused: { label: 'Paused', color: 'bg-amber-50 text-amber-600' },
+        recording: { label: 'Recording', color: 'bg-error-50 text-error-600' },
+        paused: { label: 'Paused', color: 'bg-accent-50 text-accent-700' },
     }
     const { label, color } = config[status]
     return (
@@ -46,7 +45,7 @@ function StatusBadge({ status }: { status: 'recording' | 'paused' }) {
             )}
         >
             {status === 'recording' && (
-                <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+                <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
             )}
             {label}
         </span>
@@ -96,7 +95,7 @@ function LevelMeter({ stream }: { stream: MediaStream | null }) {
                 <div
                     key={i}
                     className={cn(
-                        'w-1.5 rounded-sm transition-all duration-75',
+                        'w-1.5 rounded-sm transition duration-75',
                         i < filled
                             ? i < bars * 0.6
                                 ? 'bg-green-500'
@@ -153,26 +152,16 @@ export function SoundRecorder() {
     // ─── Idle / Settings view ─────────────────────────────────────────────────
     if (status === 'idle' || status === 'starting') {
         return (
-            <div className="space-y-6">
-                <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
-                    <div className="p-8 md:p-12 flex flex-col items-center text-center">
-                        <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mb-5">
-                            <Microphone className="w-8 h-8 text-primary-600" aria-hidden />
-                        </div>
-                        <h2 className="text-lg font-semibold text-gray-900 mb-1">
-                            Record Your Voice
-                        </h2>
-                        <p className="text-sm text-gray-500 mb-8 max-w-md">
-                            Capture audio from your microphone and download it as a file. Everything stays in your browser — nothing is uploaded.
-                        </p>
-
+            <div className="mx-auto w-full max-w-3xl space-y-6">
+                <div className="panel overflow-hidden">
+                    <div className="p-6 md:p-10 flex flex-col items-center text-center">
                         <button
                             type="button"
                             onClick={() => startRecording(settings)}
                             disabled={status === 'starting'}
-                            className="inline-flex items-center gap-2 px-8 py-3 rounded-lg bg-red-600 text-white font-medium text-sm hover:bg-red-700 transition-colors shadow-sm disabled:opacity-60"
+                            className="btn-primary w-full max-w-sm"
                         >
-                            <Record className="w-4 h-4" weight="fill" />
+                            <Record className="w-4 h-4 text-error-500" weight="fill" />
                             {status === 'starting' ? 'Waiting for permission' : 'Start Recording'}
                         </button>
 
@@ -180,7 +169,7 @@ export function SoundRecorder() {
                             type="button"
                             aria-expanded={showAdvanced}
                             onClick={() => setShowAdvanced(!showAdvanced)}
-                            className="mt-4 inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600 transition-colors"
+                            className="mt-3 inline-flex min-h-11 items-center gap-1 px-3 text-sm text-gray-600 hover:text-ink transition-colors"
                         >
                             <SlidersHorizontal className="w-3.5 h-3.5" />
                             Advanced Settings
@@ -193,7 +182,7 @@ export function SoundRecorder() {
                     </div>
 
                     {showAdvanced && (
-                        <div className="border-t border-gray-100 bg-gray-50/50 px-8 py-5">
+                        <div className="border-t border-gray-200 px-5 py-5 sm:px-8">
                             <div className="max-w-xs mx-auto space-y-4">
                                 <div>
                                     <p className="text-xs font-medium text-gray-600 mb-2">
@@ -212,16 +201,16 @@ export function SoundRecorder() {
                                                     }))
                                                 }
                                                 className={cn(
-                                                    'flex-1 px-3 py-2 rounded-lg border text-sm transition-colors text-center',
+                                                    'flex-1 min-h-11 rounded-2xl px-3 py-1.5 text-center text-sm transition-colors',
                                                     settings.format === opt.value
-                                                        ? 'border-primary-300 bg-primary-50 text-primary-700 font-medium'
-                                                        : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                                                        ? 'bg-ink text-white'
+                                                        : 'bg-washi-deep text-ink hover:bg-primary-100'
                                                 )}
                                             >
                                                 <span className="block text-sm font-medium">
                                                     {opt.label}
                                                 </span>
-                                                <span className="block text-[10px] mt-0.5 opacity-70">
+                                                <span className="block font-mono text-xs mt-0.5 opacity-70">
                                                     {opt.desc}
                                                 </span>
                                             </button>
@@ -234,9 +223,9 @@ export function SoundRecorder() {
                 </div>
 
                 {error && (
-                    <div role="alert" className="flex items-start gap-3 p-4 rounded-lg bg-red-50 border border-red-100">
-                        <WarningCircle className="w-5 h-5 text-red-500 mt-0.5 shrink-0" />
-                        <p className="text-sm text-red-700">{error}</p>
+                    <div role="alert" className="flex items-start gap-3 p-4 rounded-xl bg-error-50">
+                        <WarningCircle className="w-5 h-5 text-error-500 mt-0.5 shrink-0" />
+                        <p className="text-sm text-error-600">{error}</p>
                     </div>
                 )}
             </div>
@@ -246,9 +235,9 @@ export function SoundRecorder() {
     // ─── Recording / Paused view ──────────────────────────────────────────────
     if (status === 'recording' || status === 'paused') {
         return (
-            <div className="space-y-6">
-                <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
-                    <div className="p-8 md:p-12 flex flex-col items-center text-center">
+            <div className="mx-auto w-full max-w-3xl space-y-6">
+                <div className="panel overflow-hidden">
+                    <div className="p-6 md:p-10 flex flex-col items-center text-center">
                         <div className="mb-6">
                             <div
                                 className={cn(
@@ -259,7 +248,7 @@ export function SoundRecorder() {
                                 )}
                             >
                                 {status === 'recording' ? (
-                                    <div className="w-6 h-6 bg-red-500 rounded-full animate-pulse" />
+                                    <div className="w-6 h-6 bg-red-500 rounded-full" />
                                 ) : (
                                     <Pause className="w-7 h-7 text-amber-600" />
                                 )}
@@ -269,7 +258,7 @@ export function SoundRecorder() {
                         <div className="mb-2">
                             <StatusBadge status={status} />
                         </div>
-                        <p className="text-4xl font-mono font-bold text-gray-900 tracking-wider mb-6">
+                        <p className="text-4xl font-mono font-semibold text-ink mb-6">
                             {formatDuration(duration)}
                         </p>
 
@@ -278,11 +267,11 @@ export function SoundRecorder() {
                             <LevelMeter stream={status === 'recording' ? stream : null} />
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center justify-center gap-3">
                             {status === 'recording' ? (
                                 <button
                                     onClick={pauseRecording}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-200 text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors"
+                                    className="btn-secondary text-sm"
                                 >
                                     <Pause className="w-4 h-4" />
                                     Pause
@@ -290,7 +279,7 @@ export function SoundRecorder() {
                             ) : (
                                 <button
                                     onClick={resumeRecording}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary-300 bg-primary-50 text-primary-700 font-medium text-sm hover:bg-primary-100 transition-colors"
+                                    className="btn-secondary text-sm"
                                 >
                                     <Play className="w-4 h-4" />
                                     Resume
@@ -298,7 +287,7 @@ export function SoundRecorder() {
                             )}
                             <button
                                 onClick={stopRecording}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gray-900 text-white font-medium text-sm hover:bg-gray-800 transition-colors"
+                                className="btn-primary text-sm"
                             >
                                 <Stop className="w-4 h-4" weight="fill" />
                                 Stop Recording
@@ -313,10 +302,10 @@ export function SoundRecorder() {
     // ─── Result view ──────────────────────────────────────────────────────────
     if (status === 'stopped' && result) {
         return (
-            <div className="space-y-6">
-                <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
+            <div className="mx-auto w-full max-w-3xl space-y-6">
+                <div className="panel overflow-hidden">
                     <div className="p-6">
-                        {error && <p role="alert" className="text-sm text-red-700 mb-3">{error}</p>}
+                        {error && <p role="alert" className="text-sm text-error-600 mb-3">{error}</p>}
                         <audio
                             src={result.url}
                             controls
@@ -324,16 +313,16 @@ export function SoundRecorder() {
                         />
                     </div>
 
-                    <div className="px-6 pb-4 flex flex-wrap items-center gap-4 text-sm text-gray-600 border-t border-gray-100 pt-4">
+                    <div className="px-6 pb-4 flex flex-wrap items-center gap-4 text-sm text-gray-600 border-t border-gray-200 pt-4">
                         <span className="inline-flex items-center gap-1.5">
-                            <MusicNote className="w-4 h-4 text-gray-400" />
+                            <MusicNote className="w-4 h-4 text-gray-500" />
                             {result.format.toUpperCase()}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                            <Clock className="w-4 h-4 text-gray-400" />
+                            <Clock className="w-4 h-4 text-gray-500" />
                             {formatDuration(result.duration)}
                         </span>
-                        <span className="text-gray-400">
+                        <span className="font-mono text-gray-600">
                             {formatSize(result.size)}
                         </span>
                     </div>
@@ -342,14 +331,14 @@ export function SoundRecorder() {
                 <div className="flex flex-col sm:flex-row gap-3">
                     <button
                         onClick={handleDownload}
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-primary-600 text-white font-medium text-sm hover:bg-primary-700 transition-colors shadow-sm"
+                        className="btn-primary flex-1 text-sm"
                     >
                         <DownloadSimple className="w-4 h-4" />
                         Download Recording
                     </button>
                     <button
                         onClick={handleReset}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-gray-200 text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors"
+                        className="btn-secondary text-sm"
                     >
                         <ArrowCounterClockwise className="w-4 h-4" />
                         New Recording

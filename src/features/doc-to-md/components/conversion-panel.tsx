@@ -44,7 +44,7 @@ function MarkdownResult({ markdown, onChange }: { markdown: string; onChange: (v
                 aria-label="Markdown source"
                 spellCheck={false}
                 dir="auto"
-                className="w-full h-full min-h-0 resize-none p-4 font-mono text-sm text-gray-800 outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 border-b lg:border-b-0 lg:border-r border-gray-100"
+                className="w-full h-full min-h-0 resize-none p-4 font-mono text-sm text-ink outline-none focus:ring-2 focus:ring-inset focus:ring-primary border-b lg:border-b-0 lg:border-r border-gray-200"
             />
             <MarkdownPreview html={html} isEmpty={!markdown.trim()} className="h-full border-0 rounded-none shadow-none" />
         </div>
@@ -142,25 +142,25 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
     const pendingFiles = files.filter(f => f.status === 'pending').length;
 
     return (
-        <div className="w-full h-[calc(100vh-280px)] min-h-[400px] flex flex-col border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm">
+        <div className="panel flex h-[75vh] min-h-[560px] w-full flex-col overflow-hidden sm:min-h-[400px]">
             {/* Global Header */}
-            <div className="h-14 shrink-0 border-b border-gray-200 bg-gray-50 flex items-center justify-between px-4">
+            <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-1.5">
                 <div className="flex items-center gap-4">
-                    <span className="font-semibold text-gray-800 text-sm flex items-center">
-                        <FileText className="w-4 h-4 mr-2 text-primary-600" />
-                        {completedFiles} / {totalFiles} Converted
+                    <span className="font-semibold text-ink text-sm flex items-center">
+                        <FileText className="w-4 h-4 mr-2 text-primary" />
+                        {completedFiles} / {totalFiles} converted
                     </span>
                     {!isReady && (
-                        <span role="status" className="text-xs text-gray-500 flex items-center">
+                        <span role="status" className="text-xs text-gray-600 flex items-center">
                             <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
-                            Loading Environment...
+                            Loading environment...
                         </span>
                     )}
                 </div>
                 
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
                     {completedFiles > 1 && (
-                        <Button variant="outline" size="sm" onClick={handleDownloadZip} className="bg-white shrink-0">
+                        <Button variant="outline" size="sm" onClick={handleDownloadZip} className="shrink-0">
                             <Archive className="w-4 h-4 mr-2" />
                             Download ZIP
                         </Button>
@@ -170,13 +170,13 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                             {isConvertingAll ? (
                                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
                             ) : (
-                                <><Play className="w-4 h-4 mr-2" /> Convert All</>
+                                <><Play className="w-4 h-4 mr-2" /> Convert all</>
                             )}
                         </Button>
                     )}
-                    <Button variant="ghost" size="sm" onClick={onReset} className="text-gray-500 hover:text-red-600 hover:bg-red-50 shrink-0" disabled={isConvertingAll}>
+                    <Button variant="ghost" size="sm" onClick={onReset} className="text-gray-600 hover:text-red-600 hover:bg-red-50 shrink-0" disabled={isConvertingAll}>
                         <RefreshCw className="w-4 h-4 mr-2" />
-                        Start Over
+                        Start over
                     </Button>
                 </div>
             </div>
@@ -189,14 +189,14 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
             )}
 
             {/* Main Content Area */}
-            <div className="flex flex-1 overflow-hidden">
+            <div className="flex flex-1 flex-col overflow-hidden sm:flex-row">
                 
                 {/* Left Sidebar - File List */}
-                <div className="w-48 sm:w-64 shrink-0 border-r border-gray-200 bg-gray-50/50 flex flex-col overflow-y-auto relative">
-                    <div className="p-3 border-b border-gray-100 sticky top-0 bg-gray-50/90 backdrop-blur-sm z-10">
-                        <Button variant="outline" size="sm" onClick={onAddFiles} className="w-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] text-gray-700 hover:text-primary-600 hover:border-primary-200">
+                <div className="relative flex max-h-52 w-full shrink-0 flex-col overflow-y-auto border-b border-gray-200 bg-washi sm:max-h-none sm:w-64 sm:border-b-0 sm:border-r">
+                    <div className="sticky top-0 z-10 border-b border-gray-200 bg-washi p-3">
+                        <Button variant="outline" size="sm" onClick={onAddFiles} className="w-full">
                             <Plus className="w-4 h-4 mr-2" />
-                            Add Files
+                            Add files
                         </Button>
                     </div>
                     {files.map(f => (
@@ -214,32 +214,32 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 }
                             }}
                             className={cn(
-                                "text-left px-3 sm:px-4 py-3 border-b border-gray-100 hover:bg-gray-100 transition-colors flex items-start gap-3 w-full group cursor-pointer",
-                                activeFile?.id === f.id ? "bg-white border-l-2 border-l-primary-600 shadow-[inset_0_1px_3px_rgba(0,0,0,0.02)]" : "border-l-2 border-l-transparent"
+                                "text-left px-3 sm:px-4 py-3 border-b border-gray-200 hover:bg-washi-deep transition-colors flex items-start gap-3 w-full group cursor-pointer",
+                                activeFile?.id === f.id ? "border-l-2 border-l-primary bg-white" : "border-l-2 border-l-transparent"
                             )}
                         >
                             <div className="mt-0.5 shrink-0">
-                                {f.status === 'pending' && <Clock className="w-4 h-4 text-gray-400" />}
-                                {f.status === 'converting' && <Loader2 className="w-4 h-4 text-primary-600 animate-spin" />}
-                                {f.status === 'success' && <CheckCircle2 className="w-4 h-4 text-green-500" />}
+                                {f.status === 'pending' && <Clock className="w-4 h-4 text-gray-500" />}
+                                {f.status === 'converting' && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
+                                {f.status === 'success' && <CheckCircle2 className="w-4 h-4 text-success-500" />}
                                 {f.status === 'error' && <AlertCircle className="w-4 h-4 text-red-500" />}
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p className={cn(
                                     "text-sm font-medium truncate",
-                                    activeFile?.id === f.id ? "text-gray-900" : "text-gray-600"
+                                    activeFile?.id === f.id ? "text-ink" : "text-gray-600"
                                 )}>
                                     {f.name}
                                 </p>
-                                <p className="text-xs text-gray-400 mt-0.5">
+                                <p className="mt-0.5 font-mono text-xs text-gray-600">
                                     {(f.size / 1024 / 1024).toFixed(2)} MB
                                 </p>
                             </div>
-                            <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                            <div className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
                                 <Button 
                                     variant="ghost" 
                                     size="icon" 
-                                    className="h-6 w-6 text-gray-400 hover:text-red-500 hover:bg-red-50" 
+                                    className="size-9 text-gray-500 hover:text-red-500 hover:bg-red-50" 
                                     onClick={(e) => { e.stopPropagation(); handleRemoveFile(f.id); }}
                                     title="Remove file"
                                     aria-label={`Remove ${f.name}`}
@@ -256,29 +256,29 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                     {activeFile ? (
                         <>
                             {/* Active File Header */}
-                            <div className="h-12 border-b border-gray-100 flex items-center justify-between px-4 shrink-0">
-                                <h3 className="text-sm font-medium text-gray-700 truncate pr-4">{activeFile.name}</h3>
+                            <div className="min-h-14 border-b border-gray-200 flex items-center justify-between px-4 shrink-0">
+                                <h2 className="truncate pr-4 text-sm font-semibold text-ink">{activeFile.name}</h2>
                                 
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveFile(activeFile.id)} className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50" title="Remove file" aria-label="Remove file">
+                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveFile(activeFile.id)} className="size-11 text-gray-500 hover:text-red-500 hover:bg-red-50" title="Remove file" aria-label="Remove file">
                                         <Trash2 className="w-4 h-4" />
                                     </Button>
                                     <div className="w-px h-4 bg-gray-200 mx-1"></div>
 
                                     {activeFile.status === 'success' && (
                                         <>
-                                            <Button variant="ghost" size="sm" onClick={handleCopy} className="h-8 text-gray-600 hidden sm:flex">
+                                            <Button variant="ghost" size="sm" onClick={handleCopy} className="hidden text-gray-600 sm:flex">
                                                 <Copy className="w-3.5 h-3.5 mr-1.5" />
                                                 Copy
                                             </Button>
-                                            <Button variant="secondary" size="sm" onClick={handleDownloadSingle} className="h-8" aria-label="Download Markdown">
+                                            <Button variant="outline" size="sm" onClick={handleDownloadSingle} aria-label="Download Markdown">
                                                 <Download className="w-3.5 h-3.5 sm:mr-1.5" />
                                                 <span className="hidden sm:inline">Download</span>
                                             </Button>
                                         </>
                                     )}
                                     {canConvertActive && (
-                                        <Button size="sm" onClick={handleConvertSingle} disabled={!isReady || isConvertingAll} className="h-8" aria-label="Convert">
+                                        <Button size="sm" onClick={handleConvertSingle} disabled={!isReady || isConvertingAll} aria-label="Convert">
                                             <Play className="w-3.5 h-3.5 sm:mr-1.5" />
                                             <span className="hidden sm:inline">{activeFile.status === 'error' ? 'Retry' : 'Convert'}</span>
                                         </Button>
@@ -296,24 +296,22 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 )}
                                 
                                 {activeFile.status === 'converting' && (
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500">
-                                        <Loader2 className="w-8 h-8 animate-spin text-primary-500 mb-4" />
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
+                                        <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
                                         <p>Converting document...</p>
                                     </div>
                                 )}
                                 
                                 {activeFile.status === 'error' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                                        <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4">
-                                            <AlertCircle className="w-6 h-6 text-red-600" />
-                                        </div>
-                                        <h3 className="text-lg font-medium text-gray-900 mb-2">Conversion Failed</h3>
+                                        <AlertCircle className="mb-4 size-10 text-red-600" />
+                                        <h3 className="mb-2 text-lg font-semibold text-ink">Conversion failed</h3>
                                         <p role="alert" className="text-red-600 max-w-md">{activeFile.error}</p>
                                     </div>
                                 )}
 
                                 {activeFile.status === 'pending' && (
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500">
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
                                         <FileIcon className="w-12 h-12 text-gray-300 mb-4" strokeWidth={1} />
                                         <p>Ready to convert. Click &apos;Convert&apos; to begin.</p>
                                     </div>
@@ -321,7 +319,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                             </div>
                         </>
                     ) : (
-                        <div className="flex-1 flex items-center justify-center text-gray-400">
+                        <div className="flex-1 flex items-center justify-center text-gray-500">
                             Select a file to view
                         </div>
                     )}

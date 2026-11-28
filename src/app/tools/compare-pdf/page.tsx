@@ -57,91 +57,44 @@ export default function ComparePdfPage() {
         ],
     };
 
-    return (
-        <div className="min-h-screen bg-[#F8FAFC]">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ComparePdfClient />
 
-            {/* Hero */}
-            <section className="relative overflow-hidden border-b border-gray-100">
-                <div className="container mx-auto px-4 py-16 md:py-20 max-w-5xl relative z-10">
-                    <div className="text-center space-y-5 max-w-3xl mx-auto">
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight leading-[1.1]">
-                            Compare PDF Files
-                        </h1>
-                        <p className="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                            Choose two versions of a document and see where their pages look different.
-                            Ghost overlay, pixel diff and side-by-side views run in your browser.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            {/* Tool */}
-            <section className="container mx-auto px-4 max-w-6xl py-10">
-                <ComparePdfClient />
-            </section>
-
-            {/* SEO Content */}
-            <section className="container mx-auto px-4 py-16 max-w-4xl">
-                <div className="grid md:grid-cols-2 gap-12">
-                    <div className="space-y-4">
-                        <h2 className="text-2xl font-bold text-gray-900">
-                            Three ways to see the differences
-                        </h2>
-                        <ul className="space-y-3 text-gray-600">
-                            <li className="flex gap-3">
-                                <div className="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 shrink-0 text-xs font-bold">
-                                    1
-                                </div>
-                                <span>
-                                    <strong>Ghost Overlay:</strong> One PDF is blended on top of
-                                    the other with adjustable opacity. Layout shifts and hidden
-                                    small-print changes become visible instantly.
-                                </span>
-                            </li>
-                            <li className="flex gap-3">
-                                <div className="w-6 h-6 rounded-full bg-error-100 flex items-center justify-center text-error-600 shrink-0 text-xs font-bold">
-                                    2
-                                </div>
-                                <span>
-                                    <strong>Pixel Diff:</strong> Changed pixels glow bright red.
-                                    Unchanged regions are shown as greyscale context — precise
-                                    to the pixel.
-                                </span>
-                            </li>
-                            <li className="flex gap-3">
-                                <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center text-success-600 shrink-0 text-xs font-bold">
-                                    3
-                                </div>
-                                <span>
-                                    <strong>Side by Side:</strong> Both pages rendered at the
-                                    same scale, next to each other, for direct visual comparison.
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div className="space-y-4">
-                        <h2 className="text-2xl font-bold text-gray-900">
-                            Private &amp; Secure by Design
-                        </h2>
-                        <div className="space-y-4 text-gray-600">
-                            <p>
-                                Unlike cloud services, every byte of your document
-                            stays in your browser. Comparison happens entirely using
-                            client-side browser APIs — no server, no upload, no account
-                            required.
-                            </p>
-                            <p>
-                                Perfect for comparing contracts, legal agreements, financial
-                                reports, or any sensitive document where privacy matters.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
+      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Three ways to see the differences</h2>
+          <ul className="space-y-3">
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+              <span><strong className="font-semibold text-ink">Ghost overlay:</strong> One PDF is blended on top of the other with adjustable opacity. Layout shifts and hidden small-print changes become visible instantly.</span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+              <span><strong className="font-semibold text-ink">Pixel diff:</strong> Changed pixels are marked bright red. Unchanged regions are shown as greyscale context, precise to the pixel.</span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+              <span><strong className="font-semibold text-ink">Side by side:</strong> Both pages rendered at the same scale, next to each other, for direct visual comparison.</span>
+            </li>
+          </ul>
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Private and secure by design</h2>
+          <p className="leading-relaxed">
+            Unlike cloud services, every byte of your document stays in your browser. Comparison happens
+            entirely using client-side browser APIs: no server, no upload, no account required.
+          </p>
+          <p className="leading-relaxed">
+            Perfect for comparing contracts, legal agreements, financial reports, or any sensitive document
+            where privacy matters.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
 }

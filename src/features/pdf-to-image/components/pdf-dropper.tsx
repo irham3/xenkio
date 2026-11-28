@@ -22,44 +22,31 @@ export function PdfDropper({ onFileSelect }: PdfDropperProps) {
 
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             className="w-full"
         >
             <div
                 {...getRootProps()}
-                className={cn(
-                    "relative border-2 border-dashed rounded-2xl p-16 transition-all duration-300 cursor-pointer",
-                    isDragActive
-                        ? "border-primary-500 bg-primary-50"
-                        : "border-gray-300 hover:border-primary-400 hover:bg-gray-50 bg-white"
-                )}
+                className={cn("dropzone cursor-pointer px-6 py-12", isDragActive && "border-primary bg-primary-50")}
             >
                 <input {...getInputProps()} />
 
-                <div className="flex flex-col items-center justify-center text-center space-y-6">
-                    <div className={cn(
-                        "w-20 h-20 rounded-2xl flex items-center justify-center transition-all",
-                        isDragActive ? "bg-primary-100" : "bg-gray-100"
-                    )}>
-                        <FileText className={cn(
-                            "w-10 h-10 transition-colors",
-                            isDragActive ? "text-primary-600" : "text-gray-400"
-                        )}  weight="duotone"/>
-                    </div>
+                <div className="flex flex-col items-center justify-center text-center gap-4">
+                    <FileText className="size-10 text-primary" weight="duotone" aria-hidden="true"/>
 
                     <div className="space-y-2">
-                        <p className="text-xl font-semibold text-gray-900">
+                        <p className="text-lg font-semibold text-ink">
                             {isDragActive ? "Drop your PDF here" : "Select PDF file"}
                         </p>
-                        <p className="text-gray-500">
+                        <p className="text-gray-600">
                             or drag and drop PDF file here
                         </p>
                     </div>
 
-                    <Button size="lg" className="mt-4 rounded-xl h-12 px-8">
+                    <Button size="lg">
                         <Plus className="w-5 h-5 mr-2"  weight="duotone"/>
-                        Select PDF File
+                        Select PDF file
                     </Button>
                 </div>
             </div>

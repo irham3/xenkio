@@ -97,7 +97,7 @@ export function ReadingDisplay({
             >
                 <button
                     onClick={onBack}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
+                    className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80"
                     style={{ color: config.textColor, border: `1.5px solid ${config.textColor}44` }}
                 >
                     <ArrowLeft className="w-4 h-4"  weight="duotone"/>
@@ -115,13 +115,13 @@ export function ReadingDisplay({
 
                     {/* Font size */}
                     <div
-                        className="flex items-center gap-1 rounded-xl px-2 py-1"
+                        className="flex items-center rounded-full"
                         style={{ border: `1.5px solid ${config.textColor}33` }}
                     >
                         <button
                             onClick={() => onFontSizeChange(-4)}
                             aria-label="Decrease font size"
-                            className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
+                            className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                         >
                             <Minus className="w-3.5 h-3.5"  weight="duotone"/>
@@ -135,7 +135,7 @@ export function ReadingDisplay({
                         <button
                             onClick={() => onFontSizeChange(4)}
                             aria-label="Increase font size"
-                            className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
+                            className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                         >
                             <Plus className="w-3.5 h-3.5"  weight="duotone"/>
@@ -146,7 +146,7 @@ export function ReadingDisplay({
                     {fullscreen.isSupported && (
                         <button
                             onClick={fullscreen.toggle}
-                            className="p-2 rounded-xl hover:opacity-70 transition-opacity"
+                            className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor, border: `1.5px solid ${config.textColor}33` }}
                             title={fullscreen.isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
                             aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
@@ -164,7 +164,7 @@ export function ReadingDisplay({
             {/* Progress bar */}
             <div className="h-1 flex-shrink-0" style={{ backgroundColor: `${config.textColor}22` }}>
                 <div
-                    className="h-full transition-all duration-300"
+                    className="h-full transition-[width] duration-300"
                     style={{
                         width: `${progress}%`,
                         backgroundColor: config.textColor,
@@ -189,7 +189,7 @@ export function ReadingDisplay({
                     onClick={onPrev}
                     disabled={isFirst}
                     aria-label="Previous"
-                    className="flex items-center gap-2 px-6 py-4 rounded-2xl text-base font-bold transition-all hover:scale-105 active:scale-95 disabled:opacity-30 disabled:hover:scale-100 disabled:cursor-not-allowed"
+                    className="flex min-h-14 shrink-0 items-center gap-2 rounded-full px-6 text-base font-semibold transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30"
                     style={{
                         backgroundColor: `${config.textColor}22`,
                         color: config.textColor,
@@ -201,13 +201,13 @@ export function ReadingDisplay({
                 </button>
 
                 {/* Dot indicators (max 10 shown) */}
-                <div className="flex items-center gap-1.5 overflow-hidden max-w-[200px]">
+                <div className="flex min-w-0 max-w-[200px] items-center gap-1.5 overflow-hidden">
                     {segments.slice(dotStart, dotStart + 10).map((_, offset) => {
                         const i = dotStart + offset;
                         return (
                             <div
                                 key={i}
-                                className="rounded-full flex-shrink-0 transition-all"
+                                className="rounded-full flex-shrink-0"
                                 style={{
                                     width: i === currentSegmentIndex ? 10 : 6,
                                     height: i === currentSegmentIndex ? 10 : 6,
@@ -228,7 +228,7 @@ export function ReadingDisplay({
                     onClick={onNext}
                     disabled={isLast}
                     aria-label="Next"
-                    className="flex items-center gap-2 px-6 py-4 rounded-2xl text-base font-bold transition-all hover:scale-105 active:scale-95 disabled:opacity-30 disabled:hover:scale-100 disabled:cursor-not-allowed"
+                    className="flex min-h-14 shrink-0 items-center gap-2 rounded-full px-6 text-base font-semibold transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30"
                     style={{
                         backgroundColor: config.textColor,
                         color: config.backgroundColor,

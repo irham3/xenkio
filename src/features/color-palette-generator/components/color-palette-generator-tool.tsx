@@ -148,13 +148,13 @@ export function ColorPaletteGeneratorTool() {
             {/* Main Editor Area */}
             <main className="flex-1 flex flex-col gap-4 min-w-0 h-full">
                 {/* Header Controls */}
-                <div className="bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row items-center gap-5 justify-between">
+                <div className="panel p-3 md:p-4 flex flex-col md:flex-row items-center gap-5 justify-between">
                     <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
                         <div className="flex items-center gap-2">
                             <Button
                                 size="lg"
                                 onClick={handleGenerate}
-                                className="font-bold px-6 h-12 bg-primary-600 hover:bg-primary-700 text-white rounded-xl transition-all active:scale-95 group shadow-lg shadow-primary/20"
+                                className="font-semibold px-6 h-12 bg-ink hover:bg-primary-900 text-white rounded-xl transition group"
                             >
                                 <ArrowsClockwise className="w-4 h-4 mr-2 group-hover:rotate-180 transition-transform duration-500"  weight="duotone"/>
                                 Generate
@@ -165,8 +165,8 @@ export function ColorPaletteGeneratorTool() {
 
                         <div className="flex-1 md:w-48 space-y-1">
                             <div className="flex items-center justify-between px-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Colors</span>
-                                <span className="text-xs font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">{colorCount}</span>
+                                <span className="text-xs font-semibold text-gray-600">Colors</span>
+                                <span className="text-xs font-semibold text-primary bg-primary-50 px-2 py-0.5 rounded-full">{colorCount}</span>
                             </div>
                             <Slider
                                 value={[colorCount]}
@@ -182,16 +182,16 @@ export function ColorPaletteGeneratorTool() {
 
                         <div className="flex-1 md:w-40 space-y-1">
                             <div className="flex items-center gap-1 px-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Harmony</span>
+                                <span className="text-xs font-semibold text-gray-600">Harmony</span>
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <button type="button" aria-label="About harmony modes" className="cursor-help">
-                                                <Info className="w-3 h-3 text-gray-400"  weight="duotone"/>
+                                                <Info className="w-3 h-3 text-gray-600"  weight="duotone"/>
                                             </button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top" className="max-w-xs text-xs">
-                                            <p className="font-bold mb-1 border-b border-white/20 pb-1">Generator Mode</p>
+                                            <p className="font-semibold mb-1 border-b border-white/20 pb-1">Generator mode</p>
                                             <ul className="space-y-1 opacity-90">
                                                 <li>• <b>Manual input</b> auto-locks the color.</li>
                                                 <li>• Locked colors act as <b>anchors</b> for matching.</li>
@@ -202,7 +202,7 @@ export function ColorPaletteGeneratorTool() {
                                 </TooltipProvider>
                             </div>
                             <Select value={harmony} onValueChange={setHarmony}>
-                                <SelectTrigger aria-label="Harmony" className="h-8 text-xs font-bold border-none shadow-none bg-gray-50 focus:ring-2 focus:ring-primary-500/20 rounded-lg">
+                                <SelectTrigger aria-label="Harmony" className="field text-xs font-semibold">
                                     <SelectValue placeholder="Harmony" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -221,15 +221,15 @@ export function ColorPaletteGeneratorTool() {
                     <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
                         <div className="h-6 w-px bg-gray-100 mx-1 hidden md:block" />
 
-                        <Button variant="ghost" size="sm" onClick={() => copyText(toCssVariables(colors), "CSS variables copied to clipboard")} className="text-xs font-bold text-gray-500 hover:text-gray-900 px-3">
+                        <Button variant="ghost" onClick={() => copyText(toCssVariables(colors), "CSS variables copied to clipboard")} className="text-xs font-semibold text-gray-600 hover:text-ink px-3">
                             <Copy className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
                             CSS
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => copyText(toTailwindTheme(colors), "Tailwind v4 theme copied to clipboard")} className="text-xs font-bold text-gray-500 hover:text-gray-900 px-3">
+                        <Button variant="ghost" onClick={() => copyText(toTailwindTheme(colors), "Tailwind v4 theme copied to clipboard")} className="text-xs font-semibold text-gray-600 hover:text-ink px-3">
                             <Copy className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
                             Tailwind
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={handleDownloadJson} className="text-xs font-bold text-gray-500 hover:text-gray-900 px-3">
+                        <Button variant="ghost" onClick={handleDownloadJson} className="text-xs font-semibold text-gray-600 hover:text-ink px-3">
                             <DownloadSimple className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
                             JSON
                         </Button>
@@ -237,7 +237,7 @@ export function ColorPaletteGeneratorTool() {
                 </div>
 
                 {/* Canvas Area */}
-                <div className="flex-1 w-full relative bg-white rounded-3xl shadow-xl border-8 border-white overflow-hidden flex flex-col md:flex-row transition-all duration-700 shrink-0">
+                <div className="flex-1 w-full relative bg-white rounded-3xl border-8 border-white overflow-hidden flex flex-col md:flex-row transition-colors duration-700 shrink-0">
                     {colors.map((color) => (
                         <PaletteStrip
                             key={color.id}
@@ -249,7 +249,7 @@ export function ColorPaletteGeneratorTool() {
                 </div>
 
                 <div className="flex items-center justify-center gap-2 py-2">
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-[10px] font-bold text-gray-500 uppercase tracking-tighter">
+                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-600">
                         <Info className="w-3 h-3"  weight="duotone"/>
                         Edit a HEX code or lock a color to keep it
                     </div>
@@ -257,14 +257,14 @@ export function ColorPaletteGeneratorTool() {
             </main>
 
             {/* Sidebar - Library & Seed (Right Side) */}
-            <aside className="w-full lg:w-80 shrink-0 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col overflow-hidden h-full">
+            <aside className="panel w-full lg:w-80 shrink-0 flex flex-col overflow-hidden h-full">
                 {/* Sidebar Tabs */}
                 <div className="p-2 border-b border-gray-100 flex items-center gap-1 bg-gray-50/30">
                     <button
                         onClick={() => setSidebarFilter("all")}
                         className={cn(
-                            "flex-1 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all",
-                            sidebarFilter !== "seed" ? "bg-white shadow-sm text-primary-600 border border-gray-100" : "text-gray-400 hover:text-gray-600"
+                            "min-h-11 flex-1 text-xs font-semibold rounded-full transition-colors",
+                            sidebarFilter !== "seed" ? "bg-ink text-white" : "text-gray-700 hover:text-ink"
                         )}
                     >
                         Library
@@ -272,11 +272,11 @@ export function ColorPaletteGeneratorTool() {
                     <button
                         onClick={() => setSidebarFilter("seed")}
                         className={cn(
-                            "flex-1 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all",
-                            sidebarFilter === "seed" ? "bg-white shadow-sm text-primary-600 border border-gray-100" : "text-gray-400 hover:text-gray-600"
+                            "min-h-11 flex-1 text-xs font-semibold rounded-full transition-colors",
+                            sidebarFilter === "seed" ? "bg-ink text-white" : "text-gray-700 hover:text-ink"
                         )}
                     >
-                        Seed Box
+                        Seed box
                     </button>
                 </div>
 
@@ -284,16 +284,16 @@ export function ColorPaletteGeneratorTool() {
                 {sidebarFilter !== "seed" ? (
                     <>
                         <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                            <div className="flex items-center gap-2 font-bold text-gray-900 text-[10px] uppercase tracking-widest">
-                                <Sparkle className="w-3 h-3 text-primary-500"  weight="duotone"/>
+                            <div className="flex items-center gap-2 font-semibold text-ink text-xs">
+                                <Sparkle className="w-3 h-3 text-primary"  weight="duotone"/>
                                 <span>Curated</span>
                             </div>
                             <Select value={sidebarFilter === "seed" ? "all" : sidebarFilter} onValueChange={setSidebarFilter}>
-                                <SelectTrigger aria-label="Palette size" className="w-24 h-7 text-[10px] bg-white border-gray-200">
+                                <SelectTrigger aria-label="Palette size" className="w-24 h-7 text-xs bg-white border-gray-200">
                                     <SelectValue placeholder="Size" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Sizes</SelectItem>
+                                    <SelectItem value="all">All sizes</SelectItem>
                                     <SelectItem value="3">3 Colors</SelectItem>
                                     <SelectItem value="4">4 Colors</SelectItem>
                                     <SelectItem value="5">5 Colors</SelectItem>
@@ -307,16 +307,16 @@ export function ColorPaletteGeneratorTool() {
                                 <button
                                     key={idx}
                                     onClick={() => applyRecommended(p.colors)}
-                                    className="group w-full flex flex-col gap-2 p-3 rounded-xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-all duration-200 text-left"
+                                    className="group w-full flex flex-col gap-2 p-3 rounded-xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors duration-200 text-left"
                                 >
-                                    <div className="flex h-8 w-full rounded-md overflow-hidden shadow-sm">
+                                    <div className="flex h-8 w-full rounded-md overflow-hidden">
                                         {p.colors.map((c, i) => (
                                             <div key={i} className="flex-1" style={{ backgroundColor: c }} />
                                         ))}
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <span className="font-bold text-gray-700 text-[11px] truncate">{p.name}</span>
-                                        <span className="text-[9px] text-gray-400 font-mono">{p.count}c</span>
+                                        <span className="font-semibold text-gray-700 text-xs truncate">{p.name}</span>
+                                        <span className="text-xs text-gray-600 font-mono">{p.count}c</span>
                                     </div>
                                 </button>
                             ))}
@@ -328,9 +328,9 @@ export function ColorPaletteGeneratorTool() {
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <div className="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center">
-                                        <Info className="w-3.5 h-3.5 text-primary-600"  weight="duotone"/>
+                                        <Info className="w-3.5 h-3.5 text-primary"  weight="duotone"/>
                                     </div>
-                                    <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest">Seed Colors</h3>
+                                    <h3 className="text-xs font-semibold text-ink">Seed colors</h3>
                                 </div>
                                 <label className="cursor-pointer">
                                     <input
@@ -339,9 +339,9 @@ export function ColorPaletteGeneratorTool() {
                                         className="sr-only peer"
                                         aria-label="Add a seed color"
                                     />
-                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors border border-primary-100 shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500">
+                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary rounded-lg hover:bg-primary-100 transition-colors border border-primary-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
                                         <ArrowsClockwise className="w-3 h-3 rotate-45"  weight="duotone"/>
-                                        <span className="text-[10px] font-bold uppercase tracking-wider">Add Color</span>
+                                        <span className="text-xs font-semibold">Add color</span>
                                     </div>
                                 </label>
                             </div>
@@ -349,13 +349,13 @@ export function ColorPaletteGeneratorTool() {
                             {/* List of currently locked colors as seeds */}
                             <div className="flex flex-wrap gap-2">
                                 {colors.filter(c => c.locked).map(c => (
-                                    <div key={c.id} className="group/seed relative flex items-center gap-2 p-1 pr-2 bg-gray-50 border border-gray-100 rounded-lg shadow-sm">
-                                        <div className="w-4 h-4 rounded-md shadow-inner" style={{ backgroundColor: c.hex }} />
-                                        <span className="text-[10px] font-mono font-bold text-gray-600 uppercase">{c.hex}</span>
+                                    <div key={c.id} className="group/seed relative flex items-center gap-2 p-1 pr-2 bg-gray-50 border border-gray-100 rounded-lg">
+                                        <div className="w-4 h-4 rounded-md" style={{ backgroundColor: c.hex }} />
+                                        <span className="text-xs font-mono font-semibold text-gray-600 uppercase">{c.hex}</span>
                                         <button
                                             onClick={() => toggleLock(c.id)}
                                             aria-label={`Unlock ${c.hex}`}
-                                            className="w-4 h-4 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all"
+                                            className="w-4 h-4 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors"
                                         >
                                             <X className="w-2.5 h-2.5" weight="bold" />
                                         </button>
@@ -363,37 +363,37 @@ export function ColorPaletteGeneratorTool() {
                                 ))}
                                 {colors.filter(c => c.locked).length === 0 && (
                                     <div className="w-full py-4 px-3 border border-dashed border-gray-200 rounded-xl text-center">
-                                        <span className="text-[10px] text-gray-400 font-medium">No seed colors yet</span>
+                                        <span className="text-xs text-gray-600 font-medium">No seed colors yet</span>
                                     </div>
                                 )}
                             </div>
 
                             <div className="space-y-2">
-                                <label htmlFor="bulk-hex-import" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">Bulk HEX Import</label>
+                                <label htmlFor="bulk-hex-import" className="text-xs font-semibold text-gray-600 px-1">Bulk HEX import</label>
                                 <textarea
                                     id="bulk-hex-import"
                                     value={bulkText}
                                     placeholder="Paste HEX codes... e.g. #FF5500, #00A896"
-                                    className="w-full h-24 p-3 text-xs font-mono bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none resize-none"
+                                    className="field w-full h-24 text-xs font-mono resize-none"
                                     onChange={(e) => setBulkText(e.target.value)}
                                 />
-                                <Button variant="outline" size="sm" className="w-full text-xs" onClick={importHexList} disabled={!bulkText.trim()}>
+                                <Button variant="outline" className="w-full text-xs" onClick={importHexList} disabled={!bulkText.trim()}>
                                     Import colors
                                 </Button>
                             </div>
                         </div>
 
                         <Button
-                            className="w-full h-11 font-bold bg-primary-600 hover:bg-primary-700 text-white rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95"
+                            className="w-full h-11 font-semibold bg-ink hover:bg-primary-900 text-white rounded-xl transition"
                             onClick={handleGenerate}
                         >
                             <Sparkle className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Match & Complete
+                            Match & complete
                         </Button>
 
                         <div className="p-3 rounded-xl bg-orange-50 border border-orange-100 space-y-2">
-                            <span className="text-[10px] font-black text-orange-700 uppercase tracking-widest block">Pro Tip</span>
-                            <p className="text-[10px] text-orange-600 leading-tight">
+                            <span className="text-xs font-semibold text-orange-700 block">Pro tip</span>
+                            <p className="text-xs text-orange-600 leading-tight">
                                 Added colors are automatically <b>locked</b>. The generator will fill the gaps using the chosen Harmony.
                             </p>
                         </div>

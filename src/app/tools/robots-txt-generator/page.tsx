@@ -67,22 +67,12 @@ export default function RobotsTxtGeneratorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Tool Header */}
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Robots.txt Generator
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Create robots.txt files visually to control how search engines crawl your website.
-                    Choose a preset or build custom rules for any crawler.
-                </p>
-            </div>
 
             {/* Feature UI (Client Component) */}
             <RobotsTxtGeneratorClient />

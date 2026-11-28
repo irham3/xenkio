@@ -46,21 +46,19 @@ function SinglePdfDropzone({
             {pdfInfo ? (
                 <div
                     className={cn(
-                        'relative flex items-center gap-4 p-5 rounded-2xl border-2 bg-white transition-all',
+                        'relative flex min-h-40 items-center gap-3 rounded-2xl border-2 bg-white p-4',
                         accentClass
                     )}
                 >
-                    <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center shrink-0">
-                        <FileText className="w-6 h-6 text-gray-400"  weight="duotone"/>
-                    </div>
+                    <FileText className="size-8 shrink-0 text-primary" weight="duotone"/>
                     <div className="flex-1 min-w-0">
                         <p
-                            className="font-semibold text-gray-900 truncate text-sm"
+                            className="font-semibold text-ink truncate text-sm"
                             title={pdfInfo.name}
                         >
                             {pdfInfo.name}
                         </p>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="mt-0.5 font-mono text-xs text-gray-600">
                             {pdfInfo.numPages} page{pdfInfo.numPages !== 1 ? 's' : ''} ·{' '}
                             {formatSize(pdfInfo.size)}
                         </p>
@@ -71,7 +69,7 @@ function SinglePdfDropzone({
                         onClick={onClear}
                         disabled={disabled}
                         aria-label={`Remove ${pdfInfo.name}`}
-                        className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-error-600 hover:bg-error-50 transition-colors"
+                        className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors"
                     >
                         <X className="w-3.5 h-3.5"  weight="duotone"/>
                     </button>
@@ -80,31 +78,17 @@ function SinglePdfDropzone({
                 <div
                     {...getRootProps()}
                     className={cn(
-                        'relative flex flex-col items-center justify-center gap-3 p-8 rounded-2xl border-2 border-dashed transition-all cursor-pointer min-h-40',
-                        isDragActive
-                            ? 'border-primary-400 bg-primary-50'
-                            : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50 bg-white'
-                    )}
+                    'dropzone flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 p-6',
+                    isDragActive && 'border-primary bg-primary-50'
+                )}
                 >
                     <input {...getInputProps()} />
-                    <div
-                        className={cn(
-                            'w-14 h-14 rounded-2xl flex items-center justify-center transition-all',
-                            isDragActive ? 'bg-primary-100' : 'bg-gray-100'
-                        )}
-                    >
-                        <UploadSimple
-                            className={cn(
-                                'w-7 h-7 transition-colors',
-                                isDragActive ? 'text-primary-600' : 'text-gray-400'
-                            )}
-                         weight="duotone"/>
-                    </div>
+                    <UploadSimple className="size-8 text-primary" weight="duotone"/>
                     <div className="text-center space-y-1">
-                        <p className="text-sm font-semibold text-gray-800">
+                        <p className="text-sm font-semibold text-ink">
                             {isDragActive ? 'Drop PDF here' : 'Select PDF'}
                         </p>
-                        <p className="text-xs text-gray-400">Drag & drop or click to browse</p>
+                        <p className="text-xs text-gray-600">Drag & drop or click to browse</p>
                     </div>
                 </div>
             )}
@@ -142,7 +126,7 @@ export function PdfUploadPair({
             <div className="flex flex-col sm:flex-row gap-4">
                 <SinglePdfDropzone
                     label="Original PDF (Version A)"
-                    accentClass="border-blue-200"
+                    accentClass="border-primary-200"
                     pdfInfo={pdfA}
                     onFileSelect={onSelectA}
                     onClear={onClearA}
@@ -152,7 +136,7 @@ export function PdfUploadPair({
                 {/* Divider */}
                 <div className="flex sm:flex-col items-center justify-center gap-2 shrink-0">
                     <div className="h-px sm:h-16 w-16 sm:w-px bg-gray-200" />
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">VS</span>
+                    <span className="text-xs font-semibold text-gray-600">VS</span>
                     <div className="h-px sm:h-16 w-16 sm:w-px bg-gray-200" />
                 </div>
 
@@ -169,7 +153,7 @@ export function PdfUploadPair({
             <Button
                 onClick={onCompare}
                 disabled={!canCompare}
-                className="w-full h-12 text-base font-semibold rounded-xl"
+                className="h-12 w-full text-base"
             >
                 {isComparing ? 'Comparing…' : 'Compare PDFs'}
             </Button>

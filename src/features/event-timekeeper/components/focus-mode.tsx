@@ -63,7 +63,7 @@ export function FocusMode({
     };
 
     return (
-        <div ref={overlayRef} onMouseDown={keepFocusOnClick} className="fixed inset-0 z-[100] overflow-y-auto bg-gray-950 flex flex-col items-center justify-center select-none px-4 py-24">
+        <div ref={overlayRef} onMouseDown={keepFocusOnClick} className="fixed inset-0 z-[100] overflow-y-auto bg-ink flex flex-col items-center justify-center select-none px-4 py-24">
             {/* Wall Clock Top Left */}
             <div className="absolute top-6 left-6 text-gray-600 font-mono text-xl">
                 {wallClock}
@@ -98,7 +98,7 @@ export function FocusMode({
             {activeEvent && activeEvent.delayMinutes !== 0 && (
                 <div className="absolute top-20 left-6">
                     <span className={cn(
-                        "text-xs font-bold uppercase tracking-widest",
+                        "text-xs font-semibold",
                         activeEvent.delayMinutes > 0 ? "text-red-900/50" : "text-emerald-900/50"
                     )}>
                         Schedule: {activeEvent.delayMinutes > 0 ? `+${activeEvent.delayMinutes}m delay` : `${activeEvent.delayMinutes}m ahead`}
@@ -109,8 +109,8 @@ export function FocusMode({
             {/* Event Title */}
             {activeEvent && (
                 <div className="text-center mb-6">
-                    <p className="text-sm font-medium uppercase tracking-widest text-gray-500 mb-2">Now</p>
-                    <h1 className="text-3xl md:text-5xl font-bold text-white mb-2">{activeEvent.title}</h1>
+                    <p className="text-sm font-medium text-gray-500 mb-2">Now</p>
+                    <h2 className="text-3xl md:text-5xl font-semibold text-white mb-2">{activeEvent.title}</h2>
                     {activeEvent.presenter && activeEvent.presenter !== '-' && (
                         <p className="text-lg text-gray-400">{activeEvent.presenter}</p>
                     )}
@@ -122,7 +122,7 @@ export function FocusMode({
                 <div
                     role="timer"
                     className={cn(
-                        "font-mono font-bold leading-none tracking-tighter transition-colors duration-500",
+                        "font-mono font-semibold leading-none tracking-tight transition-colors duration-500",
                         clock.length > 6 ? "text-[min(15vw,12rem)]" : "text-[min(24vw,14rem)]",
                         getColor(),
                         isOvertime && "motion-safe:animate-pulse",
@@ -132,7 +132,7 @@ export function FocusMode({
                     {clock}
                 </div>
             ) : (
-                <p className="text-3xl md:text-5xl font-bold text-white">
+                <p className="text-3xl md:text-5xl font-semibold text-white">
                     {isFinished ? 'Schedule complete' : 'No event in progress'}
                 </p>
             )}
@@ -164,7 +164,7 @@ export function FocusMode({
             {/* Next Up */}
             {nextEvent && (
                 <div className="mt-10 text-center text-gray-500">
-                    <p className="text-xs uppercase tracking-widest mb-1">Up Next</p>
+                    <p className="text-xs mb-1">Up Next</p>
                     <p className="text-lg text-gray-400">{nextEvent.title} ({nextEvent.durationMinutes}m)</p>
                 </div>
             )}

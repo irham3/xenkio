@@ -43,66 +43,44 @@ export default function PdfToImagePage() {
         ]
     };
 
-    return (
-        <div className="min-h-screen bg-[#F8FAFC]">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Hero Section */}
-            <section className="relative overflow-hidden border-b border-gray-100">
-                <div className="container mx-auto px-4 py-16 md:py-24 max-w-5xl relative z-10">
-                    <div className="text-center space-y-6 max-w-3xl mx-auto">
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight leading-[1.1]">
-                            PDF to Image Converter
-                        </h1>
-                        <p className="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                            Extract pages from your PDF documents as sharp JPG or PNG images
-                        </p>
-                    </div>
-                </div>
-            </section>
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <PdfToImageClient />
 
-            {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-6xl -mt-8 relative z-20">
-                <PdfToImageClient />
-            </section>
-
-            {/* SEO Content (Below fold) */}
-            <section className="container mx-auto px-4 py-16 max-w-4xl">
-                <div className="grid md:grid-cols-2 gap-12">
-                    <div className="space-y-4">
-                        <h2 className="text-2xl font-bold text-gray-900">Why use our PDF to Image tool?</h2>
-                        <ul className="space-y-3 text-gray-600">
-                            <li className="flex gap-3">
-                                <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center text-success-600 shrink-0">✓</div>
-                                <span><strong>High Resolution:</strong> Choose up to 300 DPI for print-quality exports.</span>
-                            </li>
-                            <li className="flex gap-3">
-                                <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center text-success-600 shrink-0">✓</div>
-                                <span><strong>Privacy First:</strong> Your files never leave your device. Processing happens locally.</span>
-                            </li>
-                            <li className="flex gap-3">
-                                <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center text-success-600 shrink-0">✓</div>
-                                <span><strong>Bulk Export:</strong> Download all pages, or a selection, as a ZIP archive.</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div className="space-y-4">
-                        <h2 className="text-2xl font-bold text-gray-900">How to convert</h2>
-                        <div className="space-y-4 text-gray-600">
-                            <p>
-                                Your document is never uploaded. Each page is rendered by Mozilla&apos;s PDF.js engine
-                                inside your browser.
-                            </p>
-                            <p>
-                                Simply drop your PDF, select your preferred format (JPG for smaller size, PNG for best quality),
-                                adjust the resolution, choose all pages or a selection, and convert.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
+      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Why use our PDF to Image tool?</h2>
+          <ul className="space-y-3">
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+              <span><strong className="font-semibold text-ink">High resolution:</strong> Choose up to 300 DPI for print-quality exports.</span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+              <span><strong className="font-semibold text-ink">Privacy first:</strong> Your files never leave your device. Processing happens locally.</span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+              <span><strong className="font-semibold text-ink">Bulk export:</strong> Download all pages, or a selection, as a ZIP archive.</span>
+            </li>
+          </ul>
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">How to convert</h2>
+          <p className="leading-relaxed">
+            Your document is never uploaded. Each page is rendered by Mozilla&apos;s PDF.js engine
+            inside your browser.
+          </p>
+          <p className="leading-relaxed">
+            Simply drop your PDF, select your preferred format (JPG for smaller size, PNG for best quality),
+            adjust the resolution, choose all pages or a selection, and convert.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
 }

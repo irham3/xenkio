@@ -34,12 +34,12 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
             case 'good': return 'text-primary-600';
             case 'fair': return 'text-accent-500';
             case 'weak': return 'text-error-600';
-            default: return 'text-gray-500';
+            default: return 'text-gray-600';
         }
     };
 
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="panel overflow-hidden">
             {/* Progress bar top accent */}
             <div className="h-1.5 w-full bg-gray-50">
                 <motion.div
@@ -56,7 +56,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                     initial={{ opacity: 0.5, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
                     className={cn(
-                        "font-mono font-bold tracking-wider text-gray-800 break-all whitespace-pre-wrap selection:bg-primary-100 selection:text-primary-900 leading-tight",
+                        "font-mono font-semibold text-ink break-all whitespace-pre-wrap selection:bg-primary-100 selection:text-primary-900 leading-tight",
                         password.length > 32 ? "text-xl md:text-2xl" : "text-3xl md:text-5xl"
                     )}
                     title="Password"
@@ -68,7 +68,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                     <Button
                         size="lg"
                         onClick={onGenerate}
-                        className="rounded-xl px-6 h-12 bg-white text-gray-700 border-2 border-gray-200 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-all shadow-sm hover:shadow-md cursor-pointer"
+                        className="rounded-xl px-6 h-12 bg-white text-gray-700 border-2 border-gray-200 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors shadow-sm cursor-pointer"
                     >
                         <ArrowsClockwise className={cn("mr-2 h-5 w-5", "group-hover:rotate-180 transition-transform duration-500")}  weight="duotone"/>
                         Regenerate
@@ -77,14 +77,14 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                     <CopyButton
                         value={password}
                         size="lg"
-                        className="rounded-xl px-8 h-12 font-semibold shadow-sm hover:shadow-md min-w-[140px]"
+                        className="rounded-xl px-8 h-12 font-semibold shadow-sm min-w-[140px]"
                         variant="default"
                     />
                 </div>
 
                 {/* Strength Text */}
                 <div className="mt-6 flex flex-col items-center">
-                    <span className={cn("text-sm font-bold uppercase tracking-widest mb-1", getStrengthTextColor(strength.level))}>
+                    <span className={cn("text-sm font-semibold mb-1", getStrengthTextColor(strength.level))}>
                         {strength.level} Password ({strength.bits} bits)
                     </span>
                     {strength.feedback.length > 0 && (

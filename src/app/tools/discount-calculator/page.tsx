@@ -68,43 +68,29 @@ export default function DiscountCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <DiscountCalculatorClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section className="border-t border-gray-200">
+                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
                     <div className="grid md:grid-cols-2 gap-12">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
+                            <h2 className="text-xl font-semibold text-ink">
                                 How Discount Calculation Works
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">
+                                    <strong className="text-ink">
                                         Single discount:
                                     </strong>{' '}
                                     Multiply the original price by the discount percentage, then subtract
@@ -112,7 +98,7 @@ export default function DiscountCalculatorPage() {
                                     so you pay 200,000.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">
+                                    <strong className="text-ink">
                                         Stacked discounts:
                                     </strong>{' '}
                                     When two discounts are applied sequentially (e.g. 20% + 10%),
@@ -122,7 +108,7 @@ export default function DiscountCalculatorPage() {
                             </div>
                         </div>
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
+                            <h2 className="text-xl font-semibold text-ink">
                                 When to Use This
                             </h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
@@ -138,7 +124,7 @@ export default function DiscountCalculatorPage() {
                     </div>
 
                     <div className="mt-12 pt-8 border-t border-gray-200">
-                        <h2 className="text-xl font-bold text-gray-900 mb-6">
+                        <h2 className="text-xl font-semibold text-ink mb-6">
                             Formula Reference
                         </h2>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -168,7 +154,7 @@ export default function DiscountCalculatorPage() {
                                     key={item.title}
                                     className="p-4 bg-white rounded-xl border border-gray-200"
                                 >
-                                    <h3 className="font-semibold text-gray-900 mb-1">
+                                    <h3 className="font-semibold text-ink mb-1">
                                         {item.title}
                                     </h3>
                                     <code className="text-xs bg-gray-100 px-2 py-1 rounded text-primary font-mono">{item.desc}</code>

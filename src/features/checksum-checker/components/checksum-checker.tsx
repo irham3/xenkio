@@ -53,12 +53,12 @@ export function ChecksumChecker() {
     const isMatch = verification?.status === 'match';
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+        <div className="panel overflow-hidden">
             <div className="grid lg:grid-cols-5 gap-0">
                 <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
                     <div className="space-y-5">
                         <div className="space-y-2">
-                            <h2 className="text-sm font-semibold text-gray-800">File</h2>
+                            <h2 className="text-sm font-semibold text-ink">File</h2>
                             <div
                                 {...getRootProps({ 'aria-label': 'Choose a file to hash' })}
                                 className={cn(
@@ -76,14 +76,14 @@ export function ChecksumChecker() {
                                 <p className="text-sm font-medium text-gray-700">
                                     {isDragActive ? 'Drop file here' : file ? 'Drop another file' : 'Drop any file here'}
                                 </p>
-                                <p className="text-xs text-gray-500">or click to browse</p>
+                                <p className="text-xs text-gray-600">or click to browse</p>
                             </div>
                             {file && (
                                 <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
                                     <FileIcon className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" aria-hidden />
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-semibold text-gray-800 truncate" title={file.name}>{file.name}</p>
-                                        <p className="text-xs text-gray-500 mt-0.5">
+                                        <p className="text-sm font-semibold text-ink truncate" title={file.name}>{file.name}</p>
+                                        <p className="text-xs text-gray-600 mt-0.5">
                                             {formatFileSize(file.size)}
                                             {file.type ? ` · ${file.type}` : ''}
                                         </p>
@@ -93,7 +93,7 @@ export function ChecksumChecker() {
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="expected-checksum" className="text-sm font-semibold text-gray-800">
+                            <Label htmlFor="expected-checksum" className="text-sm font-semibold text-ink">
                                 Verify checksum
                             </Label>
                             <Textarea
@@ -108,7 +108,7 @@ export function ChecksumChecker() {
                                     verification && (isMatch ? 'border-success-500' : 'border-error-500'),
                                 )}
                             />
-                            <p className="text-[11px] text-gray-500">The algorithm is detected from the length.</p>
+                            <p className="text-[11px] text-gray-600">The algorithm is detected from the length.</p>
 
                             <div aria-live="polite">
                                 <AnimatePresence mode="wait">
@@ -154,7 +154,7 @@ export function ChecksumChecker() {
 
                 <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-[360px]">
                     <div className="flex items-center justify-between mb-1">
-                        <h2 className="text-sm font-semibold text-gray-800">Computed checksums</h2>
+                        <h2 className="text-sm font-semibold text-ink">Computed checksums</h2>
                         {isComputing && (
                             <span className="text-xs font-medium text-primary-600 tabular-nums">Computing {progress}%</span>
                         )}
@@ -178,8 +178,8 @@ export function ChecksumChecker() {
                     {!file ? (
                         <div className="flex flex-col items-center justify-center flex-1 text-center">
                             <FileText className="w-8 h-8 text-gray-400 mb-4" aria-hidden />
-                            <p className="text-sm font-semibold text-gray-800 mb-1">No file selected</p>
-                            <p className="text-xs text-gray-500 max-w-[200px]">Choose a file to compute its checksums.</p>
+                            <p className="text-sm font-semibold text-ink mb-1">No file selected</p>
+                            <p className="text-xs text-gray-600 max-w-[200px]">Choose a file to compute its checksums.</p>
                         </div>
                     ) : (
                         <ul className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -206,7 +206,7 @@ export function ChecksumChecker() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleCopy(id, hash)}
-                                                className="shrink-0 p-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-500 hover:bg-primary-50 hover:text-primary-600 transition-colors cursor-pointer"
+                                                className="shrink-0 p-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-600 hover:bg-primary-50 hover:text-primary-600 transition-colors cursor-pointer"
                                                 aria-label={`Copy ${name}`}
                                             >
                                                 {copied === id ? (

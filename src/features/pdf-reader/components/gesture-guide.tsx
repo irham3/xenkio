@@ -21,13 +21,13 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
             ref={dialogRef}
             onClose={onClose}
             aria-labelledby="gesture-guide-title"
-            className="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+            className="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent p-0 backdrop:bg-black/60"
         >
-            <div className="relative w-full bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-white shadow-lift">
                 {/* Close button */}
                 <button
                     onClick={onClose}
-                    className="absolute top-4 right-4 z-10 p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors"
+                    className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-washi-deep text-gray-700 transition-colors hover:text-ink"
                     aria-label="Close guide"
                 >
                     <X className="w-4 h-4"  weight="duotone"/>
@@ -35,16 +35,15 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
 
                 {/* Header */}
                 <div className="px-6 pt-6 pb-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-primary-600 mb-1">Gesture Control</p>
-                    <h2 id="gesture-guide-title" className="text-xl font-bold text-gray-900">How to Navigate with Gestures</h2>
-                    <p className="text-sm text-gray-500 mt-1">Hold your hand up to the camera and swipe to flip pages</p>
+                    <h2 id="gesture-guide-title" className="pr-12 text-xl font-semibold text-ink">How to navigate with gestures</h2>
+                    <p className="text-sm text-gray-600 mt-1">Hold your hand up to the camera and swipe to flip pages</p>
                 </div>
 
                 {/* Animated Hand Guide */}
                 <div className="px-6 pb-2">
                     <div className="grid grid-cols-2 gap-4">
                         {/* Swipe Left → Next Page */}
-                        <div className="relative flex flex-col items-center p-5 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden">
+                        <div className="relative flex flex-col items-center p-5 rounded-xl bg-gray-50 border border-gray-200 overflow-hidden">
                             <div className="relative w-full h-28 flex items-center justify-center mb-3">
                                 {/* Background arrow hint */}
                                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.06]">
@@ -53,11 +52,11 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                                 {/* Animated hand SVG */}
                                 <svg viewBox="0 0 120 100" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                                     {/* Trail effect */}
-                                    <line x1="25" y1="50" x2="95" y2="50" stroke="#0EA5E9" strokeWidth="2" strokeDasharray="4 4" opacity="0.3" />
-                                    <circle cx="25" cy="50" r="4" fill="#0EA5E9" opacity="0.2" />
-                                    <circle cx="95" cy="50" r="4" fill="#0EA5E9" opacity="0.4" />
+                                    <line x1="25" y1="50" x2="95" y2="50" stroke="#0278B8" strokeWidth="2" strokeDasharray="4 4" opacity="0.3" />
+                                    <circle cx="25" cy="50" r="4" fill="#0278B8" opacity="0.2" />
+                                    <circle cx="95" cy="50" r="4" fill="#0278B8" opacity="0.4" />
                                     {/* Arrow at end */}
-                                    <polygon points="90,44 100,50 90,56" fill="#0EA5E9" opacity="0.5" />
+                                    <polygon points="90,44 100,50 90,56" fill="#0278B8" opacity="0.5" />
                                     {/* Animated Hand */}
                                     <g className="animate-swipe-right">
                                         {/* Palm */}
@@ -74,15 +73,15 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                             </div>
                             <div className="text-center">
                                 <div className="flex items-center justify-center gap-1.5 mb-1">
-                                    <span className="text-sm font-bold text-gray-900">Swipe Right</span>
-                                    <CaretRight className="w-4 h-4 text-primary-500"  weight="duotone"/>
+                                    <span className="text-sm font-semibold text-ink">Swipe right</span>
+                                    <CaretRight className="w-4 h-4 text-primary"  weight="duotone"/>
                                 </div>
-                                <p className="text-[11px] text-gray-500 leading-snug">Move hand right<br />to go to next page</p>
+                                <p className="text-xs text-gray-600 leading-snug">Move hand right<br />to go to next page</p>
                             </div>
                         </div>
 
                         {/* Swipe Right → Previous Page */}
-                        <div className="relative flex flex-col items-center p-5 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden">
+                        <div className="relative flex flex-col items-center p-5 rounded-xl bg-gray-50 border border-gray-200 overflow-hidden">
                             <div className="relative w-full h-28 flex items-center justify-center mb-3">
                                 {/* Background arrow hint */}
                                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.06]">
@@ -91,11 +90,11 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                                 {/* Animated hand SVG */}
                                 <svg viewBox="0 0 120 100" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                                     {/* Trail effect */}
-                                    <line x1="95" y1="50" x2="25" y2="50" stroke="#8B5CF6" strokeWidth="2" strokeDasharray="4 4" opacity="0.3" />
-                                    <circle cx="95" cy="50" r="4" fill="#8B5CF6" opacity="0.2" />
-                                    <circle cx="25" cy="50" r="4" fill="#8B5CF6" opacity="0.4" />
+                                    <line x1="95" y1="50" x2="25" y2="50" stroke="#0278B8" strokeWidth="2" strokeDasharray="4 4" opacity="0.3" />
+                                    <circle cx="95" cy="50" r="4" fill="#0278B8" opacity="0.2" />
+                                    <circle cx="25" cy="50" r="4" fill="#0278B8" opacity="0.4" />
                                     {/* Arrow at end */}
-                                    <polygon points="30,44 20,50 30,56" fill="#8B5CF6" opacity="0.5" />
+                                    <polygon points="30,44 20,50 30,56" fill="#0278B8" opacity="0.5" />
                                     {/* Animated Hand */}
                                     <g className="animate-swipe-left">
                                         {/* Palm */}
@@ -112,10 +111,10 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                             </div>
                             <div className="text-center">
                                 <div className="flex items-center justify-center gap-1.5 mb-1">
-                                    <CaretLeft className="w-4 h-4 text-purple-500"  weight="duotone"/>
-                                    <span className="text-sm font-bold text-gray-900">Swipe Left</span>
+                                    <CaretLeft className="w-4 h-4 text-primary"  weight="duotone"/>
+                                    <span className="text-sm font-semibold text-ink">Swipe left</span>
                                 </div>
-                                <p className="text-[11px] text-gray-500 leading-snug">Move hand left<br />to go to previous page</p>
+                                <p className="text-xs text-gray-600 leading-snug">Move hand left<br />to go to previous page</p>
                             </div>
                         </div>
                     </div>
@@ -123,20 +122,20 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
 
                 {/* Tips Section */}
                 <div className="px-6 py-4">
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid gap-2 sm:grid-cols-3">
                         <TipCard
                             icon={Lightbulb}
-                            title="Good Lighting"
+                            title="Good lighting"
                             description="Ensure your face and hand are well-lit"
                         />
                         <TipCard
                             icon={Ruler}
-                            title="Arm Distance"
+                            title="Arm distance"
                             description="Keep hand 30-60 cm from the camera"
                         />
                         <TipCard
                             icon={HandPalm}
-                            title="Open Palm"
+                            title="Open palm"
                             description="Spread fingers for best detection"
                         />
                     </div>
@@ -146,7 +145,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                 <div className="px-6 pb-6">
                     <button
                         onClick={onClose}
-                        className="w-full py-3 rounded-xl bg-primary-600 text-white text-sm font-semibold hover:bg-primary-700 transition-colors shadow-sm hover:shadow-md"
+                        className="btn-primary w-full text-sm"
                     >
                         Got it, start detecting!
                     </button>
@@ -189,10 +188,10 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
 
 function TipCard({ icon: TipIcon, title, description }: { icon: Icon; title: string; description: string }) {
     return (
-        <div className="flex flex-col items-center text-center p-3 rounded-xl bg-gray-50 border border-gray-100">
-            <TipIcon className="w-5 h-5 mb-1.5 text-primary-600" weight="duotone" />
-            <h4 className="text-[11px] font-bold text-gray-900 mb-0.5">{title}</h4>
-            <p className="text-[10px] text-gray-500 leading-snug">{description}</p>
+        <div className="flex flex-col items-center text-center p-3 rounded-xl bg-gray-50 border border-gray-200">
+            <TipIcon className="w-5 h-5 mb-1.5 text-primary" weight="duotone" />
+            <h3 className="text-xs font-semibold text-ink mb-0.5">{title}</h3>
+            <p className="text-xs text-gray-600 leading-snug">{description}</p>
         </div>
     );
 }

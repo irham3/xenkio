@@ -90,25 +90,25 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
     return (
         <div className="flex flex-col items-center space-y-6">
             {/* Visual Preview Area */}
-            <div className="w-full flex items-center justify-center bg-gray-50 border border-gray-200 rounded-xl p-8 min-h-75 overflow-hidden relative">
+            <div className="w-full flex items-center justify-center bg-washi rounded-xl p-4 sm:p-8 min-h-75 overflow-hidden relative">
                 {error && (
-                    <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gray-50/95 text-red-500 p-4 text-center">
+                    <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-washi text-error-600 p-4 text-center">
                         <WarningCircle className="w-8 h-8 mb-2"  weight="duotone"/>
                         <p className="font-medium text-lg">Invalid Data</p>
                         <p className="text-sm">{error}</p>
-                        <p className="text-xs text-gray-400 mt-2 max-w-xs">
+                        <p className="text-xs text-gray-500 mt-2 max-w-xs">
                             Please check the input value according to the {config.format} format.
                         </p>
                     </div>
                 )}
-                <svg ref={svgRef} className="max-w-full h-auto shadow-sm" role="img" aria-label={`${config.format} barcode for ${value}`} />
+                <svg ref={svgRef} className="max-w-full h-auto" role="img" aria-label={`${config.format} barcode for ${value}`} />
             </div>
 
             {/* Action Buttons */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                 <Button
                     variant="outline"
-                    className="w-full h-12 gap-2"
+                    className="w-full gap-2"
                     onClick={downloadSvg}
                     disabled={!!error}
                 >
@@ -116,7 +116,7 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
                     Download SVG
                 </Button>
                 <Button
-                    className="w-full h-12 gap-2 bg-primary-600 hover:bg-primary-700"
+                    className="w-full gap-2"
                     onClick={downloadPng}
                     disabled={!!error}
                 >
@@ -125,7 +125,7 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
                 </Button>
             </div>
 
-            <p className="text-xs text-gray-500 text-center px-4">
+            <p className="text-xs text-gray-600 text-center px-4">
                 Looking for custom formats? Try changing the &quot;Format&quot; option in the configuration panel.
             </p>
         </div>

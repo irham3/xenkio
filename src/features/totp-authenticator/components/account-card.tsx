@@ -20,15 +20,15 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
     const label = account.issuer ? `${account.issuer} ${account.name}` : account.name;
 
     return (
-        <div className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col gap-4 shadow-sm hover:border-gray-300 transition-colors">
+        <div className="panel p-5 flex flex-col gap-4 hover:border-gray-300 transition-colors">
             <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                     {account.issuer && (
                         <p className="text-xs font-semibold text-primary-600 truncate">{account.issuer}</p>
                     )}
-                    <p className="text-sm font-medium text-gray-800 truncate mt-0.5">{account.name}</p>
+                    <p className="text-sm font-medium text-ink truncate mt-0.5">{account.name}</p>
                 </div>
-                <span className="shrink-0 text-xs text-gray-500 font-mono">
+                <span className="shrink-0 text-xs text-gray-600 font-mono">
                     {account.algorithm} · {account.digits}d · {account.period}s
                 </span>
             </div>
@@ -36,8 +36,8 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
             <div className="flex items-center justify-between gap-3">
                 <span
                     className={cn(
-                        'font-mono text-3xl font-bold tracking-widest select-all transition-colors',
-                        isUrgent ? 'text-error-600' : 'text-gray-900'
+                        'font-mono text-3xl font-semibold select-all transition-colors',
+                        isUrgent ? 'text-error-600' : 'text-ink'
                     )}
                 >
                     {code.slice(0, split)} {code.slice(split)}
@@ -46,7 +46,7 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
                     type="button"
                     onClick={() => onCopy(code)}
                     disabled={!codeEntry}
-                    className="p-2 rounded-lg text-gray-500 hover:text-primary-600 hover:bg-primary-50 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     aria-label={`Copy code for ${label}`}
                     title="Copy code"
                 >
@@ -58,7 +58,7 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
                 <div className="flex items-center justify-between">
                     <span className={cn(
                         'text-xs font-semibold tabular-nums',
-                        isUrgent ? 'text-error-600' : 'text-gray-500'
+                        isUrgent ? 'text-error-600' : 'text-gray-600'
                     )}>
                         {codeEntry ? `${remaining}s` : 'Unavailable'}
                     </span>

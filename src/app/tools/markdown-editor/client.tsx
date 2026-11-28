@@ -11,7 +11,7 @@ import { MarkdownHeader } from "@/features/markdown-editor/components/markdown-h
 import { EditorPanel } from "@/features/markdown-editor/components/editor-panel";
 import { PreviewPanel } from "@/features/markdown-editor/components/preview-panel";
 
-export function MarkdownEditorClient({ initialValue, hideSampleButton, heightClass = "h-[70vh]", wrapperClass = "w-full pt-4 pb-4" }: { initialValue?: string, hideSampleButton?: boolean, heightClass?: string, wrapperClass?: string } = {}) {
+export function MarkdownEditorClient({ initialValue, hideSampleButton, heightClass = "lg:h-[70vh]", wrapperClass = "w-full pt-4 pb-4" }: { initialValue?: string, hideSampleButton?: boolean, heightClass?: string, wrapperClass?: string } = {}) {
     const {
         markdown,
         html,
@@ -266,7 +266,7 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
             )}
 
             <div className={cn(wrapperClass, isFullscreen && "invisible")}>
-                <div className={cn("bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft flex flex-col", heightClass)}>
+                <div className={cn("panel overflow-hidden flex flex-col", heightClass)}>
                     <MarkdownHeader
                         viewMode={viewMode}
                         setViewMode={setViewMode}
@@ -311,7 +311,7 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
                                 html={html}
                                 markdown={markdown}
                                 onDownload={handleDownloadHtml}
-                                heightClass="h-full min-h-[250px]"
+                                heightClass="h-full min-h-[250px] max-h-[60vh] lg:max-h-none"
                             />
                         )}
                     </div>

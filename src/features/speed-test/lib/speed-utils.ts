@@ -244,10 +244,10 @@ export function getSpeedRating(mbps: number | null): {
     color: string;
     bgColor: string;
 } {
-    if (mbps === null) return { label: '—', color: 'text-gray-400', bgColor: 'bg-gray-100' };
+    if (mbps === null) return { label: '—', color: 'text-gray-600', bgColor: 'bg-gray-100' };
     if (mbps >= 500) return { label: 'Excellent', color: 'text-success-600', bgColor: 'bg-success-50' };
     if (mbps >= 100) return { label: 'Very Good', color: 'text-success-600', bgColor: 'bg-success-50' };
-    if (mbps >= 25) return { label: 'Good', color: 'text-primary-600', bgColor: 'bg-primary-50' };
+    if (mbps >= 25) return { label: 'Good', color: 'text-primary', bgColor: 'bg-primary-50' };
     if (mbps >= 10) return { label: 'Fair', color: 'text-accent-600', bgColor: 'bg-accent-50' };
     return { label: 'Slow', color: 'text-error-600', bgColor: 'bg-error-50' };
 }
@@ -258,7 +258,7 @@ export function getJitterRating(ms: number | null): {
     color: string;
     bgColor: string;
 } {
-    if (ms === null) return { label: '—', color: 'text-gray-400', bgColor: 'bg-gray-100' };
+    if (ms === null) return { label: '—', color: 'text-gray-600', bgColor: 'bg-gray-100' };
     if (ms < 10) return { label: 'Stable', color: 'text-success-600', bgColor: 'bg-success-50' };
     if (ms < 30) return { label: 'Moderate', color: 'text-accent-600', bgColor: 'bg-accent-50' };
     return { label: 'Unstable', color: 'text-error-600', bgColor: 'bg-error-50' };
@@ -270,7 +270,7 @@ export function getPingRating(ms: number | null): {
     color: string;
     bgColor: string;
 } {
-    if (ms === null) return { label: '—', color: 'text-gray-400', bgColor: 'bg-gray-100' };
+    if (ms === null) return { label: '—', color: 'text-gray-600', bgColor: 'bg-gray-100' };
     if (ms < 20) return { label: 'Excellent', color: 'text-success-600', bgColor: 'bg-success-50' };
     if (ms < 50) return { label: 'Good', color: 'text-success-600', bgColor: 'bg-success-50' };
     if (ms < 100) return { label: 'Fair', color: 'text-accent-600', bgColor: 'bg-accent-50' };

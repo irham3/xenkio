@@ -144,7 +144,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
     const showError = status === 'denied' || status === 'error';
 
     return (
-        <div className="relative w-full max-w-lg mx-auto aspect-square overflow-hidden rounded-3xl bg-black shadow-2xl group">
+        <div className="relative w-full max-w-lg mx-auto aspect-square overflow-hidden rounded-3xl bg-ink">
             <video
                 ref={videoRef}
                 className={cn(
@@ -160,15 +160,15 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
             <canvas ref={canvasRef} className="hidden" />
 
             {showError ? (
-                <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-6 text-white z-20 bg-gray-950">
-                    <div className="w-20 h-20 rounded-3xl bg-red-500/10 border border-red-500/20 flex items-center justify-center animate-in zoom-in-95 duration-500">
+                <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-6 text-white z-20 bg-ink">
+                    <div className="w-20 h-20 rounded-3xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
                         <CameraSlash className="w-10 h-10 text-red-500" />
                     </div>
 
                     <div className="space-y-2 max-w-xs">
-                        <h3 className="text-xl font-bold text-white tracking-tight">
+                        <h2 className="text-xl font-semibold text-white tracking-tight">
                             {status === 'denied' ? "Camera Access Blocked" : "Camera Unavailable"}
-                        </h3>
+                        </h2>
                         <p className="text-sm text-gray-400 leading-relaxed">
                             {status === 'denied'
                                 ? "Camera permission was denied. Allow camera access in your browser's site settings, then try again. You can also upload or paste an image instead."
@@ -179,7 +179,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                     <div className="flex flex-col gap-3 w-full max-w-[240px] pt-2">
                         <Button
                             onClick={retry}
-                            className="w-full bg-primary-600 hover:bg-primary-500 text-white rounded-2xl h-12 font-semibold shadow-lg shadow-primary-900/20 transition-all cursor-pointer"
+                            className="w-full bg-primary hover:bg-primary-700 cursor-pointer"
                         >
                             <Sliders className="w-4 h-4 mr-2"  weight="duotone"/>
                             Try Again
@@ -187,14 +187,14 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                         <Button
                             variant="ghost"
                             onClick={onClose}
-                            className="w-full text-gray-400 hover:text-white hover:bg-white/5 rounded-2xl h-10 cursor-pointer"
+                            className="w-full text-gray-400 hover:text-white hover:bg-white/10 h-11 cursor-pointer"
                         >
                             <X className="w-4 h-4 mr-2"  weight="duotone"/>
                             Close Scanner
                         </Button>
                     </div>
 
-                    <div className="pt-4 flex items-center gap-2 text-[10px] text-gray-600 font-medium uppercase tracking-widest px-4 py-2 bg-gray-900/50 rounded-full border border-gray-800">
+                    <div className="pt-4 flex items-center gap-2 text-xs text-gray-400 font-medium px-4 py-2 rounded-full border border-white/10">
                         <span className="w-1.5 h-1.5 rounded-full bg-gray-600 block"></span>
                         Requires HTTPS for Camera Access
                     </div>
@@ -202,15 +202,13 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
             ) : (
                 <>
                     {status === 'active' && (
-                        <div className="absolute inset-0 pointer-events-none z-10 animate-in fade-in duration-1000">
+                        <div className="absolute inset-0 pointer-events-none z-10">
                             <div className="absolute inset-0 bg-black/40" />
-                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border-2 border-white/50 rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
-                                <div className="absolute w-full h-1 bg-primary-500 shadow-[0_0_15px_rgba(14,165,233,0.8)] animate-scan-line z-20" />
+                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border-2 border-white/50 rounded-2xl overflow-hidden">
                                 <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary-500 rounded-tl-lg" />
                                 <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-primary-500 rounded-tr-lg" />
                                 <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary-500 rounded-bl-lg" />
                                 <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary-500 rounded-br-lg" />
-                                <div className="absolute inset-0 bg-primary-500/5 animate-pulse" />
                             </div>
                         </div>
                     )}
@@ -221,7 +219,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                                 type="button"
                                 onClick={switchCamera}
                                 aria-label="Switch camera"
-                                className="p-2.5 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-all border border-white/10 cursor-pointer active:scale-95"
+                                className="flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors border border-white/10 cursor-pointer"
                             >
                                 <CameraRotate className="w-5 h-5"  weight="duotone"/>
                             </button>
@@ -230,22 +228,22 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                             type="button"
                             onClick={onClose}
                             aria-label="Close scanner"
-                            className="p-2.5 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-all border border-white/10 cursor-pointer active:scale-95"
+                            className="flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors border border-white/10 cursor-pointer"
                         >
                             <X className="w-5 h-5"  weight="duotone"/>
                         </button>
                     </div>
 
                     {status === 'loading' && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-gray-950 z-10 transition-colors duration-500">
+                        <div className="absolute inset-0 flex items-center justify-center bg-ink z-10 transition-colors duration-500">
                             <div className="flex flex-col items-center gap-6" role="status">
                                 <div className="relative">
                                     <div className="w-16 h-16 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
                                     <ArrowsClockwise className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary-500"  weight="duotone"/>
                                 </div>
                                 <div className="space-y-1 text-center">
-                                    <p className="text-white font-bold text-lg tracking-tight">Initializing Camera</p>
-                                    <p className="text-gray-500 text-xs uppercase tracking-widest font-bold animate-pulse">Waiting for Permission</p>
+                                    <p className="text-white font-semibold text-lg tracking-tight">Initializing Camera</p>
+                                    <p className="text-gray-400 text-xs font-semibold">Waiting for Permission</p>
                                 </div>
                             </div>
                         </div>

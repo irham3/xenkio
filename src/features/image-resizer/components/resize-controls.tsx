@@ -67,7 +67,7 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 px-2 text-xs"
+                    className="h-11 px-3"
                     onClick={() => onChange({ maintainAspectRatio: !config.maintainAspectRatio })}
                     disabled={disabled}
                     aria-pressed={config.maintainAspectRatio}
@@ -75,16 +75,16 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     {config.maintainAspectRatio ? (
                         <Lock className="w-3 h-3 mr-1 text-primary-500"  weight="duotone"/>
                     ) : (
-                        <LockOpen className="w-3 h-3 mr-1 text-gray-400"  weight="duotone"/>
+                        <LockOpen className="w-3 h-3 mr-1 text-gray-500"  weight="duotone"/>
                     )}
                     {config.maintainAspectRatio ? 'Aspect Ratio Locked' : 'Aspect Ratio Unlocked'}
                 </Button>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-gray-100">
+            <div className="space-y-3 pt-4 border-t border-gray-200">
                 <div className="flex justify-between items-center">
-                    <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-500 uppercase tracking-wider">Quick Resize</Label>
-                    <span className="text-xs font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-md min-w-12 text-center">
+                    <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-600">Quick Resize</Label>
+                    <span className="text-xs font-semibold font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md min-w-12 text-center">
                         {percentage}%
                     </span>
                 </div>
@@ -99,26 +99,26 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                         const newScale = Number(e.target.value) / 100;
                         onChange({ width: Math.round(baseWidth * newScale) });
                     }}
-                    className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600 transition-all hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600 transition hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={disabled || !baseWidth || !config.maintainAspectRatio}
                 />
                 {!config.maintainAspectRatio && (
-                    <p className="text-[10px] text-accent-600 mt-1">
+                    <p className="text-xs text-accent-700 mt-1">
                         Lock aspect ratio to use quick resize
                     </p>
                 )}
-                <div className="flex justify-between text-[10px] text-gray-400 px-1">
+                <div className="flex justify-between text-xs text-gray-600 px-1">
                     <span>1%</span>
                     <span>100%</span>
                     <span>200%</span>
                 </div>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-gray-100">
+            <div className="space-y-3 pt-4 border-t border-gray-200">
                 <Label htmlFor="resize-format">Format</Label>
                 <select
                     id="resize-format"
-                    className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="field"
                     value={config.format}
                     onChange={(e) => {
                         const match = FORMATS.find((f) => f.value === e.target.value);
@@ -136,7 +136,7 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                 <div className="space-y-3">
                     <div className="flex justify-between text-sm">
                         <Label htmlFor="resize-quality">Quality</Label>
-                        <span className="text-gray-500">{config.quality}%</span>
+                        <span className="text-gray-600">{config.quality}%</span>
                     </div>
                     <input
                         id="resize-quality"

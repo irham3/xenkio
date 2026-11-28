@@ -53,53 +53,40 @@ export default function TextAffixerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="bg-white">
-        <div className="container mx-auto max-w-5xl px-4 py-12">
-          <div className="space-y-4 text-center">
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 md:text-4xl lg:text-5xl">
-              Text Affixer
-            </h1>
-            <p className="mx-auto max-w-2xl text-lg text-gray-600">
-              Add prefixes and suffixes to each line or wrap an entire text block
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="container mx-auto max-w-5xl px-4">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <TextAffixerClient />
       </section>
 
-      <section className="bg-white">
-        <div className="container mx-auto max-w-4xl px-4 py-16">
-          <div className="grid gap-12 lg:grid-cols-2">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Line Affixing</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Line Affixing</h2>
               <div className="space-y-3 text-sm leading-relaxed text-gray-600">
                 <p>
-                  <strong className="text-gray-800">Each Line</strong> | Add the same prefix,
+                  <strong className="font-semibold text-ink">Each Line</strong> | Add the same prefix,
                   suffix, or both to every line while preserving the original line order.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Skip Empty Lines</strong> | Keep blank
+                  <strong className="font-semibold text-ink">Skip Empty Lines</strong> | Keep blank
                   separators untouched when formatting lists, logs, or plain text blocks.
                 </p>
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Whole Text Wrapping</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Whole Text Wrapping</h2>
               <div className="space-y-3 text-sm leading-relaxed text-gray-600">
                 <p>
-                  <strong className="text-gray-800">Whole Text</strong> | Add one prefix and
+                  <strong className="font-semibold text-ink">Whole Text</strong> | Add one prefix and
                   one suffix around the entire input for quotes, wrappers, or templates.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Instant Output</strong> | Process text in
+                  <strong className="font-semibold text-ink">Instant Output</strong> | Process text in
                   your browser and copy the result without sending content to a server.
                 </p>
               </div>

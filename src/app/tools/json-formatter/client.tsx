@@ -54,50 +54,50 @@ export default function JsonFormatterClient() {
     return (
         <div className="w-full">
             {/* Tab Switcher */}
-            <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200">
-                <button
+            <div className="grid grid-cols-2 gap-1 p-1 bg-washi-deep rounded-3xl mb-6 w-full sm:flex sm:rounded-full">
+                <button aria-pressed={activeTab === 'format'}
                     onClick={() => setActiveTab('format')}
                     className={cn(
-                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer",
+                        "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer",
                         activeTab === 'format'
-                            ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-                            : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                            ? "bg-ink text-white"
+                            : "text-gray-700 hover:bg-white"
                     )}
                 >
                     <BracketsCurly className="w-4 h-4"  weight="duotone"/>
                     Format & Beautify
                 </button>
-                <button
+                <button aria-pressed={activeTab === 'minify'}
                     onClick={() => setActiveTab('minify')}
                     className={cn(
-                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer",
+                        "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer",
                         activeTab === 'minify'
-                            ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-                            : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                            ? "bg-ink text-white"
+                            : "text-gray-700 hover:bg-white"
                     )}
                 >
                     <CornersIn className="w-4 h-4" />
                     Minify / Compact
                 </button>
-                <button
+                <button aria-pressed={activeTab === 'graph'}
                     onClick={() => setActiveTab('graph')}
                     className={cn(
-                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer",
+                        "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer",
                         activeTab === 'graph'
-                            ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-                            : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                            ? "bg-ink text-white"
+                            : "text-gray-700 hover:bg-white"
                     )}
                 >
                     <Graph className="w-4 h-4"  weight="duotone"/>
                     Tree View
                 </button>
-                <button
+                <button aria-pressed={activeTab === 'typescript'}
                     onClick={() => setActiveTab('typescript')}
                     className={cn(
-                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer",
+                        "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer",
                         activeTab === 'typescript'
-                            ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-                            : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                            ? "bg-ink text-white"
+                            : "text-gray-700 hover:bg-white"
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />
@@ -105,7 +105,7 @@ export default function JsonFormatterClient() {
                 </button>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+            <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     <JsonInputPanel
                         options={options}

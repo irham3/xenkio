@@ -45,64 +45,51 @@ export default function BoxShadowPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Box Shadow Generator
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Create beautiful CSS box shadows with a visual editor and copy the code instantly
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <BoxShadowClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
           <div className="grid lg:grid-cols-2 gap-12">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">CSS Box Shadow Properties</h2>
+              <h2 className="text-xl font-semibold text-ink">CSS box shadow properties</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Offset X &amp; Y</strong> | Control the horizontal
+                  <strong className="text-ink">Offset X &amp; Y</strong> | Control the horizontal
                   and vertical position of the shadow. Positive values move the shadow right and down,
                   while negative values move it left and up.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Blur Radius</strong> | The larger the value, the
+                  <strong className="text-ink">Blur radius</strong> | The larger the value, the
                   more blurred the shadow becomes. A value of zero creates a sharp shadow with no blur
                   effect.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Spread Radius</strong> | Positive values expand the
+                  <strong className="text-ink">Spread radius</strong> | Positive values expand the
                   shadow beyond the element size, while negative values shrink the shadow smaller than
                   the element.
                 </p>
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
+              <h2 className="text-xl font-semibold text-ink">How to use</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Multiple Layers</strong> | Add multiple shadow
+                  <strong className="text-ink">Multiple layers</strong> | Add multiple shadow
                   layers to create complex, realistic shadow effects. Each layer has its own offset,
                   blur, spread, and color settings.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Instant Export</strong> | Copy the generated CSS
+                  <strong className="text-ink">Instant export</strong> | Copy the generated CSS
                   code with one click. The live preview updates in real-time as you adjust the shadow
                   parameters.
                 </p>

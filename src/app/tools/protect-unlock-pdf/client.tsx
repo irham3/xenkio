@@ -4,8 +4,6 @@ import { ProtectUnlockForm } from '@/features/protect-unlock-pdf/components/prot
 
 export function ProtectUnlockClient() {
     return (
-        <div className="py-8">
-            <ProtectUnlockForm />
-        </div>
+        <ProtectUnlockForm />
     );
 }

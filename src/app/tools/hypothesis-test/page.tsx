@@ -74,21 +74,11 @@ export default function HypothesisTestPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-
-            <div className="text-center mb-10">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Statistical Hypothesis Test
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Calculate statistical tests for research needs — t-test, z-test, chi-square, ANOVA, and
-                    Pearson correlation. Paste data directly from Excel or type manually. All calculated in browser.
-                </p>
-            </div>
 
             <HypothesisTestClient />
         </div>

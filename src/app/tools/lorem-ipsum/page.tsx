@@ -34,39 +34,25 @@ export default function LoremIpsumPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Lorem Ipsum Generator
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Generate placeholder text in paragraphs, sentences, or words for your design and development projects
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <LoremIpsumClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">What is Lorem Ipsum?</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">What is Lorem Ipsum?</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Lorem Ipsum</strong> is standard placeholder text used in the
+                  <strong className="font-semibold text-ink">Lorem Ipsum</strong> is standard placeholder text used in the
                   printing and typesetting industry since the 1500s.
                 </p>
                 <p>
@@ -76,14 +62,14 @@ export default function LoremIpsumPage() {
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Why Use Placeholder Text?</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Why Use Placeholder Text?</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Design Mockups</strong> | Fill layouts with realistic-looking
+                  <strong className="font-semibold text-ink">Design Mockups</strong> | Fill layouts with realistic-looking
                   text to preview how final content will appear.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Development</strong> | Test text rendering, overflow handling,
+                  <strong className="font-semibold text-ink">Development</strong> | Test text rendering, overflow handling,
                   and responsive layouts with varying text lengths.
                 </p>
               </div>

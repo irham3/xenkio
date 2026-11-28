@@ -15,7 +15,7 @@ export function GeneratedList({ uuids }: GeneratedListProps) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="bg-white rounded-2xl shadow-soft border border-gray-200 overflow-hidden"
+            className="panel overflow-hidden"
         >
             <div className="p-8 md:p-12">
                 <div className="space-y-5">
@@ -30,14 +30,14 @@ export function GeneratedList({ uuids }: GeneratedListProps) {
                                 className="group relative"
                             >
                                 <div
-                                    className="w-full p-6 md:p-10 bg-gray-50/30 rounded-2xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/10 transition-all group flex flex-col items-center justify-center text-center relative overflow-hidden"
+                                    className="w-full p-6 md:p-10 bg-gray-50/30 rounded-2xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/10 transition-colors group flex flex-col items-center justify-center text-center relative overflow-hidden"
                                 >
                                     <div className="absolute top-0 left-0 w-1 h-full bg-primary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    <span className="font-mono text-xl md:text-3xl font-black tracking-tighter text-gray-900 break-all select-all leading-tight">
+                                    <span className="font-mono text-xl md:text-3xl font-semibold tracking-tight text-ink break-all select-all leading-tight">
                                         {uuid}
                                     </span>
 
-                                    <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
+                                    <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity transform translate-x-2 group-hover:translate-x-0">
                                         <CopyButton
                                             value={uuid}
                                             size="icon"

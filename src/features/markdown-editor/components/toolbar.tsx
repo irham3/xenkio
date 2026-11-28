@@ -27,7 +27,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                 <button
                     onClick={undo}
                     disabled={!canUndo}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                     title="Undo (Ctrl+Z)"
                 >
                     <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
@@ -35,7 +35,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                 <button
                     onClick={redo}
                     disabled={!canRedo}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                     title="Redo (Ctrl+Y/Ctrl+Shift+Z)"
                 >
                     <ArrowClockwise className="w-4 h-4"  weight="duotone"/>
@@ -46,28 +46,28 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
             <div className="flex items-center gap-0.5 mr-2 px-1 border-r border-gray-200">
                 <button
                     onClick={() => applyFormatting('**', '**', 'bold text')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Bold (Ctrl+B)"
                 >
                     <TextB className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => applyFormatting('*', '*', 'italic text')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Italic (Ctrl+I)"
                 >
                     <TextItalic className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => applyFormatting('<u>', '</u>', 'underlined text')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Underline"
                 >
                     <TextUnderline className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => applyFormatting('~~', '~~', 'strikethrough text')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Strikethrough"
                 >
                     <TextStrikethrough className="w-4 h-4" />
@@ -78,42 +78,42 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
             <div className="flex items-center gap-0.5 mr-2 px-1 border-r border-gray-200">
                 <button
                     onClick={() => insertLinePrefix('# ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 1"
                 >
                     <TextHOne className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('## ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 2"
                 >
                     <TextHTwo className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('### ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 3"
                 >
                     <TextHThree className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('#### ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 4"
                 >
                     <TextHFour className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('##### ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 5"
                 >
                     <TextHFive className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('###### ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 6"
                 >
                     <TextHSix className="w-4 h-4" />
@@ -124,28 +124,28 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
             <div className="flex items-center gap-0.5 mr-2 px-1 border-r border-gray-200">
                 <button
                     onClick={() => insertLinePrefix('- ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Bullet List"
                 >
                     <ListBullets className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('1. ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Numbered List"
                 >
                     <ListNumbers className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('- [ ] ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Task List"
                 >
                     <CheckSquare className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('> ')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Quote"
                 >
                     <Quotes className="w-4 h-4" />
@@ -156,35 +156,35 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
             <div className="flex items-center gap-0.5 mr-2 px-1 border-r border-gray-200">
                 <button
                     onClick={() => applyFormatting('[', '](https://example.com)', 'link text')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Link (Ctrl+K)"
                 >
                     <LinkIcon className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => applyFormatting('![alt text](', ')', 'https://example.com/image.png')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Image"
                 >
                     <ImageIcon className="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                     onClick={() => applyFormatting('`', '`', 'inline code')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Inline Code"
                 >
                     <Code className="w-4 h-4"  weight="duotone"/>
                 </button>
                 <button
                     onClick={() => applyFormatting('\n```javascript\n', '\n```\n', '// code here')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Code Block"
                 >
                     <Code className="w-4 h-4"  weight="duotone"/>
                 </button>
                 <button
                     onClick={() => applyFormatting('\n' + tableTemplate + '\n', '', '')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Insert Table"
                 >
                     <Table className="w-4 h-4"  weight="duotone"/>
@@ -195,7 +195,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
             <div className="flex items-center gap-0.5">
                 <button
                     onClick={() => applyFormatting('\n\n---\n\n', '', '')}
-                    className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Horizontal Rule"
                 >
                     <Minus className="w-4 h-4"  weight="duotone"/>
@@ -205,7 +205,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                     <button
                         onClick={() => setShowTools(!showTools)}
                         className={cn(
-                            "p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer",
+                            "flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer",
                             showTools && "bg-gray-100 text-primary-600"
                         )}
                         title="Advanced Tools"
@@ -219,20 +219,20 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                                 className="fixed inset-0 z-10"
                                 onClick={() => setShowTools(false)}
                             />
-                            <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-xl z-20 overflow-hidden py-1 animate-in fade-in slide-in-from-top-2 duration-200">
+                            <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-soft z-20 overflow-hidden py-1 animate-in fade-in slide-in-from-top-2 duration-200">
                                 <button
                                     onClick={() => { transformText(t => t.toUpperCase()); setShowTools(false); }}
                                     className="w-full text-left px-4 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between cursor-pointer"
                                 >
                                     UPPERCASE
-                                    <span className="text-[10px] text-gray-400">ABC</span>
+                                    <span className="text-xs text-gray-400">ABC</span>
                                 </button>
                                 <button
                                     onClick={() => { transformText(t => t.toLowerCase()); setShowTools(false); }}
                                     className="w-full text-left px-4 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between cursor-pointer"
                                 >
                                     lowercase
-                                    <span className="text-[10px] text-gray-400">abc</span>
+                                    <span className="text-xs text-gray-400">abc</span>
                                 </button>
                                 <div className="h-px bg-gray-100 my-1" />
                                 <button

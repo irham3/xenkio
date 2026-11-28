@@ -66,7 +66,7 @@ async function readExif(file: File): Promise<ExifData> {
 function Preview({ url, alt }: { url: string; alt: string }) {
   const [failed, setFailed] = useState(false)
   return failed ? (
-    <p className="text-sm text-gray-500 px-6 text-center">This browser cannot preview this format.</p>
+    <p className="text-sm text-gray-600 px-6 text-center">This browser cannot preview this format.</p>
   ) : (
     <Image src={url} alt={alt} fill className="object-contain p-2" unoptimized onError={() => setFailed(true)} />
   )
@@ -159,21 +159,11 @@ export function ExifViewer() {
 
   return (
     <div
-      className="w-full max-w-6xl mx-auto space-y-8"
+      className="w-full space-y-6"
       onDragOver={(e) => { e.preventDefault(); setIsDragOver(true) }}
       onDragLeave={(e) => { if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setIsDragOver(false) }}
       onDrop={handleDrop}
     >
-      <div className="text-center space-y-3">
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900">
-          EXIF Viewer
-        </h1>
-        <p className="text-gray-500 max-w-xl mx-auto text-base">
-          View embedded metadata from photos: camera settings, GPS location, date and more.
-          Your photo is read in this browser and never uploaded.
-        </p>
-      </div>
-
       <input
         ref={fileInputRef}
         type="file"
@@ -191,45 +181,45 @@ export function ExifViewer() {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           className={cn(
-            "w-full border-2 border-dashed rounded-2xl p-16 transition-colors cursor-pointer bg-white flex flex-col items-center text-center gap-5",
-            isDragOver ? "border-primary-500 bg-primary-50" : "border-gray-200 hover:border-primary-400 hover:bg-gray-50"
+            "dropzone mx-auto flex w-full max-w-3xl cursor-pointer flex-col items-center gap-4 p-8 text-center sm:p-16",
+            isDragOver && "border-primary bg-primary-50"
           )}
         >
-          <span className="p-5 rounded-full bg-primary-50 text-primary-600">
+          <span className="rounded-2xl p-5 bg-primary-50 text-primary-600">
             <UploadSimple className="w-9 h-9" aria-hidden />
           </span>
           <span className="space-y-1.5">
-            <span className="block text-xl font-semibold text-gray-900">
+            <span className="block text-xl font-semibold text-ink">
               {isDragOver ? "Drop image here" : "Click to choose or drag and drop"}
             </span>
-            <span className="block text-sm text-gray-500">JPEG, TIFF, HEIC, AVIF and PNG</span>
+            <span className="block text-sm text-gray-600">JPEG, TIFF, HEIC, AVIF and PNG</span>
           </span>
         </button>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
           <div className="lg:col-span-2 space-y-4">
-            <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+            <div className="panel overflow-hidden">
               <div className="relative bg-gray-50 aspect-square flex items-center justify-center">
                 <Preview key={photo.url} url={photo.url} alt={photo.file.name} />
               </div>
-              <div className="p-4 border-t border-gray-100 space-y-1">
-                <p className="text-sm font-semibold text-gray-900 truncate" title={photo.file.name}>{photo.file.name}</p>
-                <p className="text-xs text-gray-500">
+              <div className="p-4 border-t border-gray-200 space-y-1">
+                <p className="text-sm font-semibold text-ink truncate" title={photo.file.name}>{photo.file.name}</p>
+                <p className="text-xs text-gray-600">
                   {formatFileSize(photo.file.size)}{photo.file.type ? ` · ${photo.file.type}` : ""}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={handleClear} className="flex-1 gap-2 rounded-xl border-gray-200">
+              <Button variant="outline" size="sm" onClick={handleClear} className="flex-1 gap-2">
                 <X className="w-4 h-4" aria-hidden />
                 Clear
               </Button>
-              <Button variant="outline" size="sm" onClick={handleCopy} disabled={!photo.exif} className="flex-1 gap-2 rounded-xl border-gray-200">
+              <Button variant="outline" size="sm" onClick={handleCopy} disabled={!photo.exif} className="flex-1 gap-2">
                 {copied ? <Check className="w-4 h-4 text-success-600" aria-hidden /> : <Copy className="w-4 h-4" aria-hidden />}
                 {copied ? "Copied!" : "Copy JSON"}
               </Button>
-              <Button variant="outline" size="sm" onClick={handleExport} disabled={!photo.exif} className="flex-1 gap-2 rounded-xl border-gray-200">
+              <Button variant="outline" size="sm" onClick={handleExport} disabled={!photo.exif} className="flex-1 gap-2">
                 <DownloadSimple className="w-4 h-4" aria-hidden />
                 Export
               </Button>
@@ -253,14 +243,14 @@ export function ExifViewer() {
 
           <div className="lg:col-span-3 space-y-3" aria-live="polite">
             {!photo.exif && (
-              <p className="py-16 text-center text-sm text-gray-500">Reading metadata…</p>
+              <p className="py-16 text-center text-sm text-gray-600">Reading metadata…</p>
             )}
 
             {photo.exif && sections.length === 0 && !error && (
-              <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center space-y-2">
-                <Info className="w-8 h-8 text-gray-400 mx-auto" aria-hidden />
+              <div className="panel p-10 text-center space-y-2">
+                <Info className="w-8 h-8 text-gray-500 mx-auto" aria-hidden />
                 <p className="text-gray-600 font-medium">No metadata found</p>
-                <p className="text-sm text-gray-500">This image does not contain EXIF, XMP or IPTC data.</p>
+                <p className="text-sm text-gray-600">This image does not contain EXIF, XMP or IPTC data.</p>
               </div>
             )}
 
@@ -268,7 +258,7 @@ export function ExifViewer() {
               const Icon = SECTION_ICONS[section.id]
               const isOpen = !collapsed.has(section.id)
               return (
-                <div key={section.id} className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+                <div key={section.id} className="panel overflow-hidden">
                   <h2>
                     <button
                       type="button"
@@ -276,25 +266,25 @@ export function ExifViewer() {
                       aria-expanded={isOpen}
                       className="w-full flex items-center justify-between px-5 py-3.5 hover:bg-gray-50 transition-colors cursor-pointer"
                     >
-                      <span className="flex items-center gap-2.5 text-gray-800 font-semibold text-sm">
+                      <span className="flex items-center gap-2.5 text-ink font-semibold text-sm">
                         <Icon className="w-4 h-4 text-primary-600" aria-hidden />
                         {section.label}
-                        <span className="ml-1 text-xs font-normal text-gray-500 bg-gray-100 rounded-full px-2 py-0.5">
+                        <span className="ml-1 text-xs font-normal text-gray-600 bg-gray-100 rounded-full px-2 py-0.5">
                           {section.fields.length}
                         </span>
                       </span>
                       {isOpen
-                        ? <CaretUp className="w-4 h-4 text-gray-400" aria-hidden />
-                        : <CaretDown className="w-4 h-4 text-gray-400" aria-hidden />}
+                        ? <CaretUp className="w-4 h-4 text-gray-500" aria-hidden />
+                        : <CaretDown className="w-4 h-4 text-gray-500" aria-hidden />}
                     </button>
                   </h2>
 
                   {isOpen && (
-                    <dl className="border-t border-gray-100 divide-y divide-gray-50">
+                    <dl className="border-t border-gray-200 divide-y divide-gray-100">
                       {section.fields.map((field) => (
                         <div key={field.label} className="flex items-start justify-between px-5 py-2.5 gap-4">
-                          <dt className="text-xs text-gray-500 shrink-0 pt-0.5 w-36 break-all">{field.label}</dt>
-                          <dd className="min-w-0 text-xs text-gray-900 font-medium text-right break-words [overflow-wrap:anywhere]">{field.value}</dd>
+                          <dt className="text-xs text-gray-600 shrink-0 pt-0.5 w-36 break-all">{field.label}</dt>
+                          <dd className="min-w-0 text-xs text-ink font-medium text-right break-words [overflow-wrap:anywhere]">{field.value}</dd>
                         </div>
                       ))}
                     </dl>

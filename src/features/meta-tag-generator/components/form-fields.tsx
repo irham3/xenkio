@@ -4,8 +4,8 @@ import { ReactNode, useId, useState } from 'react';
 import { CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 
-const CONTROL_CLASS = 'w-full px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all';
-const LABEL_CLASS = 'text-xs font-semibold text-gray-600 uppercase tracking-wider';
+const CONTROL_CLASS = 'field w-full text-sm';
+const LABEL_CLASS = 'text-xs font-semibold text-gray-600';
 
 interface FieldProps {
     label: string;
@@ -24,7 +24,7 @@ function FieldShell({ id, label, hint, aside, children }: Pick<FieldProps, 'labe
                 {aside}
             </div>
             {children}
-            {hint && <p id={`${id}-hint`} className="text-xs text-gray-500">{hint}</p>}
+            {hint && <p id={`${id}-hint`} className="text-xs text-gray-600">{hint}</p>}
         </div>
     );
 }
@@ -88,8 +88,8 @@ export function CollapsibleCard({ title, icon, defaultOpen = false, children }: 
     const Caret = open ? CaretUp : CaretDown;
 
     return (
-        <div className="bg-white rounded-2xl shadow-soft border border-gray-200 overflow-hidden">
-            <h2 className="text-lg font-bold text-gray-900">
+        <div className="panel overflow-hidden">
+            <h2 className="text-lg font-semibold text-ink">
                 <button
                     type="button"
                     onClick={() => setOpen(!open)}
@@ -101,7 +101,7 @@ export function CollapsibleCard({ title, icon, defaultOpen = false, children }: 
                         {icon}
                         {title}
                     </span>
-                    <Caret className="h-4 w-4 shrink-0 text-gray-400" weight="duotone" />
+                    <Caret className="h-4 w-4 shrink-0 text-gray-600" weight="duotone" />
                 </button>
             </h2>
             <div id={panelId} hidden={!open} className="px-6 md:px-8 pb-6 md:pb-8 space-y-5">

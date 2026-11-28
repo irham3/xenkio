@@ -44,26 +44,26 @@ export function HtmlEntityEncoder() {
   return (
     <div className="w-full">
       {/* Tab Switcher */}
-      <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200">
-        <button
+      <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full mb-6 w-full">
+        <button aria-pressed={activeTab === 'encode'}
           onClick={() => updateOption('mode', 'encode')}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+            "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200",
             activeTab === 'encode'
-              ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-              : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+              ? "bg-ink text-white"
+              : "text-gray-700 hover:bg-white"
           )}
         >
           <CornersIn className="w-4 h-4" />
           Encode
         </button>
-        <button
+        <button aria-pressed={activeTab === 'decode'}
           onClick={() => updateOption('mode', 'decode')}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+            "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200",
             activeTab === 'decode'
-              ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-              : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+              ? "bg-ink text-white"
+              : "text-gray-700 hover:bg-white"
           )}
         >
           <CodeSimple className="w-4 h-4" />
@@ -72,7 +72,7 @@ export function HtmlEntityEncoder() {
       </div>
 
       {/* Main Tool Area */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         <div className="grid lg:grid-cols-2 gap-0">
 
           {/* LEFT PANEL: Input */}
@@ -81,7 +81,7 @@ export function HtmlEntityEncoder() {
               {/* Input */}
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between">
-                  <Label htmlFor="html-input" className="text-sm font-semibold text-gray-800">
+                  <Label htmlFor="html-input" className="text-sm font-semibold text-ink">
                     {activeTab === 'encode' ? 'HTML Input' : 'Encoded Input'}
                   </Label>
                   <div className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export function HtmlEntityEncoder() {
                     </span>
                     <button
                       onClick={() => updateOption('input', SAMPLE_HTML)}
-                      className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1 transition-colors"
+                      className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                     >
                       <ArrowDown className="w-3 h-3" weight="bold"/>
                       Load Sample
@@ -103,7 +103,7 @@ export function HtmlEntityEncoder() {
                   onChange={(e) => updateOption('input', e.target.value)}
                   placeholder={activeTab === 'encode' ? 'Paste your HTML here...' : 'Paste encoded HTML entities here...'}
                   spellCheck={false}
-                  className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition-all resize-none placeholder:text-gray-400"
+                  className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400"
                 />
               </div>
 
@@ -125,7 +125,7 @@ export function HtmlEntityEncoder() {
                   variant="outline"
                   size="sm"
                   onClick={reset}
-                  className="h-9 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100"
+                  className="h-11 gap-1.5 text-xs font-medium"
                 >
                   <ArrowCounterClockwise className="w-3.5 h-3.5"  weight="duotone"/>
                   Reset
@@ -138,13 +138,13 @@ export function HtmlEntityEncoder() {
           <div className="p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-[400px]">
             <div className="flex flex-col h-full">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-gray-800">
+                <h3 className="text-sm font-semibold text-ink">
                   {activeTab === 'encode' ? 'Encoded Output' : 'Decoded Output'}
                 </h3>
                 <div className="flex items-center gap-2">
                   {stats && (
                     <span className={cn(
-                      "text-[11px] font-medium px-2 py-0.5 rounded-full",
+                      "text-xs font-medium px-2 py-0.5 rounded-full",
                       stats.sizeDiff > 0
                         ? "text-amber-600 bg-amber-50"
                         : stats.sizeDiff < 0
@@ -159,7 +159,7 @@ export function HtmlEntityEncoder() {
 
               <div className="flex-1 relative group">
                 <div className={cn(
-                  "w-full h-full min-h-[280px] max-h-120 p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition-all duration-300 whitespace-pre-wrap break-all",
+                  "w-full h-full min-h-[280px] max-h-120 p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition duration-300 whitespace-pre-wrap break-all",
                   output
                     ? "bg-white border-gray-200 text-gray-700 shadow-sm"
                     : "bg-white/50 border-dashed border-gray-200 text-gray-400"
@@ -179,7 +179,7 @@ export function HtmlEntityEncoder() {
                       size="sm"
                       variant="outline"
                       onClick={handleDownload}
-                      className="h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition-all"
+                      className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition"
                     >
                       <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
                       Download
@@ -189,7 +189,7 @@ export function HtmlEntityEncoder() {
                       variant="outline"
                       onClick={handleCopy}
                       className={cn(
-                        "h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-all",
+                        "h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition",
                         copied && "text-success-600 border-success-500 bg-success-50"
                       )}
                     >
@@ -205,19 +205,19 @@ export function HtmlEntityEncoder() {
                 <div className="mt-4 pt-4 border-t border-gray-100">
                   <div className="grid grid-cols-4 gap-4">
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">Original</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Original</p>
                       <p className="text-sm font-semibold text-gray-700">{stats.originalChars.toLocaleString()} chars</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">Result</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Result</p>
                       <p className="text-sm font-semibold text-gray-700">{stats.resultChars.toLocaleString()} chars</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">Entities</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Entities</p>
                       <p className="text-sm font-semibold text-gray-700">{stats.entitiesCount}</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium mb-1">Size Diff</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Size Diff</p>
                       <p className="text-sm font-semibold text-gray-700">{stats.sizeDiff > 0 ? '+' : ''}{stats.sizeDiff}</p>
                     </div>
                   </div>

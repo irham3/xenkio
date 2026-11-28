@@ -77,14 +77,14 @@ export function SteganographyTool() {
     return (
         <div className="max-w-5xl mx-auto space-y-8 p-6">
 
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden relative min-h-[600px] flex flex-col">
-                <div className="border-b border-gray-100 bg-white/50 backdrop-blur-sm p-4 sticky top-0 z-10">
+            <div className="panel overflow-hidden relative min-h-[600px] flex flex-col">
+                <div className="border-b border-gray-100 bg-white/50 p-4 sticky top-0 z-10">
                     <Tabs value={mode} onValueChange={(v) => { reset(); setMode(v === 'decode' ? 'decode' : 'encode'); }} className="w-full max-w-md mx-auto">
-                        <TabsList className="grid w-full grid-cols-2 h-12 bg-gray-100/80 p-1 rounded-xl">
-                            <TabsTrigger value="encode" className="rounded-lg text-sm font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all duration-300">
+                        <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="encode">
                                 <Lock weight="duotone" className="w-4 h-4 mr-2" /> Hide Message
                             </TabsTrigger>
-                            <TabsTrigger value="decode" className="rounded-lg text-sm font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all duration-300">
+                            <TabsTrigger value="decode">
                                 <LockOpen weight="duotone" className="w-4 h-4 mr-2" /> Reveal Message
                             </TabsTrigger>
                         </TabsList>
@@ -99,7 +99,7 @@ export function SteganographyTool() {
                             <div
                                 {...getRootProps()}
                                 className={cn(
-                                    "relative aspect-video rounded-xl border-2 border-dashed transition-all duration-200 flex flex-col items-center justify-center p-6 cursor-pointer overflow-hidden group hover:border-primary-400 hover:bg-primary-50/10",
+                                    "relative aspect-video rounded-xl border-2 border-dashed transition-colors duration-200 flex flex-col items-center justify-center p-6 cursor-pointer overflow-hidden group hover:border-primary-400 hover:bg-primary-50/10",
                                     isDragActive ? "border-primary-500 bg-primary-50/20" : "border-gray-200 bg-gray-50/50",
                                     selectedImageUrl ? "border-solid border-gray-200 p-0 bg-transparent" : ""
                                 )}
@@ -120,7 +120,7 @@ export function SteganographyTool() {
                                     </div>
                                 ) : (
                                     <div className="text-center space-y-2">
-                                        <div className="p-3 bg-white rounded-full shadow-sm inline-block mb-2 group-hover:scale-110 transition-transform duration-300">
+                                        <div className="p-3 bg-white rounded-full shadow-sm inline-block mb-2 transition-transform duration-300">
                                             <PhosphorImage weight="duotone" className="w-6 h-6 text-primary-500" />
                                         </div>
                                         <p className="text-sm font-medium text-gray-700">
@@ -155,7 +155,7 @@ export function SteganographyTool() {
                         )}
                         {mode === 'decode' && (
                             <div className="flex-1 flex items-center justify-center text-center p-8 border border-gray-100 rounded-xl bg-gray-50/30">
-                                <div className="max-w-xs space-y-2 text-gray-500">
+                                <div className="max-w-xs space-y-2 text-gray-600">
                                     <Eye weight="duotone" className="w-8 h-8 mx-auto text-gray-300" />
                                     <p className="text-sm">Upload the PNG containing the secret message to reveal it.</p>
                                 </div>
@@ -166,7 +166,7 @@ export function SteganographyTool() {
                             size="lg"
                             onClick={() => handleProcess()}
                             disabled={!selectedFile || (mode === 'encode' && (!message || overCapacity)) || isProcessing}
-                            className="w-full h-14 text-base font-bold shadow-primary rounded-xl bg-primary-600 hover:bg-primary-700 transition-all active:scale-[0.99]"
+                            className="btn-primary h-12 w-full"
                         >
                             {isProcessing ? 'Processing...' : (mode === 'encode' ? 'Hide Message in Image' : 'Reveal Hidden Message')}
                         </Button>
@@ -188,7 +188,7 @@ export function SteganographyTool() {
                             {(!outputImageUrl && !decodedMessage) && (
                                 <div className="text-center p-8 opacity-40">
                                     <ShieldCheck weight="duotone" className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                                    <p className="text-sm font-medium text-gray-500">Result will appear here</p>
+                                    <p className="text-sm font-medium text-gray-600">Result will appear here</p>
                                 </div>
                             )}
 
@@ -216,7 +216,7 @@ export function SteganographyTool() {
                             {mode === 'decode' && decodedMessage && (
                                 <div className="w-full h-full p-6 flex flex-col animate-in fade-in zoom-in-95 duration-500">
                                     <div className="flex-1 bg-white rounded-xl border border-gray-200 p-6 shadow-inner overflow-auto relative group">
-                                        <p className="font-mono text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+                                        <p className="font-mono text-sm text-ink whitespace-pre-wrap leading-relaxed">
                                             {decodedMessage}
                                         </p>
                                         <Button

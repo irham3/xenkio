@@ -46,72 +46,60 @@ export default function DataCheckerPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 py-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            Data Checker
-                        </h1>
-                        <p className="text-base text-gray-500 max-w-lg mx-auto">
-                            Validate your data manually, row by row. Mark each entry as valid or invalid, add comments, and export your review.
-                        </p>
-                    </div>
-                </div>
-            </section>
+
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl">
+            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
                 <DataCheckerClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
-                    <div className="grid lg:grid-cols-2 gap-12">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
+                    <div className="grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Manual Data Validation</h2>
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">Manual Data Validation</h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">Row-by-Row Review</strong> | Check each data entry
+                                    <strong className="text-ink">Row-by-Row Review</strong> | Check each data entry
                                     individually, marking it as valid or invalid with a single click.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Keyboard Shortcuts</strong> | Speed through your data
+                                    <strong className="text-ink">Keyboard Shortcuts</strong> | Speed through your data
                                     using keyboard shortcuts: V for valid, X for invalid, arrows to navigate.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Add Comments</strong> | Leave notes on problematic rows
+                                    <strong className="text-ink">Add Comments</strong> | Leave notes on problematic rows
                                     explaining what&apos;s wrong for your team or future reference.
                                 </p>
                             </div>
                         </div>
                         <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Import & Export</h2>
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">Import & Export</h2>
                             <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                                 <p>
-                                    <strong className="text-gray-800">Multiple Formats</strong> | Paste lines of text, or
+                                    <strong className="text-ink">Multiple Formats</strong> | Paste lines of text, or
                                     upload CSV, TSV and Excel files and review one record at a time with its column names.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Export Results</strong> | Download your review as a CSV
+                                    <strong className="text-ink">Export Results</strong> | Download your review as a CSV
                                     file with status, comment and review time columns appended to each row.
                                 </p>
                                 <p>
-                                    <strong className="text-gray-800">Progress Tracking</strong> | See your review progress
+                                    <strong className="text-ink">Progress Tracking</strong> | See your review progress
                                     at a glance with visual indicators showing how many rows you&apos;ve checked.
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div className="mt-12 p-6 bg-gray-50 rounded-xl border border-gray-100">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">Common Use Cases</h3>
+                    <div className="panel mt-12 p-6">
+                        <h3 className="text-lg font-semibold text-ink mb-4">Common Use Cases</h3>
                         <ul className="grid md:grid-cols-2 gap-3 text-sm text-gray-600">
                             <li className="flex items-start gap-2">
                                 <span className="text-primary-600 mt-1">•</span>

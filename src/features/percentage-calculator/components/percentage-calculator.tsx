@@ -166,10 +166,10 @@ function CopyButton({
             onClick={() => onCopy(value)}
             disabled={disabled}
             className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50',
+                'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 copied
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700'
             )}
         >
             {copied ? (
@@ -199,7 +199,7 @@ function InputField({
 
     return (
         <div className="space-y-2">
-            <Label htmlFor={id} className="text-sm font-semibold text-gray-800">
+            <Label htmlFor={id} className="text-sm font-semibold text-ink">
                 {label}
             </Label>
             <div className="relative">
@@ -212,7 +212,7 @@ function InputField({
                     aria-invalid={isInvalid}
                     placeholder="0"
                     className={cn(
-                        'h-14 bg-gray-50 text-lg font-semibold text-gray-900 placeholder:text-gray-300 focus:bg-white',
+                        'h-14 bg-gray-50 text-lg font-semibold text-ink placeholder:text-gray-300 focus:bg-white',
                         unit && 'pr-12',
                         isInvalid && 'border-error-300 focus-visible:ring-error-200'
                     )}
@@ -246,16 +246,16 @@ function ResultCard({
     className?: string;
 }) {
     return (
-        <div className={cn('rounded-xl border border-gray-200 bg-white p-4 shadow-sm', className)}>
+        <div className={cn('panel p-4', className)}>
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    <p className="text-xs font-semibold text-gray-600">
                         {label}
                     </p>
-                    <p className="mt-1 break-words text-3xl font-bold tracking-tight text-gray-900">
+                    <p className="mt-1 break-words text-3xl font-semibold tracking-tight text-ink">
                         {value}
                     </p>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-500">{detail}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-gray-600">{detail}</p>
                 </div>
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
                     {icon}
@@ -432,12 +432,12 @@ export function PercentageCalculator() {
 
     return (
         <div className="w-full space-y-6">
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft">
+            <div className="overflow-hidden panel">
                 <div className="grid gap-0 lg:grid-cols-5">
                     <div className="border-b border-gray-100 p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
                         <div className="space-y-5">
                             <div>
-                                <h2 className="text-sm font-semibold text-gray-900">
+                                <h2 className="text-sm font-semibold text-ink">
                                     Calculation Type
                                 </h2>
                                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
@@ -448,7 +448,7 @@ export function PercentageCalculator() {
                                             aria-pressed={activeMode === mode.id}
                                             onClick={() => setActiveMode(mode.id)}
                                             className={cn(
-                                                'rounded-xl border p-3 text-left transition-all',
+                                                'rounded-xl border p-3 text-left transition-colors',
                                                 activeMode === mode.id
                                                     ? 'border-primary-200 bg-primary-50 text-primary-900'
                                                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
@@ -457,7 +457,7 @@ export function PercentageCalculator() {
                                             <span className="block text-sm font-semibold">
                                                 {mode.title}
                                             </span>
-                                            <span className="mt-1 block text-xs leading-relaxed text-gray-500">
+                                            <span className="mt-1 block text-xs leading-relaxed text-gray-600">
                                                 {mode.description}
                                             </span>
                                         </button>
@@ -552,7 +552,7 @@ export function PercentageCalculator() {
                                         unit="%"
                                         onChange={(value) => updateState('adjustPercent', value)}
                                     />
-                                    <div className="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
+                                    <div className="grid grid-cols-2 gap-2 rounded-full bg-washi-deep p-1 [&_button]:min-h-11 [&_button]:rounded-full">
                                         {DIRECTIONS.map((direction) => (
                                             <button
                                                 key={direction}
@@ -560,10 +560,10 @@ export function PercentageCalculator() {
                                                 aria-pressed={state.adjustmentDirection === direction}
                                                 onClick={() => updateState('adjustmentDirection', direction)}
                                                 className={cn(
-                                                    'inline-flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold capitalize transition-all',
+                                                    'inline-flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold capitalize transition-colors',
                                                     state.adjustmentDirection === direction
-                                                        ? 'bg-white text-gray-900 shadow-sm'
-                                                        : 'text-gray-500 hover:text-gray-700'
+                                                        ? 'bg-ink text-white'
+                                                        : 'text-gray-600 hover:text-gray-700'
                                                 )}
                                             >
                                                 {direction === 'increase' ? (
@@ -617,8 +617,8 @@ export function PercentageCalculator() {
                                     detail={result.secondaryDetail}
                                     icon={<Calculator className="h-5 w-5" weight="duotone" />}
                                 />
-                                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                <div className="panel p-4">
+                                    <p className="text-xs font-semibold text-gray-600">
                                         Formula
                                     </p>
                                     <code className="mt-3 block break-words rounded-lg bg-gray-100 px-3 py-2 text-sm leading-relaxed text-gray-700">
@@ -633,7 +633,7 @@ export function PercentageCalculator() {
                             </div>
 
                             <div className="mt-auto rounded-xl border border-gray-200 bg-white p-4">
-                                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900">
+                                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
                                     <Percent className="h-4 w-4 text-primary-600" weight="duotone" />
                                     Common calculations
                                 </div>
@@ -643,7 +643,7 @@ export function PercentageCalculator() {
                                             key={example.label}
                                             type="button"
                                             onClick={() => applyExample(example)}
-                                            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-800"
+                                            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-ink"
                                         >
                                             {example.label}
                                         </button>

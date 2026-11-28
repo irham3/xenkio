@@ -27,7 +27,7 @@ const CATEGORY_GROUP_COLORS: Record<string, string> = {
     letter: 'bg-blue-50 text-blue-700 border-blue-200',
     number: 'bg-green-50 text-green-700 border-green-200',
     punctuation: 'bg-amber-50 text-amber-700 border-amber-200',
-    symbol: 'bg-purple-50 text-purple-700 border-purple-200',
+    symbol: 'bg-teal-50 text-teal-700 border-teal-200',
     separator: 'bg-gray-100 text-gray-600 border-gray-200',
     control: 'bg-red-50 text-red-700 border-red-200',
     other: 'bg-gray-50 text-gray-600 border-gray-200',
@@ -65,7 +65,7 @@ function CharBadge({ char, isSpecial }: { char: string; isSpecial: boolean }) {
             display.isPlaceholder ? 'text-[9px]' : 'text-sm',
             isSpecial
                 ? 'bg-amber-50 border-amber-200 text-amber-700'
-                : 'bg-white border-gray-200 text-gray-900'
+                : 'bg-white border-gray-200 text-ink'
         )}>
             {display.text}
         </span>
@@ -81,20 +81,19 @@ function StatCard({
     label: string;
     value: string | number;
     sub?: string;
-    color?: 'default' | 'blue' | 'green' | 'red' | 'amber';
+    color?: 'default' | 'blue' | 'green' | 'amber';
 }) {
     const colorMap = {
-        default: 'text-gray-900',
-        blue: 'text-primary-600',
-        green: 'text-green-600',
-        red: 'text-red-600',
-        amber: 'text-amber-600',
+        default: 'text-ink',
+        blue: 'text-primary',
+        green: 'text-success-700',
+        amber: 'text-amber-700',
     };
     return (
-        <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">{label}</p>
-            <p className={cn('text-2xl font-bold tabular-nums', colorMap[color])}>{value.toLocaleString()}</p>
-            {sub && <p className="text-xs text-gray-400">{sub}</p>}
+        <div className="panel space-y-1 p-4">
+            <p className="text-xs font-medium text-gray-600">{label}</p>
+            <p className={cn('text-2xl font-semibold tabular-nums', colorMap[color])}>{value.toLocaleString()}</p>
+            {sub && <p className="text-xs text-gray-600">{sub}</p>}
         </div>
     );
 }
@@ -105,20 +104,20 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
         <>
             <tr
                 className={cn(
-                    'border-b border-gray-100 hover:bg-gray-50/70 transition-colors cursor-pointer',
+                    'border-b border-gray-100 hover:bg-washi transition-colors cursor-pointer',
                     info.isSpecial && 'bg-amber-50/30 hover:bg-amber-50/60',
                     idx % 2 === 0 && !info.isSpecial && 'bg-white',
                 )}
                 onClick={() => setExpanded((v) => !v)}
             >
-                <td className="px-3 py-2 text-xs text-gray-400 tabular-nums w-12 text-right select-none">
+                <td className="px-3 py-2 text-xs text-gray-500 tabular-nums w-12 text-right select-none">
                     {info.index + 1}
                 </td>
                 <td className="px-3 py-2 w-12">
                     <CharBadge char={info.char} isSpecial={info.isSpecial} />
                 </td>
                 <td className="px-3 py-2">
-                    <span className="font-mono text-xs font-semibold text-primary-700 bg-primary-50 px-1.5 py-0.5 rounded">
+                    <span className="font-mono text-xs font-semibold text-primary-800 bg-primary-50 px-1.5 py-0.5 rounded">
                         {info.codePointHex}
                     </span>
                 </td>
@@ -133,7 +132,7 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                 <td className="px-3 py-2 hidden md:table-cell">
                     <span className="font-mono text-[11px] text-gray-500">{formatHexBytes(info.utf8Bytes)}</span>
                 </td>
-                <td className="px-3 py-2 w-8 text-right">
+                <td className="whitespace-nowrap px-1 py-0 text-right">
                     {info.isSpecial ? (
                         <Warning className="w-3.5 h-3.5 text-amber-500 inline" aria-label="Special character" />
                     ) : (
@@ -144,27 +143,27 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                         type="button"
                         aria-expanded={expanded}
                         aria-label={`Details for ${info.codePointHex}`}
-                        className="ml-1 align-middle rounded focus-visible:outline-2 focus-visible:outline-primary-500"
+                        className="inline-flex size-11 items-center justify-center rounded-full align-middle focus-visible:outline-2 focus-visible:outline-primary"
                     >
                         {expanded
-                            ? <CaretUp className="w-3.5 h-3.5 text-gray-400" />
-                            : <CaretDown className="w-3.5 h-3.5 text-gray-400" />
+                            ? <CaretUp className="w-3.5 h-3.5 text-gray-500" />
+                            : <CaretDown className="w-3.5 h-3.5 text-gray-500" />
                         }
                     </button>
                 </td>
             </tr>
             {expanded && (
                 <tr className="border-b border-gray-100">
-                    <td colSpan={6} className="px-4 py-3 bg-gray-50">
+                    <td colSpan={6} className="bg-washi px-4 py-3">
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-1 text-xs">
-                            <div><span className="text-gray-400 font-medium">Code Point</span><br /><span className="font-mono text-gray-900">{info.codePointHex} (dec: {info.codePoint})</span></div>
-                            <div><span className="text-gray-400 font-medium">Category</span><br /><span className="text-gray-900">{info.category} ({info.categoryCode})</span></div>
-                            <div><span className="text-gray-400 font-medium">Block</span><br /><span className="text-gray-900">{info.block}</span></div>
-                            <div><span className="text-gray-400 font-medium">ASCII</span><br /><span className="text-gray-900">{info.isASCII ? 'Yes' : 'No'}</span></div>
-                            <div><span className="text-gray-400 font-medium">UTF-8</span><br /><span className="font-mono text-gray-900">{formatHexBytes(info.utf8Bytes)} ({info.utf8Bytes.length}B)</span></div>
-                            <div><span className="text-gray-400 font-medium">UTF-16</span><br /><span className="font-mono text-gray-900">{info.utf16Units.map((u) => u.toString(16).toUpperCase().padStart(4, '0')).join(' ')} ({info.utf16Units.length * 2}B)</span></div>
+                            <div><span className="text-gray-600 font-medium">Code Point</span><br /><span className="font-mono text-gray-900">{info.codePointHex} (dec: {info.codePoint})</span></div>
+                            <div><span className="text-gray-600 font-medium">Category</span><br /><span className="text-gray-900">{info.category} ({info.categoryCode})</span></div>
+                            <div><span className="text-gray-600 font-medium">Block</span><br /><span className="text-gray-900">{info.block}</span></div>
+                            <div><span className="text-gray-600 font-medium">ASCII</span><br /><span className="text-gray-900">{info.isASCII ? 'Yes' : 'No'}</span></div>
+                            <div><span className="text-gray-600 font-medium">UTF-8</span><br /><span className="font-mono text-gray-900">{formatHexBytes(info.utf8Bytes)} ({info.utf8Bytes.length}B)</span></div>
+                            <div><span className="text-gray-600 font-medium">UTF-16</span><br /><span className="font-mono text-gray-900">{info.utf16Units.map((u) => u.toString(16).toUpperCase().padStart(4, '0')).join(' ')} ({info.utf16Units.length * 2}B)</span></div>
                             {info.specialNote && (
-                                <div className="col-span-2"><span className="text-amber-500 font-medium">Special Note</span><br /><span className="text-gray-900">{info.specialNote}</span></div>
+                                <div className="col-span-2"><span className="text-amber-700 font-medium">Special Note</span><br /><span className="text-gray-900">{info.specialNote}</span></div>
                             )}
                         </div>
                     </td>
@@ -232,22 +231,22 @@ export function UnicodeAnalyzerTool() {
     return (
         <div className="space-y-6">
             {/* Input Area */}
-            <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-soft">
-                <div className="p-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-                    <label htmlFor="unicode-input" className="text-sm font-semibold text-gray-800">
-                        Input Text
+            <div className="panel overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4 sm:px-5">
+                    <label htmlFor="unicode-input" className="text-sm font-semibold text-ink">
+                        Input text
                     </label>
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-gray-400 tabular-nums font-medium">
+                        <span className="text-xs font-medium tabular-nums text-gray-600">
                             {analysis ? `${analysis.stats.totalCodePoints} code point${analysis.stats.totalCodePoints !== 1 ? 's' : ''}` : '0 code points'}
                         </span>
                         {/* Sample presets */}
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1.5">
                             {SAMPLE_TEXTS.map((s) => (
                                 <button
                                     key={s.label}
                                     onClick={() => setText(s.value)}
-                                    className="px-2 py-1 text-[11px] font-medium text-gray-500 bg-gray-100 hover:bg-primary-50 hover:text-primary-700 rounded border border-gray-200 hover:border-primary-200 transition-colors"
+                                    className="min-h-11 rounded-full bg-washi-deep px-3.5 text-xs font-medium text-ink transition-colors hover:bg-primary-100"
                                 >
                                     {s.label}
                                 </button>
@@ -256,7 +255,7 @@ export function UnicodeAnalyzerTool() {
                         <button
                             onClick={handleClear}
                             aria-label="Clear input text"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                            className="btn-secondary gap-1.5 px-4 text-sm"
                         >
                             <Trash className="w-3.5 h-3.5" />
                             Clear
@@ -268,7 +267,7 @@ export function UnicodeAnalyzerTool() {
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     placeholder="Type or paste any text to analyze its Unicode characters..."
-                    className="w-full min-h-[120px] p-4 text-gray-900 bg-white text-sm leading-relaxed placeholder:text-gray-400 focus:outline-none resize-y"
+                    className="block min-h-40 w-full resize-y p-4 text-base leading-relaxed text-ink placeholder:text-gray-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-5"
                 />
             </div>
 
@@ -283,19 +282,14 @@ export function UnicodeAnalyzerTool() {
                     )}
 
                     {/* Tab Bar */}
-                    <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl border border-gray-200">
+                    <div className="flex flex-wrap gap-2">
                         {tabs.map((tab) => (
                             <button
                                 key={tab.id}
                                 type="button"
                                 aria-pressed={activeTab === tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={cn(
-                                    'flex-1 px-3 py-2 text-xs font-semibold rounded-lg transition-all duration-200',
-                                    activeTab === tab.id
-                                        ? 'bg-white text-primary-600 shadow-sm border border-gray-100'
-                                        : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50',
-                                )}
+                                className="min-h-11 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                             >
                                 {tab.label}
                             </button>
@@ -318,9 +312,9 @@ export function UnicodeAnalyzerTool() {
 
                             {/* NFC status */}
                             {!analysis.isAlreadyNFC && (
-                                <div className="flex items-start gap-3 p-3.5 bg-blue-50 border border-blue-200 rounded-xl">
-                                    <Info className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
-                                    <p className="text-sm text-blue-800">
+                                <div className="flex items-start gap-3 rounded-xl border border-primary-200 bg-primary-50 p-3.5">
+                                    <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                                    <p className="text-sm text-primary-900">
                                         Text is <strong>not in NFC form</strong>. Some characters may have combining diacritics or compatibility variants.
                                         See the Normalization tab for details.
                                     </p>
@@ -329,29 +323,28 @@ export function UnicodeAnalyzerTool() {
 
                             {/* Stats Grid */}
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                                <StatCard label="Code Points" value={analysis.stats.totalCodePoints} color="blue" />
+                                <StatCard label="Code points" value={analysis.stats.totalCodePoints} color="blue" />
                                 <StatCard label="Graphemes" value={analysis.stats.graphemeCount} sub="Characters as displayed" />
-                                <StatCard label="Unique Code Points" value={analysis.stats.uniqueCodePoints} />
-                                <StatCard label="ASCII" value={analysis.stats.asciiCount} color="green" sub="U+0000 – U+007F" />
+                                <StatCard label="Unique code points" value={analysis.stats.uniqueCodePoints} />
+                                <StatCard label="ASCII" value={analysis.stats.asciiCount} sub="U+0000 – U+007F" />
                                 <StatCard
                                     label="Non-ASCII"
                                     value={analysis.stats.nonAsciiCount}
-                                    color={analysis.stats.nonAsciiCount > 0 ? 'amber' : 'default'}
                                     sub="U+0080 and above"
                                 />
-                                <StatCard label="Special/Invisible" value={analysis.stats.specialCount} color={analysis.stats.specialCount > 0 ? 'red' : 'default'} />
-                                <StatCard label="UTF-8 Bytes" value={analysis.stats.utf8ByteCount} sub={`${analysis.stats.utf8ByteCount} B`} />
-                                <StatCard label="UTF-16 Bytes" value={analysis.stats.utf16ByteCount} sub={`${analysis.stats.utf16ByteCount} B`} />
+                                <StatCard label="Special/invisible" value={analysis.stats.specialCount} color={analysis.stats.specialCount > 0 ? 'amber' : 'default'} />
+                                <StatCard label="UTF-8 bytes" value={analysis.stats.utf8ByteCount} sub={`${analysis.stats.utf8ByteCount} B`} />
+                                <StatCard label="UTF-16 bytes" value={analysis.stats.utf16ByteCount} sub={`${analysis.stats.utf16ByteCount} B`} />
                                 <StatCard
-                                    label="NFC Status"
+                                    label="NFC status"
                                     value={analysis.isAlreadyNFC ? 'Normalized' : 'Not NFC'}
                                     color={analysis.isAlreadyNFC ? 'green' : 'amber'}
                                 />
                             </div>
 
                             {/* Category breakdown */}
-                            <div className="bg-white border border-gray-200 rounded-xl p-5">
-                                <h3 className="text-sm font-semibold text-gray-800 mb-4">Character Categories</h3>
+                            <div className="panel p-4 sm:p-5">
+                                <h2 className="mb-4 text-sm font-semibold text-ink">Character categories</h2>
                                 <div className="space-y-2">
                                     {Object.entries(analysis.stats.byCategory)
                                         .sort((a, b) => b[1] - a[1])
@@ -369,11 +362,11 @@ export function UnicodeAnalyzerTool() {
                                                     </span>
                                                     <div className="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
                                                         <div
-                                                            className="bg-primary-500 h-2 rounded-full transition-all duration-500"
+                                                            className="h-2 rounded-full bg-primary"
                                                             style={{ width: `${Math.max(pct, 0.5)}%` }}
                                                         />
                                                     </div>
-                                                    <span className="text-xs text-gray-500 tabular-nums w-20 text-right">
+                                                    <span className="w-20 text-right text-xs tabular-nums text-gray-600">
                                                         {count} ({pct.toFixed(1)}%)
                                                     </span>
                                                 </div>
@@ -389,7 +382,7 @@ export function UnicodeAnalyzerTool() {
                         <div className="space-y-3">
                             {/* Search */}
                             <div className="relative">
-                                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                                 <input
                                     type="text"
                                     aria-label="Filter characters"
@@ -399,26 +392,26 @@ export function UnicodeAnalyzerTool() {
                                         setRowLimit(TABLE_PAGE_SIZE);
                                     }}
                                     placeholder="Filter by code point, category, or block..."
-                                    className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
+                                    className="field pl-9 text-sm"
                                 />
                             </div>
-                            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                            <div className="panel overflow-hidden">
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-sm">
                                         <thead>
-                                            <tr className="bg-gray-50 border-b border-gray-100">
-                                                <th className="px-3 py-2.5 text-right text-xs font-semibold text-gray-500 w-12">#</th>
-                                                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 w-12">Char</th>
-                                                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500">Code Point</th>
-                                                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 hidden sm:table-cell">Category</th>
-                                                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 hidden md:table-cell">UTF-8 Bytes</th>
+                                            <tr className="border-b border-gray-200 bg-washi">
+                                                <th className="px-3 py-2.5 text-right text-xs font-semibold text-gray-600 w-12">#</th>
+                                                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-600 w-12">Char</th>
+                                                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-600">Code point</th>
+                                                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-600 hidden sm:table-cell">Category</th>
+                                                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-600 hidden md:table-cell">UTF-8 bytes</th>
                                                 <th className="px-3 py-2.5 w-16"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {displayedChars.length === 0 ? (
                                                 <tr>
-                                                    <td colSpan={6} className="px-4 py-8 text-center text-sm text-gray-400">
+                                                    <td colSpan={6} className="px-4 py-8 text-center text-sm text-gray-600">
                                                         No characters match your filter
                                                     </td>
                                                 </tr>
@@ -435,14 +428,14 @@ export function UnicodeAnalyzerTool() {
                                         <button
                                             type="button"
                                             onClick={() => setRowLimit((limit) => limit + TABLE_PAGE_SIZE)}
-                                            className="text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
+                                            className="min-h-11 rounded-full px-4 text-sm font-medium text-primary hover:bg-washi-deep"
                                         >
                                             Show more ({rowLimit.toLocaleString()} of {filteredChars.length.toLocaleString()} shown)
                                         </button>
                                     </div>
                                 )}
                                 {filteredChars.length > 0 && (
-                                    <div className="px-4 py-2 border-t border-gray-100 text-xs text-gray-400 text-right">
+                                    <div className="border-t border-gray-100 px-4 py-2 text-right text-xs text-gray-600">
                                         Click a row for full details
                                     </div>
                                 )}
@@ -457,35 +450,35 @@ export function UnicodeAnalyzerTool() {
                                 <div
                                     key={norm.form}
                                     className={cn(
-                                        'bg-white border rounded-xl overflow-hidden',
-                                        norm.changed ? 'border-amber-200' : 'border-gray-200',
+                                        'panel overflow-hidden',
+                                        norm.changed && 'border-amber-300',
                                     )}
                                 >
-                                    <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
-                                        <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-washi px-4 py-3">
+                                        <div className="flex flex-wrap items-center gap-2">
                                             <span className={cn(
-                                                'font-mono text-xs font-bold px-2 py-0.5 rounded',
+                                                'font-mono text-xs font-semibold px-2 py-0.5 rounded',
                                                 norm.changed
                                                     ? 'bg-amber-100 text-amber-700'
-                                                    : 'bg-green-100 text-green-700',
+                                                    : 'bg-success-100 text-success-700',
                                             )}>
                                                 {norm.label}
                                             </span>
-                                            <span className="text-xs text-gray-500">{norm.description}</span>
+                                            <span className="text-xs text-gray-600">{norm.description}</span>
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
                                             <span className={cn(
                                                 'text-xs font-medium px-2 py-0.5 rounded-full',
-                                                norm.changed ? 'text-amber-600 bg-amber-50' : 'text-green-600 bg-green-50',
+                                                norm.changed ? 'text-amber-700 bg-amber-50' : 'text-success-700 bg-success-50',
                                             )}>
                                                 {norm.changed ? 'Changed' : 'Same'}
                                             </span>
                                             <button
                                                 onClick={() => handleCopy(norm.result, `norm-${norm.form}`)}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                                                className="btn-secondary gap-1.5 px-4 text-sm"
                                             >
                                                 {copiedField === `norm-${norm.form}` ? (
-                                                    <Check className="w-3 h-3 text-green-600" />
+                                                    <Check className="w-3 h-3 text-success-700" />
                                                 ) : (
                                                     <Copy className="w-3 h-3" />
                                                 )}
@@ -494,16 +487,16 @@ export function UnicodeAnalyzerTool() {
                                         </div>
                                     </div>
                                     <div className="p-4 space-y-2">
-                                        <p className="text-sm text-gray-800 font-mono break-all leading-relaxed">
+                                        <p className="font-mono text-sm text-ink break-all leading-relaxed">
                                             {norm.result.length > PREVIEW_CODE_POINTS
                                                 ? `${norm.result.slice(0, PREVIEW_CODE_POINTS)}…`
-                                                : norm.result || <span className="text-gray-400 italic">empty</span>}
+                                                : norm.result || <span className="text-gray-500">empty</span>}
                                         </p>
-                                        <p className="text-xs text-gray-400 font-mono">
+                                        <p className="font-mono text-xs text-gray-600">
                                             {norm.codePoints.slice(0, 30).join(' ')}
                                             {norm.codePoints.length > 30 && ` … +${norm.codePoints.length - 30} more`}
                                         </p>
-                                        <p className="text-xs text-gray-400">
+                                        <p className="text-xs text-gray-600">
                                             {norm.codePoints.length} code point{norm.codePoints.length !== 1 ? 's' : ''}
                                         </p>
                                     </div>
@@ -522,15 +515,15 @@ export function UnicodeAnalyzerTool() {
                             ].map(({ label, sep, field }) => {
                                 const value = getCodePointsList(analysis.chars, sep);
                                 return (
-                                    <div key={field} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                                        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
-                                            <span className="text-sm font-semibold text-gray-700">{label}</span>
+                                    <div key={field} className="panel overflow-hidden">
+                                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-washi px-4 py-3">
+                                            <span className="text-sm font-semibold text-ink">{label}</span>
                                             <button
                                                 onClick={() => handleCopy(value, field)}
-                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                                                className="btn-secondary gap-1.5 px-4 text-sm"
                                             >
                                                 {copiedField === field ? (
-                                                    <><Check className="w-3 h-3 text-green-600" /> Copied</>
+                                                    <><Check className="w-3 h-3 text-success-700" /> Copied</>
                                                 ) : (
                                                     <><Copy className="w-3 h-3" /> Copy</>
                                                 )}
@@ -547,15 +540,15 @@ export function UnicodeAnalyzerTool() {
                             })}
 
                             {/* Decimal code points */}
-                            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                                <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
-                                    <span className="text-sm font-semibold text-gray-700">Decimal values (space-separated)</span>
+                            <div className="panel overflow-hidden">
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-washi px-4 py-3">
+                                    <span className="text-sm font-semibold text-ink">Decimal values (space-separated)</span>
                                     <button
                                         onClick={() => handleCopy(analysis.chars.map((c) => c.codePoint).join(' '), 'decimal')}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                                        className="btn-secondary gap-1.5 px-4 text-sm"
                                     >
                                         {copiedField === 'decimal' ? (
-                                            <><Check className="w-3 h-3 text-green-600" /> Copied</>
+                                            <><Check className="w-3 h-3 text-success-700" /> Copied</>
                                         ) : (
                                             <><Copy className="w-3 h-3" /> Copy</>
                                         )}
@@ -575,10 +568,10 @@ export function UnicodeAnalyzerTool() {
 
             {/* Empty state */}
             {!analysis && (
-                <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-12 text-center">
-                    <TextAa className="w-10 h-10 mx-auto mb-4 text-gray-300" weight="duotone" />
-                    <p className="text-gray-500 text-sm font-medium">Start typing to analyze Unicode characters</p>
-                    <p className="text-gray-400 text-xs mt-1">Supports all Unicode scripts, emoji, and special characters</p>
+                <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center">
+                    <TextAa className="w-10 h-10 mx-auto mb-4 text-gray-400" weight="duotone" />
+                    <p className="text-sm font-medium text-ink">Start typing to analyze Unicode characters</p>
+                    <p className="mt-1 text-xs text-gray-600">Supports all Unicode scripts, emoji, and special characters</p>
                 </div>
             )}
         </div>

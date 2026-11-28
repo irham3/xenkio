@@ -38,10 +38,10 @@ export function ImageSettings({
     }
 
     return (
-        <div className="space-y-6 bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit sticky top-24">
+        <div className="panel h-fit space-y-6 p-6 lg:sticky lg:top-24">
             <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">Conversion Settings</h3>
-                <p className="text-sm text-gray-500">Configure your output format</p>
+                <h2 className="text-lg font-semibold text-ink mb-1">Conversion Settings</h2>
+                <p className="text-sm text-gray-600">Configure your output format</p>
             </div>
 
             <div className="space-y-2">
@@ -51,13 +51,13 @@ export function ImageSettings({
                         id="convert-format"
                         value={options.targetFormat}
                         onChange={(e) => handleFormatChange(e.target.value)}
-                        className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none"
+                        className="field appearance-none pr-9"
                     >
                         {FORMAT_OPTIONS.map((f) => (
                             <option key={f.value} value={f.value}>{f.label}</option>
                         ))}
                     </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-600">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                     </div>
                 </div>
@@ -68,7 +68,7 @@ export function ImageSettings({
                     <div className="space-y-4 pt-2">
                         <div className="flex justify-between">
                             <Label htmlFor="convert-quality">{options.targetFormat === 'svg' ? 'Detail Level' : 'Quality'}</Label>
-                            <span className="text-xs text-gray-500 font-medium">
+                            <span className="text-xs text-gray-600 font-medium">
                                 {Math.round(options.quality * 100)}%
                             </span>
                         </div>
@@ -82,7 +82,7 @@ export function ImageSettings({
                             onChange={(e) => onOptionsChange({ ...options, quality: parseFloat(e.target.value) })}
                             className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                         />
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-500">
                             {options.targetFormat === 'svg'
                                 ? 'Higher detail increases color count for richer vectors.'
                                 : 'Lower quality reduces file size significantly.'}
@@ -92,15 +92,15 @@ export function ImageSettings({
             }
 
             {(options.targetFormat === 'jpeg' || options.targetFormat === 'bmp' || options.targetFormat === 'gif') && (
-                <p className="text-xs text-gray-500">Transparent areas are filled with white.</p>
+                <p className="text-xs text-gray-600">Transparent areas are filled with white.</p>
             )}
             {options.targetFormat === 'ico' && (
-                <p className="text-xs text-gray-500">Images larger than 256px are scaled down to fit.</p>
+                <p className="text-xs text-gray-600">Images larger than 256px are scaled down to fit.</p>
             )}
 
             <div className="pt-4 space-y-3">
                 <Button
-                    className="w-full h-11"
+                    className="w-full"
                     onClick={onConvert}
                     disabled={!hasImages || isProcessing}
                 >

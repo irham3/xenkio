@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { processPdfSecurity } from '../lib/pdf-security';
 import { PdfPermissions, SecurityAction } from '../types';
@@ -17,10 +16,10 @@ import { cn } from '@/lib/utils';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 
 const PERMISSION_LABELS: { key: keyof PdfPermissions; label: string }[] = [
-    { key: 'printing', label: 'Allow Printing' },
-    { key: 'copying', label: 'Allow Copying' },
-    { key: 'modifying', label: 'Allow Modifying' },
-    { key: 'annotating', label: 'Allow Annotating' },
+    { key: 'printing', label: 'Allow printing' },
+    { key: 'copying', label: 'Allow copying' },
+    { key: 'modifying', label: 'Allow modifying' },
+    { key: 'annotating', label: 'Allow annotating' },
 ];
 
 // AES-128 (security handler R4) reads at most 32 bytes, and viewers disagree outside ASCII.
@@ -106,152 +105,91 @@ export function ProtectUnlockForm() {
         }
     };
 
-    const containerVariants = {
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-        exit: { opacity: 0, y: -20, transition: { duration: 0.3 } }
-    };
-
     return (
-        <div className="w-full max-w-4xl mx-auto space-y-12">
-            <div className="flex flex-col items-center justify-center space-y-6 text-center">
-                <div className={cn(
-                    "p-4 rounded-2xl transition-colors duration-500",
-                    action === 'protect' ? "bg-blue-500/10 text-blue-600" : "bg-orange-500/10 text-orange-600"
-                )}>
-                    {action === 'protect' ? <Lock className="w-10 h-10"  weight="duotone"/> : <LockOpen className="w-10 h-10"  weight="duotone"/>}
+        <div className="mx-auto w-full max-w-3xl space-y-4">
+            <div className="flex flex-col items-center gap-3 text-center">
+                <div role="group" aria-label="Action" className="inline-flex gap-1 rounded-full bg-washi-deep p-1">
+                    {(['protect', 'unlock'] as const).map((mode) => (
+                        <button
+                            key={mode}
+                            type="button"
+                            aria-pressed={action === mode}
+                            disabled={isProcessing}
+                            onClick={() => changeAction(mode)}
+                            className="flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold text-gray-700 transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                        >
+                            {mode === 'protect' ? <Lock className="size-4" weight="duotone"/> : <LockOpen className="size-4" weight="duotone"/>}
+                            {mode === 'protect' ? 'Protect' : 'Unlock'}
+                        </button>
+                    ))}
                 </div>
-                <div className="space-y-2">
-                    <h1 className="text-4xl font-bold tracking-tight text-foreground">
-                        {action === 'protect' ? 'Protect PDF File' : 'Unlock PDF File'}
-                    </h1>
-                    <p className="text-muted-foreground text-lg max-w-lg mx-auto">
-                        {action === 'protect'
-                            ? 'Encrypt your document with AES-128 and choose what readers may do.'
-                            : 'Enter the password to save a copy without protection or restrictions.'}
-                    </p>
-                </div>
+                <p className="text-sm text-gray-600">
+                    {action === 'protect'
+                        ? 'Encrypt your document with AES-128 and choose what readers may do.'
+                        : 'Enter the password to save a copy without protection or restrictions.'}
+                </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-1 gap-8">
-                <Card className="p-8 border-none shadow-2xl bg-white backdrop-blur-xl rounded-3xl overflow-hidden relative ring-1 ring-slate-100">
-
-                    {/* Tabs for Action Selection */}
-                    <div className="absolute top-0 left-0 w-full p-4 flex justify-center z-10">
-                        <div className="inline-flex items-center p-1 bg-slate-100 rounded-full border border-slate-200">
-                            <button
-                                type="button"
-                                aria-pressed={action === 'protect'}
-                                disabled={isProcessing}
-                                onClick={() => changeAction('protect')}
-                                className={cn(
-                                    "px-8 py-2.5 rounded-full text-sm font-semibold transition-all duration-300",
-                                    action === 'protect'
-                                        ? "bg-white text-blue-600 shadow-sm ring-1 ring-black/5"
-                                        : "text-slate-500 hover:text-slate-700"
-                                )}
-                            >
-                                Protect
-                            </button>
-                            <button
-                                type="button"
-                                aria-pressed={action === 'unlock'}
-                                disabled={isProcessing}
-                                onClick={() => changeAction('unlock')}
-                                className={cn(
-                                    "px-8 py-2.5 rounded-full text-sm font-semibold transition-all duration-300",
-                                    action === 'unlock'
-                                        ? "bg-white text-orange-600 shadow-sm ring-1 ring-black/5"
-                                        : "text-slate-500 hover:text-slate-700"
-                                )}
-                            >
-                                Unlock
-                            </button>
+            <AnimatePresence mode="wait">
+                {!file ? (
+                    <motion.div
+                        key="upload"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                    >
+                        <div
+                            {...getRootProps()}
+                            className={cn(
+                                "dropzone flex cursor-pointer flex-col items-center gap-4 px-6 py-12 text-center",
+                                isDragActive && "border-primary bg-primary-50"
+                            )}
+                        >
+                            <input {...getInputProps()} />
+                            {action === 'protect' ? <ShieldCheck className="size-10 text-primary" weight="duotone"/> : <FileText className="size-10 text-primary" weight="duotone"/>}
+                            <div className="space-y-1">
+                                <h2 className="text-lg font-semibold text-ink">Drop your PDF here</h2>
+                                <p className="text-gray-600">Drag and drop your PDF file here, or click to browse from your computer</p>
+                            </div>
+                            <Button size="lg">
+                                <UploadSimple className="mr-2 size-5" weight="duotone"/>
+                                Select PDF file
+                            </Button>
                         </div>
-                    </div>
+                    </motion.div>
+                ) : (
+                    <motion.div
+                        key="file-ready"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="panel space-y-6 p-5 sm:p-6"
+                    >
+                        <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-4">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <FileIcon className="size-8 shrink-0 text-primary" weight="duotone"/>
+                                <div className="min-w-0">
+                                    <p className="truncate font-semibold text-ink">{file.name}</p>
+                                    <p className="font-mono text-xs text-gray-600">PDF, {formatSize(file.size)}</p>
+                                </div>
+                            </div>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Remove file"
+                                disabled={isProcessing}
+                                onClick={handleRemoveFile}
+                                className="shrink-0 text-gray-600 hover:bg-red-50 hover:text-red-600"
+                            >
+                                <X className="size-5" weight="duotone"/>
+                            </Button>
+                        </div>
 
-                    <div className="mt-16">
-                        <AnimatePresence mode="wait">
-                            {!file ? (
-                                <motion.div
-                                    key="upload"
-                                    initial={{ opacity: 0, scale: 0.95 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0, scale: 0.95 }}
-                                >
-                                    <div
-                                        {...getRootProps()}
-                                        className={cn(
-                                            "flex flex-col items-center justify-center p-16 text-center cursor-pointer transition-all duration-300 rounded-4xl border-2 border-dashed",
-                                            "bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-blue-400/50",
-                                            isDragActive && "border-blue-500 bg-blue-50/50 scale-[0.99]"
-                                        )}
-                                    >
-                                        <input {...getInputProps()} />
-                                        <div className={cn(
-                                            "w-24 h-24 mb-6 rounded-3xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-300",
-                                            action === 'protect' ? "bg-blue-100 text-blue-600" : "bg-orange-100 text-orange-600"
-                                        )}>
-                                            {action === 'protect' ? <ShieldCheck className="w-12 h-12"  weight="duotone"/> : <FileText className="w-12 h-12"  weight="duotone"/>}
-                                        </div>
-                                        <h3 className="text-2xl font-bold mb-3 text-slate-900">Drop your PDF here</h3>
-                                        <p className="text-slate-500 mb-8 max-w-xs mx-auto text-base font-medium">
-                                            Drag and drop your PDF file here, or click to browse from your computer
-                                        </p>
-                                        <Button
-                                            size="lg"
-                                            className={cn(
-                                                "rounded-full px-8 h-12 text-base shadow-lg hover:shadow-xl transition-all font-semibold",
-                                                action === 'protect' ? "bg-blue-600 hover:bg-blue-700" : "bg-orange-600 hover:bg-orange-700"
-                                            )}
-                                        >
-                                            <UploadSimple className="w-5 h-5 mr-2"  weight="duotone"/>
-                                            Select PDF File
-                                        </Button>
-                                    </div>
-                                </motion.div>
-                            ) : (
-                                <motion.div
-                                    key="file-ready"
-                                    variants={containerVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    exit="exit"
-                                    className="space-y-6"
-                                >
-                                    {/* File Preview Card */}
-                                    <div className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm group hover:border-blue-300 transition-all duration-300">
-                                        <div className="flex items-center space-x-5">
-                                            <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                                <FileIcon className="w-6 h-6" />
-                                            </div>
-                                            <div className="overflow-hidden">
-                                                <p className="font-semibold text-slate-900 truncate max-w-[200px] md:max-w-[300px]">{file.name}</p>
-                                                <div className="flex items-center space-x-2 text-xs text-slate-500 mt-1">
-                                                    <span className="bg-slate-200 px-2 py-0.5 rounded text-slate-700 font-medium uppercase tracking-wider">PDF</span>
-                                                    <span>•</span>
-                                                    <span>{formatSize(file.size)}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label="Remove file"
-                                            disabled={isProcessing}
-                                            onClick={handleRemoveFile}
-                                            className="text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
-                                        >
-                                            <X className="w-5 h-5"  weight="duotone"/>
-                                        </Button>
-                                    </div>
-
-                                    {/* Configuration Area */}
-                                    <form onSubmit={handleSubmit} className="max-w-md mx-auto">
+                                    <form onSubmit={handleSubmit} className="max-w-md">
                                     <fieldset disabled={isProcessing} className="space-y-6">
                                         <div className="space-y-2">
                                             <Label htmlFor="password">
-                                                {action === 'protect' ? 'Set Password' : 'Enter PDF Password'}
+                                                {action === 'protect' ? 'Set password' : 'Enter PDF password'}
                                             </Label>
                                             <div className="relative">
                                                 <Input
@@ -263,25 +201,25 @@ export function ProtectUnlockForm() {
                                                     aria-invalid={passwordProblem !== null}
                                                     aria-describedby="password-help"
                                                     placeholder={action === 'protect' ? "Enter a strong password" : "Leave empty if the file opens without one"}
-                                                    className="pr-10"
+                                                    className="pr-11"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowPassword(!showPassword)}
                                                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                                    className="absolute right-0 top-0 flex size-11 items-center justify-center text-gray-600 hover:text-ink"
                                                 >
                                                     {showPassword ? <EyeSlash className="w-4 h-4"  weight="duotone"/> : <Eye className="w-4 h-4"  weight="duotone"/>}
                                                 </button>
                                             </div>
-                                            <p id="password-help" aria-live="polite" className={cn("text-xs", passwordProblem ? "text-red-600" : "text-muted-foreground")}>
+                                            <p id="password-help" aria-live="polite" className={cn("text-xs", passwordProblem ? "text-red-600" : "text-gray-600")}>
                                                 {passwordProblem ?? (action === 'protect' ? 'Up to 32 characters. It cannot be recovered if you lose it.' : '')}
                                             </p>
                                         </div>
 
                                         {action === 'protect' && (
                                             <div className="space-y-2">
-                                                <Label htmlFor="ownerPassword" className="text-xs text-muted-foreground">Owner Password (Optional)</Label>
+                                                <Label htmlFor="ownerPassword" className="text-xs text-gray-600">Owner password (optional)</Label>
                                                 <Input
                                                     id="ownerPassword"
                                                     type="password"
@@ -298,8 +236,8 @@ export function ProtectUnlockForm() {
                                             <div className="space-y-4">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center space-x-2">
-                                                        <ShieldCheck className={cn("w-5 h-5", action === 'protect' ? "text-blue-600" : "text-orange-600")}  weight="duotone"/>
-                                                        <Label htmlFor="advanced" className="text-base font-semibold text-slate-900">Advanced Options</Label>
+                                                        <ShieldCheck className="size-5 text-primary"  weight="duotone"/>
+                                                        <Label htmlFor="advanced" className="text-base font-semibold text-gray-900">Advanced options</Label>
                                                     </div>
                                                     <Switch
                                                         id="advanced"
@@ -318,9 +256,9 @@ export function ProtectUnlockForm() {
                                                         >
                                                             <div className="space-y-2">
                                                                 <Label>Permissions</Label>
-                                                                <div className="grid grid-cols-2 gap-3">
+                                                                <div className="grid gap-x-3 sm:grid-cols-2">
                                                                     {PERMISSION_LABELS.map(({ key, label }) => (
-                                                                        <div key={key} className="flex items-center space-x-2">
+                                                                        <div key={key} className="flex min-h-11 items-center space-x-2">
                                                                             <Checkbox
                                                                                 id={`perm-${key}`}
                                                                                 checked={permissions[key]}
@@ -339,7 +277,7 @@ export function ProtectUnlockForm() {
 
                                         <Button
                                             type="submit"
-                                            className="w-full text-lg h-12 rounded-xl"
+                                            className="w-full h-12 text-base"
                                             disabled={!canSubmit}
                                         >
                                             {isProcessing ? 'Processing...' : (action === 'protect' ? 'Protect PDF' : 'Unlock PDF')}
@@ -351,25 +289,22 @@ export function ProtectUnlockForm() {
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 className="pt-4"
                                             >
-                                                <Button asChild className="w-full h-14 text-lg rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/20 transition-all duration-300">
+                                                <Button asChild variant="outline" className="h-12 w-full text-base">
                                                     <a href={result.url} download={result.name}>
                                                         <CheckCircle className="w-5 h-5 mr-2"  weight="duotone"/>
                                                         Download {action === 'protect' ? 'Protected' : 'Unlocked'} PDF
                                                     </a>
                                                 </Button>
-                                                <p className="text-center text-xs text-muted-foreground mt-3">
+                                                <p className="text-center text-xs text-gray-600 mt-3">
                                                     Your file is ready! Download it now.
                                                 </p>
                                             </motion.div>
                                         )}
                                     </fieldset>
                                     </form>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
-                </Card>
-            </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

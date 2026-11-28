@@ -60,41 +60,27 @@ export default function KeyframeAnimationGeneratorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              CSS Keyframe Animation Generator
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Build CSS @keyframes animations visually — define keyframes, pick easing, and copy
-              production-ready code instantly
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Tool Section */}
-      <section className="container mx-auto px-4 pb-8 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <KeyframeAnimationGeneratorClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
           <div className="grid lg:grid-cols-2 gap-12">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">CSS @keyframes Explained</h2>
+              <h2 className="text-xl font-semibold text-ink">CSS @keyframes Explained</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">@keyframes Rule</strong> | Defines the
+                  <strong className="text-ink">@keyframes Rule</strong> | Defines the
                   animation sequence by specifying CSS property values at specific points
                   (percentages) in the animation timeline. Use{' '}
                   <code className="text-gray-700 bg-gray-100 px-1 rounded">from</code> / 0% for the
@@ -103,12 +89,12 @@ export default function KeyframeAnimationGeneratorPage() {
                   end.
                 </p>
                 <p>
-                  <strong className="text-gray-800">animation Property</strong> | Attaches a
+                  <strong className="text-ink">animation Property</strong> | Attaches a
                   keyframe animation to an element with shorthand including name, duration, easing,
                   delay, iteration count, direction, and fill mode.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Transform Animations</strong> | Use{' '}
+                  <strong className="text-ink">Transform animations</strong> | Use{' '}
                   <code className="text-gray-700 bg-gray-100 px-1 rounded">transform</code> for
                   performant translate, rotate, scale, and skew effects that are GPU-accelerated.
                   Prefer{' '}
@@ -118,25 +104,25 @@ export default function KeyframeAnimationGeneratorPage() {
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
+              <h2 className="text-xl font-semibold text-ink">How to use</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Start with a Preset</strong> | Choose from 8
+                  <strong className="text-ink">Start with a preset</strong> | Choose from 8
                   built-in animation presets like Fade In, Bounce, Pulse, Spin, and more to get
                   started quickly. Each preset is fully editable.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Edit Keyframes</strong> | Add or remove
+                  <strong className="text-ink">Edit keyframes</strong> | Add or remove
                   keyframes and define CSS properties at each percentage point. Type any CSS
                   property name with autocomplete suggestions for common properties.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Live Preview</strong> | Watch your animation
+                  <strong className="text-ink">Live preview</strong> | Watch your animation
                   play in real time in the preview pane. Use Play/Pause and Restart controls to
                   inspect individual frames.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Copy &amp; Use</strong> | Click{' '}
+                  <strong className="text-ink">Copy &amp; use</strong> | Click{' '}
                   <strong>Copy CSS</strong> to get the generated{' '}
                   <code className="text-gray-700 bg-gray-100 px-1 rounded">@keyframes</code> block
                   and the{' '}

@@ -43,7 +43,7 @@ export function FileImport({ controller, className }: { controller: ReturnType<t
                     <select
                         value={sheetName}
                         onChange={(event) => selectSheet(event.target.value)}
-                        className="max-w-40 px-2 py-1 text-xs bg-white border border-gray-200 rounded-md"
+                        className="field max-w-40 py-1 text-xs"
                     >
                         {sheets.map((sheet) => (
                             <option key={sheet.name} value={sheet.name}>{sheet.name}</option>
@@ -55,7 +55,7 @@ export function FileImport({ controller, className }: { controller: ReturnType<t
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 className={cn(
-                    'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 rounded-md hover:bg-gray-100 transition-colors',
+                    'flex min-h-11 items-center gap-1.5 px-3 py-1 text-xs font-medium text-gray-600 hover:text-ink rounded-full hover:bg-washi-deep transition-colors',
                     className,
                 )}
             >

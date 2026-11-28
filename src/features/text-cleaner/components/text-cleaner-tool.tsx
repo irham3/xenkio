@@ -14,12 +14,12 @@ interface CleaningOption {
 }
 
 const CLEANING_OPTIONS: CleaningOption[] = [
-  { key: 'trimLines', label: 'Trim Lines', description: 'Remove leading & trailing spaces from each line' },
-  { key: 'multipleSpaces', label: 'Multiple Spaces', description: 'Collapse multiple spaces into one' },
-  { key: 'blankLines', label: 'Blank Lines', description: 'Remove empty or whitespace-only lines' },
-  { key: 'duplicateLines', label: 'Duplicate Lines', description: 'Remove consecutive duplicate lines' },
-  { key: 'trailingNewlines', label: 'Trailing Newlines', description: 'Remove extra newlines at the end' },
-  { key: 'tabs', label: 'Tabs to Spaces', description: 'Convert tab characters to spaces' },
+  { key: 'trimLines', label: 'Trim lines', description: 'Remove leading & trailing spaces from each line' },
+  { key: 'multipleSpaces', label: 'Multiple spaces', description: 'Collapse multiple spaces into one' },
+  { key: 'blankLines', label: 'Blank lines', description: 'Remove empty or whitespace-only lines' },
+  { key: 'duplicateLines', label: 'Duplicate lines', description: 'Remove consecutive duplicate lines' },
+  { key: 'trailingNewlines', label: 'Trailing newlines', description: 'Remove extra newlines at the end' },
+  { key: 'tabs', label: 'Tabs to spaces', description: 'Convert tab characters to spaces' },
 ];
 
 function countLines(text: string): number {
@@ -75,13 +75,13 @@ export function TextCleanerTool() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
-        {/* Cleaning Options */}
-        <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+      <div className="panel overflow-hidden">
+        {/* Cleaning options */}
+        <div className="border-b border-gray-200 p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
             <Sparkle className="w-4 h-4 text-gray-500"  weight="duotone"/>
-            <span className="text-sm font-semibold text-gray-800">
-              Cleaning Options
+            <span className="text-sm font-semibold text-ink">
+              Cleaning options
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -90,12 +90,8 @@ export function TextCleanerTool() {
                 key={option.key}
                 onClick={() => toggleOption(option.key)}
                 title={option.description}
-                className={cn(
-                  'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                  options[option.key]
-                    ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800'
-                )}
+                aria-pressed={options[option.key]}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
               >
                 {option.label}
               </button>
@@ -103,25 +99,20 @@ export function TextCleanerTool() {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-0">
+        <div className="grid lg:grid-cols-2">
           {/* Input Panel */}
-          <div className="p-5 border-b md:border-b-0 md:border-r border-gray-100">
-            <div className="flex items-center justify-between mb-3">
+          <div className="min-w-0 border-b border-gray-200 p-4 sm:p-5 lg:border-b-0 lg:border-r">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
               <label
                 htmlFor="cleaner-input"
-                className="text-sm font-semibold text-gray-800"
+                className="text-sm font-semibold text-ink"
               >
                 Input
               </label>
               <button
                 onClick={handleClear}
                 disabled={!input}
-                className={cn(
-                  'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                  input
-                    ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                    : 'text-gray-300 cursor-not-allowed'
-                )}
+                className="btn-secondary gap-1.5 px-4 text-sm"
               >
                 <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                 Clear
@@ -132,9 +123,9 @@ export function TextCleanerTool() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Paste your messy text here..."
-              className="w-full h-56 p-3 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all placeholder:text-gray-400 font-mono"
+              className="field h-64 resize-y text-sm leading-relaxed font-mono"
             />
-            <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
               <span>{input.length} characters</span>
               <span>{countWords(input)} words</span>
               <span>{countLines(input)} lines</span>
@@ -142,41 +133,29 @@ export function TextCleanerTool() {
             <button
               onClick={handleClean}
               disabled={!input.trim()}
-              className={cn(
-                'w-full mt-3 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200',
-                input.trim()
-                  ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
-                  : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-              )}
+              className="btn-primary mt-3 w-full text-sm"
             >
               <Play className="w-4 h-4"  weight="duotone"/>
-              Clean Text
+              Clean text
             </button>
           </div>
 
           {/* Output Panel */}
-          <div className="p-5 bg-gray-50/30">
-            <div className="flex items-center justify-between mb-3">
+          <div className="min-w-0 p-4 sm:p-5">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
               <label
                 htmlFor="cleaner-output"
-                className="text-sm font-semibold text-gray-800"
+                className="text-sm font-semibold text-ink"
               >
                 Output
-                <span className="ml-2 text-xs font-normal text-gray-400">
+                <span className="ml-2 text-xs font-normal text-gray-600">
                   Cleaned
                 </span>
               </label>
               <button
                 onClick={handleCopy}
                 disabled={!output}
-                className={cn(
-                  'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                  copied
-                    ? 'text-success-600 bg-success-50'
-                    : output
-                      ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                      : 'text-gray-300 cursor-not-allowed'
-                )}
+                className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
               >
                 {copied ? (
                   <Check className="w-3.5 h-3.5"  weight="duotone"/>
@@ -191,9 +170,9 @@ export function TextCleanerTool() {
               value={output}
               readOnly
               placeholder="Cleaned text will appear here..."
-              className="w-full h-56 p-3 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl resize-none focus:outline-none placeholder:text-gray-400 font-mono"
+              className="field h-64 resize-y text-sm leading-relaxed font-mono bg-washi"
             />
-            <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
               <span>{output.length} characters</span>
               <span>{countWords(output)} words</span>
               <span>{countLines(output)} lines</span>

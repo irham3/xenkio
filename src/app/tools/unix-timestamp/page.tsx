@@ -64,39 +64,27 @@ export default function UnixTimestampPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Unix Timestamp Converter
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Convert between Unix timestamps and human-readable dates instantly
-            </p>
-          </div>
-        </div>
-      </section>
+
 
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
         <UnixTimestampClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
+          <div className="grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">What is Unix Timestamp?</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">What is Unix Timestamp?</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Unix timestamp</strong> (also known as Epoch time or POSIX time)
+                  <strong className="text-ink">Unix timestamp</strong> (also known as Epoch time or POSIX time)
                   is a system for tracking time as a running total of seconds since the Unix Epoch |
                   January 1, 1970, at 00:00:00 UTC.
                 </p>
@@ -107,14 +95,14 @@ export default function UnixTimestampPage() {
               </div>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Seconds vs Milliseconds</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Seconds vs Milliseconds</h2>
               <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                 <p>
-                  <strong className="text-gray-800">Seconds (10 digits)</strong> | Standard Unix timestamp used
+                  <strong className="text-ink">Seconds (10 digits)</strong> | Standard Unix timestamp used
                   by most Unix systems, databases like MySQL and PostgreSQL, and backend systems.
                 </p>
                 <p>
-                  <strong className="text-gray-800">Milliseconds (13 digits)</strong> | Used by JavaScript
+                  <strong className="text-ink">Milliseconds (13 digits)</strong> | Used by JavaScript
                   (<code className="bg-gray-100 px-1 rounded">Date.now()</code>), Java, and many modern APIs
                   for higher precision.
                 </p>
@@ -123,40 +111,40 @@ export default function UnixTimestampPage() {
           </div>
 
           <div className="mt-12 pt-8 border-t border-gray-200">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">Common Use Cases</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-ink mb-6">Common Use Cases</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">Database Queries</h3>
+              <div className="panel p-5">
+                <h3 className="font-semibold text-ink mb-2">Database Queries</h3>
                 <p className="text-sm text-gray-600">
                   Convert timestamps from database records to readable dates for debugging and analysis.
                 </p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">API Development</h3>
+              <div className="panel p-5">
+                <h3 className="font-semibold text-ink mb-2">API Development</h3>
                 <p className="text-sm text-gray-600">
                   Generate timestamps for API requests and validate response timestamps.
                 </p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">Log Analysis</h3>
+              <div className="panel p-5">
+                <h3 className="font-semibold text-ink mb-2">Log Analysis</h3>
                 <p className="text-sm text-gray-600">
                   Decode timestamp values in server logs and application traces.
                 </p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">JWT Tokens</h3>
+              <div className="panel p-5">
+                <h3 className="font-semibold text-ink mb-2">JWT Tokens</h3>
                 <p className="text-sm text-gray-600">
                   Check expiration times (exp) and issued-at times (iat) in JSON Web Tokens.
                 </p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">Caching</h3>
+              <div className="panel p-5">
+                <h3 className="font-semibold text-ink mb-2">Caching</h3>
                 <p className="text-sm text-gray-600">
                   Calculate cache expiration times and verify TTL values.
                 </p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">Scheduling</h3>
+              <div className="panel p-5">
+                <h3 className="font-semibold text-ink mb-2">Scheduling</h3>
                 <p className="text-sm text-gray-600">
                   Plan cron jobs and scheduled tasks with precise timestamp values.
                 </p>

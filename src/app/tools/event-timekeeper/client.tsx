@@ -98,7 +98,7 @@ export function EventTimekeeperClient() {
                 <div className="flex justify-center">
                     <button
                         onClick={toggleFocusMode}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-500 border border-gray-200 rounded-lg hover:text-primary-600 hover:border-primary-300 transition-colors bg-white"
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:text-primary-600 hover:border-primary-300 transition-colors bg-white"
                     >
                         <ArrowsOut className="w-4 h-4"  weight="duotone"/>
                         Presenter Focus Mode
@@ -110,9 +110,9 @@ export function EventTimekeeperClient() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Schedule */}
                 <div className="lg:col-span-8">
-                    <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                    <div className="panel p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                            <h2 className="text-base font-semibold text-gray-800 flex items-center gap-2">
+                            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
                                 <CalendarBlank className="w-4 h-4 text-primary-500"  weight="duotone"/>
                                 Schedule
                             </h2>
@@ -136,7 +136,7 @@ export function EventTimekeeperClient() {
 
                 {/* Settings */}
                 <div className="lg:col-span-4">
-                    <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                    <div className="panel p-5">
                         <TimekeeperSettings
                             config={config}
                             onChange={updateConfig}

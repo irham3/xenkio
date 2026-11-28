@@ -61,10 +61,10 @@ export function PdfViewer({
                                     aria-pressed={editingStampId === stamp.id}
                                     title="Edit content"
                                     className={cn(
-                                        'block rounded-full border p-1 shadow-md transition-colors',
+                                        'relative block rounded-full border p-1.5 shadow-medium transition-colors after:absolute after:-inset-2',
                                         editingStampId === stamp.id
-                                            ? 'border-primary-500 bg-primary-500 text-white'
-                                            : 'border-gray-200 bg-white hover:bg-blue-50 hover:text-blue-500'
+                                            ? 'border-primary bg-primary text-white'
+                                            : 'border-gray-200 bg-white hover:bg-primary-50 hover:text-primary'
                                     )}
                                     onClick={() => onEditStamp(stamp.id)}
                                 >
@@ -91,15 +91,15 @@ export function PdfViewer({
                                 aria-label={`Go to page ${i + 1}`}
                                 aria-current={i === currentPageIndex ? 'page' : undefined}
                                 className={cn(
-                                    'relative flex-shrink-0 w-16 h-20 border-2 rounded overflow-hidden bg-white transition-all',
+                                    'relative flex-shrink-0 w-16 h-20 border-2 rounded overflow-hidden bg-white transition-colors',
                                     i === currentPageIndex
-                                        ? 'border-primary-500 shadow-md'
+                                        ? 'border-primary'
                                         : 'border-gray-200 hover:border-gray-400'
                                 )}
                             >
                                 <PageCanvas doc={pdf.doc} pageIndex={i} className="object-contain" />
                                 {pageStampCount > 0 && (
-                                    <span className="absolute top-0.5 right-0.5 bg-primary-500 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                                    <span className="absolute top-0.5 right-0.5 bg-primary text-white text-xs font-semibold rounded-full w-4 h-4 flex items-center justify-center">
                                         {pageStampCount}
                                     </span>
                                 )}

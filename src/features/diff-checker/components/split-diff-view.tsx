@@ -28,7 +28,7 @@ export function SplitDiffView({ changes }: SplitDiffViewProps) {
             {/* Left (Original) */}
             <div className="space-y-2">
                 <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
-                    <span className="w-2 h-2 rounded-full bg-error-400"></span>
+                    <span className="w-2 h-2 rounded-full bg-red-400"></span>
                     Original
                 </div>
                 <div className="font-mono text-[13px] leading-relaxed bg-gray-50 rounded-xl border border-gray-200 p-4 overflow-x-auto min-h-25">
@@ -37,7 +37,7 @@ export function SplitDiffView({ changes }: SplitDiffViewProps) {
                             <span
                                 key={index}
                                 className={cn(
-                                    item.type === 'removed' && "bg-error-100 text-error-800 px-0.5 rounded",
+                                    item.type === 'removed' && "bg-red-100 text-red-800 px-0.5 rounded",
                                     item.type === 'unchanged' && "text-gray-700"
                                 )}
                             >
@@ -51,7 +51,7 @@ export function SplitDiffView({ changes }: SplitDiffViewProps) {
             {/* Right (Modified) */}
             <div className="space-y-2">
                 <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
-                    <span className="w-2 h-2 rounded-full bg-success-400"></span>
+                    <span className="w-2 h-2 rounded-full bg-green-400"></span>
                     Modified
                 </div>
                 <div className="font-mono text-[13px] leading-relaxed bg-gray-50 rounded-xl border border-gray-200 p-4 overflow-x-auto min-h-25">
@@ -60,7 +60,7 @@ export function SplitDiffView({ changes }: SplitDiffViewProps) {
                             <span
                                 key={index}
                                 className={cn(
-                                    item.type === 'added' && "bg-success-100 text-success-800 px-0.5 rounded",
+                                    item.type === 'added' && "bg-success-100 text-green-800 px-0.5 rounded",
                                     item.type === 'unchanged' && "text-gray-700"
                                 )}
                             >

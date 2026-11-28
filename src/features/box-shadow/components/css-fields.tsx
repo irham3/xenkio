@@ -33,7 +33,7 @@ export function ColorField({ label, value, onChange, size = 'md', inputClassName
 
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <div className="relative shrink-0 rounded-md focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-1">
+      <div className="relative shrink-0 rounded-md focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-1">
         <div
           className={cn('rounded-md border border-gray-200', swatchSize)}
           style={{ backgroundColor: value }}

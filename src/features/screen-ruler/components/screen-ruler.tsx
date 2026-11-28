@@ -212,7 +212,7 @@ function RulerStrip({
     return (
         <div
             className={cn(
-                'relative bg-white text-[10px] font-medium text-gray-500 select-none',
+                'relative bg-white text-xs font-medium text-gray-600 select-none',
                 orientation === 'horizontal' ? 'h-7 border-b border-gray-200' : 'w-9 border-r border-gray-200',
             )}
             style={{
@@ -227,7 +227,7 @@ function RulerStrip({
                 return (
                     <div
                         key={mark}
-                        className="absolute text-gray-500"
+                        className="absolute text-gray-600"
                         style={
                             orientation === 'horizontal'
                                 ? { left: offset, top: 0, height: 28 }
@@ -270,12 +270,12 @@ function EmptyState({
         <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
             <div className="p-8 md:p-12 flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mb-5">
-                    <Ruler className="w-8 h-8 text-primary-600" weight="duotone" />
+                    <Ruler className="w-8 h-8 text-primary" weight="duotone" />
                 </div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-1">
-                    Measure a Screen Object
+                <h2 className="text-lg font-semibold text-ink mb-1">
+                    Measure a screen object
                 </h2>
-                <p className="text-sm text-gray-500 mb-8 max-w-md">
+                <p className="text-sm text-gray-600 mb-8 max-w-md">
                     Capture a screen, upload an image, or paste a screenshot. The ruler workspace runs locally in your browser.
                 </p>
 
@@ -296,11 +296,11 @@ function EmptyState({
                         className="flex-1 gap-2"
                     >
                         <UploadSimple className="w-4 h-4" weight="duotone" />
-                        Upload Image
+                        Upload image
                     </Button>
                 </div>
 
-                <p className="text-xs text-gray-400 mt-5">
+                <p className="text-xs text-gray-600 mt-5">
                     Paste from clipboard with Ctrl+V or Command+V.
                 </p>
             </div>
@@ -326,9 +326,9 @@ function ToolButton({
             title={label}
             aria-pressed={active}
             className={cn(
-                'h-10 px-3 rounded-lg border inline-flex items-center gap-2 text-sm font-medium transition-colors',
+                'h-11 px-3 rounded-lg border inline-flex items-center gap-2 text-sm font-medium transition-colors',
                 active
-                    ? 'border-primary-300 bg-primary-50 text-primary-700'
+                    ? 'border-primary-300 bg-primary-50 text-primary-800'
                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:border-gray-300',
             )}
         >
@@ -956,8 +956,8 @@ export function ScreenRuler() {
                     <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-4">
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <h2 className="font-semibold text-gray-900">Workspace</h2>
-                                <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
+                                <h2 className="font-semibold text-ink">Workspace</h2>
+                                <p className="text-xs text-gray-600 mt-0.5 line-clamp-1">
                                     {imageInfo.name}
                                 </p>
                             </div>
@@ -975,14 +975,14 @@ export function ScreenRuler() {
 
                         <div className="grid grid-cols-2 gap-2 text-sm">
                             <div className="rounded-lg bg-gray-50 p-3">
-                                <p className="text-xs text-gray-500">Image</p>
-                                <p className="font-mono text-gray-900 mt-1">
+                                <p className="text-xs text-gray-600">Image</p>
+                                <p className="font-mono text-ink mt-1">
                                     {imageInfo.width} x {imageInfo.height}
                                 </p>
                             </div>
                             <div className="rounded-lg bg-gray-50 p-3">
-                                <p className="text-xs text-gray-500">Pointer</p>
-                                <p className="font-mono text-gray-900 mt-1">
+                                <p className="text-xs text-gray-600">Pointer</p>
+                                <p className="font-mono text-ink mt-1">
                                     {cursorPoint
                                         ? `${Math.round(cursorPoint.x)}, ${Math.round(cursorPoint.y)}`
                                         : '0, 0'}
@@ -992,10 +992,10 @@ export function ScreenRuler() {
 
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                <Label className="text-xs font-semibold text-gray-600">
                                     Zoom
                                 </Label>
-                                <span className="text-xs font-mono text-gray-500">
+                                <span className="text-xs font-mono text-gray-600">
                                     {Math.round(zoom * 100)}%
                                 </span>
                             </div>
@@ -1005,7 +1005,7 @@ export function ScreenRuler() {
                                     title="Zoom out"
                                     aria-label="Zoom out"
                                     onClick={() => setZoom((value) => Math.max(ZOOM_MIN, Number((value - 0.1).toFixed(2))))}
-                                    className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
+                                    className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
                                 >
                                     <MagnifyingGlassMinus className="w-4 h-4" weight="duotone" />
                                 </button>
@@ -1021,7 +1021,7 @@ export function ScreenRuler() {
                                     title="Zoom in"
                                     aria-label="Zoom in"
                                     onClick={() => setZoom((value) => Math.min(ZOOM_MAX, Number((value + 0.1).toFixed(2))))}
-                                    className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
+                                    className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
                                 >
                                     <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
                                 </button>
@@ -1031,13 +1031,13 @@ export function ScreenRuler() {
 
                     <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-4">
                         <div className="flex items-center gap-2">
-                            <CrosshairSimple className="w-5 h-5 text-primary-600" weight="duotone" />
-                            <h2 className="font-semibold text-gray-900">Calibration</h2>
+                            <CrosshairSimple className="w-5 h-5 text-primary" weight="duotone" />
+                            <h2 className="font-semibold text-ink">Calibration</h2>
                         </div>
 
                         <div className="grid grid-cols-[1fr_88px] gap-2">
                             <div className="space-y-2">
-                                <Label htmlFor="known-distance" className="text-xs text-gray-500">
+                                <Label htmlFor="known-distance" className="text-xs text-gray-600">
                                     Known distance
                                 </Label>
                                 <Input
@@ -1050,7 +1050,7 @@ export function ScreenRuler() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="unit" className="text-xs text-gray-500">
+                                <Label htmlFor="unit" className="text-xs text-gray-600">
                                     Unit
                                 </Label>
                                 <select
@@ -1059,7 +1059,7 @@ export function ScreenRuler() {
                                     onChange={(event) => {
                                         if (isCalibrationUnit(event.target.value)) setUnit(event.target.value);
                                     }}
-                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    className="field w-full border-input bg-background text-sm"
                                 >
                                     <option value="mm">mm</option>
                                     <option value="cm">cm</option>
@@ -1072,11 +1072,11 @@ export function ScreenRuler() {
                             {calibrationReference ? (
                                 <div className="space-y-1">
                                     <p>
-                                        Reference: <span className="font-mono text-gray-900">{formatPixels(calibrationReference.pixels)}</span>
+                                        Reference: <span className="font-mono text-ink">{formatPixels(calibrationReference.pixels)}</span>
                                     </p>
                                     <p>
                                         Scale:{' '}
-                                        <span className="font-mono text-gray-900">
+                                        <span className="font-mono text-ink">
                                             {unitPerPixel ? `${formatNumber(unitPerPixel)} ${unit}/px` : 'Enter a distance above 0'}
                                         </span>
                                     </p>
@@ -1090,16 +1090,16 @@ export function ScreenRuler() {
                     <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Ruler className="w-5 h-5 text-primary-600" weight="duotone" />
-                                <h2 className="font-semibold text-gray-900">Measurements</h2>
+                                <Ruler className="w-5 h-5 text-primary" weight="duotone" />
+                                <h2 className="font-semibold text-ink">Measurements</h2>
                             </div>
-                            <span className="text-xs font-mono text-gray-500">
+                            <span className="text-xs font-mono text-gray-600">
                                 {measurements.length}
                             </span>
                         </div>
 
                         {measurements.length === 0 ? (
-                            <div className="rounded-lg border border-dashed border-gray-200 p-4 text-sm text-gray-500 text-center">
+                            <div className="rounded-lg border border-dashed border-gray-200 p-4 text-sm text-gray-600 text-center">
                                 No measurements yet.
                             </div>
                         ) : (
@@ -1117,17 +1117,17 @@ export function ScreenRuler() {
                                             />
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
-                                                    <p className="text-sm font-semibold text-gray-900">
+                                                    <p className="text-sm font-semibold text-ink">
                                                         M{measurement.id}
                                                     </p>
-                                                    <span className="text-[10px] uppercase tracking-wide text-gray-400">
+                                                    <span className="text-xs text-gray-600">
                                                         {measurement.shape}
                                                     </span>
                                                 </div>
-                                                <p className="text-sm font-mono text-gray-800 mt-1">
+                                                <p className="text-sm font-mono text-ink mt-1">
                                                     {details.primary}
                                                 </p>
-                                                <p className="text-xs text-gray-500 mt-0.5">
+                                                <p className="text-xs text-gray-600 mt-0.5">
                                                     {details.secondary}
                                                 </p>
                                             </div>
@@ -1136,7 +1136,7 @@ export function ScreenRuler() {
                                                 title="Delete measurement"
                                     aria-label="Delete measurement"
                                                 onClick={() => removeMeasurement(measurement.id)}
-                                                className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-100"
+                                                className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:text-red-600 hover:bg-red-50 hover:border-red-100"
                                             >
                                                 <Trash className="w-4 h-4" weight="duotone" />
                                             </button>

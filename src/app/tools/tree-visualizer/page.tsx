@@ -6,9 +6,9 @@ import TreeVisualizerClient from './client';
 const slug = 'tree-visualizer';
 
 export const metadata: Metadata = {
-    title: 'Tree Visualizer | Binary Tree and BST Traversal Animation',
+    title: 'Binary Tree and BST Visualizer',
     description:
-        'Online interactive Tree Visualizer: build binary trees from arrays, visualize BST insertions, and watch step-by-step traversal animations (inorder, preorder, postorder, BFS).',
+        'Build binary trees from arrays, insert into a binary search tree and watch inorder, preorder, postorder and breadth-first traversals.',
     keywords: [
         'tree visualizer',
         'binary tree visualizer',
@@ -67,20 +67,12 @@ export default function TreeVisualizerPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-7xl">
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            <div className="text-center mb-12">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Tree Visualizer
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Build and animate binary trees instantly. See how data structures work with interactive step-by-step traversal visualizations. No account required.
-                </p>
-            </div>
 
             <TreeVisualizerClient />
         </div>

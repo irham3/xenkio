@@ -26,15 +26,15 @@ const STATUS_CLASS_STYLES: Record<
     '1xx': {
         bg: 'bg-primary-50',
         border: 'border-primary-200',
-        text: 'text-primary-700',
-        badge: 'bg-primary-100 text-primary-700',
+        text: 'text-primary-800',
+        badge: 'bg-primary-100 text-primary-800',
         label: 'Informational',
     },
     '2xx': {
-        bg: 'bg-green-50',
-        border: 'border-green-200',
-        text: 'text-green-700',
-        badge: 'bg-green-100 text-green-700',
+        bg: 'bg-success-50',
+        border: 'border-success-100',
+        text: 'text-success-700',
+        badge: 'bg-success-100 text-success-700',
         label: 'Success',
     },
     '3xx': {
@@ -52,10 +52,10 @@ const STATUS_CLASS_STYLES: Record<
         label: 'Client Error',
     },
     '5xx': {
-        bg: 'bg-purple-50',
-        border: 'border-purple-200',
-        text: 'text-purple-700',
-        badge: 'bg-purple-100 text-purple-700',
+        bg: 'bg-washi-deep',
+        border: 'border-gray-300',
+        text: 'text-ink',
+        badge: 'bg-gray-200 text-ink',
         label: 'Server Error',
     },
 };
@@ -135,14 +135,14 @@ export function HttpStatusCheckerTool() {
 
     return (
         <div className="space-y-6">
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
+            <div className="panel overflow-hidden">
                 <div className="p-6 md:p-8 space-y-5">
                     <div className="space-y-2">
-                        <label htmlFor="status-url" className="text-sm font-semibold text-gray-700">URL to Check</label>
+                        <label htmlFor="status-url" className="text-sm font-semibold text-gray-700">URL to check</label>
                         <div className="relative flex flex-col sm:flex-row gap-3">
                             <div className="relative flex-1">
                                 <Globe
-                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
                                     weight="duotone"
                                 />
                                 <input
@@ -155,13 +155,13 @@ export function HttpStatusCheckerTool() {
                                     placeholder="e.g. https://example.com"
                                     autoComplete="off"
                                     spellCheck={false}
-                                    className="w-full pl-10 pr-4 py-3 text-sm font-mono border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all bg-gray-50 focus:bg-white placeholder:text-gray-400"
+                                    className="field w-full pl-10 pr-4 text-sm font-mono"
                                 />
                             </div>
                             <Button
                                 onClick={handleCheck}
                                 disabled={isLoading || !inputValue.trim()}
-                                className="gap-2 px-6 bg-primary-600 hover:bg-primary-700 text-white shrink-0"
+                                className="gap-2 px-6 bg-ink hover:bg-primary-900 text-white shrink-0"
                             >
                                 {isLoading ? (
                                     <span className="flex items-center gap-2">
@@ -179,7 +179,7 @@ export function HttpStatusCheckerTool() {
                     </div>
 
                     <fieldset className="space-y-2">
-                        <legend className="text-sm font-semibold text-gray-700 mb-2">Check Method</legend>
+                        <legend className="text-sm font-semibold text-gray-700 mb-2">Check method</legend>
                         <div className="flex flex-wrap gap-2">
                             {(['public', 'browser'] as const).map((option) => (
                                 <button
@@ -188,22 +188,22 @@ export function HttpStatusCheckerTool() {
                                     onClick={() => setMethod(option)}
                                     aria-pressed={method === option}
                                     className={cn(
-                                        'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all',
+                                        'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors',
                                         method === option
-                                            ? 'bg-primary-600 text-white border-primary-600'
-                                            : 'bg-white text-gray-600 border-gray-200 hover:border-primary-400 hover:text-primary-600'
+                                            ? 'bg-ink text-white border-ink'
+                                            : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink'
                                     )}
                                 >
                                     {METHODS[option].label}
                                 </button>
                             ))}
                         </div>
-                        <p className="text-xs text-gray-500">{METHODS[method].disclosure}</p>
+                        <p className="text-xs text-gray-600">{METHODS[method].disclosure}</p>
                     </fieldset>
 
                     <div className="space-y-2">
-                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                            Quick Examples
+                        <p className="text-xs font-semibold text-gray-600">
+                            Quick examples
                         </p>
                         <div className="flex flex-wrap gap-2">
                             {QUICK_EXAMPLES.map((url) => (
@@ -212,7 +212,7 @@ export function HttpStatusCheckerTool() {
                                     type="button"
                                     onClick={() => handleQuickExample(url)}
                                     disabled={isLoading}
-                                    className="px-3 py-1.5 text-xs font-mono rounded-lg border border-gray-200 bg-white text-gray-600 hover:border-primary-400 hover:text-primary-600 transition-all disabled:opacity-50"
+                                    className="px-3 py-1.5 text-xs font-mono rounded-lg border border-gray-200 bg-white text-gray-600 hover:border-primary-400 hover:text-primary transition-colors disabled:opacity-50"
                                 >
                                     {url}
                                 </button>
@@ -223,7 +223,7 @@ export function HttpStatusCheckerTool() {
             </div>
 
             {isLoading && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-soft p-6 md:p-8 space-y-6 animate-pulse">
+                <div className="panel p-6 md:p-8 space-y-6 animate-pulse">
                     <div className="flex items-center gap-6">
                         <div className="w-24 h-24 rounded-2xl bg-gray-100" />
                         <div className="space-y-3 flex-1">
@@ -240,21 +240,20 @@ export function HttpStatusCheckerTool() {
             )}
 
             {hasError && !isLoading && (
-                <div role="alert" className="bg-white rounded-2xl border border-red-200 shadow-soft p-6 md:p-8">
+                <div role="alert" className="panel border-red-200 p-6 md:p-8">
                     <div className="flex flex-col items-center gap-4 text-center py-4">
                         <Warning className="w-10 h-10 text-red-400" weight="duotone" />
                         <div className="space-y-1">
-                            <p className="text-sm font-semibold text-red-700">Check Failed</p>
-                            <p className="text-sm text-gray-500 max-w-md">{state.error}</p>
+                            <p className="text-sm font-semibold text-red-700">Check failed</p>
+                            <p className="text-sm text-gray-600 max-w-md">{state.error}</p>
                         </div>
                         <Button
                             onClick={handleReset}
                             variant="outline"
-                            size="sm"
                             className="gap-2 border-gray-200 hover:bg-gray-50"
                         >
                             <ArrowsClockwise className="w-3.5 h-3.5" weight="duotone" />
-                            Try Again
+                            Try again
                         </Button>
                     </div>
                 </div>
@@ -264,7 +263,7 @@ export function HttpStatusCheckerTool() {
                 <div className="space-y-4">
                     <div
                         className={cn(
-                            'bg-white rounded-2xl border shadow-soft overflow-hidden',
+                            'panel overflow-hidden',
                             styles.border
                         )}
                     >
@@ -272,7 +271,7 @@ export function HttpStatusCheckerTool() {
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
                                 <div
                                     className={cn(
-                                        'flex-shrink-0 w-24 h-24 rounded-2xl flex items-center justify-center font-black text-3xl font-mono border',
+                                        'flex-shrink-0 w-24 h-24 rounded-2xl flex items-center justify-center font-semibold text-3xl font-mono border',
                                         styles.bg,
                                         styles.text,
                                         styles.border
@@ -295,10 +294,10 @@ export function HttpStatusCheckerTool() {
                                             {METHODS[result.checkedVia].label}
                                         </span>
                                     </div>
-                                    <h2 className={cn('text-2xl font-bold', styles.text)}>
+                                    <h2 className={cn('text-2xl font-semibold', styles.text)}>
                                         {result.statusCode} {result.statusText}
                                     </h2>
-                                    <p className="text-sm text-gray-500 font-mono break-all">
+                                    <p className="text-sm text-gray-600 font-mono break-all">
                                         {result.url}
                                     </p>
                                 </div>
@@ -307,55 +306,55 @@ export function HttpStatusCheckerTool() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2 shadow-sm">
-                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                                <FileText className="w-3.5 h-3.5 text-primary-500" weight="duotone" />
+                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
+                                <FileText className="w-3.5 h-3.5 text-primary" weight="duotone" />
                                 Content-Type
                             </div>
-                            <p className="font-semibold text-gray-900 text-sm leading-snug font-mono break-all">
+                            <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
                                 {result.contentType ?? '-'}
                             </p>
                         </div>
 
-                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2 shadow-sm">
-                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                                <Clock className="w-3.5 h-3.5 text-primary-500" weight="duotone" />
-                                Response Time
+                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
+                                <Clock className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                                Response time
                             </div>
-                            <p className="font-semibold text-gray-900 text-sm leading-snug font-mono">
+                            <p className="font-semibold text-ink text-sm leading-snug font-mono">
                                 {result.responseTime !== null ? `${result.responseTime} ms` : '-'}
                             </p>
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-gray-600">
                                 {result.checkedVia === 'browser'
                                     ? 'Measured in your browser'
                                     : 'Measured by redirectcheck.org'}
                             </p>
                         </div>
 
-                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2 shadow-sm">
-                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                                 <ArrowSquareOut
-                                    className="w-3.5 h-3.5 text-primary-500"
+                                    className="w-3.5 h-3.5 text-primary"
                                     weight="duotone"
                                 />
                                 Final URL
                             </div>
-                            <p className="font-semibold text-gray-900 text-sm leading-snug font-mono break-all">
+                            <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
                                 {result.finalUrl !== result.url ? (
                                     <span title="URL after redirects">{result.finalUrl}</span>
                                 ) : (
-                                    <span className="text-gray-500">No redirect</span>
+                                    <span className="text-gray-600">No redirect</span>
                                 )}
                             </p>
                         </div>
                     </div>
 
                     {result.redirects.length > 0 && (
-                        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div className="panel overflow-hidden">
                             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
-                                <GitBranch className="w-4 h-4 text-primary-500" weight="duotone" />
-                                <h3 className="text-sm font-semibold text-gray-900">
-                                    Redirect Chain
+                                <GitBranch className="w-4 h-4 text-primary" weight="duotone" />
+                                <h3 className="text-sm font-semibold text-ink">
+                                    Redirect chain
                                 </h3>
                             </div>
                             <div className="divide-y divide-gray-100">
@@ -366,16 +365,16 @@ export function HttpStatusCheckerTool() {
                                                 {redirect.statusCode ?? '-'} {redirect.type}
                                             </span>
                                             {redirect.duration !== null && (
-                                                <span className="text-xs text-gray-500 font-mono">
+                                                <span className="text-xs text-gray-600 font-mono">
                                                     {redirect.duration} ms
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-xs text-gray-500 font-mono break-all">
+                                        <p className="text-xs text-gray-600 font-mono break-all">
                                             {redirect.from}
                                         </p>
                                         {redirect.to && (
-                                            <p className="text-xs text-gray-900 font-mono break-all">
+                                            <p className="text-xs text-ink font-mono break-all">
                                                 {redirect.to}
                                             </p>
                                         )}
@@ -385,13 +384,13 @@ export function HttpStatusCheckerTool() {
                         </div>
                     )}
 
-                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div className="panel overflow-hidden">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
                             <div>
-                                <h3 className="text-sm font-semibold text-gray-900">
-                                    Response Headers
+                                <h3 className="text-sm font-semibold text-ink">
+                                    Response headers
                                 </h3>
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-gray-600 mt-1">
                                     {result.headers.length} header
                                     {result.headers.length === 1 ? '' : 's'} available
                                 </p>
@@ -400,7 +399,6 @@ export function HttpStatusCheckerTool() {
                                 onClick={handleCopyHeaders}
                                 disabled={!headersText}
                                 variant="outline"
-                                size="sm"
                                 className="gap-2 border-gray-200 hover:bg-gray-50"
                             >
                                 {copiedHeaders ? (
@@ -424,10 +422,10 @@ export function HttpStatusCheckerTool() {
                                     <tbody className="divide-y divide-gray-100">
                                         {result.headers.map((header, index) => (
                                             <tr key={`${header.name}-${index}`} className="align-top">
-                                                <th className="w-44 px-5 py-3 text-left font-mono text-xs font-semibold text-gray-500 bg-gray-50">
+                                                <th className="w-44 px-5 py-3 text-left font-mono text-xs font-semibold text-gray-600 bg-gray-50">
                                                     {header.name}
                                                 </th>
-                                                <td className="px-5 py-3 font-mono text-xs text-gray-800 break-all">
+                                                <td className="px-5 py-3 font-mono text-xs text-ink break-all">
                                                     {header.value}
                                                 </td>
                                             </tr>
@@ -436,7 +434,7 @@ export function HttpStatusCheckerTool() {
                                 </table>
                             </div>
                         ) : (
-                            <div className="px-5 py-8 text-center text-sm text-gray-500">
+                            <div className="px-5 py-8 text-center text-sm text-gray-600">
                                 No response headers were exposed for this check.
                             </div>
                         )}
@@ -463,11 +461,10 @@ export function HttpStatusCheckerTool() {
                         <Button
                             onClick={handleReset}
                             variant="outline"
-                            size="sm"
                             className="gap-2 border-gray-200 hover:bg-gray-50"
                         >
                             <ArrowsClockwise className="w-3.5 h-3.5" weight="duotone" />
-                            Check Another URL
+                            Check another URL
                         </Button>
                     </div>
                 </div>

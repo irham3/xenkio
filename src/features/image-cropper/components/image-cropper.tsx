@@ -194,36 +194,34 @@ export default function ImageCropper() {
 
     if (!imgSrc) {
         return (
-            <div className="w-full max-w-4xl mx-auto">
+            <div className="w-full max-w-3xl mx-auto">
                 <div
                     {...getRootProps()}
                     className={cn(
-                        "relative border-2 border-dashed rounded-2xl p-16 transition-all duration-300 cursor-pointer",
-                        isDragActive
-                            ? "border-primary-500 bg-primary-50"
-                            : "border-gray-300 hover:border-primary-400 hover:bg-gray-50"
+                        "dropzone cursor-pointer p-8 sm:p-16",
+                        isDragActive && "border-primary bg-primary-50"
                     )}
                 >
                     <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center text-center space-y-6">
+                    <div className="flex flex-col items-center justify-center gap-4 text-center">
                         <div className={cn(
-                            "w-20 h-20 rounded-2xl flex items-center justify-center transition-all",
-                            isDragActive ? "bg-primary-100" : "bg-gray-100"
+                            "w-20 h-20 rounded-2xl flex items-center justify-center transition",
+                            "bg-primary-50"
                         )}>
                             <UploadSimple className={cn(
                                 "w-10 h-10 transition-colors",
-                                isDragActive ? "text-primary-600" : "text-gray-400"
+                                "text-primary-600"
                             )}  weight="duotone"/>
                         </div>
                         <div className="space-y-2">
-                            <p className="text-xl font-semibold text-gray-900">
+                            <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? "Drop your image here" : "Select an image to crop"}
                             </p>
-                            <p className="text-gray-500">
+                            <p className="text-gray-600">
                                 or drag and drop image file here
                             </p>
                         </div>
-                        <Button size="lg" className="mt-4 pointer-events-none">
+                        <Button size="lg" className="pointer-events-none">
                             <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
                             Select Image
                         </Button>
@@ -234,13 +232,13 @@ export default function ImageCropper() {
     }
 
     return (
-        <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-4">
             {/* Editor Area */}
-            <div className="lg:col-span-3 space-y-4">
+            <div className="min-w-0 lg:col-span-3 space-y-4">
                 <div
-                    className="relative min-h-[500px] bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl flex items-center justify-center overflow-hidden"
+                    className="relative min-h-80 lg:min-h-125 bg-ink rounded-2xl flex items-center justify-center overflow-hidden"
                 >
-                    <div className="relative w-full h-full p-8 flex items-center justify-center">
+                    <div className="relative w-full h-full p-4 sm:p-8 flex items-center justify-center">
                         <ReactCrop
                             crop={crop}
                             onChange={(_, percentCrop) => setCrop(percentCrop)}
@@ -259,7 +257,7 @@ export default function ImageCropper() {
                                 loading="eager"
                                 style={{ transform: `scale(${scale}) rotate(${rotate}deg)` }}
                                 onLoad={onImageLoad}
-                                className="w-auto h-auto max-w-full max-h-[600px] object-contain shadow-lg rounded-sm"
+                                className="w-auto h-auto max-w-full max-h-[600px] object-contain shadow-medium rounded-sm"
                             />
                         </ReactCrop>
                     </div>
@@ -267,17 +265,17 @@ export default function ImageCropper() {
             </div>
 
             {/* Sidebar Controls */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-5 sticky top-6 h-fit lg:col-span-1">
-                <div className="flex items-center gap-2 pb-4 border-b border-gray-100">
+            <div className="panel p-5 space-y-5 h-fit lg:col-span-1 lg:sticky lg:top-24">
+                <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
                     <Sliders className="w-5 h-5 text-primary-600"  weight="duotone"/>
-                    <h2 className="font-semibold">Settings</h2>
+                    <h2 className="font-semibold text-ink">Settings</h2>
 
                     {imgSrc && (
                         <Button
                             variant="ghost"
                             size="icon"
                             onClick={reset}
-                            className="ml-auto h-6 w-6 text-gray-400 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                            className="ml-auto h-11 w-11 text-gray-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                             title="Reset all"
                             aria-label="Remove image and reset"
                         >
@@ -289,8 +287,8 @@ export default function ImageCropper() {
                 {/* PREVIEW CARD */}
                 {!!completedCrop && (
                     <div className="space-y-2">
-                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Preview</Label>
-                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-100 flex flex-col items-center justify-center space-y-2">
+                        <Label className="text-xs font-semibold text-gray-600">Preview</Label>
+                        <div className="bg-washi rounded-xl p-4 flex flex-col items-center justify-center space-y-2">
                             <canvas
                                 ref={previewCanvasRef}
                                 className="border border-gray-200 border-dashed rounded-lg object-contain max-h-[150px] max-w-full bg-[url('/transparent-grid.svg')]"
@@ -300,7 +298,7 @@ export default function ImageCropper() {
                                 }}
                                 aria-label="Crop preview"
                             />
-                            <p className="text-[10px] text-gray-400 font-mono">
+                            <p className="text-xs text-gray-600 font-mono">
                                 {completedCrop
                                     ? `${Math.floor(completedCrop.width * pixelScale.x)} x ${Math.floor(completedCrop.height * pixelScale.y)} px`
                                     : ''}
@@ -312,9 +310,9 @@ export default function ImageCropper() {
                 <div className="space-y-4">
                     {/* Aspect Ratio */}
                     <div className="space-y-2">
-                        <Label htmlFor="crop-aspect" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Aspect Ratio</Label>
+                        <Label htmlFor="crop-aspect" className="text-xs font-semibold text-gray-600">Aspect Ratio</Label>
                         <Select value={aspect?.toString() || "0"} onValueChange={handleAspectChange}>
-                            <SelectTrigger id="crop-aspect" className="w-full cursor-pointer bg-gray-50/50 border-gray-200">
+                            <SelectTrigger id="crop-aspect" className="w-full cursor-pointer">
                                 <SelectValue placeholder="Select ratio" />
                             </SelectTrigger>
                             <SelectContent>
@@ -333,11 +331,11 @@ export default function ImageCropper() {
                     {/* Zoom / Scale */}
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Zoom</Label>
-                            <span className="text-[10px] text-gray-500 font-mono bg-gray-100 px-1.5 py-0.5 rounded">{scale.toFixed(1)}x</span>
+                            <Label className="text-xs font-semibold text-gray-600">Zoom</Label>
+                            <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{scale.toFixed(1)}x</span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <MagnifyingGlassPlus className="w-4 h-4 text-gray-400"  weight="duotone"/>
+                            <MagnifyingGlassPlus className="w-4 h-4 text-gray-500"  weight="duotone"/>
                             <Slider
                                 value={[scale]}
                                 min={0.1}
@@ -352,11 +350,11 @@ export default function ImageCropper() {
                     {/* Rotate */}
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Rotation</Label>
-                            <span className="text-[10px] text-gray-500 font-mono bg-gray-100 px-1.5 py-0.5 rounded">{rotate}°</span>
+                            <Label className="text-xs font-semibold text-gray-600">Rotation</Label>
+                            <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{rotate}°</span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <ArrowClockwise className="w-4 h-4 text-gray-400"  weight="duotone"/>
+                            <ArrowClockwise className="w-4 h-4 text-gray-500"  weight="duotone"/>
                             <Slider
                                 value={[rotate]}
                                 min={-180}
@@ -367,20 +365,20 @@ export default function ImageCropper() {
                             />
                         </div>
                         <div className="flex gap-2 justify-between pt-1">
-                            <Button variant="outline" size="sm" onClick={() => setRotate((r) => r - 90)} className="flex-1 h-7 text-[10px] cursor-pointer">-90°</Button>
-                            <Button variant="outline" size="sm" onClick={() => setRotate(0)} className="flex-1 h-7 text-[10px] cursor-pointer">0°</Button>
-                            <Button variant="outline" size="sm" onClick={() => setRotate((r) => r + 90)} className="flex-1 h-7 text-[10px] cursor-pointer">+90°</Button>
+                            <Button variant="outline" size="sm" onClick={() => setRotate((r) => r - 90)} className="flex-1 font-mono cursor-pointer">-90°</Button>
+                            <Button variant="outline" size="sm" onClick={() => setRotate(0)} className="flex-1 font-mono cursor-pointer">0°</Button>
+                            <Button variant="outline" size="sm" onClick={() => setRotate((r) => r + 90)} className="flex-1 font-mono cursor-pointer">+90°</Button>
                         </div>
                     </div>
                 </div>
 
                 {/* Download */}
-                <div className="pt-4 border-t border-gray-100">
+                <div className="pt-4 border-t border-gray-200">
                     <Button
                         onClick={handleDownload}
                         size="lg"
                         disabled={!completedCrop || !imgSrc}
-                        className="w-full h-12 bg-linear-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg shadow-primary-500/25 cursor-pointer disabled:opacity-50"
+                        className="w-full cursor-pointer"
                     >
                         <DownloadSimple className="w-5 h-5 mr-2"  weight="duotone"/>
                         Download Crop

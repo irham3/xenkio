@@ -22,7 +22,7 @@ interface ComplexityEntry {
 const COMPLEXITY_TABLE: ComplexityEntry[] = [
     { notation: 'O(1)', name: 'Constant', example: 'Array access, hash lookup', color: 'bg-green-100 text-green-800', rating: 'Excellent' },
     { notation: 'O(log n)', name: 'Logarithmic', example: 'Binary search, balanced BST', color: 'bg-emerald-100 text-emerald-800', rating: 'Good' },
-    { notation: 'O(n)', name: 'Linear', example: 'Linear search, single loop', color: 'bg-blue-100 text-blue-800', rating: 'Fair' },
+    { notation: 'O(n)', name: 'Linear', example: 'Linear search, single loop', color: 'bg-primary-100 text-primary-800', rating: 'Fair' },
     { notation: 'O(n log n)', name: 'Linearithmic', example: 'Merge sort, heap sort', color: 'bg-yellow-100 text-yellow-800', rating: 'Acceptable' },
     { notation: 'O(n²)', name: 'Quadratic', example: 'Bubble sort, nested loops', color: 'bg-orange-100 text-orange-800', rating: 'Poor' },
     { notation: 'O(n³)', name: 'Cubic', example: 'Triple nested loops, naive matrix mult.', color: 'bg-red-100 text-red-800', rating: 'Bad' },
@@ -34,7 +34,7 @@ const COMPLEXITY_TABLE: ComplexityEntry[] = [
 
 function ComplexityBadge({ complexity }: { complexity: Complexity }) {
     const entry = COMPLEXITY_TABLE.find((e) => e.notation === complexity.tier);
-    const color = entry?.color ?? 'bg-gray-100 text-gray-800';
+    const color = entry?.color ?? 'bg-gray-100 text-ink';
     return (
         <span className={cn('inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold font-mono', color)}>
             {complexity.label}
@@ -59,7 +59,7 @@ const BAR_WIDTHS: Record<Complexity['tier'], string> = {
 const BAR_COLORS: Record<Complexity['tier'], string> = {
     'O(1)': 'bg-green-500',
     'O(log n)': 'bg-emerald-500',
-    'O(n)': 'bg-blue-500',
+    'O(n)': 'bg-primary-500',
     'O(n log n)': 'bg-yellow-400',
     'O(n²)': 'bg-orange-500',
     'O(n³)': 'bg-red-500',
@@ -75,7 +75,7 @@ function ComplexityBar({ complexity, label }: { complexity: Complexity; label: s
             <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
                 <div
                     className={cn(
-                        'h-full rounded-full transition-all duration-500',
+                        'h-full rounded-full transition duration-500',
                         BAR_WIDTHS[complexity.tier],
                         BAR_COLORS[complexity.tier]
                     )}
@@ -112,7 +112,7 @@ export function TimeComplexityCalculator() {
             {/* Quick Patterns */}
             <div className="bg-white border border-gray-200 rounded-xl p-5">
                 <h2 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                    <ChartBar className="w-4 h-4 text-indigo-500"  weight="duotone"/>
+                    <ChartBar className="w-4 h-4 text-primary-500"  weight="duotone"/>
                     Quick Patterns
                 </h2>
                 <div className="flex flex-wrap gap-2">
@@ -121,10 +121,10 @@ export function TimeComplexityCalculator() {
                             key={p.label}
                             onClick={() => handlePatternSelect(p.code)}
                             className={cn(
-                                'px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors',
+                                'px-3 min-h-11 py-1.5 rounded-full text-xs font-medium border transition-colors',
                                 selectedPattern === p.code
-                                    ? 'bg-indigo-600 text-white border-indigo-600'
-                                    : 'bg-white text-gray-700 border-gray-200 hover:border-indigo-400 hover:text-indigo-600'
+                                    ? 'bg-primary-600 text-white border-primary-600'
+                                    : 'bg-white text-gray-700 border-gray-200 hover:border-primary-400 hover:text-primary-600'
                             )}
                         >
                             {p.label}
@@ -147,13 +147,13 @@ export function TimeComplexityCalculator() {
                     }}
                     aria-label="Code or pseudocode"
                     placeholder={`// Example:\nfor (let i = 0; i < n; i++) {\n  for (let j = 0; j < n; j++) {\n    // O(n²)\n  }\n}`}
-                    className="w-full h-48 font-mono text-sm bg-gray-50 border border-gray-200 rounded-lg p-3 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-gray-800 placeholder-gray-400"
+                    className="w-full h-48 font-mono text-sm bg-gray-50 border border-gray-200 rounded-lg p-3 resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-ink placeholder-gray-400"
                     spellCheck={false}
                 />
                 <button
                     onClick={handleAnalyze}
                     disabled={!code.trim()}
-                    className="w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="w-full py-2.5 rounded-full bg-ink text-white text-sm font-semibold hover:bg-primary-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                     Analyze Complexity
                 </button>
@@ -173,7 +173,7 @@ export function TimeComplexityCalculator() {
                     {/* Big O Cards */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="bg-gray-50 rounded-lg p-4 space-y-1.5">
-                            <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Time Complexity</p>
+                            <p className="text-xs text-gray-500 font-medium">Time Complexity</p>
                             <ComplexityBadge complexity={result.time} />
                             {timeEntry && (
                                 <p className="text-xs text-gray-500 mt-1">
@@ -182,26 +182,26 @@ export function TimeComplexityCalculator() {
                             )}
                         </div>
                         <div className="bg-gray-50 rounded-lg p-4 space-y-1.5">
-                            <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Space Complexity</p>
+                            <p className="text-xs text-gray-500 font-medium">Space Complexity</p>
                             <ComplexityBadge complexity={result.space} />
                         </div>
                     </div>
 
                     {/* Visual bar */}
                     <div className="space-y-2.5">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Growth Rate</p>
+                        <p className="text-xs font-semibold text-gray-500 ">Growth Rate</p>
                         <ComplexityBar complexity={result.time} label="Time" />
                         <ComplexityBar complexity={result.space} label="Space" />
                     </div>
 
                     {/* Explanation */}
-                    <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 space-y-1.5">
-                        <p className="text-xs font-semibold text-indigo-700 flex items-center gap-1.5">
+                    <div className="bg-primary-50 border border-primary-100 rounded-lg p-4 space-y-1.5">
+                        <p className="text-xs font-semibold text-primary-700 flex items-center gap-1.5">
                             <Info className="w-3.5 h-3.5"  weight="duotone"/> Explanation
                         </p>
                         <ul className="space-y-1">
                             {result.explanation.map((line, i) => (
-                                <li key={i} className="text-sm text-indigo-800">
+                                <li key={i} className="text-sm text-primary-800">
                                     • {line}
                                 </li>
                             ))}
@@ -211,12 +211,12 @@ export function TimeComplexityCalculator() {
                     {/* Detected features */}
                     <div className="flex flex-wrap gap-2">
                         {result.loopDepth > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-700">
                                 {result.loopDepth} loop level{result.loopDepth > 1 ? 's' : ''}
                             </span>
                         )}
                         {result.hasRecursion && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-700">
                                 Recursion detected
                             </span>
                         )}
@@ -248,7 +248,7 @@ export function TimeComplexityCalculator() {
                     <div className="border-t border-gray-100">
                         {/* Chart */}
                         <div className="px-5 py-4 space-y-2.5 bg-gray-50 border-b border-gray-100">
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Growth Rate Comparison</p>
+                            <p className="text-xs font-semibold text-gray-500 mb-3">Growth Rate Comparison</p>
                             {COMPLEXITY_TABLE.map((entry) => {
                                 const n = entry.notation;
                                 return (
@@ -272,10 +272,10 @@ export function TimeComplexityCalculator() {
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="bg-gray-50 border-b border-gray-100">
-                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Notation</th>
-                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Name</th>
-                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide hidden sm:table-cell">Example</th>
-                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Rating</th>
+                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">Notation</th>
+                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">Name</th>
+                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 hidden sm:table-cell">Example</th>
+                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">Rating</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">

@@ -66,7 +66,7 @@ export function CssTriangleTool() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Triangle Preview */}
         <div className="relative">
           <div className="w-full overflow-auto p-4 rounded-t-2xl bg-[repeating-conic-gradient(#f3f4f6_0%_25%,#ffffff_0%_50%)] bg-size-[20px_20px] flex" style={{ minHeight: '240px' }}>
@@ -80,7 +80,7 @@ export function CssTriangleTool() {
             <div className="space-y-6">
               {/* Direction */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-800">Direction</Label>
+                <Label className="text-sm font-semibold text-ink">Direction</Label>
                 <div className="grid grid-cols-4 gap-2">
                   {DIRECTIONS.map(({ value, label }) => (
                     <button
@@ -89,10 +89,10 @@ export function CssTriangleTool() {
                       title={label}
                       aria-pressed={state.direction === value}
                       className={cn(
-                        'px-2 py-2 text-sm font-medium rounded-lg border transition-all duration-200 flex flex-col items-center gap-0.5',
+                        'min-h-11 px-2 py-2 text-sm font-medium rounded-xl border transition-colors duration-200 flex flex-col items-center gap-0.5',
                         state.direction === value
-                          ? 'bg-primary-500 text-white border-primary-500'
-                          : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                          ? 'bg-ink text-white border-ink'
+                          : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink'
                       )}
                     >
                       <span className="h-4 flex items-center" aria-hidden="true">
@@ -100,7 +100,7 @@ export function CssTriangleTool() {
                           style={buildTriangleStyle({ direction: value, width: 12, height: 12, color: 'currentColor' })}
                         />
                       </span>
-                      <span className="text-[10px] leading-none">{label}</span>
+                      <span className="text-xs leading-none">{label}</span>
                     </button>
                   ))}
                 </div>
@@ -108,7 +108,7 @@ export function CssTriangleTool() {
 
               {/* Width */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-800">
+                <Label className="text-sm font-semibold text-ink">
                   Width: {state.width}px
                 </Label>
                 <input
@@ -118,7 +118,7 @@ export function CssTriangleTool() {
                   value={state.width}
                   onChange={(e) => updateState({ width: parseInt(e.target.value) })}
                   aria-label="Triangle width"
-                  className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                  className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                 />
                 <NumberField
                   value={state.width}
@@ -132,7 +132,7 @@ export function CssTriangleTool() {
 
               {/* Height */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-800">
+                <Label className="text-sm font-semibold text-ink">
                   Height: {state.height}px
                 </Label>
                 <input
@@ -142,7 +142,7 @@ export function CssTriangleTool() {
                   value={state.height}
                   onChange={(e) => updateState({ height: parseInt(e.target.value) })}
                   aria-label="Triangle height"
-                  className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary-500 bg-gray-200"
+                  className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                 />
                 <NumberField
                   value={state.height}
@@ -156,7 +156,7 @@ export function CssTriangleTool() {
 
               {/* Color */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-800">Color</Label>
+                <Label className="text-sm font-semibold text-ink">Color</Label>
                 <ColorField
                   label="Triangle color"
                   value={state.color}
@@ -169,9 +169,9 @@ export function CssTriangleTool() {
                       key={c}
                       onClick={() => updateState({ color: c })}
                       className={cn(
-                        'w-7 h-7 rounded-md border transition-all',
+                        'w-11 h-11 rounded-md border transition-colors',
                         state.color === c
-                          ? 'ring-2 ring-primary-500 ring-offset-1 border-primary-500'
+                          ? 'ring-2 ring-primary ring-offset-1 border-primary'
                           : 'border-gray-200 hover:border-gray-300'
                       )}
                       style={{ backgroundColor: c }}
@@ -186,7 +186,6 @@ export function CssTriangleTool() {
               {/* Reset button */}
               <Button
                 variant="outline"
-                size="sm"
                 onClick={handleReset}
                 className="w-full gap-1.5"
               >
@@ -202,26 +201,25 @@ export function CssTriangleTool() {
               {/* CSS Output */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-semibold text-gray-800">CSS Code</Label>
+                  <Label className="text-sm font-semibold text-ink">CSS code</Label>
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={handleCopy}
                     className={cn(
-                      'h-7 text-xs gap-1.5 transition-all',
-                      copied && 'text-green-600 border-green-500 bg-green-50'
+                      'h-11 text-xs gap-1.5 transition-colors',
+                      copied && 'text-success-600 border-success-500 bg-success-50'
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
                     {copied ? 'Copied!' : 'Copy CSS'}
                   </Button>
                 </div>
-                <div className="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
+                <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
                   {declarations.map(([prop, val]) => (
                     <div key={prop}>
-                      <span className="text-blue-400">{prop}</span>
+                      <span className="text-primary-400">{prop}</span>
                       <span className="text-gray-400">: </span>
-                      <span className="text-green-400">{val}</span>
+                      <span className="text-success-500">{val}</span>
                       <span className="text-gray-400">;</span>
                     </div>
                   ))}
@@ -230,16 +228,16 @@ export function CssTriangleTool() {
 
               {/* Direction Quick Reference */}
               <div className="space-y-2 pt-4 border-t border-gray-200">
-                <Label className="text-sm font-semibold text-gray-800">Quick Reference</Label>
+                <Label className="text-sm font-semibold text-ink">Quick reference</Label>
                 <div className="grid grid-cols-4 gap-2">
                   {DIRECTIONS.map(({ value, label }) => (
                     <button
                       key={value}
                       onClick={() => updateState({ direction: value })}
                       className={cn(
-                        'group relative aspect-square rounded-lg border overflow-hidden flex items-center justify-center transition-all hover:ring-2 hover:ring-primary-500 hover:ring-offset-1',
+                        'group relative aspect-square rounded-lg border overflow-hidden flex items-center justify-center transition-colors hover:ring-2 hover:ring-primary hover:ring-offset-1',
                         state.direction === value
-                          ? 'border-primary-500 bg-primary-50'
+                          ? 'border-primary bg-primary-50'
                           : 'border-gray-200 bg-white'
                       )}
                       title={label}
@@ -254,8 +252,8 @@ export function CssTriangleTool() {
                       />
                       <div className="absolute inset-x-0 bottom-0 px-1 py-0.5">
                         <span className={cn(
-                          'text-[10px] font-medium truncate block text-center',
-                          state.direction === value ? 'text-primary-600' : 'text-gray-500'
+                          'text-xs font-medium truncate block text-center',
+                          state.direction === value ? 'text-primary' : 'text-gray-600'
                         )}>
                           {label}
                         </span>
@@ -267,8 +265,8 @@ export function CssTriangleTool() {
 
               {/* How it works */}
               <div className="space-y-2 pt-4 border-t border-gray-200">
-                <Label className="text-sm font-semibold text-gray-800">How It Works</Label>
-                <p className="text-xs text-gray-500 leading-relaxed">
+                <Label className="text-sm font-semibold text-ink">How it works</Label>
+                <p className="text-xs text-gray-600 leading-relaxed">
                   CSS triangles are created using the border trick: an element with zero width and height, where
                   one border is colored and the adjacent borders are transparent. The colored border forms the
                   triangle shape, and the size is controlled by the border widths.

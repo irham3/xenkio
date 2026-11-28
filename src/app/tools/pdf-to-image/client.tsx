@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { FileText, X, DownloadSimple, ArrowsClockwise, Image as ImageIcon, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { saveAs } from 'file-saver';
 import { PdfDropper } from '@/features/pdf-to-image/components/pdf-dropper';
 import { ConversionControls } from '@/features/pdf-to-image/components/conversion-controls';
@@ -54,8 +53,8 @@ export default function PdfToImageClient() {
                         key="uploader"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="max-w-3xl mx-auto py-8"
+                        exit={{ opacity: 0 }}
+                        className="mx-auto max-w-3xl"
                     >
                         <PdfDropper onFileSelect={handleFileSelect} />
                     </motion.div>
@@ -64,37 +63,35 @@ export default function PdfToImageClient() {
                         key="workspace"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="flex flex-col-reverse lg:flex-row gap-6 lg:gap-8 items-start"
+                        className="flex flex-col-reverse lg:flex-row gap-6 items-start"
                     >
                         {/* LEFT COLUMN: Main Content */}
                         <div className="flex-1 w-full min-w-0 space-y-6">
                             {/* File Info Card */}
-                            <Card className="p-4 sm:p-5 border-none shadow-sm bg-white rounded-2xl ring-1 ring-gray-100 flex flex-wrap items-center justify-between gap-4">
+                            <div className="panel flex items-center justify-between gap-4 p-4">
                                 <div className="flex items-center gap-4 min-w-0">
-                                    <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0 ring-1 ring-primary-100">
-                                        <FileText className="w-6 h-6"  weight="duotone"/>
-                                    </div>
+                                    <FileText className="size-8 shrink-0 text-primary" weight="duotone"/>
                                     <div className="min-w-0">
-                                        <h3 className="font-semibold text-gray-900 truncate pr-2" title={file.name}>
+                                        <h2 className="font-semibold text-ink truncate pr-2" title={file.name}>
                                             {file.name}
-                                        </h3>
-                                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                                        </h2>
+                                        <div className="flex items-center gap-2 font-mono text-sm text-gray-600">
                                             <span>{(file.size / 1024 / 1024).toFixed(1)} MB</span>
-                                            <span className="w-1 h-1 rounded-full bg-gray-300" />
-                                            <span>PDF Document</span>
+                                            <span aria-hidden="true">/</span>
+                                            <span>PDF</span>
                                         </div>
                                     </div>
                                 </div>
                                 <Button
                                     variant="ghost"
-                                    size="sm"
+                                    size="icon"
                                     onClick={handleRemoveFile}
-                                    className="text-gray-400 hover:text-error-600 hover:bg-error-50 shrink-0"
+                                    className="text-gray-500 hover:text-error-600 hover:bg-error-50 shrink-0"
                                     aria-label={status === 'processing' ? 'Cancel and remove file' : 'Remove file'}
                                 >
                                     <X className="w-4 h-4"  weight="duotone"/>
                                 </Button>
-                            </Card>
+                            </div>
 
                             {/* Error Message */}
                             <AnimatePresence>
@@ -115,10 +112,10 @@ export default function PdfToImageClient() {
                             </AnimatePresence>
 
                             {/* PREVIEW AREA */}
-                            <div className="bg-white rounded-2xl ring-1 ring-gray-100 min-h-100 p-6 sm:p-8">
+                            <div className="panel min-h-100 p-4 sm:p-6">
                                 <div className="flex items-center gap-2 mb-6">
-                                    <ImageIcon className="w-5 h-5 text-gray-400" aria-hidden="true" />
-                                    <h3 className="font-semibold text-gray-900">Preview</h3>
+                                    <ImageIcon className="w-5 h-5 text-gray-500" aria-hidden="true" />
+                                    <h2 className="font-semibold text-ink">Preview</h2>
                                 </div>
 
                                 <AnimatePresence mode="wait">
@@ -128,12 +125,10 @@ export default function PdfToImageClient() {
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             exit={{ opacity: 0 }}
-                                            className="h-75 flex flex-col items-center justify-center text-center p-8 rounded-xl bg-gray-50/50"
+                                            className="h-75 flex flex-col items-center justify-center text-center p-8 rounded-xl"
                                         >
-                                            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm ring-1 ring-gray-100 mb-6">
-                                                <SpinnerGap className="w-8 h-8 text-primary-600 animate-spin" />
-                                            </div>
-                                            <h4 className="text-gray-900 text-lg font-semibold mb-2">Converting PDF...</h4>
+                                            <SpinnerGap className="mb-4 size-8 animate-spin text-primary" />
+                                            <h3 className="text-lg font-semibold text-ink">Converting PDF...</h3>
                                         </motion.div>
                                     ) : status === 'completed' && result ? (
                                         <motion.div
@@ -143,18 +138,16 @@ export default function PdfToImageClient() {
                                             className="space-y-6"
                                         >
                                             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-success-50 p-4 rounded-xl border border-success-100">
-                                                <div className="flex items-center gap-3 text-success-800">
-                                                    <div className="w-8 h-8 rounded-full bg-success-100 flex items-center justify-center shrink-0">
-                                                        <ArrowsClockwise className="w-4 h-4 text-success-600"  weight="duotone"/>
-                                                    </div>
+                                                <div className="flex items-center gap-3 text-success-700">
+                                                    <ArrowsClockwise className="size-5 shrink-0 text-success-700" weight="duotone"/>
                                                     <div>
-                                                        <h4 className="font-bold text-sm">Conversion Complete</h4>
-                                                        <p className="text-xs opacity-80">{result.images.length} {result.images.length === 1 ? 'image' : 'images'} ready</p>
+                                                        <h3 className="text-sm font-semibold">Conversion complete</h3>
+                                                        <p className="text-xs">{result.images.length} {result.images.length === 1 ? 'image' : 'images'} ready</p>
                                                     </div>
                                                 </div>
                                                 <Button
                                                     onClick={handleDownloadZip}
-                                                    className="w-full sm:w-auto bg-success-600 hover:bg-success-700 text-white shadow-sm h-9 px-4 text-sm"
+                                                    className="w-full sm:w-auto"
                                                 >
                                                     <DownloadSimple className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
                                                     Download ZIP
@@ -167,13 +160,11 @@ export default function PdfToImageClient() {
                                             key="placeholder"
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
-                                            className="h-75 flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-gray-100 rounded-xl bg-gray-50/50"
+                                            className="h-75 flex flex-col items-center justify-center text-center p-8"
                                         >
-                                            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm ring-1 ring-gray-100 mb-4">
-                                                <ImageIcon className="w-8 h-8 text-gray-300" aria-hidden="true" />
-                                            </div>
-                                            <h4 className="text-gray-900 font-medium mb-1">Ready to Convert</h4>
-                                            <p className="text-sm text-gray-500 max-w-xs">
+                                            <ImageIcon className="mb-3 size-10 text-gray-500" aria-hidden="true" />
+                                            <h3 className="mb-1 font-semibold text-ink">Ready to convert</h3>
+                                            <p className="text-sm text-gray-600 max-w-xs">
                                                 Adjust your settings in the sidebar and click Convert to see image previews here.
                                             </p>
                                         </motion.div>
@@ -183,7 +174,7 @@ export default function PdfToImageClient() {
                         </div>
 
                         {/* RIGHT COLUMN: Sidebar Settings */}
-                        <div className="w-full lg:w-85 shrink-0 lg:sticky lg:top-6">
+                        <div className="w-full lg:w-85 shrink-0 lg:sticky lg:top-24">
                             <ConversionControls
                                 options={options}
                                 onChange={setOptions}

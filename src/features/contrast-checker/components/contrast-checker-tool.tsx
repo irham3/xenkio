@@ -74,7 +74,7 @@ function ColorField({ id, label, value, allowAlpha = false, onChange }: ColorFie
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="text-sm font-semibold text-gray-800">{label}</Label>
+      <Label htmlFor={id} className="text-sm font-semibold text-ink">{label}</Label>
       <div className="flex gap-3 items-center">
         <div className="relative shrink-0">
           <div
@@ -156,7 +156,7 @@ export function ContrastCheckerTool() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         <div className="grid lg:grid-cols-2 gap-0">
           {/* Left Panel: Color Inputs */}
           <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
@@ -164,39 +164,38 @@ export function ContrastCheckerTool() {
               <div className="space-y-1">
                 <ColorField
                   id="contrast-foreground"
-                  label="Foreground (Text) Color"
+                  label="Foreground (text) color"
                   value={foreground}
                   allowAlpha
                   onChange={setForeground}
                 />
-                <p className="text-xs text-gray-500">8 digit HEX adds transparency; it is blended onto the background.</p>
+                <p className="text-xs text-gray-600">8 digit HEX adds transparency; it is blended onto the background.</p>
               </div>
 
               {/* Swap Button */}
               <div className="flex justify-center">
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={swapColors}
-                  className="gap-2 text-gray-600 hover:text-gray-900"
+                  className="gap-2 text-gray-600 hover:text-ink"
                 >
                   <ArrowsLeftRight className="w-4 h-4"  weight="duotone"/>
-                  Swap Colors
+                  Swap colors
                 </Button>
               </div>
 
               <ColorField
                 id="contrast-background"
-                label="Background Color"
+                label="Background color"
                 value={background}
                 onChange={setBackground}
               />
 
               {/* Contrast Ratio */}
               <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-center space-y-2">
-                <p className="text-sm font-medium text-gray-500">Contrast Ratio</p>
+                <p className="text-sm font-medium text-gray-600">Contrast ratio</p>
                 <p aria-live="polite" className={cn(
-                  "text-4xl font-bold tracking-tight",
+                  "text-4xl font-semibold tracking-tight",
                   ratio >= 7 ? "text-success-600" : ratio >= 4.5 ? "text-amber-600" : "text-red-600"
                 )}>
                   {formatRatio(ratio)}:1
@@ -205,7 +204,7 @@ export function ContrastCheckerTool() {
 
               {/* WCAG Results */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-800">WCAG 2.1 Compliance</Label>
+                <Label className="text-sm font-semibold text-ink">WCAG 2.1 compliance</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {wcagResults.map((result) => (
                     <div
@@ -248,7 +247,7 @@ export function ContrastCheckerTool() {
             <div className="space-y-6">
               {/* Preview Area */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-800">Preview</Label>
+                <Label className="text-sm font-semibold text-ink">Preview</Label>
                 <div
                   className="rounded-xl border border-gray-200 p-6 space-y-4 min-h-50"
                   style={{ backgroundColor: background }}
@@ -272,7 +271,7 @@ export function ContrastCheckerTool() {
               {/* Suggested Colors */}
               {suggestions.length > 0 && (
                 <div className="space-y-3">
-                  <Label className="text-sm font-semibold text-gray-800">Suggested Improvements</Label>
+                  <Label className="text-sm font-semibold text-ink">Suggested improvements</Label>
                   <div className="space-y-2">
                     {suggestions.map((suggestion) => {
                       const sugRatio = paintedRatio(suggestion.fg, suggestion.bg);
@@ -283,16 +282,16 @@ export function ContrastCheckerTool() {
                           className="w-full text-left p-3 rounded-lg border border-gray-200 bg-white hover:border-gray-300 transition-colors group"
                         >
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-medium text-gray-500">{suggestion.label}</span>
+                            <span className="text-xs font-medium text-gray-600">{suggestion.label}</span>
                             <span className="text-xs font-mono text-success-600">{formatRatio(sugRatio)}:1</span>
                           </div>
                           <div
                             className="rounded-md px-3 py-2 text-sm font-medium"
                             style={{ backgroundColor: suggestion.bg, color: suggestion.fg }}
                           >
-                            Sample Text Preview
+                            Sample text preview
                           </div>
-                          <p className="text-xs text-gray-400 mt-1.5 group-hover:text-gray-600 transition-colors">
+                          <p className="text-xs text-gray-600 mt-1.5 group-hover:text-gray-600 transition-colors">
                             Click to apply | FG: {suggestion.fg} / BG: {suggestion.bg}
                           </p>
                         </button>

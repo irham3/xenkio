@@ -72,7 +72,7 @@ export function CsvViewer({
                         <span
                             key={j}
                             className={cn(
-                                part.type === 'header' && "font-bold text-gray-900",
+                                part.type === 'header' && "font-semibold text-ink",
                                 part.type === 'value' && "text-gray-600",
                                 part.type === 'delimiter' && "text-gray-300 bg-gray-50" // no padding: it must align with the textarea
                             )}
@@ -115,7 +115,7 @@ export function CsvViewer({
                 placeholder={placeholder}
                 className={cn(
                     sharedStyles,
-                    "z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-blue-500/20",
+                    "z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-primary-500/20",
                     highlighted ? "text-transparent selection:text-transparent" : "text-gray-600",
                     "focus:ring-0 focus:outline-none focus:border-0"
                 )}

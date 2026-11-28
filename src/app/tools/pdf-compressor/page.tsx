@@ -57,82 +57,45 @@ export default function PDFCompressorPage() {
         ]
     };
 
-    return (
-        <div className="container mx-auto px-4 py-8 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <PDFCompressorClient />
 
-            {/* Tool Header */}
-            <div className="text-center mb-8">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
+      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">How PDF compression works</h2>
+          <p className="leading-relaxed">
+            The JPEG images inside your document are re-encoded at the quality and resolution of the level you
+            pick, and the file structure is repacked. A result is offered only when it is smaller than the original.
+          </p>
+          <ul className="list-disc space-y-2 pl-5 marker:text-primary">
+            <li>Text and vector graphics are left untouched unless you flatten pages</li>
+            <li>All processing happens in your browser for privacy</li>
+            <li>Three compression levels for different needs</li>
+          </ul>
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Compression levels</h2>
+          <dl className="divide-y divide-gray-200 [&>div]:py-3">
+            <div>
+              <dt className="font-semibold text-ink">Low</dt>
+              <dd>Minimal quality loss, best for documents with detailed images</dd>
             </div>
-
-            <PDFCompressorClient />
-
-            {/* Info Section */}
-            <div className="mt-16 border-t border-gray-200 pt-12">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-3">
-                            How PDF compression works
-                        </h2>
-                        <p className="text-gray-600 leading-relaxed mb-5">
-                            The JPEG images inside your document are re-encoded at the quality and resolution of the
-                            level you pick, and the file structure is repacked. A result is offered only when it is
-                            smaller than the original.
-                        </p>
-                        <ul className="space-y-2 text-gray-600">
-                            <li className="flex items-start gap-3">
-                                <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
-                                <span>Text and vector graphics are left untouched unless you flatten pages</span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                                <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
-                                <span>All processing happens in your browser for privacy</span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                                <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
-                                <span>Three compression levels for different needs</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div className="bg-gray-50 rounded-xl p-6 border border-gray-100">
-                        <h3 className="text-base font-semibold text-gray-900 mb-5">Compression levels</h3>
-                        <div className="space-y-4">
-                            <div className="flex gap-3">
-                                <div className="w-7 h-7 rounded-md bg-white border border-gray-200 flex items-center justify-center text-xs font-semibold text-primary-600 shrink-0">
-                                    L
-                                </div>
-                                <div>
-                                    <h4 className="text-sm font-medium text-gray-900">Low</h4>
-                                    <p className="text-sm text-gray-500">Minimal quality loss, best for documents with detailed images</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-3">
-                                <div className="w-7 h-7 rounded-md bg-white border border-gray-200 flex items-center justify-center text-xs font-semibold text-primary-600 shrink-0">
-                                    M
-                                </div>
-                                <div>
-                                    <h4 className="text-sm font-medium text-gray-900">Medium</h4>
-                                    <p className="text-sm text-gray-500">Balanced compression for email and web sharing</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-3">
-                                <div className="w-7 h-7 rounded-md bg-white border border-gray-200 flex items-center justify-center text-xs font-semibold text-primary-600 shrink-0">
-                                    H
-                                </div>
-                                <div>
-                                    <h4 className="text-sm font-medium text-gray-900">High</h4>
-                                    <p className="text-sm text-gray-500">Smallest files, with visibly softer images</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div>
+              <dt className="font-semibold text-ink">Medium</dt>
+              <dd>Balanced compression for email and web sharing</dd>
             </div>
-        </div>
-    );
+            <div>
+              <dt className="font-semibold text-ink">High</dt>
+              <dd>Smallest files, with visibly softer images</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  );
 }

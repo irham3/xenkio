@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import type { BmiUnit } from '../types';
 
 const GAUGE_SEGMENTS = [
-    { label: 'Underweight', color: 'bg-blue-400', widthPct: 46.25 },
+    { label: 'Underweight', color: 'bg-primary-400', widthPct: 46.25 },
     { label: 'Normal', color: 'bg-green-400', widthPct: 16.25 },
     { label: 'Overweight', color: 'bg-amber-400', widthPct: 12.5 },
     { label: 'Obese', color: 'bg-red-500', widthPct: 25 },
@@ -40,11 +40,11 @@ function BmiGauge({ bmi }: { bmi: number }) {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                 >
-                    <div className="w-5 h-5 rounded-full bg-white border-2 border-gray-800 shadow-md" />
+                    <div className="w-5 h-5 rounded-full bg-white border-2 border-gray-800" />
                 </motion.div>
             </div>
             {/* Labels */}
-            <div className="relative h-4 text-[10px] text-gray-500 font-medium">
+            <div className="relative h-4 text-[10px] text-gray-600 font-medium">
                 <span className="absolute left-0">0</span>
                 {[18.5, 25, 30].map((tick) => (
                     <span
@@ -59,14 +59,14 @@ function BmiGauge({ bmi }: { bmi: number }) {
             </div>
             <div className="flex gap-1 flex-wrap mt-1">
                 {[
-                    { label: 'Underweight', color: 'bg-blue-400' },
+                    { label: 'Underweight', color: 'bg-primary-400' },
                     { label: 'Normal', color: 'bg-green-400' },
                     { label: 'Overweight', color: 'bg-amber-400' },
                     { label: 'Obese', color: 'bg-red-500' },
                 ].map((item) => (
                     <div key={item.label} className="flex items-center gap-1">
                         <div className={cn('w-2.5 h-2.5 rounded-full', item.color)} />
-                        <span className="text-[10px] text-gray-500">{item.label}</span>
+                        <span className="text-[10px] text-gray-600">{item.label}</span>
                     </div>
                 ))}
             </div>
@@ -95,11 +95,11 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
         >
             <div className="flex items-start justify-between">
                 <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <p className="text-xs font-medium text-gray-600">
                         {label}
                     </p>
-                    <p className="text-2xl font-bold text-gray-900 tracking-tight">{value}</p>
-                    {sublabel && <p className="text-xs text-gray-500">{sublabel}</p>}
+                    <p className="text-2xl font-semibold text-ink tracking-tight">{value}</p>
+                    {sublabel && <p className="text-xs text-gray-600">{sublabel}</p>}
                 </div>
                 <div className={cn('p-2 rounded-lg', bgColor)}>
                     <div className={color}>{icon}</div>
@@ -119,7 +119,7 @@ function UnitToggle({
     onChange: (u: BmiUnit) => void;
 }) {
     return (
-        <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1 w-fit">
+        <div className="flex items-center gap-1 bg-washi-deep rounded-full p-1 w-fit [&_button]:min-h-11 [&_button]:rounded-full">
             {UNITS.map((u) => (
                 <button
                     key={u}
@@ -127,10 +127,10 @@ function UnitToggle({
                     aria-pressed={unit === u}
                     onClick={() => onChange(u)}
                     className={cn(
-                        'px-3 py-1.5 text-xs font-semibold rounded-md transition-all capitalize',
+                        'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors capitalize',
                         unit === u
-                            ? 'bg-white text-gray-900 shadow-sm'
-                            : 'text-gray-500 hover:text-gray-700'
+                            ? 'bg-ink text-white'
+                            : 'text-gray-600 hover:text-gray-700'
                     )}
                 >
                     {u === 'metric' ? 'Metric (kg / cm)' : 'Imperial (lbs / ft)'}
@@ -179,7 +179,7 @@ export function BmiCalculator() {
             <UnitToggle unit={unit} onChange={setUnit} />
 
             {/* Main Card */}
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+            <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* Left Panel: Inputs */}
                     <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
@@ -188,7 +188,7 @@ export function BmiCalculator() {
                             <div className="space-y-2">
                                 <Label
                                     htmlFor={unit === 'metric' ? 'height-cm' : 'height-ft'}
-                                    className="text-sm font-semibold text-gray-800"
+                                    className="text-sm font-semibold text-ink"
                                 >
                                     Height
                                 </Label>
@@ -251,7 +251,7 @@ export function BmiCalculator() {
 
                             {/* Weight */}
                             <div className="space-y-2">
-                                <Label htmlFor="weight" className="text-sm font-semibold text-gray-800">
+                                <Label htmlFor="weight" className="text-sm font-semibold text-ink">
                                     Weight
                                 </Label>
                                 <div className="relative">
@@ -278,7 +278,7 @@ export function BmiCalculator() {
                                 </p>
                             )}
 
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-gray-600">
                                 BMI categories are for adults aged 20 and over. They do not apply to children,
                                 teenagers or pregnancy, and can overstate body fat in very muscular people.
                             </p>
@@ -294,7 +294,7 @@ export function BmiCalculator() {
                                         <p className="text-xs font-semibold text-primary-700 mb-0.5">
                                             Healthy weight for your height
                                         </p>
-                                        <p className="text-sm font-bold text-primary-800">
+                                        <p className="text-sm font-semibold text-primary-800">
                                             {inUnit(healthyWeightRange.min)} – {inUnit(healthyWeightRange.max)} {unitLabel}
                                         </p>
                                     </div>
@@ -306,7 +306,7 @@ export function BmiCalculator() {
                                     <button
                                         type="button"
                                         onClick={reset}
-                                        className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all"
+                                        className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors"
                                     >
                                         Clear
                                     </button>
@@ -333,10 +333,10 @@ export function BmiCalculator() {
                                     <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
                                         <Scales className="w-8 h-8 text-gray-400"  weight="duotone"/>
                                     </div>
-                                    <h3 className="text-sm font-semibold text-gray-800 mb-1">
+                                    <h3 className="text-sm font-semibold text-ink mb-1">
                                         Enter Your Measurements
                                     </h3>
-                                    <p className="text-xs text-gray-500" style={{ maxWidth: '220px' }}>
+                                    <p className="text-xs text-gray-600" style={{ maxWidth: '220px' }}>
                                         Enter your height and weight to instantly calculate your BMI
                                     </p>
                                 </motion.div>
@@ -350,23 +350,23 @@ export function BmiCalculator() {
                                 >
                                     {result && (
                                         <>
-                                            <h3 className="text-sm font-semibold text-gray-800">
+                                            <h3 className="text-sm font-semibold text-ink">
                                                 Your BMI Result
                                             </h3>
 
                                             {/* BMI Score */}
-                                            <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+                                            <div className="p-6 panel">
                                                 <div className="flex items-center justify-between mb-4">
                                                     <div>
-                                                        <p className="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1">
+                                                        <p className="text-xs text-gray-600 font-medium mb-1">
                                                             Body Mass Index
                                                         </p>
-                                                        <p className="text-5xl font-bold text-gray-900 tracking-tight">
+                                                        <p className="text-5xl font-semibold text-ink tracking-tight">
                                                             {result.bmi.toFixed(1)}
                                                         </p>
                                                     </div>
                                                     <div className={cn('px-4 py-2 rounded-xl', result.bgColor)}>
-                                                        <p className={cn('text-sm font-bold', result.color)}>
+                                                        <p className={cn('text-sm font-semibold', result.color)}>
                                                             {result.label}
                                                         </p>
                                                         <p className={cn('text-xs', result.color)}>
@@ -400,19 +400,19 @@ export function BmiCalculator() {
                                                         'p-2 rounded-lg',
                                                         weightToGoal.direction === 'lose'
                                                             ? 'bg-amber-50'
-                                                            : 'bg-blue-50'
+                                                            : 'bg-primary-50'
                                                     )}>
                                                         {weightToGoal.direction === 'lose' ? (
                                                             <TrendDown className="w-4 h-4 text-amber-600"  weight="duotone"/>
                                                         ) : (
-                                                            <TrendUp className="w-4 h-4 text-blue-600"  weight="duotone"/>
+                                                            <TrendUp className="w-4 h-4 text-primary-600"  weight="duotone"/>
                                                         )}
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs text-gray-500">
+                                                        <p className="text-xs text-gray-600">
                                                             To reach healthy weight
                                                         </p>
-                                                        <p className="text-sm font-semibold text-gray-900">
+                                                        <p className="text-sm font-semibold text-ink">
                                                             {weightToGoal.direction === 'lose' ? 'Lose' : 'Gain'}{' '}
                                                             {weightToGoal.amount} {weightToGoal.unit}
                                                         </p>
@@ -480,14 +480,14 @@ export function BmiCalculator() {
                             result.category === 'normal'
                                 ? 'text-primary-600'
                                 : result.category === 'underweight'
-                                  ? 'text-blue-600'
+                                  ? 'text-primary-600'
                                   : 'text-amber-600'
                         }
                         bgColor={
                             result.category === 'normal'
                                 ? 'bg-primary-50'
                                 : result.category === 'underweight'
-                                  ? 'bg-blue-50'
+                                  ? 'bg-primary-50'
                                   : 'bg-amber-50'
                         }
                     />
@@ -499,9 +499,9 @@ export function BmiCalculator() {
                 <motion.div
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-2xl border border-gray-200 p-5 shadow-soft"
+                    className="panel p-5"
                 >
-                    <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
                         <Pulse className="w-4 h-4 text-primary-500"  weight="duotone"/>
                         BMI Reference Chart
                     </h3>
@@ -510,8 +510,8 @@ export function BmiCalculator() {
                             {
                                 label: 'Underweight',
                                 range: '< 18.5',
-                                color: 'text-blue-600',
-                                bg: 'bg-blue-50',
+                                color: 'text-primary-600',
+                                bg: 'bg-primary-50',
                                 active: result?.category === 'underweight',
                             },
                             {
@@ -553,7 +553,7 @@ export function BmiCalculator() {
                             >
                                 <div className="flex items-center gap-2">
                                     {row.active && (
-                                        <span aria-hidden="true" className={cn('text-xs font-bold', row.color)}>▶</span>
+                                        <span aria-hidden="true" className={cn('text-xs font-semibold', row.color)}>▶</span>
                                     )}
                                     <span
                                         className={cn(
@@ -567,7 +567,7 @@ export function BmiCalculator() {
                                 <span
                                     className={cn(
                                         'font-semibold tabular-nums',
-                                        row.active ? row.color : 'text-gray-500'
+                                        row.active ? row.color : 'text-gray-600'
                                     )}
                                 >
                                     {row.range}

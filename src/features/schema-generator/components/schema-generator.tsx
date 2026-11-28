@@ -9,7 +9,7 @@ import { GOOGLE_NOTES, PRESETS, SCHEMA_TYPES, getWarnings } from '../lib/schema-
 import { useSchemaGenerator } from '../hooks/use-schema-generator';
 import { SchemaGeneratorConfig } from '../types';
 
-const CONTROL_CLASS = 'w-full px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all';
+const CONTROL_CLASS = 'field w-full text-sm';
 
 interface FieldProps {
     label: string;
@@ -24,7 +24,7 @@ function Field({ label, value, onChange, placeholder, type = 'text', multiline =
     const id = useId();
     return (
         <div className="space-y-2 min-w-0">
-            <label htmlFor={id} className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+            <label htmlFor={id} className="text-xs font-semibold text-gray-600">
                 {label}
             </label>
             {multiline ? (
@@ -71,22 +71,22 @@ export function SchemaGenerator() {
 
     return (
         <div className="w-full space-y-8">
-            <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <Sparkle className="h-4 w-4 text-primary-500"  weight="duotone"/>
-                    Quick Presets
+            <div className="panel p-6 md:p-8">
+                <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                    <Sparkle className="h-4 w-4 text-primary"  weight="duotone"/>
+                    Quick presets
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {PRESETS.map((preset) => (
                         <button
                             key={preset.label}
                             onClick={() => setSchemaType(preset.schemaType)}
-                            className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-all cursor-pointer text-left group"
+                            className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors cursor-pointer text-left group"
                         >
-                            <span className="text-sm font-bold text-gray-900 block group-hover:text-primary-600 transition-colors">
+                            <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
                                 {preset.label}
                             </span>
-                            <span className="text-xs text-gray-400 mt-1 block leading-snug">
+                            <span className="text-xs text-gray-600 mt-1 block leading-snug">
                                 {preset.description}
                             </span>
                         </button>
@@ -96,10 +96,10 @@ export function SchemaGenerator() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="space-y-6 min-w-0">
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                        <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                            <Code className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                            Schema Type
+                    <div className="panel p-6 md:p-8">
+                        <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
+                            <Code className="h-5 w-5 text-primary"  weight="duotone"/>
+                            Schema type
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {SCHEMA_TYPES.map((type) => (
@@ -109,19 +109,19 @@ export function SchemaGenerator() {
                                     onClick={() => setSchemaType(type.value)}
                                     aria-pressed={config.schemaType === type.value}
                                     className={cn(
-                                        'p-3 rounded-xl border-2 text-left transition-all cursor-pointer',
+                                        'p-3 rounded-xl border-2 text-left transition-colors cursor-pointer',
                                         config.schemaType === type.value
                                             ? 'border-primary-400 bg-primary-50/50'
                                             : 'border-gray-100 hover:border-gray-200',
                                     )}
                                 >
                                     <span className={cn(
-                                        'text-sm font-bold block',
-                                        config.schemaType === type.value ? 'text-primary-700' : 'text-gray-900',
+                                        'text-sm font-semibold block',
+                                        config.schemaType === type.value ? 'text-primary-800' : 'text-ink',
                                     )}>
                                         {type.label}
                                     </span>
-                                    <span className="text-xs text-gray-400 mt-1 block leading-snug">
+                                    <span className="text-xs text-gray-600 mt-1 block leading-snug">
                                         {type.description}
                                     </span>
                                 </button>
@@ -130,11 +130,11 @@ export function SchemaGenerator() {
                     </div>
 
                     {type !== 'faq' && (
-                        <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 space-y-5">
-                            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <div className="panel p-6 md:p-8 space-y-5">
+                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
                                 {type === 'article'
-                                    ? <Newspaper className="h-5 w-5 text-primary-500" weight="duotone" />
-                                    : <Globe className="h-5 w-5 text-primary-500" weight="duotone" />}
+                                    ? <Newspaper className="h-5 w-5 text-primary" weight="duotone" />
+                                    : <Globe className="h-5 w-5 text-primary" weight="duotone" />}
                                 Fields
                             </h3>
 
@@ -149,20 +149,20 @@ export function SchemaGenerator() {
                             )}
 
                             {type === 'website' && (
-                                <Field label="Search URL Template (optional)" type="url" {...bind('searchUrl')} placeholder="https://example.com/search?q={search_term_string}" />
+                                <Field label="Search URL template (optional)" type="url" {...bind('searchUrl')} placeholder="https://example.com/search?q={search_term_string}" />
                             )}
 
                             {type === 'article' && (
                                 <>
                                     <Field label="Image URL" type="url" {...bind('image')} placeholder="https://example.com/image.jpg" />
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <Field label="Author Name" {...bind('authorName')} placeholder="Jane Doe" />
+                                        <Field label="Author name" {...bind('authorName')} placeholder="Jane Doe" />
                                         <Field label="Author URL" type="url" {...bind('authorUrl')} placeholder="https://example.com/jane" />
                                     </div>
-                                    <Field label="Publisher Name" {...bind('publisherName')} placeholder="Acme Media" />
+                                    <Field label="Publisher name" {...bind('publisherName')} placeholder="Acme Media" />
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <Field label="Date Published" type="date" {...bind('datePublished')} />
-                                        <Field label="Date Modified" type="date" {...bind('dateModified')} />
+                                        <Field label="Date published" type="date" {...bind('datePublished')} />
+                                        <Field label="Date modified" type="date" {...bind('dateModified')} />
                                     </div>
                                 </>
                             )}
@@ -170,17 +170,16 @@ export function SchemaGenerator() {
                     )}
 
                     {config.schemaType === 'faq' && (
-                        <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
+                        <div className="panel p-6 md:p-8">
                             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                    <Question className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                                    FAQ Items
+                                <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
+                                    <Question className="h-5 w-5 text-primary"  weight="duotone"/>
+                                    FAQ items
                                 </h3>
                                 <Button
                                     onClick={addFaq}
                                     variant="outline"
-                                    size="sm"
-                                    className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 cursor-pointer"
+                                    className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
                                 >
                                     <Plus className="h-4 w-4 mr-1"  weight="duotone"/>
                                     Add FAQ
@@ -191,7 +190,7 @@ export function SchemaGenerator() {
                                 {config.faqs.map((item, index) => (
                                     <div key={item.id} className="border border-gray-200 rounded-xl p-4 space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-xs font-black text-primary-500 bg-primary-50 px-2 py-1 rounded-lg">
+                                            <span className="text-xs font-semibold text-primary bg-primary-50 px-2 py-1 rounded-lg">
                                                 Item {index + 1}
                                             </span>
                                             {config.faqs.length > 1 && (
@@ -199,7 +198,7 @@ export function SchemaGenerator() {
                                                     type="button"
                                                     aria-label={`Remove FAQ item ${index + 1}`}
                                                     onClick={() => removeFaq(item.id)}
-                                                    className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all cursor-pointer"
+                                                    className="p-1.5 rounded-lg text-gray-600 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
                                                 >
                                                     <Trash className="h-3.5 w-3.5"  weight="duotone"/>
                                                 </button>
@@ -224,29 +223,27 @@ export function SchemaGenerator() {
                         </div>
                     )}
 
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-2">
-                            <Info className="h-5 w-5 text-primary-500" weight="duotone" />
+                    <div className="panel p-6 md:p-8">
+                        <h3 className="text-lg font-semibold text-ink flex items-center gap-2 mb-2">
+                            <Info className="h-5 w-5 text-primary" weight="duotone" />
                             Google Search
                         </h3>
-                        <p className="text-sm text-gray-500 leading-relaxed">
+                        <p className="text-sm text-gray-600 leading-relaxed">
                             {GOOGLE_NOTES[type]}
                         </p>
                     </div>
                 </div>
 
                 <div className="space-y-6 min-w-0">
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 lg:sticky lg:top-24">
+                    <div className="panel p-6 md:p-8 lg:sticky lg:top-24">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                            <h3 className="text-lg font-bold text-gray-900">
+                            <h3 className="text-lg font-semibold text-ink">
                                 Generated JSON-LD
                             </h3>
                             <div className="flex items-center gap-2">
                                 <Button
                                     onClick={resetConfig}
                                     variant="outline"
-                                    size="sm"
-                                    className="rounded-xl border-gray-200 hover:bg-gray-50 cursor-pointer"
                                 >
                                     <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1"  weight="duotone"/>
                                     Reset
@@ -254,7 +251,7 @@ export function SchemaGenerator() {
                                 <CopyButton
                                     value={output}
                                     label="Copy"
-                                    className="rounded-xl"
+                                    className="min-h-11 rounded-full"
                                 />
                             </div>
                         </div>
@@ -262,7 +259,7 @@ export function SchemaGenerator() {
                         <div
                             role="region"
                             aria-label="Schema JSON-LD preview"
-                            className="bg-gray-900 rounded-xl p-5 overflow-auto max-h-[60vh]"
+                            className="bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]"
                         >
                             <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap wrap-anywhere leading-relaxed select-all">
                                 {output}
@@ -283,15 +280,15 @@ export function SchemaGenerator() {
                         <Button
                             onClick={downloadFile}
                             className={cn(
-                                'w-full mt-4 h-12 rounded-xl font-bold text-base cursor-pointer',
-                                'bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-all',
+                                'w-full mt-4 h-12 rounded-xl font-semibold text-base cursor-pointer',
+                                'bg-ink hover:bg-primary-900 text-white transition-colors',
                             )}
                         >
                             <DownloadSimple className="h-5 w-5 mr-2"  weight="duotone"/>
                             Download schema-markup.html
                         </Button>
 
-                        <p className="text-xs text-gray-400 mt-3 leading-relaxed">
+                        <p className="text-xs text-gray-600 mt-3 leading-relaxed">
                             Paste this script block into your page, then check it with the Schema Markup Validator or Google Rich Results Test.
                         </p>
                     </div>

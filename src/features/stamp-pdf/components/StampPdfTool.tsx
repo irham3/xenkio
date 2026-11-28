@@ -63,28 +63,24 @@ export function StampPdfTool() {
             <div
                 {...getRootProps()}
                 className={cn(
-                    'border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all',
-                    isDragActive
-                        ? 'border-primary-500 bg-primary-50/50'
-                        : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50'
+                    'dropzone cursor-pointer px-6 py-12 text-center',
+                    isDragActive && 'border-primary bg-primary-50'
                 )}
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center gap-4">
-                    <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
-                        <UploadSimple className="w-7 h-7 text-gray-400"  weight="duotone"/>
-                    </div>
+                    <UploadSimple className="size-10 text-primary" weight="duotone"/>
                     <div>
-                        <p className="text-lg font-semibold text-gray-700">
+                        <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
                         </p>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-sm text-gray-600 mt-1">
                             Drag & drop or click to browse · Max 20MB
                         </p>
                     </div>
                 </div>
                 {isLoading && (
-                    <div className="mt-4 flex items-center justify-center gap-2 text-primary-600">
+                    <div className="mt-4 flex items-center justify-center gap-2 text-primary">
                         <CircleNotch className="w-4 h-4 animate-spin"  weight="duotone"/>
                         <span className="text-sm font-medium">Loading PDF...</span>
                     </div>
@@ -106,39 +102,33 @@ export function StampPdfTool() {
             {/* Toolbar */}
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="w-4 h-4 text-gray-400 flex-shrink-0"  weight="duotone"/>
-                    <span className="text-sm font-medium text-gray-700 truncate max-w-[200px]">
+                    <FileText className="w-4 h-4 text-gray-500 flex-shrink-0"  weight="duotone"/>
+                    <span className="max-w-[200px] truncate text-sm font-medium text-ink">
                         {pdf.file.name}
                     </span>
-                    <span className="text-xs text-gray-400">
+                    <span className="font-mono text-xs text-gray-600">
                         ({pdf.pages.length} {pdf.pages.length === 1 ? 'page' : 'pages'})
                     </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Button
                         variant="outline"
-                        size="sm"
                         onClick={openFilePicker}
                         disabled={isLoading}
-                        className="text-xs h-8"
                     >
                         <ArrowsClockwise className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>
                         Switch PDF
                     </Button>
                     <Button
                         variant="outline"
-                        size="sm"
                         onClick={reset}
-                        className="text-xs h-8"
                     >
                         <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>
                         Reset
                     </Button>
                     <Button
-                        size="sm"
                         onClick={download}
                         disabled={stamps.length === 0 || isSaving || isLoading}
-                        className="text-xs h-8"
                     >
                         {isSaving || isLoading ? (
                             <CircleNotch className="w-3.5 h-3.5 mr-1.5 animate-spin"  weight="duotone"/>
@@ -151,7 +141,7 @@ export function StampPdfTool() {
             </div>
 
             {error && (
-                <div role="alert" className="flex items-center gap-2 text-red-600 bg-red-50 rounded-lg p-3 text-sm">
+                <div role="alert" className="flex items-center gap-2 text-red-600 bg-red-50 rounded-xl p-3 text-sm">
                     <WarningCircle className="w-4 h-4 flex-shrink-0"  weight="duotone"/>
                     {error}
                 </div>
@@ -166,7 +156,7 @@ export function StampPdfTool() {
 
                     {/* Stamp editor panel */}
                     {editingStamp && (
-                        <div className="border border-gray-200 rounded-lg p-3 bg-white shadow-sm">
+                        <div className="panel p-3">
                             <StampContentEditor
                                 stamp={editingStamp}
                                 onUpdate={updateStamp}
@@ -186,9 +176,9 @@ export function StampPdfTool() {
                     {/* Stamps list */}
                     {stamps.length > 0 && (
                         <div className="space-y-2">
-                            <h3 className="text-sm font-semibold text-gray-700">
-                                Placed Stamps ({stamps.length})
-                            </h3>
+                            <h2 className="text-sm font-semibold text-ink">
+                                Placed stamps ({stamps.length})
+                            </h2>
                             <div className="space-y-1">
                                 {stamps.map((stamp) => (
                                     <button
@@ -196,10 +186,10 @@ export function StampPdfTool() {
                                         key={stamp.id}
                                         aria-pressed={selectedId === stamp.id}
                                         className={cn(
-                                            'flex w-full items-center justify-between px-2.5 py-1.5 rounded-md text-left text-sm cursor-pointer transition-colors',
+                                            'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl border px-3 text-left text-sm transition-colors',
                                             selectedId === stamp.id
-                                                ? 'bg-primary-50 border border-primary-200'
-                                                : 'bg-gray-50 border border-transparent hover:bg-gray-100'
+                                                ? 'border-primary bg-primary-50'
+                                                : 'border-gray-200 bg-white hover:bg-washi-deep'
                                         )}
                                         onClick={() => {
                                             changePage(stamp.pageIndex);
@@ -212,7 +202,7 @@ export function StampPdfTool() {
                                             {stamp.label ? `: ${stamp.label}` : ''}
                                             {stamp.type === 'date' ? `: ${stamp.date}` : ''}
                                         </span>
-                                        <span className="text-[10px] text-gray-400 flex-shrink-0 ml-2">
+                                        <span className="text-xs text-gray-500 flex-shrink-0 ml-2">
                                             p.{stamp.pageIndex + 1}
                                         </span>
                                     </button>

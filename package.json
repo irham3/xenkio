@@ -26,7 +26,7 @@
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
     "@gsap/react": "^2.1.2",
-    "@huggingface/transformers": "^3.8.1",
+    "@huggingface/transformers": "^4.3.2",
     "@mediapipe/hands": "^0.4.1675469240",
     "@noble/ciphers": "^2.4.0",
     "@noble/hashes": "^2.4.0",

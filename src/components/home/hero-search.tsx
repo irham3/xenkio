@@ -12,7 +12,13 @@ import { toolSlug, toolsBySlug } from '@/lib/tool-slug';
 
 const POPULAR = toolsBySlug(['merge-pdf', 'image-compressor', 'json-formatter', 'password-generator']);
 const fuse = new Fuse(TOOLS, { keys: [{ name: 'title', weight: 3 }, 'description'], threshold: 0.35, ignoreLocation: true });
-const CORNERS = ['-left-4 -top-4', '-right-4 -top-4 -scale-x-100', '-bottom-4 -left-4 -scale-y-100', '-bottom-4 -right-4 -scale-100'];
+// The four corners of the logo fly in and close around the search box.
+const CORNERS = [
+    { position: '-left-4 -top-4', flip: '', x: -1, y: -1 },
+    { position: '-right-4 -top-4', flip: '-scale-x-100', x: 1, y: -1 },
+    { position: '-bottom-4 -left-4', flip: '-scale-y-100', x: -1, y: 1 },
+    { position: '-bottom-4 -right-4', flip: '-scale-100', x: 1, y: 1 },
+];
 
 export function HeroSearch() {
     const router = useRouter();
@@ -38,10 +44,19 @@ export function HeroSearch() {
 
     return (
         <div className="relative w-full max-w-[46rem]">
-            {CORNERS.map((position) => (
-                <svg key={position} viewBox="0 0 120 120" aria-hidden="true" className={`absolute size-11 fill-primary ${position}`}>
-                    <path d="M12 40A28 28 0 0 1 40 12H120V56L56 120H12Z" />
-                </svg>
+            {CORNERS.map((corner, index) => (
+                <motion.span
+                    key={corner.position}
+                    aria-hidden="true"
+                    className={`absolute ${corner.position}`}
+                    initial={{ x: corner.x * 90, y: corner.y * 70, rotate: corner.x * corner.y * 45, opacity: 0 }}
+                    animate={{ x: open ? corner.x * 6 : 0, y: open ? corner.y * 6 : 0, rotate: 0, opacity: 1 }}
+                    transition={{ type: 'spring', stiffness: 170, damping: 15, delay: open ? 0 : 0.35 + index * 0.06 }}
+                >
+                    <svg viewBox="0 0 120 120" className={`size-11 fill-primary ${corner.flip}`}>
+                        <path d="M12 40A28 28 0 0 1 40 12H120V56L56 120H12Z" />
+                    </svg>
+                </motion.span>
             ))}
             <div className="flex flex-col gap-4 rounded-[1.875rem] bg-white p-4 shadow-lift sm:p-7">
                 <form

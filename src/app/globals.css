@@ -287,3 +287,50 @@
   transition: border-color 0.15s, background-color 0.15s;
   &:hover { border-color: var(--color-primary); background: var(--color-primary-50); }
 }
+
+/* Motion. First-paint entrances are CSS so nothing flashes before scripts run;
+   scroll and pointer motion use GSAP, component motion uses Motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word { display: inline-block; white-space: pre; animation: word-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+  .cloud-from-left { animation: cloud-left 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .cloud-from-right { animation: cloud-right 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .paper-rise { animation: paper-rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .tool-header [data-vt-header] { animation: icon-drop 0.65s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+  .tool-header h1 { animation: word-in 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) 0.05s backwards; }
+  .tool-header h1 + p, .tool-header h1 ~ span { animation: word-in 0.55s ease-out 0.12s backwards; }
+
+  /* Press and lift feedback everywhere. */
+  button:not(:disabled):active, .btn-primary:active, .btn-secondary:active { scale: 0.96; }
+  .note-card:hover, .tool-body .dropzone:hover { translate: 0 -4px; box-shadow: var(--shadow-lift); }
+  .tool-body .dropzone { transition: translate 0.25s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.25s, border-color 0.2s, background-color 0.2s; }
+  a svg[data-tool-icon] { transition: rotate 0.3s cubic-bezier(0.2, 1.8, 0.4, 1), scale 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
+  a:hover > svg[data-tool-icon], a:focus-visible > svg[data-tool-icon] { rotate: -8deg; scale: 1.12; }
+
+  ::view-transition-old(.page) { animation: page-out 0.18s ease-in both; }
+  ::view-transition-new(.page) { animation: page-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both; }
+  ::view-transition-group(tool-icon) { z-index: 60; animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1); }
+}
+
+/* In the base layer so a component's own transition utility still wins. */
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled), a { transition-property: color, background-color, border-color, box-shadow, scale, translate; transition-duration: 0.18s; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* The navigation stays put while pages change underneath it. */
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { z-index: 50; animation: none; }
+::view-transition-old(site-header) { display: none; }
+
+@keyframes word-in { from { opacity: 0; translate: 0 0.55em; rotate: 3deg; } }
+@keyframes cloud-left { from { opacity: 0; translate: -140px 0; } }
+@keyframes cloud-right { from { opacity: 0; translate: 140px 0; } }
+@keyframes paper-rise { from { translate: 0 70%; } }
+@keyframes icon-drop { from { opacity: 0; translate: 0 -28px; rotate: -14deg; scale: 0.7; } }
+@keyframes page-out { to { opacity: 0; translate: 0 -14px; } }
+@keyframes page-in { from { opacity: 0; translate: 0 28px; } }

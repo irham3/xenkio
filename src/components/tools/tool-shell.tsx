@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ToolIcon } from '@/components/icons/ki';
+import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { LocalReadout } from '@/components/tools/local-readout';
 import { getCategoryById } from '@/data/categories';
 import { TOOLS } from '@/data/tools';
@@ -39,7 +40,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            <header className="relative -mt-24 bg-linear-to-b from-sky-paper-top to-sky-paper-bottom pb-14 pt-28 print:hidden">
+            <header className="tool-header relative -mt-24 bg-linear-to-b from-sky-paper-top to-sky-paper-bottom pb-14 pt-28 print:hidden">
                 <div className="mx-auto flex max-w-[74rem] flex-col gap-5 px-4 sm:px-8">
                     <nav aria-label="Breadcrumb">
                         <ol className="flex flex-wrap items-center gap-2 text-sm text-primary-950">
@@ -56,7 +57,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                         </ol>
                     </nav>
                     <div className="flex items-start gap-4 sm:gap-5">
-                        <span className="shrink-0 drop-shadow-lg">
+                        <span data-vt-header="" className="shrink-0 drop-shadow-lg" style={{ viewTransitionName: 'tool-icon' }} key={tool.id}>
                             <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={64} />
                         </span>
                         <div className="flex min-w-0 flex-col items-start gap-2">
@@ -71,9 +72,10 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
             <div className="tool-body">{children}</div>
             <nav aria-labelledby="related-tools" className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8 print:hidden">
                 <h2 id="related-tools" className="mb-4 text-xl font-semibold tracking-tight text-ink">More in {category.name}</h2>
+                <ScrollReveal>
                 <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {related.map((entry) => (
-                        <li key={entry.id}>
+                        <li key={entry.id} data-reveal="">
                             <Link href={entry.href} className="flex min-h-16 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-3.5 text-[0.9375rem] font-medium text-ink transition-shadow hover:shadow-lift">
                                 <ToolIcon slug={toolSlug(entry)} categoryId={entry.categoryId} size={36} />
                                 {entry.title}
@@ -81,6 +83,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                         </li>
                     ))}
                 </ul>
+                </ScrollReveal>
             </nav>
         </>
     );

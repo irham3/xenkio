@@ -158,13 +158,16 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                         {results.length > 0 ? (
                             <div className="space-y-1">
                                 {query.trim() === '' && (
-                                    <div className="px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                        Popular Tools
+                                    <div className="px-3 py-2 text-sm font-semibold text-gray-600">
+                                        Popular tools
                                     </div>
                                 )}
                                 {results.map((tool, index) => (
-                                    <button
+                                    <motion.button
                                         key={tool.id}
+                                        initial={{ opacity: 0, x: -14 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{ delay: index * 0.035, duration: 0.2 }}
                                         onClick={() => handleSelect(tool)}
                                         onMouseEnter={() => setSelectedIndex(index)}
                                         aria-disabled={tool.isComingSoon}
@@ -196,7 +199,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                         ) : selectedIndex === index && (
                                             <ArrowRight className="w-4 h-4 text-primary-500"  weight="duotone"/>
                                         )}
-                                    </button>
+                                    </motion.button>
                                 ))}
                             </div>
                         ) : (

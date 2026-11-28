@@ -61,6 +61,7 @@ export function ToolIcon({ slug, categoryId, size = 48, className }: ToolIconPro
             height={size}
             className={className ? `shrink-0 ${className}` : 'shrink-0'}
             aria-hidden="true"
+            data-tool-icon=""
             focusable="false"
         >
             <path d={TILE} fill={color} />

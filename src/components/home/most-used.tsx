@@ -38,28 +38,33 @@ export function MostUsed() {
                             type="button"
                             aria-pressed={tab === item.id}
                             onClick={() => setTab(item.id)}
-                            className="h-11 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="relative h-11 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:text-white"
                         >
-                            {item.label}
+                            {tab === item.id && (
+                                <motion.span layoutId="most-used-tab" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />
+                            )}
+                            <span className="relative">{item.label}</span>
                         </button>
                     ))}
                 </div>
                 <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                    <AnimatePresence mode="popLayout" initial={false}>
-                        {shown.map((tool) => (
+                    <AnimatePresence mode="popLayout">
+                        {shown.map((tool, index) => (
                             <motion.li
                                 key={tool.id}
                                 layout
-                                initial={{ opacity: 0, scale: 0.96 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.96 }}
-                                whileHover={{ y: -4, rotate: -0.8 }}
-                                transition={{ duration: 0.2 }}
+                                initial={{ opacity: 0, y: 40, rotate: index % 2 ? 3 : -3 }}
+                                whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                                viewport={{ once: true, amount: 0.2 }}
+                                exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.15 } }}
+                                whileHover={{ y: -8, rotate: index % 2 ? 1.4 : -1.4, transition: { type: 'spring', stiffness: 500, damping: 18 } }}
+                                whileTap={{ scale: 0.97 }}
+                                transition={{ type: 'spring', stiffness: 260, damping: 22, delay: (index % 4) * 0.06 }}
                             >
                                 <Link
                                     href={tool.href}
                                     style={{ backgroundColor: CATEGORY_TINTS[tool.categoryId] }}
-                                    className="flex h-full min-h-44 flex-col gap-5 rounded-[0.375rem_1.375rem_1.375rem_1.375rem] p-4 shadow-soft sm:p-5"
+                                    className="group flex h-full min-h-44 flex-col gap-5 rounded-[0.375rem_1.375rem_1.375rem_1.375rem] p-4 shadow-soft sm:p-5"
                                 >
                                     <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={58} />
                                     <span>

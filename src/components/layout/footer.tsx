@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES } from '@/data/categories';
 import { toolsBySlug } from '@/lib/tool-slug';
@@ -16,18 +17,18 @@ export function Footer() {
 
     return (
         <footer className="mt-auto bg-ai text-primary-100" style={{ clipPath: TORN }}>
-            <div className="mx-auto flex max-w-[74rem] flex-col gap-12 px-4 pb-10 pt-24 sm:px-8">
+            <ScrollReveal className="mx-auto flex max-w-[74rem] flex-col gap-12 px-4 pb-10 pt-24 sm:px-8">
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <p className="text-balance text-3xl font-semibold leading-tight tracking-tight text-white sm:text-[2.75rem]">
+                    <p data-reveal="" className="text-balance text-3xl font-semibold leading-tight tracking-tight text-white sm:text-[2.75rem]">
                         Nothing to upload,<br />nothing to sign up for
                     </p>
-                    <p className="max-w-md text-[1.0625rem] leading-relaxed">
+                    <p data-reveal="" className="max-w-md text-[1.0625rem] leading-relaxed">
                         File tools run in this tab. The few tools that need a network service say so on their page.
                     </p>
                 </div>
                 <div className="grid gap-8 border-t border-dashed border-primary-100/35 pt-10 sm:grid-cols-3">
                     {columns.map((column) => (
-                        <nav key={column.title} aria-label={column.title}>
+                        <nav key={column.title} data-reveal="" aria-label={column.title}>
                             <h2 className="mb-3 text-sm font-semibold text-white">{column.title}</h2>
                             <ul>
                                 {column.links.map((link) => (
@@ -45,7 +46,7 @@ export function Footer() {
                     <XenkioLogo className="size-5 text-primary-300" />
                     © {new Date().getFullYear()} Xenkio
                 </p>
-            </div>
+            </ScrollReveal>
         </footer>
     );
 }

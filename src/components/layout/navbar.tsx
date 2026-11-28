@@ -1,7 +1,7 @@
 'use client';
 
 import { CaretDown, ListBullets, MagnifyingGlass, X } from '@phosphor-icons/react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, type Variants } from 'motion/react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -23,18 +23,29 @@ const MENU = [
 const MORE = CATEGORIES.filter((category) => !MENU.some((item) => item.id === category.id));
 const PANEL = 'absolute left-1/2 top-full z-50 mt-3 max-h-[70vh] -translate-x-1/2 overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift';
 
+const SPRING = { type: 'spring', stiffness: 420, damping: 34 } as const;
+// A panel opens first, then deals its entries out one by one.
+const SHEET: Variants = {
+    closed: { opacity: 0, y: -12, transition: { duration: 0.14 } },
+    open: { opacity: 1, y: 0, transition: { ...SPRING, staggerChildren: 0.018, delayChildren: 0.03 } },
+};
+const ENTRY: Variants = {
+    closed: { opacity: 0, y: 12 },
+    open: { opacity: 1, y: 0, transition: SPRING },
+};
+
 function ToolMenu({ categoryId }: { categoryId: string }) {
     const category = getCategoryById(categoryId);
     return (
         <>
             <ul className="grid w-[34rem] grid-cols-2 gap-1">
                 {TOOLS.filter((tool) => tool.categoryId === categoryId).map((tool) => (
-                    <li key={tool.id}>
+                    <motion.li key={tool.id} variants={ENTRY}>
                         <Link href={tool.href} className="flex items-center gap-3 rounded-xl p-2 text-sm font-medium text-ink hover:bg-primary-50">
                             <ToolIcon slug={toolSlug(tool)} categoryId={categoryId} size={32} />
                             {tool.title}
                         </Link>
-                    </li>
+                    </motion.li>
                 ))}
             </ul>
             <Link href={`/tools#${categoryId}`} className="block px-2 pb-1 pt-3 text-sm font-semibold text-primary-800">
@@ -48,14 +59,23 @@ function MoreMenu() {
     return (
         <ul className="w-64">
             {MORE.map((category) => (
-                <li key={category.id}>
+                <motion.li key={category.id} variants={ENTRY}>
                     <Link href={`/tools#${category.id}`} className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-primary-50">
                         {category.name}
                     </Link>
-                </li>
+                </motion.li>
             ))}
         </ul>
     );
+}
+
+/** The highlight slides between items instead of blinking from one to the next. */
+function Highlight() {
+    return <motion.span layoutId="nav-highlight" aria-hidden="true" transition={SPRING} className="absolute inset-0 rounded-full bg-washi-deep" />;
+}
+
+function ActiveMark() {
+    return <span aria-hidden="true" className="absolute inset-x-4 bottom-1 h-0.5 rounded-full bg-primary" />;
 }
 
 export function Navbar() {
@@ -64,6 +84,24 @@ export function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [seenPath, setSeenPath] = useState(pathname);
+    const [hovered, setHovered] = useState<string | null>(null);
+    const [scrolled, setScrolled] = useState(false);
+    const [tuckedAway, setTuckedAway] = useState(false);
+    const { scrollY } = useScroll();
+
+    // Gets out of the way while you read down, returns as soon as you scroll up.
+    useMotionValueEvent(scrollY, 'change', (y) => {
+        const delta = y - (scrollY.getPrevious() ?? 0);
+        setScrolled(y > 24);
+        // The all-tools page keeps it: its category bar sits directly underneath.
+        if (pathname === '/tools' || y < 240) setTuckedAway(false);
+        else if (Math.abs(delta) > 4) setTuckedAway(delta > 0);
+    });
+
+    const shown = !tuckedAway || openMenu !== null || mobileOpen || searchOpen;
+    const highlighted = openMenu ?? hovered;
+    const categoryId = TOOLS.find((tool) => tool.href === pathname)?.categoryId;
+    const activeItem = categoryId && (MENU.some((item) => item.id === categoryId) ? categoryId : 'more');
 
     // Close every menu when the route changes.
     if (seenPath !== pathname) {
@@ -78,27 +116,40 @@ export function Navbar() {
                 event.preventDefault();
                 setSearchOpen((open) => !open);
             }
-            if (event.key === 'Escape') setOpenMenu(null);
+            if (event.key === 'Escape') {
+                setOpenMenu(null);
+                setMobileOpen(false);
+            }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
     }, []);
 
     return (
-        <header className="sticky top-0 z-50 h-24 px-3 pt-5 sm:px-8">
-            <div className="relative mx-auto flex h-[4.25rem] max-w-[72rem] items-center justify-between gap-4 rounded-full bg-white pl-5 pr-3 shadow-lift xl:grid xl:grid-cols-[1fr_auto_1fr]">
-                <Link href="/" className="flex items-center gap-2.5 justify-self-start">
-                    <XenkioLogo className="size-7 text-primary" />
+        <header className="site-header pointer-events-none sticky top-0 z-50 h-24 px-3 pt-5 sm:px-8">
+            <motion.div
+                layoutRoot
+                initial={false}
+                animate={{ y: shown ? 0 : -112 }}
+                transition={SPRING}
+                onFocus={() => setTuckedAway(false)}
+                className={`pointer-events-auto relative mx-auto flex max-w-[72rem] items-center justify-between gap-4 rounded-full bg-white pl-5 pr-3 transition-[height,box-shadow] duration-300 xl:grid xl:grid-cols-[1fr_auto_1fr] ${scrolled ? 'h-14 shadow-[0_18px_40px_-18px_rgb(10_26_42/0.45)]' : 'h-[4.25rem] shadow-lift'}`}
+            >
+                <Link href="/" className="group flex items-center gap-2.5 justify-self-start">
+                    <XenkioLogo className="size-7 text-primary transition-transform duration-500 ease-[cubic-bezier(0.2,1.6,0.4,1)] group-hover:rotate-90 motion-reduce:transition-none" />
                     <span className="text-[1.375rem] font-semibold tracking-tight text-ink">Xenkio</span>
                 </Link>
 
                 <nav aria-label="Main" className="hidden xl:block">
-                    <ul className="flex items-center gap-1">
+                    <ul className="flex items-center gap-1" onMouseLeave={() => setHovered(null)}>
                         {[...MENU, { id: 'more', label: 'More' }].map((item) => (
                             <li
                                 key={item.id}
                                 className="relative"
-                                onMouseEnter={() => setOpenMenu(item.id)}
+                                onMouseEnter={() => {
+                                    setHovered(item.id);
+                                    setOpenMenu(item.id);
+                                }}
                                 onMouseLeave={() => setOpenMenu(null)}
                                 onBlur={(event) => {
                                     if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(null);
@@ -108,18 +159,22 @@ export function Navbar() {
                                     type="button"
                                     aria-expanded={openMenu === item.id}
                                     onClick={() => setOpenMenu(openMenu === item.id ? null : item.id)}
-                                    className="flex h-11 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-medium text-ink hover:bg-washi-deep aria-expanded:bg-washi-deep"
+                                    className="relative flex h-11 items-center rounded-full px-4 text-[0.9375rem] font-medium text-ink"
                                 >
-                                    {item.label}
-                                    <CaretDown aria-hidden="true" className="size-3.5" />
+                                    {highlighted === item.id && <Highlight />}
+                                    <span className="relative flex items-center gap-1.5">
+                                        {item.label}
+                                        <CaretDown aria-hidden="true" className={`size-3.5 transition-transform duration-300 ${openMenu === item.id ? 'rotate-180' : ''}`} />
+                                    </span>
+                                    {activeItem === item.id && <ActiveMark />}
                                 </button>
                                 <AnimatePresence>
                                     {openMenu === item.id && (
                                         <motion.div
-                                            initial={{ opacity: 0, y: -6 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -6 }}
-                                            transition={{ duration: 0.16 }}
+                                            variants={SHEET}
+                                            initial="closed"
+                                            animate="open"
+                                            exit="closed"
                                             // Bridges the gap so the pointer can travel into the panel.
                                             className="before:absolute before:-top-3 before:h-3 before:w-full"
                                         >
@@ -129,9 +184,11 @@ export function Navbar() {
                                 </AnimatePresence>
                             </li>
                         ))}
-                        <li>
-                            <Link href="/how-it-works" className="flex h-11 items-center rounded-full px-4 text-[0.9375rem] font-medium text-ink hover:bg-washi-deep">
-                                How it works
+                        <li className="relative" onMouseEnter={() => setHovered('how')}>
+                            <Link href="/how-it-works" aria-current={pathname === '/how-it-works' ? 'page' : undefined} className="relative flex h-11 items-center rounded-full px-4 text-[0.9375rem] font-medium text-ink">
+                                {highlighted === 'how' && <Highlight />}
+                                <span className="relative">How it works</span>
+                                {pathname === '/how-it-works' && <ActiveMark />}
                             </Link>
                         </li>
                     </ul>
@@ -147,7 +204,11 @@ export function Navbar() {
                         All {TOOLS.length} tools
                     </Link>
                     <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-expanded={mobileOpen} aria-label={mobileOpen ? 'Close menu' : 'Open menu'} className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep xl:hidden">
-                        {mobileOpen ? <X className="size-6" /> : <ListBullets className="size-6" />}
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.span key={mobileOpen ? 'close' : 'open'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.12 }}>
+                                {mobileOpen ? <X className="size-6" /> : <ListBullets className="size-6" />}
+                            </motion.span>
+                        </AnimatePresence>
                     </button>
                 </div>
 
@@ -155,26 +216,28 @@ export function Navbar() {
                     {mobileOpen && (
                         <motion.nav
                             aria-label="Mobile"
-                            initial={{ opacity: 0, y: -8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -8 }}
-                            transition={{ duration: 0.18 }}
+                            variants={SHEET}
+                            initial="closed"
+                            animate="open"
+                            exit="closed"
                             className="absolute inset-x-0 top-full mt-3 max-h-[70vh] overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift xl:hidden"
                         >
                             <ul className="grid gap-1 sm:grid-cols-2">
                                 {[...CATEGORIES.map((category) => ({ href: `/tools#${category.id}`, label: category.name })), { href: '/how-it-works', label: 'How it works' }, { href: '/tools', label: 'All tools' }].map((link) => (
-                                    <li key={link.href}>
+                                    <motion.li key={link.href} variants={ENTRY}>
                                         <Link href={link.href} onClick={() => setMobileOpen(false)} className="flex min-h-12 items-center rounded-xl px-4 font-medium text-ink hover:bg-primary-50">
                                             {link.label}
                                         </Link>
-                                    </li>
+                                    </motion.li>
                                 ))}
                             </ul>
                         </motion.nav>
                     )}
                 </AnimatePresence>
+            </motion.div>
+            <div className="pointer-events-auto">
+                <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
             </div>
-            <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
         </header>
     );
 }

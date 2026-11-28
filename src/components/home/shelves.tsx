@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CATEGORY_COLORS, ToolIcon } from '@/components/icons/ki';
 import { CATEGORIES } from '@/data/categories';
+import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { TOOLS } from '@/data/tools';
 import { toolSlug } from '@/lib/tool-slug';
 
@@ -8,12 +9,13 @@ import { toolSlug } from '@/lib/tool-slug';
 export function Shelves() {
     return (
         <section aria-labelledby="shelves" className="mx-auto flex w-full max-w-[74rem] flex-col gap-8 px-4 py-20 sm:px-8">
-            <h2 id="shelves" className="text-center text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Pick a shelf</h2>
+            <ScrollReveal className="flex flex-col gap-8">
+            <h2 id="shelves" data-reveal="" className="text-center text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Pick a shelf</h2>
             <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                 {CATEGORIES.map((category) => {
                     const tools = TOOLS.filter((tool) => tool.categoryId === category.id);
                     return (
-                        <li key={category.id} className="flex flex-col rounded-[0.375rem_1.625rem_1.625rem_1.625rem] border border-gray-200 bg-white p-6 shadow-soft">
+                        <li key={category.id} data-reveal="" className="flex flex-col rounded-[0.375rem_1.625rem_1.625rem_1.625rem] border border-gray-200 bg-white p-6 shadow-soft">
                             <span aria-hidden="true" className="mb-3 h-3 w-11" style={{ backgroundColor: CATEGORY_COLORS[category.id] }} />
                             <h3 className="flex items-baseline gap-2 text-xl font-semibold text-ink">
                                 <span className="flex-1">{category.name}</span>
@@ -39,6 +41,7 @@ export function Shelves() {
             <Link href="/tools" className="flex h-13 items-center self-center rounded-full bg-ink px-8 font-semibold text-white transition-colors hover:bg-primary-900">
                 Show all {TOOLS.length} tools
             </Link>
+            </ScrollReveal>
         </section>
     );
 }

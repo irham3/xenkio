@@ -8,11 +8,11 @@ import { useRef } from 'react';
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const CLOUDS = [
-    { className: 'left-[2%] top-36 hidden w-80 md:block', depth: -120 },
-    { className: 'right-[-3%] top-40 hidden w-72 md:block', depth: -90 },
-    { className: 'left-[-2%] top-[25rem] w-48 opacity-90', depth: -60 },
-    { className: 'right-[9%] top-[25rem] w-44 opacity-90', depth: -150 },
-    { className: 'left-[27%] top-20 hidden w-28 opacity-75 lg:block', depth: -40 },
+    // Kept to the edges: the headline and the file slips need open sky.
+    { className: 'left-[-7%] top-[35rem] hidden w-64 md:block', depth: -120 },
+    { className: 'right-[-6%] top-28 hidden w-56 md:block', depth: -90 },
+    { className: 'left-[-2%] top-[25rem] w-48 opacity-90 xl:hidden', depth: -60 },
+    { className: 'right-[9%] top-[25rem] w-44 opacity-90 xl:hidden', depth: -150 },
 ];
 
 // Back layers travel further than front ones, so the paper separates as the page leaves.
@@ -35,14 +35,14 @@ export function HeroScene() {
                 defaults: { ease: 'none' },
                 scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: 0.4 },
             });
-            gsap.utils.toArray<HTMLElement>('[data-depth]', scene.current).forEach((layer) => {
+            gsap.utils.toArray<HTMLElement>('[data-depth]', section).forEach((layer) => {
                 scroll.to(layer, { y: Number(layer.dataset.depth) }, 0);
             });
             scroll.to(section.querySelector('[data-hero-copy]'), { y: 120, scale: 0.94, opacity: 0.25 }, 0);
         });
         media.add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
             // Pointer: clouds drift against the mouse, nearer clouds further.
-            const movers = gsap.utils.toArray<HTMLElement>('[data-drift]', scene.current).map((element) => ({
+            const movers = gsap.utils.toArray<HTMLElement>('[data-drift]', scene.current?.parentElement).map((element) => ({
                 amount: Number(element.dataset.drift),
                 x: gsap.quickTo(element, 'x', { duration: 0.9, ease: 'power3.out' }),
                 y: gsap.quickTo(element, 'y', { duration: 0.9, ease: 'power3.out' }),

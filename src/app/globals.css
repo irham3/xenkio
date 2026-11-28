@@ -86,9 +86,9 @@
   --color-ring: var(--color-primary-400);
 
   /* Typography */
-  --font-sans: var(--font-hanken), ui-sans-serif, sans-serif;
-  --font-heading: var(--font-hanken), ui-sans-serif, sans-serif;
-  --font-body: var(--font-hanken), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-gabarito), ui-sans-serif, sans-serif;
+  --font-heading: var(--font-gabarito), ui-sans-serif, sans-serif;
+  --font-body: var(--font-gabarito), ui-sans-serif, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --text-5xl: 3rem;
@@ -321,6 +321,22 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* The torn strip of paper under the second line of the homepage headline. */
+.hero-tape { isolation: isolate; rotate: -1.2deg; }
+.hero-tape::before {
+  content: '';
+  position: absolute;
+  inset: 0.02em 0 -0.02em;
+  z-index: -1;
+  transform-origin: left;
+  background: #ffe48a;
+  clip-path: polygon(0 10%, 1.4% 0, 22% 4%, 47% 1%, 71% 5%, 98.6% 1%, 100% 18%, 98.4% 36%, 100% 57%, 98.2% 76%, 99.6% 96%, 76% 100%, 52% 95%, 27% 99%, 1% 94%, 2.2% 72%, 0 52%, 1.8% 31%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-tape::before { animation: tape-unroll 0.75s cubic-bezier(0.65, 0, 0.2, 1) 0.5s backwards; }
+}
+@keyframes tape-unroll { from { scale: 0 1; } }
 
 /* The navigation stays put while pages change underneath it. */
 .site-header { view-transition-name: site-header; }

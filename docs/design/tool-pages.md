@@ -44,7 +44,7 @@ italic emphasis, emoji as icons, looping decorative animation, `hover:scale`, `t
 
 ## Type and spacing
 
-Hanken Grotesk is global; JetBrains Mono (`font-mono`) only for code, data and file sizes.
+Gabarito is global; JetBrains Mono (`font-mono`) only for code, data and file sizes.
 4px spacing grid. Radii: panels from `panel`, controls `rounded-xl` or full pills. Touch targets at least 44px.
 Sentence case. No trailing periods on labels and buttons.
 

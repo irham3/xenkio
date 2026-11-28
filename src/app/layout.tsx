@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Gabarito, JetBrains_Mono } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import "@/lib/polyfills";
@@ -7,7 +7,7 @@ import { Providers } from "./providers";
 import { PwaRegister } from "@/components/pwa-register";
 
 // Self-hosted at build time by next/font; no runtime font CDN.
-const fontSans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
+const fontSans = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-gabarito", display: "swap" });
 const fontMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 const SITE_DESCRIPTION =

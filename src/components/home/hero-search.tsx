@@ -92,7 +92,7 @@ export function HeroSearch() {
                                 setActive(0);
                                 setOpen(true);
                             }}
-                            className="h-11 min-w-0 flex-1 bg-transparent text-lg text-ink outline-none placeholder:text-gray-500 sm:text-xl"
+                            className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-gray-500 sm:text-xl"
                         />
                         <button type="submit" className="hidden h-13 rounded-2xl bg-ink px-7 font-semibold text-white transition-colors hover:bg-primary-900 sm:block">
                             Search
@@ -131,7 +131,7 @@ export function HeroSearch() {
                         )}
                     </AnimatePresence>
                 </form>
-                <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center">
+                <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:justify-center">
                     {POPULAR.map((tool) => (
                         <li key={tool.id}>
                             <Link href={tool.href} className="flex h-full min-h-11 items-center gap-2 rounded-full bg-washi-deep py-1 pl-1.5 pr-3.5 text-left text-sm font-medium leading-tight text-ink transition-colors hover:bg-primary-100">

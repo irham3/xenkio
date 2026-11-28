@@ -6,7 +6,8 @@ import { MagnifyingGlass, X, ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { useRouter } from 'next/navigation';
 import { TOOLS } from '@/data/tools';
 import { cn } from '@/lib/utils';
-import { IconRenderer } from '../ui/icon-renderer';
+import { ToolIcon } from '@/components/icons/ki';
+import { toolSlug } from '@/lib/tool-slug';
 import type Fuse from 'fuse.js';
 
 interface SearchModalProps {
@@ -173,12 +174,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                             selectedIndex === index && !tool.isComingSoon ? "bg-primary-50" : !tool.isComingSoon && "hover:bg-gray-50"
                                         )}
                                     >
-                                        <div className={cn(
-                                            "flex items-center justify-center w-8 h-8 rounded-lg shrink-0",
-                                            selectedIndex === index ? "bg-primary-100 text-primary-600" : "bg-gray-100 text-gray-500"
-                                        )}>
-                                            <IconRenderer name={tool.icon} className="w-4 h-4" />
-                                        </div>
+                                        <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={36} />
                                         <div className="flex-1 min-w-0">
                                             <div className={cn(
                                                 "font-medium truncate",

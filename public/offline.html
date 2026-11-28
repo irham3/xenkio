@@ -2,17 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xenkio - Offline</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>You are offline | Xenkio</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <style>
-        body { font-family: system-ui, sans-serif; text-align: center; padding: 50px; }
-        h1 { color: #333; }
-        p { color: #666; }
+        body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; font-family: ui-sans-serif, sans-serif; color: #0a1a2a; background: linear-gradient(#8fcff2, #d7eefb); }
+        img { width: 64px; height: 64px; }
+        h1 { margin: 0; font-size: 28px; font-weight: 600; }
+        p { margin: 0; max-width: 40ch; line-height: 1.5; }
+        button { min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: #0a1a2a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
     </style>
 </head>
 <body>
+    <img src="/favicon.svg" alt="">
     <h1>You are offline</h1>
-    <p>Please check your internet connection to access Xenkio.</p>
-    <button onclick="window.location.reload()">Retry</button>
+    <p>This page was not saved yet. Tools you have already opened may still work.</p>
+    <button type="button" onclick="window.location.reload()">Try again</button>
 </body>
 </html>

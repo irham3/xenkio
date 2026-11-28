@@ -449,7 +449,7 @@ export function VideoCompressor() {
                         <Sliders className="w-5 h-5 text-primary-600 shrink-0 mt-0.5"  weight="duotone"/>
                         <div>
                             <p className="font-medium text-sm text-ink">Target Size Control</p>
-                            <p className="text-xs text-gray-600 mt-0.5">Set your desired output size — guaranteed smaller every time.</p>
+                            <p className="text-xs text-gray-600 mt-0.5">Set the output size you want to aim for.</p>
                         </div>
                     </div>
                     <div className="flex items-start gap-3 border-t border-dashed border-gray-300 pt-4">

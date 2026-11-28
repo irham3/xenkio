@@ -50,25 +50,15 @@ export default function BackgroundRemoverPage() {
             </div>
             <ToolGuide
                 title="How does the AI Background Remover work?"
-                summary="AI Background Remover takes JPG, PNG or WebP images up to 10 MB each, finds the subject with a segmentation model that runs on your device, and gives you a PNG with a transparent background. You can touch up the cut-out by hand or place it on a color, gradient or photo before downloading."
-                steps={[
-                    'Choose the Standard or High detail model.',
-                    'Drop images in, or press Select Image; processing starts on its own.',
-                    'Press Edit to Erase or Restore areas, or to set a new Background, then press Done.',
-                    'Press Download to save the PNG.',
-                ]}
+                summary="AI Background Remover takes JPG, PNG or WebP images up to 10 MB each, finds the subject with a model on your device and gives you a transparent PNG."
                 questions={[
                     {
                         question: 'Are my photos uploaded?',
-                        answer: 'No. The model runs in your browser, so your images are processed on your device. The model files are downloaded from Hugging Face the first time, and the sample background photos in the editor are loaded from Unsplash.',
+                        answer: "No, images are processed on your device. Model files download from Hugging Face the first time, and the editor's sample background photos load from Unsplash.",
                     },
                     {
-                        question: 'What is the difference between Standard and High detail?',
-                        answer: 'Standard uses RMBG-1.4, a download of roughly 44 to 88 MB that works with or without a graphics processor. High detail uses BiRefNet lite, about 123 MB, for finer hair and edges. It requires a browser with 16-bit WebGPU support.',
-                    },
-                    {
-                        question: 'Why does the first image take longer?',
-                        answer: 'The first run has to download the selected model before it can process anything, and a progress percentage is shown while it loads. The browser then caches the files, so later runs skip that download.',
+                        question: 'How do Standard and High detail differ?',
+                        answer: 'Standard (RMBG-1.4) downloads about 44 to 88 MB and works without a graphics processor. High detail (BiRefNet lite, about 123 MB) handles hair and edges better but needs 16-bit WebGPU.',
                     },
                 ]}
             />

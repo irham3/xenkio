@@ -71,25 +71,15 @@ export default function HtmlViewerPage() {
             </div>
             <ToolGuide
                 title="What does the HTML Viewer do?"
-                summary="HTML Viewer takes HTML, CSS and JavaScript that you type, paste or open from a file and renders it as a live page next to the editor. You can work in one full document or in separate files, and download the combined result as page.html."
-                steps={[
-                    'Choose Single File for a whole document, or Multi File for separate HTML, CSS and JavaScript tabs.',
-                    'Type or paste your code, or use Open to load a local file into the current editor.',
-                    'Leave the preview on Auto, or switch to Manual and press Refresh when you want it to run.',
-                    'Press Download to save everything as page.html.',
-                ]}
+                summary="HTML Viewer renders HTML, CSS and JavaScript as a live preview and downloads page.html. Opening a file, up to 2 MB, replaces the selected editor's contents."
                 questions={[
                     {
                         question: 'Is my code uploaded or saved anywhere?',
-                        answer: "The editor does not upload your code. It saves your files and settings in this browser's localStorage so they return after a reload. Scripts, images or stylesheets that your code links from other sites are still requested from those servers when the preview runs.",
+                        answer: "The editor saves code in this browser's localStorage without uploading it. Scripts, images or stylesheets linked from other sites are still requested from those servers in preview.",
                     },
                     {
                         question: 'Can the previewed JavaScript access this website?',
-                        answer: "No. The preview is a sandboxed iframe that allows scripts, dialogs and forms but not same-origin access, so code inside it cannot read this site's storage or cookies. This also means APIs that need an origin, such as localStorage, will not work in the preview.",
-                    },
-                    {
-                        question: 'How large a file can I open?',
-                        answer: 'Open accepts .html, .htm, .css, .js, .svg and .txt files up to 2 MB. The file contents replace whatever is in the editor you currently have selected, so switch to the right tab before loading it.',
+                        answer: "No. The sandboxed iframe lacks same-origin access, so it cannot read this site's storage or cookies. localStorage will not work in the preview.",
                     },
                 ]}
             />

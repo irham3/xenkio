@@ -61,25 +61,15 @@ export default function LinkShortenerPage() {
             </div>
             <ToolGuide
                 title="How does the Link Shortener work?"
-                summary="Link Shortener sends a long http or https address to the v.gd service and returns a short v.gd link you can copy. An optional custom alias sets the ending of that link. Your browser keeps a list of recent results, while the redirect itself is hosted by v.gd."
-                steps={[
-                    'Paste the full long URL.',
-                    'Add a custom alias if you want a readable ending.',
-                    'Press Shorten URL.',
-                    'Copy the short link from the result or from History.',
-                ]}
+                summary="Link Shortener sends a long http or https URL to the v.gd service and returns a short link, with an optional alias of 5 to 30 letters, numbers or underscores."
                 questions={[
                     {
-                        question: 'What rules apply to a custom alias?',
-                        answer: 'An alias must be 5 to 30 characters using letters, numbers or underscores, so hyphens and spaces are rejected. v.gd can still refuse an alias, for example if someone already uses it, and its error message is shown so you can try another.',
-                    },
-                    {
                         question: 'Is it private?',
-                        answer: 'No. v.gd receives your long URL, alias and IP address, and anyone who knows or guesses the short link can open it. URLs containing a username or password are blocked. Avoid shortening reset links, shared documents or anything else that grants access.',
+                        answer: 'No. v.gd receives your URL, alias and IP address, and anyone who knows or guesses the short link can open it. Avoid shortening links that grant access. URLs with usernames or passwords are blocked.',
                     },
                     {
                         question: 'Can I edit or delete a short link?',
-                        answer: 'Not from this tool. Removing an entry from History only clears it from this browser, which keeps the 20 most recent links, and the short URL keeps redirecting. If v.gd reports a rate limit, wait a few minutes before trying again.',
+                        answer: "Not from this tool. Removing a History entry only clears this browser's list of the 20 most recent links; the short URL keeps redirecting.",
                     },
                 ]}
             />

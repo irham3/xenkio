@@ -37,25 +37,15 @@ export default function TextToSpeechPage() {
             <TextToSpeechClient />
             <ToolGuide
                 title="What does the Text to Speech tool do?"
-                summary="Text to Speech reads typed or pasted text aloud using the voices built into your browser and operating system. You choose a language and voice, then adjust speed and pitch from 0.5 to 2. It plays sound only and does not create an audio file to download."
-                steps={[
-                    "Type or paste text into the Text box.",
-                    "Select a language and, if you like, a specific voice.",
-                    "Set the Speed and Pitch sliders.",
-                    "Press Play speech, then pause, resume or stop as needed.",
-                ]}
+                summary="Text to Speech reads typed or pasted text aloud with your browser and operating system voices, with speed and pitch from 0.5 to 2."
                 questions={[
                     {
                         question: "Can I download the speech as an MP3?",
-                        answer: "No. The tool uses the browser's speech synthesis feature, which sends audio straight to your speakers and gives the page no file to save. To keep a recording you would need separate audio capture software.",
+                        answer: "No. Browser speech synthesis sends audio straight to your speakers and gives the page no file. Use separate audio capture software to record it.",
                     },
                     {
-                        question: "Why do I see different voices on another device?",
-                        answer: "Voices are supplied by your browser and operating system, so the list varies between devices. Voices matching the selected language are shown, and all voices appear if none match. Some browser voices work online, meaning the text may be sent to the voice provider.",
-                    },
-                    {
-                        question: "Can it read long text?",
-                        answer: "Yes. The text is divided at sentence boundaries into pieces of up to 160 characters and queued in order. This avoids a Chrome behaviour where a single long utterance stops after about 15 seconds.",
+                        question: "Is my text sent anywhere?",
+                        answer: "It can be. Some browser voices work online, so the text may be sent to the voice provider. The voice list varies between devices.",
                     },
                 ]}
             />

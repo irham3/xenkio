@@ -62,26 +62,16 @@ export default function SitemapGeneratorPage() {
                 <SitemapGeneratorClient />
             </div>
             <ToolGuide
-                title={'What does the Sitemap Generator do?'}
-                summary={'Sitemap Generator turns a base URL and a list of paths into an XML sitemap that follows the sitemaps.org 0.9 format, with optional last modified dates, change frequency and priority. It does not crawl your site; you supply the URLs, and the file is built in your browser.'}
-                steps={[
-                    'Enter your Base URL under Website settings.',
-                    'Paste paths into Bulk path import and press Import, or add them one at a time with Add URL.',
-                    'Set Last modified, Change freq and Priority where useful.',
-                    'Press Download sitemap.xml and upload it to your site.',
-                ]}
+                title="What does the Sitemap Generator do?"
+                summary="Sitemap Generator turns a base URL and your list of paths into a sitemaps.org 0.9 XML sitemap, built in your browser. It does not crawl your site."
                 questions={[
                     {
-                        question: 'How many URLs can one sitemap contain?',
-                        answer: 'The sitemap protocol allows 50,000 URLs and 50 MB uncompressed per file. The generator warns when you pass either limit but does not split the output, so divide a large list into several sitemaps and reference them from a sitemap index.',
+                        question: "How many URLs can one sitemap hold?",
+                        answer: "The protocol allows 50,000 URLs and 50 MB uncompressed per file. The generator warns past either limit but does not split the output.",
                     },
                     {
-                        question: 'Does Google use priority and change frequency?',
-                        answer: 'Google says it ignores the priority and changefreq values, and uses lastmod when it is consistently accurate. The generator writes weekly and 0.8 for new entries by default. Set a Last modified date only when you know when the page really changed.',
-                    },
-                    {
-                        question: 'What happens to duplicate or invalid entries?',
-                        answer: 'Duplicate URLs and entries that do not form a valid http or https address are left out, with a warning showing how many. Special characters are percent-encoded and XML-escaped, fragments after # are removed, and relative paths require a base URL.',
+                        question: "Does Google use priority and change frequency?",
+                        answer: "Google says it ignores priority and changefreq, and uses lastmod when consistently accurate. Set a Last modified date only when you know the real one.",
                     },
                 ]}
             />

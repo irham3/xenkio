@@ -47,21 +47,15 @@ export default function ImageAnnotatorPage() {
             </div>
             <ToolGuide
                 title="What can you mark up with the Image Annotator?"
-                summary="Image Annotator opens a picture from your device or clipboard and lets you add arrows, rectangles, ellipses, lines, text, freehand strokes and pixelated censor boxes on top of it. The finished image downloads as a PNG at the original pixel dimensions, and the editing happens in your browser."
-                steps={[
-                    'Drop an image, press Select Image, or paste a screenshot with Ctrl+V.',
-                    'Pick a tool, then set Color, Stroke, Font Size or Fill Shape.',
-                    'Draw on the canvas, and use Select / Pan to move a mark or press Delete to remove it.',
-                    'Press Download to save the annotated PNG.',
-                ]}
+                summary="Image Annotator adds arrows, shapes, text, freehand strokes and pixelated censor boxes to an image from your device or clipboard, then downloads a PNG at original dimensions, edited in your browser."
                 questions={[
                     {
                         question: 'How do I hide private details in a screenshot?',
-                        answer: 'The Censor tool pixelates the area you drag over, using blocks of at least 10 pixels. For passwords or other text that must stay unreadable, a solid cover is safer: draw a rectangle with Fill Shape on and Fill Opacity at 100 percent before downloading.',
+                        answer: 'Censor pixelates in blocks of at least 10 pixels. For passwords or text that must stay unreadable, draw a filled rectangle at 100 percent Fill Opacity.',
                     },
                     {
                         question: 'Which keyboard shortcuts work?',
-                        answer: 'Ctrl+V pastes an image, Ctrl+Z undoes, and Ctrl+Shift+Z or Ctrl+Y redoes. On a Mac the Command key works in place of Ctrl for undo and redo. With Select / Pan active, Delete or Backspace removes the selected annotation.',
+                        answer: 'Ctrl+V pastes, Ctrl+Z undoes, and Ctrl+Shift+Z or Ctrl+Y redoes; Command also undoes and redoes on Mac. Delete removes a selected annotation.',
                     },
                 ]}
             />

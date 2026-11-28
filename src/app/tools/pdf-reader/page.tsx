@@ -65,25 +65,15 @@ export default function PdfReaderPage() {
       </div>
       <ToolGuide
           title={'What is the PDF Reader with hand gestures?'}
-          summary={'PDF Reader with Hand Gesture Navigation opens a PDF in your browser and lets you turn pages with buttons, keyboard keys or a hand swipe in front of your camera. It offers zoom and full screen. The document and camera frames stay on your device.'}
-          steps={[
-              'Drop a PDF onto the page or click to browse.',
-              'Move through pages with the arrow buttons, the page number field or your keyboard.',
-              'Press Gesture and allow camera access to turn pages by hand.',
-              'Swipe right for the next page and left for the previous one.',
-          ]}
+          summary={'PDF Reader with Hand Gesture Navigation opens a PDF in your browser and turns pages with buttons, keys or camera hand swipes. The document and camera frames stay on your device.'}
           questions={[
               {
-                  question: 'Do I need a camera to use this reader?',
-                  answer: 'No. The camera is only used after you turn Gesture on. Without it you can use the on-screen arrows, type a page number, or press the left and right arrow keys or Page Up and Page Down. Zoom ranges from 50% to 300%.',
-              },
-              {
-                  question: 'What do I need for gesture control to work?',
-                  answer: 'You need a camera, WebGL support and a network connection to download the hand tracking model when gestures are switched on. The on-screen guide suggests good lighting, an open palm and a distance of 30 to 60 cm from the camera.',
+                  question: 'What do I need for gesture control?',
+                  answer: 'A camera, WebGL support and a network connection to download the hand tracking model. The camera is only used after you turn Gesture on.',
               },
               {
                   question: 'Can it open password-protected PDFs?',
-                  answer: 'No. A PDF that requires a password to open shows an error asking you to remove the password first. Damaged files and files that are not PDFs are also rejected with a message.',
+                  answer: 'No. Remove the password needed to open it first. Damaged files and files that are not PDFs are also rejected.',
               },
           ]}
       />

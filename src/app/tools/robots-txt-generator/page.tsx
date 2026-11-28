@@ -65,26 +65,16 @@ export default function RobotsTxtGeneratorPage() {
                 <RobotsTxtGeneratorClient />
             </div>
             <ToolGuide
-                title={'What does the Robots.txt Generator output?'}
-                summary={'Robots.txt Generator builds a robots.txt file from the crawler rules you enter: user-agents, Allow and Disallow paths, an optional crawl delay and sitemap URLs. It previews the text as you edit, lets you copy or download it, and runs entirely in your browser.'}
-                steps={[
-                    'Start from a preset such as Allow All, WordPress Default or Block AI Bots.',
-                    'Edit each rule, choosing a User-agent and adding Allow or Disallow paths.',
-                    'Add the full URL of your sitemap.',
-                    'Press Download robots.txt and upload it to the root of your site.',
-                ]}
+                title="What does the Robots.txt Generator output?"
+                summary="Robots.txt Generator turns your user-agents, Allow and Disallow paths, optional crawl delay and sitemap URLs into a robots.txt file to copy or download, entirely in your browser."
                 questions={[
                     {
-                        question: 'Which crawlers does the Block AI Bots preset cover?',
-                        answer: 'It disallows GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, Google-Extended, Applebot-Extended, CCBot, meta-externalagent, PerplexityBot, Perplexity-User, Amazonbot and Bytespider, while allowing other user-agents. Some of these power AI search, so remove any you want to keep.',
+                        question: "Does robots.txt keep a page out of Google?",
+                        answer: "Not reliably. A blocked URL can still be indexed if linked elsewhere. Instead, allow crawling and serve a noindex directive, or require a login.",
                     },
                     {
-                        question: 'Does robots.txt keep a page out of Google?',
-                        answer: 'Not reliably. Robots.txt controls crawling, and a blocked URL can still be indexed if other pages link to it. To keep a page out of results, let it be crawled and serve a noindex directive, or protect it with a login.',
-                    },
-                    {
-                        question: 'How does the generator clean up my rules?',
-                        answer: 'Rules with the same user-agent are merged into one group, paths gain a leading slash if needed, and spaces and # characters are percent-encoded. Sitemap lines that are not absolute http or https URLs are left out with a warning.',
+                        question: "What does the Block AI Bots preset block?",
+                        answer: "GPTBot, ClaudeBot, Google-Extended, CCBot, PerplexityBot and other AI crawlers, while allowing other user-agents. Some power AI search, so remove any you want to keep.",
                     },
                 ]}
             />

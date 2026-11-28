@@ -45,25 +45,15 @@ export default function DataVerifierPage() {
             </section>
             <ToolGuide
                 title="What is the Data Verifier used for?"
-                summary="Data Verifier compares a target table with one or more reference tables, pasted or imported from CSV or Excel files. It matches rows on key columns, marks differing values, missing records and duplicates, lets you copy reference values into the target, and exports the corrected data or a verification report as CSV."
-                steps={[
-                    'Paste or upload the target data and each reference source, headers included.',
-                    'Press Next: Map & Match, then check the key columns and column mappings.',
-                    'Press Initialize Verifier to compare the records.',
-                    'Press Repair or Quick fix filtered, then Download CSV or Issue report.',
-                ]}
+                summary="Data Verifier compares a target table with reference tables, pasted or imported from CSV or Excel, marks differences, missing records and duplicates, and exports corrected data or a CSV report."
                 questions={[
                     {
                         question: 'Which files can I import?',
-                        answer: 'You can load CSV, TSV, TXT, XLSX, XLSM, XLSB, XLS and ODS files up to 20 MB, and pick a sheet when a workbook has several. Pasted cells from a spreadsheet work as well.',
-                    },
-                    {
-                        question: 'How do the match types differ?',
-                        answer: 'Exact Match requires equal values. Contains accepts one value inside the other after ignoring punctuation and spaces. Fuzzy accepts text that is at least 75 percent similar by edit distance. Loose matches are marked as partial so you can review them.',
+                        answer: 'CSV, TSV, TXT, XLSX, XLSM, XLSB, XLS and ODS files up to 20 MB. You can pick a sheet when a workbook has several.',
                     },
                     {
                         question: 'Where is my data stored?',
-                        answer: 'The comparison runs on your device. Pasted data and the current project are saved in this browser so they survive a reload. Press Clear all data to remove them, especially on a shared computer.',
+                        answer: 'Comparison runs on your device. Pasted data and the current project are saved in this browser; press Clear all data to remove them, especially on shared computers.',
                     },
                 ]}
             />

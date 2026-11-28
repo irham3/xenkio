@@ -64,25 +64,15 @@ export default function CrontabGeneratorPage() {
             </div>
             <ToolGuide
                 title="What does the Crontab Generator do?"
-                summary="Crontab Generator builds five-field cron expressions from minute, hour, day of month, month and day of week controls, and parses expressions you paste. For either one it shows a plain English description and the next five run times in your local time zone or in UTC, so you can check a schedule before using it."
-                steps={[
-                    'Choose Generator to build a schedule, or Parser to check an existing one.',
-                    'Set each field or pick one of the Quick Presets.',
-                    'Read the description and the Next Executions list.',
-                    'Press Copy to take the expression.',
-                ]}
+                summary="Crontab Generator builds or parses five-field cron expressions and shows a plain English description and the next five run times in local time or UTC. Confirm your server's time zone."
                 questions={[
                     {
                         question: 'What cron syntax does the parser accept?',
-                        answer: 'It reads five fields with asterisks, numbers, ranges, comma lists and step values, plus month and weekday names such as jan or mon. Both 0 and 7 mean Sunday. Shortcuts like @daily, @hourly and @reboot work too. Six-field expressions with seconds are rejected.',
+                        answer: 'Asterisks, numbers, ranges, lists, steps and month or weekday names; 0 and 7 mean Sunday. @daily, @hourly and @reboot work. Six-field expressions with seconds are rejected.',
                     },
                     {
-                        question: 'What happens when day of month and day of week are both set?',
-                        answer: 'The job runs when either field matches, following Vixie cron behavior. For example, 0 0 1 * 1 runs at midnight on the first of each month and also on every Monday.',
-                    },
-                    {
-                        question: 'Does the tool install the cron job?',
-                        answer: 'No. It only writes and explains the expression. Add the copied line and your command to the crontab on your server, and confirm which time zone that machine uses before relying on the run times.',
+                        question: 'What if day of month and weekday are both set?',
+                        answer: 'The job runs when either matches, as in Vixie cron. For example, 0 0 1 * 1 runs at midnight on the first of each month and every Monday.',
                     },
                 ]}
             />

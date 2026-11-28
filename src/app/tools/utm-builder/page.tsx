@@ -60,25 +60,15 @@ export default function UTMBuilderPage() {
             </div>
             <ToolGuide
                 title="What does the UTM Builder do?"
-                summary="UTM Builder adds campaign tracking parameters to a web address. Enter a base URL with a source, medium and campaign, plus optional term, content and campaign ID, and it assembles an encoded link as you type. The result can be copied or downloaded as a text file."
-                steps={[
-                    "Optionally apply a quick preset such as Email Newsletter or Paid Ads.",
-                    "Enter the base URL.",
-                    "Fill in Source, Medium and Campaign, then any optional fields.",
-                    "Copy the generated URL or download it as .txt.",
-                ]}
+                summary="UTM Builder takes a base URL, source, medium, campaign and optional term, content and ID, and assembles an encoded tracking link to copy or download as text."
                 questions={[
                     {
-                        question: "What happens if my link already has UTM parameters?",
-                        answer: "Existing parameters beginning with utm_ are removed and replaced by the ones in the form. Other query parameters are kept with their original encoding. If you type an address without a scheme, https:// is added, and only http and https web addresses are accepted.",
+                        question: "What if my link already has UTM parameters?",
+                        answer: "Existing utm_ parameters are replaced by the form values; other query parameters are kept. Only http and https addresses are accepted, with https:// added if missing.",
                     },
                     {
-                        question: "Which UTM parameters are required?",
-                        answer: "The form marks utm_source, utm_medium and utm_campaign as required and lists any still missing. It still shows a link once the base URL is valid, so check the notice before publishing. utm_term, utm_content and utm_id are optional.",
-                    },
-                    {
-                        question: "How are spaces in campaign names encoded?",
-                        answer: "The values are URL encoded, and a space becomes a plus sign. Capital letters are kept exactly as typed, and analytics tools often treat Email and email as different values, so settle on one naming style such as lowercase with underscores.",
+                        question: "What should I check before publishing?",
+                        answer: "A link appears even if source, medium or campaign is missing, so check the notice. Spaces become plus signs and capitals are kept as typed.",
                     },
                 ]}
             />

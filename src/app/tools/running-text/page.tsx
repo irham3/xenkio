@@ -71,26 +71,16 @@ export default function RunningTextPage() {
                 </Suspense>
             </div>
             <ToolGuide
-                title={'What is the Running Text display for?'}
-                summary={'Running Text turns a message into a scrolling sign that fills your screen, with your choice of text and background colours, speed, size, direction, blinking and strobe effects. It runs in the browser, remembers your settings on the device and creates a link that reproduces them.'}
-                steps={[
-                    'Type your message in the Text field under Customize.',
-                    'Set direction, speed, font size, colours and background mode.',
-                    'Press the fullscreen button or the F key; Space pauses.',
-                    'Use Share Config to copy a link with the same settings.',
-                ]}
+                title="What is the Running Text display for?"
+                summary="Running Text turns your message into a fullscreen scrolling sign with adjustable colours, speed, size and effects. Settings are remembered on your device and can be shared as a link."
                 questions={[
                     {
-                        question: 'Can I show a sign that does not scroll?',
-                        answer: 'Yes. Speed runs from 0 to 10, and 0 keeps the text still and wraps it across the screen. Font size ranges from 16 to 200 pixels, with sans-serif, monospace, serif and display fonts available in regular or bold.',
+                        question: "Are the flashing effects safe?",
+                        answer: "Flashing stays under three per second, but may still bother sensitive viewers. Saved or shared settings need confirmation to flash, and reduced-motion systems start paused.",
                     },
                     {
-                        question: 'Are the flashing effects safe?',
-                        answer: 'Strobe and swap intervals cannot go below 175 ms, which keeps flashing under three flashes per second. Saved or shared settings do not start flashing until you confirm, and the display starts paused if your system asks for reduced motion. Flashing may still bother sensitive viewers.',
-                    },
-                    {
-                        question: 'How do I synchronise the text across several screens?',
-                        answer: 'Turn on Multi-Device Sync, set a start time, then open the share link on the other devices. They scroll in step when they use the same settings and screen width and their clocks are accurate. A delay slider offsets a device by up to 10 seconds.',
+                        question: "Can several screens scroll in step?",
+                        answer: "Yes, with Multi-Device Sync, a set start time and the shared link, if settings and screen widths match and clocks are accurate.",
                     },
                 ]}
             />

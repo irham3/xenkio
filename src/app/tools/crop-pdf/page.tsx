@@ -51,25 +51,15 @@ export default function CropPdfPage() {
       </div>
       <ToolGuide
           title="How does Crop PDF trim pages?"
-          summary="Crop PDF opens one PDF, lets you drag a crop box over each page or one box for all pages, and downloads a new file with those page boundaries. Presets cover A3 to A6, B5, US Letter, US Legal and four aspect ratios. The file is processed in your browser."
-          steps={[
-              'Press Select PDF file or drop a document on the page.',
-              'Pick All pages or Per page, then choose a Crop format if you need one.',
-              'Drag or resize the crop box, or move it with the arrow keys.',
-              'Press Download cropped PDF.',
-          ]}
+          summary="Crop PDF opens one PDF, lets you drag a crop box per page or one for all pages, and downloads a new file with those page boundaries. It runs in your browser."
           questions={[
               {
                   question: 'Does cropping delete the hidden content?',
-                  answer: 'No. Cropping changes the visible page boundaries, and everything outside the box stays inside the file where other software can recover it. Do not use cropping to remove passwords, account numbers or other sensitive text.',
-              },
-              {
-                  question: 'Which pages get trimmed?',
-                  answer: 'Only the pages you crop. Each page starts with the box covering the whole page, and the download button stays disabled until a crop exists. In Per page mode, pages you leave alone keep their original boundaries.',
+                  answer: 'No. Content outside the box stays in the file and can be recovered. Do not use cropping to remove passwords, account numbers or other sensitive text.',
               },
               {
                   question: 'Can I crop a password protected PDF?',
-                  answer: 'Not directly. The tool rejects encrypted files and asks you to unlock them first. Once the password protection is removed, load the unlocked copy here and crop it as usual.',
+                  answer: 'Not directly. Encrypted files are rejected, so remove the password protection first and load the unlocked copy.',
               },
           ]}
       />

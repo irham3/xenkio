@@ -53,26 +53,16 @@ export default function InstantVisualizerPage(): React.ReactElement {
                 <InstantVisualizerClient />
             </section>
             <ToolGuide
-                title="What does Instant Visualizer do with a table?"
-                summary="Instant Visualizer reads a table pasted from Excel or Google Sheets, or a CSV, TSV or spreadsheet file, detects which columns are dates, numbers or categories, and builds summary cards, suggested charts and a sortable data preview. The analysis runs in your browser, with a header row required."
-                steps={[
-                    'Paste your table, or drop a CSV or Excel file.',
-                    'Set Number format if decimals use a comma or are read incorrectly.',
-                    'Press Analyze & Visualize Data.',
-                    'Use Add Chart for your own grouping, aggregation and filters, then export a chart as PNG or CSV.',
-                ]}
+                title="What does Instant Visualizer do?"
+                summary="Instant Visualizer reads a pasted table or a CSV, TSV or spreadsheet file with a header row, detects column types, and builds summary cards, charts and a sortable preview in your browser."
                 questions={[
                     {
-                        question: 'How are column types detected?',
-                        answer: 'A column counts as a date or a number when at least 80 percent of its filled cells parse that way. ID-like names, leading zeros and very long digit strings are treated as labels. You can change a type or hide a column in the Data Preview.',
-                    },
-                    {
-                        question: 'Which charts and calculations are available?',
-                        answer: 'Line, bar, area, pie and scatter charts, with sum, average, count, minimum and maximum aggregations. Dates can be grouped by day, week, month or year. Category charts show the top 30 groups, and scatter plots sample down to about 1,000 points.',
-                    },
-                    {
                         question: 'Is there a file size limit?',
-                        answer: "Uploaded files can be up to 20 MB, and a spreadsheet sheet up to about two million cells. Your table and charts are kept in this browser's local storage when it fits, so clear the data on a shared computer.",
+                        answer: "Files can be up to 20 MB, and a spreadsheet sheet up to about two million cells. Tables and charts stay in this browser's local storage when they fit, so clear data on shared computers.",
+                    },
+                    {
+                        question: 'How are column types detected?',
+                        answer: 'Dates and numbers need at least 80 percent of filled cells to parse. ID-like names, leading zeros and very long digit strings are treated as labels.',
                     },
                 ]}
             />

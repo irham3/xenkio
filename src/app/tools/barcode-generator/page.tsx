@@ -49,25 +49,15 @@ export default function BarcodeGeneratorPage() {
             </div>
             <ToolGuide
                 title="What barcodes can the Barcode Generator make?"
-                summary="Barcode Generator turns a typed value into a barcode in one of 18 formats, including CODE128, EAN13, EAN8, UPC, CODE39, CODE93, ITF14, MSI, Codabar and Pharmacode. It checks the value against the chosen format, shows a live preview, and saves the result as an SVG or PNG file."
-                steps={[
-                    'Type the data in the Value field.',
-                    'Pick a Format and decide whether to tick Show Text (Value).',
-                    'Adjust width, height, margin, colors and text style under Customization.',
-                    'Press Download SVG or Download PNG.',
-                ]}
+                summary="Barcode Generator turns a typed value into a barcode in one of 18 formats, including CODE128, EAN13, UPC, CODE39 and ITF14, checks it and saves SVG or PNG."
                 questions={[
                     {
                         question: 'Do I need to type the check digit?',
-                        answer: 'No. For EAN-13, EAN-8, UPC-A and ITF-14 you can enter the data digits alone and the check digit is added. If you type the full number, the tool verifies the last digit with the GS1 mod 10 rule and tells you the expected value.',
-                    },
-                    {
-                        question: 'Why does the preview say Invalid Data?',
-                        answer: 'Each format accepts different input. Numeric formats take digits only, ITF and CODE128C need an even number of digits, CODE39 and CODE93 allow letters, digits and a few symbols, and Pharmacode takes a whole number from 3 to 131070.',
+                        answer: 'Not for EAN-13, EAN-8, UPC-A or ITF-14, where it is added to the data digits. A full number has its last digit verified with GS1 mod 10.',
                     },
                     {
                         question: 'Does generating a barcode register the number?',
-                        answer: 'No. The tool only draws the bars for the value you type. Product numbers such as EAN or UPC codes used in retail are normally licensed through GS1, which is a separate step.',
+                        answer: 'No. The tool only draws bars. Retail product numbers such as EAN or UPC codes are normally licensed through GS1 separately.',
                     },
                 ]}
             />

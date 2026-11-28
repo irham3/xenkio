@@ -48,24 +48,15 @@ export default function WordToPdfPage() {
           </div>
           <ToolGuide
               title="How does Word to PDF conversion work here?"
-              summary="Word to PDF takes a .docx document and produces a PDF in your browser without uploading the file. Convert to PDF downloads pages rendered as images, while Print or save as PDF opens the print dialog, where the saved file keeps selectable text. Page size follows the document."
-              steps={[
-                  "Drop a .docx file or press Select Word file.",
-                  "Press Convert to PDF, or Print or save as PDF for selectable text.",
-                  "Download the PDF, or choose Save as PDF in the print dialog.",
-              ]}
+              summary="Word to PDF turns a .docx file into a PDF in your browser without uploading it. Convert to PDF makes image pages; Print or save as PDF keeps selectable text."
               questions={[
                   {
-                      question: "Why can I not select text in the downloaded PDF?",
-                      answer: "The Convert to PDF button captures each rendered page as an image. If you need searchable or copyable text, use Print or save as PDF instead and pick Save as PDF as the printer in your browser's dialog.",
+                      question: "Will the PDF look exactly like Word?",
+                      answer: "Not always. A browser renderer lays out the document and substitutes missing fonts, which can move line and page breaks. Review the output before sending.",
                   },
                   {
-                      question: "Will the PDF look exactly like it does in Word?",
-                      answer: "Not always. The document is laid out by a browser renderer, and fonts missing from your device are substituted, which can move line and page breaks. Review the output before sending it, especially for complex layouts.",
-                  },
-                  {
-                      question: "Can I convert .doc or password protected files?",
-                      answer: "No. Only unprotected .docx files are supported. Old binary .doc files and encrypted documents are rejected, so open them in a word processor and save an unprotected .docx copy first.",
+                      question: "Can I convert .doc or protected files?",
+                      answer: "No. Only unprotected .docx files are supported. Open old .doc or encrypted documents in a word processor and save an unprotected .docx first.",
                   },
               ]}
           />

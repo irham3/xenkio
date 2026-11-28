@@ -55,25 +55,15 @@ export default function PasswordGeneratorPage() {
       </div>
       <ToolGuide
           title={'What does the Strong Password Generator create?'}
-          summary={'Strong Password Generator creates random passwords of 6 to 128 characters, or passphrases of 3 to 10 English words, from the options you set. It draws randomness from the browser Web Crypto API on your device and shows the estimated entropy of those settings in bits.'}
-          steps={[
-              'Choose Random or Memorable.',
-              'Set Length and character types, or Word Count and Separator for a passphrase.',
-              'Press Regenerate until you have one you want.',
-              'Press Copy and save it in a password manager.',
-          ]}
+          summary={'Strong Password Generator creates random passwords of 6 to 128 characters, or passphrases of 3 to 10 English words, using the browser Web Crypto API on your device.'}
           questions={[
               {
                   question: 'How is the password entropy calculated?',
-                  answer: 'For random passwords it is length times log2 of the character pool; with all four sets that pool is 91, so 16 characters give about 104 bits. Passphrases use word count times log2 of the 1,577-word list, about 10.6 bits per word.',
+                  answer: 'Random passwords use length times log2 of the character pool: all four sets give 91 characters, about 104 bits at length 16. Passphrases get about 10.6 bits per word from 1,577 words.',
               },
               {
                   question: 'Which characters count as ambiguous?',
-                  answer: 'Turning on Exclude Ambiguous Characters removes capital I, lowercase l, the digit 1, capital O, lowercase o, zero and the vertical bar. Every character set you leave enabled still contributes at least one character to the finished password.',
-              },
-              {
-                  question: 'Is my password history saved?',
-                  answer: 'The Recent panel holds the last 10 passwords generated with the first load or the Regenerate button, only in the memory of the open page. Nothing is written to browser storage or sent to a server, so reloading or closing the tab clears the list.',
+                  answer: 'Exclude Ambiguous Characters removes I, l, 1, O, o, 0 and the vertical bar. Every enabled character set still contributes at least one character.',
               },
           ]}
       />

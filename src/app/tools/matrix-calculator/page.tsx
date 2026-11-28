@@ -67,25 +67,15 @@ export default function MatrixCalculatorPage() {
             </div>
             <ToolGuide
                 title={'What can the Matrix Calculator compute?'}
-                summary={'Matrix Calculator takes one or two matrices of up to 8 × 8 and returns a transpose, sum, difference, product, scalar multiple, determinant, inverse, trace, rank, reduced row echelon form or integer power. It calculates with exact fractions inside your browser.'}
-                steps={[
-                    'Pick a card under Select Operation, such as Determinant or Row Reduce.',
-                    'Set the matrix size and type values into Matrix A, plus Matrix B for addition, subtraction or multiplication.',
-                    'Press the Calculate button to see the result.',
-                    'Tick Exact fractions if you want fraction output, then use Copy.',
-                ]}
+                summary={'Matrix Calculator takes one or two matrices up to 8 × 8 and returns results such as determinant, inverse, rank, row reduction or product, using exact fractions in your browser.'}
                 questions={[
                     {
-                        question: 'What kinds of numbers can I enter in a cell?',
-                        answer: 'Cells accept whole numbers, decimals with a point or comma, scientific notation such as 1e-3, and fractions such as 3/4, up to 40 characters each. Empty cells count as zero. You can also paste a block of cells copied from a spreadsheet.',
-                    },
-                    {
-                        question: 'How does it decide that a matrix has no inverse?',
-                        answer: 'It runs Gauss-Jordan elimination on the matrix joined to an identity matrix, using exact fraction arithmetic. If the rank is lower than the matrix size, the determinant is exactly zero and the tool reports that the matrix is not invertible. No rounding tolerance is involved.',
+                        question: 'What kinds of numbers can I enter?',
+                        answer: 'Cells accept whole numbers, decimals with a point or comma, scientific notation and fractions such as 3/4, up to 40 characters each. Empty cells count as zero.',
                     },
                     {
                         question: 'How high can the matrix power go?',
-                        answer: 'The exponent must be a whole number from -50 to 50 and the matrix must be square. A power of zero gives the identity matrix. Negative powers first invert the matrix, so they fail when the matrix is singular.',
+                        answer: 'Exponents are whole numbers from -50 to 50 on a square matrix. Negative powers invert the matrix first, so they fail when it is singular.',
                     },
                 ]}
             />

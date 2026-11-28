@@ -52,25 +52,15 @@ export default function MergePdfPage() {
       </div>
       <ToolGuide
           title={'What does the Merge PDF tool do?'}
-          summary={'Merge PDF takes two or more PDF files and joins their pages into a single PDF, in the order you arrange the file cards. You can rotate each file, keep original page sizes or fit every page onto A4, Letter or Legal. Merging happens in your browser.'}
-          steps={[
-              'Click Select PDF files or drop your documents onto the page.',
-              'Drag the cards into order, and use the rotate button on any file that is sideways.',
-              'Set the Output filename and choose Keep original or Standardize under Page size.',
-              'Press Merge PDF to download the combined file.',
-          ]}
+          summary={'Merge PDF joins two or more PDF files into one in the order you arrange, with per-file rotation and optional A4, Letter or Legal page size, in your browser.'}
           questions={[
               {
                   question: 'Can I merge a password-protected PDF?',
-                  answer: 'No. Files that are encrypted, including ones that only restrict editing or printing, are rejected when you add them. Remove the password or restrictions first, for example with the Protect & Unlock PDF tool if you know the password, then add the unlocked copy.',
-              },
-              {
-                  question: 'What does the Standardize page size option change?',
-                  answer: 'Standardize scales each visible page to fit a portrait sheet and centres it. The choices are A4 at 210 × 297 mm, Letter at 8.5 × 11 inches and Legal at 8.5 × 14 inches. Keep original leaves every page at its current dimensions.',
+                  answer: 'No. Encrypted files, including ones that only restrict editing or printing, are rejected. Remove restrictions first, for example with Protect & Unlock PDF if you know the password.',
               },
               {
                   question: 'Are bookmarks and form fields preserved?',
-                  answer: 'Pages are copied into a new document, so the bookmark outline of the source files is not carried over. Links that point to another page of the same file are re-pointed to the copied page. Form fields keep their values but may no longer be editable.',
+                  answer: 'Bookmarks are not carried over. Links to other pages of the same file are re-pointed. Form fields keep values but may no longer be editable.',
               },
           ]}
       />

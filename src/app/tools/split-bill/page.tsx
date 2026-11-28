@@ -40,25 +40,15 @@ export default function SplitBillPage() {
             </div>
             <ToolGuide
                 title="How does the Split Bill calculator work?"
-                summary="Split Bill calculates what each person owes on a shared bill. Advanced Split takes names, receipt items, tax, service charge and a discount, then shows a total per person. Simple Split divides one subtotal evenly. Advanced results can be exported as a PDF receipt or shared as plain text."
-                steps={[
-                    "Choose Advanced Split or Simple Split and set the currency.",
-                    "Enter tax, service charge and discount, then add the people sharing the bill.",
-                    "Add each item with its quantity and price, and tick who it is split among.",
-                    "Check the breakdown, then export the PDF or press Share.",
-                ]}
+                summary="Split Bill takes names, receipt items, tax, service charge and discount and shows what each person owes, exportable as a PDF or text. Simple Split divides a subtotal evenly."
                 questions={[
                     {
-                        question: "In what order are discount, service charge and tax applied?",
-                        answer: "The discount comes off the subtotal first. Service charge is calculated on the discounted amount, and tax is calculated on the discounted amount plus service. A discount larger than the subtotal is capped at the subtotal.",
-                    },
-                    {
-                        question: "What happens to leftover cents when a price does not divide evenly?",
-                        answer: "Amounts are split in whole currency units, such as cents or rupiah. Leftover units go to individual sharers one at a time, so the shares add up exactly to the bill. Items with nobody assigned are listed separately and are not charged to anyone.",
+                        question: "How are discount, service and tax applied?",
+                        answer: "Discount first, capped at the subtotal; then service on the discounted amount; then tax on that plus service. Unassigned items are not charged to anyone.",
                     },
                     {
                         question: "Which currencies are supported?",
-                        answer: "Rupiah, US dollar, euro, British pound, Japanese yen, Singapore dollar, Malaysian ringgit and Australian dollar. Rupiah and yen are rounded to whole units, the others to two decimals. No exchange rate conversion is done.",
+                        answer: "IDR, USD, EUR, GBP, JPY, SGD, MYR and AUD, with no exchange conversion. Rupiah and yen round to whole units, others to two decimals.",
                     },
                 ]}
             />

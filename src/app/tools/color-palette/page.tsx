@@ -41,25 +41,15 @@ export default function ColorPalettePage() {
             </div>
             <ToolGuide
                 title="How does the Color Palette Generator build palettes?"
-                summary="Color Palette Generator creates sets of 2 to 10 colors from a harmony rule you choose, starting at random or from a locked color. You can edit HEX values, apply one of the curated palettes, then copy the result as CSS variables or a Tailwind v4 theme, or download it as a JSON file."
-                steps={[
-                    'Pick a harmony and set how many colors you want.',
-                    'Press Generate, or hit the Space key, until a palette fits.',
-                    'Lock the colors worth keeping and generate the rest again.',
-                    'Export with the CSS, Tailwind or JSON button.',
-                ]}
+                summary="Color Palette Generator creates 2 to 10 colors from a harmony rule you choose, starting at random or from a locked color, and exports CSS, Tailwind v4 or JSON."
                 questions={[
                     {
-                        question: 'Which color harmonies are available?',
-                        answer: 'The choices are Random, Analogous, Monochromatic, Triadic, Complementary, Split complementary and Shades. Triadic spaces hues 120 degrees apart and Complementary uses hues 180 degrees apart. Random picks one of the other six rules each time you generate.',
-                    },
-                    {
                         question: 'Can I start from my brand colors?',
-                        answer: 'Yes. Open Seed box and add a color with the picker, or paste HEX codes that include the # sign and press Import colors. Added colors are locked, and the first locked color anchors the hues of the others.',
+                        answer: "Yes. In Seed box, pick a color or paste HEX codes with # and press Import colors. Added colors are locked; the first locked color anchors the others' hues.",
                     },
                     {
                         question: 'What does the Tailwind export look like?',
-                        answer: 'It copies a Tailwind CSS v4 @theme block with variables named --color-palette-1, --color-palette-2 and so on. That gives you utility classes such as bg-palette-1 and text-palette-2. The CSS button copies plain custom properties inside :root.',
+                        answer: 'It copies a Tailwind CSS v4 @theme block with variables --color-palette-1, --color-palette-2 and so on, giving classes such as bg-palette-1.',
                     },
                 ]}
             />

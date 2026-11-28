@@ -42,21 +42,15 @@ export default function ImageToPdfPage() {
         </div>
         <ToolGuide
             title="What does the Image to PDF converter produce?"
-            summary="Image to PDF takes JPG, PNG, WebP, GIF or BMP pictures and places each one on its own PDF page, either combined into a single document or saved as separate PDFs in a ZIP file. Page size, orientation and margins are adjustable, and your files are processed in the browser."
-            steps={[
-                'Select images or drag them into the page.',
-                'Drag the thumbnails into the order you want.',
-                'Pick Match image size or Standard paper size, then the Output option.',
-                'Press Convert and download.',
-            ]}
+            summary="Image to PDF places each JPG, PNG, WebP, GIF or BMP picture on its own page, as one PDF or a ZIP of PDFs, in your browser."
             questions={[
                 {
                     question: 'Which page sizes and margins can I choose?',
-                    answer: 'Standard paper size offers A4, Letter and Legal with Auto, Portrait or Landscape orientation. Margins are None, Small (20 points) or Large (48 points). Match image size sets one point per pixel with no margin, capped at 14,400 points on the longest side.',
+                    answer: 'Standard paper size offers A4, Letter and Legal with margins of none, 20 or 48 points. Match image size sets one point per pixel, no margin, capped at 14,400 points on the longest side.',
                 },
                 {
-                    question: 'Are photos recompressed inside the PDF?',
-                    answer: 'JPG and PNG files are normally embedded as they are, and JPG camera orientation is respected. GIF, BMP and WebP are redrawn first: opaque WebP is stored as JPEG at 92 percent quality, others as PNG. Only the first frame of an animation appears.',
+                    question: 'Are photos recompressed?',
+                    answer: 'JPG and PNG are normally embedded as they are. GIF, BMP and WebP are redrawn, opaque WebP as 92 percent JPEG, others as PNG. Only the first animation frame appears.',
                 },
             ]}
         />

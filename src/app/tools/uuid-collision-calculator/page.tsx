@@ -64,25 +64,15 @@ export default function UUIDCollisionPage() {
             </div>
             <ToolGuide
                 title="What does the UUID collision calculator compute?"
-                summary="UUID Collision Calculator estimates the probability that at least two randomly generated identifiers are identical. Choose UUID v4, UUID v7, ULID, a NanoID length or a custom bit size, then enter how many IDs you create. It reports the probability, a risk level and the counts that reach set thresholds."
-                steps={[
-                    "Select an identifier type, or choose Custom and set the entropy bits.",
-                    "Enter the number of IDs or drag the logarithmic slider.",
-                    "Read the collision probability and risk level.",
-                    "Compare the one in a million, 1% and 50% counts.",
-                ]}
+                summary="UUID Collision Calculator takes an ID type (UUID v4, v7, ULID, NanoID or custom bits) and a count, and estimates the chance of at least one random duplicate."
                 questions={[
                     {
-                        question: "What formula does it use?",
-                        answer: "It applies the birthday problem, P = 1 - e^(-n(n-1)/2N), where n is the number of IDs and N is 2 to the power of the random bits. Up to 100,000 IDs it multiplies the exact product instead of using the approximation.",
+                        question: "How many UUID v4 values before a likely collision?",
+                        answer: "About 2.7 quintillion for a 50% chance, given 122 random bits and a sound random number source.",
                     },
                     {
-                        question: "How many UUID v4 values before a collision is likely?",
-                        answer: "A UUID v4 has 122 random bits, so about 2.7 quintillion values (2.7 × 10^18) must be generated to reach a 50% chance of any duplicate. This assumes a sound random number source.",
-                    },
-                    {
-                        question: "How should I read the result for UUID v7 or ULID?",
-                        answer: "Their timestamps separate IDs made at different times, so enter the number created within a single millisecond. The calculator uses 74 random bits for UUID v7 and 80 for ULID. Custom sizes range from 8 to 256 bits.",
+                        question: "How do I read UUID v7 or ULID results?",
+                        answer: "Enter the number created within one millisecond, since timestamps separate other IDs. It uses 74 random bits for v7 and 80 for ULID.",
                     },
                 ]}
             />

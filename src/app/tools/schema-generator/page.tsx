@@ -60,26 +60,16 @@ export default function SchemaGeneratorPage() {
                 <SchemaGeneratorClient />
             </div>
             <ToolGuide
-                title={'What does the Schema Markup Generator create?'}
-                summary={'Schema Markup Generator takes details about an organization, website, article or FAQ page and produces a JSON-LD script tag using schema.org types. The preview updates as you type, warns about missing or invalid fields, and builds the markup in your browser.'}
-                steps={[
-                    'Choose Organization, Website, Article or FAQ.',
-                    'Fill in the fields, adding question and answer pairs for an FAQ.',
-                    'Review any warnings under the preview.',
-                    'Press Copy or Download schema-markup.html and add the script to your page.',
-                ]}
+                title="What does the Schema Markup Generator create?"
+                summary="Schema Markup Generator turns organization, website, article or FAQ details into a schema.org JSON-LD script tag in your browser, warning about missing or invalid fields."
                 questions={[
                     {
-                        question: 'Will FAQ schema give me rich results in Google?',
-                        answer: 'No. Google stopped showing FAQ rich results on May 7, 2026. FAQPage remains valid schema.org markup that describes your questions and answers, but you should not expect a visual change in Google Search. Only items with both a question and an answer are included.',
+                        question: "Will FAQ schema give me rich results in Google?",
+                        answer: "No. Google stopped showing FAQ rich results on May 7, 2026. FAQPage remains valid schema.org markup, but expect no visual change in Google Search.",
                     },
                     {
-                        question: 'How do I add a site search action to Website schema?',
-                        answer: 'Enter an absolute search URL containing {search_term_string}, such as https://example.com/search?q={search_term_string}. Without that placeholder the action is omitted. Google retired the sitelinks search box in November 2024, so the action no longer changes its results.',
-                    },
-                    {
-                        question: 'What happens to empty or relative URL fields?',
-                        answer: 'Empty fields are dropped from the JSON-LD. URLs must be absolute and start with http or https, otherwise they are left out and a warning names the field. The generator does not run Google validation, so test the page with a rich results or schema validator.',
+                        question: "What happens to empty or relative URLs?",
+                        answer: "Empty fields are dropped, and URLs not starting with http or https are left out with a warning. No Google validation runs, so test with a validator.",
                     },
                 ]}
             />

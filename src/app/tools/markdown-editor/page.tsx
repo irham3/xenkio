@@ -58,25 +58,15 @@ export default function MarkdownEditorPage() {
             </div>
             <ToolGuide
                 title="What does the Markdown Editor export?"
-                summary="Markdown Editor takes the Markdown you type or paste, renders a live GitHub Flavored Markdown preview, and lets you download either the source as document.md or a styled document.html. Rendering happens in your browser, and the draft is saved there automatically between visits."
-                steps={[
-                    'Write or paste Markdown in the editor.',
-                    'Use the toolbar for headings, lists, tasks, links, tables and code blocks.',
-                    'Switch between Editor, Split and Preview views, or go fullscreen.',
-                    'Press Download .md or Download HTML.',
-                ]}
+                summary="Markdown Editor renders a live GitHub Flavored Markdown preview of your text and downloads document.md or a styled document.html. Rendering happens in your browser, where the draft is saved automatically."
                 questions={[
                     {
-                        question: 'Does a single line break start a new line?',
-                        answer: 'Yes. The preview treats a single newline as a line break, in addition to supporting GitHub Flavored Markdown tables, task lists and strikethrough. Other sites that follow stricter Markdown rules may join those lines into one paragraph.',
-                    },
-                    {
                         question: 'Can I use raw HTML inside Markdown?',
-                        answer: 'Some of it. Output passes through an allowlist, so tags such as details, kbd, sub, sup, tables and images survive, while scripts, iframes, styles and event handler attributes are removed. The same cleaned HTML is used for the preview, copy and download.',
+                        answer: 'Some of it. An allowlist keeps tags such as details, kbd, tables and images, but removes scripts, iframes, styles and event handlers from preview, copy and download.',
                     },
                     {
-                        question: 'Which keyboard shortcuts are there?',
-                        answer: 'Ctrl or Command with B makes text bold, I makes it italic and K inserts a link. Z undoes and Y redoes. Tab indents, Shift+Tab outdents, and pressing Enter inside a list continues it on the next line.',
+                        question: 'Does a single line break start a new line?',
+                        answer: 'Yes, in this preview. Sites that follow stricter Markdown rules may join those lines into one paragraph.',
                     },
                 ]}
             />

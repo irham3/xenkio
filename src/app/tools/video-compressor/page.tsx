@@ -39,25 +39,15 @@ export default function VideoCompressorPage() {
             <VideoCompressorClient />
             <ToolGuide
                 title="What does the Video Compressor do?"
-                summary="Video Compressor re-encodes an MP4, WebM, MOV, MKV or AVI file of up to 500MB into a smaller H.264 MP4. You pick a quality preset or set the target size ratio, resolution and audio handling. Encoding runs in your browser with FFmpeg, so the video is not uploaded."
-                steps={[
-                    "Wait for the video engine to load, then drop in a video file.",
-                    "Choose a preset on the Simple tab, or set ratio, resolution and audio on Advanced.",
-                    "Press the Compress button and wait, or cancel.",
-                    "Download the compressed MP4.",
-                ]}
+                summary="Video Compressor re-encodes an MP4, WebM, MOV, MKV or AVI file up to 500MB into an H.264 MP4 in your browser with FFmpeg, without uploading the video."
                 questions={[
                     {
-                        question: "What do the four presets target?",
-                        answer: "High Quality aims for 70% of the original size and Balanced for 50%, both at the original resolution. Small File aims for 30% at up to 720p, and Tiny for 15% at up to 480p. These are bitrate targets, so the final size varies.",
-                    },
-                    {
-                        question: "What if the output is not smaller than the original?",
-                        answer: "The tool encodes a second time at a lower bitrate and keeps your resolution and audio choices. If the result is still not smaller, it shows a warning and lists the saving as Nothing. Already efficient videos often cannot shrink much, so keep the source.",
+                        question: "Will the output always be smaller?",
+                        answer: "No. Size targets are bitrate based. If output is not smaller, it retries at a lower bitrate and warns if that fails too. Efficient videos often cannot shrink much.",
                     },
                     {
                         question: "Does it need an internet connection?",
-                        answer: "Yes, to fetch the FFmpeg engine of about 31MB from the jsDelivr or unpkg content network when the tool loads, unless your browser has it cached. Your video stays on the device during encoding. The engine runs on a single thread, so long or high resolution clips take a while.",
+                        answer: "Yes, to fetch the FFmpeg engine (about 31MB) from jsDelivr or unpkg unless cached. It runs single threaded, so long or high resolution clips take a while.",
                     },
                 ]}
             />

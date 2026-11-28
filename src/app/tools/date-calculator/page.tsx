@@ -67,25 +67,15 @@ export default function DateCalculatorPage() {
             </section>
             <ToolGuide
                 title="What can the Date Calculator calculate?"
-                summary="Date Calculator measures the gap between two dates, or moves a date forward or back by a number of days, weekdays, weeks, months or years. A difference is shown in years, months and days, with totals and a weekday count. Added or subtracted dates come with weekday, ISO week number and day of year."
-                steps={[
-                    'Choose Date Difference or Add / Subtract.',
-                    'Enter the Start Date, plus the End Date or an amount and unit.',
-                    'Tick Include the end date if both ends should count.',
-                    'Read the result and the totals.',
-                ]}
+                summary="Date Calculator measures the gap between two dates, or moves a date forward or back by days, weekdays, weeks, months or years, and shows the resulting difference or date."
                 questions={[
                     {
                         question: 'Does the weekday count skip public holidays?',
-                        answer: 'No. Weekdays means Monday to Friday, and public holidays are not removed. If you need working days for a particular country, subtract the holidays that fall on weekdays inside your range yourself.',
-                    },
-                    {
-                        question: 'What is one month after January 31?',
-                        answer: 'The result is the last day of February, the 28th or 29th depending on the year. When the target month is shorter than the starting day, the calculator uses the final day of that month.',
+                        answer: 'No. Weekdays means Monday to Friday. Subtract any holidays that fall on weekdays in your range yourself.',
                     },
                     {
                         question: 'What limits apply to adding dates?',
-                        answer: 'The amount must be a whole number from 0 to 100,000, and the resulting date must fall between the years 1 and 9999. Choose Subtract to count backwards instead of typing a negative number.',
+                        answer: 'Amounts are whole numbers from 0 to 100,000, and results must fall in years 1 to 9999. If the target month is shorter, its last day is used.',
                     },
                 ]}
             />

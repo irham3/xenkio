@@ -69,25 +69,15 @@ export default function AgeCalculatorPage() {
 
             <ToolGuide
                 title="What does the Age Calculator work out?"
-                summary="Age Calculator takes a date of birth and a second date, today by default, and returns the age between them in years, months and days. It also lists total months, weeks, days and hours lived, the next birthday with a countdown, the weekday of birth, birthstone, season and leap year status."
-                steps={[
-                    'Enter your Date of Birth, from 1900 onwards.',
-                    'Keep today in Age on, or pick another date to see your age on that day.',
-                    'Read the age, the next birthday countdown and the totals below it.',
-                    'Press Clear to start again.',
-                ]}
+                summary="Age Calculator takes a date of birth, from 1900 onwards, and a second date, today by default, and returns years, months and days, lifetime totals and the next birthday."
                 questions={[
                     {
                         question: 'How are leap day birthdays counted?',
-                        answer: 'People born on February 29 have their birthday counted on February 28 in common years. The calculator flags this under the result. Leap years follow the Gregorian rule: divisible by 4, except century years that are not divisible by 400.',
+                        answer: 'February 29 birthdays are counted on February 28 in common years, and the calculator flags this under the result.',
                     },
                     {
                         question: 'How accurate are the total hours?',
-                        answer: 'Total hours equal the number of full calendar days multiplied by 24. The tool works from dates only, so it ignores your time of birth. Daylight saving changes do not shift the day count.',
-                    },
-                    {
-                        question: 'Is my date of birth sent anywhere?',
-                        answer: 'No. The calculation runs in your browser and the page does not upload the dates you enter. Results appear on the same page as soon as both date fields hold a valid date.',
+                        answer: 'Total hours are full calendar days multiplied by 24. Time of birth is ignored, and daylight saving changes do not shift the day count.',
                     },
                 ]}
             />

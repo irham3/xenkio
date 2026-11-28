@@ -66,25 +66,15 @@ export default function TimeCalculatorPage() {
             </div>
             <ToolGuide
                 title="What does the Time Calculator do?"
-                summary="Time Calculator works with hours, minutes and seconds in two ways. It finds the duration between a start and an end time, with totals in hours, minutes and seconds, or it adds or subtracts an amount from a base time and reports whether the answer lands on another day."
-                steps={[
-                    "Choose Time Difference or Add / Subtract.",
-                    "Enter times as HH:MM or HH:MM:SS, or press Use now.",
-                    "For arithmetic, pick Add or Subtract, type an amount and select the unit.",
-                    "Read the result and the day or overnight note.",
-                ]}
+                summary="Time Calculator takes times in hours, minutes and seconds and returns the duration between two of them, or adds or subtracts an amount and shows any day change."
                 questions={[
                     {
-                        question: "How does it handle a shift that crosses midnight?",
-                        answer: "If the end clock time is earlier than the start, the result is shown as negative and an overnight duration is also given, assuming the end falls on the next day. For example, 22:00 to 06:00 gives an overnight duration of 08:00:00.",
-                    },
-                    {
-                        question: "Can I add more than 24 hours?",
-                        answer: "Yes. Amounts from 0 to 1,000,000,000 in hours, minutes or seconds are accepted. The resulting clock time wraps around 24 hours and a day offset shows how many days forward or back it moved. Decimals such as 1.5 hours work.",
+                        question: "How does it handle crossing midnight?",
+                        answer: "An end earlier than the start shows a negative result plus an overnight duration assuming next day: 22:00 to 06:00 gives 08:00:00.",
                     },
                     {
                         question: "Does it account for dates or time zones?",
-                        answer: "No. It does plain clock arithmetic on the values you enter, so calendar dates, time zones and daylight saving changes are not considered. Difference mode accepts hour values above 23, which helps when comparing long durations.",
+                        answer: "No. It is plain clock arithmetic, ignoring dates, time zones and daylight saving. Added or subtracted amounts range from 0 to 1,000,000,000.",
                     },
                 ]}
             />

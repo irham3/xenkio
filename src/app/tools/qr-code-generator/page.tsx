@@ -49,26 +49,16 @@ export default function QrGeneratorPage() {
                 <QrGeneratorClient />
             </div>
             <ToolGuide
-                title={'What can the QR Code Generator make?'}
-                summary={'QR Code Generator turns a link or any text into a QR code that you can style with colours, gradients, dot and corner shapes, a frame and a logo, then download as PNG or SVG. The code is generated in your browser and stores your content directly.'}
-                steps={[
-                    'Type your link or text into the Content field.',
-                    'Adjust the Design, Frame and Options tabs.',
-                    'Optionally add a PNG, JPG or SVG logo up to 2 MB.',
-                    'Check the Safe to Scan badge, then download PNG or SVG.',
-                ]}
+                title="What can the QR Code Generator make?"
+                summary="QR Code Generator turns a link or text into a styled QR code in your browser, stored directly with no redirect, for PNG or SVG download."
                 questions={[
                     {
-                        question: 'How much text fits in one QR code?',
-                        answer: 'It depends on the error correction level: 2,953 bytes at Low, 2,331 at Medium, 1,663 at Quartile and 1,273 at High. Medium is the default. Characters outside basic Latin take more than one byte, so they reduce how much fits.',
+                        question: "How much text fits in one code?",
+                        answer: "2,953 bytes at Low error correction, 2,331 at Medium (default), 1,663 at Quartile and 1,273 at High. Characters outside basic Latin take more than one byte.",
                     },
                     {
-                        question: 'Will a QR code with a logo still scan?',
-                        answer: 'Adding a logo switches error correction to High, which tolerates about 30% damage. The preview then tries to decode the styled code and shows Safe to Scan or Unscannable. Test the exported file with a real phone before printing it.',
-                    },
-                    {
-                        question: 'Do these QR codes expire?',
-                        answer: 'The text or URL is encoded directly into the pattern, with no redirect service in between, so the code itself does not expire and scans are not tracked by this tool. If it holds a link, it works only while that address stays online.',
+                        question: "Will a code with a logo scan?",
+                        answer: "A PNG, JPG or SVG logo up to 2 MB switches error correction to High (about 30% damage tolerance). Test the exported file with a phone before printing.",
                     },
                 ]}
             />

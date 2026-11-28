@@ -50,25 +50,15 @@ export default function SplitPdfPage() {
           </div>
           <ToolGuide
               title="What does the Split PDF tool do?"
-              summary="Split PDF takes one PDF file and saves selected pages as new PDF documents. You can pick pages from thumbnails, type ranges such as 1-5, 8, 11-, or cap the size of each output file. A single result downloads as a PDF and several results download together in a ZIP archive."
-              steps={[
-                  "Drop a PDF onto the box or press Select PDF file.",
-                  "Choose Custom ranges or Split by file size.",
-                  "Click pages, type page ranges, or enter the maximum size per file.",
-                  "Press Split PDF to download the result.",
-              ]}
+              summary="Split PDF saves pages from one PDF as new documents, chosen by thumbnails, ranges such as 1-5, 8, 11-, or a size limit. Several results download as a ZIP."
               questions={[
                   {
-                      question: "How do I extract only some pages into one file?",
-                      answer: "In Custom ranges, select the pages or type their numbers, then tick Merge all ranges into one PDF file. Without that box, each comma separated range becomes its own file. Each page into a separate PDF file does the opposite and writes one document per page.",
-                  },
-                  {
-                      question: "Can I split a PDF to stay under an upload limit?",
-                      answer: "Yes. Choose Split by file size and enter a limit in KB, MB or GB. Consecutive pages are packed into each part based on its saved size. A single page larger than the limit still gets its own file, and a warning tells you.",
+                      question: "Can I stay under an upload limit?",
+                      answer: "Yes. Split by file size in KB, MB or GB. A single page larger than the limit still gets its own file, with a warning.",
                   },
                   {
                       question: "Can it open a password protected PDF?",
-                      answer: "No. Encrypted or restricted files are rejected when loaded, so remove the password or restrictions first. Files that open are processed in your browser and are not uploaded to a server.",
+                      answer: "No. Encrypted or restricted files are rejected, so remove the restrictions first. Files that open are processed in your browser, not uploaded.",
                   },
               ]}
           />

@@ -57,25 +57,15 @@ export default function ImageResizerPage() {
             </div>
             <ToolGuide
                 title="What does the Image Resizer change?"
-                summary="Image Resizer takes one JPG, PNG or WebP image, optionally crops it, and redraws it at the pixel width and height you enter or at a percentage from 1 to 200. It exports PNG, JPEG or WEBP from your browser, with the new dimensions in the file name."
-                steps={[
-                    'Upload or drop an image.',
-                    'Press Crop Image if you want to trim it, then press Done.',
-                    'Type a Width or Height, or move the Quick Resize slider, and choose a Format.',
-                    'Press Download Image.',
-                ]}
+                summary="Image Resizer takes one JPG, PNG or WebP image, optionally crops it, resizes it by pixels or by 1 to 200 percent, and exports PNG, JPEG or WEBP from your browser."
                 questions={[
                     {
-                        question: 'How do I resize without stretching the picture?',
-                        answer: 'Keep Aspect Ratio Locked, which is the default. Changing the width then recalculates the height from the original or cropped proportions, and the reverse also applies. Unlocking lets you set both numbers independently, and disables the percentage slider.',
-                    },
-                    {
                         question: 'What is the largest size I can export?',
-                        answer: 'Each side is limited to 16,384 pixels. Very large canvases may still fail on devices with little memory. Enlarging an image does not add detail, so upscaled results look softer than the source.',
+                        answer: 'Each side is limited to 16,384 pixels, and very large canvases may still fail on low-memory devices. Enlarging adds no detail, so upscaled results look softer.',
                     },
                     {
                         question: 'Can I control the file size?',
-                        answer: 'For JPEG and WEBP there is a Quality slider from 1 to 100 percent, set to 90 percent by default. PNG has no quality setting. JPEG cannot store transparency, so transparent pixels are filled with white.',
+                        answer: 'JPEG and WEBP have a Quality slider, 90 percent by default; PNG has none. JPEG cannot store transparency, so transparent pixels are filled with white.',
                     },
                 ]}
             />

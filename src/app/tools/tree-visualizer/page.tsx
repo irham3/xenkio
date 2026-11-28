@@ -65,25 +65,15 @@ export default function TreeVisualizerPage() {
             </div>
             <ToolGuide
                 title="What does the Tree Visualizer show?"
-                summary="Tree Visualizer draws binary trees from a level-order array such as [1, 2, 3, null, 5] or from values inserted into a binary search tree. It animates pre-order, in-order, post-order and level-order traversals, traces search and insert paths, and exports the drawing as SVG or PNG."
-                steps={[
-                    "Choose Level-Order Array or Binary Search Tree.",
-                    "Type an array, insert or search a value, or press Random Tree.",
-                    "Pick a traversal under Algorithms.",
-                    "Pause, step through the animation or change its delay, then export the tree.",
-                ]}
+                summary="Tree Visualizer draws binary trees from a level-order array or binary search tree insertions, animates pre-order, in-order, post-order and level-order traversals, and exports SVG or PNG."
                 questions={[
                     {
                         question: "What array format does it accept?",
-                        answer: "Comma separated numbers in level order, with null marking a missing child, in the style used on LeetCode. Square brackets are optional. A value placed under a null parent is reported as an error, and a tree can hold at most 255 nodes.",
+                        answer: "Comma separated numbers in level order, null for a missing child, brackets optional. Values under a null parent are errors; the maximum is 255 nodes.",
                     },
                     {
-                        question: "How are duplicate values treated in a binary search tree?",
-                        answer: "They are ignored. Smaller values go left and larger values go right. Switching to search tree mode reinserts the values already on screen, which removes duplicates and may change the tree's shape. Invert Tree is disabled in that mode.",
-                    },
-                    {
-                        question: "What is the difference between the four traversals?",
-                        answer: "Pre-order visits the node before its subtrees, in-order visits it between the left and right subtrees, and post-order visits it after both. Level-order reads the tree row by row from the top. In a search tree, in-order lists values in ascending order.",
+                        question: "How are search tree duplicates treated?",
+                        answer: "They are ignored. Switching to search tree mode reinserts the values on screen, which removes duplicates and may change the tree's shape.",
                     },
                 ]}
             />

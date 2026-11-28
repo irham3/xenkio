@@ -63,25 +63,15 @@ export default function JsonToCsvPage() {
             </div>
             <ToolGuide
                 title="How is JSON turned into CSV rows?"
-                summary="JSON to CSV Converter takes pasted JSON or a .json file and turns each array item into a row, with columns collected from every key. A single object becomes one row. You can copy the text, preview it as a table or download converted_data.csv, all processed in your browser."
-                steps={[
-                    'Paste JSON, drop a .json file, or press Load Sample.',
-                    'Choose a delimiter and set Flatten Object, Escape Formulas and Excel BOM.',
-                    'Review the CSV Text or Table Preview tab.',
-                    'Press Copy or Download.',
-                ]}
+                summary="JSON to CSV Converter turns each array item from pasted JSON or a .json file into a row, with columns from every key. A single object becomes one row. It runs in your browser."
                 questions={[
                     {
                         question: 'What happens to arrays, nulls and large numbers?',
-                        answer: 'Arrays are written into one cell as JSON text, and null becomes an empty cell. Numbers keep the exact digits from your input, so long IDs are not rounded by the converter. Keys missing from some records leave those cells blank.',
+                        answer: 'Arrays become JSON text in one cell, null becomes an empty cell, and numbers keep their exact input digits, so the converter does not round long IDs.',
                     },
                     {
                         question: 'What does Escape Formulas protect against?',
-                        answer: 'Spreadsheet programs may run a cell that starts with an equals sign, plus, minus or at sign as a formula. With the option on, which is the default, such text gets a leading apostrophe. Plain negative and positive numbers are left unchanged.',
-                    },
-                    {
-                        question: 'Why does Excel show strange characters?',
-                        answer: 'Excel may guess the wrong text encoding. Keep Excel BOM switched on so the downloaded file starts with a UTF-8 byte order mark. If everything lands in one column, try the semicolon delimiter, which some regional settings expect.',
+                        answer: 'On by default, it adds an apostrophe before text starting with =, +, - or @ so spreadsheets do not run it. Plain numbers are unchanged.',
                     },
                 ]}
             />

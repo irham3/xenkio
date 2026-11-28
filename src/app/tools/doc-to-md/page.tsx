@@ -51,25 +51,15 @@ export default function DocToMdPage() {
       </div>
       <ToolGuide
           title="Which files does Document to Markdown convert?"
-          summary="Document to Markdown converts PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, RTF and plain text files into Markdown, with EPUB and ZIP available in the Preload all mode. It runs Python converters inside your browser, shows editable output with a preview, and saves .md files individually or in a ZIP."
-          steps={[
-              'Choose Preload all or Lazy load as the loading strategy.',
-              'Press Choose file or drop up to 50 files of 50 MB each.',
-              'Convert the files and edit the Markdown if needed.',
-              'Copy the text, download the .md file, or press Download ZIP.',
-          ]}
+          summary="Document to Markdown converts PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, RTF and plain text into Markdown in your browser, up to 50 files of 50 MB each."
           questions={[
               {
                   question: 'Are my documents uploaded to a server?',
-                  answer: 'No. Conversion happens in your browser. The converter itself is downloaded when the page loads: the Pyodide Python runtime comes from the jsDelivr CDN, followed by the Python packages needed to read each format, so an internet connection is required.',
+                  answer: 'No. It does need internet: the Pyodide Python runtime loads from the jsDelivr CDN, followed by the Python packages for each format.',
               },
               {
-                  question: 'Can it read scanned PDFs?',
-                  answer: 'No. The converter extracts existing text and has no OCR. A scanned PDF with only page images produces an error that points you to the PDF to Word tool with OCR instead.',
-              },
-              {
-                  question: 'Does it open old .doc, .xls or .ppt files?',
-                  answer: 'No. Save them as .docx, .xlsx or .pptx first. Outlook .msg files are not supported either. EPUB and ZIP files need the Preload all strategy, which relies on Microsoft MarkItDown.',
+                  question: 'Which files will it not read?',
+                  answer: 'Scanned PDFs, since there is no OCR, and old .doc, .xls, .ppt or Outlook .msg files. EPUB and ZIP need the Preload all mode.',
               },
           ]}
       />

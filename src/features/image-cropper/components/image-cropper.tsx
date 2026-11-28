@@ -22,7 +22,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { ArrowClockwise, DownloadSimple, UploadSimple, Trash, Crop as CropIcon, MagnifyingGlassPlus, Monitor, DeviceMobile, Square, Sliders, Plus } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { canvasPreview, downloadCrop } from '../lib/crop-utils';
+import { canvasPreview, downloadCrop, rotateQuarter } from '../lib/crop-utils';
 
 const OUTPUT_EXT: Record<string, string> = {
     'image/jpeg': 'jpg',
@@ -80,6 +80,7 @@ export default function ImageCropper() {
     const [mimeType, setMimeType] = useState('image/png');
     // natural / displayed size, to report the real output dimensions
     const [pixelScale, setPixelScale] = useState({ x: 1, y: 1 });
+    const [isRotating, setIsRotating] = useState(false);
 
     // Revoke the object URL when it is replaced or on unmount
     useEffect(() => {
@@ -167,6 +168,26 @@ export default function ImageCropper() {
         } catch (e) {
             console.error(e);
             toast.error('Error downloading crop');
+        }
+    };
+
+    const handleQuarterTurn = async (direction: 1 | -1) => {
+        const image = imgRef.current;
+        if (!image) return;
+
+        setIsRotating(true);
+        try {
+            const blob = await rotateQuarter(image, direction);
+            // The editor may have been reset while the canvas was encoding.
+            if (imgRef.current !== image) return;
+            setCrop(undefined);
+            setCompletedCrop(undefined);
+            setImgSrc(URL.createObjectURL(blob));
+        } catch (e) {
+            console.error(e);
+            toast.error('Could not rotate this image');
+        } finally {
+            setIsRotating(false);
         }
     };
 
@@ -350,24 +371,24 @@ export default function ImageCropper() {
                     {/* Rotate */}
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <Label className="text-xs font-semibold text-gray-600">Rotation</Label>
+                            <Label className="text-xs font-semibold text-gray-600">Straighten</Label>
                             <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{rotate}°</span>
                         </div>
                         <div className="flex items-center gap-3">
                             <ArrowClockwise className="w-4 h-4 text-gray-500"  weight="duotone"/>
                             <Slider
                                 value={[rotate]}
-                                min={-180}
-                                max={180}
+                                min={-45}
+                                max={45}
                                 step={1}
                                 onValueChange={(vals) => setRotate(vals[0])}
                                 className="cursor-pointer"
                             />
                         </div>
                         <div className="flex gap-2 justify-between pt-1">
-                            <Button variant="outline" size="sm" onClick={() => setRotate((r) => r - 90)} className="flex-1 font-mono cursor-pointer">-90°</Button>
+                            <Button variant="outline" size="sm" onClick={() => handleQuarterTurn(-1)} disabled={isRotating} className="flex-1 font-mono cursor-pointer">-90°</Button>
                             <Button variant="outline" size="sm" onClick={() => setRotate(0)} className="flex-1 font-mono cursor-pointer">0°</Button>
-                            <Button variant="outline" size="sm" onClick={() => setRotate((r) => r + 90)} className="flex-1 font-mono cursor-pointer">+90°</Button>
+                            <Button variant="outline" size="sm" onClick={() => handleQuarterTurn(1)} disabled={isRotating} className="flex-1 font-mono cursor-pointer">+90°</Button>
                         </div>
                     </div>
                 </div>

@@ -58,6 +58,7 @@ const SITE_SCHEMA = {
       name: "Xenkio",
       url: "https://xenkio.com",
       logo: "https://xenkio.com/icon-512.png",
+      sameAs: ["https://github.com/irham3/xenkio"],
     },
     {
       "@type": "WebSite",

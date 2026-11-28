@@ -1,0 +1,22 @@
+interface LocalReadoutProps {
+    network?: boolean;
+    label?: string;
+}
+
+/** The brand signature: says where the work happens. */
+export function LocalReadout({ network = false, label }: LocalReadoutProps) {
+    if (network) {
+        return (
+            <span className="inline-flex items-center gap-2 rounded-md bg-gray-100 px-2.5 py-1 font-mono text-xs text-gray-700">
+                {label ?? 'Uses a third-party network service'}
+            </span>
+        );
+    }
+
+    return (
+        <span className="inline-flex items-center gap-2 rounded-md bg-primary-100 px-2.5 py-1 font-mono text-xs text-primary-800">
+            <span aria-hidden="true" className="size-1.5 rounded-xs bg-primary-600" />
+            {label ?? 'Runs on this device · 0 B uploaded'}
+        </span>
+    );
+}

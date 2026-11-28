@@ -5,6 +5,7 @@ import "./globals.css";
 import "@/lib/polyfills";
 import { Providers } from "./providers";
 import { PwaRegister } from "@/components/pwa-register";
+import { REPO_URL } from "@/data/site";
 
 // Self-hosted at build time by next/font; no runtime font CDN.
 const fontSans = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-gabarito", display: "swap" });
@@ -27,9 +28,9 @@ export const metadata: Metadata = {
     // Relative URLs resolve against each route, so every page points at itself.
     url: "./",
     siteName: "Xenkio",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Xenkio: your files stay on your device", type: "image/jpeg" }],
+    images: [{ url: "/og-image.jpg?v=2", width: 1200, height: 630, alt: "Xenkio: your files stay on your device", type: "image/jpeg" }],
   },
-  twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
+  twitter: { card: "summary_large_image", images: ["/og-image.jpg?v=2"] },
   robots: { index: true, follow: true },
   alternates: { canonical: "./" },
   applicationName: "Xenkio",
@@ -58,7 +59,7 @@ const SITE_SCHEMA = {
       name: "Xenkio",
       url: "https://xenkio.com",
       logo: "https://xenkio.com/icon-512.png",
-      sameAs: ["https://github.com/irham3/xenkio"],
+      sameAs: [REPO_URL],
     },
     {
       "@type": "WebSite",

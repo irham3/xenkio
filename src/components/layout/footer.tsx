@@ -1,7 +1,10 @@
+import { GithubLogo } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES } from '@/data/categories';
+import { REPO_URL } from '@/data/site';
+import { FeedbackDialog } from '@/features/feedback/components/feedback-dialog';
 import { toolsBySlug } from '@/lib/tool-slug';
 
 const POPULAR = toolsBySlug(['merge-pdf', 'pdf-compressor', 'background-remover', 'image-compressor', 'json-formatter', 'password-generator']);
@@ -22,9 +25,21 @@ export function Footer() {
                     <p data-reveal="" className="text-balance text-3xl font-semibold leading-tight tracking-tight text-white sm:text-[2.75rem]">
                         Nothing to upload,<br />nothing to sign up for
                     </p>
-                    <p data-reveal="" className="max-w-md text-[1.0625rem] leading-relaxed">
-                        File tools run in this tab. The few tools that need a network service say so on their page.
-                    </p>
+                    <div data-reveal="" className="flex max-w-md flex-col items-start gap-5">
+                        <p className="text-[1.0625rem] leading-relaxed">
+                            File tools run in this tab. The few tools that need a network service say so on their page.
+                        </p>
+                        <p className="text-[1.0625rem] leading-relaxed">
+                            Xenkio is open source. If it helps you, give the repository a star
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-primary-100">
+                                <GithubLogo aria-hidden="true" weight="fill" className="size-5" />
+                                Star on GitHub
+                            </a>
+                            <FeedbackDialog className="flex h-11 items-center gap-2 rounded-full border border-primary-100/50 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10" />
+                        </div>
+                    </div>
                 </div>
                 <div className="grid gap-8 border-t border-dashed border-primary-100/35 pt-10 sm:grid-cols-3">
                     {columns.map((column) => (

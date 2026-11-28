@@ -46,7 +46,7 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
 
             <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium text-foreground/80">
-                    Email Address <span className="text-muted-foreground/60 text-xs font-normal ml-1">(optional)</span>
+                    Email address <span className="text-muted-foreground/60 text-xs font-normal ml-1">(optional)</span>
                 </Label>
                 <Input
                     id="email"
@@ -92,7 +92,7 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
                             Sending...
                         </>
                     ) : (
-                        'Send Feedback'
+                        'Send feedback'
                     )}
                 </Button>
             </div>

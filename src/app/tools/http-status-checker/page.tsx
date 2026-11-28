@@ -8,7 +8,7 @@ const slug = 'http-status-checker';
 export const metadata: Metadata = {
     title: 'HTTP Status Code Checker',
     description:
-        'Check the HTTP status code, redirect chain and response headers of a public URL through a third-party checker, or directly from your browser for CORS-enabled sites.',
+        'Check a public URL’s HTTP status, redirect chain and headers through a third-party checker, or directly from your browser for CORS-enabled sites.',
     keywords: [
         'http status code checker',
         'check url status',
@@ -21,21 +21,6 @@ export const metadata: Metadata = {
         '404 checker',
         'website health check',
     ],
-    openGraph: {
-        title: 'HTTP Status Code Checker | Xenkio Tools',
-        description:
-            'Check the HTTP status code, redirects and response headers of a public URL. Detect 200 OK, 301 redirects, 404 errors, and more.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function HttpStatusCheckerPage() {

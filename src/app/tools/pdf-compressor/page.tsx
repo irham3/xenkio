@@ -11,21 +11,6 @@ export const metadata: Metadata = {
     title: 'PDF Compressor - Reduce File Size Online',
     description: 'Compress PDF files online for free. Reduce the size of your PDF documents while maintaining quality. Secure browser-based processing with instant download.',
     keywords: ['compress pdf', 'reduce pdf size', 'online pdf compressor', 'shrink pdf', 'pdf optimizer'],
-    openGraph: {
-        title: 'PDF Compressor - Reduce File Size Online',
-        description: 'Compress PDF files online for free. Reduce file size while maintaining quality. Secure, fast, and easy to use.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    },
 };
 
 export default function PDFCompressorPage() {

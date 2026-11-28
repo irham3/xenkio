@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Base64 Encoder & Decoder | Free Online Tool',
   description: 'Encode text to Base64 or decode Base64 strings instantly. Free online Base64 converter with UTF-8 support. Real-time encoding and decoding.',
   keywords: ['base64 encoder', 'base64 decoder', 'base64 converter', 'encode base64', 'decode base64', 'online base64 tool', 'base64 online'],
-  openGraph: {
-    title: 'Base64 Encoder & Decoder | Free Online Tool',
-    description: 'Convert text to Base64 and decode Base64 strings instantly. Free online tool with real-time conversion.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function Base64EncoderPage() {

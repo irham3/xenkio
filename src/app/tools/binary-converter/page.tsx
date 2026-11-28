@@ -15,21 +15,6 @@ export const metadata: Metadata = {
     'binary code translator',
     'utf-8 binary converter',
   ],
-  openGraph: {
-    title: 'Binary Converter | Text to Binary & Binary to Text',
-    description:
-      'Convert text to binary and decode binary strings back to text in your browser.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function BinaryConverterPage() {

@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'Slug Generator | Create URL-Friendly Slugs Online',
   description: 'Generate clean, URL-friendly slugs from any text. Supports custom separators, max length, and multiple formats. Free online slug generator tool.',
   keywords: ['slug generator', 'url slug', 'url friendly', 'seo slug', 'permalink generator', 'slug converter', 'text to slug'],
-  openGraph: {
-    title: 'Slug Generator | Free Online URL Slug Generator',
-    description: 'Generate clean, URL-friendly slugs from any text instantly. Supports hyphens, underscores, and dots.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function SlugGeneratorPage() {

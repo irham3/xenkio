@@ -14,20 +14,6 @@ export const metadata: Metadata = {
     'line prefixer',
     'line suffixer',
   ],
-  openGraph: {
-    title: 'Text Affixer | Add Prefixes and Suffixes Online',
-    description: 'Add text before or after each line, or wrap a full text block instantly.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function TextAffixerPage() {

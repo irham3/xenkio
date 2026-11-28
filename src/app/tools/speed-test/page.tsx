@@ -23,28 +23,6 @@ export const metadata: Metadata = {
         'bandwidth test',
         'internet speed checker',
     ],
-    openGraph: {
-        title: 'Internet Speed Test | Xenkio',
-        description:
-            'Check your download speed, upload speed, ping and jitter against Cloudflare servers. No sign-up.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Internet Speed Test — Download, Upload & Ping',
-        description:
-            'Test your internet speed in seconds. Measures download, upload, ping and jitter. 100% free.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function SpeedTestPage() {

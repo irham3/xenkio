@@ -185,7 +185,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
 
     return (
       <g transform={`translate(${x}, ${y})`}>
-        {borderSize && borderSize > 0 && (
+        {borderSize !== undefined && borderSize > 0 && (
           <rect
             x={-borderSize}
             y={-borderSize}

@@ -17,21 +17,6 @@ export const metadata: Metadata = {
         'contract compare',
         'document compare',
     ],
-    openGraph: {
-        title: 'Compare PDF Online Free | Xenkio',
-        description:
-            'Compare two PDF versions with visual ghosting overlay and pixel-level diff highlighting. Free, private, browser-based.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function ComparePdfPage() {

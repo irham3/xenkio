@@ -17,21 +17,6 @@ export const metadata: Metadata = {
     'css animation editor',
     'keyframe animation builder',
   ],
-  openGraph: {
-    title: 'CSS Keyframe Animation Generator | Free Online Tool',
-    description:
-      'Build CSS @keyframes animations visually. Live preview, preset animations, and instant code export.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function KeyframeAnimationGeneratorPage() {

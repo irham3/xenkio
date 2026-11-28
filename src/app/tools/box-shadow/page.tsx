@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'Box Shadow Generator',
   description: 'Create beautiful CSS box shadows with a visual editor. Multiple layers, inset shadows, color and opacity controls, presets, and instant CSS code export.',
   keywords: ['box shadow generator', 'css box shadow', 'shadow generator', 'css shadow', 'box shadow maker', 'css tool', 'shadow editor'],
-  openGraph: {
-    title: 'Box Shadow Generator | Free Online CSS Shadow Maker',
-    description: 'Create beautiful CSS box shadows with visual editor. Copy CSS code instantly.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function BoxShadowPage() {

@@ -4,7 +4,7 @@ import SvgOptimizerClient from './client';
 export const metadata: Metadata = {
   title: 'SVG Optimizer | Free Online SVGO Tool',
   description:
-    'Optimize and compress SVG files instantly using SVGO. Remove comments, metadata, and redundant data to reduce SVG file size. 100% client-side, no uploads required.',
+    'Optimize SVG files in your browser with SVGO. Remove comments, metadata and redundant data to cut file size, with no upload.',
   keywords: [
     'svg optimizer',
     'svgo online',
@@ -15,28 +15,6 @@ export const metadata: Metadata = {
     'svg compressor',
     'free svg optimizer',
   ],
-  openGraph: {
-    title: 'SVG Optimizer | Free Online SVGO Tool',
-    description:
-      'Optimize and compress SVG files instantly using SVGO. Remove comments, metadata, and redundant data. 100% client-side processing.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'SVG Optimizer | Free Online SVGO Tool',
-    description:
-      'Optimize and compress SVG files instantly using SVGO. Reduce file size without losing quality.',
-    images: ['/og-image.jpg'],
-  },
 };
 
 export default function SvgOptimizerPage() {

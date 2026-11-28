@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 const slug = 'unit-converter';
 
 export const metadata: Metadata = {
-    title: 'Unit Converter | Free Online Measurement Conversion Tool',
+    title: 'Unit Converter for Everyday Measurements',
     description: 'Convert between length, weight, temperature, volume, area, speed, pressure, energy, power, data, and time units.',
     keywords: [
         'unit converter',
@@ -20,21 +20,6 @@ export const metadata: Metadata = {
         'metric converter',
         'imperial converter',
     ],
-    openGraph: {
-        title: 'Unit Converter | Xenkio Tools',
-        description: 'Convert any unit instantly. Length, weight, temperature, volume, speed, and more.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    },
 };
 
 export default function UnitConverterPage() {

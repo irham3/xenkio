@@ -424,23 +424,6 @@ export default function CropPdfTool() {
     const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // Initialize crop rects when dimensions are ready  
-    const initializeCropRects = useCallback((dims: PageDimensions[]) => {
-        const newRects = new Map<number, CropRect>();
-        dims.forEach((d, i) => {
-            // Default crop: full page with 5% margin
-            const marginX = d.width * 0.05;
-            const marginY = d.height * 0.05;
-            newRects.set(i, {
-                x: marginX,
-                y: marginY,
-                width: d.width - marginX * 2,
-                height: d.height - marginY * 2,
-            });
-        });
-        setCropRects(newRects);
-    }, []);
-
     useEffect(() => {
         isMountedRef.current = true;
         return () => { isMountedRef.current = false; };
@@ -483,13 +466,12 @@ export default function CropPdfTool() {
             }
             setPdfFile(loaded);
             setCurrentPage(1);
-            initializeCropRects(loaded.pageViews);
         } catch (err) {
             toast.error(err instanceof Error ? err.message : 'Failed to load PDF');
         } finally {
             setIsLoadingFile(false);
         }
-    }, [loadPdf, initializeCropRects]);
+    }, [loadPdf]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -528,7 +510,13 @@ export default function CropPdfTool() {
     const handleApplyToAll = useCallback(() => {
         const currentRect = cropRects.get(currentPage - 1);
         const currentDims = pageDimensions[currentPage - 1];
-        if (!currentRect || !currentDims) return;
+        if (!currentDims) return;
+        // The current page is uncropped, so every page becomes uncropped.
+        if (!currentRect) {
+            setCropRects(new Map());
+            toast.success('Crop applied to all pages');
+            return;
+        }
 
         setCropRects((prev) => {
             const next = new Map(prev);
@@ -630,11 +618,9 @@ export default function CropPdfTool() {
     }, [pageDimensions, cropMode, currentPage]);
 
     const handleResetCrop = useCallback(() => {
-        if (pageDimensions.length > 0) {
-            initializeCropRects(pageDimensions);
-            toast.success('Crop reset to default');
-        }
-    }, [pageDimensions, initializeCropRects]);
+        setCropRects(new Map());
+        toast.success('Crop reset to the full page');
+    }, []);
 
     // Calculate render scale based on container size
     const currentDims = pageDimensions[currentPage - 1];
@@ -648,7 +634,9 @@ export default function CropPdfTool() {
     const renderedWidth = currentDims ? currentDims.width * renderScale : 0;
     const renderedHeight = currentDims ? currentDims.height * renderScale : 0;
 
-    const currentCropRect = cropRects.get(currentPage - 1);
+    // Pages without an entry are uncropped: the box covers the page and download leaves them alone.
+    const currentCropRect: CropRect | undefined = cropRects.get(currentPage - 1)
+        ?? (currentDims && { x: 0, y: 0, ...currentDims });
 
     // Current crop dimensions for display
     const cropInfo = currentCropRect
@@ -773,7 +761,7 @@ export default function CropPdfTool() {
                     </Button>
                     <Button
                         onClick={handleDownload}
-                        disabled={isProcessing}
+                        disabled={isProcessing || cropRects.size === 0}
                     >
                         {isProcessing ? (
                             <>
@@ -816,7 +804,7 @@ export default function CropPdfTool() {
                 <div className="panel min-w-0 flex-1 overflow-hidden bg-washi-deep">
                     <div
                         ref={containerRef}
-                        className="relative flex items-center justify-center"
+                        className="relative flex items-center justify-center p-2"
                         style={{ height: 600 }}
                     >
                         {currentDims && containerSize.width > 0 && (

@@ -22,26 +22,6 @@ export const metadata: Metadata = {
         'dns over https',
         'domain dns check',
     ],
-    openGraph: {
-        title: 'DNS Lookup | Xenkio',
-        description: 'Instantly query DNS records (A, AAAA, MX, TXT, CNAME, NS, SOA, PTR) for any domain through Cloudflare DNS-over-HTTPS. Free.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'DNS Lookup — Query DNS Records Online',
-        description: 'Instantly query DNS records for any domain. A, AAAA, MX, TXT, CNAME, NS, SOA, PTR through Cloudflare DNS-over-HTTPS.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function DnsLookupPage() {

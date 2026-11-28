@@ -6,20 +6,6 @@ export const metadata: Metadata = {
     title: 'Stamp PDF | Free Online PDF Stamp Tool',
     description: 'Add stamps to PDF documents online for free. Use approval stamps, date stamps, checklists, notes, or cost stamps. No registration required.',
     keywords: ['stamp pdf', 'pdf stamp', 'pdf approval stamp', 'pdf checklist', 'add stamp to pdf', 'free pdf stamping tool'],
-    openGraph: {
-        title: 'Stamp PDF | Add Stamps to PDF Online',
-        description: 'Add professional stamps to your PDF documents — approval, date, checklist, notes, and more.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function StampPdfPage() {

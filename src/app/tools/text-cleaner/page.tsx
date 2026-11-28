@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'Text Cleaner: Remove Extra Spaces',
   description: 'Clean up messy text instantly. Remove extra spaces, duplicate lines, blank lines, and trailing whitespace. Free online text cleaner tool.',
   keywords: ['text cleaner', 'remove extra spaces', 'remove duplicate lines', 'remove blank lines', 'clean text', 'text formatter', 'whitespace remover'],
-  openGraph: {
-    title: 'Text Cleaner | Free Online Text Cleanup Tool',
-    description: 'Remove extra spaces, duplicate lines, and clean up messy text instantly. No data sent to servers.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function TextCleanerPage() {

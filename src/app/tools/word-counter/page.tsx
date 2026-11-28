@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Word Counter: Words and Characters',
   description: 'Count words, characters, sentences, and paragraphs instantly. Get reading time estimates and keyword density analysis. Free online word counter tool.',
   keywords: ['word counter', 'character counter', 'sentence counter', 'reading time', 'keyword density', 'text analysis'],
-  openGraph: {
-    title: 'Word Counter | Free Online Word & Character Counter',
-    description: 'Count words, characters, sentences, and paragraphs. Get reading time and keyword density.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function WordCounterPage() {

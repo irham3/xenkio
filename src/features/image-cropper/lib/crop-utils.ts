@@ -66,6 +66,27 @@ export async function canvasPreview(
 }
 
 /**
+ * Redraw the image turned by a quarter, so the crop frame swaps width and height with it.
+ * A CSS or draw-time rotation would keep the old frame and cut the sides off.
+ */
+export async function rotateQuarter(image: HTMLImageElement, direction: 1 | -1): Promise<Blob> {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalHeight;
+    canvas.height = image.naturalWidth;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No 2d context');
+
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(direction * 90 * TO_RADIANS);
+    ctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2);
+
+    // PNG keeps the intermediate lossless; the download applies the real output format.
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+    if (!blob) throw new Error('Canvas is empty');
+    return blob;
+}
+
+/**
  * Download the crop at the image's natural resolution in the given format
  */
 export async function downloadCrop(

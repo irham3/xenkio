@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'Morse Code Encoder & Decoder | Free Online Tool',
   description: 'Convert text to Morse code or decode Morse code back to text instantly. Free online Morse code translator with real-time conversion.',
   keywords: ['morse code', 'morse code encoder', 'morse code decoder', 'morse code translator', 'morse code converter', 'text to morse', 'morse to text'],
-  openGraph: {
-    title: 'Morse Code Encoder & Decoder | Free Online Tool',
-    description: 'Convert text to Morse code and decode Morse code back to text instantly. Free online tool with real-time conversion.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function MorseCodePage() {

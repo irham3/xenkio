@@ -19,21 +19,6 @@ export const metadata: Metadata = {
         '16:9 calculator',
         '9:16 calculator',
     ],
-    openGraph: {
-        title: 'Aspect Ratio Calculator',
-        description:
-            'Simplify ratios and calculate resized dimensions for images, videos, thumbnails, and layouts.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function AspectRatioCalculatorPage() {

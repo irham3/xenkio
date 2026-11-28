@@ -16,28 +16,6 @@ export const metadata: Metadata = {
         'hash checker',
         'file hash',
     ],
-    openGraph: {
-        title: 'Checksum Checker | File Integrity Verification',
-        description:
-            'Compute and verify file checksums (MD5, SHA-256, SHA-512, CRC32) directly in your browser. No upload required.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Checksum Checker | File Integrity Verification',
-        description:
-            'Compute and verify file checksums (MD5, SHA-256, SHA-512, CRC32) directly in your browser.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function ChecksumCheckerPage() {

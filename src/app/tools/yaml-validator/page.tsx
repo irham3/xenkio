@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import YamlValidatorClient from './client';
 
 export const metadata: Metadata = {
-    title: 'YAML Validator & Formatter | Free Online YAML Checker',
+    title: 'YAML Validator and Formatter',
     description:
         'Validate, format, and convert YAML instantly. Detect syntax errors with line/column info, convert YAML to JSON or JSON to YAML. 100% client-side and free.',
     keywords: [
@@ -17,28 +17,6 @@ export const metadata: Metadata = {
         'yaml beautifier',
         'yaml parser',
     ],
-    openGraph: {
-        title: 'YAML Validator & Formatter | Free Online YAML Checker',
-        description:
-            'Validate, format, and convert YAML instantly. Detect syntax errors, convert YAML to JSON and back. Free, secure, 100% client-side.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'YAML Validator & Formatter',
-        description:
-            'Validate, format, and convert YAML instantly. Detect errors with line/column info.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function YamlValidatorPage() {

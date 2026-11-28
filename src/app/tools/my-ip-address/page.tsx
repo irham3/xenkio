@@ -16,26 +16,6 @@ export const metadata: Metadata = {
         'ip address tool',
         'isp lookup',
     ],
-    openGraph: {
-        title: 'My IP Address — What Is My IP? | Xenkio',
-        description: 'Find your public IP address, approximate location, ISP, and timezone. Free, no sign-up.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'My IP Address — What Is My IP?',
-        description: 'Instantly find your public IP address, ISP, geolocation, and timezone online.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function MyIpAddressPage() {

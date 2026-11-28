@@ -5,20 +5,6 @@ export const metadata: Metadata = {
     title: '2FA TOTP Authenticator',
     description: 'Generate TOTP 2FA codes from your secret keys or QR codes. Supports SHA1, SHA256, SHA512 algorithms. 100% client-side.',
     keywords: ['totp', '2fa', 'two-factor authentication', 'authenticator', 'otp', 'time-based one-time password', 'google authenticator'],
-    openGraph: {
-        title: '2FA TOTP Authenticator | Free Online Tool',
-        description: 'Generate TOTP 2FA codes securely in your browser. No server, no tracking.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: '2FA TOTP Authenticator',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function TotpAuthenticatorPage() {

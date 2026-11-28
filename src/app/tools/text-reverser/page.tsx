@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Text Reverser | Reverse Text, Words & Lines Online',
   description: 'Reverse text characters, words, or lines instantly. Multiple reversal modes for creating mirror text and flipped content. Free online text reverser.',
   keywords: ['text reverser', 'reverse text', 'mirror text', 'flip text', 'reverse words', 'backward text'],
-  openGraph: {
-    title: 'Text Reverser | Free Online Text Reversal Tool',
-    description: 'Reverse text characters, words, or lines with multiple modes. Instant results.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function TextReverserPage() {

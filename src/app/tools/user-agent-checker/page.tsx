@@ -3,7 +3,7 @@ import UserAgentCheckerClient from './client';
 
 export const metadata: Metadata = {
     title: 'User Agent Checker: What Is My User Agent?',
-    description: 'Instantly detect and parse your browser user agent string. Find browser name, version, OS, device type, rendering engine, and CPU architecture. Free online tool.',
+    description: 'Read your browser’s user agent string and see the browser name and version, operating system, device type, rendering engine and CPU type.',
     keywords: [
         'user agent checker',
         'what is my user agent',
@@ -16,26 +16,6 @@ export const metadata: Metadata = {
         'os detection',
         'device type checker',
     ],
-    openGraph: {
-        title: 'User Agent Checker: What Is My User Agent?',
-        description: 'Instantly detect and parse your browser user agent. Free, private, no sign-up.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'User Agent Checker: What Is My User Agent?',
-        description: 'Detect browser, OS, device type, and engine from any user agent string.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function UserAgentCheckerPage() {

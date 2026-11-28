@@ -2,24 +2,9 @@ import { Metadata } from 'next';
 import { JwtDebuggerClient } from './client';
 
 export const metadata: Metadata = {
-    title: 'JWT Debugger | Verify, Decode & Sign JSON Web Tokens',
+    title: 'JWT Debugger: Decode, Verify and Sign Tokens',
     description: 'A professional tool to decode, verify, and sign JSON Web Tokens (JWT). Supports HS256 algorithm and signature verification. 100% client-side.',
     keywords: ['jwt debugger', 'jwt verifier', 'jwt sign', 'decode jwt', 'json web token', 'hs256'],
-    openGraph: {
-        title: 'JWT Debugger | Free Online Developer Tool',
-        description: 'Instantly decode, verify signature, and sign JWTs in your browser.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function JwtDebuggerPage() {

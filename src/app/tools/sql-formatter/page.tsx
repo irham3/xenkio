@@ -5,26 +5,6 @@ export const metadata: Metadata = {
     title: 'SQL Formatter & Beautifier',
     description: 'Format, beautify, and clean up SQL queries instantly. Supports MySQL, PostgreSQL, SQLite, SQL Server, Oracle PL/SQL, and more. 100% client-side.',
     keywords: ['sql formatter', 'sql beautifier', 'format sql online', 'sql prettifier', 'mysql formatter', 'postgresql formatter', 'sql indent', 'sql query formatter'],
-    openGraph: {
-        title: 'SQL Formatter & Beautifier | Free Online Tool',
-        description: 'Format and beautify SQL queries instantly with support for multiple dialects. 100% secure client-side processing.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'SQL Formatter & Beautifier',
-        description: 'Format and beautify SQL queries instantly with support for multiple SQL dialects.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function SqlFormatterPage() {

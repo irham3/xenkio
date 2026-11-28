@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { TOOLS } from "@/data/tools";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { usesNetwork } from "@/lib/network-tools";
 import { toolSlug } from "@/lib/tool-slug";
 
@@ -43,9 +44,21 @@ export default function HowItWorksPage() {
                     </p>
                 </div>
 
+                <ScrollReveal className="flex flex-col gap-12">
+                <section data-reveal="" className="flex flex-col gap-3">
+                    <h2 className="text-2xl font-semibold text-gray-950">What is Xenkio?</h2>
+                    <p className="leading-relaxed text-gray-600">
+                        Xenkio is a website with {TOOLS.length} free tools for PDFs, images, video, text and code. There
+                        is no account to create. File tools such as <Link href="/tools/merge-pdf" className="text-primary-700 hover:text-primary-800">Merge PDF</Link> and{" "}
+                        <Link href="/tools/image-compressor" className="text-primary-700 hover:text-primary-800">Image Compressor</Link> run
+                        in your browser, so the file stays on your device.{" "}
+                        <Link href="/tools" className="text-primary-700 hover:text-primary-800">See every tool</Link>.
+                    </p>
+                </section>
+
                 <ol className="flex flex-col gap-6">
                     {STEPS.map((step, index) => (
-                        <li key={step.title} className="flex gap-4">
+                        <li key={step.title} data-reveal="" className="flex gap-4">
                             <span aria-hidden="true" className="font-mono text-sm leading-7 text-primary-700">{index + 1}</span>
                             <div>
                                 <h2 className="text-xl font-semibold text-gray-950">{step.title}</h2>
@@ -55,7 +68,7 @@ export default function HowItWorksPage() {
                     ))}
                 </ol>
 
-                <section className="flex flex-col gap-3">
+                <section data-reveal="" className="flex flex-col gap-3">
                     <h2 className="text-2xl font-semibold text-gray-950">What does use the network</h2>
                     <p className="leading-relaxed text-gray-600">
                         The site itself loads over the network, and it may be measured with privacy-focused page analytics.
@@ -72,13 +85,14 @@ export default function HowItWorksPage() {
                     </ul>
                 </section>
 
-                <section className="flex flex-col gap-3">
+                <section data-reveal="" className="flex flex-col gap-3">
                     <h2 className="text-2xl font-semibold text-gray-950">Check it yourself</h2>
                     <p className="leading-relaxed text-gray-600">
                         Open your browser&apos;s developer tools, switch to the network tab and run a tool. For file tools you
                         will not see your file being sent.
                     </p>
                 </section>
+                </ScrollReveal>
             </main>
             <Footer />
         </div>

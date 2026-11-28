@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Color Picker | HEX, RGB, HSL Converter Online Tool',
   description: 'Pick colors and convert between HEX, RGB, and HSL formats instantly. Free online color picker with preset colors, recent history, and easy copy functionality.',
   keywords: ['color picker', 'hex converter', 'rgb converter', 'hsl converter', 'color tool', 'color palette', 'web colors'],
-  openGraph: {
-    title: 'Color Picker | Free Online Color Converter Tool',
-    description: 'Pick colors and convert between HEX, RGB, and HSL formats. Copy color values instantly.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function ColorPickerPage() {

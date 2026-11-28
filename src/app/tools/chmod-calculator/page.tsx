@@ -19,28 +19,6 @@ export const metadata: Metadata = {
     'linux file permissions',
     'chmod online',
   ],
-  openGraph: {
-    title: 'Chmod Calculator | Unix File Permission Calculator',
-    description:
-      'Instantly calculate Unix file permissions. Toggle read, write, execute bits for owner, group, and others. Get octal, symbolic, and command output.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Chmod Calculator | Unix File Permission Calculator',
-    description:
-      'Calculate Unix file permissions online. Toggle bits, enter octal, get symbolic output instantly.',
-    images: ['/og-image.jpg'],
-  },
 };
 
 export default function ChmodCalculatorPage() {

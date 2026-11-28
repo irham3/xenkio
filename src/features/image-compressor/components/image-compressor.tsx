@@ -67,6 +67,11 @@ export function ImageCompressor() {
     const options = {
       maxWidthOrHeight: maxWidth,
       useWebWorker: true,
+      // The worker's default is cdn.jsdelivr.net. The URL must be absolute: the worker starts from a blob.
+      libURL: new URL(
+        new URL("browser-image-compression/dist/browser-image-compression.js", import.meta.url).href,
+        window.location.href,
+      ).href,
       initialQuality: quality,
       fileType: image.originalFile.type,
     }
@@ -306,7 +311,7 @@ export function ImageCompressor() {
                     onChange={(e) => setQuality(parseFloat(e.target.value))}
                     className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                   />
-                  <p className="text-xs text-gray-500">Quality applies to JPG and WebP; PNG is lossless</p>
+                  <p className="text-xs text-gray-500">Lower quality gives smaller files; PNG reduces colours</p>
                 </div>
 
                 <div className="space-y-3">
@@ -319,7 +324,7 @@ export function ImageCompressor() {
                     type="range"
                     min="500"
                     max="3840"
-                    step="100"
+                    step="20"
                     value={maxWidth}
                     onChange={(e) => setMaxWidth(parseInt(e.target.value))}
                     className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"

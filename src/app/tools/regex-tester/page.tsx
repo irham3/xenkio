@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Regex Tester and Debugger Online',
   description: 'Test and debug JavaScript regular expressions with live matching, match highlighting, capture groups and replacement preview.',
   keywords: ['regex tester', 'regular expression tester', 'regex debugger', 'regex validator', 'pattern matching', 'regex online', 'javascript regex'],
-  openGraph: {
-    title: 'Regex Tester | Online Regular Expression Tester',
-    description: 'Test and debug regular expressions instantly with live matching and detailed results. Free online regex tester.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function RegexTesterPage() {

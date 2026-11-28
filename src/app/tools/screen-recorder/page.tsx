@@ -20,26 +20,6 @@ export const metadata: Metadata = {
         'rekam layar online',
         'screen recorder gratis',
     ],
-    openGraph: {
-        title: 'Screen Recorder',
-        description: 'Record your screen directly in the browser. No installation, no upload. 100% client-side and private.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Screen Recorder | Free Online Tool',
-        description: 'Record your screen, window, or tab in your browser. No upload, no watermarks.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function ScreenRecorderPage() {

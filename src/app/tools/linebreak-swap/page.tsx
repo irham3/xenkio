@@ -2,23 +2,9 @@ import { Metadata } from 'next';
 import LinebreakSwapClient from './client';
 
 export const metadata: Metadata = {
-  title: 'Linebreak Swap | Convert Spaces to Newlines & Vice Versa',
+  title: 'Linebreak Swap: Spaces to Newlines and Back',
   description: 'Convert whitespace to line breaks or join lines into a single line. Swap spaces and tabs with newlines instantly. Free online text converter.',
   keywords: ['space to newline', 'newline to space', 'line break converter', 'whitespace to newline', 'join lines', 'split lines', 'text converter'],
-  openGraph: {
-    title: 'Linebreak Swap | Free Online Space ↔ Newline Converter',
-    description: 'Convert whitespace to line breaks or join lines into one. Instant, private, browser-based.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function LinebreakSwapPage() {

@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'Lorem Ipsum Generator',
   description: 'Generate lorem ipsum placeholder text in paragraphs, sentences, or words. Customize length and format for your design and development projects.',
   keywords: ['lorem ipsum generator', 'placeholder text', 'dummy text', 'lorem ipsum', 'filler text', 'text generator'],
-  openGraph: {
-    title: 'Lorem Ipsum Generator | Free Placeholder Text Generator',
-    description: 'Generate lorem ipsum placeholder text in paragraphs, sentences, or words. Free online tool for designers and developers.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function LoremIpsumPage() {

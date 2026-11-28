@@ -37,7 +37,7 @@ export function CategoryNav({ items }: { items: Item[] }) {
 
     return (
         <nav aria-label="Categories" className="sticky top-24 z-30 -mx-4 px-4 sm:mx-0 sm:px-0">
-            <ul data-lenis-prevent-horizontal className="flex gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-lift xl:justify-between">
+            <ul data-lenis-prevent-horizontal className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-lift lg:justify-between">
                 {items.map((item) => (
                     <li key={item.id} data-category={item.id} className="shrink-0">
                         <a
@@ -50,12 +50,12 @@ export function CategoryNav({ items }: { items: Item[] }) {
                                 history.replaceState(null, '', `#${item.id}`);
                                 lenis.scrollTo(`#${item.id}`);
                             }}
-                            className="relative flex h-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium text-ink aria-[current]:text-white"
+                            className="relative flex h-11 items-center gap-2 rounded-full px-3 lg:max-xl:px-2.5 text-sm font-medium text-ink aria-[current]:text-white"
                         >
                             {active === item.id && (
                                 <motion.span layoutId="category-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
                             )}
-                            <span aria-hidden="true" className="relative size-2.5 rounded-xs" style={{ backgroundColor: item.color }} />
+                            <span aria-hidden="true" className="relative size-2.5 rounded-xs lg:max-xl:hidden" style={{ backgroundColor: item.color }} />
                             <span className="relative whitespace-nowrap">{item.name}</span>
                         </a>
                     </li>

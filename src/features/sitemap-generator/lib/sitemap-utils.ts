@@ -41,9 +41,9 @@ export function generateId(): string {
     return `sitemap-url-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-export function createUrlEntry(path = '/'): SitemapUrlEntry {
+export function createUrlEntry(path = '/', id = generateId()): SitemapUrlEntry {
     return {
-        id: generateId(),
+        id,
         path,
         lastmod: '',
         changefreq: 'weekly',
@@ -54,7 +54,8 @@ export function createUrlEntry(path = '/'): SitemapUrlEntry {
 export function getDefaultConfig(): SitemapGeneratorConfig {
     return {
         baseUrl: '',
-        urls: [createUrlEntry('/')],
+        // A fixed id keeps the prerendered markup and the first client render identical.
+        urls: [createUrlEntry('/', 'sitemap-url-default')],
     };
 }
 

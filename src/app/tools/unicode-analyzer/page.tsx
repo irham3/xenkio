@@ -5,20 +5,6 @@ export const metadata: Metadata = {
     title: 'Unicode Analyzer: Code Points and UTF-8',
     description: 'Inspect text character by character: code points, UTF-8 bytes, categories, blocks and normalisation forms, all in your browser.',
     keywords: ['unicode analyzer', 'unicode inspector', 'code point viewer', 'utf-8 bytes', 'unicode categories', 'text normalization', 'unicode blocks', 'character analysis'],
-    openGraph: {
-        title: 'Unicode Analyzer | Inspect Code Points, UTF-8, Categories Online',
-        description: 'Analyze any text character by character. View Unicode code points, UTF-8 bytes, categories, and normalization forms.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function UnicodeAnalyzerPage() {

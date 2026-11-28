@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { notFound } from 'next/navigation';
 import TeleprompterClient from './client';
 
@@ -18,12 +19,6 @@ export const metadata: Metadata = {
         'auto scroll text',
         'reading mode',
     ],
-    openGraph: {
-        title: 'Online Teleprompter - Xenkio',
-        description:
-            'Read scripts with ease. Auto-scroll teleprompter mode or reading mode for any device.',
-        type: 'website',
-    },
 };
 
 export default function TeleprompterPage() {
@@ -61,6 +56,30 @@ export default function TeleprompterPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <TeleprompterClient />
+            <ToolGuide
+                title="What does the online Teleprompter do?"
+                summary="Teleprompter displays a script you type or paste in large text for reading aloud. Teleprompter mode scrolls it automatically at one of ten speeds, with optional mirroring for beam splitter glass. Reading mode shows one segment at a time. You control font size, line spacing, font, weight and colors."
+                steps={[
+                    "Paste your text into the Script box.",
+                    "Pick Teleprompter mode or Reading mode and adjust the display settings.",
+                    "Press Start teleprompter or Start reading mode.",
+                    "Use Space to play, pause or advance, and F for fullscreen.",
+                ]}
+                questions={[
+                    {
+                        question: "Which keyboard shortcuts does it have?",
+                        answer: "In teleprompter mode, Space plays or pauses, the up and down arrows change speed, plus and minus change font size, R restarts and F toggles fullscreen. Reading mode moves with arrows, Space, Page Up or Page Down, which presentation clickers send, and also accepts swipes.",
+                    },
+                    {
+                        question: "How long will my script take to read?",
+                        answer: "The setup screen estimates speaking time from the word count at 130 words per minute. The teleprompter also shows the scrolling time left, which depends on the chosen speed. Speed 1 moves 14.4 pixels per second and speed 10 moves 144.",
+                    },
+                    {
+                        question: "Is my script saved?",
+                        answer: "The script and display settings are stored in your browser's local storage, so they return after a reload on the same device. They are not sent to a server. Clearing site data removes them.",
+                    },
+                ]}
+            />
         </>
     );
 }

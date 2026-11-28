@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'CSS Flexbox Generator',
   description: 'Create CSS flexbox layouts visually with a live preview. Configure flex direction, wrapping, alignment, gap, and item properties. Copy CSS code instantly.',
   keywords: ['flexbox generator', 'css flexbox', 'flexbox layout', 'css layout tool', 'flexbox builder', 'css tool', 'flex container'],
-  openGraph: {
-    title: 'CSS Flexbox Generator | Free Online Flexbox Builder',
-    description: 'Create CSS flexbox layouts visually with live preview. Copy CSS code instantly.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function FlexboxGeneratorPage() {

@@ -5,28 +5,6 @@ export const metadata: Metadata = {
     title: 'JSON Formatter & Validator',
     description: 'Format, beautify, and validate JSON data instantly. Free online tool with syntax validation, custom indentation, and key sorting. 100% client-side.',
     keywords: ['json formatter', 'json beautifier', 'json validator', 'format json online', 'beautify json', 'json minifier', 'json prettifier', 'validate json'],
-    openGraph: {
-        title: 'JSON Formatter & Validator | Free Online Tool',
-        description: 'Format, beautify, and validate JSON data instantly with customizable options. 100% secure client-side processing.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'JSON Formatter & Validator',
-        description: 'Format and beautify JSON data instantly with customizable indentation options.',
-      images: ['/og-image.jpg'],
-
-    },
 };
 
 export default function JsonFormatterPage() {

@@ -5,26 +5,6 @@ export const metadata: Metadata = {
   title: 'JavaScript Minifier & Beautifier',
   description: 'Minify and beautify JavaScript code instantly. Free online tool that removes comments and whitespace without renaming your variables. No signup required.',
   keywords: ['javascript minifier', 'js compressor', 'minify javascript online', 'js beautifier', 'js formatter', 'compress javascript', 'optimize javascript', 'reduce js file size'],
-  openGraph: {
-    title: 'JavaScript Minifier & Beautifier | Free Online Tool',
-    description: 'Minify and beautify JavaScript code instantly. Remove comments and whitespace to optimize scripts. 100% client-side processing.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'JavaScript Minifier & Beautifier',
-    description: 'Minify and beautify JavaScript code instantly. Optimize your scripts for production.',
-    images: ['/og-image.jpg'],
-  },
 };
 
 export default function JsMinifierPage() {

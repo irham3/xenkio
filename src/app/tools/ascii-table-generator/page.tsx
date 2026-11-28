@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import AsciiTableGeneratorClient from './client';
 
 export const metadata: Metadata = {
-  title: 'ASCII Table Generator | Convert CSV to Plain Text Tables',
+  title: 'ASCII Table Generator: CSV to Text Tables',
   description:
     'Generate clean ASCII tables from CSV, TSV, semicolon-separated, or pipe-separated data. Copy plain text tables for READMEs, terminals, docs, and tickets.',
   keywords: [
@@ -13,21 +13,6 @@ export const metadata: Metadata = {
     'readme table generator',
     'text table generator',
   ],
-  openGraph: {
-    title: 'ASCII Table Generator | Free Plain Text Table Tool',
-    description:
-      'Convert delimited data into clean ASCII tables with header rows, alignment, wrapping, and copy/download output.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function AsciiTableGeneratorPage() {

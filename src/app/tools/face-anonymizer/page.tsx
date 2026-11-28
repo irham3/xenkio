@@ -20,21 +20,6 @@ export const metadata: Metadata = {
         'privacy photo tool',
         'online face blurring free',
     ],
-    openGraph: {
-        title: 'Face Anonymizer | Blur & Pixelate Faces Online — Xenkio',
-        description:
-            'Detect faces automatically and blur or pixelate them. Free, private, runs in your browser — no upload needed.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function FaceAnonymizerPage() {

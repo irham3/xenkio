@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'Glassmorphism Generator',
   description: 'Create beautiful glassmorphism effects with live preview. Adjust blur, opacity, saturation, border, and export CSS code instantly.',
   keywords: ['glassmorphism generator', 'glass ui', 'css glassmorphism', 'frosted glass css', 'backdrop filter', 'glass effect generator', 'css tool'],
-  openGraph: {
-    title: 'Glassmorphism Generator | Free Online Glass UI Maker',
-    description: 'Create beautiful glassmorphism effects with live preview and copy CSS code instantly.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function GlassmorphismGeneratorPage() {

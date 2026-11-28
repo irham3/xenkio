@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Duplicate Line Remover',
   description: 'Remove duplicate lines from text instantly. Options for case sensitivity, trimming, empty line removal, and sorting. Free online duplicate line remover.',
   keywords: ['duplicate line remover', 'remove duplicates', 'unique lines', 'text cleaner', 'deduplicate text'],
-  openGraph: {
-    title: 'Duplicate Line Remover | Free Online Text Deduplication Tool',
-    description: 'Remove duplicate lines from text with customizable options. Instant results.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function DuplicateRemoverPage() {

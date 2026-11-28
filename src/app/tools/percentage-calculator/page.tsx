@@ -19,21 +19,6 @@ export const metadata: Metadata = {
         'what percent calculator',
         'online percentage calculator',
     ],
-    openGraph: {
-        title: 'Percentage Calculator',
-        description:
-            'Calculate percent of a value, percentage share, percent change, and add or subtract percentages instantly.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function PercentageCalculatorPage() {

@@ -5,21 +5,6 @@ export const metadata: Metadata = {
     title: 'URL Encoder / Decoder | Free Online Tool',
     description: 'Easily encode or decode URLs. Convert text to URL-safe format or decode encoded strings securely in your browser.',
     keywords: ['url encoder', 'url decoder', 'percent encoding', 'url escape', 'decode uri', 'web tools'],
-    openGraph: {
-        title: 'URL Encoder / Decoder | Free Online Tool',
-        description: 'Secure, instant URL encoding and decoding directly in your browser.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function UrlEncoderPage() {

@@ -6,21 +6,6 @@ export const metadata: Metadata = {
     title: 'Image to Base64 Converter | Free Online Tool',
     description: 'Convert images to Base64 encoded strings instantly. Support for PNG, JPG, WebP, SVG, and more. Generate HTML and CSS snippets for easy embedding.',
     keywords: ['image to base64', 'convert image to base64', 'online image to base64', 'base64 image converter', 'png to base64', 'jpg to base64'],
-    openGraph: {
-        title: 'Image to Base64 Converter | Free Online Tool',
-        description: 'Convert images to Base64 instantly. Perfect for web developers and designers.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    },
 };
 
 export default function ImageToBase64Page() {

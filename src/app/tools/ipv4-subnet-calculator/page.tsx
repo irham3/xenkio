@@ -21,28 +21,6 @@ export const metadata: Metadata = {
         'host range calculator',
         'ipv4 cidr',
     ],
-    openGraph: {
-        title: 'IPv4 Subnet Calculator',
-        description:
-            'Calculate CIDR, subnet mask, wildcard mask, network address, broadcast address, and usable IPv4 host ranges.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'IPv4 Subnet Calculator | CIDR and Netmask Tool',
-        description:
-            'Calculate IPv4 network ranges, CIDR prefixes, subnet masks, wildcard masks, and usable hosts instantly.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function Ipv4SubnetCalculatorPage() {

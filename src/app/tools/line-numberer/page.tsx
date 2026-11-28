@@ -14,21 +14,6 @@ export const metadata: Metadata = {
     'code snippet cleaner',
     'text line numbering',
   ],
-  openGraph: {
-    title: 'Line Numberer | Add or Remove Line Numbers',
-    description:
-      'Prefix each line with formats like 1., 1), [1], A., I., or i. and strip copied line numbers from code snippets and text.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function LineNumbererPage() {

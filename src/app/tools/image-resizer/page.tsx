@@ -3,26 +3,13 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import ImageResizerClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'image-resizer';
 
 export const metadata: Metadata = {
     title: 'Image Resizer - Resize and Crop Images Online',
     description: 'Free online image resizer. Resize images by pixel or percentage, maintain aspect ratio, and crop photos for social media.',
-    openGraph: {
-        title: 'Image Resizer | Xenkio',
-        description: 'Professional image resizing and cropping tool.',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function ImageResizerPage() {
@@ -59,13 +46,39 @@ export default function ImageResizerPage() {
     };
 
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                {/* Feature UI (Client Component) */}
+                <ImageResizerClient />
+            </div>
+            <ToolGuide
+                title="What does the Image Resizer change?"
+                summary="Image Resizer takes one JPG, PNG or WebP image, optionally crops it, and redraws it at the pixel width and height you enter or at a percentage from 1 to 200. It exports PNG, JPEG or WEBP from your browser, with the new dimensions in the file name."
+                steps={[
+                    'Upload or drop an image.',
+                    'Press Crop Image if you want to trim it, then press Done.',
+                    'Type a Width or Height, or move the Quick Resize slider, and choose a Format.',
+                    'Press Download Image.',
+                ]}
+                questions={[
+                    {
+                        question: 'How do I resize without stretching the picture?',
+                        answer: 'Keep Aspect Ratio Locked, which is the default. Changing the width then recalculates the height from the original or cropped proportions, and the reverse also applies. Unlocking lets you set both numbers independently, and disables the percentage slider.',
+                    },
+                    {
+                        question: 'What is the largest size I can export?',
+                        answer: 'Each side is limited to 16,384 pixels. Very large canvases may still fail on devices with little memory. Enlarging an image does not add detail, so upscaled results look softer than the source.',
+                    },
+                    {
+                        question: 'Can I control the file size?',
+                        answer: 'For JPEG and WEBP there is a Quality slider from 1 to 100 percent, set to 90 percent by default. PNG has no quality setting. JPEG cannot store transparency, so transparent pixels are filled with white.',
+                    },
+                ]}
             />
-            {/* Feature UI (Client Component) */}
-            <ImageResizerClient />
-        </div>
+        </>
     );
 }

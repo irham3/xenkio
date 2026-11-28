@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'Text Replace | Find and Replace Text Online',
   description: 'Find and replace text instantly. Supports plain text and regex patterns, case-sensitive matching, and replace all. Free online text replace tool.',
   keywords: ['text replace', 'find and replace', 'text search replace', 'regex replace', 'string replace', 'bulk text replace'],
-  openGraph: {
-    title: 'Text Replace | Free Online Find and Replace Tool',
-    description: 'Find and replace text instantly with plain text or regex. Case-sensitive matching and replace all support.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function TextReplacePage() {

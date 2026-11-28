@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Case Converter | Transform Text to Any Case Online',
   description: 'Convert text between uppercase, lowercase, title case, camelCase, snake_case, kebab-case and more. Free online text case converter tool.',
   keywords: ['case converter', 'text converter', 'uppercase', 'lowercase', 'title case', 'camelCase', 'snake_case', 'kebab-case'],
-  openGraph: {
-    title: 'Case Converter | Free Online Text Case Converter',
-    description: 'Convert text between uppercase, lowercase, title case, camelCase, snake_case, and more formats instantly.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function CaseConverterPage() {

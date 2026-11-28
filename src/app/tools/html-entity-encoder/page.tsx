@@ -5,26 +5,6 @@ export const metadata: Metadata = {
   title: 'HTML Entity Encoder & Decoder | Free Online Tool',
   description: 'Encode and decode HTML entities instantly. Convert special characters to HTML entities and back. Free online tool with no signup required.',
   keywords: ['html entity encoder', 'html entity decoder', 'encode html', 'decode html entities', 'html special characters', 'html entities converter', 'html escape tool'],
-  openGraph: {
-    title: 'HTML Entity Encoder & Decoder | Free Online Tool',
-    description: 'Encode and decode HTML entities instantly. Convert special characters to HTML entities and back. 100% client-side processing.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'HTML Entity Encoder & Decoder',
-    description: 'Encode and decode HTML entities instantly. Convert special characters to safe HTML entities.',
-    images: ['/og-image.jpg'],
-  },
 };
 
 export default function HtmlEntityEncoderPage() {

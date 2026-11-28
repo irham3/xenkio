@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Diff Checker | Online Text Comparison Tool',
   description: 'Compare two texts and highlight differences instantly. Supports character, word, and line-by-line comparison with split and unified views.',
   keywords: ['diff checker', 'text comparison', 'compare text', 'diff tool', 'text diff', 'online diff', 'compare files', 'difference checker'],
-  openGraph: {
-    title: 'Diff Checker | Compare Text Online',
-    description: 'Compare two texts and highlight differences. Supports multiple comparison modes and view options.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function DiffCheckerPage() {

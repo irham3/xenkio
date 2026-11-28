@@ -20,26 +20,6 @@ export const metadata: Metadata = {
         'rekam suara online',
         'perekam suara gratis',
     ],
-    openGraph: {
-        title: 'Sound Recorder',
-        description: 'Record audio from your microphone in the browser. No installation, no upload. 100% client-side and private.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Sound Recorder | Free Online Tool',
-        description: 'Record your voice or audio in your browser. No upload, no watermarks.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function SoundRecorderPage() {

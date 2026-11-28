@@ -6,21 +6,6 @@ export const metadata: Metadata = {
     title: 'Sign PDF | Free Online PDF Signature Tool',
     description: 'Sign PDF documents online for free. Draw, type or upload your signature and place it anywhere on your PDF. No registration required.',
     keywords: ['sign pdf', 'virtual signature', 'pdf signature', 'draw signature', 'free online pdf signer'],
-    openGraph: {
-        title: 'Sign PDF | Add Signature to PDF Online',
-        description: 'Add your signature to PDF documents in your browser, without installing software.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    },
 };
 
 export default function SignPdfPage() {

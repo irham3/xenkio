@@ -5,20 +5,6 @@ export const metadata: Metadata = {
     title: 'Data Checker | Manual Data Validation Tool Online',
     description: 'Validate your CSV data manually row-by-row. Mark rows as valid or invalid, add comments, export results. Free browser-based data quality checker.',
     keywords: ['data checker', 'data validation', 'CSV checker', 'data quality', 'manual data check', 'validate data', 'data review tool', 'spreadsheet checker'],
-    openGraph: {
-        title: 'Data Checker | Manual Data Validation Tool',
-        description: 'Validate CSV data manually row-by-row. Mark valid/invalid, add comments, and export results.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function DataCheckerPage() {

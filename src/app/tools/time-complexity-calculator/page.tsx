@@ -21,21 +21,6 @@ export const metadata: Metadata = {
         'analisis algoritma',
         'big o notation calculator',
     ],
-    openGraph: {
-        title: 'Time Complexity Calculator | Xenkio Tools',
-        description:
-            'Analyze Big O time and space complexity of your algorithm. Instant, no sign-up required.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function TimeComplexityCalculatorPage() {

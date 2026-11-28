@@ -4,7 +4,7 @@ import TextSorterClient from './client';
 export const metadata: Metadata = {
   title: 'Text Sorter: Sort Lines Online',
   description:
-    'Sort any text or list with 10 modes: A→Z, Z→A, natural, numeric, length, reverse, and shuffle. Remove duplicates, trim, and choose custom separators. Free & private.',
+    'Sort text or lists in 10 modes, including natural, numeric, length and shuffle. Remove duplicates, trim lines and set custom separators.',
   keywords: [
     'text sorter',
     'sort lines',
@@ -18,21 +18,6 @@ export const metadata: Metadata = {
     'remove duplicates',
     'list sorter',
   ],
-  openGraph: {
-    title: 'Text Sorter | Free Online List & Line Sorter',
-    description:
-      'Sort lists alphabetically, numerically, naturally, by length, reverse, or shuffle. Deduplicate and trim in one click.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function TextSorterPage() {

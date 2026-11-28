@@ -5,21 +5,6 @@ export const metadata: Metadata = {
   title: 'Color Contrast Checker',
   description: 'Check color contrast ratio for WCAG 2.1 AA and AAA compliance. Ensure your text is readable and accessible for all users.',
   keywords: ['contrast checker', 'wcag', 'color contrast', 'accessibility', 'a11y', 'contrast ratio', 'web accessibility'],
-  openGraph: {
-    title: 'Contrast Checker | WCAG Color Contrast Tool',
-    description: 'Check color contrast ratios for WCAG 2.1 compliance. Ensure accessible color combinations.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function ContrastCheckerPage() {

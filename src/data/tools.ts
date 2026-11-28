@@ -98,7 +98,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '102',
         title: 'Crop PDF',
-        description: 'Visually crop and trim PDF pages. Remove margins, headers, or resize page area with precision.',
+        description: 'Visually crop and trim PDF pages. Hide margins or headers by resizing the visible page area.',
         icon: 'Crop',
         href: '/tools/crop-pdf',
         slug: 'crop-pdf',
@@ -1146,7 +1146,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '82',
         title: 'Schema Markup Generator',
-        description: 'Create JSON-LD structured data for rich search results.',
+        description: 'Create JSON-LD structured data for search engines.',
         icon: 'CodeSimple',
         href: '/tools/schema-generator',
         slug: 'schema-generator',

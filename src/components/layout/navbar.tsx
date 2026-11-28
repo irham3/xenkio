@@ -11,7 +11,7 @@ import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES, getCategoryById } from '@/data/categories';
 import { REPO_URL } from '@/data/site';
 import { TOOLS } from '@/data/tools';
-import { FeedbackPopover } from '@/features/feedback/components/feedback-popover';
+import { FeedbackDialog } from '@/features/feedback/components/feedback-dialog';
 import { toolSlug } from '@/lib/tool-slug';
 
 const SearchModal = dynamic(() => import('./search-modal').then((mod) => mod.SearchModal), { ssr: false });
@@ -195,12 +195,11 @@ export function Navbar() {
                     </ul>
                 </nav>
 
-                <div className="flex items-center gap-2 justify-self-end xl:gap-1">
+                <div className="flex items-center gap-2 justify-self-end">
                     <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search tools" className="flex h-11 items-center gap-2 rounded-full bg-washi-deep px-3.5 text-sm text-gray-700 hover:bg-primary-100">
                         <MagnifyingGlass aria-hidden="true" weight="bold" className="size-4 text-primary" />
                         <kbd className="hidden font-mono text-xs sm:inline">⌘K</kbd>
                     </button>
-                    <FeedbackPopover />
                     <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="Star Xenkio on GitHub" title="Star Xenkio on GitHub" className="hidden size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep sm:flex">
                         <GithubLogo aria-hidden="true" weight="fill" className="size-6" />
                     </a>
@@ -234,6 +233,9 @@ export function Navbar() {
                                         </Link>
                                     </motion.li>
                                 ))}
+                                <motion.li variants={ENTRY}>
+                                    <FeedbackDialog className="flex min-h-12 w-full items-center gap-2 rounded-xl px-4 font-medium text-ink hover:bg-primary-50" />
+                                </motion.li>
                                 <motion.li variants={ENTRY}>
                                     <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-2 rounded-xl px-4 font-medium text-ink hover:bg-primary-50">
                                         <GithubLogo aria-hidden="true" weight="fill" className="size-5" />

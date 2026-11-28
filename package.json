@@ -2,6 +2,16 @@
   "name": "xenkio",
   "version": "0.1.0",
   "private": true,
+  "description": "Free tools for PDFs, images, video, text and code that run in your browser",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://xenkio.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/irham3/xenkio.git"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "type": "module",
   "scripts": {
     "dev": "next dev",

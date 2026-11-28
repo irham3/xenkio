@@ -1,5 +1,5 @@
 import type { AnonymizationMode } from '../types';
-import { MAX_BLUR_INTENSITY, MIN_PIXEL_SIZE } from '../constants';
+import { sampleSize } from './sample-size';
 
 export interface FaceRegion {
     x: number;
@@ -53,57 +53,24 @@ export function applyAnonymization(
 
     if (regions.length === 0) return;
 
-    if (mode === 'blur') {
-        const normalizedIntensity = Math.min(
-            1,
-            Math.max(0, (intensity - 1) / Math.max(1, MAX_BLUR_INTENSITY - 1)),
-        );
-        // Deterministic blur via downscale-upscale avoids non-monotonic behavior of large canvas filters.
-        const downscaleFactor = 1 + Math.round(normalizedIntensity * normalizedIntensity * 30);
-
-        for (const { sx, sy, sw, sh, dx, dy, dw, dh } of regions) {
-            if (dw <= 0 || dh <= 0 || sw <= 0 || sh <= 0) continue;
-
-            const sampleW = Math.max(1, Math.round(dw / downscaleFactor));
-            const sampleH = Math.max(1, Math.round(dh / downscaleFactor));
-
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = sampleW;
-            tempCanvas.height = sampleH;
-            const tempCtx = tempCanvas.getContext('2d');
-            if (!tempCtx) continue;
-
-            tempCtx.imageSmoothingEnabled = true;
-            tempCtx.imageSmoothingQuality = 'low';
-            tempCtx.drawImage(image, sx, sy, sw, sh, 0, 0, sampleW, sampleH);
-
-            ctx.save();
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(tempCanvas, 0, 0, sampleW, sampleH, dx, dy, dw, dh);
-            ctx.restore();
-        }
-        return;
-    }
-
     for (const { sx, sy, sw, sh, dx, dy, dw, dh } of regions) {
-        // Pixelate: downscale to a few pixels then upscale without smoothing
-        const pixelSize = Math.max(MIN_PIXEL_SIZE, intensity);
-        const smallW = Math.max(1, Math.ceil(dw / pixelSize));
-        const smallH = Math.max(1, Math.ceil(dh / pixelSize));
+        if (dw <= 0 || dh <= 0) continue;
 
+        // Shrink the face to a handful of samples, then stretch them back over it.
+        const sample = sampleSize(sw, sh, mode, intensity);
         const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = smallW;
-        tempCanvas.height = smallH;
+        tempCanvas.width = sample.width;
+        tempCanvas.height = sample.height;
         const tempCtx = tempCanvas.getContext('2d');
         if (!tempCtx) continue;
 
-        tempCtx.drawImage(image, sx, sy, sw, sh, 0, 0, smallW, smallH);
+        tempCtx.imageSmoothingQuality = 'high';
+        tempCtx.drawImage(image, sx, sy, sw, sh, 0, 0, sample.width, sample.height);
 
         ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(tempCanvas, 0, 0, smallW, smallH, dx, dy, dw, dh);
-        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingEnabled = mode === 'blur';
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(tempCanvas, 0, 0, sample.width, sample.height, dx, dy, dw, dh);
         ctx.restore();
     }
 }

@@ -1,34 +1,31 @@
+import { addPyodideScript } from '../../../lib/pyodide-script';
 import type { LoadingStrategy, PyodideInterface } from '../types';
 import { fileExtension, unsupportedReason } from './formats';
 
-const PYODIDE_SCRIPT = 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js';
+// PyPI dependencies of the packages below, installed first so their versions are fixed too.
+const DEPENDENCIES = ['typing-extensions==4.16.0', 'cobble==0.1.4', 'XlsxWriter==3.3.4', 'et-xmlfile==2.0.0', 'defusedxml==0.7.1'];
+const PDFMINER = 'pdfminer.six==20260107';
+const DOCX = 'python-docx==1.2.0';
+const XLSX = 'openpyxl==3.1.5';
+const PPTX = 'python-pptx==1.0.2';
+const RTF = 'striprtf==0.0.35';
 
 /**
  * Mapping of file extensions to the pip packages they require.
  * Extensions not listed here use only Python built-in modules.
  */
 const EXTENSION_DEPS: Record<string, string> = {
-    pdf: 'pdfminer.six',
-    docx: 'python-docx',
-    xlsx: 'openpyxl',
-    pptx: 'python-pptx',
+    pdf: PDFMINER,
+    docx: DOCX,
+    xlsx: XLSX,
+    pptx: PPTX,
     html: 'beautifulsoup4',
     htm: 'beautifulsoup4',
-    rtf: 'striprtf',
+    rtf: RTF,
 };
 
-/** All format libraries needed for the preload strategy. */
-const PRELOAD_PACKAGES = [
-    'pdfminer.six',
-    'python-docx',
-    'python-pptx',
-    'openpyxl',
-    'pandas',
-    'xlrd',
-    'mammoth',
-    'beautifulsoup4',
-    'striprtf',
-];
+/** All format libraries needed for the preload strategy. Names without a version ship with Pyodide. */
+const PRELOAD_PACKAGES = [PDFMINER, DOCX, PPTX, XLSX, 'pandas', 'xlrd', 'mammoth==1.13.0', 'beautifulsoup4', RTF];
 
 let enginePromise: Promise<PyodideInterface> | null = null;
 let preloadPromise: Promise<void> | null = null;
@@ -41,16 +38,7 @@ function isPyodideLoader(value: unknown): value is PyodideLoader {
 
 async function getPyodideLoader(): Promise<PyodideLoader> {
     if (!isPyodideLoader(Reflect.get(window, 'loadPyodide'))) {
-        await new Promise<void>((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = PYODIDE_SCRIPT;
-            script.onload = () => resolve();
-            script.onerror = () => {
-                script.remove();
-                reject(new Error('Could not download the converter. Check your connection and try again.'));
-            };
-            document.body.appendChild(script);
-        });
+        await addPyodideScript();
     }
     const loader: unknown = Reflect.get(window, 'loadPyodide');
     if (!isPyodideLoader(loader)) throw new Error('The Python runtime did not start.');
@@ -72,6 +60,7 @@ async function createEngine(): Promise<PyodideInterface> {
 
     await pyodide.loadPackage('micropip');
     const micropip = pyodide.pyimport('micropip');
+    await micropip.install(DEPENDENCIES);
 
     // Fetch & run mock setup (onnxruntime, magika, requests, pdfplumber)
     micropip.add_mock_package('onnxruntime', '1.17.0');
@@ -95,7 +84,8 @@ function loadMarkItDown(pyodide: PyodideInterface): Promise<void> {
     preloadPromise ??= (async () => {
         const micropip = pyodide.pyimport('micropip');
         await Promise.all(PRELOAD_PACKAGES.map((pkg) => micropip.install(pkg)));
-        await micropip.install('markitdown');
+        await micropip.install(['markdownify==1.2.4', 'magika==1.0.3']);
+        await micropip.install('markitdown==0.1.9');
         pyodide.runPython('init_preload()');
     })().catch((err: unknown) => {
         preloadPromise = null;

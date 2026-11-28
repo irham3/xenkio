@@ -18,7 +18,7 @@ export type EngineStatus = 'loading' | 'ready' | 'error';
 export type LoadingStrategy = 'preload' | 'lazy';
 
 export interface MicropipInterface {
-    install: (pkg: string) => Promise<void>;
+    install: (pkg: string | string[]) => Promise<void>;
     add_mock_package: (name: string, version: string) => void;
 }
 

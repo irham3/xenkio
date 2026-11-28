@@ -2,7 +2,7 @@ import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { decodeYunet, nms, planTiles, rgbaToYunetTensor, YUNET_INPUT_SIZE, type Box } from './yunet';
 
 // YuNet (OpenCV Zoo, MIT): 230 KB, finds small, tilted and partly turned faces that BlazeFace misses.
-const MODEL_URL = 'https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx';
+const MODEL_URL = 'https://huggingface.co/opencv/face_detection_yunet/resolve/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310/face_detection_yunet_2023mar.onnx';
 const SCORE_THRESHOLD = 0.6;
 const NMS_THRESHOLD = 0.3;
 

@@ -1,6 +1,5 @@
+import { addPyodideScript } from '../../../lib/pyodide-script';
 import type { PyodideInterface } from '../types';
-
-const PYODIDE_SCRIPT = 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js';
 
 let enginePromise: Promise<PyodideInterface> | null = null;
 
@@ -12,16 +11,7 @@ function isPyodideLoader(value: unknown): value is PyodideLoader {
 
 async function getPyodideLoader(): Promise<PyodideLoader> {
     if (!isPyodideLoader(Reflect.get(window, 'loadPyodide'))) {
-        await new Promise<void>((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = PYODIDE_SCRIPT;
-            script.onload = () => resolve();
-            script.onerror = () => {
-                script.remove();
-                reject(new Error('Could not download the converter. Check your connection and try again.'));
-            };
-            document.body.appendChild(script);
-        });
+        await addPyodideScript();
     }
     const loader: unknown = Reflect.get(window, 'loadPyodide');
     if (!isPyodideLoader(loader)) throw new Error('The Python runtime did not start.');
@@ -34,7 +24,9 @@ async function createEngine(): Promise<PyodideInterface> {
 
     await pyodide.loadPackage('micropip');
     const micropip = pyodide.pyimport('micropip');
-    await micropip.install(['pdfminer.six==20260107', 'Pillow', 'python-docx', 'pypdf']);
+    // The dependency goes first so its version is fixed too. Pillow ships with Pyodide.
+    await micropip.install(['typing-extensions==4.16.0']);
+    await micropip.install(['pdfminer.six==20260107', 'Pillow', 'python-docx==1.2.0', 'pypdf==7.2.0']);
     // pdfplumber also depends on pypdfium2, which has no WebAssembly wheel and is not needed here.
     await micropip.install.callKwargs(['pdfplumber==0.11.11'], { deps: false });
 

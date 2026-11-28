@@ -14,6 +14,8 @@ assert.equal(
 );
 assert.equal(convert('[{"=h":"=1+1","n":"-5"}]'), "'=h,n\n'=1+1,-5");
 assert.equal(convert('[{"a":"=1+1"}]', { escapeFormulas: false }), 'a\n=1+1');
+// Leading newlines and full-width operators start formulas too.
+assert.equal(convert('[{"a":"\\n=1+1"},{"a":"\uff1d1+1"}]'), 'a\n"\'\n=1+1"\n\'\uff1d1+1');
 assert.equal(convert('[1,"two"]'), 'value\n1\ntwo');
 assert.equal(convert('{"__proto__":1,"a.b":2,"a":{"b":3},"e":{}}'), '__proto__,a.b,a.b_2,e\n1,2,3,{}');
 assert.equal(convert('{"a":{"b":1}}', { flatten: false, delimiter: ';' }), 'a\n"{""b"":1}"');

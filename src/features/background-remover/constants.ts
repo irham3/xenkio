@@ -6,7 +6,7 @@ import type { BgModelId } from './types';
 // export fails on ONNX Runtime WebGPU, so this uses a graph rewritten for WebGPU (same weights),
 // pinned to a commit because it is a small community repo.
 export const BG_MODELS: Record<BgModelId, { repo: string; revision: string; label: string; size: string; requiresWebGpu: boolean }> = {
-    standard: { repo: 'briaai/RMBG-1.4', revision: 'main', label: 'Standard', size: '44–88 MB', requiresWebGpu: false },
+    standard: { repo: 'briaai/RMBG-1.4', revision: 'da1d078376e6691105a5530a374a010627fc60b5', label: 'Standard', size: '44–88 MB', requiresWebGpu: false },
     detailed: {
         repo: 'wonfy/BiRefNet_lite-ONNX-webgpu',
         revision: 'c40eaa22fb1af9edcf75c7b79d25ed8a8e901140',

@@ -130,7 +130,7 @@ export function parseTable(text: string): Table {
     return toTable(parseDelimited(text));
 }
 
-const FORMULA_START = /^[=+\-@\t\r\n＝＋－＠]/;
+export const FORMULA_START = /^[=+\-@\t\r\n＝＋－＠]/;
 const PLAIN_NUMBER = /^[+-]?\s?(?:\p{Sc}|Rp)?\s?\d[\d.,\s]*(?:[eE][+-]?\d+)?\s?%?$/u;
 
 /** Prefixes text a spreadsheet would run as a formula; numbers such as -42 stay untouched. */

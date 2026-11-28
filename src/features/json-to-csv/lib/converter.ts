@@ -1,3 +1,4 @@
+import { FORMULA_START } from '../../data-verifier/lib/table';
 import { parseJson, stringifyJson, type JsonEntry, type JsonNode } from '../../json-formatter/lib/json-parse';
 
 export type Delimiter = ',' | ';' | '\t' | '|';
@@ -16,8 +17,6 @@ export interface CsvTable {
 // Column used for array items that are not objects, e.g. [1, 2, 3].
 const VALUE_COLUMN = 'value';
 
-// Spreadsheets run cells starting with these characters as formulas (CSV injection).
-const FORMULA_START = /^[=+\-@\t\r]/;
 const PLAIN_NUMBER = /^[+-]?\d+(?:\.\d+)?$/;
 
 function escapeFormula(text: string): string {

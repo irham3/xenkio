@@ -50,7 +50,7 @@
     "@types/js-yaml": "^4.0.9",
     "@types/jsbarcode": "^3.11.4",
     "@types/jszip": "^3.4.0",
-    "@types/qrcode.react": "^1.0.5",
+    "@types/qrcode.react": "^3.0.0",
     "browser-image-compression": "^2.0.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

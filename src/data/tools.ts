@@ -182,7 +182,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '63',
         title: 'Remove Background',
-        description: 'Cut out the subject of a photo on-device (RMBG-1.4, or BiRefNet-lite with WebGPU) and edit or replace the background.',
+        description: 'Cut out the subject of a photo on your device, then edit or replace the background.',
         icon: 'MagicWand',
         href: '/tools/background-remover',
         slug: 'background-remover',
@@ -333,7 +333,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '141',
         title: 'Running Text / Marquee Display',
-        description: 'Show scrolling text full screen with custom colors, blink and flash effects.. media-images',
+        description: 'Show scrolling text full screen with custom colors, blink and flash effects.',
         icon: 'Monitor',
         href: '/tools/running-text',
         slug: 'running-text',
@@ -478,7 +478,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '57',
         title: 'Countdown Timer',
-        description: 'Count down a set duration or to a date and time, with an alarm and fullscreen view.. developer-tools',
+        description: 'Count down a set duration or to a date and time, with an alarm and fullscreen view.',
         icon: 'Clock',
         href: '/tools/timer',
         slug: 'timer',
@@ -488,7 +488,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '147',
         title: 'Data Checker',
-        description: 'Review pasted, CSV or Excel records one by one, mark them valid or invalid and export the result.. developer-tools',
+        description: 'Review pasted, CSV or Excel records one by one, mark them valid or invalid and export the result.',
         icon: 'Database',
         href: '/tools/data-checker',
         slug: 'data-checker',
@@ -498,7 +498,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '148',
         title: 'Data Verifier',
-        description: 'Compare CSV or Excel data against reference sheets, find mismatches and missing records, and fix them.. developer-tools',
+        description: 'Compare CSV or Excel data against reference sheets, find mismatches and missing records, and fix them.',
         icon: 'ShieldCheck',
         href: '/tools/data-verifier',
         slug: 'data-verifier',
@@ -508,7 +508,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '61',
         title: 'Pomodoro Timer',
-        description: 'Alternate focus sessions and short or long breaks with adjustable lengths and alerts.. developer-tools',
+        description: 'Alternate focus sessions and short or long breaks with adjustable lengths and alerts.',
         icon: 'Timer',
         href: '/tools/pomodoro-timer',
         slug: 'pomodoro-timer',
@@ -693,7 +693,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '137',
         title: 'Teleprompter',
-        description: 'Scroll a script at a steady speed or read it section by section, with mirror mode.. text-utilities',
+        description: 'Scroll a script at a steady speed or read it section by section, with mirror mode.',
         icon: 'Monitor',
         href: '/tools/teleprompter',
         slug: 'teleprompter',
@@ -837,7 +837,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '70',
         title: 'Scientific Calculator',
-        description: 'Calculator with trigonometric, logarithmic and exponential functions, memory and history.. calculators',
+        description: 'Calculator with trigonometric, logarithmic and exponential functions, memory and history.',
         icon: 'Calculator',
         href: '/tools/scientific-calculator',
         slug: 'scientific-calculator',
@@ -846,7 +846,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '52',
         title: 'Unit Converter',
-        description: 'Convert length, weight, temperature, volume, data and other units.. calculators',
+        description: 'Convert length, weight, temperature, volume, data and other units.',
         icon: 'Calculator',
         href: '/tools/unit-converter',
         slug: 'unit-converter',
@@ -855,7 +855,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '53',
         title: 'Discount Calculator',
-        description: 'Find the final price after a percent or amount discount, with a second discount and tax.. calculators',
+        description: 'Find the final price after a percent or amount discount, with a second discount and tax.',
         icon: 'Percent',
         href: '/tools/discount-calculator',
         slug: 'discount-calculator',
@@ -884,7 +884,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '54',
         title: 'Age Calculator',
-        description: 'Calculate your exact age on any date, with total days lived and a countdown to your next birthday.. calculators',
+        description: 'Calculate your exact age on any date, with total days lived and a countdown to your next birthday.',
         icon: 'Calendar',
         href: '/tools/age-calculator',
         slug: 'age-calculator',
@@ -894,7 +894,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '93',
         title: 'Date Calculator',
-        description: 'Count days and weekdays between two dates, or add and subtract days, weekdays, weeks, months and years.. calculators',
+        description: 'Count days and weekdays between two dates, or add and subtract days, weekdays, weeks, months and years.',
         icon: 'Calendar',
         href: '/tools/date-calculator',
         slug: 'date-calculator',
@@ -914,7 +914,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '149',
         title: 'Event Timekeeper',
-        description: 'Run an event schedule with a live countdown, presenter focus mode and CSV or Excel import.. calculators',
+        description: 'Run an event schedule with a live countdown, presenter focus mode and CSV or Excel import.',
         icon: 'Timer',
         href: '/tools/event-timekeeper',
         slug: 'event-timekeeper',
@@ -924,7 +924,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '144',
         title: 'Matrix Calculator',
-        description: 'Add, subtract, multiply, invert and row-reduce matrices, with determinant and rank in exact fractions.. calculators',
+        description: 'Add, subtract, multiply, invert and row-reduce matrices, with determinant and rank in exact fractions.',
         icon: 'GridFour',
         href: '/tools/matrix-calculator',
         slug: 'matrix-calculator',
@@ -934,7 +934,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '55',
         title: 'BMI Calculator',
-        description: 'Calculate adult Body Mass Index and weight category in metric or imperial units.. calculators',
+        description: 'Calculate adult Body Mass Index and weight category in metric or imperial units.',
         icon: 'ChartLineUp',
         href: '/tools/bmi-calculator',
         slug: 'bmi-calculator',
@@ -943,7 +943,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '101',
         title: 'Split Bill Calculator',
-        description: 'Split a bill by item with tax, service charge and discounts, multiple currencies, PDF export and sharing.. calculators',
+        description: 'Split a bill by item with tax, service charge and discounts, multiple currencies, PDF export and sharing.',
         icon: 'Receipt',
         href: '/tools/split-bill',
         slug: 'split-bill',
@@ -1257,7 +1257,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '113',
         title: 'Instant Visualizer',
-        description: 'Paste or upload CSV or Excel data and get charts and summary figures.. developer-tools',
+        description: 'Paste or upload CSV or Excel data and get charts and summary figures.',
         icon: 'ChartLineUp',
         href: '/tools/instant-visualizer',
         slug: 'instant-visualizer',
@@ -1323,7 +1323,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '122',
         title: 'Statistical Hypothesis Test',
-        description: 'Run t-test, z-test, chi-square, ANOVA and Pearson correlation on typed or pasted data.. calculators',
+        description: 'Run t-test, z-test, chi-square, ANOVA and Pearson correlation on typed or pasted data.',
         icon: 'MagicWand',
         href: '/tools/hypothesis-test',
         slug: 'hypothesis-test',

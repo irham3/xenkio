@@ -285,7 +285,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '66',
         title: 'Image Crop & Rotate',
-        description: 'Crop with aspect presets, rotate and flip, and export at the original resolution.',
+        description: 'Crop with aspect presets, rotate and straighten, and export at the original resolution.',
         icon: 'Crop',
         href: '/tools/image-cropper',
         slug: 'image-cropper',

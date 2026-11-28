@@ -53,7 +53,7 @@ export default function VideoCompressorPage() {
                     },
                     {
                         question: "What if the output is not smaller than the original?",
-                        answer: "The tool encodes a second time at a lower bitrate with the audio removed, dropping to 480p if you had kept the original resolution. Already efficient videos may still not shrink much, so check the result and its sound before deleting the source.",
+                        answer: "The tool encodes a second time at a lower bitrate and keeps your resolution and audio choices. If the result is still not smaller, it shows a warning and lists the saving as Nothing. Already efficient videos often cannot shrink much, so keep the source.",
                     },
                     {
                         question: "Does it need an internet connection?",

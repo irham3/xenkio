@@ -64,8 +64,8 @@ export default function CropPdfPage() {
                   answer: 'No. Cropping changes the visible page boundaries, and everything outside the box stays inside the file where other software can recover it. Do not use cropping to remove passwords, account numbers or other sensitive text.',
               },
               {
-                  question: 'Why are my pages trimmed even though I did not move the box?',
-                  answer: 'Each page starts with a crop box set 5 percent in from every edge, and the download applies it. In Per page mode, check every page, or drag a box and press Apply to all.',
+                  question: 'Which pages get trimmed?',
+                  answer: 'Only the pages you crop. Each page starts with the box covering the whole page, and the download button stays disabled until a crop exists. In Per page mode, pages you leave alone keep their original boundaries.',
               },
               {
                   question: 'Can I crop a password protected PDF?',

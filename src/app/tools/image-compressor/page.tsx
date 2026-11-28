@@ -51,7 +51,7 @@ export default function ImageCompressorPage() {
             questions={[
                 {
                     question: 'Are my images uploaded to a server?',
-                    answer: 'No, compression runs on your device. The compression library may fetch its background worker script from the cdn.jsdelivr.net network, which is a code download only. Your image data stays in the browser tab.',
+                    answer: 'No, compression runs on your device. The compression library and its background worker are served from this site, and your image data stays in the browser tab.',
                 },
                 {
                     question: 'Will compression lower the image quality?',

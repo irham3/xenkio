@@ -31,6 +31,20 @@ See [Run it locally](README.md#run-it-locally).
 2. Add the route in `src/app/tools/<tool-name>/` with its page metadata. The shared tool shell already renders the title, description and breadcrumb.
 3. Register it in [`src/data/tools.ts`](src/data/tools.ts).
 
+## Releases
+
+Versions follow [Semantic Versioning](https://semver.org/) and are tagged `vX.Y.Z`:
+
+| Commit | Next version |
+|---|---|
+| `fix:` | patch |
+| `feat:` | minor |
+| `!` or a `BREAKING CHANGE:` footer, such as removing a tool or changing its URL without a redirect | major |
+
+Other types, such as `docs:` or `chore:`, do not cause a release on their own.
+
+After changes reach `master`, [release-please](https://github.com/googleapis/release-please) opens or updates a release pull request with the new version and [changelog](CHANGELOG.md). Merging it creates the tag and the GitHub release. Do not edit the version or create tags by hand.
+
 ## License of contributions
 
 By opening a pull request you agree that your contribution is licensed under [AGPL-3.0](LICENSE) and that you have the right to submit it.

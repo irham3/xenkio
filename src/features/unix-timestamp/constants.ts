@@ -16,12 +16,12 @@ export function listTimeZones(local: string): string[] {
 
 export const QUICK_TIMESTAMPS = [
   { label: 'Now', getValue: () => Math.floor(Date.now() / 1000) },
-  { label: 'Start of Today', getValue: () => {
+  { label: 'Start of today', getValue: () => {
     const now = new Date();
     now.setHours(0, 0, 0, 0);
     return Math.floor(now.getTime() / 1000);
   }},
-  { label: 'Start of Week', getValue: () => {
+  { label: 'Start of week', getValue: () => {
     const now = new Date();
     const day = now.getDay();
     const diff = now.getDate() - day + (day === 0 ? -6 : 1);
@@ -29,13 +29,13 @@ export const QUICK_TIMESTAMPS = [
     now.setHours(0, 0, 0, 0);
     return Math.floor(now.getTime() / 1000);
   }},
-  { label: 'Start of Month', getValue: () => {
+  { label: 'Start of month', getValue: () => {
     const now = new Date();
     now.setDate(1);
     now.setHours(0, 0, 0, 0);
     return Math.floor(now.getTime() / 1000);
   }},
-  { label: 'Start of Year', getValue: () => {
+  { label: 'Start of year', getValue: () => {
     const now = new Date();
     now.setMonth(0, 1);
     now.setHours(0, 0, 0, 0);

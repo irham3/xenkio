@@ -126,7 +126,7 @@ export function RunningTextControls({
 
             {/* Direction */}
             <div className="space-y-2">
-                <Label className="text-sm font-semibold text-ink">Scroll Direction</Label>
+                <Label className="text-sm font-semibold text-ink">Scroll direction</Label>
                 <div className="flex gap-2">
                     {(['left', 'right'] as const).map((dir) => (
                         <button
@@ -163,7 +163,7 @@ export function RunningTextControls({
             {/* Font size */}
             <div className="space-y-2">
                 <Label className="text-sm font-semibold text-ink">
-                    Font Size{' '}
+                    Font size{' '}
                     <span className="font-normal text-gray-500">({config.fontSize}px)</span>
                 </Label>
                 <Slider
@@ -177,7 +177,7 @@ export function RunningTextControls({
 
             {/* Font weight */}
             <div className="flex items-center justify-between">
-                <Label className="text-sm font-semibold text-ink">Bold Text</Label>
+                <Label className="text-sm font-semibold text-ink">Bold text</Label>
                 <Switch
                     checked={config.fontWeight === 'bold'}
                     onCheckedChange={(checked) =>
@@ -188,7 +188,7 @@ export function RunningTextControls({
 
             {/* Font family */}
             <div className="space-y-2">
-                <Label className="text-sm font-semibold text-ink">Font Family</Label>
+                <Label className="text-sm font-semibold text-ink">Font family</Label>
                 <Select
                     value={config.fontFamily}
                     onValueChange={(value) => {
@@ -211,7 +211,7 @@ export function RunningTextControls({
             {/* Colors */}
             <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                    <Label htmlFor="rt-text-color" className="text-sm font-semibold text-ink">Text Color</Label>
+                    <Label htmlFor="rt-text-color" className="text-sm font-semibold text-ink">Text color</Label>
                     <div className="flex items-center gap-2">
                         <input
                             id="rt-text-color"
@@ -244,7 +244,7 @@ export function RunningTextControls({
 
             {/* Background Mode */}
             <div className="space-y-3">
-                <Label className="text-sm font-semibold text-ink">Background Mode</Label>
+                <Label className="text-sm font-semibold text-ink">Background mode</Label>
                 <div className="flex gap-2">
                     {BACKGROUND_MODES.map(({ value, label }) => (
                         <button
@@ -334,7 +334,7 @@ export function RunningTextControls({
 
             {/* Blink Mode */}
             <div className="space-y-2">
-                <Label className="text-sm font-semibold text-ink">Blink Effect</Label>
+                <Label className="text-sm font-semibold text-ink">Blink effect</Label>
                 <div className="grid grid-cols-4 gap-1.5">
                     {BLINK_MODES.map((mode) => (
                         <button
@@ -354,7 +354,7 @@ export function RunningTextControls({
             {/* Multi-Device Sync */}
             <div className="space-y-3 border-y border-dashed border-gray-300 py-4">
                 <div className="flex items-center justify-between">
-                    <Label className="text-sm font-semibold text-ink">Multi-Device Sync</Label>
+                    <Label className="text-sm font-semibold text-ink">Multi-device sync</Label>
                     <Switch
                         aria-label="Multi-device sync"
                         checked={config.isSynced}
@@ -365,13 +365,12 @@ export function RunningTextControls({
                 {config.isSynced && (
                     <div className="space-y-4 pt-2">
                         <p className="text-xs text-gray-600 leading-relaxed">
-                            Devices with the same settings, screen width and accurate clocks scroll in step.
-                            Set up one device, then open its share link on the others.
+                            Open the share link on each device; screen widths must match and clocks must be accurate.
                         </p>
 
                         {/* Start Time Sync */}
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-ink">Sync Start Time</Label>
+                            <Label className="text-xs font-semibold text-ink">Sync start time</Label>
                             <div className="flex gap-2">
                                 <Button
                                     size="sm"
@@ -398,7 +397,7 @@ export function RunningTextControls({
 
                             {config.syncStartTime && (
                                 <div className={`text-center py-3 rounded-lg border transition-colors ${config.syncStartTime > now
-                                    ? 'bg-accent-50 border-accent-200 text-accent-800'
+                                    ? 'bg-primary-50 border-primary-200 text-primary-800'
                                     : 'bg-success-50 border-success-100 text-success-700'
                                     }`}>
                                     {config.syncStartTime > now ? (
@@ -410,9 +409,6 @@ export function RunningTextControls({
                                                 {(config.syncStartTime - now) / 1000 > 0
                                                     ? ((config.syncStartTime - now) / 1000).toFixed(1)
                                                     : "0.0"}s
-                                            </div>
-                                            <div className="text-xs opacity-60">
-                                                Wait for other devices...
                                             </div>
                                         </div>
                                     ) : (
@@ -428,7 +424,7 @@ export function RunningTextControls({
                         {/* Position Offset */}
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold text-ink">
-                                Position/Time Delay ({config.syncOffset}ms)
+                                Position delay ({config.syncOffset}ms)
                             </Label>
                             <Slider
                                 min={0}
@@ -439,7 +435,7 @@ export function RunningTextControls({
                                 className="py-2"
                             />
                             <p className="text-xs text-gray-600">
-                                Adjust this slider on the second/third device to delay the text so it &quot;flows&quot; from the previous screen.
+                                Delay extra screens so the text flows from one to the next
                             </p>
                         </div>
                     </div>
@@ -449,7 +445,7 @@ export function RunningTextControls({
             {/* Strobe Mode — only for solid background */}
             {config.backgroundMode === 'solid' && (
                 <div className="space-y-3">
-                    <Label className="text-sm font-semibold text-ink">Strobe / Flash Mode</Label>
+                    <Label className="text-sm font-semibold text-ink">Strobe / flash mode</Label>
                     <div className="grid grid-cols-2 gap-1.5">
                         {STROBE_MODES.map(({ value, label }) => (
                             <button
@@ -534,9 +530,8 @@ export function RunningTextControls({
 
             {hasFlashing(config) && (
                 <p role="note" className="text-xs text-accent-800 bg-accent-50 border border-accent-200 rounded-xl px-3 py-2">
-                    Flashing light can trigger seizures in people with photosensitive epilepsy. Speeds are
-                    limited to under three flashes per second, and blinking stops while the background flashes.
-                    Use it with care in public.
+                    Flashing light can trigger seizures in people with photosensitive epilepsy. Flashes stay under
+                    three per second. Use with care in public.
                 </p>
             )}
 
@@ -559,12 +554,12 @@ export function RunningTextControls({
                     {copied ? (
                         <>
                             <Check className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Copied!
+                            Copied
                         </>
                     ) : (
                         <>
                             <ShareNetwork className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Share Config
+                            Share config
                         </>
                     )}
                 </Button>

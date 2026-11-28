@@ -58,77 +58,23 @@ export default function DataCheckerPage() {
                 <DataCheckerClient />
             </section>
 
-            {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-                    <div className="grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Manual Data Validation</h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">Row-by-Row Review</strong> | Check each data entry
-                                    individually, marking it as valid or invalid with a single click.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Keyboard Shortcuts</strong> | Speed through your data
-                                    using keyboard shortcuts: V for valid, X for invalid, arrows to navigate.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Add Comments</strong> | Leave notes on problematic rows
-                                    explaining what&apos;s wrong for your team or future reference.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Import & Export</h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">Multiple Formats</strong> | Paste lines of text, or
-                                    upload CSV, TSV and Excel files and review one record at a time with its column names.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Export Results</strong> | Download your review as a CSV
-                                    file with status, comment and review time columns appended to each row.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Progress Tracking</strong> | See your review progress
-                                    at a glance with visual indicators showing how many rows you&apos;ve checked.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="panel mt-12 p-6">
-                        <h3 className="text-lg font-semibold text-ink mb-4">Common Use Cases</h3>
-                        <ul className="grid md:grid-cols-2 gap-3 text-sm text-gray-600">
-                            <li className="flex items-start gap-2">
-                                <span className="text-primary-600 mt-1">•</span>
-                                Verify imported customer data before processing
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <span className="text-primary-600 mt-1">•</span>
-                                Review survey responses for completeness
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <span className="text-primary-600 mt-1">•</span>
-                                Check product listings for missing information
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <span className="text-primary-600 mt-1">•</span>
-                                Validate employee records during audits
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <span className="text-primary-600 mt-1">•</span>
-                                Review transaction data for anomalies
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <span className="text-primary-600 mt-1">•</span>
-                                Quality check data migration results
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Files and export</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>
+                  <strong className="font-semibold text-ink">Import</strong> pasted lines or CSV, TSV and Excel files, reviewed one record at a time with column names.
+                </li>
+                <li>
+                  <strong className="font-semibold text-ink">Export</strong> a CSV with status, comment and review time columns added to each row.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
         </div>
     );
 }

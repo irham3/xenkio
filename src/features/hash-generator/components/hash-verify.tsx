@@ -7,8 +7,9 @@ import { HashAlgorithm } from '../types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CaretDown, ShieldCheck, ShieldSlash, Lightning, CheckCircle, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { CaretDown, ShieldCheck, ShieldSlash, CircleNotch, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { toast } from 'sonner';
 import { motion } from 'motion/react';
 
@@ -55,7 +56,7 @@ export function HashVerify() {
                         {/* Verify Text Input */}
                         <div className="space-y-2">
                             <Label htmlFor="verify-text" className="text-sm font-semibold text-ink">
-                                Original Text
+                                Original text
                             </Label>
                             <textarea
                                 id="verify-text"
@@ -95,7 +96,7 @@ export function HashVerify() {
                         {/* Hash to Verify Input */}
                         <div className="space-y-2">
                             <Label htmlFor="verify-hash" className="text-sm font-semibold text-ink">
-                                Target Hash
+                                Target hash
                             </Label>
                             <Input
                                 id="verify-hash"
@@ -124,13 +125,13 @@ export function HashVerify() {
                             >
                                 {isVerifying ? (
                                     <>
-                                        <Lightning className="w-4 h-4 mr-2 animate-pulse"  weight="duotone"/>
+                                        <ShieldCheck className="w-4 h-4 mr-2 animate-pulse" weight="duotone" />
                                         Verifying...
                                     </>
                                 ) : (
                                     <>
                                         <ShieldCheck className="w-4 h-4 mr-2"  weight="duotone"/>
-                                        Verify Hash
+                                        Verify hash
                                     </>
                                 )}
                             </Button>
@@ -151,13 +152,8 @@ export function HashVerify() {
                     <div className="flex flex-col h-full justify-center">
                         {isVerifying ? (
                             <div className="flex flex-col items-center justify-center p-8 opacity-60">
-                                <span className="relative flex h-8 w-8 mb-4">
-                                    <span className="relative inline-flex rounded-full h-8 w-8 bg-primary-500 justify-center items-center">
-                                        <Lightning className="w-4 h-4 text-white"  weight="duotone"/>
-                                    </span>
-                                </span>
-                                <h3 className="text-sm font-semibold text-ink mb-1">Verifying...</h3>
-                                <p className="text-xs text-gray-600">Comparing cryptographic signatures</p>
+                                <CircleNotch className="mb-4 h-8 w-8 animate-spin text-primary" weight="duotone" />
+                                <h3 className="text-sm font-semibold text-ink">Verifying...</h3>
                             </div>
                         ) : isMatch !== null ? (
                             <motion.div
@@ -166,13 +162,13 @@ export function HashVerify() {
                                 className={cn(
                                     "p-8 rounded-2xl border-2 text-center transition-colors duration-300 bg-white shadow-sm mx-auto w-full max-w-sm",
                                     isMatch
-                                        ? "border-success-200 ring-4 ring-success-50"
-                                        : "border-error-200 ring-4 ring-error-50"
+                                        ? "border-success-500 ring-4 ring-success-50"
+                                        : "border-red-200 ring-4 ring-error-50"
                                 )}
                             >
                                 <div className={cn(
                                     "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6 shadow-sm",
-                                    isMatch ? "bg-success-100 text-success-600" : "bg-error-100 text-error-600"
+                                    isMatch ? "bg-success-100 text-success-600" : "bg-error-50 text-error-600"
                                 )}>
                                     {isMatch
                                         ? <ShieldCheck className="w-10 h-10"  weight="duotone"/>
@@ -182,29 +178,23 @@ export function HashVerify() {
 
                                 <h4 className={cn(
                                     "text-xl font-semibold mb-2 tracking-tight",
-                                    isMatch ? "text-success-700" : "text-error-700"
+                                    isMatch ? "text-success-700" : "text-error-600"
                                 )}>
-                                    {isMatch ? "Match Confirmed" : "Match Failed"}
+                                    {isMatch ? "Match confirmed" : "Match failed"}
                                 </h4>
 
                                 <p className={cn(
                                     "text-sm font-medium leading-relaxed",
-                                    isMatch ? "text-success-600/80" : "text-error-600/80"
+                                    isMatch ? "text-success-700" : "text-error-600"
                                 )}>
                                     {isMatch
-                                        ? "The provided hash is valid for the given text."
-                                        : "The provided hash does not match the original text."
+                                        ? "The hash matches the text"
+                                        : "The hash does not match the text"
                                     }
                                 </p>
                             </motion.div>
                         ) : (
-                            <div className="flex flex-col items-center text-center p-8 opacity-60">
-                                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                    <CheckCircle className="w-8 h-8 text-gray-400"  weight="duotone"/>
-                                </div>
-                                <h3 className="text-sm font-semibold text-ink mb-1">Ready to Verify</h3>
-                                <p className="text-xs text-gray-600 max-w-50">Enter original text and the hash to compare them instantly.</p>
-                            </div>
+                            <EmptyState>Enter the text and a hash to compare them</EmptyState>
                         )}
                     </div>
                 </div>

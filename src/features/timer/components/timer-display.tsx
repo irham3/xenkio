@@ -65,7 +65,7 @@ export function TimerDisplay({ remainingMs, totalMs, status, large }: TimerDispl
                     </div>
                     {isDone && (
                         <div className="mt-2 text-success-600 font-semibold">
-                            Time&apos;s up!
+                            Time&apos;s up
                         </div>
                     )}
                 </div>

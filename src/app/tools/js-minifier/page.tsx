@@ -64,77 +64,15 @@ export default function JsMinifierPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-          <div className="grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Why Minify JavaScript?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Performance</strong> | Minified JavaScript reduces file size by removing
-                  unnecessary characters, leading to faster page load times and better user experience.
-                </p>
-                <p>
-                  <strong className="text-ink">Bandwidth</strong> | Smaller JavaScript files consume less bandwidth,
-                  which is especially important for mobile users and sites with high traffic.
-                </p>
-                <p>
-                  <strong className="text-ink">Production Ready</strong> | Minification is a standard step in
-                  preparing scripts for production deployment, ensuring optimal delivery.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Features</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Comment Removal</strong> | Strips single-line and multi-line comments to reduce file size.
-                  License comments (/*!, @license, @preserve) are kept.
-                </p>
-                <p>
-                  <strong className="text-ink">Whitespace Optimization</strong> | Removes unnecessary spaces, newlines, and tabs while leaving
-                  strings, template literals and regular expressions untouched. Variable names are not changed, and
-                  line breaks that automatic semicolon insertion depends on are kept. Plain JavaScript only: JSX and
-                  TypeScript are not supported.
-                </p>
-                <p>
-                  <strong className="text-ink">Beautification</strong> | Format minified JavaScript back into readable
-                  code with proper indentation and structure for development.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Additional SEO Content */}
-          <div className="mt-12 pt-12 border-t border-gray-100">
-            <h2 className="text-xl font-semibold tracking-tight text-ink mb-6">How to Use the JavaScript Minifier</h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="panel p-5">
-                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-washi-deep text-sm font-semibold text-ink">
-                  1
-                </div>
-                <h3 className="font-semibold text-ink mb-2">Paste Your JavaScript</h3>
-                <p className="text-sm text-gray-600">
-                  Paste your JavaScript code into the input field or load a sample to see how the minifier works.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-washi-deep text-sm font-semibold text-ink">
-                  2
-                </div>
-                <h3 className="font-semibold text-ink mb-2">Choose Action</h3>
-                <p className="text-sm text-gray-600">
-                  Select Minify to compress your JavaScript or Beautify to format it with proper indentation, then click the action button.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-washi-deep text-sm font-semibold text-ink">
-                  3
-                </div>
-                <h3 className="font-semibold text-ink mb-2">Copy or Download</h3>
-                <p className="text-sm text-gray-600">
-                  Copy the result to your clipboard or download it as a JavaScript file ready for use in your project.
-                </p>
-              </div>
-            </div>
+          <div className="space-y-4 border-t border-gray-200 pt-12">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">What minifying changes</h2>
+            <ul className="max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
+              <li>Comments are removed, except license comments (/*!, @license, @preserve).</li>
+              <li>Variable names are not changed.</li>
+              <li>Strings, template literals and regular expressions are left untouched.</li>
+              <li>Line breaks that automatic semicolon insertion depends on are kept.</li>
+              <li>Only plain JavaScript is supported, not JSX or TypeScript.</li>
+            </ul>
           </div>
         </div>
       </section>

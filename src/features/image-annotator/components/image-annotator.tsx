@@ -338,7 +338,7 @@ export default function ImageAnnotator() {
                     const box = getBoundingBox(a);
                     ctx.save();
                     ctx.setLineDash([5, 5]);
-                    ctx.strokeStyle = '#3b82f6';
+                    ctx.strokeStyle = '#0278B8';
                     ctx.lineWidth = 1.5;
                     ctx.strokeRect(box.minX, box.minY, box.maxX - box.minX, box.maxY - box.minY);
                     ctx.restore();
@@ -763,7 +763,7 @@ export default function ImageAnnotator() {
             link.href = url;
             link.click();
             URL.revokeObjectURL(url);
-            toast.success('Annotated image downloaded!');
+            toast.success('Annotated image downloaded');
         }, 'image/png');
     }, [renderCanvas, annotations, previewAnnotation, selectedAnnotationId, fileName]);
 
@@ -789,28 +789,20 @@ export default function ImageAnnotator() {
                 >
                     <input {...getInputProps()} aria-label="Upload image" />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <div className={cn(
-                            'w-20 h-20 rounded-2xl flex items-center justify-center transition',
-                            'bg-primary-50',
-                        )}>
-                            <UploadSimple className={cn(
-                                'w-10 h-10 transition-colors',
-                                'text-primary-600',
-                            )}  weight="duotone"/>
-                        </div>
+                        <UploadSimple className="h-8 w-8 text-primary" weight="duotone" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop your image here' : 'Select an image to annotate'}
                             </p>
                             <p className="text-gray-600 text-sm">
-                                Drag & drop, click to browse, or{' '}
+                                Any image file. Press{' '}
                                 <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 border border-gray-200 rounded font-mono">Ctrl+V</kbd>{' '}
                                 to paste
                             </p>
                         </div>
                         <Button size="lg" className="pointer-events-none">
                             <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Select Image
+                            Select image
                         </Button>
                     </div>
                 </div>
@@ -875,7 +867,7 @@ export default function ImageAnnotator() {
                 {/* Zoom In */}
                 <button
                     type="button"
-                    title="Zoom In"
+                    title="Zoom in"
                     aria-label="Zoom in"
                     onClick={() => setZoom((z) => Math.min(z + 0.25, 4))}
                     className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
@@ -886,7 +878,7 @@ export default function ImageAnnotator() {
                 {/* Zoom Out */}
                 <button
                     type="button"
-                    title="Zoom Out"
+                    title="Zoom out"
                     aria-label="Zoom out"
                     onClick={() => setZoom((z) => Math.max(z - 0.25, 0.25))}
                     className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
@@ -988,7 +980,7 @@ export default function ImageAnnotator() {
                 {activeTool === 'text' && (
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <Label className="text-xs font-semibold text-gray-600">Font Size</Label>
+                            <Label className="text-xs font-semibold text-gray-600">Font size</Label>
                             <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{fontSize}px</span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1003,7 +995,7 @@ export default function ImageAnnotator() {
                 {(activeTool === 'rectangle' || activeTool === 'ellipse') && (
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <Label id="annotator-fill-label" className="text-xs font-semibold text-gray-600">Fill Shape</Label>
+                            <Label id="annotator-fill-label" className="text-xs font-semibold text-gray-600">Fill shape</Label>
                             <button
                                 type="button"
                                 role="switch"
@@ -1024,7 +1016,7 @@ export default function ImageAnnotator() {
                         {fillShape && (
                             <div className="space-y-2">
                                 <div className="flex justify-between items-center">
-                                    <Label className="text-xs font-semibold text-gray-600">Fill Opacity</Label>
+                                    <Label className="text-xs font-semibold text-gray-600">Fill opacity</Label>
                                     <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{Math.round(fillOpacity * 100)}%</span>
                                 </div>
                                 <Slider value={[fillOpacity]} min={0.05} max={1} step={0.05} onValueChange={(v) => setFillOpacity(v[0])} className="cursor-pointer" />
@@ -1054,7 +1046,7 @@ export default function ImageAnnotator() {
                     className="w-full cursor-pointer disabled:opacity-50"
                 >
                     <Trash className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
-                    Clear All
+                    Clear all
                 </Button>
 
                 {/* Download */}

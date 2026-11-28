@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Sparkle, TerminalWindow, ArrowCounterClockwise, WarningCircle, CheckCircle } from '@phosphor-icons/react/dist/ssr';
+import { Clock, SlidersHorizontal, TerminalWindow, ArrowCounterClockwise, WarningCircle, CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
@@ -56,7 +56,7 @@ export function CrontabGenerator() {
                                 : "text-gray-500 hover:text-ink hover:bg-gray-50"
                         )}
                     >
-                        <Sparkle className="h-4 w-4"  weight="duotone"/>
+                        <SlidersHorizontal className="h-4 w-4"  weight="duotone"/>
                         Generator
                     </button>
                     <button aria-pressed={mode === 'parser'}
@@ -79,7 +79,7 @@ export function CrontabGenerator() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
                     <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
                         <Clock className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                        Cron Expression
+                        Cron expression
                     </h3>
                     <div className="flex items-center gap-3">
                         {mode === 'generator' && (
@@ -125,7 +125,7 @@ export function CrontabGenerator() {
                             spellCheck={false}
                             className={cn(
                                 "w-full h-16 bg-ink rounded-xl px-6 text-center font-mono text-2xl md:text-3xl font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 transition",
-                                isValid ? "focus:ring-primary-500/30" : "focus:ring-red-500/30 ring-2 ring-red-500/30"
+                                isValid ? "focus:ring-primary-500/30" : "focus:ring-error-500/30 ring-2 ring-error-500/30"
                             )}
                         />
                         <div className="flex justify-center gap-4">
@@ -143,16 +143,16 @@ export function CrontabGenerator() {
                     "mt-6 p-4 rounded-xl border flex items-start gap-3",
                     isValid
                         ? "bg-primary-50/30 border-primary-200"
-                        : "bg-red-50/30 border-red-200"
+                        : "bg-error-50 border-error-500/30"
                 )}>
                     {isValid ? (
                         <CheckCircle className="h-5 w-5 text-primary-500 shrink-0 mt-0.5"  weight="duotone"/>
                     ) : (
-                        <WarningCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5"  weight="duotone"/>
+                        <WarningCircle className="h-5 w-5 text-error-600 shrink-0 mt-0.5"  weight="duotone"/>
                     )}
                     <p className={cn(
                         "text-sm font-medium",
-                        isValid ? "text-primary-700" : "text-red-700"
+                        isValid ? "text-primary-700" : "text-error-600"
                     )}>
                         {humanReadable}
                     </p>
@@ -172,7 +172,7 @@ export function CrontabGenerator() {
                         <div className="lg:col-span-2 space-y-8">
                             {runs}
                             <div className="panel p-6 md:p-8">
-                                <h3 className="text-lg font-semibold text-ink mb-6">Configure Fields</h3>
+                                <h3 className="text-lg font-semibold text-ink mb-6">Configure fields</h3>
                                 <div className="space-y-8">
                                     {cronFields.map((fieldType) => (
                                         <CronFieldEditor
@@ -190,8 +190,7 @@ export function CrontabGenerator() {
                         <div className="space-y-8">
                             <div className="panel p-6 sticky top-24">
                                 <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                                    <Sparkle className="h-4 w-4 text-primary-500"  weight="duotone"/>
-                                    Quick Presets
+                                    Quick presets
                                 </h3>
                                 <div className="space-y-2 max-h-[60vh] overflow-y-auto">
                                     {CRON_PRESETS.map((preset) => (

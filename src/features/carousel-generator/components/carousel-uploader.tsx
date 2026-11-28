@@ -69,13 +69,11 @@ export function CarouselUploader({ onImagesSelected, className }: CarouselUpload
       />
 
       <div className="flex flex-col items-center gap-3">
-        <div className="rounded-2xl bg-primary-50 p-3">
-          <UploadSimple className="w-6 h-6 text-primary"  weight="duotone"/>
-        </div>
+        <UploadSimple className="h-8 w-8 text-primary"  weight="duotone"/>
         <div>
-          <p className="font-semibold text-ink">Upload Images</p>
+          <p className="font-semibold text-ink">Upload images</p>
           <p className="text-sm text-gray-600 mt-1">
-            Drag & drop or click to select
+            Drag and drop images, or click to select
           </p>
         </div>
       </div>

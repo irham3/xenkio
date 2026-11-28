@@ -105,7 +105,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                         <span className="text-sm font-medium truncate" title={pdf.name}>{pdf.name}</span>
                     </div>
                     <div className="flex items-center gap-4 font-mono text-xs text-gray-600">
-                        <span>{pdf.pageCount} Pages</span>
+                        <span>{pdf.pageCount} pages</span>
                         <span>{formatSize(pdf.size)}</span>
                     </div>
                 </div>
@@ -119,7 +119,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                             onClick={onReset}
                             disabled={isProcessing}
                             aria-label="Remove PDF"
-                            className="size-11 text-gray-500 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                            className="size-11 text-gray-500 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                             title="Remove PDF"
                         >
                             <Trash className="w-3.5 h-3.5"  weight="duotone"/>
@@ -147,7 +147,6 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                     <Scissors className="w-4 h-4 text-gray-700"  weight="duotone"/>
                                     <p className="font-medium text-sm text-ink">Custom ranges</p>
                                 </div>
-                                <p className="text-xs text-gray-600 mt-0.5">Select pages or define ranges</p>
                             </div>
                         </label>
 
@@ -171,7 +170,6 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                     <Files className="w-4 h-4 text-gray-700" />
                                     <p className="font-medium text-sm text-ink">Split by file size</p>
                                 </div>
-                                <p className="text-xs text-gray-600 mt-0.5">Split into chunk size limit</p>
                             </div>
                         </label>
                     </div>
@@ -189,10 +187,10 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                 onChange={(e) => setRanges(e.target.value)}
                                 aria-invalid={rangeError !== null}
                                 aria-describedby="split-ranges-help"
-                                className={cn(rangeError && "border-red-300")}
+                                className={cn(rangeError && "border-error-500")}
                             />
-                            <p id="split-ranges-help" className={cn("text-xs", rangeError ? "text-red-500" : "text-gray-600")}>
-                                {rangeError ?? "Drag pages in the preview to change their order in the output."}
+                            <p id="split-ranges-help" className={cn("text-xs", rangeError ? "text-error-600" : "text-gray-600")}>
+                                {rangeError ?? "Drag pages in the preview to reorder the output"}
                             </p>
                         </div>
 
@@ -226,13 +224,11 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                 <span className="text-sm font-medium text-gray-700">Each page into a separate PDF file</span>
                             </label>
 
-                            <p className="text-xs text-gray-600 pl-8 pt-1 border-t border-gray-200">
-                                {output === 'pages'
-                                    ? "Every selected page will be saved as an individual PDF document."
-                                    : output === 'merged'
-                                        ? "Selected ranges will be combined into a single downloadable PDF."
-                                        : "Each defined range will be saved as a separate PDF file."}
-                            </p>
+                            {output === 'ranges' && (
+                                <p className="text-xs text-gray-600 pl-8 pt-1 border-t border-gray-200">
+                                    Each range becomes its own PDF
+                                </p>
+                            )}
                         </div>
                     </div>
                 )}
@@ -267,7 +263,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                 </select>
                             </div>
                             <p className="text-xs text-gray-600">
-                                Each part stays within {limitSize || "X"} {sizeUnit}. A single page larger than that gets its own file.
+                                A page larger than the limit gets its own file
                             </p>
                         </div>
                     </div>

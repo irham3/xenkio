@@ -49,7 +49,7 @@ export function TranscriptEditor({
     };
 
     const handleClear = () => {
-        if (confirm("Are you sure you want to clear the transcript?")) {
+        if (confirm("Clear the transcript?")) {
             onClear();
             toast.info("Transcript cleared");
         }
@@ -98,7 +98,7 @@ export function TranscriptEditor({
                 <textarea
                     value={transcript}
                     onChange={(e) => onChange(e.target.value)}
-                    placeholder="Your speech will appear here..."
+                    placeholder="Your transcript appears here..."
                     aria-label="Transcript"
                     className="field min-h-[20rem] flex-1 resize-none text-base leading-relaxed"
                 />

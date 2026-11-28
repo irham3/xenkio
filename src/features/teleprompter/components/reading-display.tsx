@@ -245,7 +245,7 @@ export function ReadingDisplay({
                     className="text-center text-xs pb-4 flex-shrink-0"
                     style={{ color: config.textColor, opacity: 0.4 }}
                 >
-                    Press ←→ or Space to navigate • Swipe for touch screen
+                    ←→ or Space to move, or swipe
                 </p>
             )}
         </div>

@@ -34,7 +34,7 @@ export function SlugGeneratorTool() {
 
   const handleGenerate = useCallback((): void => {
     if (!input.trim()) {
-      toast.error('Please enter some text first');
+      toast.error('Enter some text first');
       return;
     }
     setSource(input);
@@ -119,7 +119,6 @@ export function SlugGeneratorTool() {
                   setMaxLength(Math.max(0, parseInt(val) || 0));
                 }}
                 className="field w-24 text-sm"
-                placeholder="0 = no limit"
               />
               <span className="text-xs text-gray-600">0 = no limit</span>
             </div>
@@ -149,7 +148,7 @@ export function SlugGeneratorTool() {
               id="slug-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Enter your title, heading, or text here..."
+              placeholder="Enter a title or other text..."
               className="field h-64 resize-y text-sm leading-relaxed"
             />
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
@@ -198,7 +197,7 @@ export function SlugGeneratorTool() {
               {output ? (
                 <span className="font-mono text-sm break-all">{output}</span>
               ) : (
-                <span className="text-gray-500">Generated slug will appear here...</span>
+                <span className="text-gray-500">Your slug appears here</span>
               )}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">

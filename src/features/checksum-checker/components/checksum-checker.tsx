@@ -9,12 +9,12 @@ import {
     Check,
     ShieldCheck,
     ShieldWarning,
-    FileText,
     ArrowCounterClockwise,
     File as FileIcon,
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/shared';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
@@ -70,13 +70,12 @@ export function ChecksumChecker() {
                             >
                                 <input {...getInputProps()} />
                                 <UploadSimple
-                                    className={cn('w-6 h-6', isDragActive ? 'text-primary-600' : 'text-gray-400')}
+                                    className="h-8 w-8 text-primary"
                                     aria-hidden
                                 />
                                 <p className="text-sm font-medium text-gray-700">
                                     {isDragActive ? 'Drop file here' : file ? 'Drop another file' : 'Drop any file here'}
                                 </p>
-                                <p className="text-xs text-gray-600">or click to browse</p>
                             </div>
                             {file && (
                                 <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
@@ -108,7 +107,7 @@ export function ChecksumChecker() {
                                     verification && (isMatch ? 'border-success-500' : 'border-error-500'),
                                 )}
                             />
-                            <p className="text-[11px] text-gray-600">The algorithm is detected from the length.</p>
+                            <p className="text-[11px] text-gray-600">The algorithm is detected from the length</p>
 
                             <div aria-live="polite">
                                 <AnimatePresence mode="wait">
@@ -121,8 +120,8 @@ export function ChecksumChecker() {
                                             className={cn(
                                                 'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border',
                                                 isMatch
-                                                    ? 'bg-success-50 text-success-700 border-success-200'
-                                                    : 'bg-error-50 text-error-700 border-error-200',
+                                                    ? 'bg-success-50 text-success-700 border-success-500/30'
+                                                    : 'bg-error-50 text-error-600 border-error-500/30',
                                             )}
                                         >
                                             {isMatch ? (
@@ -170,17 +169,13 @@ export function ChecksumChecker() {
                     </div>
 
                     {error && (
-                        <p role="alert" className="mb-3 text-sm text-error-700 bg-error-50 border border-error-200 rounded-lg px-3 py-2">
+                        <p role="alert" className="mb-3 text-sm text-error-600 bg-error-50 border border-error-500/30 rounded-lg px-3 py-2">
                             {error}
                         </p>
                     )}
 
                     {!file ? (
-                        <div className="flex flex-col items-center justify-center flex-1 text-center">
-                            <FileText className="w-8 h-8 text-gray-400 mb-4" aria-hidden />
-                            <p className="text-sm font-semibold text-ink mb-1">No file selected</p>
-                            <p className="text-xs text-gray-600 max-w-[200px]">Choose a file to compute its checksums.</p>
-                        </div>
+                        <EmptyState>Choose a file to compute its checksums</EmptyState>
                     ) : (
                         <ul className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                             {CHECKSUM_ALGORITHMS.map(({ id, name }) => {

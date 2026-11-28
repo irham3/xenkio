@@ -21,7 +21,7 @@ import { decryptAesGcm, encryptAesGcm, isAesGcmMessage } from '../utils/aes-gcm'
 import { LEGACY_ALGORITHMS, type LegacyAlgorithm } from '../utils/legacy-algorithms';
 
 const ENCRYPT_FORMATS = [
-    { value: 'aes', label: 'AES-256-GCM (Recommended)' },
+    { value: 'aes', label: 'AES-256-GCM (recommended)' },
     { value: 'pgp', label: 'OpenPGP password message (GnuPG compatible)' },
 ] as const;
 
@@ -68,7 +68,7 @@ export function SymmetricPanel() {
         setIsSymLoading(true);
         try {
             setSymOutput(await run());
-            toast.success(symMode === 'encrypt' ? 'Encrypted successfully!' : 'Decrypted successfully!');
+            toast.success(symMode === 'encrypt' ? 'Encrypted' : 'Decrypted');
         } catch {
             setSymOutput('');
             toast.error(symMode === 'encrypt'
@@ -84,7 +84,7 @@ export function SymmetricPanel() {
             {/* Top Controls: Mode & Algo */}
             <div className="grid md:grid-cols-2 gap-8 items-start">
                 <div className="space-y-4">
-                    <Label className="text-base font-semibold text-ink">Operation Mode</Label>
+                    <Label className="text-base font-semibold text-ink">Operation mode</Label>
                     <div className="flex bg-gray-50 p-1.5 rounded-xl border border-gray-200">
                         <button
                             onClick={() => { setSymMode('encrypt'); setSymOutput(''); }}
@@ -139,11 +139,11 @@ export function SymmetricPanel() {
                                 </SelectContent>
                             </Select>
                             <p className="text-xs text-gray-600">
-                                This text uses an older format of this tool. Pick the algorithm it was encrypted with.
+                                Older format: pick the algorithm that encrypted it
                             </p>
                         </>
                     ) : (
-                        <p className="text-sm text-gray-600 py-3">The format is detected from the pasted text.</p>
+                        <p className="text-sm text-gray-600 py-3">Detected from the pasted text</p>
                     )}
                 </div>
             </div>
@@ -152,7 +152,7 @@ export function SymmetricPanel() {
             <div className="grid lg:grid-cols-2 gap-8">
                 <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                        <Label className="text-sm font-medium text-gray-700">Message Input</Label>
+                        <Label className="text-sm font-medium text-gray-700">Message input</Label>
                         <ClearButton onClick={() => { setSymInput(''); setSymOutput(''); }} />
                     </div>
                     <Textarea
@@ -164,9 +164,9 @@ export function SymmetricPanel() {
                 </div>
 
                 <div className="space-y-6">
-                    <div className="space-y-4 p-5 bg-gray-50 rounded-xl border border-gray-100">
+                    <div className="space-y-4">
                         <Label className="flex items-center gap-2 text-sm font-semibold text-ink">
-                            <Key className="w-4 h-4 text-primary-500" /> Secret Passphrase
+                            <Key className="w-4 h-4 text-primary-500" /> Secret passphrase
                         </Label>
                         <div className="relative">
                             <Input
@@ -185,12 +185,9 @@ export function SymmetricPanel() {
                                 {showSymKey ? <EyeSlash className="w-4 h-4"  weight="duotone"/> : <Eye className="w-4 h-4"  weight="duotone"/>}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-600">
-                            All encryption happens locally in your browser. Your key never leaves this device.
-                        </p>
                         {isLegacyInput && legacyAlgorithm === 'RC4Drop' && (
                             <div className="pt-2">
-                                <Label className="text-xs">Drop Count</Label>
+                                <Label className="text-xs">Drop count</Label>
                                 <Input type="number" value={rc4Drop} onChange={(e) => setRc4Drop(Number(e.target.value))} className="bg-white mt-1" />
                             </div>
                         )}
@@ -209,7 +206,7 @@ export function SymmetricPanel() {
                         ) : (
                             symMode === 'encrypt' ? <Lock className="w-5 h-5 mr-2"  weight="duotone"/> : <LockOpen className="w-5 h-5 mr-2"  weight="duotone"/>
                         )}
-                        {symMode === 'encrypt' ? 'Encrypt Message' : 'Decrypt Message'}
+                        {symMode === 'encrypt' ? 'Encrypt message' : 'Decrypt message'}
                     </Button>
                 </div>
             </div>
@@ -217,8 +214,8 @@ export function SymmetricPanel() {
             {/* Output */}
             <div className="space-y-3 pt-4 border-t border-gray-100">
                 <div className="flex justify-between items-center">
-                    <Label className="text-sm font-semibold text-ink">Result Output</Label>
-                    <CopyButton value={symOutput} label="Copy Result" />
+                    <Label className="text-sm font-semibold text-ink">Result output</Label>
+                    <CopyButton value={symOutput} label="Copy result" />
                 </div>
                 <Textarea
                     readOnly

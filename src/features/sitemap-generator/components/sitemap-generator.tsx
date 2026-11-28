@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { DownloadSimple, Globe, Link, TreeStructure, Plus, ArrowCounterClockwise, Sparkle, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Globe, Link, TreeStructure, Plus, ArrowCounterClockwise, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { CopyButton } from '@/components/shared';
@@ -38,8 +38,7 @@ export function SitemapGenerator() {
     return (
         <div className="w-full space-y-8">
             <div className="panel p-6 md:p-8">
-                <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                    <Sparkle className="h-4 w-4 text-primary"  weight="duotone"/>
+                <h3 className="text-lg font-semibold text-ink mb-4">
                     Quick presets
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -103,7 +102,7 @@ export function SitemapGenerator() {
                                 placeholder={'/\n/about\n/contact\n/blog/post-1'}
                             />
                             <p className="text-xs text-gray-600">
-                                One path or full URL per line. This tool does not crawl your site; it lists only what you enter.
+                                One path or full URL per line. Your site is not crawled
                             </p>
                         </div>
                     </div>
@@ -136,7 +135,7 @@ export function SitemapGenerator() {
                                                 type="button"
                                                 aria-label={`Remove URL ${index + 1}`}
                                                 onClick={() => removeUrl(entry.id)}
-                                                className="p-1.5 rounded-lg text-gray-600 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                                                className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                             >
                                                 <Trash className="h-3.5 w-3.5"  weight="duotone"/>
                                             </button>
@@ -225,7 +224,7 @@ export function SitemapGenerator() {
                         )}
 
                         <p className="text-xs text-gray-600 mt-4 leading-relaxed">
-                            Google ignores priority and change frequency. It uses last modified only when the date is accurate.
+                            Google ignores priority and change frequency, and uses last modified only when accurate
                         </p>
                     </div>
                 </div>
@@ -263,8 +262,8 @@ export function SitemapGenerator() {
                         </div>
 
                         <p className="text-xs text-gray-600 mt-3">
-                            {urlCount} URL(s) in the sitemap.
-                            {output.length > PREVIEW_CHAR_LIMIT && ' Preview is shortened; copy and download include everything.'}
+                            {urlCount} URL(s) in the sitemap
+                            {output.length > PREVIEW_CHAR_LIMIT && '. Preview is shortened; copy and download include everything'}
                         </p>
 
                         {warnings.length > 0 && (

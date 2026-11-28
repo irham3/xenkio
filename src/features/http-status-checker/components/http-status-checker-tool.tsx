@@ -45,18 +45,18 @@ const STATUS_CLASS_STYLES: Record<
         label: 'Redirection',
     },
     '4xx': {
-        bg: 'bg-red-50',
+        bg: 'bg-error-50',
         border: 'border-red-200',
-        text: 'text-red-700',
-        badge: 'bg-red-100 text-red-700',
-        label: 'Client Error',
+        text: 'text-error-600',
+        badge: 'bg-red-100 text-error-600',
+        label: 'Client error',
     },
     '5xx': {
         bg: 'bg-washi-deep',
         border: 'border-gray-300',
         text: 'text-ink',
         badge: 'bg-gray-200 text-ink',
-        label: 'Server Error',
+        label: 'Server error',
     },
 };
 
@@ -70,12 +70,12 @@ const METHODS: Record<CheckMethod, { label: string; disclosure: string }> = {
     public: {
         label: 'Public checker',
         disclosure:
-            'The full URL is sent to redirectcheck.org and, if it has no query string, to api.hackertarget.com. Both request the site from their own servers and see your IP address. Do not enter private or tokenised links.',
+            'The URL goes to redirectcheck.org (and api.hackertarget.com if it has no query string), which see your IP address. Do not enter private or tokenised links.',
     },
     browser: {
         label: 'Direct from browser',
         disclosure:
-            'Only the site you enter is contacted, from your browser. It works only for sites that allow cross-origin requests, and redirect steps and most headers stay hidden.',
+            'Contacts only the site you enter. Needs a site that allows cross-origin requests, and hides redirect steps and most headers.',
     },
 };
 
@@ -242,9 +242,9 @@ export function HttpStatusCheckerTool() {
             {hasError && !isLoading && (
                 <div role="alert" className="panel border-red-200 p-6 md:p-8">
                     <div className="flex flex-col items-center gap-4 text-center py-4">
-                        <Warning className="w-10 h-10 text-red-400" weight="duotone" />
+                        <Warning className="w-10 h-10 text-error-500" weight="duotone" />
                         <div className="space-y-1">
-                            <p className="text-sm font-semibold text-red-700">Check failed</p>
+                            <p className="text-sm font-semibold text-error-600">Check failed</p>
                             <p className="text-sm text-gray-600 max-w-md">{state.error}</p>
                         </div>
                         <Button
@@ -392,7 +392,7 @@ export function HttpStatusCheckerTool() {
                                 </h3>
                                 <p className="text-xs text-gray-600 mt-1">
                                     {result.headers.length} header
-                                    {result.headers.length === 1 ? '' : 's'} available
+                                    {result.headers.length === 1 ? '' : 's'}
                                 </p>
                             </div>
                             <Button
@@ -435,7 +435,7 @@ export function HttpStatusCheckerTool() {
                             </div>
                         ) : (
                             <div className="px-5 py-8 text-center text-sm text-gray-600">
-                                No response headers were exposed for this check.
+                                No response headers exposed
                             </div>
                         )}
                     </div>

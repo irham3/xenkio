@@ -47,36 +47,15 @@ export default function TextCleanerPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Cleaning Options</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Trim Lines</strong> | Remove leading and trailing
-                  whitespace from each line for consistent formatting.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Multiple Spaces</strong> | Collapse repeated spaces
-                  into a single space for cleaner text.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Blank Lines</strong> | Remove empty lines to
-                  reduce unnecessary vertical spacing.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Advanced Cleanup</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Duplicate Lines</strong> | Remove consecutive
-                  duplicate lines to eliminate redundancy.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Tabs to Spaces</strong> | Convert tab characters
-                  to spaces for consistent indentation.
-                </p>
-              </div>
+          <div className="grid gap-10">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">What each option does</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li><strong className="font-semibold text-ink">Multiple spaces</strong> also collapses runs of non-breaking and ideographic spaces; tabs are handled separately.</li>
+                <li><strong className="font-semibold text-ink">Blank lines</strong> includes lines that hold only whitespace.</li>
+                <li><strong className="font-semibold text-ink">Duplicate lines</strong> removes only repeats that sit next to each other, not matches elsewhere in the text.</li>
+                <li><strong className="font-semibold text-ink">Tabs to spaces</strong> replaces each tab with four spaces.</li>
+              </ul>
             </div>
           </div>
         </div>

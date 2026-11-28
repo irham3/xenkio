@@ -82,7 +82,7 @@ export function ImageSettings({
                         onClick={onReset}
                         disabled={isProcessing}
                         aria-label="Remove all images"
-                        className="size-11 text-gray-500 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                        className="size-11 text-gray-500 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                         title="Remove all images"
                     >
                         <Trash className="w-3.5 h-3.5"  weight="duotone"/>
@@ -107,7 +107,6 @@ export function ImageSettings({
                         />
                         <div>
                             <p className="font-medium text-sm text-ink">Match image size</p>
-                            <p className="text-xs text-gray-600 mt-0.5">PDF page matches image size</p>
                         </div>
                     </label>
 
@@ -127,7 +126,6 @@ export function ImageSettings({
                         />
                         <div>
                             <p className="font-medium text-sm text-ink">Standard paper size</p>
-                            <p className="text-xs text-gray-600 mt-0.5">Fit to A4, Letter, etc.</p>
                         </div>
                     </label>
                 </div>

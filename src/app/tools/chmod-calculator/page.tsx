@@ -80,87 +80,30 @@ export default function ChmodCalculatorPage() {
         <ChmodCalculatorClient />
       </section>
 
-      {/* SEO Content */}
       <section>
-        <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-          <div className="grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">What is chmod?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">chmod</strong> (change mode) is a Unix command used to
-                  set or change the access permissions of files and directories. Each file has three
-                  permission groups: <strong className="text-ink">owner</strong>,{' '}
-                  <strong className="text-ink">group</strong>, and{' '}
-                  <strong className="text-ink">others</strong>.
-                </p>
-                <p>
-                  Each group can independently be granted{' '}
-                  <strong className="text-ink">read (r = 4)</strong>,{' '}
-                  <strong className="text-ink">write (w = 2)</strong>, and{' '}
-                  <strong className="text-ink">execute (x = 1)</strong> permissions. The values are
-                  added together to form a single octal digit per group.
-                </p>
-              </div>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Special bits</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>
+                  <strong className="font-semibold text-ink">Sticky</strong> stops users deleting files they do not own in shared directories such as <code className="rounded bg-gray-100 px-1 font-mono text-xs">/tmp</code>.
+                </li>
+                <li>
+                  <strong className="font-semibold text-ink">SetUID</strong> runs a program such as <code className="rounded bg-gray-100 px-1 font-mono text-xs">passwd</code> with the privileges of its owner.
+                </li>
+              </ul>
             </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Octal vs Symbolic</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Octal notation</strong> (e.g., <code className="bg-gray-100 px-1 rounded">755</code>) is
-                  the most common format used with the <code className="bg-gray-100 px-1 rounded">chmod</code> command.
-                  Each digit represents the combined permission value for owner, group, and others respectively.
-                </p>
-                <p>
-                  <strong className="text-ink">Symbolic notation</strong> (e.g., <code className="bg-gray-100 px-1 rounded">rwxr-xr-x</code>) is
-                  displayed by <code className="bg-gray-100 px-1 rounded">ls -la</code> and shows each permission as
-                  a letter or dash for easy reading.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12 pt-8 border-t border-gray-200">
-            <h2 className="text-xl font-semibold tracking-tight text-ink mb-6">Common Use Cases</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">Web Files (644)</h3>
-                <p className="text-sm text-gray-600">
-                  Standard permission for HTML, CSS, and config files. Owner can edit; server reads them.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">Scripts &amp; Binaries (755)</h3>
-                <p className="text-sm text-gray-600">
-                  Owner has full control; group and others can read and execute the script.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">SSH Keys (600)</h3>
-                <p className="text-sm text-gray-600">
-                  Private key files must be readable only by the owner to satisfy SSH security checks.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">Shared Directories (775)</h3>
-                <p className="text-sm text-gray-600">
-                  Group members can read and write; others can only read. Ideal for team collaboration.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">Sticky Bit (/tmp)</h3>
-                <p className="text-sm text-gray-600">
-                  Prevents users from deleting files they do not own in shared directories like{' '}
-                  <code className="bg-gray-100 px-1 rounded">/tmp</code>.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">SetUID Binaries</h3>
-                <p className="text-sm text-gray-600">
-                  Programs like <code className="bg-gray-100 px-1 rounded">passwd</code> run with the
-                  owner&apos;s privileges regardless of who executes them.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Common choices</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>
+                  <strong className="font-semibold text-ink">644</strong> suits web and config files that only the owner edits.
+                </li>
+                <li>
+                  <strong className="font-semibold text-ink">600</strong> suits SSH private keys, which SSH rejects if others can read them.
+                </li>
+              </ul>
             </div>
           </div>
         </div>

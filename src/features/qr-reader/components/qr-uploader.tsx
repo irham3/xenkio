@@ -35,24 +35,14 @@ export function QrUploader({ onUpload, isScanning }: QrUploaderProps) {
         >
             <input {...getInputProps()} />
             <div className="flex flex-col items-center justify-center text-center space-y-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-50">
-                    <QrCode className={cn(
-                        "w-8 h-8 transition-colors",
-                        isDragActive ? "text-primary-600" : "text-primary-500"
-                    )} />
-                </div>
+                <QrCode className="h-8 w-8 text-primary" />
                 <div className="space-y-1">
                     <p className="text-lg font-semibold text-ink">
-                        {isDragActive ? "Drop image here" : "Upload QR Image"}
+                        {isDragActive ? "Drop image here" : "Upload a QR image"}
                     </p>
-                    <p className="text-sm text-gray-600 max-w-xs mx-auto">
-                        Drag and drop a QR code image here, click to select a file, or paste a screenshot
+                    <p className="text-sm text-gray-600">
+                        PNG, JPG, WEBP, GIF or BMP. Drop, click or paste
                     </p>
-                </div>
-                <div className="flex items-center gap-2 font-mono text-xs text-gray-600 pt-2">
-                    <span className="px-2 py-0.5 bg-gray-100 rounded">PNG</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded">JPG</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded">WEBP</span>
                 </div>
             </div>
         </div>

@@ -71,7 +71,7 @@ export function TextAffixerTool() {
 
   const handleAffix = useCallback((): void => {
     if (!input) {
-      toast.error('Please enter some text first');
+      toast.error('Enter some text first');
       return;
     }
 
@@ -85,7 +85,7 @@ export function TextAffixerTool() {
     setAffectedCount(result.affectedCount);
     toast.success(
       mode === 'whole'
-        ? 'Text affixed successfully'
+        ? 'Text affixed'
         : `Affixed ${result.affectedCount} line${result.affectedCount === 1 ? '' : 's'}`
     );
   }, [input, mode, prefix, skipEmptyLines, suffix]);
@@ -209,7 +209,7 @@ export function TextAffixerTool() {
               id="affix-input"
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Type or paste your text here..."
+              placeholder="Type or paste text..."
               className="field h-64 resize-y text-sm leading-relaxed"
             />
             <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-gray-600">
@@ -258,7 +258,7 @@ export function TextAffixerTool() {
               id="affix-output"
               value={output}
               readOnly
-              placeholder="Affixed text will appear here..."
+              placeholder="Affixed text appears here..."
               className="field h-64 resize-y text-sm leading-relaxed bg-washi"
             />
             <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-gray-600">

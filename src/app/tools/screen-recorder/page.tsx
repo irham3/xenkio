@@ -89,45 +89,12 @@ export default function ScreenRecorderPage() {
             {/* SEO Content */}
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                How It Works
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">1. Choose Source:</strong>{' '}
-                                    Click &quot;Start Recording&quot; and select what to capture — your entire screen, a specific window, or a browser tab.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">2. Record:</strong>{' '}
-                                    Your recording starts immediately. Pause and resume anytime. Optionally include microphone or system audio.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">3. Download:</strong>{' '}
-                                    Stop the recording and preview it instantly. Download your video in WebM or MP4 format with no watermarks.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                Why Use This Tool?
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">100% Private:</strong>{' '}
-                                    Your recording never leaves your device. Everything happens directly in your browser using native APIs.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">No Installation:</strong>{' '}
-                                    No extensions, no desktop apps. Just open this page and start recording instantly in any modern browser.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">No Limits:</strong>{' '}
-                                    No time limits, no watermarks, no sign-up required. Record as many videos as you need.
-                                </p>
-                            </div>
-                        </div>
+                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">Browser limits</h2>
+                        <p>Mobile browsers and some older browsers cannot record the screen.</p>
+                        <p>System audio depends on your browser and the source you share, and recording continues without it.</p>
+                        <p>If the browser cannot record the format you pick, it saves the other one.</p>
+                        <p>Download the file before you close the page, because the recording is not saved anywhere else.</p>
                     </div>
                 </div>
             </section>

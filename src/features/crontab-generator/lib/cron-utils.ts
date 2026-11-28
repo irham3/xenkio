@@ -21,21 +21,21 @@ export const CRON_FIELD_META: Record<string, CronFieldMeta> = {
 };
 
 export const CRON_PRESETS: CronPreset[] = [
-    { label: 'Every Minute', expression: '* * * * *', description: 'Runs every minute' },
-    { label: 'Every 5 Minutes', expression: '*/5 * * * *', description: 'Runs every 5 minutes' },
-    { label: 'Every 15 Minutes', expression: '*/15 * * * *', description: 'Runs every 15 minutes' },
-    { label: 'Every 30 Minutes', expression: '*/30 * * * *', description: 'Runs every 30 minutes' },
-    { label: 'Every Hour', expression: '0 * * * *', description: 'Runs at the start of every hour' },
-    { label: 'Every 6 Hours', expression: '0 */6 * * *', description: 'Runs every 6 hours' },
-    { label: 'Every 12 Hours', expression: '0 */12 * * *', description: 'Runs every 12 hours' },
-    { label: 'Daily at Midnight', expression: '0 0 * * *', description: 'Runs daily at 00:00' },
-    { label: 'Daily at Noon', expression: '0 12 * * *', description: 'Runs daily at 12:00' },
+    { label: 'Every minute', expression: '* * * * *', description: 'Runs every minute' },
+    { label: 'Every 5 minutes', expression: '*/5 * * * *', description: 'Runs every 5 minutes' },
+    { label: 'Every 15 minutes', expression: '*/15 * * * *', description: 'Runs every 15 minutes' },
+    { label: 'Every 30 minutes', expression: '*/30 * * * *', description: 'Runs every 30 minutes' },
+    { label: 'Every hour', expression: '0 * * * *', description: 'Runs at the start of every hour' },
+    { label: 'Every 6 hours', expression: '0 */6 * * *', description: 'Runs every 6 hours' },
+    { label: 'Every 12 hours', expression: '0 */12 * * *', description: 'Runs every 12 hours' },
+    { label: 'Daily at midnight', expression: '0 0 * * *', description: 'Runs daily at 00:00' },
+    { label: 'Daily at noon', expression: '0 12 * * *', description: 'Runs daily at 12:00' },
     { label: 'Weekly (Sunday)', expression: '0 0 * * 0', description: 'Runs every Sunday at midnight' },
     { label: 'Weekly (Monday)', expression: '0 0 * * 1', description: 'Runs every Monday at midnight' },
     { label: 'Monthly', expression: '0 0 1 * *', description: 'Runs on the 1st of every month at midnight' },
     { label: 'Yearly', expression: '0 0 1 1 *', description: 'Runs on January 1st at midnight' },
-    { label: 'Weekdays Only', expression: '0 9 * * 1-5', description: 'Runs at 9:00 AM on weekdays' },
-    { label: 'Weekends Only', expression: '0 10 * * 0,6', description: 'Runs at 10:00 AM on weekends' },
+    { label: 'Weekdays only', expression: '0 9 * * 1-5', description: 'Runs at 9:00 AM on weekdays' },
+    { label: 'Weekends only', expression: '0 10 * * 0,6', description: 'Runs at 10:00 AM on weekends' },
 ];
 
 export function getDefaultConfig(): CronConfig {

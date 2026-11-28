@@ -84,12 +84,9 @@ function SinglePdfDropzone({
                 >
                     <input {...getInputProps()} />
                     <UploadSimple className="size-8 text-primary" weight="duotone"/>
-                    <div className="text-center space-y-1">
-                        <p className="text-sm font-semibold text-ink">
+                    <p className="text-sm font-semibold text-ink">
                             {isDragActive ? 'Drop PDF here' : 'Select PDF'}
                         </p>
-                        <p className="text-xs text-gray-600">Drag & drop or click to browse</p>
-                    </div>
                 </div>
             )}
         </div>
@@ -136,13 +133,13 @@ export function PdfUploadPair({
                 {/* Divider */}
                 <div className="flex sm:flex-col items-center justify-center gap-2 shrink-0">
                     <div className="h-px sm:h-16 w-16 sm:w-px bg-gray-200" />
-                    <span className="text-xs font-semibold text-gray-600">VS</span>
+                    <span className="text-xs font-semibold text-gray-600">vs</span>
                     <div className="h-px sm:h-16 w-16 sm:w-px bg-gray-200" />
                 </div>
 
                 <SinglePdfDropzone
                     label="Modified PDF (Version B)"
-                    accentClass="border-orange-200"
+                    accentClass="border-gray-300"
                     pdfInfo={pdfB}
                     onFileSelect={onSelectB}
                     onClear={onClearB}

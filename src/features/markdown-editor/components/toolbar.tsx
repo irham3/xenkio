@@ -125,21 +125,21 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                 <button
                     onClick={() => insertLinePrefix('- ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
-                    title="Bullet List"
+                    title="Bullet list"
                 >
                     <ListBullets className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('1. ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
-                    title="Numbered List"
+                    title="Numbered list"
                 >
                     <ListNumbers className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('- [ ] ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
-                    title="Task List"
+                    title="Task list"
                 >
                     <CheckSquare className="w-4 h-4" />
                 </button>
@@ -171,21 +171,21 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                 <button
                     onClick={() => applyFormatting('`', '`', 'inline code')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
-                    title="Inline Code"
+                    title="Inline code"
                 >
                     <Code className="w-4 h-4"  weight="duotone"/>
                 </button>
                 <button
                     onClick={() => applyFormatting('\n```javascript\n', '\n```\n', '// code here')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
-                    title="Code Block"
+                    title="Code block"
                 >
                     <Code className="w-4 h-4"  weight="duotone"/>
                 </button>
                 <button
                     onClick={() => applyFormatting('\n' + tableTemplate + '\n', '', '')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
-                    title="Insert Table"
+                    title="Insert table"
                 >
                     <Table className="w-4 h-4"  weight="duotone"/>
                 </button>
@@ -196,7 +196,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                 <button
                     onClick={() => applyFormatting('\n\n---\n\n', '', '')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
-                    title="Horizontal Rule"
+                    title="Horizontal rule"
                 >
                     <Minus className="w-4 h-4"  weight="duotone"/>
                 </button>
@@ -208,7 +208,7 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                             "flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer",
                             showTools && "bg-gray-100 text-primary-600"
                         )}
-                        title="Advanced Tools"
+                        title="Advanced tools"
                     >
                         <DotsThree className="w-4 h-4"  weight="duotone"/>
                     </button>
@@ -239,21 +239,21 @@ export const Toolbar = ({ undo, redo, canUndo, canRedo, applyFormatting, insertL
                                     onClick={() => { transformText(t => t.replace(/(\S)[ \t]{2,}(?=\S)/g, '$1 ')); setShowTools(false); }}
                                     className="w-full text-left px-4 py-2 text-xs text-gray-700 hover:bg-gray-50 cursor-pointer"
                                 >
-                                    Remove Double Spaces
+                                    Remove double spaces
                                 </button>
                                 <button
                                     onClick={() => { transformText(t => t.split('\n').filter(l => l.trim() !== '').join('\n')); setShowTools(false); }}
                                     className="w-full text-left px-4 py-2 text-xs text-gray-700 hover:bg-gray-50 cursor-pointer"
                                 >
-                                    Remove Empty Lines
+                                    Remove empty lines
                                 </button>
                                 <div className="h-px bg-gray-100 my-1" />
                                 <button
                                     onClick={() => { clearAll(); setShowTools(false); }}
-                                    className="w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
+                                    className="w-full text-left px-4 py-2 text-xs text-error-600 hover:bg-error-50 flex items-center gap-2 cursor-pointer"
                                 >
                                     <Eraser className="w-3 h-3" />
-                                    Clear All Content
+                                    Clear all content
                                 </button>
                             </div>
                         </>

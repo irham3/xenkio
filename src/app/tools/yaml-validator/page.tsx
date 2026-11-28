@@ -78,78 +78,27 @@ export default function YamlValidatorPage() {
                 <YamlValidatorClient />
             </section>
 
-            {/* Educational Content */}
+            {/* SEO Content */}
             <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-                    <div className="grid gap-10 border-t border-gray-200 pt-12 md:grid-cols-2">
-                        <div className="space-y-6">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                What is a YAML Validator?
-                            </h2>
-                            <div className="space-y-4 text-gray-600 leading-relaxed font-medium">
-                                <p>
-                                    A{' '}
-                                    <strong className="text-ink">YAML Validator</strong> checks
-                                    your YAML (YAML Ain&apos;t Markup Language) files for syntax
-                                    errors and structural issues before they reach production. Even a
-                                    single indentation mistake can crash a CI/CD pipeline or
-                                    misconfigure a Kubernetes deployment.
-                                </p>
-                                <p>
-                                    This tool validates in real-time as you type, pinpoints the
-                                    exact line and column of each error, formats your YAML with
-                                    consistent indentation, and converts between YAML and JSON
-                                    seamlessly.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-6">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                Key Features
-                            </h2>
-                            <div className="grid sm:grid-cols-2 gap-4">
-                                {[
-                                    {
-                                        title: 'Real-time Validation',
-                                        desc: 'Instant syntax check as you type.',
-                                    },
-                                    {
-                                        title: 'Error Location',
-                                        desc: 'Precise line & column info for every error.',
-                                    },
-                                    {
-                                        title: 'YAML → JSON',
-                                        desc: 'Convert YAML to formatted JSON instantly.',
-                                    },
-                                    {
-                                        title: 'JSON → YAML',
-                                        desc: 'Convert JSON payloads to clean YAML.',
-                                    },
-                                    {
-                                        title: 'Multi-document',
-                                        desc: 'Supports multi-document YAML files (---).',
-                                    },
-                                    {
-                                        title: '100% Private',
-                                        desc: 'Everything runs in your browser. Nothing is sent to a server.',
-                                    },
-                                ].map((f, i) => (
-                                    <div
-                                        key={i}
-                                        className="border-t border-gray-200 pt-3"
-                                    >
-                                        <h3 className="font-semibold text-ink mb-1">
-                                            {f.title}
-                                        </h3>
-                                        <p className="text-xs text-gray-500 font-medium">
-                                            {f.desc}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+              <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+                <div className="grid gap-10 lg:grid-cols-2">
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Formatting changes</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>Formatting does not keep comments, and merge keys are expanded.</li>
+                      <li>Anchors and aliases stay in formatted YAML, and dates stay as written.</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Converting to JSON</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>A file with several documents becomes a JSON array.</li>
+                      <li>Values JSON cannot hold, such as infinity, NaN or circular aliases, are reported as errors.</li>
+                      <li>Integers beyond 9007199254740991 lose precision unless quoted.</li>
+                    </ul>
+                  </div>
                 </div>
+              </div>
             </section>
         </div>
     );

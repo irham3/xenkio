@@ -69,7 +69,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
             {/* Main Controls */}
             <div className={cn(
                 "flex flex-col items-center gap-6 transition-colors duration-300 transform",
-                "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:translate-y-4 md:group-hover:translate-y-0 md:group-focus-within:translate-y-0",
+                "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
                 textColor
             )}>
                 {/* Top Action Bar */}
@@ -88,7 +88,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                     {color.locked ? <Lock className="w-5 h-5"  weight="duotone"/> : <LockOpen className="w-5 h-5 opacity-40 group-hover:opacity-100"  weight="duotone"/>}
                                 </Button>
                             </TooltipTrigger>
-                            <TooltipContent>{color.locked ? "Unlock" : "Lock Color"}</TooltipContent>
+                            <TooltipContent>{color.locked ? "Unlock" : "Lock color"}</TooltipContent>
                         </Tooltip>
                     </TooltipProvider>
 
@@ -142,7 +142,6 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                         </label>
                     </div>
                     <div className={cn("h-1 w-0 group-hover/hex:w-full transition duration-300 rounded-full", isWhite ? "bg-white" : "bg-black")} />
-                    <span className="text-xs font-semibold opacity-0 group-hover/hex:opacity-60 transition-opacity mt-2">Manual input</span>
                 </div>
 
                 {/* Accessibility Indicators (WCAG Contrast) */}
@@ -157,7 +156,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                     <span>{formatRatio(ratio)}:1</span>
                                 </div>
                                 <span className={cn("text-xs px-1 rounded bg-white", ratio >= 4.5 ? "text-success-700" : "text-red-700")}>
-                                    {ratio >= 4.5 ? 'PASS' : 'FAIL'}
+                                    {ratio >= 4.5 ? 'Pass' : 'Fail'}
                                 </span>
                             </div>
                         ))}

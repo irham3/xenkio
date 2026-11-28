@@ -31,61 +31,61 @@ const MODES: ModeOption[] = [
   {
     id: 'alpha-asc',
     label: 'A → Z',
-    description: 'Alphabetical order, ascending.',
+    description: 'Alphabetical order, ascending',
     icon: <SortAscending className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'alpha-desc',
     label: 'Z → A',
-    description: 'Alphabetical order, descending.',
+    description: 'Alphabetical order, descending',
     icon: <SortDescending className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'natural-asc',
     label: 'Natural ↑',
-    description: 'Natural order (e.g. item2 before item10), ascending.',
+    description: 'Natural order (e.g. item2 before item10), ascending',
     icon: <ListNumbers className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'natural-desc',
     label: 'Natural ↓',
-    description: 'Natural order (e.g. item10 before item2), descending.',
+    description: 'Natural order (e.g. item10 before item2), descending',
     icon: <ListNumbers className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'numeric-asc',
     label: 'Numeric ↑',
-    description: 'Sort by the first number in each entry, smallest first.',
+    description: 'Sort by the first number in each entry, smallest first',
     icon: <Hash className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'numeric-desc',
     label: 'Numeric ↓',
-    description: 'Sort by the first number in each entry, largest first.',
+    description: 'Sort by the first number in each entry, largest first',
     icon: <Hash className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'length-asc',
     label: 'Length ↑',
-    description: 'Shortest entries first.',
+    description: 'Shortest entries first',
     icon: <Ruler className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'length-desc',
     label: 'Length ↓',
-    description: 'Longest entries first.',
+    description: 'Longest entries first',
     icon: <Ruler className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'reverse',
     label: 'Reverse',
-    description: 'Reverse the current order of entries.',
+    description: 'Reverse the current order of entries',
     icon: <ArrowsDownUp className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'shuffle',
     label: 'Shuffle',
-    description: 'Random order (Fisher–Yates shuffle).',
+    description: 'Random order (Fisher–Yates shuffle)',
     icon: <Shuffle className="w-4 h-4" weight="duotone" />,
   },
 ];
@@ -260,7 +260,7 @@ export function TextSorterTool() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
                   delimiter === 'line'
-                    ? 'Paste your list — one item per line...'
+                    ? 'Paste your list, one item per line...'
                     : `Paste your list separated by ${activeDelim.label.toLowerCase()}...`
                 }
                 className="field h-64 resize-y text-sm leading-relaxed lg:h-72 font-mono"

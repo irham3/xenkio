@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useDeferredValue, useMemo } from "react"
 import { Button } from "@/components/ui/button"
-import { CheckCircle2, Download, RefreshCw, AlertCircle, Loader2, Copy, FileText, File as FileIcon, Archive, Play, Clock, Plus, Trash2 } from "lucide-react"
+import { CheckCircle2, Download, RefreshCw, AlertCircle, Loader2, Copy, FileText, Archive, Play, Clock, Plus, Trash2 } from "lucide-react"
 import { DocFileState, EngineStatus } from "../types"
 import { toast } from "sonner"
 import { MarkdownPreview } from "@/features/markdown-editor/components/markdown-preview"
@@ -10,6 +10,7 @@ import { markdownFileNames } from "../lib/formats"
 import { markdownToSafeHtml } from "../lib/safe-html"
 import JSZip from "jszip"
 import { cn } from "@/lib/utils"
+import { EmptyState } from "@/components/shared"
 
 interface ConversionPanelProps {
     files: DocFileState[]
@@ -174,7 +175,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                             )}
                         </Button>
                     )}
-                    <Button variant="ghost" size="sm" onClick={onReset} className="text-gray-600 hover:text-red-600 hover:bg-red-50 shrink-0" disabled={isConvertingAll}>
+                    <Button variant="ghost" size="sm" onClick={onReset} className="text-gray-600 hover:text-error-600 hover:bg-error-50 shrink-0" disabled={isConvertingAll}>
                         <RefreshCw className="w-4 h-4 mr-2" />
                         Start over
                     </Button>
@@ -182,7 +183,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
             </div>
 
             {engineError && (
-                <div role="alert" className="p-3 bg-red-50 border-b border-red-100 text-red-800 text-sm flex items-center shrink-0">
+                <div role="alert" className="p-3 bg-error-50 border-b border-red-100 text-red-800 text-sm flex items-center shrink-0">
                     <AlertCircle className="w-4 h-4 mr-2 shrink-0" />
                     <span>{engineError}</span>
                 </div>
@@ -222,7 +223,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 {f.status === 'pending' && <Clock className="w-4 h-4 text-gray-500" />}
                                 {f.status === 'converting' && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
                                 {f.status === 'success' && <CheckCircle2 className="w-4 h-4 text-success-500" />}
-                                {f.status === 'error' && <AlertCircle className="w-4 h-4 text-red-500" />}
+                                {f.status === 'error' && <AlertCircle className="w-4 h-4 text-error-500" />}
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p className={cn(
@@ -239,7 +240,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 <Button 
                                     variant="ghost" 
                                     size="icon" 
-                                    className="size-9 text-gray-500 hover:text-red-500 hover:bg-red-50" 
+                                    className="size-9 text-gray-500 hover:text-error-500 hover:bg-error-50" 
                                     onClick={(e) => { e.stopPropagation(); handleRemoveFile(f.id); }}
                                     title="Remove file"
                                     aria-label={`Remove ${f.name}`}
@@ -260,7 +261,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 <h2 className="truncate pr-4 text-sm font-semibold text-ink">{activeFile.name}</h2>
                                 
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveFile(activeFile.id)} className="size-11 text-gray-500 hover:text-red-500 hover:bg-red-50" title="Remove file" aria-label="Remove file">
+                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveFile(activeFile.id)} className="size-11 text-gray-500 hover:text-error-500 hover:bg-error-50" title="Remove file" aria-label="Remove file">
                                         <Trash2 className="w-4 h-4" />
                                     </Button>
                                     <div className="w-px h-4 bg-gray-200 mx-1"></div>
@@ -304,24 +305,19 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 
                                 {activeFile.status === 'error' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                                        <AlertCircle className="mb-4 size-10 text-red-600" />
+                                        <AlertCircle className="mb-4 size-10 text-error-600" />
                                         <h3 className="mb-2 text-lg font-semibold text-ink">Conversion failed</h3>
-                                        <p role="alert" className="text-red-600 max-w-md">{activeFile.error}</p>
+                                        <p role="alert" className="text-error-600 max-w-md">{activeFile.error}</p>
                                     </div>
                                 )}
 
                                 {activeFile.status === 'pending' && (
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
-                                        <FileIcon className="w-12 h-12 text-gray-300 mb-4" strokeWidth={1} />
-                                        <p>Ready to convert. Click &apos;Convert&apos; to begin.</p>
-                                    </div>
+                                    <EmptyState className="h-full">Ready to convert</EmptyState>
                                 )}
                             </div>
                         </>
                     ) : (
-                        <div className="flex-1 flex items-center justify-center text-gray-500">
-                            Select a file to view
-                        </div>
+                        <EmptyState>Select a file to view</EmptyState>
                     )}
                 </div>
             </div>

@@ -105,29 +105,21 @@ export function PdfReader() {
                     <p className="text-lg font-semibold text-ink">
                         {isDragActive ? 'Drop your PDF here' : 'Drop a PDF file or click to browse'}
                     </p>
-                    <p className="text-sm text-gray-500">Your PDF is opened on this device and never uploaded</p>
                 </div>
 
                 {error && (
-                    <div role="alert" className="mt-4 flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-100">
+                    <div role="alert" className="mt-4 flex items-center gap-3 p-4 rounded-xl bg-error-50 border border-red-100">
                         <span className="text-sm text-red-700">{error}</span>
                     </div>
                 )}
 
-                <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-3">
-                    <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Read PDF</h2>
-                        <p className="text-sm leading-relaxed">Read PDF pages in your browser, with zoom and full screen</p>
-                    </section>
-                    <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Gesture navigation</h2>
-                        <p className="text-sm leading-relaxed">Swipe in the air to flip pages. Hands-free reading.</p>
-                    </section>
-                    <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Local hand tracking</h2>
-                        <p className="text-sm leading-relaxed">Camera frames stay on your device. The model downloads when you turn gestures on.</p>
-                    </section>
-                </div>
+                <section className="mt-12 space-y-4 border-t border-gray-200 pt-12">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Gesture navigation</h2>
+                    <p className="max-w-2xl text-sm leading-relaxed text-gray-600">
+                        Swipe your hand in front of the camera to turn pages. Camera frames stay on your device, and the
+                        hand model downloads when you turn gestures on.
+                    </p>
+                </section>
             </div>
         );
     }
@@ -225,7 +217,7 @@ export function PdfReader() {
             </div>
 
             {gesture.error && (
-                <div role="alert" className="flex flex-col gap-1 p-4 rounded-xl bg-red-50 border border-red-100">
+                <div role="alert" className="flex flex-col gap-1 p-4 rounded-xl bg-error-50 border border-red-100">
                     <span className="text-sm font-semibold text-red-800">Gesture control unavailable</span>
                     <span className="text-sm text-red-700">{gesture.error}</span>
                 </div>

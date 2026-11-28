@@ -136,8 +136,7 @@ export function DnsLookup() {
                     </div>
 
                     <p className="text-xs text-gray-600">
-                        Each lookup sends the name and record type to <strong>cloudflare-dns.com</strong> (Cloudflare
-                        1.1.1.1), which also sees your IP address.
+                        Lookups send the name, record type and your IP address to <strong>cloudflare-dns.com</strong>
                     </p>
 
                     {/* Quick Examples */}
@@ -148,9 +147,9 @@ export function DnsLookup() {
                                 <button
                                     key={example}
                                     onClick={() => handleQuickExample(example)}
-                                    className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary-800 font-medium group"
+                                    className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary-800 font-medium"
                                 >
-                                    <CaretRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform"  weight="duotone"/>
+                                    <CaretRight className="w-3 h-3"  weight="duotone"/>
                                     {example}
                                 </button>
                             ))}
@@ -161,7 +160,7 @@ export function DnsLookup() {
 
             {/* Error State */}
             {hasError && (
-                <div role="alert" className="panel border-error-200 p-6 flex items-start gap-4">
+                <div role="alert" className="panel border-red-200 p-6 flex items-start gap-4">
                     <div className="w-10 h-10 rounded-full bg-error-50 flex items-center justify-center shrink-0">
                         <Warning className="w-5 h-5 text-error-500"  weight="duotone"/>
                     </div>

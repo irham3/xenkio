@@ -45,8 +45,8 @@ function CardText({ domain, title, description }: { domain: string; title: strin
 
 function TwitterPreview({ config, domain }: { config: MetaTagConfig; domain: string }) {
     const social = resolveSocial(config);
-    const title = social.twitterTitle || 'Page Title';
-    const description = social.twitterDescription || 'Page description will appear here.';
+    const title = social.twitterTitle || 'Page title';
+    const description = social.twitterDescription || 'Page description appears here';
 
     if (config.twitterCard === 'app') {
         return (
@@ -88,13 +88,13 @@ export function Previews({ config }: { config: MetaTagConfig }) {
                 <h3 className={headingClass}>Google Search preview</h3>
                 <div className="p-4 rounded-xl bg-white border border-gray-200">
                     <p className="text-blue-700 text-lg font-medium leading-snug truncate">
-                        {config.title || 'Page Title'}
+                        {config.title || 'Page title'}
                     </p>
                     <p className="text-success-700 text-xs font-mono mt-1 truncate">
                         {toAbsoluteUrl(config.canonical) || 'https://example.com/page'}
                     </p>
                     <p className="text-gray-600 text-sm mt-1 line-clamp-2 leading-relaxed wrap-anywhere">
-                        {config.description || 'Page description will appear here.'}
+                        {config.description || 'Page description appears here'}
                     </p>
                 </div>
             </div>
@@ -107,8 +107,8 @@ export function Previews({ config }: { config: MetaTagConfig }) {
                     </div>
                     <CardText
                         domain={domain}
-                        title={social.ogTitle || 'Page Title'}
-                        description={social.ogDescription || 'Page description will appear here.'}
+                        title={social.ogTitle || 'Page title'}
+                        description={social.ogDescription || 'Page description appears here'}
                     />
                 </div>
             </div>
@@ -119,7 +119,7 @@ export function Previews({ config }: { config: MetaTagConfig }) {
             </div>
 
             <p className="text-xs text-gray-600">
-                Previews are approximations. Your browser loads preview images directly from the URL you enter.
+                Previews are approximate. Images load directly from the URL you enter.
             </p>
         </div>
     );

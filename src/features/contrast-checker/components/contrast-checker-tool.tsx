@@ -23,11 +23,11 @@ interface WcagResult {
 
 function getWcagResults(ratio: number): WcagResult[] {
   return [
-    { label: 'AA Normal Text', threshold: 4.5, pass: ratio >= 4.5 },
-    { label: 'AA Large Text', threshold: 3, pass: ratio >= 3 },
-    { label: 'AAA Normal Text', threshold: 7, pass: ratio >= 7 },
-    { label: 'AAA Large Text', threshold: 4.5, pass: ratio >= 4.5 },
-    { label: 'AA UI and Graphics', threshold: 3, pass: ratio >= 3 },
+    { label: 'AA normal text', threshold: 4.5, pass: ratio >= 4.5 },
+    { label: 'AA large text', threshold: 3, pass: ratio >= 3 },
+    { label: 'AAA normal text', threshold: 7, pass: ratio >= 7 },
+    { label: 'AAA large text', threshold: 4.5, pass: ratio >= 4.5 },
+    { label: 'AA UI and graphics', threshold: 3, pass: ratio >= 3 },
   ];
 }
 
@@ -169,7 +169,7 @@ export function ContrastCheckerTool() {
                   allowAlpha
                   onChange={setForeground}
                 />
-                <p className="text-xs text-gray-600">8 digit HEX adds transparency; it is blended onto the background.</p>
+                <p className="text-xs text-gray-600">8-digit HEX adds transparency, blended onto the background</p>
               </div>
 
               {/* Swap Button */}
@@ -196,7 +196,7 @@ export function ContrastCheckerTool() {
                 <p className="text-sm font-medium text-gray-600">Contrast ratio</p>
                 <p aria-live="polite" className={cn(
                   "text-4xl font-semibold tracking-tight",
-                  ratio >= 7 ? "text-success-600" : ratio >= 4.5 ? "text-amber-600" : "text-red-600"
+                  ratio >= 7 ? "text-success-600" : ratio >= 4.5 ? "text-amber-600" : "text-error-600"
                 )}>
                   {formatRatio(ratio)}:1
                 </p>
@@ -212,8 +212,8 @@ export function ContrastCheckerTool() {
                       className={cn(
                         "flex items-center gap-2 p-2.5 rounded-lg border text-sm",
                         result.pass
-                          ? "bg-success-50 border-success-200 text-success-700"
-                          : "bg-red-50 border-red-200 text-red-700"
+                          ? "bg-success-50 border-success-500/30 text-success-700"
+                          : "bg-error-50 border-error-500/30 text-red-700"
                       )}
                     >
                       {result.pass ? (
@@ -223,7 +223,7 @@ export function ContrastCheckerTool() {
                       )}
                       <div className="min-w-0">
                         <p className="font-medium text-xs leading-tight">{result.label}</p>
-                        <p className="text-xs opacity-75">{result.threshold}:1 | {result.pass ? 'Pass' : 'Fail'}</p>
+                        <p className="text-xs opacity-75">{result.threshold}:1 · {result.pass ? 'Pass' : 'Fail'}</p>
                       </div>
                     </div>
                   ))}
@@ -237,7 +237,7 @@ export function ContrastCheckerTool() {
                 onClick={copyReport}
               >
                 {copied ? <Check className="w-4 h-4"  weight="duotone"/> : <Copy className="w-4 h-4"  weight="duotone"/>}
-                {copied ? 'Copied!' : 'Copy Contrast Report'}
+                {copied ? 'Copied' : 'Copy contrast report'}
               </Button>
             </div>
           </div>
@@ -253,17 +253,17 @@ export function ContrastCheckerTool() {
                   style={{ backgroundColor: background }}
                 >
                   <p style={{ color: foreground, fontSize: '28px', fontWeight: 700, lineHeight: 1.3 }}>
-                    Large Heading Text
+                    Large heading text
                   </p>
                   <p style={{ color: foreground, fontSize: '20px', fontWeight: 600, lineHeight: 1.4 }}>
-                    Medium Heading Text
+                    Medium heading text
                   </p>
                   <p style={{ color: foreground, fontSize: '16px', fontWeight: 400, lineHeight: 1.6 }}>
                     Normal body text. The quick brown fox jumps over the lazy dog.
                     This paragraph demonstrates how your text will appear at regular size.
                   </p>
                   <p style={{ color: foreground, fontSize: '12px', fontWeight: 400, lineHeight: 1.5 }}>
-                    Small text | captions, footnotes, and fine print appear at this size.
+                    Small text: captions, footnotes, and fine print appear at this size.
                   </p>
                 </div>
               </div>
@@ -292,7 +292,7 @@ export function ContrastCheckerTool() {
                             Sample text preview
                           </div>
                           <p className="text-xs text-gray-600 mt-1.5 group-hover:text-gray-600 transition-colors">
-                            Click to apply | FG: {suggestion.fg} / BG: {suggestion.bg}
+                            FG {suggestion.fg} / BG {suggestion.bg}
                           </p>
                         </button>
                       );

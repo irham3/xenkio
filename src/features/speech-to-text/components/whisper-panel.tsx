@@ -18,7 +18,7 @@ interface WhisperPanelProps {
 const PHASE_LABEL: Record<WhisperPhase, string> = {
     idle: '',
     'loading-model': 'Downloading the Whisper model (about 80 MB, once)…',
-    recording: 'Recording… press stop when you are done.',
+    recording: 'Recording…',
     decoding: 'Reading audio…',
     transcribing: 'Transcribing on your device…',
 };
@@ -69,9 +69,9 @@ export function WhisperPanel({ phase, progress, device, onStartRecording, onStop
                 </div>
             )}
 
-            <p className="text-xs text-gray-600">
-                Runs OpenAI Whisper inside your browser{device ? ` (${device === 'webgpu' ? 'GPU' : 'CPU'})` : ''}. Audio never leaves your device.
-            </p>
+            {device && (
+                <p className="text-xs text-gray-600">Running Whisper on {device === 'webgpu' ? 'GPU' : 'CPU'}</p>
+            )}
         </div>
     );
 }

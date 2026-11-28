@@ -6,7 +6,6 @@ import {
     ArrowCounterClockwise,
     ArrowsLeftRight,
     ArrowsOut,
-    Calculator,
     Check,
     Copy,
     Crop,
@@ -63,7 +62,7 @@ function CopyButton({
             className={cn(
                 'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 copied
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    ? 'border-success-500/30 bg-success-50 text-success-700'
                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700'
             )}
         >
@@ -233,11 +232,8 @@ export function AspectRatioCalculator() {
                         <div className="space-y-5">
                             <div>
                                 <h2 className="text-sm font-semibold text-ink">
-                                    Source Dimensions
+                                    Source dimensions
                                 </h2>
-                                <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                                    Enter the original width and height to calculate the simplified ratio.
-                                </p>
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
@@ -340,7 +336,7 @@ export function AspectRatioCalculator() {
                             <div className="flex items-center justify-between gap-4">
                                 <div>
                                     <h2 className="text-sm font-semibold text-ink">
-                                        Ratio Result
+                                        Ratio result
                                     </h2>
                                     <p className="mt-1 text-xs text-gray-600">
                                         {source.isValid
@@ -436,11 +432,8 @@ export function AspectRatioCalculator() {
                         <div className="space-y-5">
                             <div>
                                 <h2 className="text-sm font-semibold text-ink">
-                                    Scale Dimensions
+                                    Scale dimensions
                                 </h2>
-                                <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                                    Type a target width or height. The paired value updates using the same ratio.
-                                </p>
                             </div>
 
                             <div className="space-y-4">
@@ -502,13 +495,10 @@ export function AspectRatioCalculator() {
                     <div className="bg-gray-50/50 p-5 lg:col-span-3 lg:p-6">
                         <div className="space-y-4">
                             <h2 className="text-sm font-semibold text-ink">
-                                Resized Output
+                                Resized output
                             </h2>
                             <div className="panel p-6 text-center">
-                                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-primary-600">
-                                    <Calculator className="h-7 w-7" weight="duotone" />
-                                </div>
-                                <p className="mt-4 text-xs font-semibold text-gray-600">
+                                <p className="text-xs font-semibold text-gray-600">
                                     New dimensions
                                 </p>
                                 <p className="mt-1 text-4xl font-semibold tracking-tight text-ink">

@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import { TotpAuthenticatorClient } from './client';
-import { ShieldCheck, Clock, QrCode } from '@phosphor-icons/react/dist/ssr';
 
 export const metadata: Metadata = {
     title: '2FA TOTP Authenticator',
@@ -58,82 +57,28 @@ export default function TotpAuthenticatorPage() {
                 <TotpAuthenticatorClient />
             </section>
 
-            <section className="border-t border-gray-200 py-12">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                    <div className="space-y-16">
-                        <div className="grid md:grid-cols-3 gap-8 text-center">
-                            <div className="p-6 space-y-4 panel">
-                                <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto">
-                                    <ShieldCheck className="w-6 h-6 text-primary-600" />
-                                </div>
-                                <h3 className="font-semibold text-ink">Stored on this device</h3>
-                                <p className="text-sm text-gray-600 leading-relaxed">
-                                    Your secret keys are never sent to a server. They are saved unencrypted in this browser&apos;s localStorage, so use it only on a device you trust.
-                                </p>
-                            </div>
-                            <div className="p-6 space-y-4 panel">
-                                <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto">
-                                    <Clock className="w-6 h-6 text-primary-600" />
-                                </div>
-                                <h3 className="font-semibold text-ink">Live Countdown</h3>
-                                <p className="text-sm text-gray-600 leading-relaxed">
-                                    Each code shows a real-time countdown bar so you always know when it expires and the next code generates.
-                                </p>
-                            </div>
-                            <div className="p-6 space-y-4 panel">
-                                <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto">
-                                    <QrCode className="w-6 h-6 text-primary-600" />
-                                </div>
-                                <h3 className="font-semibold text-ink">QR Code Support</h3>
-                                <p className="text-sm text-gray-600 leading-relaxed">
-                                    Add accounts by uploading, dragging, or pasting the setup QR code image a service shows you. Google Authenticator transfer codes are not supported.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="space-y-8 max-w-4xl mx-auto">
-                            <div className="space-y-4">
-                                <h2 className="text-3xl font-semibold text-ink tracking-tight">
-                                    How TOTP Works
-                                </h2>
-                                <p className="text-gray-600 leading-relaxed">
-                                    Time-Based One-Time Passwords (TOTP) are generated using a shared secret key and the current time. Every 30 seconds, a new 6 to 8 digit code is produced using HMAC-SHA1 (or SHA256/SHA512). The server and your authenticator independently compute the same code, so no network communication is needed to verify it.
-                                </p>
-                            </div>
-
-                            <div className="grid md:grid-cols-2 gap-8">
-                                <div className="space-y-4">
-                                    <h3 className="text-xl font-semibold text-ink">Supported Standards</h3>
-                                    <ul className="space-y-3 text-gray-600 text-sm">
-                                        <li className="flex gap-2">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
-                                            <span><strong>RFC 6238:</strong> TOTP standard used by Google Authenticator, Authy, and all major apps.</span>
-                                        </li>
-                                        <li className="flex gap-2">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
-                                            <span><strong>otpauth:// URI:</strong> Standard format for QR codes and export/import interoperability.</span>
-                                        </li>
-                                        <li className="flex gap-2">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 shrink-0" />
-                                            <span><strong>Base32 secrets:</strong> The standard encoding for TOTP secret keys.</span>
-                                        </li>
-                                    </ul>
-                                </div>
-
-                                <div className="space-y-4">
-                                    <h3 className="text-xl font-semibold text-ink">Algorithms Supported</h3>
-                                    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden text-sm">
-                                        <div className="divide-y divide-gray-100 font-mono">
-                                            <div className="p-3 text-gray-700 font-semibold">SHA1 (default — most compatible)</div>
-                                            <div className="p-3 text-gray-700 font-semibold">SHA256 (more secure)</div>
-                                            <div className="p-3 text-gray-700 font-semibold">SHA512 (highest security)</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            {/* SEO Content */}
+            <section>
+              <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+                <div className="grid gap-10 lg:grid-cols-2">
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">How codes work</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>Codes are computed from the secret key and your device clock, so a wrong clock gives wrong codes.</li>
+                      <li>Time-based codes (RFC 6238) work with SHA1, SHA256 or SHA512.</li>
+                      <li>Counter-based codes and Google Authenticator transfer codes are not supported.</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Keeping secrets safe</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>Secret keys are saved unencrypted in this browser&apos;s localStorage, so use only a device you trust.</li>
+                      <li>Exported files hold your secret keys in plain text.</li>
+                      <li>Clearing site data deletes your accounts.</li>
+                    </ul>
+                  </div>
                 </div>
+              </div>
             </section>
         </div>
     );

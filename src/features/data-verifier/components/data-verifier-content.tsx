@@ -12,7 +12,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { ArrowRight, DownloadSimple, CheckCircle, Info, Gear, Plus, Trash, ArrowsLeftRight, Key, Database, Table, ArrowCounterClockwise, ClockCounterClockwise, MagnifyingGlass, ShareNetwork, Checks, X, Clipboard } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight, DownloadSimple, CheckCircle, Info, Gear, Plus, Trash, ArrowsLeftRight, Key, Database, Table, ArrowCounterClockwise, ClockCounterClockwise, MagnifyingGlass, Checks, X, Clipboard } from '@phosphor-icons/react/dist/ssr';
 import type { VerificationRow, ColumnMapping, MatchType, MatchStatus, DataSource, Project, SavedState, SourceInput } from '../types';
 import { compareData, applyFixes, undoChange, guessKeys, guessMappings } from '../lib/data-utils';
 import { parseTable, toSpreadsheetText } from '../lib/table';
@@ -24,6 +24,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { saveAs } from 'file-saver';
 import { Checkbox } from '@/components/ui/checkbox';
+import { EmptyState } from '@/components/shared';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const STORAGE_KEY = 'xenkio_data_verifier_v2';
@@ -241,7 +242,7 @@ export function DataVerifierContent() {
 
     const handleUndo = (logIndex: number) => {
         setProject(prev => undoChange(prev, logIndex));
-        toast.success("Action undone successfully!");
+        toast.success("Action undone");
     };
 
     const exportMatrix = () => {
@@ -270,7 +271,7 @@ export function DataVerifierContent() {
     const handleCopyTSV = async () => {
         try {
             await navigator.clipboard.writeText(toSpreadsheetText(exportMatrix(), '\t'));
-            toast.success("Copied to clipboard! Ready to paste into Excel.");
+            toast.success("Copied, ready to paste into Excel");
         } catch {
             toast.error("Failed to copy data.");
         }
@@ -319,7 +320,7 @@ export function DataVerifierContent() {
                     <div className="space-y-3">
                         <Label className="text-base font-semibold text-ink flex items-center gap-3">
                             <div className="w-8 h-8 shrink-0 rounded-full bg-washi-deep flex items-center justify-center text-ink text-sm">1</div>
-                            Target Data to Verify (e.g. Sales, Transactions)
+                            Target data to verify (e.g. sales, transactions)
                         </Label>
                         <TableInput
                             label="Target data"
@@ -334,10 +335,10 @@ export function DataVerifierContent() {
                         <div className="flex flex-wrap justify-between items-center gap-3">
                             <Label className="text-base font-semibold text-ink flex items-center gap-3">
                                 <div className="w-8 h-8 shrink-0 rounded-full bg-washi-deep flex items-center justify-center text-ink text-sm">2</div>
-                                Reference Sources (Master Data)
+                                Reference sources (master data)
                             </Label>
                             <Button variant="outline" size="sm" onClick={addSourceInput} className="h-11 font-semibold">
-                                <Plus className="w-4 h-4 mr-2"  weight="duotone"/> Add Reference
+                                <Plus className="w-4 h-4 mr-2"  weight="duotone"/> Add reference
                             </Button>
                         </div>
 
@@ -374,24 +375,8 @@ export function DataVerifierContent() {
 
                 <div className="flex justify-center pb-4">
                     <Button onClick={handleInitialize} size="lg" className="px-10 h-12 font-semibold" disabled={!targetText.trim()}>
-                        Next: Map & Match <ArrowRight className="w-5 h-5 ml-2"  weight="duotone"/>
+                        Next: map and match <ArrowRight className="w-5 h-5 ml-2"  weight="duotone"/>
                     </Button>
-                </div>
-
-                <div className="grid gap-6 md:grid-cols-3">
-                    {[
-                        { icon: Database, title: 'Power VLOOKUP', desc: 'Sync data across multiple sources instantly.' },
-                        { icon: ShareNetwork, title: 'Copy-Paste Export', desc: 'Copy results directly back to Excel.' },
-                        { icon: ClockCounterClockwise, title: 'Audit Trail', desc: 'Keep track of every change made.' }
-                    ].map((item) => (
-                        <div key={item.title} className="border-t border-gray-200 pt-4">
-                            <h2 className="mb-1 flex items-center gap-2 font-semibold text-ink">
-                                <item.icon aria-hidden="true" className="h-5 w-5 text-primary" weight="duotone" />
-                                {item.title}
-                            </h2>
-                            <p className="text-sm leading-relaxed text-gray-600">{item.desc}</p>
-                        </div>
-                    ))}
                 </div>
             </div>
         );
@@ -405,24 +390,24 @@ export function DataVerifierContent() {
             <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in zoom-in-95 duration-500">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-xl font-semibold tracking-tight text-ink flex items-center gap-3">
-                        <Gear className="w-6 h-6 text-primary"  weight="duotone"/> Verifier Configuration
+                        <Gear className="w-6 h-6 text-primary"  weight="duotone"/> Verifier configuration
                     </h2>
-                    <Button variant="ghost" onClick={() => setSaved(prev => ({ ...prev, project: null }))} className="h-11 text-gray-600 hover:text-ink"><ArrowCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/> Start Over</Button>
+                    <Button variant="ghost" onClick={() => setSaved(prev => ({ ...prev, project: null }))} className="h-11 text-gray-600 hover:text-ink"><ArrowCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/> Start over</Button>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6">
                     <Card className="p-6 space-y-6">
-                        <h3 className="font-semibold text-ink text-lg flex items-center gap-3"><Key className="w-5 h-5 text-primary-600" /> Identity Logic</h3>
+                        <h3 className="font-semibold text-ink text-lg flex items-center gap-3"><Key className="w-5 h-5 text-primary-600" /> Identity logic</h3>
                         <div className="space-y-5">
                             <div className="flex items-center gap-4 rounded-xl bg-washi-deep p-4">
                                 <Checkbox id="dupe-check" checked={project.checkDuplicates} onCheckedChange={val => setProject(p => ({ ...p, checkDuplicates: val === true }))} />
-                                <Label htmlFor="dupe-check" className="text-sm font-semibold cursor-pointer text-ink">Check duplicate rows in Target</Label>
+                                <Label htmlFor="dupe-check" className="text-sm font-semibold cursor-pointer text-ink">Check duplicate rows in target</Label>
                             </div>
                             {project.checkDuplicates && (
                                 <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                                    <Label className="text-xs font-semibold text-gray-600 ml-1">Unique Identifier in Target</Label>
+                                    <Label className="text-xs font-semibold text-gray-600 ml-1">Unique identifier in target</Label>
                                     <Select value={project.duplicateKey} onValueChange={val => setProject(p => ({ ...p, duplicateKey: val }))}>
-                                        <SelectTrigger className="bg-white border-gray-200 h-11 rounded-xl"><SelectValue placeholder="Select ID Column" /></SelectTrigger>
+                                        <SelectTrigger className="bg-white border-gray-200 h-11 rounded-xl"><SelectValue placeholder="Select ID column" /></SelectTrigger>
                                         <SelectContent>{project.targetHeaders.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
                                     </Select>
                                 </div>
@@ -439,7 +424,7 @@ export function DataVerifierContent() {
                     </Card>
 
                     <Card className="p-6 space-y-6">
-                        <h3 className="font-semibold text-ink text-lg flex items-center gap-3"><Database className="w-5 h-5 text-success-600"  weight="duotone"/> Source Linkage</h3>
+                        <h3 className="font-semibold text-ink text-lg flex items-center gap-3"><Database className="w-5 h-5 text-success-600"  weight="duotone"/> Source linkage</h3>
                         <div className="space-y-4 max-h-75 overflow-auto pr-2 custom-scrollbar">
                             {project.sources.map(src => (
                                 <div key={src.id} className="border-t border-gray-200 pt-4 flex flex-col gap-3">
@@ -448,7 +433,7 @@ export function DataVerifierContent() {
                                     </div>
                                     <div className="grid grid-cols-[1fr_20px_1fr] gap-3 items-center">
                                         <div className="space-y-1">
-                                            <span className="text-xs text-gray-600 font-semibold ml-1">Source Key</span>
+                                            <span className="text-xs text-gray-600 font-semibold ml-1">Source key</span>
                                             <Select value={src.sourceKey} onValueChange={v => updateSource(src.id, { sourceKey: v })}>
                                                 <SelectTrigger className="h-11 bg-white text-xs rounded-xl"><SelectValue /></SelectTrigger>
                                                 <SelectContent>{src.headers.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
@@ -456,7 +441,7 @@ export function DataVerifierContent() {
                                         </div>
                                         <div className="pt-4 text-gray-400"><ArrowsLeftRight className="w-3 h-3"  weight="duotone"/></div>
                                         <div className="space-y-1">
-                                            <span className="text-xs text-gray-600 font-semibold ml-1">Target Key</span>
+                                            <span className="text-xs text-gray-600 font-semibold ml-1">Target key</span>
                                             <Select value={src.targetKey} onValueChange={v => updateSource(src.id, { targetKey: v })}>
                                                 <SelectTrigger className="h-11 bg-white text-xs rounded-xl"><SelectValue /></SelectTrigger>
                                                 <SelectContent>{project.targetHeaders.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
@@ -471,9 +456,9 @@ export function DataVerifierContent() {
 
                 <Card className="space-y-6 p-4 sm:p-6">
                     <div className="flex flex-wrap justify-between items-center gap-3 border-b border-gray-200 pb-4">
-                        <h3 className="font-semibold text-ink text-lg flex items-center gap-3"><Checks className="w-6 h-6 text-primary-600"  weight="duotone"/> Comparison Attributes</h3>
+                        <h3 className="font-semibold text-ink text-lg flex items-center gap-3"><Checks className="w-6 h-6 text-primary-600"  weight="duotone"/> Comparison attributes</h3>
                         <Button onClick={addMapping} variant="outline" size="sm" className="h-11 font-semibold">
-                            <Plus className="w-4 h-4 mr-2"  weight="duotone"/> Add Column Pair
+                            <Plus className="w-4 h-4 mr-2"  weight="duotone"/> Add column pair
                         </Button>
                     </div>
 
@@ -481,7 +466,7 @@ export function DataVerifierContent() {
                         {project.columnMappings.map((m, i) => (
                             <motion.div key={i} layout className="group grid grid-cols-1 lg:grid-cols-[1.5fr_max-content_1fr_1fr_1fr_max-content] gap-4 items-end rounded-2xl border border-gray-200 p-4">
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-semibold text-gray-600 ml-1">Compare Target Column</Label>
+                                    <Label className="text-xs font-semibold text-gray-600 ml-1">Compare target column</Label>
                                     <Select value={m.targetColumn} onValueChange={v => updateMapping(i, { targetColumn: v })}>
                                         <SelectTrigger className="h-11 bg-white font-semibold rounded-xl"><SelectValue placeholder="Target" /></SelectTrigger>
                                         <SelectContent>{project.targetHeaders.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
@@ -489,7 +474,7 @@ export function DataVerifierContent() {
                                 </div>
                                 <div className="hidden lg:flex items-center justify-center pb-3.5 text-gray-400"><ArrowRight className="w-5 h-5"  weight="duotone"/></div>
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-semibold text-gray-600 ml-1">With Source</Label>
+                                    <Label className="text-xs font-semibold text-gray-600 ml-1">With source</Label>
                                     <Select value={m.sourceId} onValueChange={v => {
                                         const newSrc = project.sources.find(s => s.id === v);
                                         updateMapping(i, { sourceId: v, sourceColumn: newSrc?.headers[0] || '' });
@@ -499,20 +484,20 @@ export function DataVerifierContent() {
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-semibold text-gray-600 ml-1">Source Column</Label>
+                                    <Label className="text-xs font-semibold text-gray-600 ml-1">Source column</Label>
                                     <Select value={m.sourceColumn} onValueChange={v => updateMapping(i, { sourceColumn: v })}>
                                         <SelectTrigger className="h-11 bg-white font-semibold rounded-xl"><SelectValue /></SelectTrigger>
                                         <SelectContent>{project.sources.find(s => s.id === m.sourceId)?.headers.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-semibold text-gray-600 ml-1">Match Methodology</Label>
+                                    <Label className="text-xs font-semibold text-gray-600 ml-1">Match methodology</Label>
                                     <Select value={m.matchType} onValueChange={v => updateMapping(i, { matchType: toMatchType(v) })}>
                                         <SelectTrigger className="h-11 bg-white rounded-xl"><SelectValue /></SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="exact">Exact Match</SelectItem>
-                                            <SelectItem value="contains">Contains (Partial)</SelectItem>
-                                            <SelectItem value="fuzzy">Fuzzy (Typo Detection)</SelectItem>
+                                            <SelectItem value="exact">Exact match</SelectItem>
+                                            <SelectItem value="contains">Contains (partial)</SelectItem>
+                                            <SelectItem value="fuzzy">Fuzzy (typo detection)</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -525,7 +510,7 @@ export function DataVerifierContent() {
 
                     <div className="pt-2 flex justify-center">
                         <Button onClick={runCompare} size="lg" className="h-12 w-full max-w-md font-semibold">
-                            Initialize Verifier
+                            Initialize verifier
                         </Button>
                     </div>
                 </Card>
@@ -545,7 +530,7 @@ export function DataVerifierContent() {
                             <span className="text-5xl font-semibold text-ink leading-none">{stats.score}%</span>
                             <div className="flex flex-col">
                                 <span className="text-sm font-semibold text-ink leading-none">Cleanse</span>
-                                <span className="text-xs font-semibold text-gray-400">Score %</span>
+                                <span className="text-xs font-semibold text-gray-400">score %</span>
                             </div>
                         </div>
                     </div>
@@ -560,15 +545,15 @@ export function DataVerifierContent() {
                         </div>
                         <div className="text-center">
                             <span className="block text-3xl font-semibold text-amber-600">{stats.missingReference}</span>
-                            <span className="text-xs font-semibold text-gray-600">Missing Ref</span>
+                            <span className="text-xs font-semibold text-gray-600">Missing ref</span>
                         </div>
                         <div className="text-center">
                             <span className="block text-3xl font-semibold text-amber-600">{stats.missingTarget}</span>
-                            <span className="text-xs font-semibold text-gray-600">Missing Target</span>
+                            <span className="text-xs font-semibold text-gray-600">Missing target</span>
                         </div>
                         <div className="text-center sm:border-l sm:border-gray-200 sm:pl-6">
                             <span className="block text-3xl font-semibold text-success-600">{stats.fixes}</span>
-                            <span className="text-xs font-semibold text-gray-600">Fixed Logs</span>
+                            <span className="text-xs font-semibold text-gray-600">Fixed logs</span>
                         </div>
                     </div>
                 </Card>
@@ -590,15 +575,15 @@ export function DataVerifierContent() {
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
                     <TabsList className="h-auto max-w-full flex-wrap rounded-3xl">
                         <TabsTrigger value="verifier" className="px-4 font-semibold">
-                            <Checks className="w-4 h-4 mr-2"  weight="duotone"/> Comparison View
+                            <Checks className="w-4 h-4 mr-2"  weight="duotone"/> Comparison view
                         </TabsTrigger>
                         <TabsTrigger value="audit" className="px-4 font-semibold">
-                            <ClockCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/> Audit Trail ({stats.fixes})
+                            <ClockCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/> Audit trail ({stats.fixes})
                         </TabsTrigger>
                     </TabsList>
 
                     <div className="flex gap-4 self-end sm:self-auto">
-                        <Button variant="ghost" onClick={() => setSaved(prev => ({ ...prev, hasRun: false }))} className="h-11 font-semibold text-gray-600 hover:text-ink"><ArrowCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/> Adjust Mapping</Button>
+                        <Button variant="ghost" onClick={() => setSaved(prev => ({ ...prev, hasRun: false }))} className="h-11 font-semibold text-gray-600 hover:text-ink"><ArrowCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/> Adjust mapping</Button>
                     </div>
                 </div>
 
@@ -631,9 +616,9 @@ export function DataVerifierContent() {
 
                         <div className="flex gap-4 items-center">
                             <div className="hidden xl:flex gap-6 text-xs font-semibold text-gray-600">
-                                <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-red-400" /> Mismatch</div>
+                                <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-error-500" /> Mismatch</div>
                                 <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-amber-400" /> Partial</div>
-                                <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-orange-400" /> Dupe</div>
+                                <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-gray-500" /> Dupe</div>
                             </div>
 
                             {displayedResults.some(canFix) && (
@@ -650,7 +635,7 @@ export function DataVerifierContent() {
                                 <thead className="sticky top-0 z-20 bg-gray-50/95 border-b border-gray-100">
                                     <tr>
                                         <th className="p-4 w-12 text-center text-xs font-semibold text-gray-500">#</th>
-                                        <th className="p-4 text-xs font-semibold text-gray-500 ">Ref Point ({project.duplicateKey})</th>
+                                        <th className="p-4 text-xs font-semibold text-gray-500 ">Ref point ({project.duplicateKey})</th>
                                         {project.columnMappings.map((m, i) => (
                                             <th key={i} className="p-4 text-xs font-semibold text-gray-500 ">
                                                 {m.targetColumn}
@@ -671,7 +656,7 @@ export function DataVerifierContent() {
                                                     "group border-b border-gray-50/50 transition h-24",
                                                     r.status === 'mismatch' ? 'bg-error-50/10 hover:bg-error-50/30' :
                                                         r.status === 'partial' ? 'bg-amber-50/10 hover:bg-amber-50/30' :
-                                                            r.status === 'duplicate' ? 'bg-orange-50/10 hover:bg-orange-50/30' :
+                                                            r.status === 'duplicate' ? 'bg-gray-100/40 hover:bg-gray-100' :
                                                                 r.status === 'missing_in_source' ? 'bg-gray-50/30 hover:bg-gray-100' : 'hover:bg-gray-50/80'
                                                 )}
                                             >
@@ -680,12 +665,12 @@ export function DataVerifierContent() {
                                                     <div className="flex flex-col gap-1">
                                                         <span className="font-mono font-semibold text-ink leading-none antialiased">{r.label}</span>
                                                         <div className="flex gap-1.5 flex-wrap">
-                                                            {r.status === 'missing_in_target' && <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 shadow-sm">Not in Target</span>}
-                                                            {r.ambiguous && <span className="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 text-xs font-semibold border border-orange-200 shadow-sm">Duplicate Reference Key</span>}
-                                                            {r.isDuplicate && <span className="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 text-xs font-semibold border border-orange-200 shadow-sm">Duplicate Detected</span>}
+                                                            {r.status === 'missing_in_target' && <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 shadow-sm">Not in target</span>}
+                                                            {r.ambiguous && <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-semibold border border-gray-300 shadow-sm">Duplicate reference key</span>}
+                                                            {r.isDuplicate && <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-semibold border border-gray-300 shadow-sm">Duplicate detected</span>}
                                                             {r.missingFrom.length > 0 && <span className="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-xs font-semibold shadow-sm">Not in {r.missingFrom.join(', ')}</span>}
-                                                            {r.status === 'partial' && <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 shadow-sm">Partial Match</span>}
-                                                            {r.status === 'mismatch' && <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-xs font-semibold border border-red-200 shadow-sm">Data Mismatch</span>}
+                                                            {r.status === 'partial' && <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 shadow-sm">Partial match</span>}
+                                                            {r.status === 'mismatch' && <span className="px-1.5 py-0.5 rounded bg-error-50 text-error-600 text-xs font-semibold border border-error-500/30 shadow-sm">Data mismatch</span>}
                                                         </div>
                                                     </div>
                                                 </td>
@@ -699,7 +684,7 @@ export function DataVerifierContent() {
                                                         <td key={mappingIndex} className="p-4 relative">
                                                             <div className={cn(
                                                                 "px-4 py-3 rounded-2xl transition antialiased",
-                                                                isMismatch ? "bg-error-50 text-red-700 border border-red-100" :
+                                                                isMismatch ? "bg-error-50 text-red-700 border border-error-500/30" :
                                                                     isPartial ? "bg-amber-50 text-amber-700 border border-amber-200" : "text-gray-600 bg-gray-50/50 border border-gray-100/50"
                                                             )}>
                                                                 {r.targetIndex === null ? (
@@ -778,25 +763,21 @@ export function DataVerifierContent() {
                     <Card className="overflow-hidden">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-6">
                             <div>
-                                <h3 className="text-xl font-semibold text-ink mb-1">Audit Trail Logging</h3>
-                                <p className="text-sm text-gray-500">Every manual and automatic synchronization is recorded here.</p>
+                                <h3 className="text-xl font-semibold text-ink">Audit trail</h3>
                             </div>
-                            <Button variant="outline" onClick={() => setProject(p => ({ ...p, auditLog: [] }))} className="h-11">Clear Logs</Button>
+                            <Button variant="outline" onClick={() => setProject(p => ({ ...p, auditLog: [] }))} className="h-11">Clear logs</Button>
                         </div>
                         <div className="overflow-auto max-h-125 p-2 custom-scrollbar">
                             {project.auditLog.length === 0 ? (
-                                <div className="p-20 text-center space-y-4 opacity-30">
-                                    <ClockCounterClockwise className="w-16 h-16 mx-auto mb-4"  weight="duotone"/>
-                                    <p className="font-semibold ">No changes recorded yet</p>
-                                </div>
+                                <EmptyState>No changes recorded yet</EmptyState>
                             ) : (
                                 <table className="w-full text-left border-collapse">
                                     <thead className="text-xs font-semibold text-gray-600border-b border-gray-50">
                                         <tr>
                                             <th className="p-4">Time</th>
-                                            <th className="p-4">Target Row</th>
+                                            <th className="p-4">Target row</th>
                                             <th className="p-4">Field</th>
-                                            <th className="p-4">Change Log</th>
+                                            <th className="p-4">Change log</th>
                                             <th className="p-4 w-28 text-center" />
                                         </tr>
                                     </thead>
@@ -808,7 +789,7 @@ export function DataVerifierContent() {
                                                 <td className="p-4"><span className="px-2 py-1 bg-primary-50 text-primary-700 rounded-lg font-semibold text-xs">{log.column}</span></td>
                                                 <td className="p-4">
                                                     <div className="flex items-center gap-3">
-                                                        <span className="text-red-400 line-through bg-error-50 px-2 py-0.5 rounded text-xs">{log.oldValue || '(empty)'}</span>
+                                                        <span className="text-error-600 line-through bg-error-50 px-2 py-0.5 rounded text-xs">{log.oldValue || '(empty)'}</span>
                                                         <ArrowRight className="w-3 h-3 text-gray-300"  weight="duotone"/>
                                                         <span className="text-success-700 font-semibold bg-success-50 px-2 py-0.5 rounded text-xs">{log.newValue || '(empty)'}</span>
                                                     </div>
@@ -832,12 +813,6 @@ export function DataVerifierContent() {
                     </Card>
                 </TabsContent>
             </Tabs>
-
-            <div className="border-t border-gray-200 pt-6 text-center">
-                <p className="text-xs font-semibold flex items-center justify-center gap-4">
-                    <span className="flex items-center gap-2 text-gray-500"><Database className="w-3.5 h-3.5" weight="duotone" /> Processed and saved only in this browser</span>
-                </p>
-            </div>
         </div>
     );
 }

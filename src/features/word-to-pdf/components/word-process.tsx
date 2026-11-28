@@ -41,7 +41,7 @@ export function WordProcess({
                         <p className="font-mono text-sm text-gray-600">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                     </div>
                     {status === 'idle' && (
-                        <Button variant="ghost" size="icon" onClick={onReset} className="text-gray-500 hover:text-red-500" aria-label="Choose a different file" title="Choose a different file">
+                        <Button variant="ghost" size="icon" onClick={onReset} className="text-gray-500 hover:text-error-600" aria-label="Choose a different file" title="Choose a different file">
                             <ArrowsCounterClockwise className="w-4 h-4" />
                         </Button>
                     )}
@@ -50,9 +50,6 @@ export function WordProcess({
                 {/* Status: Idle */}
                 {status === 'idle' && (
                     <div className="w-full space-y-4">
-                        <div className="text-sm text-gray-600">
-                            Ready to convert <strong>{file.name}</strong> to PDF.
-                        </div>
                         <Button
                             onClick={onConvert}
                             size="lg"
@@ -72,7 +69,7 @@ export function WordProcess({
                             {isPreparingPrint ? 'Preparing...' : 'Print or save as PDF'}
                         </Button>
                         <p className="text-xs text-gray-600">
-                            Convert creates a download made of page images. Choose &quot;Save as PDF&quot; in the print dialog to keep text selectable.
+                            Convert makes page images; for selectable text, print and choose &quot;Save as PDF&quot;
                         </p>
                     </div>
                 )}
@@ -87,9 +84,6 @@ export function WordProcess({
                             </div>
                             <Progress value={progress} className="h-2" aria-label="Conversion progress" />
                         </div>
-                        <p className="text-sm text-gray-600">
-                            Rendering the document page by page...
-                        </p>
                     </div>
                 )}
 
@@ -102,8 +96,7 @@ export function WordProcess({
                     >
                         <div className="flex flex-col items-center justify-center p-6 bg-success-50 rounded-2xl border border-success-100 space-y-3">
                             <CheckCircle className="size-12 text-success-600" weight="duotone"/>
-                            <h3 className="text-lg font-semibold text-success-700">Conversion successful</h3>
-                            <p className="text-sm text-success-700">Your PDF is ready for download</p>
+                            <h3 className="text-lg font-semibold text-success-700">PDF ready</h3>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
@@ -121,11 +114,11 @@ export function WordProcess({
                 {/* Status: Error */}
                 {status === 'error' && (
                     <div className="w-full space-y-4">
-                        <div role="alert" className="flex items-start gap-3 p-4 bg-red-50 rounded-xl border border-red-100 text-left">
-                            <WarningCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5"  weight="duotone"/>
+                        <div role="alert" className="flex items-start gap-3 p-4 bg-error-50 rounded-xl border border-error-500/40 text-left">
+                            <WarningCircle className="w-5 h-5 text-error-600 shrink-0 mt-0.5"  weight="duotone"/>
                             <div>
-                                <h3 className="font-semibold text-red-700">Conversion failed</h3>
-                                <p className="text-sm text-red-600 mt-1">{error}</p>
+                                <h3 className="font-semibold text-error-600">Conversion failed</h3>
+                                <p className="text-sm text-error-600 mt-1">{error}</p>
                             </div>
                         </div>
                         <Button onClick={onReset} variant="outline" className="w-full">

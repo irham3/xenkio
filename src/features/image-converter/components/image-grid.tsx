@@ -22,6 +22,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared";
 
 interface ImageGridProps {
     images: ImageFile[];
@@ -101,7 +102,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
 
             {/* Image Info Overlay on Hover */}
             <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                <p className="text-[10px] truncate px-1 text-center font-medium">
+                <p className="text-xs truncate px-1 text-center font-medium">
                     {image.name}
                 </p>
             </div>
@@ -159,9 +160,7 @@ export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
                 </SortableContext>
 
                 {images.length === 0 && (
-                    <div className="col-span-full h-full flex items-center justify-center text-gray-500 font-medium">
-                        No images selected
-                    </div>
+                    <EmptyState className="col-span-full">No images selected</EmptyState>
                 )}
             </div>
         </DndContext>

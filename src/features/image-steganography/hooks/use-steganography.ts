@@ -61,7 +61,7 @@ export function useSteganography() {
             setIsProcessing(false);
             if (result.blob) {
                 setOutputImage(result.blob);
-                toast.success('Message hidden successfully!');
+                toast.success('Message hidden');
             } else if (result.error) {
                 toast.error(result.error);
             }
@@ -71,7 +71,7 @@ export function useSteganography() {
             setIsProcessing(false);
             if (result.message) {
                 setDecodedMessage(result.message);
-                toast.success('Message revealed successfully!');
+                toast.success('Message revealed');
             } else {
                 setDecodedMessage(null);
                 toast.error(result.error ?? 'No hidden message found.');

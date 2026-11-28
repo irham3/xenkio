@@ -32,7 +32,7 @@ export function JwtDebuggerClient() {
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />
-                    Sign & Encode
+                    Sign & encode
                 </button>
                 <button
                     onClick={() => handleModeChange('decode')}
@@ -44,7 +44,7 @@ export function JwtDebuggerClient() {
                     )}
                 >
                     <FileMagnifyingGlass className="w-4 h-4" />
-                    Verify & Decode
+                    Verify & decode
                 </button>
             </div>
 

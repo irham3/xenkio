@@ -105,7 +105,7 @@ export default function ComparePdfClient() {
                                     animate={{ opacity: 1, height: 'auto' }}
                                     exit={{ opacity: 0, height: 0 }}
                                     role="alert"
-                                    className="mt-4 flex items-center gap-3 p-4 bg-error-50 text-error-700 rounded-xl border border-error-100 text-sm"
+                                    className="mt-4 flex items-center gap-3 p-4 bg-error-50 text-error-600 rounded-xl border border-error-500/30 text-sm"
                                 >
                                     <WarningCircle className="w-5 h-5 shrink-0"  weight="duotone"/>
                                     {error}
@@ -192,7 +192,7 @@ export default function ComparePdfClient() {
                                                     p.pageNumber === currentPage
                                                         ? 'bg-ink text-white'
                                                         : p.onlyIn !== null || p.diffPercentage > 5
-                                                        ? 'bg-error-100 text-error-700 hover:bg-error-50'
+                                                        ? 'bg-error-50 text-error-600 hover:bg-error-50'
                                                         : p.diffPercentage > 0
                                                         ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
                                                         : 'bg-success-100 text-success-700 hover:bg-success-100'

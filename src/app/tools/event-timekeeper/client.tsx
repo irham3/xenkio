@@ -9,7 +9,7 @@ import {
     TimekeeperSettings,
 } from '@/features/event-timekeeper';
 import { useShortcuts } from '@/features/timer/lib/shortcuts';
-import { ArrowsOut, Clock, CalendarBlank } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsOut, CalendarBlank } from '@phosphor-icons/react/dist/ssr';
 
 export function EventTimekeeperClient() {
     const {
@@ -101,7 +101,7 @@ export function EventTimekeeperClient() {
                         className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:text-primary-600 hover:border-primary-300 transition-colors bg-white"
                     >
                         <ArrowsOut className="w-4 h-4"  weight="duotone"/>
-                        Presenter Focus Mode
+                        Presenter focus mode
                     </button>
                 </div>
             )}
@@ -145,21 +145,9 @@ export function EventTimekeeperClient() {
                         />
                     </div>
 
-                    {/* Quick Info */}
-                    <div className="mt-4 p-4 bg-primary-50 rounded-xl border border-primary-100">
-                        <div className="flex gap-3">
-                            <Clock className="w-5 h-5 text-primary-500 shrink-0 mt-0.5"  weight="duotone"/>
-                            <div className="text-sm text-primary-700 leading-relaxed space-y-1">
-                                <p><strong>Tips:</strong></p>
-                                <ul className="list-disc list-inside text-xs space-y-0.5 text-primary-600">
-                                    <li>Double-click a session or use the pencil to edit it</li>
-                                    <li>Drag sessions to reorder</li>
-                                    <li>Import from CSV or Excel</li>
-                                    <li>Use Focus Mode for presenters</li>
-                                    <li>Keys: Space pause, N next, P previous, F focus</li>
-                                </ul>
-                            </div>
-                        </div>
+                    <div className="mt-4 space-y-1 px-1 text-xs text-gray-600">
+                        <p>Double-click a session to edit it</p>
+                        <p>Keys: Space pause, N next, P previous, F focus</p>
                     </div>
                 </div>
             </div>

@@ -133,11 +133,11 @@ const INCOMPLETE_RESULT: CalculationResult = {
     isValid: false,
     label: 'Result',
     value: 'Enter numbers',
-    detail: 'Fill in both fields with numbers to see the answer.',
+    detail: 'Fill in both fields',
     formula: 'Waiting for input',
     secondaryLabel: 'Also',
     secondaryValue: 'Not available',
-    secondaryDetail: 'Shown once both fields are filled in.',
+    secondaryDetail: 'Needs both fields',
     copyText: '',
     tone: 'neutral',
 };
@@ -168,7 +168,7 @@ function CopyButton({
             className={cn(
                 'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 copied
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    ? 'border-success-500 bg-success-50 text-success-700'
                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700'
             )}
         >
@@ -214,7 +214,7 @@ function InputField({
                     className={cn(
                         'h-14 bg-gray-50 text-lg font-semibold text-ink placeholder:text-gray-300 focus:bg-white',
                         unit && 'pr-12',
-                        isInvalid && 'border-error-300 focus-visible:ring-error-200'
+                        isInvalid && 'border-error-500 focus-visible:ring-error-500'
                     )}
                 />
                 {unit && (
@@ -225,7 +225,7 @@ function InputField({
             </div>
             {isInvalid && (
                 <p role="alert" className="text-xs font-medium text-error-600">
-                    Enter a number, such as 12.5 or -1,000.
+                    Enter a number, such as 12.5 or -1,000
                 </p>
             )}
         </div>
@@ -320,7 +320,7 @@ export function PercentageCalculator() {
                 formula: `${formatNumber(part)} / ${formatNumber(whole)} x 100 = ${formatPercent(percent)}`,
                 secondaryLabel: 'Difference to total',
                 secondaryValue: formatNumber(whole - part),
-                secondaryDetail: 'How much remains between the part and the total.',
+                secondaryDetail: 'Total minus part',
                 copyText: `${formatNumber(part)} is ${formatPercent(percent)} of ${formatNumber(whole)}`,
                 tone: 'primary',
             };
@@ -348,7 +348,7 @@ export function PercentageCalculator() {
                 formula: `${formatNumber(part)} x 100 / ${formatNumber(percent)} = ${formatNumber(whole)}`,
                 secondaryLabel: 'Difference to total',
                 secondaryValue: formatNumber(whole - part),
-                secondaryDetail: 'How much remains between the part and the total.',
+                secondaryDetail: 'Total minus part',
                 copyText: `${formatNumber(part)} is ${formatPercent(percent)} of ${formatNumber(whole)}`,
                 tone: 'primary',
             };
@@ -401,7 +401,7 @@ export function PercentageCalculator() {
             formula: `${formatNumber(value)} ${isIncrease ? '+' : '-'} (${formatNumber(value)} x ${formatNumber(percent)} / 100) = ${formatNumber(adjusted)}`,
             secondaryLabel: 'Percent amount',
             secondaryValue: formatNumber(Math.abs(delta)),
-            secondaryDetail: `The ${formatPercent(percent)} amount before applying it.`,
+            secondaryDetail: `The ${formatPercent(percent)} amount`,
             copyText: `${formatNumber(value)} ${directionLabel} by ${formatPercent(percent)} = ${formatNumber(adjusted)}`,
             tone: isIncrease ? 'positive' : 'negative',
         };
@@ -438,7 +438,7 @@ export function PercentageCalculator() {
                         <div className="space-y-5">
                             <div>
                                 <h2 className="text-sm font-semibold text-ink">
-                                    Calculation Type
+                                    Calculation type
                                 </h2>
                                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
                                     {MODE_OPTIONS.map((mode) => (
@@ -605,8 +605,8 @@ export function PercentageCalculator() {
                                 detail={result.detail}
                                 icon={getResultIcon(result.tone)}
                                 className={cn(
-                                    result.tone === 'positive' && 'border-emerald-200 bg-emerald-50/70',
-                                    result.tone === 'negative' && 'border-rose-200 bg-rose-50/70'
+                                    result.tone === 'positive' && 'border-success-500 bg-success-50',
+                                    result.tone === 'negative' && 'border-error-500 bg-error-50'
                                 )}
                             />
 
@@ -626,7 +626,7 @@ export function PercentageCalculator() {
                                     </code>
                                     {!result.isValid && (
                                         <p className="mt-3 text-xs leading-relaxed text-amber-700">
-                                            Adjust the inputs to get a valid result.
+                                            Adjust the inputs to get a valid result
                                         </p>
                                     )}
                                 </div>

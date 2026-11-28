@@ -116,7 +116,7 @@ export function DataTableEditor({
 
     // ── Determine cell style based on validity ──
     const cellClass = (value: string) => {
-        return isNumberText(value) || isPartial(value) ? '' : 'ring-2 ring-red-300 bg-red-50';
+        return isNumberText(value) || isPartial(value) ? '' : 'ring-2 ring-red-300 bg-error-50';
     };
 
     // ── Keyboard navigation ──
@@ -164,7 +164,7 @@ export function DataTableEditor({
                                         {allowAddColumns && numCols > minCols && (
                                             <button
                                                 onClick={() => removeColumn(ci)}
-                                                className="p-0.5 rounded hover:bg-red-100 text-gray-400 hover:text-red-500 transition-colors"
+                                                className="p-0.5 rounded hover:bg-error-50 text-gray-400 hover:text-error-500 transition-colors"
                                                 title={`Remove ${col.label}`}
                                                 aria-label={`Remove ${col.label}`}
                                             >
@@ -226,7 +226,7 @@ export function DataTableEditor({
                                     <button
                                         onClick={() => removeRow(ri)}
                                         disabled={numRows <= minRows}
-                                        className="p-1 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-red-100 text-gray-400 hover:text-red-500 transition-opacity disabled:opacity-0"
+                                        className="p-1 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-error-50 text-gray-400 hover:text-error-500 transition-opacity disabled:opacity-0"
                                         title="Remove row"
                                         aria-label={`Remove row ${ri + 1}`}
                                     >
@@ -249,7 +249,7 @@ export function DataTableEditor({
                     className="h-7 text-xs gap-1 text-gray-600"
                 >
                     <Plus className="w-3 h-3"  weight="duotone"/>
-                    Add Row
+                    Add row
                 </Button>
                 {allowAddColumns && (
                     <Button
@@ -262,13 +262,13 @@ export function DataTableEditor({
                         className="h-7 text-xs gap-1 text-gray-600"
                     >
                         <Plus className="w-3 h-3"  weight="duotone"/>
-                        Add Column
+                        Add column
                     </Button>
                 )}
                 <span className="text-xs text-gray-400 ml-auto">
                     {numRows} row{numRows !== 1 ? 's' : ''}
                     {allowAddColumns ? `, ${numCols} col${numCols !== 1 ? 's' : ''}` : ''}
-                    {' · Press Enter or ↓ to add rows'}
+                    {' · Enter or ↓ adds a row'}
                 </span>
             </div>
         </div>

@@ -60,50 +60,26 @@ export default function UnicodeAnalyzerPage() {
 
             {/* SEO Content */}
             <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Character-Level Inspection</h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="font-semibold text-ink">Code Points</strong> | Every character
-                                    in Unicode is assigned a unique number (code point) expressed as U+XXXX.
-                                    This tool reveals the code point for each character in your text.
-                                </p>
-                                <p>
-                                    <strong className="font-semibold text-ink">UTF-8 Encoding</strong> | See the exact
-                                    byte sequence used to encode each character in UTF-8 — the most common
-                                    encoding on the web. ASCII characters use 1 byte; emoji and CJK use 3–4.
-                                </p>
-                                <p>
-                                    <strong className="font-semibold text-ink">Invisible Characters</strong> | Detect
-                                    zero-width spaces, non-breaking spaces, directional overrides, and other
-                                    invisible characters that can cause unexpected bugs or security issues.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Unicode Normalization</h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="font-semibold text-ink">NFC (Canonical Composition)</strong> | The
-                                    recommended form for web and storage. Combines base characters and combining
-                                    marks into precomposed forms (e.g., é as one code point).
-                                </p>
-                                <p>
-                                    <strong className="font-semibold text-ink">NFD (Canonical Decomposition)</strong> | Splits
-                                    precomposed characters into base + combining marks. Useful for processing
-                                    individual components of accented letters.
-                                </p>
-                                <p>
-                                    <strong className="font-semibold text-ink">NFKC / NFKD</strong> | Compatibility
-                                    normalization replaces stylistic variants (ﬁ → fi, ① → 1) and fullwidth
-                                    forms. Essential for text comparison and search normalization.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+              <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+                <div className="grid gap-10 lg:grid-cols-2">
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Encoding and normalization</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>UTF-8 uses one byte for ASCII and two to four bytes for everything else.</li>
+                      <li><strong className="font-semibold text-ink">NFC</strong> composes characters and is the usual form for web text and storage.</li>
+                      <li><strong className="font-semibold text-ink">NFD</strong> splits them into base characters and combining marks.</li>
+                      <li><strong className="font-semibold text-ink">NFKC and NFKD</strong> also replace compatibility variants, such as ﬁ with fi and ① with 1.</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Hidden characters</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>Zero-width spaces, non-breaking spaces and direction overrides can cause bugs or disguise text.</li>
+                      <li>Normalizing with a compatibility form can change meaning, so check the result before saving it.</li>
+                    </ul>
+                  </div>
                 </div>
+              </div>
             </section>
         </div>
     );

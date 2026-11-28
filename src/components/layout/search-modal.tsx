@@ -115,7 +115,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={onClose}
-                className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50"
+                className="fixed inset-0 bg-black/40 z-50"
             />
 
             {/* Modal */}
@@ -193,7 +193,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                             </div>
                                         </div>
                                         {tool.isComingSoon ? (
-                                            <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase text-gray-500 bg-gray-100 rounded border border-gray-200">
+                                            <span className="px-1.5 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded border border-gray-200">
                                                 Soon
                                             </span>
                                         ) : selectedIndex === index && (

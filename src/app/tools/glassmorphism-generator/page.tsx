@@ -60,41 +60,13 @@ export default function GlassmorphismGeneratorPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">Glassmorphism CSS properties</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Backdrop filter</strong> | The key property for
-                  glassmorphism. Applies blur and saturation effects to the area behind the element,
-                  creating the frosted glass look.
-                </p>
-                <p>
-                  <strong className="text-ink">Background opacity</strong> | A semi-transparent
-                  background color lets the blur effect show through while providing enough contrast
-                  for content readability.
-                </p>
-                <p>
-                  <strong className="text-ink">Border</strong> | A subtle semi-transparent border
-                  enhances the glass edge effect and helps distinguish the element from the background.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">How to use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Adjust controls</strong> | Use the sliders to fine-tune
-                  the blur amount, background opacity, saturation, border opacity, and border radius
-                  until you achieve the desired glass effect.
-                </p>
-                <p>
-                  <strong className="text-ink">Copy &amp; use</strong> | Click the {'"'}Copy CSS{'"'}
-                  button to copy the generated CSS code. Paste it into your stylesheet and apply the
-                  class to any element for an instant glassmorphism effect.
-                </p>
-              </div>
-            </div>
+          <div className="max-w-2xl space-y-3">
+            <h2 className="text-xl font-semibold text-ink">Using the CSS</h2>
+            <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
+              <li>The effect only shows when something sits behind the element, such as an image or gradient.</li>
+              <li>Check text contrast over the busiest part of the background and raise opacity if needed.</li>
+              <li>The output includes -webkit-backdrop-filter for Safari versions that need the prefix.</li>
+            </ul>
           </div>
         </div>
       </section>

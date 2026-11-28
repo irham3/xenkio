@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Shuffle, Trash, Copy, Check, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useMatrixCalculator, MAX_SIZE } from '../hooks/use-matrix-calculator';
@@ -102,7 +103,7 @@ const OPERATIONS: OperationDef[] = [
     },
     {
         id: 'rref',
-        label: 'Row Reduce',
+        label: 'Row reduce',
         symbol: 'rref(A)',
         description: 'Reduced row echelon form',
         isBinary: false,
@@ -183,7 +184,7 @@ function MatrixGrid({
                         onClick={onClear}
                         title="Clear"
                         aria-label={`Clear ${label}`}
-                        className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                        className="p-1.5 rounded text-gray-400 hover:text-error-600 hover:bg-error-50 transition-colors"
                     >
                         <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                     </button>
@@ -213,7 +214,7 @@ function MatrixGrid({
                                     className={cn(
                                         'text-center text-sm font-mono border border-gray-200 rounded-md bg-white',
                                         'focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400',
-                                        'transition-colors hover:border-gray-300 aria-invalid:border-red-400 aria-invalid:bg-red-50',
+                                        'transition-colors hover:border-gray-300 aria-invalid:border-red-400 aria-invalid:bg-error-50',
                                         cols <= 3 ? 'w-14 h-10' : cols === 4 ? 'w-12 h-10' : 'w-11 h-9'
                                     )}
                                 />
@@ -301,7 +302,7 @@ export function MatrixCalculator() {
             {/* Operation Selector */}
             <div>
                 <p className="text-xs text-gray-400 mb-3 font-semibold">
-                    Select Operation
+                    Operation
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                     {OPERATIONS.map((op) => (
@@ -322,24 +323,12 @@ export function MatrixCalculator() {
                                 {op.symbol}
                             </span>
                             <span className="font-medium leading-tight">{op.label}</span>
-                            <span className="text-[10px] text-gray-400 leading-tight hidden sm:block">
+                            <span className="text-xs text-gray-500 leading-tight hidden sm:block">
                                 {op.description}
                             </span>
                         </button>
                     ))}
                 </div>
-            </div>
-
-            {/* Info Banner */}
-            <div className="flex items-start gap-2 bg-primary-50 border border-primary-100 rounded-xl px-4 py-3 text-xs text-primary-800">
-                <WarningCircle className="w-4 h-4 mt-0.5 shrink-0"  weight="duotone"/>
-                <span>
-                    <strong>{currentOp.label}:</strong> {currentOp.description}.
-                    {currentOp.requiresSquare && ' Requires a square matrix (rows = columns).'}
-                    {currentOp.isBinary && ' Requires two matrices.'}
-                    {currentOp.hasScalarInput && ' Enter a scalar value below.'}
-                    {currentOp.hasPowerInput && ' Enter a power value below.'}
-                </span>
             </div>
 
             {/* Inputs */}
@@ -357,7 +346,7 @@ export function MatrixCalculator() {
                         onColsChange={currentOp.requiresSquare ? undefined : (cols) => updateSize('A', { cols })}
                     />
                     <p className="mt-2 text-xs text-gray-400">
-                        Decimals and fractions such as 3/4 work. Empty cells count as 0. You can paste a table from a spreadsheet.
+                        Fractions such as 3/4 work, empty cells count as 0, and you can paste from a spreadsheet
                     </p>
                     {currentOp.requiresSquare && (
                         <div className="mt-3">
@@ -381,7 +370,7 @@ export function MatrixCalculator() {
                     {/* Scalar Input */}
                     {currentOp.hasScalarInput && (
                         <div className="mt-4 space-y-1">
-                            <label htmlFor="matrix-scalar" className="text-xs text-gray-600 block">Scalar Value (k)</label>
+                            <label htmlFor="matrix-scalar" className="text-xs text-gray-600 block">Scalar value (k)</label>
                             <input
                                 id="matrix-scalar"
                                 type="text"
@@ -395,7 +384,7 @@ export function MatrixCalculator() {
                     {/* Power Input */}
                     {currentOp.hasPowerInput && (
                         <div className="mt-4 space-y-1">
-                            <label htmlFor="matrix-power" className="text-xs text-gray-600 block">Power Value (n)</label>
+                            <label htmlFor="matrix-power" className="text-xs text-gray-600 block">Power value (n)</label>
                             <input
                                 id="matrix-power"
                                 type="number"
@@ -406,7 +395,7 @@ export function MatrixCalculator() {
                                 onChange={(e) => setPower(e.target.value)}
                                 className="field px-3 text-sm w-28"
                             />
-                            <p className="text-[10px] text-gray-400">Whole number from -{MAX_POWER} to {MAX_POWER}; negative values use the inverse</p>
+                            <p className="text-xs text-gray-500">Whole number from -{MAX_POWER} to {MAX_POWER}, negatives use the inverse</p>
                         </div>
                     )}
                 </div>
@@ -429,13 +418,13 @@ export function MatrixCalculator() {
                             onColsChange={sizeBFollowsA ? undefined : (cols) => updateSize('B', { cols })}
                         />
                         {sizeBFollowsA && (
-                            <p className="mt-3 text-xs text-gray-400">
+                            <p className="mt-3 text-xs text-gray-500">
                                 Matrix B size follows Matrix A ({sizeA.rows} × {sizeA.cols})
                             </p>
                         )}
                         {operation === 'multiply' && (
-                            <p className="mt-3 text-xs text-gray-400">
-                                Matrix B rows locked = Matrix A columns ({sizeA.cols})
+                            <p className="mt-3 text-xs text-gray-500">
+                                Matrix B rows match Matrix A columns ({sizeA.cols})
                             </p>
                         )}
                     </div>
@@ -443,12 +432,9 @@ export function MatrixCalculator() {
 
                 {/* Placeholder when unary */}
                 {!currentOp.isBinary && (
-                    <div className="hidden md:flex items-center justify-center bg-gray-50 border border-dashed border-gray-200 rounded-2xl p-5 text-gray-400 text-sm">
-                        <div className="text-center space-y-1">
-                            <div className="text-3xl font-mono text-gray-200">{currentOp.symbol}</div>
-                            <div>Only uses Matrix A</div>
-                        </div>
-                    </div>
+                    <EmptyState className="hidden md:flex rounded-2xl border border-dashed border-gray-200 bg-gray-50">
+                        Only uses Matrix A
+                    </EmptyState>
                 )}
             </div>
 
@@ -483,18 +469,18 @@ export function MatrixCalculator() {
                                 className="flex items-center gap-1.5 text-xs text-gray-600 hover:text-primary-600 transition-colors"
                             >
                                 {copied ? (
-                                    <Check className="w-3.5 h-3.5 text-green-500"  weight="duotone"/>
+                                    <Check className="w-3.5 h-3.5 text-success-600"  weight="duotone"/>
                                 ) : (
                                     <Copy className="w-3.5 h-3.5"  weight="duotone"/>
                                 )}
-                                {copied ? 'Copied!' : 'Copy'}
+                                {copied ? 'Copied' : 'Copy'}
                             </button>
                           </div>
                         )}
                     </div>
 
                     {result.type === 'error' ? (
-                        <div role="alert" className="flex items-start gap-2 text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3 text-sm">
+                        <div role="alert" className="flex items-start gap-2 text-error-600 bg-error-50 border border-red-100 rounded-xl px-4 py-3 text-sm">
                             <WarningCircle className="w-4 h-4 mt-0.5 shrink-0"  weight="duotone"/>
                             <span>{result.error}</span>
                         </div>
@@ -502,11 +488,6 @@ export function MatrixCalculator() {
                         <div className="flex items-center gap-3 flex-wrap">
                             <div className="text-3xl font-semibold font-mono text-primary-700 break-all">
                                 {formatNum(result.scalar, asFraction)}
-                            </div>
-                            <div className="text-sm text-gray-400">
-                                {operation === 'determinant' && '(determinant value)'}
-                                {operation === 'trace' && '(sum of diagonal elements)'}
-                                {operation === 'rank' && '(matrix rank)'}
                             </div>
                         </div>
                     ) : (
@@ -519,19 +500,6 @@ export function MatrixCalculator() {
                     )}
                 </div>
             )}
-
-            {/* Tips / Guide */}
-            <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 space-y-3">
-                <h4 className="font-semibold text-gray-700 text-sm">Operation Guide</h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
-                    {OPERATIONS.map((op) => (
-                        <div key={op.id} className="flex items-start gap-2 text-xs text-gray-600">
-                            <span className="font-mono font-semibold text-primary-500 w-16 shrink-0">{op.symbol}</span>
-                            <span>{op.description}{op.requiresSquare ? ' (square matrix)' : ''}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
         </div>
     );
 }

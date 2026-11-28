@@ -111,7 +111,7 @@ export function MyIpAddress() {
                                         {copied ? (
                                             <>
                                                 <Check className="w-4 h-4"  weight="duotone"/>
-                                                Copied!
+                                                Copied
                                             </>
                                         ) : (
                                             <>

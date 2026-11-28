@@ -3,11 +3,12 @@
 import { useState, type ChangeEvent } from 'react';
 import { toast } from 'sonner';
 import { useDiffChecker } from '@/features/diff-checker/hooks/use-diff-checker';
+import { EmptyState } from '@/components/shared';
 import { DIFF_TYPES, VIEW_MODES, SAMPLE_ORIGINAL, SAMPLE_MODIFIED } from '@/features/diff-checker/constants';
 import { formatDiff, hasChanges } from '@/features/diff-checker/lib/diff-utils';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { CaretDown, ArrowsLeftRight, Trash, Lightning, Plus, Minus, Equals, FileText, Columns, TextAlignJustify, Check, Copy } from '@phosphor-icons/react/dist/ssr';
+import { CaretDown, ArrowsLeftRight, Trash, Plus, Minus, Equals, Columns, TextAlignJustify, Check, Copy } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { UnifiedDiffView } from '@/features/diff-checker/components/unified-diff-view';
 import { SplitDiffView } from '@/features/diff-checker/components/split-diff-view';
@@ -146,7 +147,7 @@ export default function DiffCheckerClient() {
               onClick={handleLoadSample}
               className="px-3 min-h-11 py-1.5 text-xs font-medium text-gray-700 hover:text-ink rounded-full hover:bg-gray-100 transition"
             >
-              Load Sample
+              Load sample
             </button>
             <button
               onClick={swapTexts}
@@ -206,8 +207,8 @@ export default function DiffCheckerClient() {
             <div className="space-y-2">
               <div className="flex items-baseline justify-between">
                 <Label htmlFor="original-text" className="text-sm font-semibold text-ink flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-red-400"></span>
-                  Original Text
+                  <span className="w-2 h-2 rounded-full bg-error-500"></span>
+                  Original text
                 </Label>
                 <span className="flex items-center gap-3 text-xs text-gray-400 font-medium tabular-nums">
                   {options.originalText.length} chars • {options.originalText.split('\n').length} lines
@@ -229,8 +230,8 @@ export default function DiffCheckerClient() {
             <div className="space-y-2">
               <div className="flex items-baseline justify-between">
                 <Label htmlFor="modified-text" className="text-sm font-semibold text-ink flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                  Modified Text
+                  <span className="w-2 h-2 rounded-full bg-success-500"></span>
+                  Modified text
                 </Label>
                 <span className="flex items-center gap-3 text-xs text-gray-400 font-medium tabular-nums">
                   {options.modifiedText.length} chars • {options.modifiedText.split('\n').length} lines
@@ -255,22 +256,12 @@ export default function DiffCheckerClient() {
             disabled={isComparing || !canCompare}
             className="w-full bg-ink hover:bg-primary-900 text-white transition h-11"
           >
-            {isComparing ? (
-              <>
-                <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                Comparing...
-              </>
-            ) : (
-              <>
-                <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                Compare Differences
-              </>
-            )}
+            {isComparing ? 'Comparing...' : 'Compare differences'}
           </Button>
         </div>
 
         {error && (
-          <p role="alert" className="px-4 py-3 border-t border-red-100 bg-error-50 text-sm text-error-600">
+          <p role="alert" className="px-4 py-3 border-t border-error-500/30 bg-error-50 text-sm text-error-600">
             {error}
           </p>
         )}
@@ -297,7 +288,6 @@ export default function DiffCheckerClient() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="flex items-center gap-1.5 text-[12px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                    <Lightning className="w-3 h-3"  weight="duotone"/>
                     {result.executionTime.toFixed(1)}ms
                   </span>
                   <Button
@@ -330,19 +320,13 @@ export default function DiffCheckerClient() {
                   <SplitDiffView changes={result.changes} />
                 )
               ) : result ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="w-16 h-16 bg-success-100 rounded-full flex items-center justify-center mb-4">
-                    <Check className="w-8 h-8 text-success-600"  weight="duotone"/>
-                  </div>
-                  <h3 className="text-lg font-semibold text-ink mb-1">No Differences Found</h3>
-                  <p className="text-sm text-gray-500">
-                    {options.originalText === options.modifiedText
-                      ? 'The two texts are identical.'
-                      : options.ignoreCase || options.ignoreWhitespace
-                        ? 'The texts match when the ignored differences are left out.'
-                        : 'Only line endings differ.'}
-                  </p>
-                </div>
+                <EmptyState>
+                  {options.originalText === options.modifiedText
+                    ? 'The two texts are identical'
+                    : options.ignoreCase || options.ignoreWhitespace
+                      ? 'The texts match when the ignored differences are left out'
+                      : 'Only line endings differ'}
+                </EmptyState>
               ) : null}
             </div>
           </div>
@@ -350,17 +334,7 @@ export default function DiffCheckerClient() {
 
         {/* Empty State */}
         {!result && !isComparing && (
-          <div className="p-8 border-t border-gray-100 bg-gray-50/30">
-            <div className="flex flex-col items-center justify-center text-center">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                <FileText className="w-8 h-8 text-gray-400"  weight="duotone"/>
-              </div>
-              <h3 className="text-sm font-semibold text-ink mb-1">Ready to Compare</h3>
-              <p className="text-xs text-gray-500 max-w-62.5">
-                Enter or paste two texts above and click &quot;Compare Differences&quot; to see the changes.
-              </p>
-            </div>
-          </div>
+          <EmptyState className="border-t border-gray-100">Add two texts and compare them to see the changes</EmptyState>
         )}
       </div>
     </div>

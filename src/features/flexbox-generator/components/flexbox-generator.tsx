@@ -107,28 +107,24 @@ const PRESET_LAYOUTS: PresetLayout[] = [
 
 const ITEM_COLORS = [
   'bg-primary-100 border-primary-300',
-  'bg-accent-100 border-accent-300',
-  'bg-success-100 border-success-300',
-  'bg-error-100 border-error-300',
+  'bg-gray-100 border-gray-300',
   'bg-primary-200 border-primary-400',
-  'bg-accent-200 border-accent-400',
-  'bg-success-200 border-success-400',
-  'bg-error-200 border-error-400',
+  'bg-gray-200 border-gray-400',
   'bg-primary-50 border-primary-200',
-  'bg-accent-50 border-accent-200',
+  'bg-gray-50 border-gray-300',
 ];
 
 const DIRECTION_OPTIONS: { value: FlexDirection; label: string }[] = [
   { value: 'row', label: 'Row' },
-  { value: 'row-reverse', label: 'Row Reverse' },
+  { value: 'row-reverse', label: 'Row reverse' },
   { value: 'column', label: 'Column' },
-  { value: 'column-reverse', label: 'Col Reverse' },
+  { value: 'column-reverse', label: 'Col reverse' },
 ];
 
 const WRAP_OPTIONS: { value: FlexWrap; label: string }[] = [
-  { value: 'nowrap', label: 'No Wrap' },
+  { value: 'nowrap', label: 'No wrap' },
   { value: 'wrap', label: 'Wrap' },
-  { value: 'wrap-reverse', label: 'Wrap Reverse' },
+  { value: 'wrap-reverse', label: 'Wrap reverse' },
 ];
 
 const JUSTIFY_OPTIONS: { value: JustifyContent; label: string }[] = [
@@ -293,7 +289,7 @@ export function FlexboxGenerator() {
     try {
       await navigator.clipboard.writeText(fullCss);
       setCopied(true);
-      toast.success('CSS copied to clipboard!');
+      toast.success('CSS copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy CSS');
@@ -556,7 +552,7 @@ export function FlexboxGenerator() {
                           'p-1 rounded-md transition-colors',
                           items.length <= 1
                             ? 'text-gray-300 cursor-not-allowed'
-                            : 'text-gray-600 hover:text-red-500 hover:bg-red-50'
+                            : 'text-gray-600 hover:text-error-500 hover:bg-error-50'
                         )}
                         aria-label={`Remove item ${index + 1}`}
                       >
@@ -570,7 +566,7 @@ export function FlexboxGenerator() {
                 {selectedItemData && (
                   <div className="p-3 bg-white rounded-lg border border-primary-200 space-y-3">
                     <span className="text-xs font-semibold text-primary-800">
-                      Item {items.findIndex((i) => i.id === selectedItem) + 1} Properties
+                      Item {items.findIndex((i) => i.id === selectedItem) + 1} properties
                     </span>
 
                     {/* Flex Grow / Shrink */}
@@ -673,7 +669,7 @@ export function FlexboxGenerator() {
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
-                    {copied ? 'Copied!' : 'Copy CSS'}
+                    {copied ? 'Copied' : 'Copy CSS'}
                   </Button>
                 </div>
                 <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre">

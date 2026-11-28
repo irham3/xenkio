@@ -7,8 +7,8 @@ export const DIFF_TYPES: { id: DiffType; name: string; description: string }[] =
 ];
 
 export const VIEW_MODES: { id: DiffViewMode; name: string }[] = [
-  { id: 'split', name: 'Split View' },
-  { id: 'unified', name: 'Unified View' },
+  { id: 'split', name: 'Split view' },
+  { id: 'unified', name: 'Unified view' },
 ];
 
 export const DEFAULT_OPTIONS: {

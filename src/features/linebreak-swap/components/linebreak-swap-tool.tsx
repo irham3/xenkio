@@ -12,7 +12,6 @@ type SwapMode = 'space-to-newline' | 'newline-to-space';
 interface ModeOption {
   id: SwapMode;
   label: string;
-  description: string;
   icon: React.ReactNode;
 }
 
@@ -20,13 +19,11 @@ const MODES: ModeOption[] = [
   {
     id: 'space-to-newline',
     label: 'Space → Newline',
-    description: 'Replace spaces and tabs with line breaks, splitting inline text into separate lines.',
     icon: <ArrowDown className="w-4 h-4" weight="duotone" />,
   },
   {
     id: 'newline-to-space',
     label: 'Newline → Space',
-    description: 'Replace line breaks with spaces, joining multiple lines into a single line.',
     icon: <ArrowRight className="w-4 h-4" weight="duotone" />,
   },
 ];
@@ -102,9 +99,6 @@ export function LinebreakSwapTool() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-gray-600 mt-2">
-            {MODES.find((m) => m.id === mode)?.description}
-          </p>
         </div>
 
         {/* Input / Output Panels */}
@@ -128,7 +122,7 @@ export function LinebreakSwapTool() {
                 aria-label="Input text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type or paste your text here..."
+                placeholder="Type or paste text"
                 className="field h-64 resize-y text-sm leading-relaxed lg:h-72"
               />
               {/* Stats */}
@@ -169,7 +163,7 @@ export function LinebreakSwapTool() {
                 aria-label="Converted output"
                 value={output}
                 readOnly
-                placeholder="Converted text will appear here..."
+                placeholder="Converted text appears here"
                 className="field h-64 resize-y text-sm leading-relaxed lg:h-72 bg-washi"
               />
             </div>

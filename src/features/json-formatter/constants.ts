@@ -7,9 +7,9 @@ export const INDENT_TYPES: { id: IndentType; label: string }[] = [
 ];
 
 export const INDENT_SIZES: { id: IndentSize; label: string }[] = [
-  { id: 2, label: '2 Spaces' },
-  { id: 4, label: '4 Spaces' },
-  { id: 8, label: '8 Spaces' },
+  { id: 2, label: '2 spaces' },
+  { id: 4, label: '4 spaces' },
+  { id: 8, label: '8 spaces' },
 ];
 
 // Above this size the syntax-highlight layers are skipped so the page stays responsive.

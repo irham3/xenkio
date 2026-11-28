@@ -58,20 +58,11 @@ export default function StampPdfPage() {
       />
       <StampPdfClient />
 
-      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Professional PDF stamping</h2>
-          <p className="leading-relaxed">
-            Add approval stamps, date marks, checklists, notes, or cost information to any PDF document. Simply upload your file, choose a stamp template, drag it to the desired position, and fill in the details.
-          </p>
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Secure and private</h2>
-          <p className="leading-relaxed">
-            All processing happens in your browser. Your files are never uploaded to our servers, ensuring complete privacy and security for your sensitive documents.
-          </p>
-        </section>
-      </div>
+      <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-10 [&>*]:max-w-2xl">
+        <h2 className="text-xl font-semibold tracking-tight text-ink">In the downloaded file</h2>
+        <p className="text-sm leading-relaxed text-gray-600">Each stamp is added to the page as an image, so its text cannot be selected or searched.</p>
+        <p className="text-sm leading-relaxed text-gray-600">A stamp is a visual mark, not a certificate-based digital signature.</p>
+      </section>
     </div>
   );
 }

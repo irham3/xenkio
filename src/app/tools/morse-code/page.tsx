@@ -57,29 +57,14 @@ export default function MorseCodePage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">What is Morse Code?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Morse code</strong> is a character encoding system that represents letters and numbers as sequences of dots (.) and dashes (-). It was developed in the 1830s by Samuel Morse for use with the telegraph.
-                </p>
-                <p>
-                  Each letter is separated by a space, and words are separated by a slash (/). Morse code is still used today in amateur radio, aviation, and emergency signaling such as the famous SOS signal (... --- ...).
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">How to Use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Encode</strong> | Enter any text in the input field and get the Morse code representation instantly. Supports letters, numbers, and common punctuation; accents are dropped and unsupported characters are listed. Press Play to hear the code at 20 words per minute.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Decode</strong> | Paste Morse code using dots (.) and dashes (-), spaces between letters, and slashes (/) between words to convert it back to text.
-                </p>
-              </div>
-            </div>
+          <div className="space-y-4 border-t border-gray-200 pt-12">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">Morse input rules</h2>
+            <ul className="max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
+              <li>Use dots (.) and dashes (-), a space between letters and a slash (/) between words.</li>
+              <li>Letters, numbers and common punctuation are supported.</li>
+              <li>Accents are dropped and unsupported characters are listed.</li>
+              <li>Playback runs at 20 words per minute.</li>
+            </ul>
           </div>
         </div>
       </section>

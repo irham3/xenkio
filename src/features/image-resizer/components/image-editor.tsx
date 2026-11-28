@@ -61,13 +61,11 @@ export function ImageEditor({
                 {...getRootProps()}
                 className={`dropzone flex min-h-80 cursor-pointer flex-col items-center justify-center p-8 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
             >
-                <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mb-4">
-                    <UploadSimple className="w-8 h-8 text-primary-600"  weight="duotone"/>
-                </div>
+                <UploadSimple className="mb-4 h-8 w-8 text-primary" weight="duotone" />
                 <p className="text-lg font-semibold text-ink mb-1">{isDragActive ? 'Drop the image here' : 'Upload or drop an image'}</p>
-                <p className="text-sm text-gray-600 mb-4">JPG, PNG or WEBP</p>
+                <p className="text-sm text-gray-600 mb-4">JPG, PNG or WebP</p>
                 <Button variant="outline" className="pointer-events-none">
-                    Select File
+                    Select file
                 </Button>
                 <input {...getInputProps()} aria-label="Upload image" />
             </div>
@@ -100,7 +98,7 @@ export function ImageEditor({
                     className="h-11 gap-2"
                 >
                     <CropIcon className="w-4 h-4" />
-                    {isCropping ? 'Done' : 'Crop Image'}
+                    {isCropping ? 'Done' : 'Crop image'}
                 </Button>
             </div>
 

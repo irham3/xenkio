@@ -144,28 +144,11 @@ export function ImageToPdfClient() {
   if (images.length === 0) {
     return (
 
-      <div>
-        <ImageUploader
-          isDragActive={isDragActive}
-          getRootProps={getRootProps}
-          getInputProps={getInputProps}
-        />
-
-        <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-3">
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold tracking-tight text-ink">Easy to use</h2>
-            <p className="text-sm leading-relaxed">Drag and drop your images, reorder them as needed, and convert them to PDF in seconds.</p>
-          </section>
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold tracking-tight text-ink">Custom formatting</h2>
-            <p className="text-sm leading-relaxed">Choose between standard page sizes (A4, Letter) or keep original image dimensions.</p>
-          </section>
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold tracking-tight text-ink">Secure and private</h2>
-            <p className="text-sm leading-relaxed">File processing happens entirely in your browser. No files are uploaded to any server.</p>
-          </section>
-        </div>
-      </div>
+      <ImageUploader
+        isDragActive={isDragActive}
+        getRootProps={getRootProps}
+        getInputProps={getInputProps}
+      />
     )
   }
 
@@ -187,7 +170,7 @@ export function ImageToPdfClient() {
               <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
               Add images
             </Button>
-            <Button variant="ghost" onClick={handleReset} disabled={isProcessing} className="text-red-600 hover:bg-red-50 hover:text-red-700">
+            <Button variant="ghost" onClick={handleReset} disabled={isProcessing} className="text-error-600 hover:bg-error-50 hover:text-red-700">
               <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
               Clear all
             </Button>
@@ -200,9 +183,8 @@ export function ImageToPdfClient() {
           onRemove={removeImage}
         />
 
-        {/* Helper text */}
         <p role="status" className="text-sm text-center text-gray-600 mt-2">
-          {pendingLoads > 0 ? "Reading images..." : "Drag to reorder. Drop more images here to add them."}
+          {pendingLoads > 0 ? "Reading images..." : "Drag to reorder, or drop more images here"}
         </p>
       </div>
 

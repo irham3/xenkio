@@ -76,7 +76,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <Label className="text-sm font-semibold text-ink tracking-tight">
-                        {isDecode ? 'Encoded Token' : 'Payload (JSON)'}
+                        {isDecode ? 'Encoded token' : 'Payload (JSON)'}
                     </Label>
                     <div className="flex gap-2">
                         {((isDecode && options.token) || (!isDecode && options.payload)) && (
@@ -123,7 +123,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                             onScroll={handleScroll}
                             value={isDecode ? options.token : options.payload}
                             onChange={(e) => updateOption(isDecode ? 'token' : 'payload', e.target.value)}
-                            placeholder={isDecode ? 'Paste your JWT token here...' : 'Enter your payload JSON...'}
+                            placeholder={isDecode ? 'Paste a JWT' : 'Payload JSON'}
                             className={cn(
                                 sharedClass,
                                 "absolute inset-0 z-10 caret-gray-900 focus:ring-0",
@@ -175,7 +175,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
 
             <div className="space-y-3">
                 <Label htmlFor="jwt-key" className="text-sm font-semibold text-ink tracking-tight">
-                    {isSharedSecret ? 'Shared Secret' : isDecode ? 'Public Key' : 'Private Key'}
+                    {isSharedSecret ? 'Shared secret' : isDecode ? 'Public key' : 'Private key'}
                 </Label>
                 {isSharedSecret ? (
                     <>
@@ -226,9 +226,6 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                         className="field w-full h-32 text-xs font-mono resize-y"
                     />
                 )}
-                <p className="text-[11px] text-gray-400 font-medium">
-                    {isDecode ? 'Used to verify the token signature' : 'Used to sign the generated token'}
-                </p>
             </div>
 
             {!isDecode && (
@@ -238,7 +235,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                         className="w-full h-11 bg-ink hover:bg-primary-900 text-white font-semibold shadow-sm transition-colors"
                     >
                         <ArrowsCounterClockwise className="w-4 h-4 mr-2" />
-                        Re-Sign Token
+                        Re-sign token
                     </Button>
                 </div>
             )}

@@ -29,7 +29,7 @@ function describeCameraError(err: unknown): { status: ScannerStatus; message: st
     }
     return {
         status: 'error',
-        message: err instanceof Error && err.message ? err.message : 'An unexpected error occurred while accessing the camera.',
+        message: err instanceof Error && err.message ? err.message : 'Could not access the camera.',
     };
 }
 
@@ -161,17 +161,15 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
 
             {showError ? (
                 <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-6 text-white z-20 bg-ink">
-                    <div className="w-20 h-20 rounded-3xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-                        <CameraSlash className="w-10 h-10 text-red-500" />
-                    </div>
+                    <CameraSlash className="w-10 h-10 text-error-500" />
 
                     <div className="space-y-2 max-w-xs">
                         <h2 className="text-xl font-semibold text-white tracking-tight">
-                            {status === 'denied' ? "Camera Access Blocked" : "Camera Unavailable"}
+                            {status === 'denied' ? "Camera access blocked" : "Camera unavailable"}
                         </h2>
                         <p className="text-sm text-gray-400 leading-relaxed">
                             {status === 'denied'
-                                ? "Camera permission was denied. Allow camera access in your browser's site settings, then try again. You can also upload or paste an image instead."
+                                ? "Allow camera access in your browser's site settings and try again, or upload an image instead."
                                 : errorMessage}
                         </p>
                     </div>
@@ -182,7 +180,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                             className="w-full bg-primary hover:bg-primary-700 cursor-pointer"
                         >
                             <Sliders className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Try Again
+                            Try again
                         </Button>
                         <Button
                             variant="ghost"
@@ -190,13 +188,8 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                             className="w-full text-gray-400 hover:text-white hover:bg-white/10 h-11 cursor-pointer"
                         >
                             <X className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Close Scanner
+                            Close scanner
                         </Button>
-                    </div>
-
-                    <div className="pt-4 flex items-center gap-2 text-xs text-gray-400 font-medium px-4 py-2 rounded-full border border-white/10">
-                        <span className="w-1.5 h-1.5 rounded-full bg-gray-600 block"></span>
-                        Requires HTTPS for Camera Access
                     </div>
                 </div>
             ) : (
@@ -242,8 +235,8 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                                     <ArrowsClockwise className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary-500"  weight="duotone"/>
                                 </div>
                                 <div className="space-y-1 text-center">
-                                    <p className="text-white font-semibold text-lg tracking-tight">Initializing Camera</p>
-                                    <p className="text-gray-400 text-xs font-semibold">Waiting for Permission</p>
+                                    <p className="text-white font-semibold text-lg tracking-tight">Starting camera</p>
+                                    <p className="text-gray-400 text-xs font-semibold">Waiting for permission</p>
                                 </div>
                             </div>
                         </div>

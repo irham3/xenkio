@@ -251,7 +251,7 @@ export function AsciiTableGeneratorTool() {
               spellCheck={false}
             />
             <p className="mt-2 text-xs text-gray-600">
-              Quoted CSV values and multi-line cells are supported.
+              Supports quoted CSV values and multi-line cells
             </p>
           </div>
 
@@ -298,7 +298,7 @@ export function AsciiTableGeneratorTool() {
               spellCheck={false}
             />
             <p className="mt-2 text-xs text-gray-600">
-              Wide characters and emoji count as two columns, as terminals draw them. Some fonts differ.
+              Wide characters and emoji count as two columns; some fonts differ
             </p>
           </div>
         </div>

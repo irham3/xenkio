@@ -88,36 +88,15 @@ export default function Ipv4SubnetCalculatorPage() {
 
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-                    <div className="grid gap-12 md:grid-cols-2">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                How IPv4 subnetting works
-                            </h2>
-                            <div className="space-y-3 text-sm leading-relaxed text-gray-600">
-                                <p>
-                                    IPv4 subnetting splits a 32-bit address into a network portion
-                                    and a host portion. The CIDR prefix, such as /24, tells you how
-                                    many bits identify the network.
-                                </p>
-                                <p>
-                                    The subnet mask is the dotted-decimal version of that prefix.
-                                    A /24 prefix becomes 255.255.255.0, leaving 8 host bits for
-                                    addresses inside the subnet.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Common network planning uses
-                            </h2>
-                            <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
-                                <li>Plan LAN, VLAN, VPC, and container network ranges</li>
-                                <li>Find which CIDR block an address falls in</li>
-                                <li>Calculate firewall wildcard masks and access rules</li>
-                                <li>Find usable host ranges before assigning addresses</li>
-                                <li>Compare /30, /31, and /32 point-to-point or host routes</li>
-                            </ul>
-                        </div>
+                    <div className="space-y-4">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">
+                            How IPv4 subnetting works
+                        </h2>
+                        <p className="max-w-2xl text-sm leading-relaxed text-gray-600">
+                            The CIDR prefix says how many of the 32 bits identify the network. A /24 prefix equals the
+                            mask 255.255.255.0 and leaves 8 host bits. In most subnets the first and last addresses are
+                            the network and broadcast addresses, while /31 links and /32 host routes are special cases.
+                        </p>
                     </div>
                 </div>
             </section>

@@ -27,9 +27,9 @@ export function SpeechControls({
     if (!isSupported) {
         return (
             <div className="rounded-xl border border-error-500/40 bg-error-50 p-5 text-center text-error-600">
-                <p className="font-medium">Browser Not Supported</p>
+                <p className="font-medium">Browser not supported</p>
                 <p className="text-sm mt-1">
-                    Text to speech is not supported in this browser. Please try Chrome, Edge, or Safari.
+                    Try Chrome, Edge or Safari
                 </p>
             </div>
         );
@@ -88,13 +88,6 @@ export function SpeechControls({
                         : isPaused
                           ? "Paused"
                           : "Ready to speak"}
-                </p>
-                <p className="text-sm text-gray-600">
-                    {isSpeaking && !isPaused
-                        ? "Click to pause the speech"
-                        : isPaused
-                          ? "Click to resume speaking"
-                          : "Enter text and click play to start"}
                 </p>
             </div>
         </div>

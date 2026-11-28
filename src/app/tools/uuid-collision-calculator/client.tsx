@@ -9,7 +9,7 @@ import {
     getIdType,
     parseIdCount,
 } from '@/features/uuid-collision-calculator/lib/collision-utils';
-import { Hash, Info } from '@phosphor-icons/react/dist/ssr';
+import { Hash } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 
 /** Log-scale slider: maps slider position [0,100] ↔ n in [1, 1e18] */
@@ -68,7 +68,7 @@ export default function UUIDCollisionClient() {
                     <div className="space-y-3">
                         <div className="flex justify-between items-center px-1">
                             <label htmlFor="id-count" className="text-sm font-semibold text-gray-700 tracking-tight">
-                                IDs Generated
+                                IDs generated
                             </label>
                             <span className="text-xs font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full font-mono">
                                 {formatCount(config.idCount)}
@@ -104,28 +104,21 @@ export default function UUIDCollisionClient() {
                             }}
                             className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                         />
-                        <div className="flex justify-between text-[10px] font-semibold text-gray-400 px-1">
+                        <div className="flex justify-between text-xs font-semibold text-gray-600 px-1">
                             {SLIDER_LABELS.map((label) => (
                                 <span key={label}>{label}</span>
                             ))}
                         </div>
                         {isTimeOrdered && (
                             <p className="text-xs text-gray-600 leading-relaxed">
-                                {currentType.shortLabel} only collides within one millisecond, so count the IDs
-                                generated in the same millisecond.
+                                {currentType.shortLabel} only collides within one millisecond, so count IDs from the same millisecond
                             </p>
                         )}
                     </div>
 
                     {/* Selected type info */}
                     {config.idType !== 'custom' && (
-                        <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 flex items-start gap-3">
-                            <Info className="h-4 w-4 text-primary-400 shrink-0 mt-0.5" weight="duotone" />
-                            <p className="text-xs text-gray-600 leading-relaxed">
-                                <span className="font-semibold text-gray-700">{currentType.label}</span>
-                                {' — '}{currentType.description}
-                            </p>
-                        </div>
+                        <p className="text-xs text-gray-600 leading-relaxed">{currentType.description}</p>
                     )}
                 </div>
             </div>
@@ -133,41 +126,21 @@ export default function UUIDCollisionClient() {
             {/* Right: Result */}
             <div className="lg:col-span-3 space-y-8">
                 <div className="panel p-6 md:p-8">
-                    <h2 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                        Collision Analysis
-                        <span className="text-xs font-semibold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full ml-auto normal-case tracking-normal">
-                            Based on Birthday Problem
-                        </span>
-                    </h2>
+                    <h2 className="text-lg font-semibold text-ink mb-6">Collision analysis</h2>
                     <CollisionResultCard result={result} />
                 </div>
 
                 {/* Info box */}
                 <div className="panel p-6 space-y-4">
-                    <h2 className="text-sm font-semibold text-ink tracking-tight flex items-center gap-2">
-                        <Info className="h-4 w-4 text-primary-400" weight="duotone" />
-                        How It Works
-                    </h2>
+                    <h2 className="text-sm font-semibold text-ink tracking-tight">How it works</h2>
                     <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                         <p>
-                            The <span className="font-semibold text-gray-700">Birthday Problem</span> tells us the probability
-                            that at least two values collide when drawing <em>n</em> items uniformly from a space of <em>N</em>{' '}
-                            possible values:
+                            Chance that at least two of n random IDs match in a space of N values:
                         </p>
                         <p className="font-mono text-xs bg-gray-50 rounded-lg px-4 py-3 border border-gray-100 text-gray-700">
                             P(collision) ≈ 1 − e<sup>−n(n−1) / (2N)</sup>
                         </p>
                         <p>Up to 100,000 IDs the exact product is used instead of the approximation.</p>
-                        <p>
-                            For UUID v4 (122 bits), you would need to generate roughly{' '}
-                            <span className="font-semibold text-gray-700">2.7 × 10¹⁸</span> UUIDs before hitting a{' '}
-                            <span className="font-semibold text-gray-700">50% collision probability</span> — far beyond any
-                            practical system.
-                        </p>
-                        <p>
-                            Shorter identifiers (NanoID-10, UUID v7 within same ms) have fewer random bits and are
-                            more susceptible to collisions under heavy load.
-                        </p>
                     </div>
                 </div>
             </div>

@@ -10,6 +10,7 @@ import { ConversionControls } from '@/features/pdf-to-image/components/conversio
 import { ImagePreviewGrid } from '@/features/pdf-to-image/components/image-preview-grid';
 import { usePdfToImage } from '@/features/pdf-to-image/hooks/use-pdf-to-image';
 import { ConversionOptions } from '@/features/pdf-to-image/types';
+import { EmptyState } from '@/components/shared';
 
 export default function PdfToImageClient() {
     const [file, setFile] = useState<File | null>(null);
@@ -160,13 +161,9 @@ export default function PdfToImageClient() {
                                             key="placeholder"
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
-                                            className="h-75 flex flex-col items-center justify-center text-center p-8"
+                                            className="h-75 flex"
                                         >
-                                            <ImageIcon className="mb-3 size-10 text-gray-500" aria-hidden="true" />
-                                            <h3 className="mb-1 font-semibold text-ink">Ready to convert</h3>
-                                            <p className="text-sm text-gray-600 max-w-xs">
-                                                Adjust your settings in the sidebar and click Convert to see image previews here.
-                                            </p>
+                                            <EmptyState>Convert to see page previews</EmptyState>
                                         </motion.div>
                                     )}
                                 </AnimatePresence>

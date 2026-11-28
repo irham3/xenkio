@@ -32,13 +32,13 @@ export const KEYWORD_CASES: { id: KeywordCase; label: string }[] = [
 
 export const INDENT_STYLES: { id: IndentStyle; label: string }[] = [
     { id: 'standard', label: 'Standard' },
-    { id: 'tabularLeft', label: 'Tabular Left' },
-    { id: 'tabularRight', label: 'Tabular Right' },
+    { id: 'tabularLeft', label: 'Tabular left' },
+    { id: 'tabularRight', label: 'Tabular right' },
 ];
 
 export const INDENTATIONS: { id: string; label: string; tabWidth: number; useTabs: boolean }[] = [
-    { id: '2', label: '2 Spaces', tabWidth: 2, useTabs: false },
-    { id: '4', label: '4 Spaces', tabWidth: 4, useTabs: false },
+    { id: '2', label: '2 spaces', tabWidth: 2, useTabs: false },
+    { id: '4', label: '4 spaces', tabWidth: 4, useTabs: false },
     { id: 'tab', label: 'Tabs', tabWidth: 4, useTabs: true },
 ];
 

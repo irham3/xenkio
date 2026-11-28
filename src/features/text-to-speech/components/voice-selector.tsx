@@ -33,7 +33,7 @@ export function VoiceSelector({
                     Voice
                 </label>
                 <p className="text-sm text-gray-600">
-                    No voices available. Your browser will use the default voice.
+                    No voices available, so the browser default is used
                 </p>
             </div>
         );

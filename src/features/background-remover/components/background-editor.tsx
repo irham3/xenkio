@@ -364,10 +364,10 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
             {/* Header */}
             <div className="min-h-14 shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6 bg-black/40 border-b border-white/10 text-white z-40">
                 <div className="flex w-full items-center gap-4 sm:w-auto">
-                    <h3 className="hidden text-lg font-semibold mr-4 sm:block">Edit Result</h3>
+                    <h3 className="hidden text-lg font-semibold mr-4 sm:block">Edit result</h3>
                     <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'manual' | 'background')} className="w-full sm:w-100">
                         <TabsList className="grid w-full grid-cols-2 bg-white/10 text-white">
-                            <TabsTrigger value="manual" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Manual Edit</TabsTrigger>
+                            <TabsTrigger value="manual" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Manual edit</TabsTrigger>
                             <TabsTrigger value="background" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Background</TabsTrigger>
                         </TabsList>
                     </Tabs>
@@ -474,7 +474,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                         <Button size="icon" variant="ghost" className="h-6 w-6 text-white/80 hover:text-white rounded-full" onClick={handleZoomOut}>
                             <MagnifyingGlassMinus weight="duotone" className="w-3 h-3" />
                         </Button>
-                        <span className="text-[10px] text-white/90 min-w-8 text-center font-mono">
+                        <span className="text-xs text-white/90 min-w-8 text-center font-mono">
                             {Math.round(zoom * 100)}%
                         </span>
                         <Button size="icon" variant="ghost" className="h-6 w-6 text-white/80 hover:text-white rounded-full" onClick={handleZoomIn}>
@@ -584,7 +584,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                         <label className="shrink-0 w-24 h-24 rounded-lg border-2 border-dashed border-white/20 hover:border-white/50 flex flex-col items-center justify-center cursor-pointer text-white/50 hover:text-white bg-white/5 hover:bg-white/10 transition-colors">
                                             <input type="file" accept="image/*" className="hidden" onChange={handleBgUpload} />
                                             <UploadSimple className="w-6 h-6 mb-2"  weight="duotone"/>
-                                            <span className="text-[10px]">UploadSimple</span>
+                                            <span className="text-xs">Upload</span>
                                         </label>
 
                                         {IMAGE_TEMPLATES.map(img => (
@@ -595,7 +595,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                             >
                                                 <Image src={img.url} alt={img.label} fill sizes="96px" className="object-cover"/>
                                                 <div className="absolute inset-0 flex items-end p-1 z-10">
-                                                    <span className="rounded bg-black/60 px-1 text-[10px] text-white font-medium">{img.label}</span>
+                                                    <span className="rounded bg-black/60 px-1 text-xs text-white font-medium">{img.label}</span>
                                                 </div>
                                             </button>
                                         ))}

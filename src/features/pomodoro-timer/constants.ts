@@ -27,6 +27,6 @@ export const MAX_LONG_BREAK_EVERY = 12;
 
 export const TIMER_MODES: Record<TimerMode, { label: string }> = {
     pomodoro: { label: 'Pomodoro' },
-    shortBreak: { label: 'Short Break' },
-    longBreak: { label: 'Long Break' },
+    shortBreak: { label: 'Short break' },
+    longBreak: { label: 'Long break' },
 };

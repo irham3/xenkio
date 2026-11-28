@@ -31,12 +31,11 @@ export function CarouselGenerator() {
       <aside className="lg:col-span-3 flex flex-col gap-6 overflow-y-auto pr-4 scrollbar-hide bg-muted/30 p-4 rounded-2xl border">
         <div className="space-y-6">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight mb-1 text-primary">Configuration</h2>
-            <p className="text-xs text-gray-600 font-semibold">Design Editor</p>
+            <h2 className="text-xl font-semibold tracking-tight text-ink">Configuration</h2>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs font-semibold text-gray-600">Asset Upload</Label>
+            <Label className="text-xs font-semibold text-gray-600">Images</Label>
             <CarouselUploader onImagesSelected={handleImagesSelected} />
           </div>
 
@@ -59,10 +58,10 @@ export function CarouselGenerator() {
               disabled={isExporting || config.images.length === 0}
             >
               {isExporting ? <SpinnerGap className="mr-2 h-6 w-6 animate-spin" /> : <DownloadSimple className="mr-2 h-6 w-6"  weight="duotone"/>}
-              Export Carousel
+              Export carousel
             </Button>
             <p className="text-[12px] text-center mt-3 text-gray-600 font-medium">
-              Ready for Instagram &bull; ZIP Format
+              Downloads as a ZIP
             </p>
           </div>
         </div>

@@ -67,7 +67,7 @@ export function FaviconGenerator() {
                             {/* Border Radius */}
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center">
-                                    <Label id="favicon-radius-label" className="text-sm font-medium text-gray-700">Border Radius</Label>
+                                    <Label id="favicon-radius-label" className="text-sm font-medium text-gray-700">Border radius</Label>
                                     <span className="text-xs font-mono text-gray-600 bg-gray-50 px-1.5 py-0.5 rounded">
                                         {settings.borderRadius}%
                                     </span>
@@ -134,7 +134,7 @@ export function FaviconGenerator() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <AppleLogo weight="duotone" className="w-4 h-4 text-gray-500" />
-                                        <Label htmlFor="favicon-apple" className="text-sm text-gray-600">iOS Icons</Label>
+                                        <Label htmlFor="favicon-apple" className="text-sm text-gray-600">iOS icons</Label>
                                     </div>
                                     <Switch
                                         id="favicon-apple"
@@ -145,7 +145,7 @@ export function FaviconGenerator() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <DeviceMobile weight="duotone" className="w-4 h-4 text-gray-500" />
-                                        <Label htmlFor="favicon-android" className="text-sm text-gray-600">Android Icons</Label>
+                                        <Label htmlFor="favicon-android" className="text-sm text-gray-600">Android icons</Label>
                                     </div>
                                     <Switch
                                         id="favicon-android"
@@ -180,13 +180,9 @@ export function FaviconGenerator() {
                             )}
                         >
                             <input {...getInputProps()} aria-label="Upload logo" />
-                            <div className="w-20 h-20 bg-primary-50 rounded-2xl flex items-center justify-center mb-6 transition-transform">
-                                <UploadSimple weight="duotone" className="w-10 h-10 text-primary" />
-                            </div>
-                            <p className="text-xl font-semibold text-ink mb-2">Generate Your Favicon</p>
-                            <p className="text-gray-600 max-w-xs mx-auto">
-                                Drag and drop your logo (PNG, JPG, SVG) here to create a full set of icons
-                            </p>
+                            <UploadSimple weight="duotone" className="mb-4 h-8 w-8 text-primary" />
+                            <p className="text-xl font-semibold text-ink mb-2">Upload your logo</p>
+                            <p className="text-sm text-gray-600">PNG, JPG, WebP or SVG</p>
                         </div>
                     ) : (
                         <Card className="overflow-hidden h-fit min-h-100 flex flex-col">
@@ -207,7 +203,7 @@ export function FaviconGenerator() {
                                             onClick={generateFavicons}
                                             disabled={isProcessing}
                                                                                     >
-                                            {isProcessing ? "Processing..." : "Generate Favicons"}
+                                            {isProcessing ? "Processing..." : "Generate favicons"}
                                         </Button>
                                     )}
                                 </div>
@@ -238,9 +234,6 @@ export function FaviconGenerator() {
                                                     )}
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div className="bg-white px-4 py-2 rounded-full shadow-soft border border-gray-200 text-sm font-medium text-gray-600">
-                                            Live Preview
                                         </div>
                                     </div>
                                 ) : (
@@ -277,7 +270,7 @@ export function FaviconGenerator() {
                                         <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center">
                                             <Check weight="duotone" className="w-3 h-3" />
                                         </div>
-                                        <span>Full set of {result.files.length} icons generated</span>
+                                        <span>{result.files.length} icons generated</span>
                                     </div>
                                     <div className="flex flex-wrap gap-3 w-full md:w-auto">
                                         <Button
@@ -294,7 +287,7 @@ export function FaviconGenerator() {
                                             className="flex-1 md:flex-none"
                                         >
                                             <DownloadSimple weight="duotone" className="w-5 h-5 mr-3" />
-                                            Download Pack (.ZIP)
+                                            Download pack (ZIP)
                                         </Button>
                                     </div>
                                 </div>
@@ -305,31 +298,21 @@ export function FaviconGenerator() {
 
                 {/* SEO / Info Section */}
                 <div className="order-3 grid grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-8">
-                    <div className="space-y-4">
-                        <h2 className="text-lg font-semibold text-ink">Standard Sizes Included</h2>
-                        <p className="text-sm text-gray-600 leading-relaxed">
-                            Our generator creates a comprehensive pack that follows all modern standards for browsers, social media, and operating systems.
-                        </p>
-                        <ul className="space-y-2">
-                            {[
-                                '16x16 / 32x32: Standard web browsers',
-                                '180x180: Apple iPhone touch icons',
-                                '192x192 / 512x512: Android PWA & Chrome',
-                                'favicon.ico (16, 32, 48 px): Legacy browser compatibility',
-                                'site.webmanifest and an HTML snippet with the link tags'
-                            ].map((item, idx) => (
-                                <li key={idx} className="flex items-start gap-2 text-sm text-gray-600">
-                                    <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-                                    {item}
-                                </li>
-                            ))}
+                    <div className="space-y-3">
+                        <h2 className="text-lg font-semibold text-ink">In the ZIP</h2>
+                        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-600">
+                            <li>PNG icons at 16 and 32 px</li>
+                            <li>Apple touch icon at 180 px</li>
+                            <li>Android icons at 192 and 512 px, with site.webmanifest</li>
+                            <li>favicon.ico with 16, 32 and 48 px</li>
+                            <li>head-snippet.html with the link tags</li>
                         </ul>
                     </div>
-                    <div className="space-y-4 border-t border-dashed border-gray-300 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
-                        <h2 className="text-lg font-semibold text-ink">Pro Tip: Transparency</h2>
+                    <div className="space-y-3 border-t border-dashed border-gray-300 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+                        <h2 className="text-lg font-semibold text-ink">Before you ship</h2>
                         <p className="text-sm text-gray-600 leading-relaxed">
-                            For the most professional look, use a high-quality PNG with a transparent background.
-                            Our generator will help you add consistent padding and rounding if needed to match your brand identity across all platforms.
+                            Replace the placeholder app name in site.webmanifest. A transparent background becomes white
+                            on the Apple touch icon.
                         </p>
                     </div>
                 </div>

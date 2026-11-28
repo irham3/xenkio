@@ -14,8 +14,7 @@ const SplitBillCalculator = dynamic(
         loading: () => (
             <div className="flex flex-col items-center justify-center min-h-100 w-full max-w-350 mx-auto panel p-12">
                 <span className="mb-6 h-10 w-10 rounded-full border-4 border-primary-100 border-t-primary animate-spin"></span>
-                <h3 className="text-lg font-semibold text-ink mb-2">Loading Calculator...</h3>
-                <p className="text-sm text-gray-600 font-medium">Preparing advanced split bill engine</p>
+                <p className="text-sm text-gray-600">Loading calculator...</p>
             </div>
         )
     }
@@ -34,7 +33,7 @@ export default function SplitBillClient() {
                         onClick={() => setMode('advanced')}
                         className={`px-6 py-2.5 text-sm font-semibold transition-colors ${mode === 'advanced' ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'}`}
                     >
-                        Advanced Split
+                        Advanced split
                     </button>
                     <button
                         type="button"
@@ -42,7 +41,7 @@ export default function SplitBillClient() {
                         onClick={() => setMode('simple')}
                         className={`px-6 py-2.5 text-sm font-semibold transition-colors ${mode === 'simple' ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'}`}
                     >
-                        Simple Split
+                        Simple split
                     </button>
                 </div>
             </div>

@@ -18,10 +18,10 @@ interface ModeOption {
 
 const MODES: ModeOption[] = [
   { id: 'characters', label: 'Characters', description: 'Reverse entire text', icon: <TextT className="w-4 h-4"  weight="duotone"/> },
-  { id: 'words', label: 'Each Word', description: 'Reverse each word', icon: <TextAa className="w-4 h-4" /> },
-  { id: 'word-order', label: 'Word Order', description: 'Reverse word order', icon: <ArrowsLeftRight className="w-4 h-4"  weight="duotone"/> },
-  { id: 'lines', label: 'Each Line', description: 'Reverse each line', icon: <ListNumbers className="w-4 h-4" /> },
-  { id: 'line-order', label: 'Line Order', description: 'Reverse line order', icon: <ArrowsDownUp className="w-4 h-4"  weight="duotone"/> },
+  { id: 'words', label: 'Each word', description: 'Reverse each word', icon: <TextAa className="w-4 h-4" /> },
+  { id: 'word-order', label: 'Word order', description: 'Reverse word order', icon: <ArrowsLeftRight className="w-4 h-4"  weight="duotone"/> },
+  { id: 'lines', label: 'Each line', description: 'Reverse each line', icon: <ListNumbers className="w-4 h-4" /> },
+  { id: 'line-order', label: 'Line order', description: 'Reverse line order', icon: <ArrowsDownUp className="w-4 h-4"  weight="duotone"/> },
 ];
 
 export function TextReverserTool() {

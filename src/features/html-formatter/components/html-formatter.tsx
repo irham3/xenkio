@@ -5,8 +5,9 @@ import { useHtmlFormatter } from '../hooks/use-html-formatter';
 import { INDENT_TYPES, INDENT_SIZES, WRAP_LINE_LENGTHS, WRAP_ATTRIBUTES_OPTIONS, SAMPLE_HTML } from '../constants';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, CaretDown, Lightning, CodeSimple, CornersIn, ArrowCounterClockwise, FileCode, DownloadSimple, WarningCircle, CaretRight, Sparkle } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, CaretDown, CodeSimple, CornersIn, ArrowCounterClockwise, FileCode, DownloadSimple, WarningCircle, CaretRight } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { motion, AnimatePresence } from 'motion/react';
 
 type TabMode = 'format' | 'minify';
@@ -97,7 +98,7 @@ export function HtmlFormatter() {
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between">
                   <Label htmlFor="html-input" className="text-sm font-semibold text-ink">
-                    HTML Input
+                    HTML input
                   </Label>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-400 font-medium tabular-nums">
@@ -107,8 +108,8 @@ export function HtmlFormatter() {
                       onClick={() => loadSample(SAMPLE_HTML)}
                       className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                     >
-                      <Sparkle className="w-3 h-3"  weight="duotone"/>
-                      Load Sample
+                      <FileCode className="w-3 h-3" weight="duotone" />
+                      Load sample
                     </button>
                   </div>
                 </div>
@@ -194,7 +195,7 @@ export function HtmlFormatter() {
                           "w-4 h-4 transition-transform duration-200",
                           showAdvanced && "rotate-90"
                         )}  weight="duotone"/>
-                        Advanced Options
+                        Advanced options
                       </button>
 
                       {/* Advanced Options */}
@@ -209,7 +210,7 @@ export function HtmlFormatter() {
                           >
                             {/* Wrap Line Length */}
                             <div className="space-y-2">
-                              <Label className="text-sm font-medium text-gray-700">Wrap Line at</Label>
+                              <Label className="text-sm font-medium text-gray-700">Wrap line at</Label>
                               <div className="relative">
                                 <select
                                   value={options.wrapLineLength}
@@ -231,7 +232,7 @@ export function HtmlFormatter() {
 
                             {/* Wrap Attributes */}
                             <div className="space-y-2">
-                              <Label className="text-sm font-medium text-gray-700">Wrap Attributes</Label>
+                              <Label className="text-sm font-medium text-gray-700">Wrap attributes</Label>
                               <div className="relative">
                                 <select
                                   value={options.wrapAttributes}
@@ -257,7 +258,7 @@ export function HtmlFormatter() {
                             {/* Preserve Newlines */}
                             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                               <Label className="text-sm font-medium text-gray-700 cursor-pointer" htmlFor="preserve-newlines">
-                                Preserve Newlines
+                                Preserve newlines
                               </Label>
                               <button
                                 id="preserve-newlines"
@@ -292,7 +293,9 @@ export function HtmlFormatter() {
                   disabled={!options.html.trim()}
                   className="flex-1 bg-ink hover:bg-primary-900 text-white transition"
                 >
-                  <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
+                  {activeTab === 'format'
+                    ? <CodeSimple className="w-4 h-4 mr-2" weight="duotone" />
+                    : <CornersIn className="w-4 h-4 mr-2" weight="duotone" />}
                   {activeTab === 'format' ? 'Format HTML' : 'Minify HTML'}
                 </Button>
                 <Button
@@ -318,18 +321,15 @@ export function HtmlFormatter() {
                 <div className="flex items-center gap-2">
                   {result?.executionTime !== undefined && !result.error && result.formatted && (
                     <span className="flex items-center gap-1.5 text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                      <Lightning className="w-3 h-3"  weight="duotone"/>
                       {result.executionTime.toFixed(1)}ms
                     </span>
                   )}
                   {stats && result?.formatted && (
                     <span className={cn(
                       "text-xs font-medium px-2 py-0.5 rounded-full",
-                      stats.sizeDiff > 0 
-                        ? "text-amber-600 bg-amber-50" 
-                        : stats.sizeDiff < 0 
-                          ? "text-success-600 bg-success-50"
-                          : "text-gray-600 bg-gray-100"
+                      stats.sizeDiff < 0
+                        ? "text-success-700 bg-success-50"
+                        : "text-gray-600 bg-gray-100"
                     )}>
                       {stats.sizeDiff > 0 ? '+' : ''}{stats.sizeDiff.toLocaleString()} bytes
                     </span>
@@ -348,17 +348,14 @@ export function HtmlFormatter() {
                 )}>
                   {result?.error ? (
                     <div className="flex flex-col items-center justify-center h-full gap-2">
-                      <WarningCircle className="w-8 h-8 text-red-400 mb-2"  weight="duotone"/>
-                      <p className="font-semibold font-sans">Formatting Failed</p>
+                      <WarningCircle className="w-8 h-8 text-error-500 mb-2"  weight="duotone"/>
+                      <p className="font-semibold font-sans">Formatting failed</p>
                       <p className="text-xs opacity-80 font-sans">{result.error}</p>
                     </div>
                   ) : result?.formatted ? (
                     result.formatted
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-full gap-2 opacity-50">
-                      <FileCode className="w-8 h-8 text-gray-300"  weight="duotone"/>
-                      <p className="font-sans">Paste HTML to format...</p>
-                    </div>
+                    <EmptyState className="h-full font-sans">Paste HTML to format it</EmptyState>
                   )}
                 </div>
 
@@ -403,11 +400,11 @@ export function HtmlFormatter() {
                       <p className="text-sm font-semibold text-gray-700">{stats.formattedLines} lines</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-xs text-gray-400 font-medium mb-1">Original Size</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Original size</p>
                       <p className="text-sm font-semibold text-gray-700">{(stats.originalSize / 1024).toFixed(2)} KB</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-xs text-gray-400 font-medium mb-1">New Size</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">New size</p>
                       <p className="text-sm font-semibold text-gray-700">{(stats.formattedSize / 1024).toFixed(2)} KB</p>
                     </div>
                   </div>

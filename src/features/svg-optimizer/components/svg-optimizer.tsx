@@ -13,8 +13,6 @@ import {
   DownloadSimple,
   UploadSimple,
   ArrowCounterClockwise,
-  Lightning,
-  FileCode,
   WarningCircle,
   CaretDown,
   Eye,
@@ -22,6 +20,7 @@ import {
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { motion, AnimatePresence } from 'motion/react';
 
 type PreviewTab = 'code' | 'preview';
@@ -29,7 +28,7 @@ type PreviewTab = 'code' | 'preview';
 function SvgImage({ src, label }: { src: string | null; label: string }) {
   const [failed, setFailed] = useState(false);
   return !src || failed ? (
-    <p className="text-xs text-gray-500 text-center">This SVG cannot be previewed.</p>
+    <p className="text-xs text-gray-500 text-center">This SVG cannot be previewed</p>
   ) : (
     <Image
       src={src}
@@ -116,7 +115,7 @@ export function SvgOptimizer() {
             <div className="space-y-2">
               <div className="flex items-baseline justify-between">
                 <Label htmlFor="svg-input" className="text-sm font-semibold text-ink">
-                  SVG Input
+                  SVG input
                 </Label>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-gray-400 font-medium tabular-nums">
@@ -175,7 +174,7 @@ export function SvgOptimizer() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-700">Multipass</p>
-                  <p className="text-xs text-gray-400">Run optimization multiple times for better results</p>
+                  <p className="text-xs text-gray-400">Optimize more than once</p>
                 </div>
                 <button
                   type="button"
@@ -234,20 +233,21 @@ export function SvgOptimizer() {
                             onClick={() => setAllPlugins(true)}
                             className="min-h-11 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                           >
-                            Enable All
+                            Enable all
                           </button>
                           <span className="text-gray-300">·</span>
                           <button
                             onClick={() => setAllPlugins(false)}
                             className="min-h-11 text-xs text-gray-700 hover:text-ink font-medium transition-colors"
                           >
-                            Disable All
+                            Disable all
                           </button>
                         </div>
                         <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
                           {plugins.map((plugin) => (
                             <label
                               key={plugin.name}
+                              title={plugin.description}
                               className="flex items-start gap-2.5 cursor-pointer group py-1"
                             >
                               <input
@@ -259,9 +259,6 @@ export function SvgOptimizer() {
                               <div className="min-w-0">
                                 <p className="text-xs font-medium text-gray-700 group-hover:text-primary-600 transition-colors leading-tight">
                                   {plugin.label}
-                                </p>
-                                <p className="text-xs text-gray-400 leading-tight mt-0.5">
-                                  {plugin.description}
                                 </p>
                               </div>
                             </label>
@@ -281,7 +278,6 @@ export function SvgOptimizer() {
                 disabled={isProcessing || !svg.trim()}
                 className="flex-1 bg-ink hover:bg-primary-900 text-white"
               >
-                <Lightning className="w-4 h-4 mr-2" aria-hidden />
                 {isProcessing ? 'Optimizing...' : 'Optimize SVG'}
               </Button>
               <Button
@@ -367,7 +363,7 @@ export function SvgOptimizer() {
                         className={cn(
                           'w-full h-full min-h-[280px] max-h-[560px] p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto whitespace-pre-wrap break-all',
                           failure
-                            ? 'bg-error-50 border-red-200 text-error-600'
+                            ? 'bg-error-50 border-error-500/20 text-error-600'
                             : success
                               ? 'bg-white border-gray-200 text-gray-700 shadow-sm pt-14'
                               : 'bg-white/50 border-dashed border-gray-200 text-gray-500'
@@ -375,17 +371,16 @@ export function SvgOptimizer() {
                       >
                         {failure ? (
                           <div className="flex flex-col items-center justify-center h-full gap-2 whitespace-normal">
-                            <WarningCircle className="w-8 h-8 text-red-400 mb-2" aria-hidden />
+                            <WarningCircle className="w-8 h-8 text-error-500 mb-2" aria-hidden />
                             <p className="font-semibold font-sans">Optimization failed</p>
                             <p className="text-xs font-sans">{failure}</p>
                           </div>
                         ) : success ? (
                           success.output
                         ) : (
-                          <div className="flex flex-col items-center justify-center h-full gap-2 whitespace-normal">
-                            <FileCode className="w-8 h-8 text-gray-400" aria-hidden />
-                            <p className="font-sans">{isProcessing ? 'Optimizing...' : 'Paste SVG, then choose Optimize'}</p>
-                          </div>
+                          <EmptyState className="h-full whitespace-normal font-sans">
+                            {isProcessing ? 'Optimizing...' : 'Paste SVG, then choose Optimize'}
+                          </EmptyState>
                         )}
                       </div>
 
@@ -441,10 +436,7 @@ export function SvgOptimizer() {
                             <SvgImage key={originalPreviewUrl} src={originalPreviewUrl} label="SVG preview" />
                           </div>
                         ) : (
-                          <div className="flex flex-col items-center justify-center h-full min-h-[280px] gap-2 text-gray-500">
-                            <Eye className="w-8 h-8 text-gray-400" aria-hidden />
-                            <p className="text-sm font-sans">No SVG to preview</p>
-                          </div>
+                          <EmptyState className="min-h-[280px]">No SVG to preview</EmptyState>
                         )}
                       </div>
                     </motion.div>

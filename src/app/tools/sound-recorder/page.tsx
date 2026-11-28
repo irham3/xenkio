@@ -88,45 +88,12 @@ export default function SoundRecorderPage() {
             {/* SEO Content */}
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                How It Works
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">1. Allow Microphone:</strong>{' '}
-                                    Click &quot;Start Recording&quot; and grant microphone permission. The live level meter confirms your mic is active.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">2. Record:</strong>{' '}
-                                    Your audio is captured instantly. Pause and resume whenever you need. The timer tracks your total duration.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">3. Download:</strong>{' '}
-                                    Stop the recording, preview it with the built-in player, then download your audio file — WebM or MP4.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                Why Use This Tool?
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">100% Private:</strong>{' '}
-                                    Your audio never leaves your device. Everything is processed locally using the browser&apos;s native MediaRecorder API.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">No Installation:</strong>{' '}
-                                    No app, no extension. Just open this page and start recording in any modern browser — Chrome, Firefox, Edge, or Safari.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">No Limits:</strong>{' '}
-                                    No time limits, no watermarks, no sign-up required. Record as many clips as you need, completely free.
-                                </p>
-                            </div>
-                        </div>
+                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">Before you record</h2>
+                        <p>Your browser asks for microphone permission when you start.</p>
+                        <p>If the browser cannot record the format you pick, it saves the other one.</p>
+                        <p>MP4 audio downloads as an .m4a file.</p>
+                        <p>Download the file before you close the page, because the recording is not saved anywhere else.</p>
                     </div>
                 </div>
             </section>

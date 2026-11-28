@@ -96,7 +96,7 @@ export function CompareControls({
                     className={cn(
                         'rounded-xl p-3 text-sm font-medium flex items-center gap-2',
                         diffPercentage > 5
-                            ? 'bg-error-50 text-error-700 border border-error-100'
+                            ? 'bg-error-50 text-error-600 border border-error-500/30'
                             : diffPercentage > 0
                             ? 'bg-amber-50 text-amber-800 border border-amber-100'
                             : 'bg-success-50 text-success-700 border border-success-100'

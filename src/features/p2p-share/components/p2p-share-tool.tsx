@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { WarningCircle, Check, Copy, DownloadSimple, FileText, CircleNotch, ChatCircle, PaperPlaneTilt, Trash, UploadSimple, WifiHigh, WifiSlash, X, Play } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { useP2PShare } from '../hooks/use-p2p-share';
+import { EmptyState } from '@/components/shared';
 import { downloadBlob, formatFileSize, MAX_FILE_BYTES, MAX_TEXT_LENGTH } from '../lib/peer-utils';
 import type { ConnectionStatus, ReceivedItem, Transfer } from '../types';
 
@@ -15,26 +16,26 @@ function StatusBadge({ status }: { status: ConnectionStatus }) {
         off: { label: 'Off', className: 'bg-gray-100 text-gray-500' },
         starting: {
             label: 'Starting...',
-            className: 'bg-yellow-50 text-yellow-600',
+            className: 'bg-washi-deep text-ink',
         },
         ready: { label: 'Ready', className: 'bg-primary-50 text-primary-600' },
         incoming: {
             label: 'Connection request',
-            className: 'bg-yellow-50 text-yellow-600',
+            className: 'bg-washi-deep text-ink',
         },
         connecting: {
             label: 'Connecting...',
-            className: 'bg-yellow-50 text-yellow-600',
+            className: 'bg-washi-deep text-ink',
         },
         awaiting: {
             label: 'Waiting for approval',
-            className: 'bg-yellow-50 text-yellow-600',
+            className: 'bg-washi-deep text-ink',
         },
         connected: {
             label: 'Connected',
-            className: 'bg-green-50 text-green-600',
+            className: 'bg-success-50 text-success-700',
         },
-        error: { label: 'Error', className: 'bg-red-50 text-red-600' },
+        error: { label: 'Error', className: 'bg-error-50 text-error-600' },
     };
 
     const { label, className } = map[status];
@@ -270,10 +271,9 @@ export function P2PShareTool() {
                 {isOff || status === 'error' ? (
                     <div className="space-y-4">
                         <p className="text-sm text-gray-600 leading-relaxed">
-                            Starting contacts the public PeerJS broker (<strong>0.peerjs.com</strong>) to register your ID
-                            and a Google STUN server (<strong>stun.l.google.com</strong>) to find a route. Both see your IP
-                            address, and so does the person you connect to. Text and files travel encrypted, directly
-                            between the two browsers. Both devices must keep this page open.
+                            Starting contacts the public PeerJS broker (<strong>0.peerjs.com</strong>) and a Google STUN
+                            server (<strong>stun.l.google.com</strong>). Both see your IP address, as does the person you
+                            connect to. Data travels encrypted between the two browsers, and both must keep this page open.
                         </p>
                         <div className="space-y-2">
                             <label htmlFor="custom-peer-id" className="block text-xs font-medium text-gray-600">
@@ -290,7 +290,7 @@ export function P2PShareTool() {
                             />
                             <p className="text-xs text-gray-400">
                                 4 to 20 lowercase letters, numbers and hyphens. A custom ID is easy to guess and anyone
-                                can claim it while you are offline, so the random one is safer.
+                                can claim it while you are offline.
                             </p>
                         </div>
                         <button
@@ -298,7 +298,7 @@ export function P2PShareTool() {
                             className="flex items-center gap-2 px-5 py-3 bg-ink text-white rounded-xl hover:bg-gray-700 transition text-sm"
                         >
                             <Play size={16}  weight="duotone"/>
-                            Start Sharing
+                            Start sharing
                         </button>
                     </div>
                 ) : (
@@ -319,14 +319,11 @@ export function P2PShareTool() {
                                 <span className="text-sm">{idCopied ? 'Copied' : 'Copy'}</span>
                             </button>
                         </div>
-                        <p className="mt-2 text-xs text-gray-400">
-                            Share this ID with the other person so they can connect to you.
-                        </p>
                         <button
                             onClick={stop}
                             className="mt-3 px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-sm hover:bg-gray-50 transition"
                         >
-                            Stop Sharing
+                            Stop sharing
                         </button>
                     </>
                 )}
@@ -334,7 +331,7 @@ export function P2PShareTool() {
 
             {/* Error banner */}
             {error && (
-                <div role="alert" className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700">
+                <div role="alert" className="flex items-center gap-3 bg-error-50 border border-red-200 rounded-xl px-4 py-3 text-error-600">
                     <WarningCircle size={16} className="shrink-0"  weight="duotone"/>
                     <span className="text-sm break-words min-w-0">{error}</span>
                 </div>
@@ -368,7 +365,7 @@ export function P2PShareTool() {
             {/* Connect panel */}
             {(isReady || isDialling) && (
                 <div className="panel p-6">
-                    <h2 className="font-semibold text-ink mb-4">Connect to Peer</h2>
+                    <h2 className="font-semibold text-ink mb-4">Connect to peer</h2>
                     <div className="flex flex-col sm:flex-row gap-3">
                         <input
                             type="text"
@@ -407,12 +404,12 @@ export function P2PShareTool() {
                 <div className="panel p-6 space-y-5">
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <h2 className="font-semibold text-ink">Send Data</h2>
+                            <h2 className="font-semibold text-ink">Send data</h2>
                             <p className="text-xs text-gray-500 break-all">Connected to {remoteId}</p>
                         </div>
                         <button
                             onClick={disconnect}
-                            className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl hover:bg-red-100 transition-colors shrink-0"
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-error-600 bg-error-50 border border-red-200 rounded-xl hover:bg-red-100 transition-colors shrink-0"
                         >
                             <X size={14}  weight="duotone"/>
                             Disconnect
@@ -422,7 +419,7 @@ export function P2PShareTool() {
                     {/* Text */}
                     <div>
                         <label htmlFor="p2p-text" className="block text-sm font-medium text-gray-700 mb-2">
-                            Send Text
+                            Send text
                         </label>
                         <textarea
                             id="p2p-text"
@@ -439,7 +436,7 @@ export function P2PShareTool() {
                             className="mt-2 flex items-center gap-2 px-5 py-2.5 bg-ink text-white rounded-xl hover:bg-gray-700 disabled:opacity-40 transition text-sm"
                         >
                             <PaperPlaneTilt size={14}  weight="duotone"/>
-                            Send Text
+                            Send text
                         </button>
                     </div>
 
@@ -448,7 +445,7 @@ export function P2PShareTool() {
                     {/* File */}
                     <div>
                         <p className="block text-sm font-medium text-gray-700 mb-2">
-                            Send File (up to {formatFileSize(MAX_FILE_BYTES)})
+                            Send file (up to {formatFileSize(MAX_FILE_BYTES)})
                         </p>
                         <label className={`flex items-center gap-3 px-4 py-4 border-2 border-dashed border-gray-200 rounded-xl transition-colors focus-within:ring-2 focus-within:ring-gray-900 ${transfer ? 'opacity-50' : 'cursor-pointer hover:border-gray-400'}`}>
                             <UploadSimple size={18} className="text-gray-400"  weight="duotone"/>
@@ -479,7 +476,7 @@ export function P2PShareTool() {
                 <div className="panel p-6">
                     <div className="flex items-center justify-between mb-5">
                         <h2 className="font-semibold text-ink flex items-center gap-2">
-                            Received Items
+                            Received items
                             {receivedItems.length > 0 && (
                                 <span className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full">
                                     {receivedItems.length}
@@ -489,7 +486,7 @@ export function P2PShareTool() {
                         {receivedItems.length > 0 && (
                             <button
                                 onClick={clearReceived}
-                                className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-red-500 transition-colors"
+                                className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-error-600 transition-colors"
                             >
                                 <Trash size={14}  weight="duotone"/>
                                 Clear all
@@ -498,7 +495,7 @@ export function P2PShareTool() {
                     </div>
 
                     {receivedItems.length === 0 ? (
-                        <p className="py-6 text-center text-sm text-gray-400">Nothing received yet.</p>
+                        <EmptyState>Nothing received yet</EmptyState>
                     ) : (
                         <div className="space-y-3">
                             {receivedItems.map((item) => (

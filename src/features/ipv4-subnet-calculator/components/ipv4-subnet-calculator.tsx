@@ -10,9 +10,9 @@ import {
     GridFour,
     HardDrives,
     Shield,
-    Warning,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { EmptyState } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -105,7 +105,7 @@ function StatTile({
                     <p className="text-xs font-medium text-gray-600">{label}</p>
                     <p className="mt-1 text-xl font-semibold text-ink">{value}</p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50 text-primary">
+                <div className="text-primary">
                     {icon}
                 </div>
             </div>
@@ -126,22 +126,6 @@ function BinaryRow({ label, value }: { label: string; value: string }) {
                 {value}
             </code>
             <CopyButton value={value} label="Copy bits" />
-        </div>
-    );
-}
-
-function EmptyState({ addressError }: { addressError: boolean }) {
-    return (
-        <div className="flex min-h-[340px] flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 p-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-amber-600">
-                <Warning className="h-7 w-7" weight="duotone" />
-            </div>
-            <h3 className="mt-4 text-sm font-semibold text-ink">
-                {addressError ? 'Invalid IPv4 address' : 'Enter a subnet'}
-            </h3>
-            <p className="mt-1 max-w-sm text-sm leading-relaxed text-gray-600">
-                Use four decimal octets from 0 to 255, then choose a CIDR prefix from /0 to /32.
-            </p>
         </div>
     );
 }
@@ -237,9 +221,6 @@ function SubnetResults({ result }: { result: Ipv4SubnetCalculation }) {
                 <div className="mb-2 flex items-center justify-between gap-4">
                     <div>
                         <h2 className="text-sm font-semibold text-ink">Binary breakdown</h2>
-                        <p className="mt-1 text-xs text-gray-600">
-                            Octets are grouped for easier inspection.
-                        </p>
                     </div>
                 </div>
                 <BinaryRow label="Input IP" value={result.binary.inputAddress} />
@@ -340,9 +321,6 @@ export function Ipv4SubnetCalculator() {
                         <div className="space-y-5">
                             <div>
                                 <h2 className="text-sm font-semibold text-ink">Subnet input</h2>
-                                <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                                    Enter a host address, CIDR prefix, or subnet mask. Results update locally in your browser.
-                                </p>
                             </div>
 
                             <div className="space-y-2">
@@ -491,7 +469,7 @@ export function Ipv4SubnetCalculator() {
                         {result && !addressError ? (
                             <SubnetResults result={result} />
                         ) : (
-                            <EmptyState addressError={addressError} />
+                            <EmptyState>{addressError ? 'Invalid IPv4 address' : 'Enter a subnet'}</EmptyState>
                         )}
                     </div>
                 </div>
@@ -501,9 +479,6 @@ export function Ipv4SubnetCalculator() {
                 <div className="mb-4 flex items-center justify-between gap-4">
                     <div>
                         <h2 className="text-sm font-semibold text-ink">Common subnets</h2>
-                        <p className="mt-1 text-xs text-gray-600">
-                            Start from a familiar CIDR block and adjust from there.
-                        </p>
                     </div>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

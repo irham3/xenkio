@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { WarningCircle, FileCode, FileText } from '@phosphor-icons/react/dist/ssr';
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from 'motion/react';
-import { CopyButton, ClearButton } from '@/components/shared';
+import { CopyButton, ClearButton, EmptyState } from '@/components/shared';
 
 const URL_MODES = [
-    { id: 'encode', name: 'Encoder', description: 'Convert text to URL-encoded format' },
-    { id: 'decode', name: 'Decoder', description: 'Convert URL-encoded text back to standard text' }
+    { id: 'encode', name: 'Encoder' },
+    { id: 'decode', name: 'Decoder' }
 ] as const;
 
 export default function UrlEncoderClient() {
@@ -69,8 +69,6 @@ export default function UrlEncoderClient() {
         setError(null);
     };
 
-    const currentModeInfo = URL_MODES.find(m => m.id === mode);
-
     return (
         <div className="w-full">
             <div
@@ -102,7 +100,7 @@ export default function UrlEncoderClient() {
                         <div className="space-y-4">
                             <div className="flex items-baseline justify-between">
                                 <Label htmlFor="input-text" className="text-sm font-semibold text-ink">
-                                    {mode === 'encode' ? 'Text to Encode' : 'URL to Decode'}
+                                    {mode === 'encode' ? 'Text to encode' : 'URL to decode'}
                                 </Label>
                                 <span className="text-xs text-gray-600 font-medium tabular-nums">
                                     {input.length} chars
@@ -143,10 +141,6 @@ export default function UrlEncoderClient() {
                                 </Button>
                                 <ClearButton onClick={handleClear} disabled={!input} className="flex-1" />
                             </div>
-
-                            <p className="text-xs text-gray-600 leading-relaxed pt-2">
-                                {currentModeInfo?.description}
-                            </p>
                         </div>
                     </div>
 
@@ -154,7 +148,7 @@ export default function UrlEncoderClient() {
                         <div className="flex flex-col h-full">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-sm font-semibold text-ink">
-                                    {mode === 'encode' ? 'Encoded Output' : 'Decoded Text'}
+                                    {mode === 'encode' ? 'Encoded output' : 'Decoded text'}
                                 </h3>
                                 {output && !error && (
                                     <span className="text-xs text-gray-600 font-medium tabular-nums">
@@ -174,7 +168,7 @@ export default function UrlEncoderClient() {
                                         className={cn(
                                             "w-full h-full min-h-75 max-h-150 overflow-auto whitespace-pre-wrap p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300",
                                             error
-                                                ? "bg-red-50 border-red-200 text-red-600"
+                                                ? "bg-error-50 border-error-500/40 text-error-600"
                                                 : output
                                                     ? "bg-white border-gray-200 text-gray-700 font-mono"
                                                     : "bg-white/50 border-dashed border-gray-200 text-gray-600 is-empty"
@@ -182,26 +176,14 @@ export default function UrlEncoderClient() {
                                     >
                                         {error ? (
                                             <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
-                                                <WarningCircle className="w-10 h-10 text-red-400"  weight="duotone"/>
+                                                <WarningCircle className="w-10 h-10 text-error-500"  weight="duotone"/>
                                                 <p className="font-semibold text-sm">Decoding error</p>
-                                                <p className="text-xs opacity-80 text-center max-w-62.5">{error}</p>
+                                                <p className="text-xs text-center max-w-62.5">{error}</p>
                                             </div>
                                         ) : output ? (
                                             output
                                         ) : (
-                                            <div className="flex flex-col items-center justify-center h-full gap-3 py-8 opacity-50">
-                                                {mode === 'encode' ? (
-                                                    <FileCode className="w-10 h-10 text-gray-300"  weight="duotone"/>
-                                                ) : (
-                                                    <FileText className="w-10 h-10 text-gray-300"  weight="duotone"/>
-                                                )}
-                                                <p className="text-sm text-center">
-                                                    {mode === 'encode'
-                                                        ? 'Enter text and click Encode to see URL encoded output...'
-                                                        : 'Enter URL encoded text and click Decode...'
-                                                    }
-                                                </p>
-                                            </div>
+                                            <EmptyState className="h-full font-sans">Output appears here</EmptyState>
                                         )}
                                     </motion.div>
                                 </AnimatePresence>

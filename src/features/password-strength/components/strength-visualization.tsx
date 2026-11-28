@@ -8,11 +8,11 @@ interface StrengthVisualizationProps {
 
 export function StrengthVisualization({ strength }: StrengthVisualizationProps) {
     const levels = [
-        { label: 'Very Weak', bar: 'bg-red-600', badge: 'text-red-800 bg-red-100' },
-        { label: 'Weak', bar: 'bg-red-500', badge: 'text-red-700 bg-red-100' },
-        { label: 'Fair', bar: 'bg-orange-500', badge: 'text-orange-700 bg-orange-100' },
-        { label: 'Strong', bar: 'bg-yellow-500', badge: 'text-yellow-700 bg-yellow-100' },
-        { label: 'Very Strong', bar: 'bg-green-500', badge: 'text-green-700 bg-green-100' },
+        { label: 'Very weak', bar: 'bg-error-600', badge: 'text-error-600 bg-error-50' },
+        { label: 'Weak', bar: 'bg-error-500', badge: 'text-error-600 bg-error-50' },
+        { label: 'Fair', bar: 'bg-amber-500', badge: 'text-amber-700 bg-amber-100' },
+        { label: 'Strong', bar: 'bg-success-500', badge: 'text-success-700 bg-success-50' },
+        { label: 'Very strong', bar: 'bg-success-600', badge: 'text-success-700 bg-success-100' },
     ];
     const hasInput = strength.metrics.length > 0;
     const level = levels[strength.score];
@@ -26,7 +26,7 @@ export function StrengthVisualization({ strength }: StrengthVisualizationProps) 
                     "px-2 py-0.5 rounded-full text-xs font-semibold",
                     hasInput ? level.badge : "text-gray-600 bg-gray-100"
                 )}>
-                    {hasInput ? level.label : 'Enter Password'}
+                    {hasInput ? level.label : 'Enter a password'}
                 </span>
             </div>
 
@@ -43,7 +43,7 @@ export function StrengthVisualization({ strength }: StrengthVisualizationProps) 
             </div>
 
             <div className="text-xs text-gray-400 mt-2">
-                {strength.feedback.warning && <span className="text-red-500 font-medium block mb-1">{strength.feedback.warning}</span>}
+                {strength.feedback.warning && <span className="text-error-600 font-medium block mb-1">{strength.feedback.warning}</span>}
                 {strength.feedback.suggestions.length > 0 && (
                     <ul className="list-disc list-inside space-y-1">
                         {strength.feedback.suggestions.map((s, i) => (

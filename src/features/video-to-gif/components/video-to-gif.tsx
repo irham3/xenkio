@@ -193,7 +193,7 @@ export function VideoToGif() {
         try {
             const res = await convertToGif(video.file, settings, video.duration)
             setResult(res)
-            toast.success(`GIF created! ${formatSize(res.size)}`)
+            toast.success(`GIF created, ${formatSize(res.size)}`)
         } catch (err) {
             if (isCancelledError(err)) {
                 toast.info('Conversion cancelled.')
@@ -236,7 +236,7 @@ export function VideoToGif() {
                                     onClick={() => window.location.reload()}
                                     className="btn-secondary text-sm"
                                 >
-                                    Reload Page
+                                    Reload page
                                 </button>
                             </>
                         ) : (
@@ -279,20 +279,12 @@ export function VideoToGif() {
                 >
                     <input {...getInputProps()} id="video-upload" />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <div className={cn(
-                            'p-4 rounded-2xl transition-colors',
-                            'bg-primary-50'
-                        )}>
-                            <UploadSimple className={cn('w-8 h-8', 'text-primary-600')}  weight="duotone"/>
-                        </div>
+                        <UploadSimple className="w-8 h-8 text-primary"  weight="duotone"/>
                         <div className="space-y-1.5">
                             <p className="text-base font-semibold text-gray-700">
-                                {isDragActive ? 'Drop your video here' : 'Upload a Video'}
+                                {isDragActive ? 'Drop your video here' : 'Drop a video or click to browse'}
                             </p>
-                            <p className="text-sm text-gray-500">
-                                Drag & drop or click to browse · MP4, WebM, MOV, AVI, MKV
-                            </p>
-                            <p className="text-xs text-gray-600">Maximum file size: 500MB</p>
+                            <p className="text-sm text-gray-600">MP4, WebM, MOV, AVI or MKV, up to 500 MB</p>
                         </div>
                     </div>
                 </div>
@@ -446,7 +438,7 @@ export function VideoToGif() {
                         {/* FPS */}
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <label htmlFor="gif-fps" className="text-xs font-medium text-gray-600">Frame Rate</label>
+                                <label htmlFor="gif-fps" className="text-xs font-medium text-gray-600">Frame rate</label>
                                 <span className="text-xs font-mono text-gray-600">{settings.fps} fps</span>
                             </div>
                             <input
@@ -576,7 +568,7 @@ export function VideoToGif() {
                                 />
                             </div>
                             <p className="text-xs text-gray-500">
-                                Generating palette and encoding frames. This may take a moment for longer clips.
+                                Longer clips take more time
                             </p>
                         </div>
                     </div>
@@ -622,8 +614,8 @@ export function VideoToGif() {
                                     </span>
                                 )}
                                 {result.size >= video.size && (
-                                    <span className="text-accent-700 ml-1">
-                                        (GIFs are typically larger than compressed video)
+                                    <span className="text-amber-700 ml-1">
+                                        (GIFs are often larger than video)
                                     </span>
                                 )}
                             </p>

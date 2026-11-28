@@ -62,42 +62,20 @@ export default function FlexboxGeneratorPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">CSS flexbox properties</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">flex-direction</strong> | Defines the main axis
-                  direction. Use row for horizontal or column for vertical layouts. Reverse variants
-                  flip the order of items.
-                </p>
-                <p>
-                  <strong className="text-ink">justify-content</strong> | Aligns items along the
-                  main axis. Options include start, end, center, space-between, space-around, and
-                  space-evenly for distributing space.
-                </p>
-                <p>
-                  <strong className="text-ink">align-items</strong> | Aligns items along the cross
-                  axis. Stretch fills the container height, while center and baseline provide different
-                  vertical alignment options.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">How to use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Container controls</strong> | Adjust flex direction,
-                  wrapping, alignment, and gap on the left panel. The live preview updates instantly as
-                  you change settings.
-                </p>
-                <p>
-                  <strong className="text-ink">Item properties</strong> | Click any item in the
-                  preview to customize its individual flex-grow, flex-shrink, flex-basis, order, and
-                  align-self properties.
-                </p>
-              </div>
-            </div>
+          <div className="max-w-2xl space-y-3">
+            <h2 className="text-xl font-semibold text-ink">Flexbox axes</h2>
+            <dl className="space-y-2 text-sm leading-relaxed text-gray-600">
+              {[
+                ['flex-direction', 'sets the main axis; reverse values flip the item order.'],
+                ['justify-content', 'distributes items along the main axis.'],
+                ['align-items', 'aligns items on the cross axis.'],
+                ['align-content', 'spaces wrapped lines, so it has no effect with nowrap.'],
+              ].map(([term, desc]) => (
+                <div key={term}>
+                  <dt className="inline font-semibold text-ink">{term}</dt> <dd className="inline">{desc}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>

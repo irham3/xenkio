@@ -19,7 +19,7 @@ const FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
     { value: "avif", label: "AVIF" },
     { value: "bmp", label: "BMP" },
     { value: "ico", label: "ICO" },
-    { value: "svg", label: "SVG (Vector Trace)" },
+    { value: "svg", label: "SVG (vector trace)" },
     { value: "gif", label: "GIF" },
     { value: "tiff", label: "TIFF" },
 ]
@@ -40,12 +40,11 @@ export function ImageSettings({
     return (
         <div className="panel h-fit space-y-6 p-6 lg:sticky lg:top-24">
             <div>
-                <h2 className="text-lg font-semibold text-ink mb-1">Conversion Settings</h2>
-                <p className="text-sm text-gray-600">Configure your output format</p>
+                <h2 className="text-lg font-semibold text-ink mb-1">Conversion settings</h2>
             </div>
 
             <div className="space-y-2">
-                <Label htmlFor="convert-format">Target Format</Label>
+                <Label htmlFor="convert-format">Target format</Label>
                 <div className="relative">
                     <select
                         id="convert-format"
@@ -67,7 +66,7 @@ export function ImageSettings({
                 (options.targetFormat === 'jpeg' || options.targetFormat === 'webp' || options.targetFormat === 'avif' || options.targetFormat === 'gif' || options.targetFormat === 'svg') && (
                     <div className="space-y-4 pt-2">
                         <div className="flex justify-between">
-                            <Label htmlFor="convert-quality">{options.targetFormat === 'svg' ? 'Detail Level' : 'Quality'}</Label>
+                            <Label htmlFor="convert-quality">{options.targetFormat === 'svg' ? 'Detail level' : 'Quality'}</Label>
                             <span className="text-xs text-gray-600 font-medium">
                                 {Math.round(options.quality * 100)}%
                             </span>
@@ -82,20 +81,18 @@ export function ImageSettings({
                             onChange={(e) => onOptionsChange({ ...options, quality: parseFloat(e.target.value) })}
                             className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                         />
-                        <p className="text-xs text-gray-500">
-                            {options.targetFormat === 'svg'
-                                ? 'Higher detail increases color count for richer vectors.'
-                                : 'Lower quality reduces file size significantly.'}
-                        </p>
+                        {options.targetFormat === 'svg' && (
+                            <p className="text-xs text-gray-600">Higher detail uses more colors</p>
+                        )}
                     </div>
                 )
             }
 
             {(options.targetFormat === 'jpeg' || options.targetFormat === 'bmp' || options.targetFormat === 'gif') && (
-                <p className="text-xs text-gray-600">Transparent areas are filled with white.</p>
+                <p className="text-xs text-gray-600">Transparent areas are filled with white</p>
             )}
             {options.targetFormat === 'ico' && (
-                <p className="text-xs text-gray-600">Images larger than 256px are scaled down to fit.</p>
+                <p className="text-xs text-gray-600">Images larger than 256px are scaled down to fit</p>
             )}
 
             <div className="pt-4 space-y-3">
@@ -112,7 +109,7 @@ export function ImageSettings({
                     ) : (
                         <>
                             <ArrowsClockwise className="mr-2 h-4 w-4"  weight="duotone"/>
-                            Convert Images
+                            Convert images
                         </>
                     )}
                 </Button>
@@ -123,7 +120,7 @@ export function ImageSettings({
                     onClick={onReset}
                     disabled={!hasImages && !isProcessing}
                 >
-                    Reset All
+                    Reset all
                 </Button>
             </div>
         </div >

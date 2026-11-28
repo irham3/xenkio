@@ -14,14 +14,14 @@ const DIRECTIONS: { value: TriangleDirection; label: string }[] = [
   { value: 'right', label: 'Right' },
   { value: 'bottom', label: 'Bottom' },
   { value: 'left', label: 'Left' },
-  { value: 'top-left', label: 'Top Left' },
-  { value: 'top-right', label: 'Top Right' },
-  { value: 'bottom-left', label: 'Bottom Left' },
-  { value: 'bottom-right', label: 'Bottom Right' },
+  { value: 'top-left', label: 'Top left' },
+  { value: 'top-right', label: 'Top right' },
+  { value: 'bottom-left', label: 'Bottom left' },
+  { value: 'bottom-right', label: 'Bottom right' },
 ];
 
 const PRESET_COLORS = [
-  '#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6',
+  '#0278B8', '#ec4899', '#f59e0b', '#10b981', '#3b82f6',
   '#ef4444', '#8b5cf6', '#14b8a6', '#f97316', '#64748b',
 ];
 
@@ -34,7 +34,7 @@ const DEFAULT_STATE: TriangleShape = {
   direction: 'top',
   width: 100,
   height: 100,
-  color: '#6366f1',
+  color: '#0278B8',
 };
 
 export function CssTriangleTool() {
@@ -53,7 +53,7 @@ export function CssTriangleTool() {
     try {
       await navigator.clipboard.writeText(cssString);
       setCopied(true);
-      toast.success('CSS copied to clipboard!');
+      toast.success('CSS copied');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy CSS');
@@ -211,7 +211,7 @@ export function CssTriangleTool() {
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
-                    {copied ? 'Copied!' : 'Copy CSS'}
+                    {copied ? 'Copied' : 'Copy CSS'}
                   </Button>
                 </div>
                 <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
@@ -247,7 +247,7 @@ export function CssTriangleTool() {
                           direction: value,
                           width: 24,
                           height: 24,
-                          color: state.direction === value ? '#6366f1' : '#9ca3af',
+                          color: state.direction === value ? '#0278B8' : '#9ca3af',
                         })}
                       />
                       <div className="absolute inset-x-0 bottom-0 px-1 py-0.5">
@@ -267,9 +267,7 @@ export function CssTriangleTool() {
               <div className="space-y-2 pt-4 border-t border-gray-200">
                 <Label className="text-sm font-semibold text-ink">How it works</Label>
                 <p className="text-xs text-gray-600 leading-relaxed">
-                  CSS triangles are created using the border trick: an element with zero width and height, where
-                  one border is colored and the adjacent borders are transparent. The colored border forms the
-                  triangle shape, and the size is controlled by the border widths.
+                  A zero-size element with one colored border and transparent adjacent borders forms the triangle.
                 </p>
               </div>
             </div>

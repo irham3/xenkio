@@ -64,33 +64,10 @@ export default function TextAffixerPage() {
 
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Line Affixing</h2>
-              <div className="space-y-3 text-sm leading-relaxed text-gray-600">
-                <p>
-                  <strong className="font-semibold text-ink">Each Line</strong> | Add the same prefix,
-                  suffix, or both to every line while preserving the original line order.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Skip Empty Lines</strong> | Keep blank
-                  separators untouched when formatting lists, logs, or plain text blocks.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Whole Text Wrapping</h2>
-              <div className="space-y-3 text-sm leading-relaxed text-gray-600">
-                <p>
-                  <strong className="font-semibold text-ink">Whole Text</strong> | Add one prefix and
-                  one suffix around the entire input for quotes, wrappers, or templates.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Instant Output</strong> | Process text in
-                  your browser and copy the result without sending content to a server.
-                </p>
-              </div>
-            </div>
+          <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">How lines are counted</h2>
+            <p>With skip empty lines on, lines that hold only spaces stay unchanged.</p>
+            <p>A line break at the very end of the input does not count as an extra line.</p>
           </div>
         </div>
       </section>

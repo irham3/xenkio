@@ -65,44 +65,6 @@ export default function ColorBlindnessPage() {
       <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <ColorBlindnessClient />
       </section>
-
-      {/* SEO Content */}
-      <section>
-        <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">Red-green color blindness</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Protanopia &amp; protanomaly</strong> | Affects
-                  perception of red light. People with protanopia cannot see red at all, while
-                  protanomaly causes reduced red sensitivity. Affects roughly 1% of men.
-                </p>
-                <p>
-                  <strong className="text-ink">Deuteranopia &amp; deuteranomaly</strong> |
-                  Affects perception of green light. Deuteranomaly is the most common form of color
-                  blindness, affecting about 5% of men worldwide.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">Blue &amp; total color blindness</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Tritanopia &amp; tritanomaly</strong> | Affects
-                  blue-yellow perception. Much rarer than red-green deficiency, affecting about
-                  0.003–0.01% of the population regardless of gender.
-                </p>
-                <p>
-                  <strong className="text-ink">Achromatopsia &amp; achromatomaly</strong> |
-                  Complete or partial inability to see color. Very rare conditions where the world
-                  appears in shades of gray or heavily desaturated.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

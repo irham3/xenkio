@@ -18,9 +18,9 @@ export function MicrophoneControl({
     if (!isSupported) {
         return (
             <div className="rounded-xl border border-error-500/40 bg-error-50 p-5 text-center text-error-600">
-                <p className="font-medium">Browser Not Supported</p>
+                <p className="font-medium">Browser not supported</p>
                 <p className="text-sm mt-1">
-                    Speech recognition is not supported in this browser. Please try Chrome, Edge, or Safari.
+                    Speech recognition needs Chrome, Edge or Safari
                 </p>
             </div>
         );
@@ -44,16 +44,9 @@ export function MicrophoneControl({
                 )}
             </Button>
 
-            <div className="space-y-1 text-center">
-                <p role="status" className="text-lg font-semibold text-ink">
-                    {isListening ? "Listening..." : "Tap to speak"}
-                </p>
-                <p className="mx-auto max-w-xs text-sm text-gray-600">
-                    {isListening
-                        ? "Speak clearly into your microphone"
-                        : "Click the microphone button to start dictation"}
-                </p>
-            </div>
+            <p role="status" className="text-lg font-semibold text-ink">
+                {isListening ? "Listening..." : "Tap to speak"}
+            </p>
         </div>
     );
 }

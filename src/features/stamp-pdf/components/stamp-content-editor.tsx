@@ -166,7 +166,7 @@ function ChecklistEditor({ stamp, onUpdate }: StampContentEditorProps) {
                             type="button"
                             aria-label={`Remove "${item.text}"`}
                             onClick={() => removeItem(item.id)}
-                            className="flex size-11 shrink-0 items-center justify-center text-gray-600 transition-colors hover:text-red-600"
+                            className="flex size-11 shrink-0 items-center justify-center text-gray-600 transition-colors hover:text-error-600"
                         >
                             <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                         </button>
@@ -195,7 +195,7 @@ function NotesEditor({ stamp, onUpdate }: StampContentEditorProps) {
                 <textarea
                     value={stamp.notes || ''}
                     onChange={(e) => onUpdate(stamp.id, { notes: e.target.value })}
-                    placeholder="Write your notes here..."
+                    placeholder="Write your notes..."
                     className="field h-24 resize-none text-sm"
                 />
                 </label>

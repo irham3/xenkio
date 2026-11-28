@@ -63,18 +63,18 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                 </Button>
                             </div>
 
-                            <div className="aspect-square relative rounded-2xl bg-gray-50 border border-gray-200 flex items-center justify-center overflow-hidden group">
+                            <div className="aspect-square relative rounded-2xl bg-gray-50 border border-gray-200 flex items-center justify-center overflow-hidden">
                                 <Image
                                     src={result.dataUrl}
                                     alt={`Preview of ${result.fileName}`}
                                     fill
                                     unoptimized
-                                    className="object-contain p-4 transition-transform duration-500"/>
+                                    className="object-contain p-4"/>
                             </div>
 
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-3">
-                                    <span className="text-gray-600">File Name</span>
+                                    <span className="text-gray-600">File name</span>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <span className="font-semibold text-ink truncate max-w-[150px] cursor-help">
@@ -111,9 +111,9 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
                                         <CodeSimple weight="duotone" className="w-4 h-4 text-primary-500" />
-                                        Encoded Output
+                                        Encoded output
                                     </h2>
-                                    <span className="text-[10px] sm:text-xs font-medium font-mono text-gray-700 bg-washi-deep px-2.5 py-1 rounded-full w-fit">
+                                    <span className="text-xs font-medium font-mono text-gray-700 bg-washi-deep px-2.5 py-1 rounded-full w-fit">
                                         {result.base64.length.toLocaleString()} characters
                                     </span>
                                 </div>
@@ -123,7 +123,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                 <Tabs defaultValue="data-url" className="w-full h-full flex flex-col">
                                     <TabsList className="grid w-full grid-cols-4 mb-6">
                                         <TabsTrigger value="data-url" className="cursor-pointer px-1 text-xs sm:text-sm">Data URL</TabsTrigger>
-                                        <TabsTrigger value="raw" className="cursor-pointer px-1 text-xs sm:text-sm">Raw String</TabsTrigger>
+                                        <TabsTrigger value="raw" className="cursor-pointer px-1 text-xs sm:text-sm">Raw string</TabsTrigger>
                                         <TabsTrigger value="html" className="cursor-pointer px-1 text-xs sm:text-sm">HTML img</TabsTrigger>
                                         <TabsTrigger value="css" className="cursor-pointer px-1 text-xs sm:text-sm">CSS bg</TabsTrigger>
                                     </TabsList>
@@ -142,7 +142,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                                         )}
                                                     >
                                                         {copied === type ? <Check weight="duotone" className="w-4 h-4 mr-2" /> : <Copy weight="duotone" className="w-4 h-4 mr-2" />}
-                                                        {copied === type ? 'Copied!' : 'Copy Snippet'}
+                                                        {copied === type ? 'Copied' : 'Copy snippet'}
                                                     </Button>
                                                 </div>
 

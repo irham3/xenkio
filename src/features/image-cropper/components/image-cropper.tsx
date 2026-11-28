@@ -54,15 +54,15 @@ function centerAspectCrop(
 }
 
 const ASPECTS = [
-    { value: 0, label: 'Free / Custom', icon: CropIcon },
+    { value: 0, label: 'Free / custom', icon: CropIcon },
     { value: 1, label: 'Square (1:1)', icon: Square },
-    { value: 4 / 5, label: 'Instagram Portrait (4:5)', icon: DeviceMobile },
-    { value: 1.91 / 1, label: 'Instagram Landscape (1.91:1)', icon: Monitor },
+    { value: 4 / 5, label: 'Instagram portrait (4:5)', icon: DeviceMobile },
+    { value: 1.91 / 1, label: 'Instagram landscape (1.91:1)', icon: Monitor },
     { value: 16 / 9, label: 'Landscape (16:9)', icon: Monitor },
     { value: 4 / 3, label: 'Standard (4:3)', icon: Monitor },
     { value: 9 / 16, label: 'Portrait (9:16)', icon: DeviceMobile },
     { value: 3 / 4, label: 'Portrait (3:4)', icon: DeviceMobile },
-    { value: 2 / 1, label: 'Twitter Header (2:1)', icon: Monitor },
+    { value: 2 / 1, label: 'Twitter header (2:1)', icon: Monitor },
 ];
 
 export default function ImageCropper() {
@@ -163,7 +163,7 @@ export default function ImageCropper() {
                 scale,
                 rotate,
             );
-            toast.success('Image downloaded successfully!');
+            toast.success('Image downloaded');
         } catch (e) {
             console.error(e);
             toast.error('Error downloading crop');
@@ -204,26 +204,18 @@ export default function ImageCropper() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <div className={cn(
-                            "w-20 h-20 rounded-2xl flex items-center justify-center transition",
-                            "bg-primary-50"
-                        )}>
-                            <UploadSimple className={cn(
-                                "w-10 h-10 transition-colors",
-                                "text-primary-600"
-                            )}  weight="duotone"/>
-                        </div>
+                        <UploadSimple className="h-8 w-8 text-primary" weight="duotone" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? "Drop your image here" : "Select an image to crop"}
                             </p>
                             <p className="text-gray-600">
-                                or drag and drop image file here
+                                PNG, JPG or WebP
                             </p>
                         </div>
                         <Button size="lg" className="pointer-events-none">
                             <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Select Image
+                            Select image
                         </Button>
                     </div>
                 </div>
@@ -310,7 +302,7 @@ export default function ImageCropper() {
                 <div className="space-y-4">
                     {/* Aspect Ratio */}
                     <div className="space-y-2">
-                        <Label htmlFor="crop-aspect" className="text-xs font-semibold text-gray-600">Aspect Ratio</Label>
+                        <Label htmlFor="crop-aspect" className="text-xs font-semibold text-gray-600">Aspect ratio</Label>
                         <Select value={aspect?.toString() || "0"} onValueChange={handleAspectChange}>
                             <SelectTrigger id="crop-aspect" className="w-full cursor-pointer">
                                 <SelectValue placeholder="Select ratio" />
@@ -381,7 +373,7 @@ export default function ImageCropper() {
                         className="w-full cursor-pointer"
                     >
                         <DownloadSimple className="w-5 h-5 mr-2"  weight="duotone"/>
-                        Download Crop
+                        Download crop
                     </Button>
                 </div>
             </div>

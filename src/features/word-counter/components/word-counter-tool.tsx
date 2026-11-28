@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo, useDeferredValue } from 'react';
 import { Copy, Check, Trash, Clock, ChartBar } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { computeStats, computeTopWords } from '../lib/text-stats';
 
 export function WordCounterTool() {
@@ -91,7 +92,7 @@ export function WordCounterTool() {
             </div>
           </dl>
           <p className="text-xs text-gray-600">
-            Based on average reading speed of 200 wpm and speaking speed of 130 wpm.
+            Based on 200 wpm reading and 130 wpm speaking
           </p>
         </div>
 
@@ -101,9 +102,7 @@ export function WordCounterTool() {
             Top keywords
           </h2>
           {topWords.length === 0 ? (
-            <p className="py-4 text-center text-sm text-gray-600">
-              Start typing to see keyword density
-            </p>
+            <EmptyState>Keyword density appears here</EmptyState>
           ) : (
             <div className="space-y-2">
               {topWords.map((item) => (

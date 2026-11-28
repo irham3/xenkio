@@ -256,7 +256,7 @@ export function TeleprompterDisplay({
                     className="px-4 text-center text-xs py-1.5 flex-shrink-0 font-semibold"
                     style={{ backgroundColor: `${config.textColor}18`, color: `${config.textColor}cc` }}
                 >
-                    Mirror mode: text appears reversed. Read it through a mirror or beam splitter glass.
+                    Mirror mode: read through a mirror or beam splitter
                 </div>
             )}
 

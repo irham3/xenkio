@@ -117,32 +117,12 @@ export function FaceAnonymizer() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary-50">
-                            <UserFocus
-                                className={cn(
-                                    'w-10 h-10 transition-colors',
-                                    isDragActive ? 'text-primary-600' : 'text-primary-500',
-                                )}
-                             weight="duotone"/>
-                        </div>
+                        <UserFocus className="h-8 w-8 text-primary" weight="duotone" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
-                                {isDragActive ? 'Drop your image here' : 'Select Image'}
+                                {isDragActive ? 'Drop your image here' : 'Select an image'}
                             </p>
-                            <p className="text-sm text-gray-600 max-w-xs mx-auto">
-                                Faces are detected automatically. Blur or pixelate all faces or only
-                                the ones you pick.
-                            </p>
-                            <div className="flex flex-wrap justify-center gap-2 pt-2">
-                                {['JPG', 'PNG', 'WebP'].map((fmt) => (
-                                    <span
-                                        key={fmt}
-                                        className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded"
-                                    >
-                                        {fmt}
-                                    </span>
-                                ))}
-                            </div>
+                            <p className="text-sm text-gray-600">JPG, PNG or WebP, up to 15 MB</p>
                         </div>
                         <Button
                             size="lg"
@@ -150,23 +130,10 @@ export function FaceAnonymizer() {
                             type="button"
                         >
                             <UploadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Choose Image
+                            Choose image
                         </Button>
                     </div>
                 </div>
-
-                <ul className="grid gap-4 sm:grid-cols-3">
-                    {[
-                        ['Auto Detection', 'Faces are found instantly using AI — no manual marking needed.'],
-                        ['Blur or Pixelate', 'Choose your preferred anonymization style and set the strength.'],
-                        ['100% Private', 'Everything runs in your browser — no image ever leaves your device.'],
-                    ].map(([title, desc]) => (
-                        <li key={title} className="border-t border-dashed border-gray-300 pt-3">
-                            <h2 className="font-semibold text-ink">{title}</h2>
-                            <p className="text-sm text-gray-600 mt-1">{desc}</p>
-                        </li>
-                    ))}
-                </ul>
             </div>
         );
     }
@@ -185,7 +152,7 @@ export function FaceAnonymizer() {
             <div className="panel flex flex-wrap items-center justify-between gap-4 px-4 py-2">
                 <div className="flex items-center gap-3">
                     {status.isDetecting ? (
-                        <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent-100 text-accent-700 text-xs font-medium">
+                        <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">
                             <CircleNotch className="w-3 h-3 animate-spin"  weight="duotone"/>
                             Detecting…
                         </span>
@@ -201,7 +168,7 @@ export function FaceAnonymizer() {
                 </div>
                 <Button variant="ghost" size="sm" className="text-gray-600" onClick={reset}>
                     <ArrowCounterClockwise className="w-4 h-4 mr-1.5"  weight="duotone"/>
-                    New Image
+                    New image
                 </Button>
             </div>
 
@@ -212,8 +179,8 @@ export function FaceAnonymizer() {
                         <span className="text-sm font-medium text-gray-600">Preview</span>
                         <span className="text-xs text-gray-600">
                             {applyTo === 'selected' && faces.length > 0
-                                ? 'Click a face box to select / deselect. Drag to add a missed face.'
-                                : 'Drag on the image to cover a face that was missed.'}
+                                ? 'Click a face to toggle it, drag to add a missed one'
+                                : 'Drag over a missed face to cover it'}
                         </span>
                     </div>
                     <div className="p-4 flex items-center justify-center bg-washi min-h-75">
@@ -289,7 +256,7 @@ export function FaceAnonymizer() {
                                         >
                                             <span
                                                 className={cn(
-                                                    'absolute -top-5 left-0 text-[10px] font-semibold px-1 rounded leading-none py-0.5',
+                                                    'absolute -top-5 left-0 text-xs font-semibold px-1 rounded leading-none py-0.5',
                                                     isActive
                                                         ? 'bg-primary-500 text-white'
                                                         : 'bg-gray-400 text-white',
@@ -357,11 +324,11 @@ export function FaceAnonymizer() {
 
                     {/* Apply to */}
                     <div className="panel p-4 space-y-3">
-                        <p className="text-sm font-semibold text-ink">Apply To</p>
+                        <p className="text-sm font-semibold text-ink">Apply to</p>
                         <div className="grid grid-cols-2 gap-2">
                             {(
                                 [
-                                    { value: 'all', label: 'All Faces' },
+                                    { value: 'all', label: 'All faces' },
                                     { value: 'selected', label: 'Selected' },
                                 ] as { value: ApplyMode; label: string }[]
                             ).map(({ value, label }) => (
@@ -395,11 +362,6 @@ export function FaceAnonymizer() {
                                     Deselect all
                                 </button>
                             </div>
-                        )}
-                        {applyTo === 'selected' && (
-                            <p className="text-xs text-gray-600">
-                                Click a face box in the preview to toggle.
-                            </p>
                         )}
                     </div>
 

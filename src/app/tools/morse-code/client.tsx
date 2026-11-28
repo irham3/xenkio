@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowsLeftRight, FileCode, FileText, Play, Stop, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
-import { CopyButton, ClearButton } from '@/components/shared';
+import { CopyButton, ClearButton, EmptyState } from '@/components/shared';
 
 // shortcut: all tones are scheduled up front, so very long messages are not playable.
 const MAX_PLAYABLE_LENGTH = 3000;
@@ -17,7 +17,6 @@ export default function MorseCodeClient() {
   const { isPlaying, play, stop } = useMorsePlayer();
   const morse = !result || result.error ? '' : options.mode === 'encode' ? result.output : options.input;
 
-  const currentMode = MORSE_MODES.find(m => m.id === options.mode);
 
   return (
     <div className="w-full">
@@ -63,8 +62,8 @@ export default function MorseCodeClient() {
               updateOption('input', e.target.value);
             }}
             placeholder={options.mode === 'encode'
-              ? "Type or paste text to encode..."
-              : "Paste Morse code to decode (e.g. .... . .-.. .-.. --- / .-- --- .-. .-.. -..)..."
+              ? "Type or paste text"
+              : "e.g. .... . .-.. .-.. --- / .-- --- .-. .-.. -.."
             }
             className="field min-h-56 flex-1 resize-none font-mono text-sm leading-relaxed"
           />
@@ -92,9 +91,6 @@ export default function MorseCodeClient() {
             />
           </div>
 
-          <p className="text-sm text-gray-600">
-            {currentMode?.description}
-          </p>
         </div>
 
         {/* Output */}
@@ -148,12 +144,7 @@ export default function MorseCodeClient() {
                 ) : result?.output ? (
                   result.output
                 ) : (
-                  <p className="font-sans text-gray-500">
-                    {options.mode === 'encode'
-                      ? 'Enter text to see Morse code output...'
-                      : 'Enter Morse code to see decoded text...'
-                    }
-                  </p>
+                  <EmptyState className="h-full font-sans">Output appears here</EmptyState>
                 )}
               </motion.div>
             </AnimatePresence>

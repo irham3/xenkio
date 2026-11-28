@@ -147,7 +147,7 @@ export function BoxOverlay({
                         type="button"
                         aria-label={`Remove ${label}`}
                         title="Remove"
-                        className="absolute -right-3 -top-3 z-20 rounded-full border border-gray-300 bg-white p-1.5 shadow-medium transition-colors after:absolute after:-inset-2 hover:bg-red-50 hover:text-red-600"
+                        className="absolute -right-3 -top-3 z-20 rounded-full border border-gray-300 bg-white p-1.5 shadow-medium transition-colors after:absolute after:-inset-2 hover:bg-error-50 hover:text-error-600"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={onRemove}
                     >

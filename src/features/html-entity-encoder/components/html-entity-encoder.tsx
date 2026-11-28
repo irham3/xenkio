@@ -5,8 +5,9 @@ import { useHtmlEntityEncoder } from '../hooks/use-html-entity-encoder';
 import { SAMPLE_HTML } from '../constants';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, CodeSimple, FileCode, CornersIn, ArrowCounterClockwise, DownloadSimple, ArrowDown } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, CodeSimple, CornersIn, ArrowCounterClockwise, DownloadSimple, ArrowDown } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { toast } from 'sonner';
 
 export function HtmlEntityEncoder() {
@@ -82,7 +83,7 @@ export function HtmlEntityEncoder() {
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between">
                   <Label htmlFor="html-input" className="text-sm font-semibold text-ink">
-                    {activeTab === 'encode' ? 'HTML Input' : 'Encoded Input'}
+                    {activeTab === 'encode' ? 'HTML input' : 'Encoded input'}
                   </Label>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-400 font-medium tabular-nums">
@@ -93,7 +94,7 @@ export function HtmlEntityEncoder() {
                       className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                     >
                       <ArrowDown className="w-3 h-3" weight="bold"/>
-                      Load Sample
+                      Load sample
                     </button>
                   </div>
                 </div>
@@ -119,7 +120,7 @@ export function HtmlEntityEncoder() {
                     Also encode non-ASCII characters
                   </label>
                 ) : (
-                  <span className="text-sm text-gray-500">All named and numeric entities are decoded.</span>
+                  <span className="text-sm text-gray-500">All named and numeric entities are decoded</span>
                 )}
                 <Button
                   variant="outline"
@@ -139,17 +140,15 @@ export function HtmlEntityEncoder() {
             <div className="flex flex-col h-full">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-ink">
-                  {activeTab === 'encode' ? 'Encoded Output' : 'Decoded Output'}
+                  {activeTab === 'encode' ? 'Encoded output' : 'Decoded output'}
                 </h3>
                 <div className="flex items-center gap-2">
                   {stats && (
                     <span className={cn(
                       "text-xs font-medium px-2 py-0.5 rounded-full",
-                      stats.sizeDiff > 0
-                        ? "text-amber-600 bg-amber-50"
-                        : stats.sizeDiff < 0
-                          ? "text-success-600 bg-success-50"
-                          : "text-gray-600 bg-gray-100"
+                      stats.sizeDiff < 0
+                        ? "text-success-700 bg-success-50"
+                        : "text-gray-600 bg-gray-100"
                     )}>
                       {stats.sizeDiff > 0 ? '+' : ''}{stats.sizeDiff.toLocaleString()} chars
                     </span>
@@ -165,10 +164,7 @@ export function HtmlEntityEncoder() {
                     : "bg-white/50 border-dashed border-gray-200 text-gray-400"
                 )}>
                   {output || (
-                    <div className="flex flex-col items-center justify-center h-full gap-2 opacity-50">
-                      <FileCode className="w-8 h-8 text-gray-300"  weight="duotone"/>
-                      <p className="font-sans">Paste text to {activeTab === 'encode' ? 'encode' : 'decode'} it...</p>
-                    </div>
+                    <EmptyState className="h-full font-sans">Paste text to {activeTab === 'encode' ? 'encode' : 'decode'} it</EmptyState>
                   )}
                 </div>
 
@@ -217,7 +213,7 @@ export function HtmlEntityEncoder() {
                       <p className="text-sm font-semibold text-gray-700">{stats.entitiesCount}</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-xs text-gray-400 font-medium mb-1">Size Diff</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Size diff</p>
                       <p className="text-sm font-semibold text-gray-700">{stats.sizeDiff > 0 ? '+' : ''}{stats.sizeDiff}</p>
                     </div>
                   </div>

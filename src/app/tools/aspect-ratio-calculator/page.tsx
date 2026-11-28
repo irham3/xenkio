@@ -75,42 +75,19 @@ export default function AspectRatioCalculatorPage() {
                 <AspectRatioCalculatorClient />
             </section>
 
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                How Aspect Ratios Work
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    An aspect ratio describes the proportional relationship between
-                                    width and height. A 1920 x 1080 video reduces to 16:9 because
-                                    both numbers can be divided by 120.
-                                </p>
-                                <p>
-                                    To resize without distortion, keep the same ratio. If the width
-                                    changes, height is calculated as width divided by the ratio.
-                                    If height changes, width is calculated as height multiplied by
-                                    the ratio.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Common Uses
-                            </h2>
-                            <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600 leading-relaxed">
-                                <li>Resize images for thumbnails, banners, and blog graphics</li>
-                                <li>Plan video exports for YouTube, Reels, Shorts, and Stories</li>
-                                <li>Keep UI mockups, cards, and media containers proportional</li>
-                                <li>Generate CSS aspect-ratio values for responsive layouts</li>
-                                <li>Find the closest common ratio for custom dimensions</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">How the ratio works</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>The ratio is width and height divided by their largest common divisor, so 1920 x 1080 becomes 16:9.</li>
+                <li>New height is the new width divided by the ratio, and new width is the new height multiplied by it.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
         </div>
     );
 }

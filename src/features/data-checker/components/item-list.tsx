@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import type { DataRow, RowStatus } from '../types';
 import { CheckCircle, XCircle, CircleDashed, MagnifyingGlass, Clock } from '@phosphor-icons/react/dist/ssr';
 
@@ -17,9 +18,9 @@ const WINDOW_SIZE = 200;
 function StatusDot({ status }: { status: RowStatus }) {
     switch (status) {
         case 'valid':
-            return <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0"  weight="duotone"/>;
+            return <CheckCircle className="w-4 h-4 text-success-600 shrink-0"  weight="duotone"/>;
         case 'invalid':
-            return <XCircle className="w-4 h-4 text-red-500 shrink-0"  weight="duotone"/>;
+            return <XCircle className="w-4 h-4 text-error-600 shrink-0"  weight="duotone"/>;
         default:
             return <CircleDashed className="w-4 h-4 text-gray-300 shrink-0"  weight="duotone"/>;
     }
@@ -98,8 +99,8 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     row.originalIndex === currentIndex
                                         ? "bg-primary-50 border-primary-200 shadow-sm ring-1 ring-primary-100"
                                         : "bg-white/50 border-transparent hover:border-gray-200 hover:bg-white",
-                                    row.status === 'valid' && row.originalIndex !== currentIndex && "bg-emerald-50/20 border-emerald-100/50",
-                                    row.status === 'invalid' && row.originalIndex !== currentIndex && "bg-red-50/20 border-red-100/50",
+                                    row.status === 'valid' && row.originalIndex !== currentIndex && "bg-success-50/20 border-success-100/50",
+                                    row.status === 'invalid' && row.originalIndex !== currentIndex && "bg-error-50/20 border-error-50/50",
                                 )}
                             >
                                 {/* Active Indicator */}
@@ -123,12 +124,12 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 {/* Time indicator subtle dot */}
                                 {(row.timeSpentMs || 0) > 15000 && (
                                     <span title="Took a long time" className="flex items-center shrink-0">
-                                        <Clock className="w-3 h-3 text-red-300"  weight="duotone"/>
+                                        <Clock className="w-3 h-3 text-error-500/50"  weight="duotone"/>
                                     </span>
                                 )}
 
                                 {row.comment && (
-                                    <span title={row.comment} className="text-xs px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full font-semibold shrink-0 shadow-sm border border-red-200">
+                                    <span title={row.comment} className="text-xs px-1.5 py-0.5 bg-error-50 text-error-600 rounded-full font-semibold shrink-0 shadow-sm border border-error-500/30">
                                         !
                                     </span>
                                 )}
@@ -138,16 +139,16 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                             <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto flex items-center gap-1 bg-white/90 px-1 py-1 rounded-xl shadow-sm border border-gray-100 transition">
                                 <button
                                     onClick={() => onSetRowStatus(row.id, 'valid')}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full text-emerald-600 hover:bg-emerald-50"
-                                    title="Mark Valid"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full text-success-700 hover:bg-success-50"
+                                    title="Mark valid"
                                     aria-label={`Mark item ${row.originalIndex + 1} valid`}
                                 >
                                     <CheckCircle className="w-4 h-4"  weight="duotone"/>
                                 </button>
                                 <button
                                     onClick={() => onSetRowStatus(row.id, 'invalid', 'Quick Reject')}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full text-red-600 hover:bg-red-50"
-                                    title="Mark Invalid"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full text-error-600 hover:bg-error-50"
+                                    title="Mark invalid"
                                     aria-label={`Mark item ${row.originalIndex + 1} invalid`}
                                 >
                                     <XCircle className="w-4 h-4"  weight="duotone"/>
@@ -156,14 +157,12 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                         </div>
                     ))
                 ) : (
-                    <div className="py-8 text-center bg-gray-50/50 rounded-xl border border-dashed border-gray-200">
-                        <p className="text-xs text-gray-400">No items found</p>
-                    </div>
+                    <EmptyState>No items found</EmptyState>
                 )}
             </div>
             {filteredRows.length > WINDOW_SIZE && (
                 <p className="text-xs text-gray-500">
-                    Showing {windowStart + 1} to {windowStart + visibleRows.length} of {filteredRows.length}. Search to narrow the list.
+                    Showing {windowStart + 1} to {windowStart + visibleRows.length} of {filteredRows.length}, search to narrow
                 </p>
             )}
         </div>

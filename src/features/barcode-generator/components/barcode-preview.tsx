@@ -94,11 +94,8 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
                 {error && (
                     <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-washi text-error-600 p-4 text-center">
                         <WarningCircle className="w-8 h-8 mb-2"  weight="duotone"/>
-                        <p className="font-medium text-lg">Invalid Data</p>
+                        <p className="font-medium text-lg">Invalid data</p>
                         <p className="text-sm">{error}</p>
-                        <p className="text-xs text-gray-500 mt-2 max-w-xs">
-                            Please check the input value according to the {config.format} format.
-                        </p>
                     </div>
                 )}
                 <svg ref={svgRef} className="max-w-full h-auto" role="img" aria-label={`${config.format} barcode for ${value}`} />
@@ -124,10 +121,6 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
                     Download PNG
                 </Button>
             </div>
-
-            <p className="text-xs text-gray-600 text-center px-4">
-                Looking for custom formats? Try changing the &quot;Format&quot; option in the configuration panel.
-            </p>
         </div>
     );
 }

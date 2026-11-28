@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Info, CaretDown, CaretUp, ChartBar } from '@phosphor-icons/react/dist/ssr';
+import { Info, CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { analyzeCode, type ComplexityResult } from '../lib/analyze';
 import type { Complexity, ComplexityClass } from '../lib/growth';
@@ -20,8 +20,8 @@ interface ComplexityEntry {
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const COMPLEXITY_TABLE: ComplexityEntry[] = [
-    { notation: 'O(1)', name: 'Constant', example: 'Array access, hash lookup', color: 'bg-green-100 text-green-800', rating: 'Excellent' },
-    { notation: 'O(log n)', name: 'Logarithmic', example: 'Binary search, balanced BST', color: 'bg-emerald-100 text-emerald-800', rating: 'Good' },
+    { notation: 'O(1)', name: 'Constant', example: 'Array access, hash lookup', color: 'bg-success-100 text-success-700', rating: 'Excellent' },
+    { notation: 'O(log n)', name: 'Logarithmic', example: 'Binary search, balanced BST', color: 'bg-success-50 text-success-700', rating: 'Good' },
     { notation: 'O(n)', name: 'Linear', example: 'Linear search, single loop', color: 'bg-primary-100 text-primary-800', rating: 'Fair' },
     { notation: 'O(n log n)', name: 'Linearithmic', example: 'Merge sort, heap sort', color: 'bg-yellow-100 text-yellow-800', rating: 'Acceptable' },
     { notation: 'O(n²)', name: 'Quadratic', example: 'Bubble sort, nested loops', color: 'bg-orange-100 text-orange-800', rating: 'Poor' },
@@ -57,8 +57,8 @@ const BAR_WIDTHS: Record<Complexity['tier'], string> = {
 };
 
 const BAR_COLORS: Record<Complexity['tier'], string> = {
-    'O(1)': 'bg-green-500',
-    'O(log n)': 'bg-emerald-500',
+    'O(1)': 'bg-success-500',
+    'O(log n)': 'bg-success-600',
     'O(n)': 'bg-primary-500',
     'O(n log n)': 'bg-yellow-400',
     'O(n²)': 'bg-orange-500',
@@ -111,10 +111,7 @@ export function TimeComplexityCalculator() {
         <div className="space-y-6">
             {/* Quick Patterns */}
             <div className="bg-white border border-gray-200 rounded-xl p-5">
-                <h2 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                    <ChartBar className="w-4 h-4 text-primary-500"  weight="duotone"/>
-                    Quick Patterns
-                </h2>
+                <h2 className="text-sm font-semibold text-gray-700 mb-3">Quick patterns</h2>
                 <div className="flex flex-wrap gap-2">
                     {COMMON_PATTERNS.map((p) => (
                         <button
@@ -155,7 +152,7 @@ export function TimeComplexityCalculator() {
                     disabled={!code.trim()}
                     className="w-full py-2.5 rounded-full bg-ink text-white text-sm font-semibold hover:bg-primary-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                    Analyze Complexity
+                    Analyze complexity
                 </button>
             </div>
 
@@ -163,17 +160,16 @@ export function TimeComplexityCalculator() {
             {result && (
                 <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-5">
                     <div className="space-y-1">
-                        <h2 className="text-sm font-semibold text-gray-700">Analysis Result</h2>
+                        <h2 className="text-sm font-semibold text-gray-700">Analysis result</h2>
                         <p className="text-xs text-gray-500">
-                            An estimate from the shape of the code, which is never run. It assumes every input
-                            has size n and shows Unknown when it cannot tell.
+                            Estimate only: code is not run and every input is assumed to have size n
                         </p>
                     </div>
 
                     {/* Big O Cards */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="bg-gray-50 rounded-lg p-4 space-y-1.5">
-                            <p className="text-xs text-gray-500 font-medium">Time Complexity</p>
+                            <p className="text-xs text-gray-500 font-medium">Time complexity</p>
                             <ComplexityBadge complexity={result.time} />
                             {timeEntry && (
                                 <p className="text-xs text-gray-500 mt-1">
@@ -182,14 +178,14 @@ export function TimeComplexityCalculator() {
                             )}
                         </div>
                         <div className="bg-gray-50 rounded-lg p-4 space-y-1.5">
-                            <p className="text-xs text-gray-500 font-medium">Space Complexity</p>
+                            <p className="text-xs text-gray-500 font-medium">Space complexity</p>
                             <ComplexityBadge complexity={result.space} />
                         </div>
                     </div>
 
                     {/* Visual bar */}
                     <div className="space-y-2.5">
-                        <p className="text-xs font-semibold text-gray-500 ">Growth Rate</p>
+                        <p className="text-xs font-semibold text-gray-500 ">Growth rate</p>
                         <ComplexityBar complexity={result.time} label="Time" />
                         <ComplexityBar complexity={result.space} label="Space" />
                     </div>
@@ -221,7 +217,7 @@ export function TimeComplexityCalculator() {
                             </span>
                         )}
                         {result.hasDivideAndConquer && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-100 text-teal-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-700">
                                 Divide &amp; conquer
                             </span>
                         )}
@@ -240,7 +236,7 @@ export function TimeComplexityCalculator() {
                     onClick={() => setShowTable((v) => !v)}
                     className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                 >
-                    <span>Big O Complexity Reference</span>
+                    <span>Big O complexity reference</span>
                     {showTable ? <CaretUp className="w-4 h-4 text-gray-400"  weight="duotone"/> : <CaretDown className="w-4 h-4 text-gray-400"  weight="duotone"/>}
                 </button>
 
@@ -248,7 +244,7 @@ export function TimeComplexityCalculator() {
                     <div className="border-t border-gray-100">
                         {/* Chart */}
                         <div className="px-5 py-4 space-y-2.5 bg-gray-50 border-b border-gray-100">
-                            <p className="text-xs font-semibold text-gray-500 mb-3">Growth Rate Comparison</p>
+                            <p className="text-xs font-semibold text-gray-500 mb-3">Growth rate comparison</p>
                             {COMPLEXITY_TABLE.map((entry) => {
                                 const n = entry.notation;
                                 return (

@@ -41,7 +41,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
             const scanned = await scanQrFromFile(file);
             setForm(scanned);
             setTab('manual');
-            toast.success('QR code read. Check the details, then add the account.');
+            toast.success('QR code read, check the details');
         } catch (error) {
             setTab('qr');
             setQrError(error instanceof Error ? error.message : 'Failed to scan QR code');
@@ -70,14 +70,14 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
     };
 
     const tabs = [
-        { id: 'manual', label: 'Manual Entry', Icon: Key },
-        { id: 'qr', label: 'QR Code', Icon: UploadSimple },
+        { id: 'manual', label: 'Manual entry', Icon: Key },
+        { id: 'qr', label: 'QR code', Icon: UploadSimple },
     ] as const;
 
     return (
         <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
             <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-2xl">
-                <DialogTitle className="text-base font-semibold text-ink">Add Account</DialogTitle>
+                <DialogTitle className="text-base font-semibold text-ink">Add account</DialogTitle>
                 <DialogDescription className="sr-only">Enter a secret key or scan a setup QR code image.</DialogDescription>
 
                 <div className="flex items-center gap-1 p-1.5 bg-washi-deep rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
@@ -123,9 +123,9 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                         >
                             <UploadSimple className="w-8 h-8 text-gray-400 mx-auto mb-3" aria-hidden />
                             <span className="block text-sm font-medium text-gray-700">
-                                {isScanning ? 'Scanning...' : 'Drop QR image here or click to browse'}
+                                {isScanning ? 'Scanning...' : 'Drop a QR image or click to browse'}
                             </span>
-                            <span className="block text-xs text-gray-600 mt-1">You can also paste an image</span>
+                            <span className="block text-xs text-gray-600 mt-1">Any image file; pasting also works</span>
                         </button>
                         <input
                             ref={fileInputRef}
@@ -240,7 +240,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                                 disabled={!isValid}
                                 className="flex-1 px-4 py-2.5 text-sm font-semibold rounded-full transition-colors cursor-pointer bg-ink text-white hover:bg-ink disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                             >
-                                Add Account
+                                Add account
                             </button>
                         </div>
                     </form>

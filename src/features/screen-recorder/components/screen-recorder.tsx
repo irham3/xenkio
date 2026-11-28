@@ -50,7 +50,7 @@ function StatusBadge({ status }: { status: 'recording' | 'paused' }) {
             )}
         >
             {status === 'recording' && (
-                <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                <span className="w-1.5 h-1.5 bg-error-500 rounded-full" />
             )}
             {label}
         </span>
@@ -132,7 +132,7 @@ export function ScreenRecorder() {
                                 )}
                             >
                                 <SpeakerHigh className="w-4 h-4" />
-                                System Audio
+                                System audio
                             </button>
                         </div>
 
@@ -144,7 +144,7 @@ export function ScreenRecorder() {
                             className="btn-primary w-full max-w-sm"
                         >
                             <Record className="w-4 h-4 text-error-500" weight="fill" />
-                            {status === 'starting' ? 'Waiting for permission' : 'Start Recording'}
+                            {status === 'starting' ? 'Waiting for permission' : 'Start recording'}
                         </button>
 
                         {/* Advanced settings */}
@@ -155,7 +155,7 @@ export function ScreenRecorder() {
                             className="mt-3 inline-flex min-h-11 items-center gap-1 px-3 text-sm text-gray-600 hover:text-ink transition-colors"
                         >
                             <SlidersHorizontal className="w-3.5 h-3.5" />
-                            Advanced Settings
+                            Advanced settings
                             {showAdvanced ? (
                                 <CaretUp className="w-3.5 h-3.5" />
                             ) : (
@@ -171,7 +171,7 @@ export function ScreenRecorder() {
                                 {/* Format */}
                                 <div>
                                     <p className="text-xs font-medium text-gray-600 mb-2">
-                                        Output Format
+                                        Output format
                                     </p>
                                     <div className="flex gap-2">
                                         {FORMAT_OPTIONS.map((opt) => (
@@ -200,7 +200,7 @@ export function ScreenRecorder() {
                                 {/* Quality */}
                                 <div>
                                     <p className="text-xs font-medium text-gray-600 mb-2">
-                                        Video Quality
+                                        Video quality
                                     </p>
                                     <div className="flex gap-2">
                                         {QUALITY_OPTIONS.map((opt) => (
@@ -259,12 +259,12 @@ export function ScreenRecorder() {
                                 className={cn(
                                     'w-20 h-20 rounded-full flex items-center justify-center',
                                     status === 'recording'
-                                        ? 'bg-red-50 ring-4 ring-red-100'
+                                        ? 'bg-error-50 ring-4 ring-error-500/20'
                                         : 'bg-amber-50 ring-4 ring-amber-100'
                                 )}
                             >
                                 {status === 'recording' ? (
-                                    <div className="w-6 h-6 bg-red-500 rounded-full" />
+                                    <div className="w-6 h-6 bg-error-500 rounded-full" />
                                 ) : (
                                     <Pause className="w-7 h-7 text-amber-600" />
                                 )}
@@ -303,7 +303,7 @@ export function ScreenRecorder() {
                                 className="btn-primary text-sm"
                             >
                                 <Stop className="w-4 h-4" weight="fill" />
-                                Stop Recording
+                                Stop recording
                             </button>
                         </div>
                     </div>
@@ -351,14 +351,14 @@ export function ScreenRecorder() {
                         className="btn-primary flex-1 text-sm"
                     >
                         <DownloadSimple className="w-4 h-4" />
-                        Download Recording
+                        Download recording
                     </button>
                     <button
                         onClick={handleReset}
                         className="btn-secondary text-sm"
                     >
                         <ArrowCounterClockwise className="w-4 h-4" />
-                        New Recording
+                        New recording
                     </button>
                 </div>
             </div>

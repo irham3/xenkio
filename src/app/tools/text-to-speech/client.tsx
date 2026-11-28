@@ -95,15 +95,6 @@ export default function TextToSpeechClient() {
                             />
                         </div>
                     </div>
-
-                    <div className="px-1 text-sm text-gray-600">
-                        <h2 className="mb-2 font-semibold text-ink">Tips</h2>
-                        <ul className="list-disc space-y-1 pl-4">
-                            <li>Adjust speed and pitch before playing</li>
-                            <li>Try different voices for the selected language</li>
-                            <li>Use punctuation for natural pauses</li>
-                        </ul>
-                    </div>
                 </div>
             </div>
         </div>

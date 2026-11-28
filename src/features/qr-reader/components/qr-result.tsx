@@ -73,7 +73,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                             {isUrl ? <Globe className="w-6 h-6"  weight="duotone"/> : <FileText className="w-6 h-6"  weight="duotone"/>}
                         </div>
                         <div className="space-y-1">
-                            <h2 className="text-xl font-semibold text-ink">Scanned Result</h2>
+                            <h2 className="text-xl font-semibold text-ink">Scanned result</h2>
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 font-medium">
                                 <div className="flex items-center gap-1.5">
                                     <Calendar className="w-3.5 h-3.5"  weight="duotone"/>
@@ -101,7 +101,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                                                 </TooltipTrigger>
                                                 <TooltipContent className="bg-ink border-ink text-white p-3 rounded-xl">
                                                     <div className="space-y-1">
-                                                        <p className="font-semibold text-xs text-gray-300">File Metadata</p>
+                                                        <p className="font-semibold text-xs text-gray-300">File details</p>
                                                         <p className="text-sm font-medium">{result.fileName}</p>
                                                         <p className="text-xs text-gray-300">{formatFileSize(result.fileSize)}</p>
                                                     </div>
@@ -121,7 +121,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                             className="cursor-pointer"
                         >
                             <ArrowsClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Scan Another
+                            Scan another
                         </Button>
                         <Button
                             variant="ghost"
@@ -138,7 +138,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                     {result.imageUrl && (
                         <div className="md:col-span-4 space-y-3">
-                            <p className="text-xs font-semibold text-gray-600 pl-1">Source Image</p>
+                            <p className="text-xs font-semibold text-gray-600 pl-1">Source image</p>
                             <div className="aspect-square relative rounded-xl bg-washi border border-gray-200 overflow-hidden">
                                 <Image
                                     src={result.imageUrl}
@@ -153,7 +153,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                         "space-y-3",
                         result.imageUrl ? "md:col-span-8" : "md:col-span-12"
                     )}>
-                        <p className="text-xs font-semibold text-gray-600 pl-1">Decoded Data</p>
+                        <p className="text-xs font-semibold text-gray-600 pl-1">Decoded data</p>
                         <div className="relative group/text">
                             <div className="absolute top-3 right-3 z-10 opacity-100 sm:opacity-0 sm:group-hover/text:opacity-100 sm:focus-within:opacity-100 transition-opacity duration-200">
                                 <Button
@@ -166,7 +166,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                                     )}
                                 >
                                     {copied ? <Check className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/> : <Copy className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>}
-                                    {copied ? 'Copied!' : 'Copy Result'}
+                                    {copied ? 'Copied' : 'Copy result'}
                                 </Button>
                             </div>
 
@@ -185,7 +185,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                             onClick={() => window.open(result.data, '_blank', 'noopener,noreferrer')}
                         >
                             <ArrowSquareOut className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Open Link
+                            Open link
                         </Button>
                     </div>
                 )}

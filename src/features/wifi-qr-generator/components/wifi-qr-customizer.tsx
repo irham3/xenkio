@@ -60,7 +60,7 @@ export function WifiQrCustomizer({ config, onChange }: WifiQrCustomizerProps) {
 
             {/* Error Correction */}
             <div className="space-y-2 pt-4 border-t border-gray-200">
-                <Label htmlFor="wifi-qr-level">Error Correction Level</Label>
+                <Label htmlFor="wifi-qr-level">Error correction level</Label>
                 <select
                     id="wifi-qr-level"
                     value={config.level}
@@ -76,7 +76,7 @@ export function WifiQrCustomizer({ config, onChange }: WifiQrCustomizerProps) {
                     <option value="H">High (30%)</option>
                 </select>
                 <p className="text-xs text-gray-600">
-                    Higher levels make the QR code more resilient to damage or distortion.
+                    Higher levels survive more damage
                 </p>
             </div>
         </div>

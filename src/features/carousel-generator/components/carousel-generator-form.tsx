@@ -26,7 +26,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
       <div className="space-y-6">
         {/* Size Selection */}
         <div className="space-y-3">
-          <Label className="text-xs font-semibold text-gray-600">Canvas Format</Label>
+          <Label className="text-xs font-semibold text-gray-600">Canvas format</Label>
           <div className="grid grid-cols-3 gap-2">
             {SIZES.map((key) => (
               <button
@@ -42,7 +42,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                 `}
               >
                 <span className="font-semibold text-sm">{INSTAGRAM_SIZES[key].label.split(' ')[0]}</span>
-                <span className="text-[10px] opacity-80 mt-1 font-medium">{key}</span>
+                <span className="text-xs opacity-80 mt-1 font-medium">{key}</span>
               </button>
             ))}
           </div>
@@ -50,7 +50,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
 
         {/* Layout Mode */}
         <div className="space-y-3">
-          <Label htmlFor="layout-mode-select" className="text-xs font-semibold text-gray-600">Layout Style</Label>
+          <Label htmlFor="layout-mode-select" className="text-xs font-semibold text-gray-600">Layout style</Label>
           <div className="relative">
             <select
               id="layout-mode-select"
@@ -61,10 +61,10 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                 if (layout) onChange({ layout });
               }}
             >
-              <option value="grid">Grid (Auto-Place)</option>
-              <option value="split">Panorama (Seamless)</option>
-              <option value="collage">Collage (Layered)</option>
-              <option value="freeform">Freeform (Manual)</option>
+              <option value="grid">Grid (auto-place)</option>
+              <option value="split">Panorama (across slides)</option>
+              <option value="collage">Collage (layered)</option>
+              <option value="freeform">Freeform (manual)</option>
             </select>
             <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
               <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -72,12 +72,11 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
               </svg>
             </div>
           </div>
-          <p className="text-xs text-gray-600 leading-relaxed px-1">
-            {config.layout === 'grid' && 'One image per slide, fitted and centered.'}
-            {config.layout === 'split' && 'The first image is stretched across slides for a seamless swipe.'}
-            {config.layout === 'collage' && 'Create artistic layouts with overlapping images.'}
-            {config.layout === 'freeform' && 'Complete freedom to place images anywhere on the canvas.'}
-          </p>
+          {(config.layout === 'grid' || config.layout === 'split') && (
+            <p className="text-xs text-gray-600 leading-relaxed px-1">
+              {config.layout === 'grid' ? 'One image per slide, fitted and centered' : 'The first image stretches across all slides'}
+            </p>
+          )}
         </div>
 
         {/* Background Color */}
@@ -116,7 +115,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
         {/* Slide Count control */}
         <div className="space-y-4 pt-2 border-t border-gray-200">
           <div className="flex justify-between items-center">
-            <Label className="text-xs font-semibold text-gray-600">Canvas Length</Label>
+            <Label className="text-xs font-semibold text-gray-600">Canvas length</Label>
             <div className="flex items-center gap-1 bg-white border border-gray-200 p-1 rounded-lg shadow-sm">
               <Button
                 variant="ghost" size="sm" className="h-9 w-9 p-0 text-gray-700"
@@ -137,7 +136,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
           {isGrid && (
             <>
             <div className="flex justify-between items-center">
-              <Label htmlFor="slide-gap-input" className="text-xs font-semibold text-gray-600">Image Padding</Label>
+              <Label htmlFor="slide-gap-input" className="text-xs font-semibold text-gray-600">Image padding</Label>
               <span className="text-xs font-semibold px-2 py-1 rounded bg-gray-100 text-gray-600 border border-gray-200">{config.gap}px</span>
             </div>
             <input

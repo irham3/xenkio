@@ -1,7 +1,7 @@
 'use client';
 
 import { useDropzone } from 'react-dropzone';
-import { UploadSimple, X, Sliders, DownloadSimple, File as PhosphorFile, WarningCircle, ArrowRight, Plus } from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, X, Sliders, DownloadSimple, File as PhosphorFile, ArrowRight, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -50,7 +50,7 @@ export function PDFCompressor() {
                                         {isDragActive ? "Drop your PDF here" : "Select PDF file"}
                                     </p>
                                     <p className="text-gray-600">
-                                        or drag and drop PDF file here to compress
+                                        or drag and drop one PDF here
                                     </p>
                                 </div>
                                 <Button size="lg" type="button">
@@ -65,7 +65,7 @@ export function PDFCompressor() {
                             <div className="panel p-5">
                                 <div className="flex items-center justify-between">
                                     <div className="flex min-w-0 items-center gap-4">
-                                        <div className="shrink-0 w-12 h-12 rounded-xl bg-primary-50 text-primary flex items-center justify-center">
+                                        <div className="shrink-0 text-primary">
                                             <PhosphorFile className="w-6 h-6" />
                                         </div>
                                         <div className="overflow-hidden">
@@ -82,7 +82,7 @@ export function PDFCompressor() {
                                         size="icon"
                                         onClick={() => selectFile(null)}
                                         aria-label="Remove file"
-                                        className="text-gray-500 hover:text-red-600 hover:bg-red-50 shrink-0"
+                                        className="text-gray-500 hover:text-error-600 hover:bg-error-50 shrink-0"
                                     >
                                         <X className="w-5 h-5"  weight="duotone"/>
                                     </Button>
@@ -94,7 +94,7 @@ export function PDFCompressor() {
                                 <div role="status" className="bg-amber-50 border border-amber-100 rounded-xl p-5 space-y-1">
                                     <p className="font-semibold text-amber-900">No smaller version found</p>
                                     <p className="text-sm text-amber-800">
-                                        These settings would not make the file smaller, so keep your original.
+                                        Keep your original.
                                         {settings.flattenPages
                                             ? ' Text-heavy files are usually smallest without flattening.'
                                             : ' Try a higher level, or flatten pages if this is a scanned document.'}
@@ -252,13 +252,6 @@ export function PDFCompressor() {
                             </div>
                         </div>
 
-                        {/* Tip */}
-                        <div className="flex gap-3 border-t border-gray-200 pt-4">
-                            <WarningCircle className="w-4 h-4 text-gray-600 shrink-0 mt-0.5"  weight="duotone"/>
-                            <p className="text-xs text-gray-600 leading-relaxed">
-                                PDFs with many photos shrink the most. Text-only files are often already close to their smallest size.
-                            </p>
-                        </div>
                     </div>
                 </div>
             </div>

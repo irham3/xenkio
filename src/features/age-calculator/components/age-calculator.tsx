@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Calendar, Cake, Clock, CalendarDots, Confetti, Star } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { EmptyState } from '@/components/shared';
 import { useAgeCalculator } from '../hooks/use-age-calculator';
 import { formatNumber, formatDate, parseDateString, addMonths, toDateString } from '../lib/age-utils';
 import { cn } from '@/lib/utils';
@@ -96,7 +97,7 @@ export function AgeCalculator() {
                                     htmlFor="birth-date"
                                     className="text-sm font-semibold text-ink"
                                 >
-                                    Date of Birth
+                                    Date of birth
                                 </Label>
                                 <div className="relative">
                                     <Input
@@ -196,20 +197,9 @@ export function AgeCalculator() {
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
-                                    className="flex flex-col items-center justify-center h-full text-center opacity-60"
+                                    className="flex h-full"
                                 >
-                                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                        <Cake className="w-8 h-8 text-gray-400" />
-                                    </div>
-                                    <h3 className="text-sm font-semibold text-ink mb-1">
-                                        Enter Your Birth Date
-                                    </h3>
-                                    <p
-                                        className="text-xs text-gray-600"
-                                        style={{ maxWidth: '220px' }}
-                                    >
-                                        Pick your date of birth to see your exact age and fun facts
-                                    </p>
+                                    <EmptyState>Pick your date of birth to see your age</EmptyState>
                                 </motion.div>
                             ) : (
                                 <motion.div
@@ -222,7 +212,7 @@ export function AgeCalculator() {
                                     {ageDetails && (
                                         <div className="space-y-4">
                                             <h3 className="text-sm font-semibold text-ink">
-                                                Your Age
+                                                Your age
                                             </h3>
 
                                             {/* Main Age Display */}
@@ -276,8 +266,8 @@ export function AgeCalculator() {
                                             {/* Next Birthday */}
                                             <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-8 h-8 rounded-lg bg-accent-50 flex items-center justify-center">
-                                                        <Confetti weight="duotone" className="w-4 h-4 text-accent-600" />
+                                                    <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
+                                                        <Confetti weight="duotone" className="w-4 h-4 text-primary-600" />
                                                     </div>
                                                     <div className="flex-1">
                                                         <p className="text-xs text-gray-600">
@@ -297,7 +287,7 @@ export function AgeCalculator() {
                                                 </div>
                                                 {ageDetails.leapDayBorn && (
                                                     <p className="mt-2 text-xs text-gray-600">
-                                                        Born on February 29: in common years the birthday is counted on February 28.
+                                                        Born February 29: common years count the birthday on February 28
                                                     </p>
                                                 )}
                                             </div>
@@ -314,7 +304,7 @@ export function AgeCalculator() {
             {isCalculated && ageDetails && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <StatCard
-                        label="Total Months"
+                        label="Total months"
                         value={formatNumber(ageDetails.totalMonths)}
                         sublabel="months lived"
                         icon={<Calendar weight="duotone" className="w-4 h-4" />}
@@ -322,23 +312,23 @@ export function AgeCalculator() {
                         bgColor="bg-primary-50"
                     />
                     <StatCard
-                        label="Total Weeks"
+                        label="Total weeks"
                         value={formatNumber(ageDetails.totalWeeks)}
                         sublabel="weeks lived"
                         icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
-                        color="text-emerald-600"
-                        bgColor="bg-emerald-50"
+                        color="text-primary-600"
+                        bgColor="bg-primary-50"
                     />
                     <StatCard
-                        label="Total Days"
+                        label="Total days"
                         value={formatNumber(ageDetails.totalDays)}
                         sublabel="days lived"
                         icon={<Clock weight="duotone" className="w-4 h-4" />}
-                        color="text-amber-600"
-                        bgColor="bg-amber-50"
+                        color="text-primary-600"
+                        bgColor="bg-primary-50"
                     />
                     <StatCard
-                        label="Total Hours"
+                        label="Total hours"
                         value={formatNumber(ageDetails.totalHours)}
                         sublabel="full days x 24"
                         icon={<Clock weight="duotone" className="w-4 h-4" />}
@@ -352,8 +342,8 @@ export function AgeCalculator() {
             {isCalculated && ageDetails && (
                 <div className="panel p-5">
                     <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                        <Star weight="duotone" className="w-4 h-4 text-accent-500" />
-                        Birth Details
+                        <Star weight="duotone" className="w-4 h-4 text-primary-500" />
+                        Birth details
                     </h3>
                     <div>
                         <DetailRow
@@ -366,7 +356,7 @@ export function AgeCalculator() {
                             icon={<Cake weight="duotone" className="w-4 h-4" />}
                             label="Birthstone"
                             value={ageDetails.birthstone}
-                            color="text-emerald-500"
+                            color="text-primary-500"
                         />
                         <DetailRow
                             icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
@@ -376,9 +366,9 @@ export function AgeCalculator() {
                         />
                         <DetailRow
                             icon={<Star weight="duotone" className="w-4 h-4" />}
-                            label="Leap Year Birth"
+                            label="Leap year birth"
                             value={ageDetails.leapYearBorn ? 'Yes' : 'No'}
-                            color="text-amber-500"
+                            color="text-primary-500"
                         />
                     </div>
                 </div>

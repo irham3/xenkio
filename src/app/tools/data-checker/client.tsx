@@ -9,8 +9,9 @@ import { ProgressOverview } from '@/features/data-checker/components/progress-ov
 import { SAMPLE_DATA } from '@/features/data-checker/constants';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
-import { Trash, DownloadSimple, FileXls, ArrowCounterClockwise, ClipboardText, FileText, Lightning, List, CaretRight, CheckCircle, XCircle, Confetti, Pencil, Clock } from '@phosphor-icons/react/dist/ssr';
+import { Trash, DownloadSimple, FileXls, ArrowCounterClockwise, ClipboardText, List, CaretRight, CheckCircle, XCircle, Pencil, Clock } from '@phosphor-icons/react/dist/ssr';
 
 export default function DataCheckerClient() {
     const {
@@ -114,7 +115,7 @@ export default function DataCheckerClient() {
                                     )}
                                 >
                                     <List className="w-3.5 h-3.5"  weight="duotone"/>
-                                    All Items
+                                    All items
                                     <CaretRight className={cn("w-3 h-3 transition-transform", showList && "rotate-90")}  weight="duotone"/>
                                 </button>
                             </div>
@@ -138,7 +139,7 @@ export default function DataCheckerClient() {
                                 {isAllChecked && !showSummary && (
                                     <button
                                         onClick={() => setForceReview(false)}
-                                        className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 rounded-full transition"
+                                        className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-success-700 hover:bg-success-50 rounded-full transition"
                                     >
                                         <CheckCircle className="w-3.5 h-3.5"  weight="duotone"/>
                                         Summary
@@ -153,7 +154,7 @@ export default function DataCheckerClient() {
                                 </button>
                                 <button
                                     onClick={handleClearAll}
-                                    className="flex h-11 w-11 items-center justify-center text-gray-500 hover:text-red-600 rounded-full hover:bg-red-50 transition-colors"
+                                    className="flex h-11 w-11 items-center justify-center text-gray-500 hover:text-error-600 rounded-full hover:bg-error-50 transition-colors"
                                     title="Clear all data"
                                     aria-label="Clear all data"
                                 >
@@ -170,7 +171,7 @@ export default function DataCheckerClient() {
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <Label htmlFor="data-input" className="text-sm font-semibold text-ink flex items-center gap-2">
                                         <FileXls className="w-4 h-4 text-primary-500"  weight="duotone"/>
-                                        Enter Your Data
+                                        Enter your data
                                     </Label>
                                     <div className="flex items-center gap-2">
                                         <button
@@ -183,10 +184,6 @@ export default function DataCheckerClient() {
                                         <FileImport controller={fileImport} />
                                     </div>
                                 </div>
-
-                                <p className="text-xs text-gray-500">
-                                    {hasHeader ? 'Each row below the header becomes one item to check.' : 'Enter one item per line. Each line becomes one item to check.'}
-                                </p>
 
                                 <textarea
                                     id="data-input"
@@ -212,14 +209,13 @@ export default function DataCheckerClient() {
                                         disabled={!textInput.trim()}
                                         className="flex-1 h-12 text-base"
                                     >
-                                        <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                                        Start Checking
+                                        Start checking
                                     </Button>
                                     <button
                                         onClick={handleLoadSample}
                                         className="btn-secondary h-12 text-sm"
                                     >
-                                        Load Sample
+                                        Load sample
                                     </button>
                                 </div>
                             </div>
@@ -233,7 +229,7 @@ export default function DataCheckerClient() {
                             {showList && (
                                 <div className="lg:w-80 border-b lg:border-b-0 lg:border-r border-gray-100 p-4 bg-gray-50/30 animate-in slide-in-from-left-2 duration-200">
                                     <h3 className="text-xs font-semibold text-gray-500 mb-3">
-                                        All Items ({stats.total})
+                                        All items ({stats.total})
                                     </h3>
                                     <ItemList
                                         rows={state.rows}
@@ -257,25 +253,22 @@ export default function DataCheckerClient() {
                                 {/* Completion Screen */}
                                 {showSummary ? (
                                     <div className="flex flex-col items-center justify-center py-10 text-center animate-in fade-in zoom-in-95 duration-500">
-                                        <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-6">
-                                            <Confetti className="w-10 h-10 text-emerald-500"  weight="duotone"/>
-                                        </div>
-                                        <h3 className="text-2xl font-semibold text-ink mb-2">All Done!</h3>
+                                        <h3 className="text-2xl font-semibold text-ink mb-2">All done</h3>
                                         <p className="text-sm text-gray-500 mb-8 max-w-75">
-                                            You&apos;ve reviewed all {stats.total} items. Here&apos;s the summary:
+                                            All {stats.total} items reviewed
                                         </p>
 
                                         {/* Summary Cards */}
                                         <div className="flex items-center gap-4 mb-8">
-                                            <div className="flex flex-col items-center gap-1 px-6 py-4 bg-emerald-50 border border-emerald-200/60 rounded-xl">
-                                                <CheckCircle className="w-6 h-6 text-emerald-500 mb-1"  weight="duotone"/>
-                                                <span className="text-3xl font-semibold text-emerald-700 tabular-nums">{stats.valid}</span>
-                                                <span className="text-xs font-medium text-emerald-600/70">Valid</span>
+                                            <div className="flex flex-col items-center gap-1 px-6 py-4 bg-success-50 border border-success-500/30 rounded-xl">
+                                                <CheckCircle className="w-6 h-6 text-success-600 mb-1"  weight="duotone"/>
+                                                <span className="text-3xl font-semibold text-success-700 tabular-nums">{stats.valid}</span>
+                                                <span className="text-xs font-medium text-success-700">Valid</span>
                                             </div>
-                                            <div className="flex flex-col items-center gap-1 px-6 py-4 bg-red-50 border border-red-200/60 rounded-xl">
-                                                <XCircle className="w-6 h-6 text-red-500 mb-1"  weight="duotone"/>
-                                                <span className="text-3xl font-semibold text-red-700 tabular-nums">{stats.invalid}</span>
-                                                <span className="text-xs font-medium text-red-600/70">Invalid</span>
+                                            <div className="flex flex-col items-center gap-1 px-6 py-4 bg-error-50 border border-error-500/30 rounded-xl">
+                                                <XCircle className="w-6 h-6 text-error-600 mb-1"  weight="duotone"/>
+                                                <span className="text-3xl font-semibold text-error-600 tabular-nums">{stats.invalid}</span>
+                                                <span className="text-xs font-medium text-error-600">Invalid</span>
                                             </div>
                                         </div>
 
@@ -284,7 +277,7 @@ export default function DataCheckerClient() {
                                             <div className="w-full max-w-sm mb-8 text-left animate-in slide-in-from-bottom-2 duration-500 delay-150 fill-mode-both">
                                                 <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
                                                     <Clock className="w-4 h-4 text-gray-400"  weight="duotone"/>
-                                                    Longest Time Spent
+                                                    Longest time spent
                                                 </h4>
                                                 <div className="space-y-2">
                                                     {longestItems.map((item, idx) => (
@@ -309,7 +302,7 @@ export default function DataCheckerClient() {
                                                 className="w-full flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-ink hover:bg-primary-900 text-white transition duration-200 active:scale-[0.98]"
                                             >
                                                 <DownloadSimple className="w-5 h-5"  weight="duotone"/>
-                                                Export Results as CSV
+                                                Export results as CSV
                                             </button>
                                             <div className="flex gap-2">
                                                 <button
@@ -317,14 +310,14 @@ export default function DataCheckerClient() {
                                                     className="btn-secondary flex-1 text-sm"
                                                 >
                                                     <Pencil className="w-4 h-4"  weight="duotone"/>
-                                                    Edit Items
+                                                    Edit items
                                                 </button>
                                                 <button
                                                     onClick={resetAll}
                                                     className="btn-secondary flex-2 text-sm"
                                                 >
                                                     <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
-                                                    Review Again
+                                                    Review again
                                                 </button>
                                             </div>
                                         </div>
@@ -355,18 +348,7 @@ export default function DataCheckerClient() {
 
                     {/* Empty State */}
                     {!hasData && !textInput && (
-                        <div className="p-8 border-t border-gray-100 bg-gray-50/30">
-                            <div className="flex flex-col items-center justify-center text-center">
-                                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                    <FileText className="w-8 h-8 text-gray-400"  weight="duotone"/>
-                                </div>
-                                <h3 className="text-sm font-semibold text-ink mb-1">Ready to Check</h3>
-                                <p className="text-xs text-gray-500 max-w-75">
-                                    Enter your data above — one item per line. Then review each item one by one,
-                                    marking it as valid or invalid.
-                                </p>
-                            </div>
-                        </div>
+                        <EmptyState className="border-t border-gray-100">Review items one by one and mark each valid or invalid</EmptyState>
                     )}
                 </>
             </div>

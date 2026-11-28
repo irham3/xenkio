@@ -78,8 +78,8 @@ export default function SpeechToTextClient() {
                             </div>
                             <p className="text-sm text-gray-600">
                                 {mode === "device"
-                                    ? "Private: Whisper runs in this tab. Best accuracy, works offline after the first download."
-                                    : "Fast, real-time text, but your browser sends the audio to its own speech service (Google in Chrome, Apple in Safari)."}
+                                    ? "Whisper runs in this tab and works offline after the first download"
+                                    : "Your browser sends the audio to its speech service (Google in Chrome, Apple in Safari)"}
                             </p>
                             <LanguageSelector
                                 value={language}
@@ -106,15 +106,6 @@ export default function SpeechToTextClient() {
                                 />
                             )}
                         </div>
-                    </div>
-
-                    <div className="px-1 text-sm text-gray-600">
-                        <h2 className="mb-2 font-semibold text-ink">Tips</h2>
-                        <ul className="list-disc space-y-1 pl-4">
-                            <li>Speak clearly and at a normal pace</li>
-                            <li>Ensure your microphone is connected</li>
-                            <li>Use a quiet environment for best results</li>
-                        </ul>
                     </div>
                 </div>
 

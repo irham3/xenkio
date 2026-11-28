@@ -17,18 +17,18 @@ export const CHANGE_FREQUENCIES: SitemapChangeFrequency[] = [
 
 export const PRESETS: SitemapPreset[] = [
     {
-        label: 'Basic Site',
-        description: 'Homepage, about, and contact pages',
+        label: 'Basic site',
+        description: 'Home, about and contact',
         paths: ['/', '/about', '/contact'],
     },
     {
         label: 'Blog',
-        description: 'Homepage, blog index, and categories',
+        description: 'Home, blog and categories',
         paths: ['/', '/blog', '/categories', '/about', '/contact'],
     },
     {
-        label: 'E-Commerce',
-        description: 'Store pages for products and policies',
+        label: 'E-commerce',
+        description: 'Products and policy pages',
         paths: ['/', '/shop', '/categories', '/cart', '/checkout', '/privacy-policy'],
     },
 ];

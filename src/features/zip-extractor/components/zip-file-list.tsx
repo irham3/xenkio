@@ -3,8 +3,9 @@
 
 import { ZipDownloadProgress, ZipFileEntry } from "../types"
 import { displayName, formatSize } from "../lib/zip-utils"
-import { File, Folder, DownloadSimple, MagnifyingGlass, HardDrive, Trash, ArrowLeft } from '@phosphor-icons/react/dist/ssr';
+import { File, Folder, DownloadSimple, MagnifyingGlass, Trash, ArrowLeft } from '@phosphor-icons/react/dist/ssr';
 import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/shared"
 import { useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 
@@ -98,7 +99,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                             size="icon"
                             onClick={onReset}
                             aria-label="Close archive"
-                            className="shrink-0 text-gray-600 hover:bg-red-50 hover:text-red-600"
+                            className="shrink-0 text-gray-600 hover:bg-error-50 hover:text-error-600"
                         >
                             <Trash className="w-4 h-4"  weight="duotone"/>
                         </Button>
@@ -154,13 +155,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                                 </div>
                             ))
                         ) : (
-                            <div className="py-20 flex flex-col items-center justify-center text-center space-y-4">
-                                <HardDrive className="size-10 text-gray-500" weight="duotone"/>
-                                <div className="space-y-1">
-                                    <p className="font-semibold text-ink">No files found</p>
-                                    <p className="text-sm text-gray-600">Try searching for something else</p>
-                                </div>
-                            </div>
+                            <EmptyState>No files match your search</EmptyState>
                         )}
                         {filteredFiles.length > limit && (
                             <button

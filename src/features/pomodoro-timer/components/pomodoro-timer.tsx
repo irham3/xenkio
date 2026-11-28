@@ -79,11 +79,11 @@ export function PomodoroTimer() {
                         </TabsTrigger>
                         <TabsTrigger
                             value="shortBreak" className="h-11 px-2">
-                            Short Break
+                            Short break
                         </TabsTrigger>
                         <TabsTrigger
                             value="longBreak" className="h-11 px-2">
-                            Long Break
+                            Long break
                         </TabsTrigger>
                     </TabsList>
                 </Tabs>
@@ -171,7 +171,7 @@ export function PomodoroTimer() {
 
             <div className="text-center text-sm text-gray-500">
                 <p>
-                    Focus sessions completed today: <strong className="text-ink tabular-nums">{completed}</strong>
+                    Focus sessions completed today: <strong className="font-semibold text-ink tabular-nums">{completed}</strong>
                     {' · '}long break every {settings.longBreakEvery}
                 </p>
                 {completed > 0 && (
@@ -190,7 +190,7 @@ export function PomodoroTimer() {
                     onClick={() => setShowSettings(!showSettings)}
                 >
                     <Sliders className="h-4 w-4 mr-2"  weight="duotone"/>
-                    <span>{showSettings ? 'Hide Settings' : 'Configure Timer'}</span>
+                    <span>{showSettings ? 'Hide settings' : 'Configure timer'}</span>
                 </Button>
 
                 <AnimatePresence>
@@ -218,7 +218,7 @@ export function PomodoroTimer() {
                                     ))}
                                 </div>
                                 <p className="text-xs text-gray-400">
-                                    Minutes. A change applies to the next session if one is in progress.
+                                    Minutes. A session in progress keeps its length
                                 </p>
 
                                 <div className="space-y-3 pt-4 border-t border-gray-200">
@@ -234,7 +234,7 @@ export function PomodoroTimer() {
                                         />
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <Label htmlFor="auto-breaks" className="text-sm font-medium text-gray-700">Auto-start Breaks</Label>
+                                        <Label htmlFor="auto-breaks" className="text-sm font-medium text-gray-700">Auto-start breaks</Label>
                                         <Switch
                                             id="auto-breaks"
                                             checked={settings.autoStartBreaks}
@@ -242,7 +242,7 @@ export function PomodoroTimer() {
                                         />
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <Label htmlFor="auto-pomodoros" className="text-sm font-medium text-gray-700">Auto-start Pomodoros</Label>
+                                        <Label htmlFor="auto-pomodoros" className="text-sm font-medium text-gray-700">Auto-start pomodoros</Label>
                                         <Switch
                                             id="auto-pomodoros"
                                             checked={settings.autoStartPomodoros}

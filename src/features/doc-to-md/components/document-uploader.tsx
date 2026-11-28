@@ -26,8 +26,8 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                         <h2 className="text-lg font-semibold text-ink">
                             {isDragActive ? "Drop your document here" : "Select document to convert"}
                         </h2>
-                        <p className="text-gray-600">
-                            or drag and drop your file here (PDF, DOCX, XLSX, PPTX, HTML, CSV and more)
+                        <p className="text-sm text-gray-600">
+                            PDF, DOCX, XLSX, PPTX, HTML, CSV and more, up to 50 MB each
                         </p>
                     </div>
                     {/* The click bubbles to the drop area, which opens the file dialog once. */}
@@ -45,8 +45,8 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                         <h2 className="text-sm font-semibold text-ink">Dependency loading strategy</h2>
                         <p className="text-xs text-gray-600">
                             {strategy === 'preload' 
-                                ? "Downloads MarkItDown up front. Needed for EPUB and ZIP." 
-                                : "Downloads a small parser per format when needed."}
+                                ? "Downloads MarkItDown up front, needed for EPUB and ZIP" 
+                                : "Downloads a small parser per format when needed"}
                         </p>
                     </div>
                 </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
-import { Clock, ArrowsLeftRight, Plus, Minus, Timer, Hash, ArrowRight } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsLeftRight, Plus, Minus, ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTimeCalculator } from '../hooks/use-time-calculator';
@@ -13,41 +13,19 @@ import type { TimeCalculatorMode, TimeUnit, TimeOperation } from '../types';
 /*  Reusable sub-components                                           */
 /* ------------------------------------------------------------------ */
 
-interface StatCardProps {
-    label: string;
-    value: string;
-    sublabel?: string;
-    icon: React.ReactNode;
-    color: string;
-    bgColor: string;
-}
-
-function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProps) {
+function StatCard({ label, value }: { label: string; value: string }) {
     return (
         <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className={cn(
-                'relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4',
-                'transition-shadow duration-200 hover:shadow-soft'
-            )}
+            className="rounded-xl border border-gray-200 bg-white p-4"
         >
-            <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-600">
-                        {label}
-                    </p>
-                    <p className="text-2xl font-semibold text-ink tracking-tight">
-                        {value}
-                    </p>
-                    {sublabel && (
-                        <p className="text-xs text-gray-600">{sublabel}</p>
-                    )}
-                </div>
-                <div className={cn('p-2 rounded-lg', bgColor)}>
-                    <div className={color}>{icon}</div>
-                </div>
-            </div>
+            <p className="text-xs font-medium text-gray-600">
+                {label}
+            </p>
+            <p className="text-2xl font-semibold text-ink tracking-tight">
+                {value}
+            </p>
         </motion.div>
     );
 }
@@ -57,8 +35,8 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
 /* ------------------------------------------------------------------ */
 
 const MODE_OPTIONS: { key: TimeCalculatorMode; label: string; icon: typeof Plus }[] = [
-    { key: 'difference', label: 'Time Difference', icon: ArrowsLeftRight },
-    { key: 'add-subtract', label: 'Add / Subtract', icon: Plus },
+    { key: 'difference', label: 'Time difference', icon: ArrowsLeftRight },
+    { key: 'add-subtract', label: 'Add / subtract', icon: Plus },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -153,7 +131,7 @@ export function TimeCalculator() {
                 </AnimatePresence>
 
                 <p className="text-center text-xs text-gray-600">
-                    Plain clock arithmetic on 24-hour days, without dates or daylight saving changes.
+                    Clock arithmetic on 24-hour days, ignoring dates and daylight saving
                 </p>
 
                 {/* Reset */}
@@ -195,20 +173,12 @@ function DifferencePanel({
     return (
         <div className="space-y-6">
             <div className="panel p-6 md:p-8">
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 rounded-lg bg-primary-50">
-                        <ArrowsLeftRight size={20} className="text-primary-600" weight="duotone" />
-                    </div>
-                    <div>
-                        <h2 className="text-lg font-semibold text-ink">Time Difference</h2>
-                        <p className="text-sm text-gray-600">Find the duration between two times</p>
-                    </div>
-                </div>
+                <h2 className="mb-6 text-lg font-semibold text-ink">Time difference</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-end">
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="start-time" className="text-sm font-medium text-gray-700">Start Time</Label>
+                            <Label htmlFor="start-time" className="text-sm font-medium text-gray-700">Start time</Label>
                             <button
                                 type="button"
                                 onClick={() => setNow('start')}
@@ -233,7 +203,7 @@ function DifferencePanel({
 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="end-time" className="text-sm font-medium text-gray-700">End Time</Label>
+                            <Label htmlFor="end-time" className="text-sm font-medium text-gray-700">End time</Label>
                             <button
                                 type="button"
                                 onClick={() => setNow('end')}
@@ -258,7 +228,7 @@ function DifferencePanel({
                         role="alert"
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mt-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+                        className="mt-4 rounded-lg bg-error-50 border border-error-500/40 px-4 py-3 text-sm text-error-600"
                     >
                         {differenceError}
                     </motion.div>
@@ -276,13 +246,13 @@ function DifferencePanel({
                     >
                         {/* Main result */}
                         <div className="panel p-6 md:p-8 text-center">
-                            <p className="text-sm text-gray-600 mb-2">Time Difference</p>
+                            <p className="text-sm text-gray-600 mb-2">Time difference</p>
                             <p aria-live="polite" className="break-all text-4xl md:text-5xl font-semibold text-ink font-mono tracking-tight">
                                 {timeDifference.formatted}
                             </p>
                             {timeDifference.overnight && (
                                 <p className="text-sm text-amber-700 mt-2 font-medium">
-                                    The end is earlier than the start. If it falls on the next day, the difference is {timeDifference.overnight}.
+                                    End is earlier than start; if it is the next day, the difference is {timeDifference.overnight}
                                 </p>
                             )}
                         </div>
@@ -292,50 +262,26 @@ function DifferencePanel({
                             <StatCard
                                 label="Hours"
                                 value={formatNumber(timeDifference.hours)}
-                                sublabel="hours"
-                                icon={<Clock size={20} weight="duotone" />}
-                                color="text-primary-600"
-                                bgColor="bg-primary-50"
                             />
                             <StatCard
                                 label="Minutes"
                                 value={formatNumber(timeDifference.minutes)}
-                                sublabel="minutes"
-                                icon={<Timer size={20} weight="duotone" />}
-                                color="text-emerald-600"
-                                bgColor="bg-emerald-50"
                             />
                             <StatCard
                                 label="Seconds"
                                 value={formatNumber(timeDifference.seconds)}
-                                sublabel="seconds"
-                                icon={<Hash size={20} weight="duotone" />}
-                                color="text-primary-600"
-                                bgColor="bg-primary-50"
                             />
                             <StatCard
-                                label="Total Minutes"
+                                label="Total minutes"
                                 value={formatNumber(timeDifference.totalMinutes)}
-                                sublabel="minutes"
-                                icon={<Timer size={20} weight="duotone" />}
-                                color="text-amber-600"
-                                bgColor="bg-amber-50"
                             />
                             <StatCard
-                                label="Total Hours"
+                                label="Total hours"
                                 value={String(timeDifference.totalHours)}
-                                sublabel="hours"
-                                icon={<Clock size={20} weight="duotone" />}
-                                color="text-rose-600"
-                                bgColor="bg-rose-50"
                             />
                             <StatCard
-                                label="Total Seconds"
+                                label="Total seconds"
                                 value={formatNumber(timeDifference.totalSeconds)}
-                                sublabel="seconds"
-                                icon={<Hash size={20} weight="duotone" />}
-                                color="text-cyan-600"
-                                bgColor="bg-cyan-50"
                             />
                         </div>
                     </motion.div>
@@ -386,21 +332,13 @@ function AddSubtractPanel({
     return (
         <div className="space-y-6">
             <div className="panel p-6 md:p-8">
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 rounded-lg bg-primary-50">
-                        <Plus size={20} className="text-primary-600" weight="duotone" />
-                    </div>
-                    <div>
-                        <h2 className="text-lg font-semibold text-ink">Add / Subtract Time</h2>
-                        <p className="text-sm text-gray-600">Add or subtract a duration from a time</p>
-                    </div>
-                </div>
+                <h2 className="mb-6 text-lg font-semibold text-ink">Add / subtract time</h2>
 
                 <div className="space-y-4">
                     {/* Base time */}
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="base-time" className="text-sm font-medium text-gray-700">Base Time</Label>
+                            <Label htmlFor="base-time" className="text-sm font-medium text-gray-700">Base time</Label>
                             <button
                                 type="button"
                                 onClick={() => setNow('base')}
@@ -428,7 +366,7 @@ function AddSubtractPanel({
                             className={cn(
                                 'flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors',
                                 operation === 'add'
-                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                                    ? 'border-ink bg-ink text-white'
                                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                             )}
                         >
@@ -442,7 +380,7 @@ function AddSubtractPanel({
                             className={cn(
                                 'flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors',
                                 operation === 'subtract'
-                                    ? 'border-rose-300 bg-rose-50 text-rose-700'
+                                    ? 'border-ink bg-ink text-white'
                                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                             )}
                         >
@@ -494,7 +432,7 @@ function AddSubtractPanel({
                         role="alert"
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mt-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+                        className="mt-4 rounded-lg bg-error-50 border border-error-500/40 px-4 py-3 text-sm text-error-600"
                     >
                         {addSubtractError}
                     </motion.div>
@@ -526,23 +464,14 @@ function AddSubtractPanel({
                             <StatCard
                                 label="Hours"
                                 value={String(addSubtractResult.result.hours)}
-                                icon={<Clock size={20} weight="duotone" />}
-                                color="text-primary-600"
-                                bgColor="bg-primary-50"
                             />
                             <StatCard
                                 label="Minutes"
                                 value={String(addSubtractResult.result.minutes)}
-                                icon={<Timer size={20} weight="duotone" />}
-                                color="text-emerald-600"
-                                bgColor="bg-emerald-50"
                             />
                             <StatCard
                                 label="Seconds"
                                 value={String(addSubtractResult.result.seconds)}
-                                icon={<Hash size={20} weight="duotone" />}
-                                color="text-primary-600"
-                                bgColor="bg-primary-50"
                             />
                         </div>
                     </motion.div>

@@ -174,7 +174,7 @@ export function MergePdfClient() {
         <p role="status" className="text-center text-sm text-gray-600">
           {pendingLoads > 0 ? "Reading files..." : ""}
         </p>
-        {error && <p role="alert" className="text-center text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-center text-sm text-error-600">{error}</p>}
       </div>
     )
   }
@@ -201,7 +201,7 @@ export function MergePdfClient() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={clearAll} className="h-11 text-gray-600 hover:text-red-600">
+            <Button variant="ghost" size="sm" onClick={clearAll} className="h-11 text-gray-600 hover:text-error-600">
               <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
               Clear all
             </Button>

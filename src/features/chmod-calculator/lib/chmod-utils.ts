@@ -158,13 +158,13 @@ export function permissionsToSymbolicMode(permissions: ChmodPermissions): string
 }
 
 export const COMMON_PRESETS: { label: string; octal: string; description: string }[] = [
-  { label: '644', octal: '644', description: 'Standard file — owner read/write, others read-only' },
-  { label: '755', octal: '755', description: 'Executable / directory — owner full, others read+execute' },
-  { label: '600', octal: '600', description: 'Private file — owner read/write only' },
-  { label: '700', octal: '700', description: 'Private executable — owner only' },
+  { label: '644', octal: '644', description: 'Standard file: owner read/write, others read-only' },
+  { label: '755', octal: '755', description: 'Executable or directory: owner full, others read and execute' },
+  { label: '600', octal: '600', description: 'Private file: owner read/write only' },
+  { label: '700', octal: '700', description: 'Private executable: owner only' },
   { label: '777', octal: '777', description: 'Full permissions for everyone (use with caution)' },
-  { label: '664', octal: '664', description: 'Group writable — owner + group read/write, others read' },
-  { label: '775', octal: '775', description: 'Group directory — owner + group full, others read+execute' },
+  { label: '664', octal: '664', description: 'Group writable: owner and group read/write, others read' },
+  { label: '775', octal: '775', description: 'Group directory: owner and group full, others read and execute' },
   { label: '444', octal: '444', description: 'Read-only for all' },
   { label: '400', octal: '400', description: 'Read-only for owner' },
   { label: '000', octal: '000', description: 'No permissions' },

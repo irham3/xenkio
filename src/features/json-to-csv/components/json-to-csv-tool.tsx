@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Copy, DownloadSimple, Trash, FileJs, FileXls, CaretRight, MagicWand, UploadSimple, Table as Table, FileText, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { Copy, DownloadSimple, Trash, FileJs, FileXls, CaretRight, BracketsCurly, UploadSimple, Table as Table, FileText, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { EmptyState } from '@/components/shared';
 import { generateCsvData, toCsv, type ConvertOptions, type CsvTable, type Delimiter } from '../lib/converter';
 import { JsonSyntaxError, parseJson, stringifyJson } from '../../json-formatter/lib/json-parse';
 import { toast } from 'sonner';
@@ -170,7 +171,7 @@ export function JsonToCsvTool() {
         reader.onload = () => {
             if (typeof reader.result !== 'string') return;
             setInput(reader.result);
-            toast.success("File uploaded successfully");
+            toast.success("File loaded");
         };
         reader.onerror = () => toast.error("Could not read the file");
         reader.readAsText(file);
@@ -229,7 +230,7 @@ export function JsonToCsvTool() {
                     <div className="h-6 w-px bg-gray-200 hidden md:block"></div>
 
                     <div className="flex items-center gap-3">
-                        <Label htmlFor="flatten" className="text-sm font-medium text-gray-700 cursor-pointer select-none">Flatten Object</Label>
+                        <Label htmlFor="flatten" className="text-sm font-medium text-gray-700 cursor-pointer select-none">Flatten object</Label>
                         <Switch
                             id="flatten"
                             checked={options.flatten}
@@ -238,7 +239,7 @@ export function JsonToCsvTool() {
                     </div>
 
                     <div className="flex items-center gap-3" title="Prefix text starting with =, +, - or @ with an apostrophe so spreadsheets do not run it as a formula">
-                        <Label htmlFor="escape-formulas" className="text-sm font-medium text-gray-700 cursor-pointer select-none">Escape Formulas</Label>
+                        <Label htmlFor="escape-formulas" className="text-sm font-medium text-gray-700 cursor-pointer select-none">Escape formulas</Label>
                         <Switch
                             id="escape-formulas"
                             checked={options.escapeFormulas}
@@ -254,11 +255,11 @@ export function JsonToCsvTool() {
 
                 <div className="flex items-center gap-2 self-end md:self-auto w-full md:w-auto justify-end">
                     <Button variant="ghost" size="sm" onClick={loadSample} className="text-sm h-11 text-primary-600 hover:bg-primary-50 px-3 font-medium">
-                        Load Sample
+                        Load sample
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={clearAll} className="text-sm h-11 text-red-600 hover:text-red-700 hover:bg-red-50 px-3 font-medium">
+                    <Button variant="ghost" size="sm" onClick={clearAll} className="text-sm h-11 text-error-600 hover:text-red-700 hover:bg-error-50 px-3 font-medium">
                         <Trash className="w-4 h-4 mr-1.5"  weight="duotone"/>
-                        Clear All
+                        Clear all
                     </Button>
                 </div>
             </div>
@@ -269,26 +270,24 @@ export function JsonToCsvTool() {
                 <div className="panel flex-1 flex flex-col min-h-96 lg:min-h-0 overflow-hidden relative group">
                     <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
                         <div className="flex items-center gap-2">
-                            <div className="p-1.5 bg-yellow-100 rounded-md">
-                                <FileJs className="w-4 h-4 text-yellow-700" />
-                            </div>
-                            <span className="font-semibold text-gray-700 text-sm">JSON Input</span>
+                            <FileJs className="w-4 h-4 text-gray-500" />
+                            <span className="font-semibold text-gray-700 text-sm">JSON input</span>
                             {error && (
-                                <div role="alert" title={error.message} className="flex items-center gap-1.5 ml-3 px-2 py-0.5 bg-red-50 text-red-600 rounded text-xs font-medium">
+                                <div role="alert" title={error.message} className="flex items-center gap-1.5 ml-3 px-2 py-0.5 bg-error-50 text-error-600 rounded text-xs font-medium">
                                     <WarningCircle className="w-3 h-3 shrink-0"  weight="duotone"/>
                                     <span className="line-clamp-2">{error.message}</span>
                                 </div>
                             )}
                         </div>
                         <div className="flex gap-1">
-                            <Button variant="ghost" size="icon" className="h-11 w-11 hover:bg-washi-deep" onClick={() => fileInputRef.current?.click()} title="Upload JSON File">
+                            <Button variant="ghost" size="icon" className="h-11 w-11 hover:bg-washi-deep" onClick={() => fileInputRef.current?.click()} title="Upload JSON file">
                                 <UploadSimple className="w-4 h-4 text-gray-500"  weight="duotone"/>
                             </Button>
                             <Button variant="ghost" size="icon" className="h-11 w-11 hover:bg-washi-deep" onClick={() => handleCopy(input)} title="Copy JSON">
                                 <Copy className="w-4 h-4 text-gray-500"  weight="duotone"/>
                             </Button>
                             <Button variant="ghost" size="icon" className="h-11 w-11 hover:bg-washi-deep" onClick={formatJson} title="Format JSON">
-                                <MagicWand className="w-4 h-4 text-gray-500" />
+                                <BracketsCurly className="w-4 h-4 text-gray-500"  weight="duotone"/>
                             </Button>
                         </div>
                     </div>
@@ -309,7 +308,7 @@ export function JsonToCsvTool() {
                             value={input}
                             onChange={setInput}
                             errorPosition={error?.position ?? null}
-                            placeholder="Paste your JSON here or drag & drop a file..."
+                            placeholder="Paste JSON or drop a file"
                             className="absolute inset-0 border-0"
                         />
                     </div>
@@ -326,20 +325,18 @@ export function JsonToCsvTool() {
                         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-gray-100 bg-gray-50 shrink-0">
                             <div className="flex flex-wrap items-center gap-3">
                                 <div className="flex items-center gap-2">
-                                    <div className="p-1.5 bg-green-100 rounded-md">
-                                        <FileXls className="w-4 h-4 text-green-700"  weight="duotone"/>
-                                    </div>
+                                    <FileXls className="w-4 h-4 text-gray-500"  weight="duotone"/>
                                     <span className="font-semibold text-gray-700 text-sm">Output</span>
                                 </div>
 
                                 <TabsList>
                                     <TabsTrigger value="csv" className="h-10 text-xs px-3">
                                         <FileText className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>
-                                        CSV Text
+                                        CSV text
                                     </TabsTrigger>
                                     <TabsTrigger value="table" className="h-10 text-xs px-3">
                                         <Table className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>
-                                        Table Preview
+                                        Table preview
                                     </TabsTrigger>
                                 </TabsList>
                             </div>
@@ -361,7 +358,7 @@ export function JsonToCsvTool() {
                                 <CsvViewer
                                     value={output}
                                     delimiter={options.delimiter}
-                                    placeholder="CSV output will appear here..."
+                                    placeholder="CSV output appears here"
                                 />
                             </TabsContent>
 
@@ -397,10 +394,7 @@ export function JsonToCsvTool() {
                                         )}
                                     </div>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-2">
-                                        <Table className="w-12 h-12 opacity-20"  weight="duotone"/>
-                                        <p className="text-sm">Enter valid JSON to see table preview</p>
-                                    </div>
+                                    <EmptyState className="h-full">Enter valid JSON to see the table preview</EmptyState>
                                 )}
                             </TabsContent>
                         </div>

@@ -60,7 +60,7 @@ export function usePDFCompressor() {
                 compressedSize: isSmaller ? blob.size : file.size,
                 url: isSmaller ? URL.createObjectURL(blob) : null,
             });
-            if (isSmaller) toast.success('PDF compressed successfully');
+            if (isSmaller) toast.success('PDF compressed');
         } catch (error) {
             if (job.signal.aborted) return;
             console.error(error);

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { UploadSimple, DownloadSimple, FileVideo, Sliders, Lightning, Shield, WarningCircle, CheckCircle, FilmStrip, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, DownloadSimple, FileVideo, Sliders, WarningCircle, CheckCircle, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -83,13 +83,13 @@ export function VideoCompressor() {
             setResult(res)
             const pctSaved = Math.round(((file.size - res.size) / file.size) * 100)
             if (pctSaved > 0) {
-                toast.success(`Compressed! ${pctSaved}% smaller in ${formatTime(res.timeTaken)}`)
+                toast.success(`Compressed: ${pctSaved}% smaller in ${formatTime(res.timeTaken)}`)
             } else {
-                toast.info('Compression complete.')
+                toast.info('Compression complete')
             }
         } catch (err) {
             if (isCancelledError(err)) {
-                toast.info('Compression cancelled.')
+                toast.info('Compression cancelled')
                 return
             }
             toast.error(err instanceof Error ? err.message : 'Compression failed. Please try again.')
@@ -136,11 +136,9 @@ export function VideoCompressor() {
             {isLoading && downloadProgress && (
                 <div className="panel p-8 space-y-5">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-full bg-primary-50">
-                            <ArrowsClockwise className="w-5 h-5 text-primary-600 animate-spin"  weight="duotone"/>
-                        </div>
+                        <ArrowsClockwise className="w-5 h-5 text-primary-600 animate-spin"  weight="duotone"/>
                         <div>
-                            <p className="font-semibold text-ink">Downloading Video Engine</p>
+                            <p className="font-semibold text-ink">Downloading video engine</p>
                             <p className="text-sm text-gray-600">
                                 {downloadProgress.label}
                             </p>
@@ -157,21 +155,21 @@ export function VideoCompressor() {
             )}
 
             {hookError && !isLoading && (
-                <div className="bg-red-50 border border-red-200 rounded-2xl p-6 flex items-start justify-between gap-3">
+                <div className="bg-error-50 border border-error-500/40 rounded-2xl p-6 flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                        <WarningCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5"  weight="duotone"/>
+                        <WarningCircle className="w-5 h-5 text-error-600 shrink-0 mt-0.5"  weight="duotone"/>
                         <div>
-                            <p className="font-medium text-red-700">Video engine unavailable</p>
-                            <p className="text-sm text-red-600 mt-1">{hookError}</p>
+                            <p className="font-medium text-error-600">Video engine unavailable</p>
+                            <p className="text-sm text-error-600 mt-1">{hookError}</p>
                         </div>
                     </div>
                     <Button
                         variant="outline"
                         size="sm"
                         onClick={() => window.location.reload()}
-                        className="bg-white hover:bg-red-50 text-red-700 border-red-200 hover:border-red-300"
+                        className="bg-white hover:bg-error-50 text-error-600 border-error-500/40 hover:border-error-500"
                     >
-                        Reload Page
+                        Reload page
                     </Button>
                 </div>
             )}
@@ -187,17 +185,13 @@ export function VideoCompressor() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center text-center space-y-4">
-                        <div className={cn(
-                            'rounded-2xl bg-primary-50 p-4'
-                        )}>
-                            <UploadSimple className="w-8 h-8 text-ink"  weight="duotone"/>
-                        </div>
+                        <UploadSimple className="w-8 h-8 text-primary"  weight="duotone"/>
                         <div className="space-y-1">
                             <p className="text-lg font-medium text-ink">
-                                {isDragActive ? 'Drop your video here' : 'Drop a video file here or click to browse'}
+                                {isDragActive ? 'Drop your video here' : 'Drop a video file or click to browse'}
                             </p>
                             <p className="text-sm text-gray-600">
-                                Supports MP4, WebM, MOV, MKV, AVI • Max 500MB
+                                MP4, WebM, MOV, MKV or AVI, up to 500 MB
                             </p>
                         </div>
                     </div>
@@ -246,7 +240,7 @@ export function VideoCompressor() {
                                 </div>
                                 <Progress value={progress} className="h-2" />
                                 <p className="text-xs text-gray-500 text-center">
-                                    This may take a while depending on file size and settings.
+                                    Larger files take longer
                                 </p>
                                 <Button variant="outline" size="sm" onClick={cancel} className="w-full">
                                     Cancel
@@ -259,7 +253,6 @@ export function VideoCompressor() {
                                 size="lg"
                                 className="w-full"
                             >
-                                <Lightning className="mr-2 h-4 w-4"  weight="duotone"/>
                                 Compress to ~{formatSize(estimatedSize)}
                             </Button>
                         )}
@@ -371,7 +364,7 @@ export function VideoCompressor() {
                                     {settings.audioMode === 'compress' && (
                                         <div className="space-y-2">
                                             <div className="flex justify-between text-sm">
-                                                <span className="text-gray-600">Audio Bitrate</span>
+                                                <span className="text-gray-600">Audio bitrate</span>
                                                 <span className="text-gray-600">{settings.audioBitrate} kbps</span>
                                             </div>
                                             <Slider
@@ -394,10 +387,8 @@ export function VideoCompressor() {
             {result && (
                 <div className="panel p-8 space-y-6">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-full bg-green-100">
-                            <CheckCircle className="w-5 h-5 text-green-600"  weight="duotone"/>
-                        </div>
-                        <h2 className="text-xl font-semibold text-ink">Compression Complete</h2>
+                        <CheckCircle className="w-5 h-5 text-success-600"  weight="duotone"/>
+                        <h2 className="text-xl font-semibold text-ink">Compression complete</h2>
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 sm:gap-4">
@@ -409,9 +400,9 @@ export function VideoCompressor() {
                             <p className="text-sm text-gray-600">Compressed</p>
                             <p className="text-lg font-semibold text-primary-600 mt-1">{formatSize(result.size)}</p>
                         </div>
-                        <div className="text-center p-4 rounded-xl bg-green-50 border border-green-100">
+                        <div className="text-center p-4 rounded-xl bg-success-50 border border-success-100">
                             <p className="text-sm text-gray-600">Saved</p>
-                            <p className="text-lg font-semibold text-green-600 mt-1">
+                            <p className="text-lg font-semibold text-success-700 mt-1">
                                 {savedPct > 0 ? `${savedPct}%` : '<1%'}
                             </p>
                         </div>
@@ -429,35 +420,8 @@ export function VideoCompressor() {
                             Download ({formatSize(result.size)})
                         </Button>
                         <Button variant="outline" size="lg" onClick={handleReset}>
-                            New Video
+                            New video
                         </Button>
-                    </div>
-                </div>
-            )}
-
-            {/* Info Cards */}
-            {!file && loaded && (
-                <div className="grid sm:grid-cols-3 gap-4">
-                    <div className="flex items-start gap-3 border-t border-dashed border-gray-300 pt-4">
-                        <Shield className="w-5 h-5 text-primary-600 shrink-0 mt-0.5"  weight="duotone"/>
-                        <div>
-                            <p className="font-medium text-sm text-ink">100% Private</p>
-                            <p className="text-xs text-gray-600 mt-0.5">Videos are processed in your browser. Nothing is uploaded.</p>
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-3 border-t border-dashed border-gray-300 pt-4">
-                        <Sliders className="w-5 h-5 text-primary-600 shrink-0 mt-0.5"  weight="duotone"/>
-                        <div>
-                            <p className="font-medium text-sm text-ink">Target Size Control</p>
-                            <p className="text-xs text-gray-600 mt-0.5">Set your desired output size — guaranteed smaller every time.</p>
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-3 border-t border-dashed border-gray-300 pt-4">
-                        <FilmStrip className="w-5 h-5 text-primary-600 shrink-0 mt-0.5"  weight="duotone"/>
-                        <div>
-                            <p className="font-medium text-sm text-ink">H.264 Output</p>
-                            <p className="text-xs text-gray-600 mt-0.5">Universal MP4 format playable on all devices.</p>
-                        </div>
                     </div>
                 </div>
             )}

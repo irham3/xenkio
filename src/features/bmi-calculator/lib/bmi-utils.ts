@@ -62,14 +62,14 @@ export function getBmiResult(bmi: number): BmiResult {
     const categoryData: Record<BmiCategory, Omit<BmiResult, 'bmi' | 'category'>> = {
         underweight: {
             label: 'Underweight',
-            color: 'text-blue-600',
-            bgColor: 'bg-blue-50',
+            color: 'text-primary-600',
+            bgColor: 'bg-primary-50',
             range: '< 18.5',
             healthRisk:
                 'Being underweight may indicate malnutrition or other health problems. Consider consulting a healthcare provider.',
         },
         normal: {
-            label: 'Normal Weight',
+            label: 'Normal weight',
             color: 'text-primary-600',
             bgColor: 'bg-primary-50',
             range: '18.5 – 24.9',
@@ -86,14 +86,14 @@ export function getBmiResult(bmi: number): BmiResult {
         },
         obese: {
             label: 'Obese',
-            color: 'text-red-600',
-            bgColor: 'bg-red-50',
+            color: 'text-error-600',
+            bgColor: 'bg-error-50',
             range: '30 – 39.9',
             healthRisk:
                 'Obesity is associated with increased risk of heart disease, diabetes, and other conditions. Consult a healthcare provider.',
         },
         'severely-obese': {
-            label: 'Severely Obese',
+            label: 'Severely obese',
             color: 'text-red-700',
             bgColor: 'bg-red-100',
             range: '≥ 40',

@@ -4,7 +4,8 @@ import { useRef } from 'react';
 import { WifiQRConfig } from '../types';
 import { generateWifiString } from '../lib/wifi-qr-utils';
 import { Button } from '@/components/ui/button';
-import { FileImage, FileCode, CheckCircle, XCircle, CircleNotch, WifiHigh } from '@phosphor-icons/react/dist/ssr';
+import { EmptyState } from '@/components/shared';
+import { FileImage, FileCode, CheckCircle, XCircle, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import { QRCodeSVG } from 'qrcode.react';
 import { useQrMatrix, useScannability } from '@/features/qr-generator/hooks/use-qr-render';
 
@@ -98,15 +99,7 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
     // Empty state
     if (!hasSSID) {
         return (
-            <div className="flex min-h-80 flex-col items-center justify-center gap-4 rounded-xl bg-washi p-8">
-                <div className="flex items-center justify-center w-20 h-20 rounded-full bg-gray-100">
-                    <WifiHigh className="w-10 h-10 text-gray-300"  weight="duotone"/>
-                </div>
-                <div className="text-center space-y-1">
-                    <p className="text-sm font-medium text-gray-600">Enter your WiFi details</p>
-                    <p className="text-xs text-gray-500">QR code will appear here</p>
-                </div>
-            </div>
+            <EmptyState className="min-h-80 rounded-xl bg-washi">The QR code appears here</EmptyState>
         );
     }
 
@@ -133,7 +126,7 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
                     ) : scanStatus === 'ok' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
                             <CheckCircle className="w-3 h-3"  weight="duotone"/>
-                            Safe to Scan
+                            Safe to scan
                         </div>
                     ) : scanStatus === 'fail' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
@@ -170,7 +163,7 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
                     {config.wifi.ssid}
                 </p>
                 <p className="text-xs text-gray-500">
-                    {config.wifi.encryption === 'nopass' ? 'Open Network' : config.wifi.encryption}
+                    {config.wifi.encryption === 'nopass' ? 'Open network' : config.wifi.encryption}
                     {config.wifi.hidden ? ' · Hidden' : ''}
                 </p>
             </div>

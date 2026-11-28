@@ -1,6 +1,6 @@
 'use client';
 
-import { Sparkle, WarningCircle, CaretDown, SortDescending, Lightning } from '@phosphor-icons/react/dist/ssr';
+import { WarningCircle, CaretDown, SortDescending } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
@@ -52,19 +52,18 @@ export function JsonInputPanel({
                 <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
                         <Label htmlFor="json-input" className="text-sm font-semibold text-ink">
-                            JSON Input
+                            JSON input
                         </Label>
                         <button
                             onClick={() => onLoadSample(SAMPLE_JSON)}
                             className="flex min-h-11 items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 font-semibold transition-colors cursor-pointer"
                         >
-                            <Sparkle className="w-3.5 h-3.5"  weight="duotone"/>
-                            Load Sample Data
+                            Load sample data
                         </button>
                     </div>
                     <div className={cn(
                         "relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition",
-                        validationError ? "border-red-200 focus-within:border-red-400 focus-within:ring-red-500/10" : "border-gray-200"
+                        validationError ? "border-red-200 focus-within:border-error-500 focus-within:ring-error-500/10" : "border-gray-200"
                     )}>
                         {/* Highlight Layer (Visual) */}
                         <div
@@ -82,7 +81,7 @@ export function JsonInputPanel({
                             value={options.json}
                             onScroll={handleScroll}
                             onChange={(e) => updateOption('json', e.target.value)}
-                            placeholder='Paste your JSON content here... (e.g. {"name": "Xenkio"})'
+                            placeholder='Paste JSON, for example {"name": "Xenkio"}'
                             spellCheck={false}
                             className={cn(
                                 sharedClass,
@@ -100,10 +99,10 @@ export function JsonInputPanel({
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -10 }}
-                                className="flex items-start gap-2.5 p-3 bg-red-50 rounded-xl border border-red-100"
+                                className="flex items-start gap-2.5 p-3 bg-error-50 rounded-xl border border-red-100"
                             >
-                                <WarningCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5"  weight="duotone"/>
-                                <p className="text-xs text-red-700 leading-normal font-medium">{validationError}</p>
+                                <WarningCircle className="w-4 h-4 text-error-500 shrink-0 mt-0.5"  weight="duotone"/>
+                                <p className="text-xs text-error-600 leading-normal font-medium">{validationError}</p>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -112,7 +111,7 @@ export function JsonInputPanel({
                 {activeTab === 'format' && (
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-gray-500 ">Indent Type</Label>
+                            <Label className="text-xs font-semibold text-gray-500 ">Indent type</Label>
                             <div className="relative">
                                 <select
                                     value={options.indentType}
@@ -130,7 +129,7 @@ export function JsonInputPanel({
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-gray-500 ">Indent Size</Label>
+                            <Label className="text-xs font-semibold text-gray-500 ">Indent size</Label>
                             <div className="relative">
                                 <select
                                     value={options.indentSize}
@@ -154,8 +153,7 @@ export function JsonInputPanel({
                     <div className="flex items-center gap-3">
                         <SortDescending className="w-5 h-5 text-gray-400" />
                         <div>
-                            <Label htmlFor="sort-keys" className="text-sm font-semibold text-ink cursor-pointer">Sort Alphabetically</Label>
-                            <p className="text-xs text-gray-500 font-medium">Reorder keys in A-Z order</p>
+                            <Label htmlFor="sort-keys" className="text-sm font-semibold text-ink cursor-pointer">Sort alphabetically</Label>
                         </div>
                     </div>
                     <button
@@ -185,8 +183,7 @@ export function JsonInputPanel({
                             disabled={!options.json.trim()}
                             className="flex-1 h-12 bg-ink hover:bg-primary-900 text-white font-semibold cursor-pointer"
                         >
-                            <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                            {activeTab === 'format' ? 'Apply Formatting' : 'Apply Minification'}
+                            {activeTab === 'format' ? 'Apply formatting' : 'Apply minification'}
                         </Button>
                     )}
                 </div>

@@ -6,8 +6,9 @@ import { HASH_ALGORITHMS, LIMITS } from '../constants';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, CaretDown, ShieldSlash, Lightning, Hash, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, CaretDown, ShieldSlash, Hash, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { toast } from 'sonner';
 
 export function HashGenerate() {
@@ -41,7 +42,7 @@ export function HashGenerate() {
                         <div className="space-y-2">
                             <div className="flex items-baseline justify-between">
                                 <Label htmlFor="input-text" className="text-sm font-semibold text-ink">
-                                    Input Text
+                                    Input text
                                 </Label>
                                 <span className="text-xs text-gray-400 font-medium tabular-nums">
                                     {options.text.length} chars
@@ -70,7 +71,7 @@ export function HashGenerate() {
                                 >
                                     {HASH_ALGORITHMS.map((algo) => (
                                         <option key={algo.id} value={algo.id}>
-                                            {algo.name} {algo.isAsync ? '(Slow/Secure)' : ''}
+                                            {algo.name} {algo.isAsync ? '(slow)' : ''}
                                         </option>
                                     ))}
                                 </select>
@@ -86,7 +87,7 @@ export function HashGenerate() {
                                 <div className="space-y-3 animate-in slide-in-from-top-2 fade-in duration-300">
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
-                                            <Label className="text-sm font-medium text-gray-700">Cost Factor</Label>
+                                            <Label className="text-sm font-medium text-gray-700">Cost factor</Label>
                                             <span className="text-xs font-mono font-medium text-primary-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-100">
                                                 {options.cost ?? 10}
                                             </span>
@@ -101,11 +102,11 @@ export function HashGenerate() {
                                             className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
                                         />
                                         <div className="flex justify-between mt-1 text-[12px] text-gray-400">
-                                            <span>4 (Fast)</span>
+                                            <span>4 (fast)</span>
                                             <span className={(options.cost ?? 10) > 12 ? "text-amber-500 font-medium" : ""}>
-                                                {options.cost && options.cost > 14 ? "Very Slow!" : "12 (Standard)"}
+                                                {options.cost && options.cost > 14 ? "Very slow" : "12 (standard)"}
                                             </span>
-                                            <span>{LIMITS.bcryptCost[1]} (Max)</span>
+                                            <span>{LIMITS.bcryptCost[1]} (max)</span>
                                         </div>
                                     </div>
                                 </div>
@@ -139,7 +140,7 @@ export function HashGenerate() {
                             {options.algorithm !== 'BCRYPT' && (
                                 <div className="space-y-2 animate-in slide-in-from-top-2 fade-in duration-300">
                                     <Label htmlFor="salt" className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                                        Salt <span className="text-gray-400 font-normal text-xs">(Optional)</span>
+                                        Salt <span className="text-gray-400 font-normal text-xs">(optional)</span>
                                     </Label>
                                     <Input
                                         id="salt"
@@ -160,13 +161,13 @@ export function HashGenerate() {
                             >
                                 {isGenerating ? (
                                     <>
-                                        <Lightning className="w-4 h-4 mr-2 animate-pulse"  weight="duotone"/>
+                                        <Hash className="w-4 h-4 mr-2 animate-pulse" weight="duotone" />
                                         Generating...
                                     </>
                                 ) : (
                                     <>
-                                        <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                                        Generate Hash
+                                        <Hash className="w-4 h-4 mr-2" weight="duotone" />
+                                        Generate hash
                                     </>
                                 )}
                             </Button>
@@ -186,10 +187,9 @@ export function HashGenerate() {
                 <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-75 border-l border-gray-100">
                     <div className="flex flex-col h-auto">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-sm font-semibold text-ink">Generated Hash</h3>
+                            <h3 className="text-sm font-semibold text-ink">Generated hash</h3>
                             {result?.executionTime !== undefined && !result.error && (
                                 <span className="flex items-center gap-1.5 text-[12px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                                    <Lightning className="w-3 h-3"  weight="duotone"/>
                                     {result.executionTime.toFixed(1)}ms
                                 </span>
                             )}
@@ -201,7 +201,7 @@ export function HashGenerate() {
                                 isGenerating
                                     ? "bg-white border-primary-200 text-gray-400"
                                     : result?.error
-                                        ? "bg-error-50 border-error-200 text-error-600"
+                                        ? "bg-error-50 border-red-200 text-error-600"
                                         : result?.hash
                                             ? "bg-white border-gray-200 text-gray-700 shadow-sm"
                                             : "bg-white/50 border-dashed border-gray-200 text-gray-400"
@@ -215,17 +215,14 @@ export function HashGenerate() {
                                     </div>
                                 ) : result?.error ? (
                                     <div className="flex flex-col items-center justify-center h-full gap-2">
-                                        <ShieldSlash className="w-8 h-8 text-error-400 mb-2" />
-                                        <p className="font-semibold">Error Generation Failed</p>
+                                        <ShieldSlash className="w-8 h-8 text-error-500 mb-2" />
+                                        <p className="font-semibold">Generation failed</p>
                                         <p className="text-xs opacity-80">{result.error}</p>
                                     </div>
                                 ) : result?.hash ? (
                                     result.hash
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center h-full gap-2 opacity-50">
-                                        <Hash className="w-8 h-8 text-gray-300" />
-                                        <p>Waiting for input...</p>
-                                    </div>
+                                    <EmptyState>The hash appears here</EmptyState>
                                 )}
                             </div>
 

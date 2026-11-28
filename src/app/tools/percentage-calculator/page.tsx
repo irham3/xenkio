@@ -78,35 +78,11 @@ export default function PercentageCalculatorPage() {
 
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="grid gap-12 md:grid-cols-2">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                How Percentage Math Works
-                            </h2>
-                            <div className="space-y-3 text-sm leading-relaxed text-gray-600">
-                                <p>
-                                    A percentage is a value out of 100. To find 20% of 150,
-                                    convert 20% to 0.20 and multiply it by 150. The answer is 30.
-                                </p>
-                                <p>
-                                    Percent change compares a new value against an old value:
-                                    subtract the old value from the new value, divide by the old
-                                    value, then multiply by 100.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Common Uses
-                            </h2>
-                            <ul className="list-disc pl-5 space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Calculate tax, tips, commissions, markups, and discounts</li>
-                                <li>Compare growth or decline between two values</li>
-                                <li>Find completion rate, score percentage, or share of a total</li>
-                                <li>Increase or decrease prices, budgets, and measurements</li>
-                                <li>Double-check spreadsheet percentage formulas quickly</li>
-                            </ul>
-                        </div>
+                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
+                        <h2 className="text-xl font-semibold text-ink">How percentage math works</h2>
+                        <p>To find 20% of 150, multiply 150 by 0.20, which gives 30.</p>
+                        <p>Percent change subtracts the old value from the new one, divides by the absolute old value, then multiplies by 100.</p>
+                        <p>A starting value of zero has no percent change.</p>
                     </div>
                 </div>
             </section>

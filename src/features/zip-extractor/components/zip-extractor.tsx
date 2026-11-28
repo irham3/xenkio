@@ -21,7 +21,7 @@ export function ZipExtractor() {
     return (
         <div className="w-full space-y-4">
             {error && (
-                <div role="alert" className="p-4 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-3 text-red-700">
+                <div role="alert" className="p-4 bg-error-50 border border-error-500/40 rounded-2xl flex items-center gap-3 text-error-600">
                     <WarningCircle className="w-5 h-5 shrink-0"  weight="duotone"/>
                     <p className="text-sm font-medium">{error}</p>
                 </div>
@@ -31,7 +31,7 @@ export function ZipExtractor() {
                 <div role="status" className="flex flex-col items-center justify-center py-20 space-y-6">
                     <ArrowsClockwise className="size-10 animate-spin text-primary" weight="duotone"/>
                     <div className="text-center space-y-2">
-                        <h2 className="text-lg font-semibold text-ink">Extracting Archive...</h2>
+                        <h2 className="text-lg font-semibold text-ink">Extracting archive...</h2>
                         <p className="text-sm text-gray-600 font-medium">Reading {zipName}</p>
                     </div>
                 </div>

@@ -20,9 +20,8 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
       <div className="flex items-center justify-between pb-4 border-b border-gray-200">
         <div>
           <h2 className="text-sm font-semibold flex items-center gap-2 text-ink">
-            Image Properties
+            Image properties
           </h2>
-          <p className="text-xs text-gray-600 font-medium">Fine-tune your selection</p>
         </div>
         <Button variant="ghost" size="icon" aria-label="Delete image" className="h-11 w-11 text-error-600 hover:text-error-600 hover:bg-error-50" onClick={onDelete}>
           <Trash weight="duotone" size={16} />
@@ -33,7 +32,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
       <div className="space-y-3">
         <Label className="text-xs font-semibold text-gray-600">Arrangement</Label>
         <div className="flex items-center justify-between bg-gray-50 p-1.5 rounded-xl border border-gray-200">
-          <span className="text-xs font-semibold ml-2 text-gray-600">Layer Order</span>
+          <span className="text-xs font-semibold ml-2 text-gray-600">Layer order</span>
           <div className="flex items-center gap-1">
             <TooltipProvider delayDuration={0}>
               <Tooltip>
@@ -42,7 +41,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     <Cards weight="duotone" size={16} />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Send to Back</TooltipContent>
+                <TooltipContent>Send to back</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -50,7 +49,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     <Cards weight="duotone" size={16} />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Bring to Front</TooltipContent>
+                <TooltipContent>Bring to front</TooltipContent>
               </Tooltip>
             </TooltipProvider>
           </div>
@@ -60,7 +59,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
       {/* Scale */}
       <div className="space-y-4 pt-4 border-t border-gray-200">
         <div className="flex items-center justify-between text-xs">
-          <Label htmlFor="image-scale-input" className="text-xs font-semibold text-gray-600">Size & Scale</Label>
+          <Label htmlFor="image-scale-input" className="text-xs font-semibold text-gray-600">Size and scale</Label>
           <div className="flex items-center gap-2">
             <span className="text-primary-600 font-semibold font-mono bg-primary-50 px-1.5 py-0.5 rounded text-xs">{Math.round(image.scale * 100)}%</span>
             <TooltipProvider>
@@ -70,7 +69,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     <ArrowsClockwise weight="duotone" size={10} />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Reset Scale</TooltipContent>
+                <TooltipContent>Reset scale</TooltipContent>
               </Tooltip>
             </TooltipProvider>
           </div>
@@ -112,7 +111,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
 
       {/* Nudge Controls */}
       <div className="space-y-4 pt-4 border-t border-gray-200">
-        <Label className="text-xs font-semibold text-gray-600">Precision Move</Label>
+        <Label className="text-xs font-semibold text-gray-600">Precision move</Label>
         <div className="grid grid-cols-3 gap-1.5 w-fit mx-auto bg-gray-50 p-2 rounded-xl border border-gray-200">
           <div />
           <Button variant="ghost" size="icon" className="h-11 w-11 border border-gray-200 bg-white" aria-label="Move up" onClick={() => onChange({ y: image.y - 1 })}>

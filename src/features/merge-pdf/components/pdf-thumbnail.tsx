@@ -64,7 +64,7 @@ export function PdfThumbnail({ file, onLoad, rotation }: PdfThumbnailProps) {
     if (!hasError) return null
 
     return (
-        <div className="absolute inset-0 flex items-center justify-center bg-red-50">
+        <div className="absolute inset-0 flex items-center justify-center bg-error-50">
             <FileText className="w-10 h-10 text-red-300" weight="duotone" aria-label="Preview unavailable" />
         </div>
     )

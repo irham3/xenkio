@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
+import { EmptyState as NoResults } from '@/components/shared';
 
 type Point = {
     x: number;
@@ -269,14 +270,12 @@ function EmptyState({
     return (
         <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
             <div className="p-8 md:p-12 flex flex-col items-center text-center">
-                <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mb-5">
-                    <Ruler className="w-8 h-8 text-primary" weight="duotone" />
-                </div>
+                <Ruler className="mb-4 h-8 w-8 text-primary" weight="duotone" />
                 <h2 className="text-lg font-semibold text-ink mb-1">
                     Measure a screen object
                 </h2>
                 <p className="text-sm text-gray-600 mb-8 max-w-md">
-                    Capture a screen, upload an image, or paste a screenshot. The ruler workspace runs locally in your browser.
+                    Any image file, or paste with Ctrl+V or Command+V
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
@@ -287,7 +286,7 @@ function EmptyState({
                         className="flex-1 gap-2"
                     >
                         <Camera className="w-4 h-4" weight="duotone" />
-                        {isCapturing ? 'Capturing...' : 'Capture Screen'}
+                        {isCapturing ? 'Capturing...' : 'Capture screen'}
                     </Button>
                     <Button
                         type="button"
@@ -299,10 +298,6 @@ function EmptyState({
                         Upload image
                     </Button>
                 </div>
-
-                <p className="text-xs text-gray-600 mt-5">
-                    Paste from clipboard with Ctrl+V or Command+V.
-                </p>
             </div>
         </div>
     );
@@ -903,7 +898,7 @@ export function ScreenRuler() {
                                                         y={labelTop + 17}
                                                         fill="#111827"
                                                         fontSize={12}
-                                                        fontWeight={700}
+                                                        fontWeight={600}
                                                     >
                                                         {item.label}
                                                     </text>
@@ -939,7 +934,7 @@ export function ScreenRuler() {
                                                     y={labelTop + 17}
                                                     fill="#111827"
                                                     fontSize={12}
-                                                    fontWeight={700}
+                                                    fontWeight={600}
                                                 >
                                                     {item.label}
                                                 </text>
@@ -1082,7 +1077,7 @@ export function ScreenRuler() {
                                     </p>
                                 </div>
                             ) : (
-                                <p>Choose Calibrate, then draw across an object with a known size.</p>
+                                <p>Choose Calibrate, then draw across a known length</p>
                             )}
                         </div>
                     </div>
@@ -1099,9 +1094,7 @@ export function ScreenRuler() {
                         </div>
 
                         {measurements.length === 0 ? (
-                            <div className="rounded-lg border border-dashed border-gray-200 p-4 text-sm text-gray-600 text-center">
-                                No measurements yet.
-                            </div>
+                            <NoResults className="min-h-16 py-4">No measurements yet</NoResults>
                         ) : (
                             <div className="space-y-2 max-h-[280px] overflow-auto pr-1 scrollbar-themed">
                                 {measurements.map((measurement) => {
@@ -1136,7 +1129,7 @@ export function ScreenRuler() {
                                                 title="Delete measurement"
                                     aria-label="Delete measurement"
                                                 onClick={() => removeMeasurement(measurement.id)}
-                                                className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:text-red-600 hover:bg-red-50 hover:border-red-100"
+                                                className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:text-error-600 hover:bg-error-50 hover:border-error-500/20"
                                             >
                                                 <Trash className="w-4 h-4" weight="duotone" />
                                             </button>

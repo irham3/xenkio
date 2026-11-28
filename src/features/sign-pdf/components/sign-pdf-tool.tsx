@@ -65,7 +65,7 @@ export function SignPdfTool() {
                                 {isDragActive ? "Drop your PDF here" : "Select PDF file"}
                             </p>
                             <p className="text-gray-600">
-                                or drag and drop a PDF file here (max 20MB)
+                                or drag and drop it here, up to 20MB
                             </p>
                         </div>
                         <Button size="lg" type="button" disabled={isLoading}>
@@ -73,7 +73,7 @@ export function SignPdfTool() {
                             {isLoading ? 'Loading PDF...' : 'Select PDF file'}
                         </Button>
                         {error && (
-                            <p role="alert" className="text-sm text-red-600">{error}</p>
+                            <p role="alert" className="text-sm text-error-600">{error}</p>
                         )}
                     </div>
                 </div>
@@ -103,7 +103,7 @@ export function SignPdfTool() {
                     <h2 className="text-lg font-semibold text-ink">
                         {editingSignature ? 'Edit signature' : 'Add signature'}
                     </h2>
-                    <Button variant="ghost" onClick={reset} className="text-red-500 hover:text-red-600 hover:bg-red-50">
+                    <Button variant="ghost" onClick={reset} className="text-error-600 hover:text-error-600 hover:bg-error-50">
                         Reset
                     </Button>
                 </div>
@@ -114,7 +114,7 @@ export function SignPdfTool() {
                             <Palette className="w-4 h-4"  weight="duotone"/>
                             Signature color
                         </div>
-                        <span className="text-xs text-gray-600">For new/edited signs</span>
+                        <span className="text-xs text-gray-600">New and edited only</span>
                     </div>
                     <div className="flex gap-2">
                         {Object.entries(COLORS).map(([name, value]) => (
@@ -235,7 +235,7 @@ export function SignPdfTool() {
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="size-11 text-gray-600 hover:text-red-500 hover:bg-red-50"
+                                            className="size-11 text-gray-600 hover:text-error-600 hover:bg-error-50"
                                             onClick={() => removeSignature(sig.id)}
                                             aria-label={`Remove signature on page ${sig.pageIndex + 1}`}
                                             title="Remove"
@@ -251,7 +251,7 @@ export function SignPdfTool() {
 
                 <div className="mt-auto pt-4 border-t space-y-3">
                     {error && (
-                        <p role="alert" className="text-sm text-red-600">{error}</p>
+                        <p role="alert" className="text-sm text-error-600">{error}</p>
                     )}
                     <Button
                         className="h-12 w-full text-base"

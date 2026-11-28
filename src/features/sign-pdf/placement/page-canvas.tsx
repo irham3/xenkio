@@ -85,7 +85,7 @@ export function PageCanvas({
                 className={cn('pointer-events-none block h-full w-full select-none', className)}
             />
             {failed && (
-                <span role="alert" className="absolute inset-0 flex items-center justify-center text-xs text-red-600">
+                <span role="alert" className="absolute inset-0 flex items-center justify-center text-xs text-error-600">
                     Preview unavailable
                 </span>
             )}

@@ -93,7 +93,7 @@ const PRESET_SHADOWS: PresetShadow[] = [
     layers: [{ horizontalOffset: 0, verticalOffset: 2, blur: 8, spread: 0, color: '#000000', opacity: 20, inset: true }],
   },
   {
-    name: 'Outline Glow',
+    name: 'Outline glow',
     layers: [{ horizontalOffset: 0, verticalOffset: 0, blur: 0, spread: 3, color: '#6366f1', opacity: 50, inset: false }],
   },
   {
@@ -146,7 +146,7 @@ export function BoxShadowGenerator() {
     try {
       await navigator.clipboard.writeText(fullCss);
       setCopied(true);
-      toast.success('CSS copied to clipboard!');
+      toast.success('CSS copied');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy CSS');
@@ -269,7 +269,7 @@ export function BoxShadowGenerator() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Label className="text-sm font-semibold text-ink">
-                    Shadow Layers ({layers.length})
+                    Shadow layers ({layers.length})
                   </Label>
                 </div>
                 <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -302,7 +302,7 @@ export function BoxShadowGenerator() {
                               'p-1.5 rounded-md transition-colors',
                               layers.length <= 1
                                 ? 'text-gray-300 cursor-not-allowed'
-                                : 'text-gray-600 hover:text-red-500 hover:bg-red-50'
+                                : 'text-gray-600 hover:text-error-600 hover:bg-error-50'
                             )}
                             aria-label={`Remove shadow layer ${index + 1}`}
                           >
@@ -417,7 +417,7 @@ export function BoxShadowGenerator() {
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
-                    {copied ? 'Copied!' : 'Copy CSS'}
+                    {copied ? 'Copied' : 'Copy CSS'}
                   </Button>
                 </div>
                 <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">

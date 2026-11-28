@@ -20,7 +20,7 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
         <div className="space-y-6">
             {/* SSID */}
             <div className="space-y-2">
-                <Label htmlFor="wifi-ssid">Network Name (SSID)</Label>
+                <Label htmlFor="wifi-ssid">Network name (SSID)</Label>
                 <div className="relative">
                     <WifiHigh className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500"  weight="duotone"/>
                     <Input
@@ -37,7 +37,7 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
 
             {/* Encryption Type */}
             <div className="space-y-2">
-                <Label id="wifi-security-label">Security Type</Label>
+                <Label id="wifi-security-label">Security type</Label>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-labelledby="wifi-security-label">
                     {ENCRYPTION_OPTIONS.map((option) => (
                         <button
@@ -103,9 +103,9 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
                     className="h-5 w-5 accent-primary"
                 />
                 <div>
-                    <Label htmlFor="wifi-hidden" className="cursor-pointer">Hidden Network</Label>
+                    <Label htmlFor="wifi-hidden" className="cursor-pointer">Hidden network</Label>
                     <p className="text-xs text-gray-600 mt-0.5">
-                        Enable if the network doesn&apos;t broadcast its SSID.
+                        For networks that don&apos;t broadcast their name
                     </p>
                 </div>
             </div>

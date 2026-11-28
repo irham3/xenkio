@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Scales, Pulse, TrendDown, TrendUp, Minus, Heart } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { EmptyState } from '@/components/shared';
 import { useBmiCalculator } from '../hooks/use-bmi-calculator';
 import { kgToLbs } from '../lib/bmi-utils';
 import { cn } from '@/lib/utils';
@@ -11,9 +12,9 @@ import type { BmiUnit } from '../types';
 
 const GAUGE_SEGMENTS = [
     { label: 'Underweight', color: 'bg-primary-400', widthPct: 46.25 },
-    { label: 'Normal', color: 'bg-green-400', widthPct: 16.25 },
+    { label: 'Normal', color: 'bg-success-500', widthPct: 16.25 },
     { label: 'Overweight', color: 'bg-amber-400', widthPct: 12.5 },
-    { label: 'Obese', color: 'bg-red-500', widthPct: 25 },
+    { label: 'Obese', color: 'bg-error-500', widthPct: 25 },
 ];
 
 function BmiGauge({ bmi }: { bmi: number }) {
@@ -44,7 +45,7 @@ function BmiGauge({ bmi }: { bmi: number }) {
                 </motion.div>
             </div>
             {/* Labels */}
-            <div className="relative h-4 text-[10px] text-gray-600 font-medium">
+            <div className="relative h-4 text-xs text-gray-600 font-medium">
                 <span className="absolute left-0">0</span>
                 {[18.5, 25, 30].map((tick) => (
                     <span
@@ -60,13 +61,13 @@ function BmiGauge({ bmi }: { bmi: number }) {
             <div className="flex gap-1 flex-wrap mt-1">
                 {[
                     { label: 'Underweight', color: 'bg-primary-400' },
-                    { label: 'Normal', color: 'bg-green-400' },
+                    { label: 'Normal', color: 'bg-success-500' },
                     { label: 'Overweight', color: 'bg-amber-400' },
-                    { label: 'Obese', color: 'bg-red-500' },
+                    { label: 'Obese', color: 'bg-error-500' },
                 ].map((item) => (
                     <div key={item.label} className="flex items-center gap-1">
                         <div className={cn('w-2.5 h-2.5 rounded-full', item.color)} />
-                        <span className="text-[10px] text-gray-600">{item.label}</span>
+                        <span className="text-xs text-gray-600">{item.label}</span>
                     </div>
                 ))}
             </div>
@@ -279,8 +280,7 @@ export function BmiCalculator() {
                             )}
 
                             <p className="text-xs text-gray-600">
-                                BMI categories are for adults aged 20 and over. They do not apply to children,
-                                teenagers or pregnancy, and can overstate body fat in very muscular people.
+                                For adults 20 and over, not during pregnancy; it can overstate fat in muscular people
                             </p>
 
                             {/* Healthy range hint */}
@@ -328,17 +328,9 @@ export function BmiCalculator() {
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
-                                    className="flex flex-col items-center justify-center h-full text-center opacity-60"
+                                    className="flex h-full"
                                 >
-                                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                        <Scales className="w-8 h-8 text-gray-400"  weight="duotone"/>
-                                    </div>
-                                    <h3 className="text-sm font-semibold text-ink mb-1">
-                                        Enter Your Measurements
-                                    </h3>
-                                    <p className="text-xs text-gray-600" style={{ maxWidth: '220px' }}>
-                                        Enter your height and weight to instantly calculate your BMI
-                                    </p>
+                                    <EmptyState>Enter height and weight to see your BMI</EmptyState>
                                 </motion.div>
                             ) : (
                                 <motion.div
@@ -351,7 +343,7 @@ export function BmiCalculator() {
                                     {result && (
                                         <>
                                             <h3 className="text-sm font-semibold text-ink">
-                                                Your BMI Result
+                                                Your BMI result
                                             </h3>
 
                                             {/* BMI Score */}
@@ -359,7 +351,7 @@ export function BmiCalculator() {
                                                 <div className="flex items-center justify-between mb-4">
                                                     <div>
                                                         <p className="text-xs text-gray-600 font-medium mb-1">
-                                                            Body Mass Index
+                                                            Body mass index
                                                         </p>
                                                         <p className="text-5xl font-semibold text-ink tracking-tight">
                                                             {result.bmi.toFixed(1)}
@@ -432,7 +424,7 @@ export function BmiCalculator() {
             {isCalculated && result && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <StatCard
-                        label="BMI Value"
+                        label="BMI value"
                         value={result.bmi.toFixed(1)}
                         sublabel="kg/m²"
                         icon={<Pulse className="w-4 h-4"  weight="duotone"/>}
@@ -452,8 +444,8 @@ export function BmiCalculator() {
                             result.category === 'normal'
                                 ? 'Status'
                                 : result.category === 'underweight'
-                                  ? 'Need to Gain'
-                                  : 'To Lose'
+                                  ? 'Need to gain'
+                                  : 'To lose'
                         }
                         value={
                             result.category === 'normal'
@@ -503,7 +495,7 @@ export function BmiCalculator() {
                 >
                     <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
                         <Pulse className="w-4 h-4 text-primary-500"  weight="duotone"/>
-                        BMI Reference Chart
+                        BMI reference chart
                     </h3>
                     <div className="overflow-hidden rounded-lg border border-gray-100">
                         {[
@@ -515,10 +507,10 @@ export function BmiCalculator() {
                                 active: result?.category === 'underweight',
                             },
                             {
-                                label: 'Normal Weight',
+                                label: 'Normal weight',
                                 range: '18.5 – 24.9',
-                                color: 'text-green-700',
-                                bg: 'bg-green-50',
+                                color: 'text-success-700',
+                                bg: 'bg-success-50',
                                 active: result?.category === 'normal',
                             },
                             {
@@ -531,12 +523,12 @@ export function BmiCalculator() {
                             {
                                 label: 'Obese',
                                 range: '30 – 39.9',
-                                color: 'text-red-600',
-                                bg: 'bg-red-50',
+                                color: 'text-error-600',
+                                bg: 'bg-error-50',
                                 active: result?.category === 'obese',
                             },
                             {
-                                label: 'Severely Obese',
+                                label: 'Severely obese',
                                 range: '≥ 40',
                                 color: 'text-red-700',
                                 bg: 'bg-red-100',

@@ -135,7 +135,7 @@ export function ComparisonView({
                         Version A (base)
                     </div>
                     <div className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded-sm bg-orange-200 border border-orange-300 inline-block" />
+                        <span className="w-3 h-3 rounded-sm bg-gray-200 border border-gray-300 inline-block" />
                         Version B (overlay {Math.round(opacity * 100)}%)
                     </div>
                 </div>
@@ -194,10 +194,10 @@ export function ComparisonView({
                     )}
                     {pageB && (
                         <div className="space-y-2">
-                            <p className="text-xs font-semibold text-center text-orange-700 bg-orange-50 py-1 rounded-xl">
+                            <p className="text-xs font-semibold text-center text-gray-700 bg-gray-100 py-1 rounded-xl">
                                 Version B
                             </p>
-                            <div className="overflow-hidden rounded-xl border border-orange-200">
+                            <div className="overflow-hidden rounded-xl border border-gray-300">
                                 <canvas
                                     ref={canvasBRef}
                                     role="img"

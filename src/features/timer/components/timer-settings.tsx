@@ -60,7 +60,7 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
                     className={tabClass(config.mode === 'deadline')}
                 >
                     <Calendar className="w-4 h-4" weight="duotone" />
-                    By Target Time
+                    By target time
                 </button>
             </div>
 
@@ -97,14 +97,14 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
                             className="field text-center text-lg font-mono"
                         />
                     </label>
-                    <p className="text-sm text-gray-400 ">
-                        Counts down to a moment in the future, in your local time. Press Start to arm the alarm.
+                    <p className="text-sm text-gray-600">
+                        Uses your local time; press Start to arm the alarm
                     </p>
                 </div>
             )}
 
             <label className="block space-y-2 pt-4 border-t border-gray-100">
-                <span className="text-xs font-semibold text-gray-500 ">Timer Label (Optional)</span>
+                <span className="text-xs font-semibold text-gray-500 ">Timer label (optional)</span>
                 <span className="relative block">
                     <input
                         type="text"

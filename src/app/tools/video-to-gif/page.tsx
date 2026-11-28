@@ -89,49 +89,27 @@ export default function VideoToGifPage() {
             </section>
 
             {/* SEO Content */}
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                How It Works
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">1. Upload:</strong>{' '}
-                                    Drag and drop your video file or click to browse. Supports MP4, WebM, MOV, AVI, and MKV formats up to 500MB.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">2. Trim & Adjust:</strong>{' '}
-                                    Select the portion of video you want to convert. Adjust frame rate and resolution using presets or custom sliders.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">3. Convert & Download:</strong>{' '}
-                                    Click convert and your GIF is created instantly in your browser. Download with no watermarks.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                Why Use This Tool?
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">100% Private:</strong>{' '}
-                                    Your video never leaves your device. All processing happens directly in your browser using WebAssembly.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">High Quality:</strong>{' '}
-                                    Uses two-pass palette generation for optimal GIF colors, producing sharper results than most online converters.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">No Limits:</strong>{' '}
-                                    No file count limits, no daily caps, no sign-up required. Convert as many videos as you need.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+            <section>
+              <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+                <div className="grid gap-10 lg:grid-cols-2">
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>Input files can be up to 500 MB in MP4, WebM, MOV, AVI or MKV.</li>
+                      <li>A clip runs from 0.5 to 30 seconds, at 5 to 30 fps and 160 to 1280 px wide.</li>
+                      <li>Your browser must be able to read the video, so convert unreadable files to MP4 (H.264) or WebM first.</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Smaller GIFs</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>GIFs use at most 256 colors, built here from a palette for your clip.</li>
+                      <li>They are often larger than the source video.</li>
+                      <li>Shorten the clip or lower the width or frame rate to reduce file size.</li>
+                    </ul>
+                  </div>
                 </div>
+              </div>
             </section>
         </div>
     );

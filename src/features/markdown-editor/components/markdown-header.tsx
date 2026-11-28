@@ -1,6 +1,6 @@
 'use client';
 
-import { Code, Eye, Columns, Sparkle, ArrowsOut, X } from '@phosphor-icons/react/dist/ssr';
+import { Code, Eye, Columns, ArrowsOut, X } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { type ViewMode } from '../types';
 
@@ -70,14 +70,13 @@ export function MarkdownHeader({
                         onClick={onLoadSample}
                         className="px-3 min-h-11 py-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 rounded-full hover:bg-primary-50 transition flex items-center gap-1 cursor-pointer"
                     >
-                        <Sparkle className="w-3 h-3"  weight="duotone"/>
-                        Load Sample
+                        Load sample
                     </button>
                 )}
                 <button
                     onClick={() => setIsFullscreen(!isFullscreen)}
                     className="flex h-11 w-11 items-center justify-center rounded-full text-gray-700 hover:text-ink hover:bg-washi-deep transition cursor-pointer"
-                    title={isFullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen"}
+                    title={isFullscreen ? "Exit fullscreen (Esc)" : "Fullscreen"}
                 >
                     {isFullscreen ? <X className="w-4 h-4"  weight="duotone"/> : <ArrowsOut className="w-4 h-4"  weight="duotone"/>}
                 </button>

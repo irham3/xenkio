@@ -42,7 +42,7 @@ const PRESET_SHAPES: PresetShape[] = [
 ];
 
 const PREVIEW_COLORS = [
-  '#6366f1', '#ec4899', '#14b8a6', '#f59e0b',
+  '#0278B8', '#ec4899', '#14b8a6', '#f59e0b',
   '#3b82f6', '#8b5cf6', '#ef4444', '#22c55e',
 ];
 
@@ -53,7 +53,7 @@ const DEFAULT_STATE: BorderRadiusState = {
   linked: true,
   unit: 'px',
   previewSize: 200,
-  previewColor: '#6366f1',
+  previewColor: '#0278B8',
 };
 
 const MAX_VALUES: Record<Unit, number> = {
@@ -136,7 +136,7 @@ export function BorderRadiusGeneratorTool() {
     try {
       await navigator.clipboard.writeText(fullCss);
       setCopied(true);
-      toast.success('CSS copied to clipboard!');
+      toast.success('CSS copied');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy CSS');
@@ -301,7 +301,7 @@ export function BorderRadiusGeneratorTool() {
               {/* Preview Size */}
               <div className="space-y-2">
                 <Label className="text-sm font-semibold text-ink">
-                  Preview Size: {state.previewSize}px
+                  Preview size: {state.previewSize}px
                 </Label>
                 <input
                   type="range"
@@ -327,7 +327,7 @@ export function BorderRadiusGeneratorTool() {
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
-                    {copied ? 'Copied!' : 'Copy CSS'}
+                    {copied ? 'Copied' : 'Copy CSS'}
                   </Button>
                 </div>
                 <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">

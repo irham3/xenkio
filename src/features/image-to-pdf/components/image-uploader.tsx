@@ -30,7 +30,7 @@ export function ImageUploader({ isDragActive, getRootProps, getInputProps, descr
                             {isDragActive ? "Drop your images here" : "Select image files"}
                         </p>
                         <p className="text-gray-600">
-                            {description || "or drag and drop images (JPG, PNG, GIF, BMP, WebP) here"}
+                            {description || "or drag and drop JPG, PNG, GIF, BMP or WebP"}
                         </p>
 
                     </div>

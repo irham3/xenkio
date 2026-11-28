@@ -44,7 +44,7 @@ export function SplitBillCalculator() {
             await exportReceiptPdf(receiptRows(), `split-bill-receipt-${Date.now()}.pdf`);
         } catch (error) {
             console.error('Failed to generate PDF:', error);
-            toast.error('Could not create the PDF. Please try again.');
+            toast.error('Could not create the PDF. Try again.');
         } finally {
             setIsGeneratingPdf(false);
         }
@@ -76,12 +76,12 @@ export function SplitBillCalculator() {
                     <div className="panel p-5">
                         <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-50">
                             <Sliders className="w-5 h-5 text-gray-600"  weight="duotone"/>
-                            <h3 className="font-semibold text-ink">Global Settings</h3>
+                            <h3 className="font-semibold text-ink">Global settings</h3>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                             <div>
-                                <label htmlFor="bill-currency" className="text-[11px] font-semibold text-gray-600 mb-1.5 block">Currency</label>
+                                <label htmlFor="bill-currency" className="text-xs font-semibold text-gray-600 mb-1.5 block">Currency</label>
                                 <select
                                     id="bill-currency"
                                     className="field w-full h-10 px-3 text-sm font-medium cursor-pointer"
@@ -98,7 +98,7 @@ export function SplitBillCalculator() {
                             </div>
 
                             <div>
-                                <label htmlFor="bill-tax" className="text-[11px] font-semibold text-gray-600 mb-1.5 block">Tax %</label>
+                                <label htmlFor="bill-tax" className="text-xs font-semibold text-gray-600 mb-1.5 block">Tax %</label>
                                 <div className="relative">
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                                         <Percent className="w-4 h-4" />
@@ -115,7 +115,7 @@ export function SplitBillCalculator() {
                             </div>
 
                             <div>
-                                <label htmlFor="bill-service" className="text-[11px] font-semibold text-gray-600 mb-1.5 block">Service Charge %</label>
+                                <label htmlFor="bill-service" className="text-xs font-semibold text-gray-600 mb-1.5 block">Service charge %</label>
                                 <div className="relative">
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                                         <Percent className="w-4 h-4" />
@@ -132,7 +132,7 @@ export function SplitBillCalculator() {
                             </div>
 
                             <div>
-                                <label htmlFor="bill-discount" className="text-[11px] font-semibold text-gray-600 mb-1.5 block">Global Discount</label>
+                                <label htmlFor="bill-discount" className="text-xs font-semibold text-gray-600 mb-1.5 block">Global discount</label>
                                 <div className="relative">
                                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">
                                         {state.currency.symbol}
@@ -150,7 +150,7 @@ export function SplitBillCalculator() {
                         </div>
 
                         <p className="mt-3 text-xs text-gray-600">
-                            Applied in this order: discount, then service charge, then tax on the discounted amount plus service.
+                            Order: discount, service charge, then tax on the discounted amount plus service
                         </p>
                         {discountCapped && (
                             <p role="alert" className="mt-1 text-xs font-medium text-error-600">
@@ -160,15 +160,15 @@ export function SplitBillCalculator() {
 
                         {/* Payment Destination Settings */}
                         <div className="mt-6 pt-6 border-t border-gray-50">
-                            <h4 className="text-[11px] font-semibold text-gray-400 mb-4 flex items-center gap-2">
+                            <h4 className="text-xs font-semibold text-gray-400 mb-4 flex items-center gap-2">
                                 <CreditCard className="w-3.5 h-3.5" />
-                                Payment Instructions (Optional)
+                                Payment instructions (optional)
                             </h4>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-method" className="text-[10px] font-semibold text-gray-600 flex items-center gap-1.5">
+                                    <label htmlFor="pay-method" className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
                                         <CreditCard className="w-3 h-3 text-gray-400" />
-                                        Bank / Method
+                                        Bank / method
                                     </label>
                                     <input
                                         id="pay-method"
@@ -179,9 +179,9 @@ export function SplitBillCalculator() {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-name" className="text-[10px] font-semibold text-gray-600 flex items-center gap-1.5">
+                                    <label htmlFor="pay-name" className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
                                         <User className="w-3 h-3 text-gray-400"  weight="duotone"/>
-                                        Account Name
+                                        Account name
                                     </label>
                                     <input
                                         id="pay-name"
@@ -192,9 +192,9 @@ export function SplitBillCalculator() {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-number" className="text-[10px] font-semibold text-gray-600 flex items-center gap-1.5">
+                                    <label htmlFor="pay-number" className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
                                         <Hash className="w-3 h-3 text-gray-400" />
-                                        Account Number
+                                        Account number
                                     </label>
                                     <input
                                         id="pay-number"

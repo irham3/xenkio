@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Link, ArrowCounterClockwise, DownloadSimple, Info, Sparkle } from '@phosphor-icons/react/dist/ssr';
+import { Link, ArrowCounterClockwise, DownloadSimple, Info } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
@@ -69,10 +69,7 @@ export function UTMBuilderTool() {
     return (
         <div className="space-y-8">
             <div className="panel p-6 md:p-8">
-                <h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                    <Sparkle className="h-4 w-4 text-primary"  weight="duotone"/>
-                    Quick presets
-                </h2>
+                <h2 className="text-lg font-semibold text-ink mb-4">Quick presets</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {UTM_PRESETS.map((preset) => (
                         <button
@@ -82,9 +79,6 @@ export function UTMBuilderTool() {
                         >
                             <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
                                 {preset.label}
-                            </span>
-                            <span className="text-xs text-gray-600 mt-1 block leading-snug">
-                                {preset.description}
                             </span>
                         </button>
                     ))}
@@ -118,7 +112,7 @@ export function UTMBuilderTool() {
                         <div key={field.key} className="space-y-2">
                             <label htmlFor={`${fieldId}-${field.key}`} className="text-xs font-semibold text-gray-600">
                                 {field.label}
-                                {field.required ? <span className="text-red-500 ml-1">*</span> : null}
+                                {field.required ? <span className="text-error-600 ml-1">*</span> : null}
                             </label>
                             <input
                                 id={`${fieldId}-${field.key}`}
@@ -155,7 +149,7 @@ export function UTMBuilderTool() {
 
                         <div className="bg-ink rounded-xl p-4 overflow-auto min-h-[140px]">
                             <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap break-all leading-relaxed select-all">
-                                {fullUrl || 'Enter a base URL to generate your UTM URL...'}
+                                {fullUrl || 'The tagged URL appears here'}
                             </pre>
                         </div>
 

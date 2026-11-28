@@ -64,35 +64,18 @@ export default function AsciiTableGeneratorPage() {
       </section>
 
       <section>
-        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Plain Text Table Output</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">ASCII Borders</strong> | Generate tables with
-                  plus, dash, and pipe characters that render reliably in terminals, source comments,
-                  README files, and support tickets. Switch to Unicode box borders or a Markdown table
-                  when the destination calls for it.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Column Wrapping</strong> | Keep wide content readable
-                  by setting a maximum column width. Long cells wrap into multiple table lines.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Flexible Input</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Delimiter Detection</strong> | Paste CSV, TSV,
-                  semicolon-separated, or pipe-separated text and let the tool pick the likely delimiter.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Private by Design</strong> | Everything runs locally
-                  in your browser, so the data you paste never leaves your device.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Output</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>
+                  <strong className="font-semibold text-ink">ASCII borders</strong> use plus, dash and pipe characters that suit terminals, source comments and README files.
+                </li>
+                <li>
+                  <strong className="font-semibold text-ink">Long cells</strong> wrap onto more lines when they exceed the maximum column width.
+                </li>
+              </ul>
             </div>
           </div>
         </div>

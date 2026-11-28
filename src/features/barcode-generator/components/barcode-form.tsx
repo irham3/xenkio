@@ -44,9 +44,6 @@ export function BarcodeForm({ config, onChange }: BarcodeFormProps) {
                     onChange={(e) => onChange({ value: e.target.value })}
                     placeholder="Enter barcode value"
                 />
-                <p className="text-sm text-gray-600">
-                    Enter the data you want to encode.
-                </p>
             </div>
 
             {/* Barcode Format */}
@@ -78,7 +75,7 @@ export function BarcodeForm({ config, onChange }: BarcodeFormProps) {
                         onChange({ displayValue: checked === true })
                     }
                 />
-                <Label htmlFor="display-value">Show Text (Value)</Label>
+                <Label htmlFor="display-value">Show text (value)</Label>
             </div>
         </div>
     );

@@ -7,8 +7,9 @@ import { formatTimestampDisplay, parseDateString, parseTimestamp, toDateTimeLoca
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, CaretDown, Clock, Calendar, ArrowsLeftRight, Lightning, ArrowsClockwise, Globe, Timer, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, CaretDown, Clock, Calendar, ArrowsLeftRight, ArrowsClockwise, Globe, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 
@@ -101,16 +102,11 @@ export function TimestampConverter() {
       {/* Live Timestamp Display */}
       <div className="mb-6 p-4 panel">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm border border-gray-100">
-              <Timer className="w-5 h-5 text-primary-600"  weight="duotone"/>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-medium mb-0.5">Current Unix Timestamp</p>
-              <p className="text-xl font-semibold text-ink font-mono tracking-tight">
-                {liveTimestamp ? formatTimestampDisplay(liveTimestamp) : '...'}
-              </p>
-            </div>
+          <div>
+            <p className="text-xs text-gray-500 font-medium mb-0.5">Current Unix timestamp</p>
+            <p className="text-xl font-semibold text-ink font-mono tracking-tight">
+              {liveTimestamp ? formatTimestampDisplay(liveTimestamp) : '...'}
+            </p>
           </div>
           <Button
             size="sm"
@@ -118,7 +114,7 @@ export function TimestampConverter() {
             onClick={() => handleCopy(liveTimestamp.toString(), 'live')}
             className={cn(
               "h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white",
-              copiedField === 'live' && "text-success-600 border-green-300 bg-success-50"
+              copiedField === 'live' && "text-success-600 border-success-500 bg-success-50"
             )}
           >
             {copiedField === 'live' ? <Check className="w-3.5 h-3.5"  weight="duotone"/> : <Copy className="w-3.5 h-3.5"  weight="duotone"/>}
@@ -175,7 +171,7 @@ export function TimestampConverter() {
                   <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
                       <Label htmlFor="timestamp-input" className="text-sm font-semibold text-ink">
-                        Unix Timestamp
+                        Unix timestamp
                       </Label>
                       <button
                         onClick={toggleUnit}
@@ -200,18 +196,17 @@ export function TimestampConverter() {
                         onClick={setToNow}
                         className="absolute right-1.5 top-1/2 -translate-y-1/2 h-11 px-3 text-xs gap-1.5 bg-ink hover:bg-primary-900"
                       >
-                        <Lightning className="w-3.5 h-3.5"  weight="duotone"/>
                         Now
                       </Button>
                     </div>
                     {detectedUnit && (
-                      <p className="text-xs text-gray-500">Read as {detectedUnit}.</p>
+                      <p className="text-xs text-gray-500">Read as {detectedUnit}</p>
                     )}
                   </div>
 
                   {/* Quick Timestamps */}
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">Quick Select</Label>
+                    <Label className="text-sm font-medium text-gray-700">Quick select</Label>
                     <div className="flex flex-wrap gap-2">
                       {QUICK_TIMESTAMPS.map((qt) => (
                         <button
@@ -261,14 +256,14 @@ export function TimestampConverter() {
                   <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
                       <Label htmlFor="date-input" className="text-sm font-semibold text-ink">
-                        Date & Time
+                        Date & time
                       </Label>
                       <button
                         onClick={handleSetNowDate}
                         className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium"
                       >
                         <ArrowsClockwise className="w-3 h-3"  weight="duotone"/>
-                        Set to Now
+                        Set to now
                       </button>
                     </div>
                     <Input
@@ -280,14 +275,14 @@ export function TimestampConverter() {
                       className="bg-gray-50 focus:bg-white h-12 text-base"
                     />
                     <p className="text-xs text-gray-500">
-                      Times without a zone are read as local time; a date alone is read as UTC.
+                      Times without a zone are read as local time; a date alone is read as UTC
                     </p>
                   </div>
 
                   {/* Text Date Input */}
                   <div className="space-y-2">
                     <Label htmlFor="text-date-input" className="text-sm font-medium text-gray-700">
-                      Or Enter Date String
+                      Or enter date string
                     </Label>
                     <Input
                       id="text-date-input"
@@ -301,13 +296,13 @@ export function TimestampConverter() {
 
                   {/* Preset Dates */}
                   <div className="space-y-2 pt-4 border-t border-gray-100">
-                    <Label className="text-sm font-medium text-gray-700">Common Dates</Label>
+                    <Label className="text-sm font-medium text-gray-700">Common dates</Label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => setDateInput('1970-01-01T00:00:00Z')}
                         className="min-h-11 px-3 py-2 text-xs font-medium bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-ink rounded-xl border border-gray-200 transition text-left"
                       >
-                        <span className="block text-ink">Unix Epoch</span>
+                        <span className="block text-ink">Unix epoch</span>
                         <span className="text-gray-400">Jan 1, 1970</span>
                       </button>
                       <button
@@ -321,15 +316,14 @@ export function TimestampConverter() {
                         onClick={() => setDateInput('2038-01-19T03:14:07Z')}
                         className="min-h-11 px-3 py-2 text-xs font-medium bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-ink rounded-xl border border-gray-200 transition text-left"
                       >
-                        <span className="block text-ink">Y2K38 Problem</span>
+                        <span className="block text-ink">Y2K38 problem</span>
                         <span className="text-gray-400">Jan 19, 2038</span>
                       </button>
                       <button
                         onClick={handleSetNowDate}
                         className="px-3 py-2 text-xs font-medium bg-primary-50 hover:bg-primary-100 text-primary-600 hover:text-primary-700 rounded-xl border border-primary-200 transition text-left"
                       >
-                        <span className="block">Current Time</span>
-                        <span className="text-primary-400">Right now</span>
+                        <span className="block">Current time</span>
                       </button>
                     </div>
                   </div>
@@ -350,26 +344,15 @@ export function TimestampConverter() {
                   className="h-full"
                 >
                   {!result ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center opacity-60">
-                      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                        <Clock className="w-8 h-8 text-gray-400"  weight="duotone"/>
-                      </div>
-                      <h3 className="text-sm font-semibold text-ink mb-1">Enter a Timestamp</h3>
-                      <p className="text-xs text-gray-500 max-w-[200px]">
-                        Enter a Unix timestamp to see it converted to human-readable formats.
-                      </p>
-                    </div>
+                    <EmptyState className="h-full">Converted formats appear here</EmptyState>
                   ) : !result.isValid ? (
                     <div className="flex flex-col items-center justify-center h-full text-center">
-                      <div className="w-16 h-16 bg-error-50 rounded-full flex items-center justify-center mb-4">
-                        <Clock className="w-8 h-8 text-red-400"  weight="duotone"/>
-                      </div>
-                      <h3 className="text-sm font-semibold text-red-700 mb-1">Invalid Timestamp</h3>
-                      <p className="text-xs text-error-500">{result.error}</p>
+                      <h3 className="text-sm font-semibold text-error-600 mb-1">Invalid timestamp</h3>
+                      <p className="text-xs text-error-600">{result.error}</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <h3 className="text-sm font-semibold text-ink">Converted Date & Time</h3>
+                      <h3 className="text-sm font-semibold text-ink">Converted date & time</h3>
 
                       {/* Main Display */}
                       <div className="panel p-4">
@@ -424,7 +407,7 @@ export function TimestampConverter() {
                         {/* UTC String */}
                         <div className="p-3 bg-white rounded-lg border border-gray-200">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs text-gray-500 font-semibold">UTC String</span>
+                            <span className="text-xs text-gray-500 font-semibold">UTC string</span>
                             <CopyButton text={result.utc} field="utc" copiedField={copiedField} onCopy={handleCopy} />
                           </div>
                           <p className="text-sm font-mono text-ink break-all">
@@ -464,33 +447,22 @@ export function TimestampConverter() {
                   className="h-full"
                 >
                   {!dateResult ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center opacity-60">
-                      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                        <Calendar className="w-8 h-8 text-gray-400"  weight="duotone"/>
-                      </div>
-                      <h3 className="text-sm font-semibold text-ink mb-1">Enter a Date</h3>
-                      <p className="text-xs text-gray-500 max-w-[200px]">
-                        Select or enter a date to convert it to Unix timestamp.
-                      </p>
-                    </div>
+                    <EmptyState className="h-full">The Unix timestamp appears here</EmptyState>
                   ) : !dateResult.isValid ? (
                     <div className="flex flex-col items-center justify-center h-full text-center">
-                      <div className="w-16 h-16 bg-error-50 rounded-full flex items-center justify-center mb-4">
-                        <Calendar className="w-8 h-8 text-red-400"  weight="duotone"/>
-                      </div>
-                      <h3 className="text-sm font-semibold text-red-700 mb-1">Invalid Date</h3>
-                      <p className="text-xs text-error-500">{dateResult.error}</p>
+                      <h3 className="text-sm font-semibold text-error-600 mb-1">Invalid date</h3>
+                      <p className="text-xs text-error-600">{dateResult.error}</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <h3 className="text-sm font-semibold text-ink">Unix Timestamp</h3>
+                      <h3 className="text-sm font-semibold text-ink">Unix timestamp</h3>
 
                       {/* Main Timestamp Display */}
                       <div className="panel p-6 text-center">
                         <p className="text-3xl font-semibold text-ink font-mono tracking-tight mb-3">
                           {formatTimestampDisplay(dateResult.timestamp)}
                         </p>
-                        <p className="text-sm text-gray-500 mb-4">seconds since Unix Epoch</p>
+                        <p className="text-sm text-gray-500 mb-4">Seconds since the Unix epoch</p>
                         <Button
                           onClick={() => handleCopy(dateResult.timestamp.toString(), 'result-seconds')}
                           className={cn(
@@ -499,7 +471,7 @@ export function TimestampConverter() {
                           )}
                         >
                           {copiedField === 'result-seconds' ? <Check className="w-4 h-4"  weight="duotone"/> : <Copy className="w-4 h-4"  weight="duotone"/>}
-                          {copiedField === 'result-seconds' ? 'Copied!' : 'Copy Timestamp'}
+                          {copiedField === 'result-seconds' ? 'Copied' : 'Copy timestamp'}
                         </Button>
                       </div>
 
@@ -525,13 +497,6 @@ export function TimestampConverter() {
                         </div>
                       </div>
 
-                      {/* Quick Reference */}
-                      <div className="p-4 bg-gray-100/50 rounded-lg border border-gray-200">
-                        <p className="text-xs text-gray-600">
-                          <strong>Tip:</strong> Most programming languages use milliseconds (JavaScript, Java),
-                          while Unix systems and databases often use seconds (MySQL, PostgreSQL).
-                        </p>
-                      </div>
                     </div>
                   )}
                 </motion.div>

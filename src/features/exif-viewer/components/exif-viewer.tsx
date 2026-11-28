@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { EmptyState } from "@/components/shared"
 import {
   buildSections,
   formatFileSize,
@@ -185,9 +186,7 @@ export function ExifViewer() {
             isDragOver && "border-primary bg-primary-50"
           )}
         >
-          <span className="rounded-2xl p-5 bg-primary-50 text-primary-600">
-            <UploadSimple className="w-9 h-9" aria-hidden />
-          </span>
+          <UploadSimple className="h-8 w-8 text-primary" aria-hidden />
           <span className="space-y-1.5">
             <span className="block text-xl font-semibold text-ink">
               {isDragOver ? "Drop image here" : "Click to choose or drag and drop"}
@@ -217,7 +216,7 @@ export function ExifViewer() {
               </Button>
               <Button variant="outline" size="sm" onClick={handleCopy} disabled={!photo.exif} className="flex-1 gap-2">
                 {copied ? <Check className="w-4 h-4 text-success-600" aria-hidden /> : <Copy className="w-4 h-4" aria-hidden />}
-                {copied ? "Copied!" : "Copy JSON"}
+                {copied ? "Copied" : "Copy JSON"}
               </Button>
               <Button variant="outline" size="sm" onClick={handleExport} disabled={!photo.exif} className="flex-1 gap-2">
                 <DownloadSimple className="w-4 h-4" aria-hidden />
@@ -235,7 +234,7 @@ export function ExifViewer() {
                 <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
                 <span>
                   View on OpenStreetMap
-                  <span className="block text-xs font-normal">Opening the map sends these coordinates to openstreetmap.org.</span>
+                  <span className="block text-xs font-normal">Opening the map sends these coordinates to openstreetmap.org</span>
                 </span>
               </a>
             )}
@@ -247,11 +246,7 @@ export function ExifViewer() {
             )}
 
             {photo.exif && sections.length === 0 && !error && (
-              <div className="panel p-10 text-center space-y-2">
-                <Info className="w-8 h-8 text-gray-500 mx-auto" aria-hidden />
-                <p className="text-gray-600 font-medium">No metadata found</p>
-                <p className="text-sm text-gray-600">This image does not contain EXIF, XMP or IPTC data.</p>
-              </div>
+              <EmptyState className="panel">No EXIF, XMP or IPTC data in this image</EmptyState>
             )}
 
             {sections.map((section) => {
@@ -297,7 +292,7 @@ export function ExifViewer() {
       )}
 
       {error && (
-        <div role="alert" className="flex items-center gap-3 p-4 bg-error-50 border border-error-200 rounded-xl text-error-700 text-sm">
+        <div role="alert" className="flex items-center gap-3 p-4 bg-error-50 border border-red-200 rounded-xl text-error-600 text-sm">
           <Info className="w-4 h-4 shrink-0" aria-hidden />
           {error}
         </div>

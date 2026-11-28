@@ -1,6 +1,7 @@
 'use client';
 
-import { FileCode, WarningCircle, TerminalWindow } from '@phosphor-icons/react/dist/ssr';
+import { WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { JwtResult } from '../types';
 import { CopyButton } from '@/components/shared';
@@ -23,7 +24,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
         <div className="p-5 lg:p-6 space-y-6 flex flex-col h-full">
             <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                    {isDecode ? 'Decoded Result' : 'Generated Token'}
+                    {isDecode ? 'Decoded result' : 'Generated token'}
                     {isDecode && <VerificationBadge isVerified={result.isVerified} hasToken={hasToken} verificationError={result.verificationError} />}
                 </h3>
             </div>
@@ -37,15 +38,15 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                                 className={cn(
                                     "text-xs font-semibold rounded-lg border px-3 py-2",
                                     result.timing.isActive
-                                        ? "border-green-200 bg-green-50 text-green-700"
-                                        : "border-red-200 bg-red-50 text-red-700"
+                                        ? "border-success-500/30 bg-success-50 text-success-700"
+                                        : "border-red-200 bg-error-50 text-error-600"
                                 )}
                             >
                                 {result.timing.message}
                             </p>
                         )}
                         {result.verificationError && result.decodedHeader && (
-                            <p className="text-xs text-red-600">{result.verificationError}</p>
+                            <p className="text-xs text-error-600">{result.verificationError}</p>
                         )}
                         {/* Header */}
                         <div className="space-y-3">
@@ -63,7 +64,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                             <CodeBlock
                                 content={result.decodedHeader}
                                 colorClass="text-gray-600 border-gray-200 bg-gray-50"
-                                placeholder="Header data will appear here"
+                                placeholder="Header appears here"
                             />
                         </div>
 
@@ -83,7 +84,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                             <CodeBlock
                                 content={result.decodedPayload}
                                 colorClass="text-gray-600 border-gray-200 bg-gray-50"
-                                placeholder="Payload claims will appear here"
+                                placeholder="Payload appears here"
                                 className="min-h-[250px]"
                             />
                         </div>
@@ -103,7 +104,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                         </div>
                         <div className={cn(
                             "w-full flex-1 p-5 rounded-xl border font-mono text-sm leading-relaxed break-all transition-colors duration-300 overflow-auto",
-                            result.error ? "border-red-200 bg-red-50 text-red-600" : "bg-gray-50 border-gray-200 text-gray-700"
+                            result.error ? "border-red-200 bg-error-50 text-error-600" : "bg-gray-50 border-gray-200 text-gray-700"
                         )}>
                             {result.error ? (
                                 <div className="h-full flex flex-col items-center justify-center gap-2">
@@ -119,10 +120,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                                     <span className="text-blue-500 font-medium">{result.encodedToken.split('.')[2] || ''}</span>
                                 </div>
                             ) : (
-                                <div className="h-full flex flex-col items-center justify-center gap-3 text-gray-400">
-                                    <FileCode className="w-10 h-10 opacity-20"  weight="duotone"/>
-                                    <p className="text-xs font-medium">Resulting token will appear here...</p>
-                                </div>
+                                <EmptyState className="h-full font-sans">The signed token appears here</EmptyState>
                             )}
                         </div>
                     </div>
@@ -134,7 +132,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
 
 function LabelSm({ text, color }: { text: string, color: string }) {
     return (
-        <span className={cn("text-[10px] font-semibold", color)}>
+        <span className={cn("text-xs font-semibold", color)}>
             {text}
         </span>
     );
@@ -144,7 +142,7 @@ function CodeBlock({ content, colorClass, placeholder, className }: { content: R
     return (
         <div className={cn(
             "w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-sm whitespace-pre-wrap",
-            content ? colorClass : "bg-gray-50 border-gray-200 text-gray-300 flex items-center justify-center",
+            content ? colorClass : "bg-gray-50 border-gray-200 flex items-center justify-center",
             className
         )}>
             {content ? (
@@ -152,10 +150,7 @@ function CodeBlock({ content, colorClass, placeholder, className }: { content: R
                     <JsonHighlighter json={JSON.stringify(content, null, 2)} keyTooltips={STANDARD_CLAIMS} />
                 </TooltipProvider>
             ) : (
-                <div className="flex items-center gap-2 opacity-30">
-                    <TerminalWindow className="w-4 h-4"  weight="duotone"/>
-                    <span className="text-xs">{placeholder}</span>
-                </div>
+                <EmptyState className="min-h-0 p-0 font-sans">{placeholder}</EmptyState>
             )}
         </div>
     );

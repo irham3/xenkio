@@ -88,18 +88,16 @@ export function PdfToWordClient() {
                     </div>
                 )}
 
-                <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-3">
+                <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
                     <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Style preservation</h2>
-                        <p className="text-sm leading-relaxed"><strong>Bold</strong>, <em>italic</em>, font names, font sizes and tables are carried over to Word.</p>
+                        <h2 className="text-lg font-semibold tracking-tight text-ink">What carries over</h2>
+                        <p className="text-sm leading-relaxed">Text, bold, italic, font names and sizes, tables, page size and most images carry over, though images may move.</p>
+                        <p className="text-sm leading-relaxed">Text colors, heading styles, columns and vector graphics are not recreated, and each line becomes its own paragraph.</p>
                     </section>
                     <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">OCR for scans</h2>
-                        <p className="text-sm leading-relaxed">Turn on OCR to read scanned pages in English, Indonesian and other languages.</p>
-                    </section>
-                    <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Files stay local</h2>
-                        <p className="text-sm leading-relaxed">Conversion runs in your browser and your file is never uploaded. The converter itself is downloaded on first use.</p>
+                        <h2 className="text-lg font-semibold tracking-tight text-ink">Scanned pages</h2>
+                        <p className="text-sm leading-relaxed">Turn on OCR to read scanned pages, which makes conversion slower.</p>
+                        <p className="text-sm leading-relaxed">The converter and OCR language data download from a public CDN.</p>
                     </section>
                 </div>
             </div>

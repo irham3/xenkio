@@ -59,13 +59,8 @@ export function QrReader() {
                                 onClick={() => setMode('camera')}
                                 className="dropzone p-8 cursor-pointer text-center space-y-4"
                             >
-                                <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mx-auto">
-                                    <Camera className="w-8 h-8 text-primary-600" />
-                                </div>
-                                <div className="space-y-1">
-                                    <span className="block font-semibold text-ink">Scan with Camera</span>
-                                    <p className="text-sm text-gray-600">Enable camera to scan codes in real-time</p>
-                                </div>
+                                <Camera className="mx-auto h-8 w-8 text-primary" />
+                                <span className="block font-semibold text-ink">Scan with camera</span>
                             </button>
 
                             <button
@@ -73,12 +68,10 @@ export function QrReader() {
                                 onClick={() => setMode('upload')}
                                 className="dropzone p-8 cursor-pointer text-center space-y-4"
                             >
-                                <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mx-auto">
-                                    <UploadSimple className="w-8 h-8 text-primary-600"  weight="duotone"/>
-                                </div>
+                                <UploadSimple className="mx-auto h-8 w-8 text-primary"  weight="duotone"/>
                                 <div className="space-y-1">
-                                    <span className="block font-semibold text-ink">Upload Image</span>
-                                    <p className="text-sm text-gray-600">Scan QR codes from saved images or screenshots, or paste one</p>
+                                    <span className="block font-semibold text-ink">Upload image</span>
+                                    <p className="text-sm text-gray-600">Saved file, screenshot or paste</p>
                                 </div>
                             </button>
                         </div>

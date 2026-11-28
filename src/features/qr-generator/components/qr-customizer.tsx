@@ -58,7 +58,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
 
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label className="text-xs">Dots Style</Label>
+                  <Label className="text-xs">Dots style</Label>
                   <div className="grid grid-cols-3 gap-2">
                     {(['square', 'rounded', 'dots'] as const).map((style) => (
                       <button
@@ -78,7 +78,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-xs">Corners Style</Label>
+                  <Label className="text-xs">Corners style</Label>
                   <div className="grid grid-cols-3 gap-2">
                     {(['square', 'rounded', 'extra-rounded'] as const).map((style) => (
                       <button
@@ -105,7 +105,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <Label>Use Gradient</Label>
+                  <Label>Use gradient</Label>
                   <input
                     type="checkbox"
                     checked={config.gradient?.enabled}
@@ -127,7 +127,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-xs">Start Color</Label>
+                        <Label className="text-xs">Start color</Label>
                         <div className="flex gap-2">
                           <input
                             type="color"
@@ -148,7 +148,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs">End Color</Label>
+                        <Label className="text-xs">End color</Label>
                         <div className="flex gap-2">
                           <input
                             type="color"
@@ -170,7 +170,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs">Gradient Rotation ({config.gradient.rotation}°)</Label>
+                      <Label className="text-xs">Gradient rotation ({config.gradient.rotation}°)</Label>
                       <input
                         type="range"
                         min="0"
@@ -183,7 +183,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs">Background Color</Label>
+                      <Label className="text-xs">Background color</Label>
                       <div className="flex gap-2">
                         <input
                           type="color"
@@ -241,7 +241,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
 
                 <div className="pt-4 border-t border-gray-200 space-y-4">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold">Custom Corner Colors</Label>
+                    <Label className="text-xs font-semibold">Custom corner colors</Label>
                     <input
                       type="checkbox"
                       checked={!!config.cornerColor}
@@ -259,7 +259,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                   {config.cornerColor && (
                     <div className="grid grid-cols-1 gap-3">
                       <div className="space-y-1.5">
-                        <Label className="text-xs text-gray-600 font-semibold">Outer Corner Color</Label>
+                        <Label className="text-xs text-gray-600 font-semibold">Outer corner color</Label>
                         <div className="flex gap-2">
                           <input
                             type="color"
@@ -276,7 +276,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                         </div>
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs text-gray-600 font-semibold">Inner Corner Color</Label>
+                        <Label className="text-xs text-gray-600 font-semibold">Inner corner color</Label>
                         <div className="flex gap-2">
                           <input
                             type="color"
@@ -304,7 +304,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
           <div className="space-y-6">
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Frame Style</Label>
+                <Label>Frame style</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {(['none', 'simple', 'modern', 'badge'] as const).map((style) => (
                     <button
@@ -328,7 +328,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
               {config.frame?.style !== 'none' && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="qr-frame-text">Frame Text</Label>
+                    <Label htmlFor="qr-frame-text">Frame text</Label>
                     <input
                       id="qr-frame-text"
                       type="text"
@@ -342,7 +342,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="qr-frame-color">Frame Color</Label>
+                    <Label htmlFor="qr-frame-color">Frame color</Label>
                     <div className="flex gap-2">
                       <input
                         id="qr-frame-color"
@@ -373,7 +373,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
         {activeTab === 'options' && (
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="qr-error-level">Error Correction Level</Label>
+              <Label htmlFor="qr-error-level">Error correction level</Label>
               <select
                 id="qr-error-level"
                 value={config.level}
@@ -390,8 +390,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                 ))}
               </select>
               <p className="text-xs text-gray-600">
-                Higher levels allow for more damage to the QR code but produce complex patterns.
-                Choose &apos;High&apos; if you plan to add a logo.
+                Higher levels survive more damage but look denser; use High with a logo
               </p>
             </div>
 
@@ -405,7 +404,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                   onChange={(e) => onChange({ includeMargin: e.target.checked })}
                   className="h-5 w-5 accent-primary"
                 />
-                <span className="text-sm text-gray-700">Include White Margin</span>
+                <span className="text-sm text-gray-700">Include white margin</span>
               </div>
             </div>
           </div>

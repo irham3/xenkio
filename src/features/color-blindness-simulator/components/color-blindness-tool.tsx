@@ -194,22 +194,11 @@ export function ColorBlindnessTool() {
             <UploadSimple className="w-10 h-10 text-primary" weight="duotone" />
             <div className="space-y-2">
               <h3 className="text-xl font-semibold text-ink">
-                {isDragActive ? 'Drop your image here' : 'Upload an Image'}
+                {isDragActive ? 'Drop your image here' : 'Upload an image'}
               </h3>
               <p className="text-sm text-gray-600 max-w-xs mx-auto">
-                Drop an image or paste one from the clipboard. It is processed on your device.
+                JPG, PNG or WebP up to 20MB, or paste from the clipboard
               </p>
-              <div className="flex flex-wrap justify-center gap-2 pt-2">
-                <span className="px-2 py-1 bg-gray-100 text-xs font-semibold text-gray-600 rounded">
-                  JPG
-                </span>
-                <span className="px-2 py-1 bg-gray-100 text-xs font-semibold text-gray-600 rounded">
-                  PNG
-                </span>
-                <span className="px-2 py-1 bg-gray-100 text-xs font-semibold text-gray-600 rounded">
-                  WebP
-                </span>
-              </div>
             </div>
             <Button
               size="lg"
@@ -313,7 +302,7 @@ export function ColorBlindnessTool() {
         <div className="panel overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100">
             <h4 className="text-sm font-semibold text-ink">
-              Simulated | {currentSimulation?.label}
+              Simulated: {currentSimulation?.label}
             </h4>
           </div>
           <div className="p-3 flex items-center justify-center bg-gray-50 min-h-50">

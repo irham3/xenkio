@@ -315,28 +315,12 @@ export function ImageConverterClient() {
 
     if (images.length === 0) {
         return (
-            <div className="space-y-8">
-                <ImageUploader
-                    isDragActive={isDragActive}
-                    getRootProps={getRootProps}
-                    getInputProps={getInputProps}
-                    description="Support JPG, PNG, WebP, GIF, BMP, ICO, SVG, HEIC, AVIF, TIFF"
-                />
-
-                {/* Features Section */}
-                <ul className="grid gap-4 md:grid-cols-3">
-                    {[
-                        ['Universal Format Support', 'Convert between JPG, PNG, WebP, BMP, and ICO formats instantly. Support for HEIC, SVG, TIFF reading.'],
-                        ['Batch Processing', 'Upload multiple images and convert them all at once. Download as a single ZIP file.'],
-                        ['Secure & Private', 'All conversions happen locally in your browser. Your photos never leave your device.'],
-                    ].map(([title, body]) => (
-                        <li key={title} className="border-t border-dashed border-gray-300 pt-3">
-                            <h2 className="font-semibold text-ink">{title}</h2>
-                            <p className="mt-1 text-sm leading-relaxed text-gray-600">{body}</p>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            <ImageUploader
+                isDragActive={isDragActive}
+                getRootProps={getRootProps}
+                getInputProps={getInputProps}
+                description="JPG, PNG, WebP, GIF, BMP, ICO, SVG, HEIC, AVIF or TIFF"
+            />
         )
     }
 
@@ -346,16 +330,16 @@ export function ImageConverterClient() {
             <div className="space-y-4 lg:col-span-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-xl font-semibold text-ink">
-                        Preview & Reorder
+                        Preview & reorder
                     </h2>
                     <div className="flex gap-2">
                         <Button variant="outline" size="sm" onClick={openFileDialog} className="cursor-pointer">
                             <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Add Images
+                            Add images
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={handleReset} className="text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">
+                        <Button variant="ghost" size="sm" onClick={handleReset} className="text-error-600 hover:text-error-600 hover:bg-error-50 cursor-pointer">
                             <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Clear All
+                            Clear all
                         </Button>
                     </div>
                 </div>
@@ -367,7 +351,7 @@ export function ImageConverterClient() {
                 />
 
                 <p className="text-sm text-center text-gray-500 mt-2">
-                    Drag thumbnails to reorder, or drop more files anywhere here.
+                    Drag thumbnails to reorder, or drop more files anywhere here
                 </p>
 
                 <input {...getInputProps()} className="hidden" />

@@ -159,7 +159,7 @@ const DEFAULT_STATE: GradientState = {
   radialShape: 'circle',
   radialPositionX: 50,
   radialPositionY: 50,
-  colorStops: [createStop('#6366f1', 0), createStop('#ec4899', 100)],
+  colorStops: [createStop('#0278B8', 0), createStop('#0A1A2A', 100)],
 };
 
 export function GradientGeneratorTool() {
@@ -205,7 +205,7 @@ export function GradientGeneratorTool() {
     try {
       await navigator.clipboard.writeText(fullCss);
       setCopied(true);
-      toast.success('CSS copied to clipboard!');
+      toast.success('CSS copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy CSS');
@@ -440,7 +440,7 @@ export function GradientGeneratorTool() {
                   onMove={(id, position) => updateColorStop(id, { position })}
                   onAdd={addColorStop}
                 />
-                <p className="text-xs text-gray-600">Drag a handle to move a stop. Click the bar to add one.</p>
+                <p className="text-xs text-gray-600">Drag a handle to move a stop, click the bar to add one</p>
                 <div className="flex flex-col gap-2 max-h-64 overflow-y-auto">
                   {state.colorStops.map((stop, index) => (
                     <div
@@ -475,7 +475,7 @@ export function GradientGeneratorTool() {
                           'p-1.5 rounded-md transition-colors shrink-0',
                           state.colorStops.length <= 2
                             ? 'text-gray-300 cursor-not-allowed'
-                            : 'text-gray-600 hover:text-red-500 hover:bg-red-50'
+                            : 'text-gray-600 hover:text-error-500 hover:bg-error-50'
                         )}
                         aria-label={`Remove stop ${index + 1}`}
                       >
@@ -499,7 +499,7 @@ export function GradientGeneratorTool() {
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
-                    {copied ? 'Copied!' : 'Copy CSS'}
+                    {copied ? 'Copied' : 'Copy CSS'}
                   </Button>
                 </div>
                 <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">

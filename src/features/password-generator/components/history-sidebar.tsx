@@ -1,6 +1,7 @@
 'use client';
 
-import { Shield, ClockCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { ClockCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import type { PasswordHistoryItem } from '../types';
@@ -34,11 +35,7 @@ export function HistorySidebar({ history }: HistorySidebarProps) {
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
                     {history.length === 0 ? (
-                        <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 p-4">
-                            <Shield className="h-12 w-12 mb-4 opacity-10"  weight="duotone"/>
-                            <p className="text-sm font-medium">No history yet</p>
-                            <p className="text-xs opacity-70 mt-1">Generated passwords will live here</p>
-                        </div>
+                        <EmptyState className="h-full">No history yet</EmptyState>
                     ) : (
                         <AnimatePresence initial={false}>
                             {history.map((item, index) => {

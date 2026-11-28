@@ -27,7 +27,7 @@ const FONT_FAMILY_OPTIONS = [
 ] as const;
 
 const SEGMENT_OPTIONS = [
-    { value: 'smart', label: 'Smart mode', desc: 'Intelligent split by sentence & length' },
+    { value: 'smart', label: 'Smart mode', desc: 'Split by sentence and length' },
     { value: 'paragraph', label: 'By paragraph', desc: 'Split at empty lines' },
     { value: 'sentence', label: 'By sentence', desc: 'Split at . ! ?' },
     { value: 'line', label: 'By line', desc: 'Split at each newline' },
@@ -36,9 +36,9 @@ const SEGMENT_OPTIONS = [
 const COLOR_PRESETS = [
     { name: 'Classic', textColor: '#ffffff', backgroundColor: '#000000' },
     { name: 'White', textColor: '#1a1a1a', backgroundColor: '#ffffff' },
-    { name: 'Matrix Green', textColor: '#00ff41', backgroundColor: '#0d0d0d' },
+    { name: 'Matrix green', textColor: '#00ff41', backgroundColor: '#0d0d0d' },
     { name: 'Yellow', textColor: '#fbbf24', backgroundColor: '#1c1917' },
-    { name: 'Midnight Blue', textColor: '#e0f2fe', backgroundColor: '#0c1a2e' },
+    { name: 'Midnight blue', textColor: '#e0f2fe', backgroundColor: '#0c1a2e' },
     { name: 'Sepia', textColor: '#4a3728', backgroundColor: '#f5f0e8' },
 ];
 
@@ -54,14 +54,14 @@ const MODES = [
     {
         value: 'teleprompter',
         label: 'Teleprompter mode',
-        desc: 'Auto-scrolling text, best for presentations and video recordings.',
+        desc: 'Auto-scrolling text for presentations and recordings',
         start: 'Start teleprompter',
         icon: FilmStrip,
     },
     {
         value: 'reading',
         label: 'Reading mode',
-        desc: 'Segment-by-segment display, best for tablets, phones, or guided reading.',
+        desc: 'One segment at a time, with manual page turns',
         start: 'Start reading mode',
         icon: BookOpen,
     },
@@ -89,7 +89,7 @@ export function TeleprompterSetup({
                         Script / text
                     </label>
                     <p className="mt-1 text-sm text-gray-600">
-                        Write or paste the text to be read. Use empty lines to separate paragraphs.
+                        Empty lines separate paragraphs
                     </p>
                 </div>
                 <textarea
@@ -110,9 +110,6 @@ export function TeleprompterSetup({
                     <StartIcon className="h-4 w-4" weight="duotone" />
                     {activeMode.start}
                 </button>
-                {!canStart && (
-                    <p className="text-center text-xs text-gray-600">Enter a script to get started.</p>
-                )}
             </div>
 
             <div className="panel space-y-6 p-4 sm:p-5">
@@ -167,12 +164,12 @@ export function TeleprompterSetup({
                                         onCheckedChange={(checked) => updateConfig({ mirror: checked })}
                                     />
                                     <span className="text-sm text-gray-600">
-                                        {config.mirror ? 'Active, text is mirrored' : 'Inactive'}
+                                        {config.mirror ? 'On' : 'Off'}
                                     </span>
                                 </label>
                                 {config.mirror && (
                                     <p className="text-sm text-gray-600">
-                                        Use a physical mirror or beam splitter in front of your screen.
+                                        Use a mirror or beam splitter in front of the screen
                                     </p>
                                 )}
                             </div>

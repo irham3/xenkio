@@ -20,10 +20,11 @@ import {
     ResponsiveContainer,
     Legend,
 } from 'recharts';
-import { ClipboardText, Trash, Table, ChartBar, TrendUp, ArrowsDownUp, FileXls, CaretDown, CaretUp, ChartLine as LineChartIcon, ChartPie as PieChartIcon, ChartLine as AreaChartIcon, Hash, Stack, WarningCircle, Gear, Plus, X, Funnel, Users, Calculator, Check, DownloadSimple, ArrowsOut, ArrowsIn, Lightbulb, FileImage, FileText, Pulse, // For Scatter
+import { Trash, Table, ChartBar, TrendUp, ArrowsDownUp, FileXls, CaretDown, CaretUp, ChartLine as LineChartIcon, ChartPie as PieChartIcon, ChartLine as AreaChartIcon, Hash, Stack, WarningCircle, Gear, Plus, X, Funnel, Users, Calculator, Check, DownloadSimple, ArrowsOut, ArrowsIn, Lightbulb, FileImage, FileText, Pulse, // For Scatter
     TextT, // Column Type
-    EyeSlash, // Hide Column
+    EyeSlash, // Hide column
 } from '@phosphor-icons/react/dist/ssr';
+import { EmptyState } from '@/components/shared';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
 import { parseTable, toSpreadsheetText } from '@/features/data-verifier/lib/table';
@@ -45,7 +46,7 @@ const EMPTY_STATE: VisualizerState = { text: '', isOpen: false, numberFormat: 'a
 
 // ─── Constants ────────────────────────────────────
 const AGG_LABELS: Record<AggregationType, string> = {
-    sum: 'Total Sum',
+    sum: 'Total sum',
     avg: 'Average',
     count: 'Count',
     min: 'Minimum',
@@ -54,10 +55,10 @@ const AGG_LABELS: Record<AggregationType, string> = {
 
 const FILTER_OPERATOR_LABELS: Record<FilterOperator, string> = {
     equals: 'Equals',
-    not_equals: 'Not Equals',
+    not_equals: 'Not equals',
     contains: 'Contains',
-    greater_than: 'Greater Than',
-    less_than: 'Less Than',
+    greater_than: 'Greater than',
+    less_than: 'Less than',
 };
 
 const AGGREGATIONS: AggregationType[] = ['sum', 'avg', 'count', 'min', 'max'];
@@ -114,12 +115,11 @@ function CustomTooltip({ active, payload, label }: {
 }
 
 // ─── KPI Card ──────────────────────────────────────────────
-function KpiCard({ label, value, sub, icon: Icon, color, index = 0 }: {
+function KpiCard({ label, value, sub, icon: Icon, index = 0 }: {
     label: string;
     value: string;
     sub?: string;
-    icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-    color: string;
+    icon: React.ComponentType<{ className?: string }>;
     index?: number;
 }): React.ReactElement {
     return (
@@ -127,12 +127,7 @@ function KpiCard({ label, value, sub, icon: Icon, color, index = 0 }: {
             className="bg-white border border-gray-100 rounded-xl p-4 flex items-start gap-3 shadow-soft hover:shadow-soft transition-shadow animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both"
             style={{ animationDelay: `${index * 75}ms` }}
         >
-            <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                style={{ backgroundColor: `${color}14` }}
-            >
-                <Icon className="w-5 h-5" style={{ color }}/>
-            </div>
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gray-500" />
             <div className="min-w-0">
                 <p className="text-xs font-medium text-gray-400 ">{label}</p>
                 <p className="text-xl font-semibold text-ink mt-0.5 truncate">{value}</p>
@@ -206,7 +201,7 @@ function PivotConfigPanel({
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 bg-gray-50">
                 <div className="flex items-center gap-2">
                     <Gear className="w-4 h-4 text-primary-500"  weight="duotone"/>
-                    <h3 className="text-sm font-semibold text-gray-700">Custom Chart Builder</h3>
+                    <h3 className="text-sm font-semibold text-gray-700">Custom chart builder</h3>
                 </div>
                 <button onClick={onCancel} aria-label="Close chart builder" className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:text-ink hover:bg-washi-deep transition-colors">
                     <X className="w-4 h-4"  weight="duotone"/>
@@ -218,7 +213,7 @@ function PivotConfigPanel({
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
                         <Users className="w-3.5 h-3.5"  weight="duotone"/>
-                        Select Category (X-Axis)
+                        Category (x-axis)
                     </label>
                     <select
                         aria-label="Category column"
@@ -239,7 +234,7 @@ function PivotConfigPanel({
                     <div>
                         <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
                             <TrendUp className="w-3.5 h-3.5"  weight="duotone"/>
-                            Date Grouping
+                            Date grouping
                         </label>
                         <div className="flex gap-1.5">
                             {DATE_GROUPS.map((mode) => (
@@ -264,7 +259,7 @@ function PivotConfigPanel({
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
                         <Hash className="w-3.5 h-3.5" />
-                        Select Value (Y-Axis)
+                        Value (y-axis)
                     </label>
                     <div className="flex flex-wrap gap-2">
                         {valueOptions.map((col) => {
@@ -295,7 +290,7 @@ function PivotConfigPanel({
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
                         <Calculator className="w-3.5 h-3.5" />
-                        Aggregation Method
+                        Aggregation method
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                         {AGGREGATIONS.map((key) => (
@@ -317,11 +312,10 @@ function PivotConfigPanel({
 
                 {/* Chart Type */}
                 <div>
-                    <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2" title="The visual style of the chart">
+                    <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
                         <ChartBar className="w-3.5 h-3.5"  weight="duotone"/>
-                        Chart Type
+                        Chart type
                     </label>
-                    <p className="text-xs text-gray-400 mb-2">Select the best visualization for your data type.</p>
                     <div className="flex flex-wrap gap-1.5">
                         {BUILDER_TYPES.map((t) => {
                             const TypeIcon = CHART_TYPE_ICONS[t];
@@ -351,7 +345,7 @@ function PivotConfigPanel({
                         className="flex min-h-11 items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-primary-600 transition-colors"
                     >
                         <Funnel className="w-3.5 h-3.5"  weight="duotone"/>
-                        {showFilters ? 'Close Filter' : 'Filter Data'}
+                        {showFilters ? 'Close filter' : 'Filter data'}
                         {showFilters ? <CaretUp className="w-3 h-3"  weight="duotone"/> : <CaretDown className="w-3 h-3"  weight="duotone"/>}
                     </button>
 
@@ -433,7 +427,7 @@ function PivotConfigPanel({
                         className="flex-1 flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-ink text-white text-sm font-semibold hover:bg-primary-900 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <Check className="w-4 h-4"  weight="duotone"/>
-                        Create Chart
+                        Create chart
                     </button>
                     <button
                         onClick={onCancel}
@@ -514,7 +508,7 @@ function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove }: {
                             <button
                                 onClick={() => setShowTypeSelector(!showTypeSelector)}
                                 className="flex min-h-11 items-center gap-1 text-xs text-gray-400 hover:text-primary-600 transition-colors px-2 py-1.5 rounded-full hover:bg-primary-50"
-                                title="Change Chart Type"
+                                title="Change chart type"
                                 aria-label="Change chart type"
                                 aria-expanded={showTypeSelector}
                             >
@@ -578,8 +572,8 @@ function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove }: {
                                         onClick={() => { handleExportCSV(); setShowExportMenu(false); }}
                                         className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 transition-colors"
                                     >
-                                        <FileText className="w-3.5 h-3.5 text-green-500"  weight="duotone"/>
-                                        Export Data (CSV)
+                                        <FileText className="w-3.5 h-3.5 text-gray-500"  weight="duotone"/>
+                                        Export data (CSV)
                                     </button>
                                 </div>
                             </>
@@ -599,7 +593,7 @@ function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove }: {
                     {/* Remove Chart */}
                     <button
                         onClick={() => onRemove(id)}
-                        className="flex items-center justify-center w-11 h-11 text-gray-500 hover:text-red-500 transition-colors rounded-xl hover:bg-red-50"
+                        className="flex items-center justify-center w-11 h-11 text-gray-500 hover:text-error-600 transition-colors rounded-xl hover:bg-error-50"
                         title="Remove chart"
                         aria-label="Remove chart"
                     >
@@ -625,7 +619,7 @@ function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove }: {
             {/* Narrative Insight */}
             {config.insight && (
                 <div className="px-5 py-3 bg-gray-50/50 border-t border-gray-100 flex items-start gap-2 shrink-0">
-                    <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                    <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <p className="text-xs text-gray-600 leading-relaxed">
                         {config.insight}
                     </p>
@@ -842,9 +836,9 @@ function DataTable({ schema, rows, onOverrideChange }: {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-3 border-b border-gray-100 gap-3 shrink-0">
                 <div className="flex items-center gap-2">
                     <Table className="w-4 h-4 text-gray-400"  weight="duotone"/>
-                    <h3 className="text-sm font-semibold text-gray-700">Data Preview</h3>
+                    <h3 className="text-sm font-semibold text-gray-700">Data preview</h3>
                     <span className="text-xs text-gray-400">
-                        {filteredRows.length} rows found
+                        {filteredRows.length} rows
                     </span>
                 </div>
                 <div className="relative group min-w-60">
@@ -905,7 +899,7 @@ function DataTable({ schema, rows, onOverrideChange }: {
                                             onClick={() => handleSort(h)}
                                             title={`Sort by ${h} (${col.type})`}
                                         >
-                                            <TextT className={`w-3.5 h-3.5 ${col.type === 'numeric' ? 'text-primary-500' : col.type === 'date' ? 'text-green-500' : 'text-orange-500'}`}  weight="duotone"/>
+                                            <TextT className={`w-3.5 h-3.5 ${col.type === 'numeric' ? 'text-primary-500' : col.type === 'date' ? 'text-ink' : 'text-gray-500'}`}  weight="duotone"/>
                                             {h}
                                             <ArrowsDownUp className={`w-3 h-3 transition-colors ${
                                                 sortCol === h ? 'text-primary-500' : 'text-gray-300 group-hover:text-gray-400'
@@ -924,7 +918,7 @@ function DataTable({ schema, rows, onOverrideChange }: {
                                         <>
                                             <div className="fixed inset-0 z-20" onClick={() => setEditingCol(null)} />
                                             <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-soft z-30 py-1 min-w-35 font-normal">
-                                                <div className="px-3 py-1.5 text-xs font-semibold text-gray-400 ">Change Type</div>
+                                                <div className="px-3 py-1.5 text-xs font-semibold text-gray-400 ">Change type</div>
                                                 {(['numeric', 'categorical', 'date', 'text'] as const).map(t => (
                                                     <button
                                                         key={t}
@@ -943,10 +937,10 @@ function DataTable({ schema, rows, onOverrideChange }: {
                                                         onOverrideChange(h, { hidden: true });
                                                         setEditingCol(null);
                                                     }}
-                                                    className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                                                    className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-error-600 hover:bg-error-50"
                                                 >
                                                     <EyeSlash className="w-3.5 h-3.5"  weight="duotone"/>
-                                                    Hide Column
+                                                    Hide column
                                                 </button>
                                             </div>
                                         </>
@@ -978,7 +972,7 @@ function DataTable({ schema, rows, onOverrideChange }: {
                             onClick={() => setVisibleCount((prev) => prev + 100)}
                             className="min-h-11 px-5 py-2 text-xs font-semibold rounded-full bg-primary-50 text-primary-600 hover:bg-primary-100 hover:text-primary-700 transition-colors shadow-soft"
                         >
-                            Load More ({filteredRows.length - visibleCount} remaining rows)
+                            Load more ({filteredRows.length - visibleCount} remaining rows)
                         </button>
                     </div>
                 )}
@@ -1013,15 +1007,11 @@ function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChange, onS
             onDrop={handleDrop}
         >
             <div className="flex flex-col items-center justify-center py-12 px-6">
-                <div className="w-14 h-14 rounded-2xl bg-primary-50 flex items-center justify-center mb-4">
-                    <ClipboardText className="w-6 h-6 text-primary-500"  weight="duotone"/>
-                </div>
                 <h2 className="text-lg font-semibold text-ink mb-1">
-                    Paste or Upload Your Data
+                    Paste or upload your data
                 </h2>
                 <p className="text-sm text-gray-600 mb-6 text-center max-w-md">
-                    Copy data from Excel or Google Sheets and paste below, or drop a CSV or Excel file.
-                    You can edit the data before analysis.
+                    Paste from Excel or Google Sheets, or upload a CSV or Excel file
                 </p>
 
                 <div className="w-full max-w-3xl space-y-4">
@@ -1030,7 +1020,7 @@ function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChange, onS
                             aria-label="Table data"
                             value={text}
                             onChange={(e) => onTextChange(e.target.value)}
-                            placeholder="Paste your table data here... (e.g. Columns separated by tabs or commas)"
+                            placeholder="Columns separated by tabs or commas"
                             className="field h-48 p-4 text-sm placeholder:text-gray-400 resize-none font-mono"
                             spellCheck={false}
                         />
@@ -1038,7 +1028,7 @@ function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChange, onS
                             <button
                                 onClick={() => onTextChange('')}
                                 aria-label="Clear all"
-                                className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
+                                className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-error-600 hover:bg-error-50 rounded-xl transition-colors"
                                 title="Clear all"
                             >
                                 <X className="w-4 h-4"  weight="duotone"/>
@@ -1069,14 +1059,14 @@ function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChange, onS
                             className="w-full sm:w-auto flex min-h-11 items-center justify-center gap-2 btn-primary text-sm"
                         >
                             <ChartBar className="w-4 h-4"  weight="duotone"/>
-                            Analyze & Visualize Data
+                            Analyze and visualize data
                         </button>
                     </div>
                 </div>
                 
                 {text.length > 0 && (
                     <p className="mt-4 text-xs text-gray-400 flex items-center gap-1">
-                        <Check className="w-3 h-3 text-green-500"  weight="duotone"/>
+                        <Check className="w-3 h-3 text-success-600"  weight="duotone"/>
                         {text.split(/\r\n|\r|\n/).filter(l => l.trim()).length} lines in editor
                     </p>
                 )}
@@ -1171,13 +1161,12 @@ export function InstantVisualizerContent(): React.ReactElement {
     const kpiCards = useMemo(() => {
         if (!analysis) return [];
         const columns = analysis.schema.filter((s) => !s.hidden);
-        const cards: { label: string; value: string; sub?: string; icon: React.ComponentType<{ className?: string }>; color: string }[] = [
+        const cards: { label: string; value: string; sub?: string; icon: React.ComponentType<{ className?: string }> }[] = [
             {
-                label: 'Total Rows',
+                label: 'Total rows',
                 value: analysis.rows.length.toLocaleString(),
                 sub: `${columns.length} columns`,
                 icon: FileXls,
-                color: CHART_COLORS[0],
             },
         ];
 
@@ -1192,7 +1181,6 @@ export function InstantVisualizerContent(): React.ReactElement {
                 value: formatNumber(isAverage ? stats.mean : stats.sum),
                 sub: `min ${formatNumber(stats.min)} · max ${formatNumber(stats.max)}`,
                 icon: isAverage ? Calculator : Hash,
-                color: CHART_COLORS[cards.length % CHART_COLORS.length],
             });
         }
 
@@ -1203,7 +1191,6 @@ export function InstantVisualizerContent(): React.ReactElement {
                     value: column.uniqueCount.toLocaleString(),
                     sub: 'distinct values',
                     icon: column.type === 'date' ? TrendUp : Stack,
-                    color: CHART_COLORS[cards.length % CHART_COLORS.length],
                 });
             }
         }
@@ -1223,7 +1210,7 @@ export function InstantVisualizerContent(): React.ReactElement {
                     onSubmit={handleAnalyze}
                 />
                 {error && (
-                    <div role="alert" className="flex items-start gap-2 p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div role="alert" className="flex items-start gap-2 p-4 bg-error-50 border border-red-100 rounded-xl text-error-600 text-sm animate-in fade-in slide-in-from-top-2 duration-300">
                         <WarningCircle className="w-5 h-5 shrink-0"  weight="duotone"/>
                         <p className="leading-relaxed">{error}</p>
                     </div>
@@ -1253,21 +1240,21 @@ export function InstantVisualizerContent(): React.ReactElement {
                         className="flex min-h-11 items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 px-3 py-1.5 rounded-full hover:bg-primary-50 transition-colors font-medium border border-primary-200"
                     >
                         <Plus className="w-3.5 h-3.5"  weight="duotone"/>
-                        Add Chart
+                        Add chart
                     </button>
                     <button
                         onClick={handleEditData}
                         className="flex min-h-11 items-center gap-1.5 text-xs text-gray-600 hover:text-ink px-3 py-1.5 rounded-full hover:bg-gray-100 transition-colors font-medium border border-gray-200"
                     >
                         <Table className="w-3.5 h-3.5"  weight="duotone"/>
-                        Edit Data
+                        Edit data
                     </button>
                     <button
                         onClick={() => clearDialogRef.current?.showModal()}
-                        className="flex min-h-11 items-center gap-1.5 text-xs text-gray-500 hover:text-red-600 px-3 py-1.5 rounded-full hover:bg-red-50 transition-colors font-medium"
+                        className="flex min-h-11 items-center gap-1.5 text-xs text-gray-500 hover:text-error-600 px-3 py-1.5 rounded-full hover:bg-error-50 transition-colors font-medium"
                     >
                         <Trash className="w-3.5 h-3.5"  weight="duotone"/>
-                        Clear Data
+                        Clear data
                     </button>
                 </div>
             </div>
@@ -1279,12 +1266,9 @@ export function InstantVisualizerContent(): React.ReactElement {
                 className="m-auto w-full max-w-sm rounded-2xl bg-white p-0 shadow-soft overscroll-contain backdrop:bg-gray-900/40 "
             >
                 <div className="p-6">
-                    <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4 text-red-600">
-                        <Trash className="w-6 h-6"  weight="duotone"/>
-                    </div>
-                    <h2 id="clear-dashboard-title" className="text-lg font-semibold text-ink mb-2">Clear Dashboard?</h2>
+                    <h2 id="clear-dashboard-title" className="text-lg font-semibold text-ink mb-2">Clear dashboard?</h2>
                     <p className="text-sm text-gray-500">
-                        Are you sure you want to clear the dashboard? All your uploaded data and custom charts will be permanently removed.
+                        All uploaded data and custom charts will be permanently removed
                     </p>
                 </div>
                 <form method="dialog" className="p-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row gap-2 sm:justify-end">
@@ -1293,9 +1277,9 @@ export function InstantVisualizerContent(): React.ReactElement {
                     </button>
                     <button
                         onClick={handleClear}
-                        className="min-h-11 px-5 py-2 rounded-full bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors"
+                        className="min-h-11 px-5 py-2 rounded-full bg-error-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors"
                     >
-                        Yes, Clear Data
+                        Yes, clear data
                     </button>
                 </form>
             </dialog>
@@ -1318,19 +1302,14 @@ export function InstantVisualizerContent(): React.ReactElement {
 
             {/* Charts List */}
             {chartViews.length === 0 && !showPivotPanel && (
-                <div className="bg-white border border-gray-100 rounded-xl p-8 text-center animate-in fade-in duration-500">
-                    <ChartBar className="w-8 h-8 text-gray-300 mx-auto mb-2"  weight="duotone"/>
-                    <p className="text-sm text-gray-400">
-                        No charts yet. Click &quot;Add Chart&quot; to create one.
-                    </p>
-                </div>
+                <EmptyState className="panel">Click &quot;Add chart&quot; to create one</EmptyState>
             )}
 
             {/* Manual / Pivot Charts */}
             {chartViews.length > 0 && (
                 <div className="animate-in fade-in duration-500">
                     <h3 className="text-xs font-medium text-gray-400 mb-3">
-                        Your Charts
+                        Your charts
                     </h3>
                     <div className={`grid gap-4 ${
                         chartViews.length === 1

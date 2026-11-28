@@ -42,7 +42,7 @@ export function UploadSignature({ onSave }: { onSave: (image: SignatureImage) =>
                             {isDragActive ? "Drop your image here" : "Upload your signature"}
                         </p>
                         <p className="text-xs text-gray-600">
-                            PNG, JPG or JPEG supported.
+                            PNG or JPG
                         </p>
                     </div>
                 </div>

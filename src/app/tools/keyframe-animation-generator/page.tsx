@@ -75,61 +75,20 @@ export default function KeyframeAnimationGeneratorPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
+          <div className="grid gap-10 lg:grid-cols-2">
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">CSS @keyframes Explained</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">@keyframes Rule</strong> | Defines the
-                  animation sequence by specifying CSS property values at specific points
-                  (percentages) in the animation timeline. Use{' '}
-                  <code className="text-gray-700 bg-gray-100 px-1 rounded">from</code> / 0% for the
-                  start and{' '}
-                  <code className="text-gray-700 bg-gray-100 px-1 rounded">to</code> / 100% for the
-                  end.
-                </p>
-                <p>
-                  <strong className="text-ink">animation Property</strong> | Attaches a
-                  keyframe animation to an element with shorthand including name, duration, easing,
-                  delay, iteration count, direction, and fill mode.
-                </p>
-                <p>
-                  <strong className="text-ink">Transform animations</strong> | Use{' '}
-                  <code className="text-gray-700 bg-gray-100 px-1 rounded">transform</code> for
-                  performant translate, rotate, scale, and skew effects that are GPU-accelerated.
-                  Prefer{' '}
-                  <code className="text-gray-700 bg-gray-100 px-1 rounded">opacity</code> and
-                  transform over animating layout properties.
-                </p>
-              </div>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Writing smooth keyframes</h2>
+              <p className="text-sm leading-relaxed text-gray-600">
+                <code>from</code> equals 0% and <code>to</code> equals 100%. Animate <code>transform</code> and{' '}
+                <code>opacity</code> where you can, because animating layout properties costs more to render.
+              </p>
             </div>
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">How to use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Start with a preset</strong> | Choose from 8
-                  built-in animation presets like Fade In, Bounce, Pulse, Spin, and more to get
-                  started quickly. Each preset is fully editable.
-                </p>
-                <p>
-                  <strong className="text-ink">Edit keyframes</strong> | Add or remove
-                  keyframes and define CSS properties at each percentage point. Type any CSS
-                  property name with autocomplete suggestions for common properties.
-                </p>
-                <p>
-                  <strong className="text-ink">Live preview</strong> | Watch your animation
-                  play in real time in the preview pane. Use Play/Pause and Restart controls to
-                  inspect individual frames.
-                </p>
-                <p>
-                  <strong className="text-ink">Copy &amp; use</strong> | Click{' '}
-                  <strong>Copy CSS</strong> to get the generated{' '}
-                  <code className="text-gray-700 bg-gray-100 px-1 rounded">@keyframes</code> block
-                  and the{' '}
-                  <code className="text-gray-700 bg-gray-100 px-1 rounded">.animated-element</code>{' '}
-                  class. Apply it to any element in your project.
-                </p>
-              </div>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Using the output</h2>
+              <p className="text-sm leading-relaxed text-gray-600">
+                The CSS contains an <code>@keyframes</code> rule and an <code>.animated-element</code> class. Add that
+                class to your element, or copy its <code>animation</code> line into your own selector.
+              </p>
             </div>
           </div>
         </div>

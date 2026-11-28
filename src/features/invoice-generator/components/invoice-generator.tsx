@@ -150,15 +150,9 @@ export function InvoiceGenerator() {
                 </div>
             </div>
 
-            {/* Quick Tips */}
             <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-8">
-                <h2 className="text-xl font-semibold tracking-tight text-ink">Tips</h2>
-                <ul className="grid list-disc gap-x-8 gap-y-2 pl-5 text-sm marker:text-primary sm:grid-cols-2">
-                    <li>Upload your company logo for a professional look</li>
-                    <li>Use custom colors to match your brand identity</li>
-                    <li>Add bank details for easy client payments</li>
-                    <li>Latin text stays searchable in the PDF; other scripts are added as images</li>
-                </ul>
+                <h2 className="text-xl font-semibold tracking-tight text-ink">Text in the PDF</h2>
+                <p className="text-sm text-gray-600">Latin text stays searchable, while other scripts are added as images.</p>
             </section>
         </div>
     );

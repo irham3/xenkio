@@ -180,8 +180,8 @@ const AI_USER_AGENTS = [
 
 export const PRESETS: RobotPreset[] = [
     {
-        label: 'Allow All',
-        description: 'Allow all crawlers to access the entire site',
+        label: 'Allow all',
+        description: 'Every crawler, whole site',
         config: {
             rules: [{
                 id: 'preset-allow-all',
@@ -193,8 +193,8 @@ export const PRESETS: RobotPreset[] = [
         },
     },
     {
-        label: 'Block All',
-        description: 'Disallow all crawlers from accessing any page',
+        label: 'Block all',
+        description: 'No crawling of any page',
         config: {
             rules: [{
                 id: 'preset-block-all',
@@ -206,8 +206,8 @@ export const PRESETS: RobotPreset[] = [
         },
     },
     {
-        label: 'Block AI Bots',
-        description: 'Block AI training and AI search crawlers; other crawlers stay allowed',
+        label: 'Block AI bots',
+        description: 'Blocks AI training and search crawlers only',
         config: {
             rules: [
                 {
@@ -227,8 +227,8 @@ export const PRESETS: RobotPreset[] = [
         },
     },
     {
-        label: 'WordPress Default',
-        description: 'Standard robots.txt for WordPress sites',
+        label: 'WordPress default',
+        description: 'Hides wp-admin except admin-ajax',
         config: {
             rules: [{
                 id: 'preset-wp',
@@ -240,8 +240,8 @@ export const PRESETS: RobotPreset[] = [
         },
     },
     {
-        label: 'E-Commerce',
-        description: 'Optimized for online stores with protected areas',
+        label: 'E-commerce',
+        description: 'Blocks cart, checkout and account paths',
         config: {
             rules: [{
                 id: 'preset-ecommerce',
@@ -253,8 +253,8 @@ export const PRESETS: RobotPreset[] = [
         },
     },
     {
-        label: 'Google Only',
-        description: 'Only allow Googlebot to crawl your site',
+        label: 'Google only',
+        description: 'Only Googlebot may crawl',
         config: {
             rules: [
                 {

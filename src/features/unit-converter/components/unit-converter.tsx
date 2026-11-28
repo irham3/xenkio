@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowsLeftRight, Copy, Check, ClockCounterClockwise, Trash, CaretDown, Ruler, Scales, Thermometer, Drop, Square, Gauge, ArrowDown, Lightning, BatteryFull, HardDrive, Clock, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsLeftRight, Copy, Check, ClockCounterClockwise, Trash, CaretDown, Ruler, Scales, Thermometer, Drop, Square, Gauge, ArrowDown, Lightning, BatteryFull, HardDrive, Clock } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useUnitConverter } from '../hooks/use-unit-converter';
 import { UNIT_CATEGORIES, CATEGORY_ICONS } from '../constants';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { formatResult } from '../lib/convert';
 import { getUnitById } from '../lib/unit-utils';
 import type { ConversionHistoryItem } from '../types';
@@ -93,13 +94,12 @@ export function UnitConverter() {
             {/* Category Selector */}
             <div className="panel p-4">
                 <Label className="text-sm font-semibold text-ink mb-3 block">
-                    Select Category
+                    Select category
                 </Label>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                     {UNIT_CATEGORIES.map((cat) => {
                         const Icon = getCategoryIcon(cat.id);
                         const isActive = category === cat.id;
-                        const colors = CATEGORY_ICONS[cat.id];
 
                         return (
                             <button
@@ -109,21 +109,12 @@ export function UnitConverter() {
                                 className={cn(
                                     'flex flex-col items-center gap-1.5 p-2 rounded-xl transition-colors duration-200 border',
                                     isActive
-                                        ? cn(
-                                              'border-primary-200 bg-primary-50',
-                                              colors?.color || 'text-primary-600'
-                                          )
+                                        ? 'border-primary-200 bg-primary-50 text-primary-700'
                                         : 'border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-600'
                                 )}
                             >
-                                <Icon
-                                    className={cn(
-                                        'w-5 h-5',
-                                        isActive
-                                            ? colors?.color || 'text-primary-600'
-                                            : 'text-gray-600'
-                                    )}/>
-                                <span className="text-[10px] font-medium text-center leading-tight">
+                                <Icon className="w-5 h-5"/>
+                                <span className="text-xs font-medium text-center leading-tight">
                                     {cat.name}
                                 </span>
                             </button>
@@ -235,7 +226,7 @@ export function UnitConverter() {
                                 {/* Quick Presets */}
                                 <div className="pt-4 border-t border-gray-100">
                                     <Label className="text-xs font-medium text-gray-600 mb-2 block">
-                                        Quick Values
+                                        Quick values
                                     </Label>
                                     <div className="flex flex-wrap gap-2">
                                         {['1', '10', '100', '1000'].map((val) => (
@@ -273,19 +264,13 @@ export function UnitConverter() {
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
-                                    className="flex flex-col items-center justify-center h-full text-center opacity-60"
+                                    className="flex h-full flex-col"
                                 >
-                                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                        <ArrowCounterClockwise className="w-8 h-8 text-gray-400"  weight="duotone"/>
-                                    </div>
-                                    <h3 className="text-sm font-semibold text-ink mb-1">
-                                        {inputValue.trim() ? 'Not a Valid Number' : 'Enter a Value'}
-                                    </h3>
-                                    <p className="text-xs text-gray-600" style={{ maxWidth: '200px' }}>
+                                    <EmptyState>
                                         {inputValue.trim()
-                                            ? 'Examples: 1500.5, 1,500 or 2.5e6'
-                                            : 'Type a number to see the conversion result'}
-                                    </p>
+                                            ? 'Not a valid number; try 1500.5, 1,500 or 2.5e6'
+                                            : 'The result appears here'}
+                                    </EmptyState>
                                 </motion.div>
                             ) : (
                                 <motion.div
@@ -297,7 +282,7 @@ export function UnitConverter() {
                                 >
                                     <div className="space-y-4">
                                         <h3 className="text-sm font-semibold text-ink">
-                                            Conversion Result
+                                            Conversion result
                                         </h3>
 
                                         {/* Main Result Display */}
@@ -310,8 +295,8 @@ export function UnitConverter() {
                                                     {getUnitSymbol(toUnit)}
                                                 </p>
                                                 {isBelowAbsoluteZero && (
-                                                    <p role="alert" className="text-sm text-red-600 mt-2">
-                                                        This temperature is below absolute zero.
+                                                    <p role="alert" className="text-sm text-error-600 mt-2">
+                                                        This temperature is below absolute zero
                                                     </p>
                                                 )}
                                             </div>
@@ -336,12 +321,12 @@ export function UnitConverter() {
                                                     {copiedField === 'result' ? (
                                                         <>
                                                             <Check className="w-4 h-4"  weight="duotone"/>
-                                                            Copied!
+                                                            Copied
                                                         </>
                                                     ) : (
                                                         <>
                                                             <Copy className="w-4 h-4"  weight="duotone"/>
-                                                            Copy Result
+                                                            Copy result
                                                         </>
                                                     )}
                                                 </Button>
@@ -389,7 +374,7 @@ export function UnitConverter() {
                                             <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                 <div className="flex items-center justify-between mb-1">
                                                     <span className="text-[11px] text-gray-600 font-semibold">
-                                                        Full Precision
+                                                        Full precision
                                                     </span>
                                                     <CopyButton
                                                         text={String(Number(result.value.toPrecision(15)))}
@@ -450,7 +435,7 @@ export function UnitConverter() {
                         <div className="flex items-center gap-2">
                             <ClockCounterClockwise className="w-4 h-4 text-gray-600"  weight="duotone"/>
                             <span className="text-sm font-semibold text-ink">
-                                Recent Conversions
+                                Recent conversions
                             </span>
                             <span className="text-xs text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
                                 {history.length}
@@ -508,10 +493,10 @@ export function UnitConverter() {
                                         variant="ghost"
                                         size="sm"
                                         onClick={clearHistory}
-                                        className="w-full text-gray-600 hover:text-red-600 hover:bg-red-50"
+                                        className="w-full text-gray-600 hover:text-error-600 hover:bg-error-50"
                                     >
                                         <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
-                                        Clear History
+                                        Clear history
                                     </Button>
                                 </div>
                             </motion.div>

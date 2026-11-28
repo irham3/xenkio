@@ -8,7 +8,6 @@ import {
     Copy,
     Info,
     MagnifyingGlass,
-    TextAa,
     Trash,
     Warning,
 } from '@phosphor-icons/react/dist/ssr';
@@ -22,14 +21,15 @@ import {
 } from '../lib/unicode-utils';
 import type { CharInfo, UnicodeAnalysis } from '../types';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 
 const CATEGORY_GROUP_COLORS: Record<string, string> = {
-    letter: 'bg-blue-50 text-blue-700 border-blue-200',
-    number: 'bg-green-50 text-green-700 border-green-200',
-    punctuation: 'bg-amber-50 text-amber-700 border-amber-200',
-    symbol: 'bg-teal-50 text-teal-700 border-teal-200',
+    letter: 'bg-primary-50 text-primary-700 border-primary-200',
+    number: 'bg-gray-100 text-gray-600 border-gray-200',
+    punctuation: 'bg-gray-100 text-gray-600 border-gray-200',
+    symbol: 'bg-gray-100 text-gray-600 border-gray-200',
     separator: 'bg-gray-100 text-gray-600 border-gray-200',
-    control: 'bg-red-50 text-red-700 border-red-200',
+    control: 'bg-error-50 text-error-600 border-error-500/40',
     other: 'bg-gray-50 text-gray-600 border-gray-200',
 };
 
@@ -61,8 +61,8 @@ function CharBadge({ char, isSpecial }: { char: string; isSpecial: boolean }) {
     const display = getDisplayChar(char);
     return (
         <span className={cn(
-            'inline-flex items-center justify-center w-8 h-7 border rounded font-mono select-none',
-            display.isPlaceholder ? 'text-[9px]' : 'text-sm',
+            'inline-flex items-center justify-center min-w-8 h-7 px-0.5 border rounded font-mono select-none',
+            display.isPlaceholder ? 'text-xs' : 'text-sm',
             isSpecial
                 ? 'bg-amber-50 border-amber-200 text-amber-700'
                 : 'bg-white border-gray-200 text-ink'
@@ -156,14 +156,14 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                 <tr className="border-b border-gray-100">
                     <td colSpan={6} className="bg-washi px-4 py-3">
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-1 text-xs">
-                            <div><span className="text-gray-600 font-medium">Code Point</span><br /><span className="font-mono text-gray-900">{info.codePointHex} (dec: {info.codePoint})</span></div>
+                            <div><span className="text-gray-600 font-medium">Code point</span><br /><span className="font-mono text-gray-900">{info.codePointHex} (dec: {info.codePoint})</span></div>
                             <div><span className="text-gray-600 font-medium">Category</span><br /><span className="text-gray-900">{info.category} ({info.categoryCode})</span></div>
                             <div><span className="text-gray-600 font-medium">Block</span><br /><span className="text-gray-900">{info.block}</span></div>
                             <div><span className="text-gray-600 font-medium">ASCII</span><br /><span className="text-gray-900">{info.isASCII ? 'Yes' : 'No'}</span></div>
                             <div><span className="text-gray-600 font-medium">UTF-8</span><br /><span className="font-mono text-gray-900">{formatHexBytes(info.utf8Bytes)} ({info.utf8Bytes.length}B)</span></div>
                             <div><span className="text-gray-600 font-medium">UTF-16</span><br /><span className="font-mono text-gray-900">{info.utf16Units.map((u) => u.toString(16).toUpperCase().padStart(4, '0')).join(' ')} ({info.utf16Units.length * 2}B)</span></div>
                             {info.specialNote && (
-                                <div className="col-span-2"><span className="text-amber-700 font-medium">Special Note</span><br /><span className="text-gray-900">{info.specialNote}</span></div>
+                                <div className="col-span-2"><span className="text-amber-700 font-medium">Special note</span><br /><span className="text-gray-900">{info.specialNote}</span></div>
                             )}
                         </div>
                     </td>
@@ -225,7 +225,7 @@ export function UnicodeAnalyzerTool() {
         { id: 'overview', label: 'Overview' },
         { id: 'characters', label: `Characters${analysis ? ` (${analysis.stats.totalCodePoints})` : ''}` },
         { id: 'normalization', label: 'Normalization' },
-        { id: 'codepoints', label: 'Code Points' },
+        { id: 'codepoints', label: 'Code points' },
     ];
 
     return (
@@ -315,8 +315,7 @@ export function UnicodeAnalyzerTool() {
                                 <div className="flex items-start gap-3 rounded-xl border border-primary-200 bg-primary-50 p-3.5">
                                     <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                                     <p className="text-sm text-primary-900">
-                                        Text is <strong>not in NFC form</strong>. Some characters may have combining diacritics or compatibility variants.
-                                        See the Normalization tab for details.
+                                        Text is <strong>not in NFC form</strong>; see the Normalization tab
                                     </p>
                                 </div>
                             )}
@@ -333,8 +332,8 @@ export function UnicodeAnalyzerTool() {
                                     sub="U+0080 and above"
                                 />
                                 <StatCard label="Special/invisible" value={analysis.stats.specialCount} color={analysis.stats.specialCount > 0 ? 'amber' : 'default'} />
-                                <StatCard label="UTF-8 bytes" value={analysis.stats.utf8ByteCount} sub={`${analysis.stats.utf8ByteCount} B`} />
-                                <StatCard label="UTF-16 bytes" value={analysis.stats.utf16ByteCount} sub={`${analysis.stats.utf16ByteCount} B`} />
+                                <StatCard label="UTF-8 bytes" value={analysis.stats.utf8ByteCount} />
+                                <StatCard label="UTF-16 bytes" value={analysis.stats.utf16ByteCount} />
                                 <StatCard
                                     label="NFC status"
                                     value={analysis.isAlreadyNFC ? 'Normalized' : 'Not NFC'}
@@ -568,11 +567,7 @@ export function UnicodeAnalyzerTool() {
 
             {/* Empty state */}
             {!analysis && (
-                <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center">
-                    <TextAa className="w-10 h-10 mx-auto mb-4 text-gray-400" weight="duotone" />
-                    <p className="text-sm font-medium text-ink">Start typing to analyze Unicode characters</p>
-                    <p className="mt-1 text-xs text-gray-600">Supports all Unicode scripts, emoji, and special characters</p>
-                </div>
+                <EmptyState>Character details appear here</EmptyState>
             )}
         </div>
     );

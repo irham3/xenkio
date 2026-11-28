@@ -32,16 +32,13 @@ export default function PasswordStrengthClient() {
     return (
         <div className="max-w-4xl mx-auto space-y-8 p-6">
             {/* Main Input Card */}
-            <div className="panel p-8 space-y-6 relative overflow-hidden">
-                {/* Background Decoration */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50 rounded-full blur-3xl -z-10 opacity-50 transform translate-x-1/2 -translate-y-1/2" />
-
+            <div className="panel p-8 space-y-6">
                 <div className="relative group">
                     <Input
                         type={isVisible ? 'text' : 'password'}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Type a password to check..."
+                        placeholder="Type a password"
                         autoComplete="off"
                         spellCheck={false}
                         aria-label="Password to check"
@@ -73,7 +70,7 @@ export default function PasswordStrengthClient() {
                             size="icon"
                             onClick={handleCopy}
                             disabled={!password}
-                            className="h-9 w-9 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-md"
+                            className="h-9 w-9 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-md"
                             title="Copy to clipboard"
                             aria-label="Copy to clipboard"
                         >
@@ -89,7 +86,7 @@ export default function PasswordStrengthClient() {
 
                 {/* Requirements Checklist */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 pt-2">
-                    <RequirementItem label="8+ Chars" met={strength.metrics.length >= 8} />
+                    <RequirementItem label="8+ chars" met={strength.metrics.length >= 8} />
                     <RequirementItem label="Lowercase" met={strength.metrics.hasLower} />
                     <RequirementItem label="Uppercase" met={strength.metrics.hasUpper} />
                     <RequirementItem label="Numbers" met={strength.metrics.hasNumber} />
@@ -103,50 +100,50 @@ export default function PasswordStrengthClient() {
             {/* Detailed Feedback & Tips */}
             <div className="grid md:grid-cols-2 gap-6">
                 <div className="panel p-6">
-                    <h3 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <Check className="text-green-500" size={20}  weight="duotone"/>
-                        What makes a strong password?
-                    </h3>
+                    <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
+                        <Check className="text-success-600" size={20}  weight="duotone"/>
+                        What makes a strong password
+                    </h2>
                     <ul className="space-y-3 text-sm text-gray-600">
                         <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-success-500 mt-1.5 shrink-0" />
                             At least 12-16 characters long.
                         </li>
                         <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-success-500 mt-1.5 shrink-0" />
                             Mix of uppercase, lowercase, numbers, and symbols.
                         </li>
                         <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-success-500 mt-1.5 shrink-0" />
                             Unpredictable and random (high entropy).
                         </li>
                         <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-success-500 mt-1.5 shrink-0" />
                             Not a common word or phrase.
                         </li>
                     </ul>
                 </div>
 
                 <div className="panel p-6">
-                    <h3 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <X className="text-red-500" size={20}  weight="duotone"/>
-                        What to avoid?
-                    </h3>
+                    <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
+                        <X className="text-error-500" size={20}  weight="duotone"/>
+                        What to avoid
+                    </h2>
                     <ul className="space-y-3 text-sm text-gray-600">
                         <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 mt-1.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-error-500 mt-1.5 shrink-0" />
                             Personal info (birthdays, names).
                         </li>
                         <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 mt-1.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-error-500 mt-1.5 shrink-0" />
                             Sequential characters (12345, abcde).
                         </li>
                         <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 mt-1.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-error-500 mt-1.5 shrink-0" />
                             Common substitutions (@dmin, p@ssword).
                         </li>
                         <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 mt-1.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-error-500 mt-1.5 shrink-0" />
                             Short passwords (&lt; 8 chars).
                         </li>
                     </ul>
@@ -161,7 +158,7 @@ function RequirementItem({ label, met }: { label: string; met: boolean }) {
         <div className={cn(
             "flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border transition-colors duration-300",
             met
-                ? "bg-green-50 text-green-700 border-green-200"
+                ? "bg-success-50 text-success-700 border-success-500/30"
                 : "bg-gray-50 text-gray-400 border-gray-100"
         )}>
             {met ? <Check size={14} strokeWidth={3}  weight="duotone"/> : <div className="w-3.5 h-3.5 rounded-full border-2 border-gray-300" />}

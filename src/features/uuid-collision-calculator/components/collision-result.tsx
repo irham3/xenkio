@@ -5,9 +5,9 @@ import { CollisionResult, RiskLevel } from '../types';
 import {
     CheckCircle,
     Info,
-    Lightning,
     ShieldWarning,
     Warning,
+    WarningOctagon,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 
@@ -25,10 +25,10 @@ const RISK_CONFIG: Record<RiskLevel, {
 }> = {
     negligible: {
         label: 'Negligible',
-        color: 'text-green-700',
-        bg: 'bg-green-50',
-        border: 'border-green-200',
-        barColor: 'bg-green-500',
+        color: 'text-success-700',
+        bg: 'bg-success-50',
+        border: 'border-success-100',
+        barColor: 'bg-success-500',
         Icon: CheckCircle,
     },
     low: {
@@ -41,27 +41,27 @@ const RISK_CONFIG: Record<RiskLevel, {
     },
     moderate: {
         label: 'Moderate',
-        color: 'text-yellow-700',
-        bg: 'bg-yellow-50',
-        border: 'border-yellow-200',
-        barColor: 'bg-yellow-500',
+        color: 'text-amber-700',
+        bg: 'bg-amber-50',
+        border: 'border-amber-200',
+        barColor: 'bg-amber-400',
         Icon: Warning,
     },
     high: {
         label: 'High',
-        color: 'text-orange-700',
-        bg: 'bg-orange-50',
-        border: 'border-orange-200',
-        barColor: 'bg-orange-500',
+        color: 'text-amber-800',
+        bg: 'bg-amber-100',
+        border: 'border-amber-300',
+        barColor: 'bg-amber-600',
         Icon: ShieldWarning,
     },
     critical: {
         label: 'Critical',
-        color: 'text-red-700',
-        bg: 'bg-red-50',
-        border: 'border-red-200',
-        barColor: 'bg-red-500',
-        Icon: Lightning,
+        color: 'text-error-600',
+        bg: 'bg-error-50',
+        border: 'border-error-500/40',
+        barColor: 'bg-error-500',
+        Icon: WarningOctagon,
     },
 };
 
@@ -87,7 +87,7 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-4" aria-live="polite">
                     <div>
                         <p className="text-xs font-semibold text-gray-600 mb-1">
-                            Collision Probability
+                            Collision probability
                         </p>
                         <p className={cn('break-all text-3xl font-semibold tracking-tight', risk.color)}>
                             {result.probabilityPct}
@@ -95,7 +95,7 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
                     </div>
                     <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold', risk.bg, risk.color, 'border', risk.border)}>
                         <Icon size={13} weight="duotone" />
-                        {risk.label} Risk
+                        {risk.label} risk
                     </div>
                 </div>
 
@@ -107,7 +107,7 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
                             style={{ width: `${barWidth}%` }}
                         />
                     </div>
-                    <div className="flex justify-between text-[10px] font-semibold text-gray-400">
+                    <div className="flex justify-between text-xs font-semibold text-gray-600">
                         <span>Negligible</span>
                         <span>Critical</span>
                     </div>
@@ -117,36 +117,33 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
             {/* Stats grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <StatCard
-                    label="1-in-a-million Risk"
-                    sublabel="0.0001% chance"
+                    label="1-in-a-million risk"
                     value={result.safeCount1in1million}
-                    accent="green"
+                    accent="success"
                 />
                 <StatCard
-                    label="1% Collision Risk"
-                    sublabel="Caution zone"
+                    label="1% collision risk"
                     value={result.safeCount1pct}
-                    accent="yellow"
+                    accent="warning"
                 />
                 <StatCard
-                    label="50% Collision Risk"
-                    sublabel="Birthday paradox"
+                    label="50% collision risk"
                     value={result.safeCount50}
-                    accent="red"
+                    accent="error"
                 />
             </div>
 
             {/* Details row */}
             <div className="grid grid-cols-2 gap-3">
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                    <p className="text-[10px] font-semibold text-gray-400 mb-1">
-                        Bits of Entropy
+                    <p className="text-xs font-semibold text-gray-600 mb-1">
+                        Bits of entropy
                     </p>
                     <p className="text-xl font-semibold text-ink">{result.bitsOfEntropy}</p>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                    <p className="text-[10px] font-semibold text-gray-400 mb-1">
-                        Total Space
+                    <p className="text-xs font-semibold text-gray-600 mb-1">
+                        Total space
                     </p>
                     <p className="text-sm font-semibold text-ink font-mono">{result.spaceSize}</p>
                 </div>
@@ -157,18 +154,17 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
 
 interface StatCardProps {
     label: string;
-    sublabel: string;
     value: string;
-    accent: 'green' | 'yellow' | 'red';
+    accent: 'success' | 'warning' | 'error';
 }
 
 const ACCENT = {
-    green: { dot: 'bg-green-500', text: 'text-green-700' },
-    yellow: { dot: 'bg-yellow-500', text: 'text-yellow-700' },
-    red: { dot: 'bg-red-500', text: 'text-red-700' },
+    success: { dot: 'bg-success-500', text: 'text-success-700' },
+    warning: { dot: 'bg-amber-400', text: 'text-amber-700' },
+    error: { dot: 'bg-error-500', text: 'text-error-600' },
 };
 
-function StatCard({ label, sublabel, value, accent }: StatCardProps) {
+function StatCard({ label, value, accent }: StatCardProps) {
     const a = ACCENT[accent];
     return (
         <div className="panel p-4 space-y-2">
@@ -177,7 +173,6 @@ function StatCard({ label, sublabel, value, accent }: StatCardProps) {
                 <span className="text-xs font-semibold text-gray-600 tracking-tight">{label}</span>
             </div>
             <p className={cn('text-base font-semibold font-mono leading-tight', a.text)}>{value}</p>
-            <p className="text-[10px] text-gray-400 font-semibold">{sublabel}</p>
         </div>
     );
 }

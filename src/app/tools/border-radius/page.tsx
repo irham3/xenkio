@@ -57,48 +57,19 @@ export default function BorderRadiusPage() {
         <BorderRadiusClient />
       </section>
 
-      {/* SEO Content */}
       <section>
-        <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">Understanding border radius</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Single value</strong> | Apply the same radius to
-                  all four corners for uniform rounded corners. Link all corners together for quick
-                  adjustments.
-                </p>
-                <p>
-                  <strong className="text-ink">Individual corners</strong> | Control each corner
-                  independently to create unique shapes like speech bubbles, tabs, tickets, and organic
-                  blob shapes.
-                </p>
-                <p>
-                  <strong className="text-ink">Elliptical corners</strong> | Give each corner a
-                  separate horizontal and vertical radius. The output uses the slash syntax, for
-                  example 30% 70% / 40% 60%.
-                </p>
-                <p>
-                  <strong className="text-ink">Units</strong> | Choose between px for fixed
-                  sizes, % for responsive shapes, or rem/em for scalable designs that adapt to font
-                  size.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">How to use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Preset shapes</strong> | Start with a preset
-                  shape like Pill, Leaf, or Drop and fine-tune the values to match your design.
-                </p>
-                <p>
-                  <strong className="text-ink">Instant export</strong> | Copy the generated CSS
-                  code with one click. The live preview updates in real-time as you adjust the
-                  border-radius parameters.
-                </p>
-              </div>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Radius syntax</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>
+                  <strong className="font-semibold text-ink">Elliptical corners</strong> use the slash syntax, for example 30% 70% / 40% 60%.
+                </li>
+                <li>
+                  <strong className="font-semibold text-ink">Percentages</strong> scale with the element size, rem and em scale with font size, and px stays fixed.
+                </li>
+              </ul>
             </div>
           </div>
         </div>

@@ -25,13 +25,13 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-6 border-b border-gray-100 gap-4">
                 <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
                     <Sliders className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                    Generator Settings
+                    Generator settings
                 </h3>
                 <div className="flex items-center gap-3">
                     {uuids.length > 1 && (
                         <CopyButton
                             value={handleCopyAll()}
-                            label="Copy All"
+                            label="Copy all"
                             className="rounded-xl h-11 border border-gray-200 hover:bg-gray-50 flex-1 sm:flex-none transition-colors font-medium text-gray-700 hover:text-primary-600"
                         />
                     )}
@@ -50,7 +50,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     <div className="space-y-3">
                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 tracking-tight">
                             <Cpu className="h-4 w-4 text-primary-400"  weight="duotone"/>
-                            UUID Version
+                            UUID version
                         </label>
                         <div className="grid grid-cols-3 gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-100">
                             {(['v1', 'v3', 'v4', 'v5', 'v6', 'v7'] as const).map((v) => (
@@ -87,7 +87,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                             className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600 disabled:opacity-40 disabled:cursor-not-allowed"
                         />
                         {isNameBased(config.version) && (
-                            <p className="text-xs text-gray-600">The same name and namespace always give the same UUID.</p>
+                            <p className="text-xs text-gray-600">The same name and namespace always give the same UUID</p>
                         )}
                     </div>
                 </div>
@@ -96,7 +96,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     <div className="space-y-4">
                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 tracking-tight">
                             <Hash className="h-4 w-4 text-primary-400" />
-                            Format Options
+                            Format options
                         </label>
 
                         <div className="space-y-3">
@@ -111,7 +111,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                             >
                                 <div className="flex flex-col">
                                     <span className="text-sm font-semibold">Uppercase</span>
-                                    <span className="text-[10px] font-semibold opacity-40">ABC-123</span>
+                                    <span className="text-xs font-semibold text-gray-600">ABC-123</span>
                                 </div>
                                 <div className={cn(
                                     "w-10 h-6 flex items-center rounded-full p-1 transition-colors",
@@ -135,7 +135,6 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                             >
                                 <div className="flex flex-col">
                                     <span className="text-sm font-semibold">Hyphens</span>
-                                    <span className="text-[10px] font-semibold opacity-40">With Dashes</span>
                                 </div>
                                 <div className={cn(
                                     "w-10 h-6 flex items-center rounded-full p-1 transition-colors",
@@ -156,28 +155,28 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                 <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="mt-10 p-6 bg-gray-50 rounded-2xl border border-gray-200 space-y-5"
+                    className="mt-10 border-t border-gray-200 pt-6 space-y-5"
                 >
                     <div className="flex items-center gap-2 text-ink font-semibold text-sm">
                         <Info className="h-4 w-4 text-primary-500"  weight="duotone"/>
-                        Namespace Source for {config.version.toUpperCase()}
+                        Namespace source for {config.version.toUpperCase()}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-semibold text-gray-400 px-1">Namespace</label>
+                            <label className="text-xs font-semibold text-gray-600 px-1">Namespace</label>
                             <select
                                 value={config.namespace}
                                 onChange={(e) => updateConfig({ namespace: e.target.value })}
                                 className="field w-full h-12 px-4 text-sm font-semibold font-mono"
                             >
-                                <option value={NAMESPACES.DNS}>DNS (Default)</option>
+                                <option value={NAMESPACES.DNS}>DNS (default)</option>
                                 <option value={NAMESPACES.URL}>URL</option>
                                 <option value={NAMESPACES.OID}>OID</option>
                                 <option value={NAMESPACES.X500}>X.500</option>
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-semibold text-gray-400 px-1">Source Name</label>
+                            <label className="text-xs font-semibold text-gray-600 px-1">Source name</label>
                             <input
                                 type="text"
                                 value={config.name}

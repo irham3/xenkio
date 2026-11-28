@@ -43,40 +43,6 @@ export default function LoremIpsumPage() {
       <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <LoremIpsumClient />
       </section>
-
-      {/* SEO Content */}
-      <section>
-        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">What is Lorem Ipsum?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Lorem Ipsum</strong> is standard placeholder text used in the
-                  printing and typesetting industry since the 1500s.
-                </p>
-                <p>
-                  It helps designers and developers focus on layout and visual design without
-                  being distracted by readable content.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Why Use Placeholder Text?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Design Mockups</strong> | Fill layouts with realistic-looking
-                  text to preview how final content will appear.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Development</strong> | Test text rendering, overflow handling,
-                  and responsive layouts with varying text lengths.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

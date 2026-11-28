@@ -64,37 +64,6 @@ export default function ComparePdfPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ComparePdfClient />
-
-      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Three ways to see the differences</h2>
-          <ul className="space-y-3">
-            <li className="flex gap-3">
-              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-              <span><strong className="font-semibold text-ink">Ghost overlay:</strong> One PDF is blended on top of the other with adjustable opacity. Layout shifts and hidden small-print changes become visible instantly.</span>
-            </li>
-            <li className="flex gap-3">
-              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-              <span><strong className="font-semibold text-ink">Pixel diff:</strong> Changed pixels are marked bright red. Unchanged regions are shown as greyscale context, precise to the pixel.</span>
-            </li>
-            <li className="flex gap-3">
-              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-              <span><strong className="font-semibold text-ink">Side by side:</strong> Both pages rendered at the same scale, next to each other, for direct visual comparison.</span>
-            </li>
-          </ul>
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Private and secure by design</h2>
-          <p className="leading-relaxed">
-            Unlike cloud services, every byte of your document stays in your browser. Comparison happens
-            entirely using client-side browser APIs: no server, no upload, no account required.
-          </p>
-          <p className="leading-relaxed">
-            Perfect for comparing contracts, legal agreements, financial reports, or any sensitive document
-            where privacy matters.
-          </p>
-        </section>
-      </div>
     </div>
   );
 }

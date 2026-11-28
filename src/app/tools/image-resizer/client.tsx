@@ -7,6 +7,7 @@ import { ResizeControls } from '@/features/image-resizer/components/resize-contr
 import { Button } from '@/components/ui/button';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { EmptyState } from '@/components/shared';
 
 export default function ImageResizerClient() {
     const {
@@ -95,28 +96,18 @@ export default function ImageResizerClient() {
                                     disabled={isCropping}
                                 >
                                     <DownloadSimple className="w-5 h-5 mr-2"  weight="duotone"/>
-                                    Download Image
+                                    Download image
                                 </Button>
                                 {isCropping && (
-                                    <p className="text-sm text-center text-accent-700 mt-2 bg-accent-50 py-1 px-2 rounded-xl">
+                                    <p className="text-sm text-center text-gray-600 mt-2">
                                         Finish cropping to download
                                     </p>
                                 )}
                             </div>
                         </>
                     ) : (
-                        <div className="text-center py-12 text-gray-600">
-                            <p>Upload an image to unlock controls</p>
-                        </div>
+                        <EmptyState>Upload an image to set its size</EmptyState>
                     )}
-                </div>
-
-                {/* Instructions or Info */}
-                <div className="border-t border-dashed border-gray-300 pt-4">
-                    <h2 className="font-semibold text-ink mb-1">Pro tip</h2>
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                        Use the crop tool to focus on the most important part of your image before resizing.
-                    </p>
                 </div>
             </div>
         </div>

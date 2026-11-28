@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { Robot, Plus, Trash, DownloadSimple, ArrowCounterClockwise, Sparkle, Globe, CaretDown, CaretUp, Warning, X } from '@phosphor-icons/react/dist/ssr';
+import { Robot, Plus, Trash, DownloadSimple, ArrowCounterClockwise, Globe, CaretDown, CaretUp, Warning, X } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
@@ -61,8 +61,7 @@ export function RobotsTxtGenerator() {
 
             {/* Presets */}
             <div className="panel p-6 md:p-8">
-                <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                    <Sparkle className="h-4 w-4 text-primary"  weight="duotone"/>
+                <h3 className="text-lg font-semibold text-ink mb-4">
                     Quick presets
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -91,7 +90,7 @@ export function RobotsTxtGenerator() {
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
                                 <Robot className="h-5 w-5 text-primary"  weight="duotone"/>
-                                User-Agent rules
+                                User-agent rules
                             </h3>
                             <Button
                                 onClick={addRule}
@@ -140,7 +139,7 @@ export function RobotsTxtGenerator() {
                                                     type="button"
                                                     aria-label={`Remove rule for ${rule.userAgent || 'empty user-agent'}`}
                                                     onClick={() => removeRule(rule.id)}
-                                                    className="p-1.5 rounded-lg text-gray-600 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                                                    className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                 >
                                                     <Trash className="h-3.5 w-3.5"  weight="duotone"/>
                                                 </button>
@@ -171,7 +170,7 @@ export function RobotsTxtGenerator() {
                                                 {/* Disallow paths */}
                                                 <div className="space-y-2">
                                                     <div className="flex items-center justify-between">
-                                                        <span className="text-xs font-semibold text-red-600">
+                                                        <span className="text-xs font-semibold text-error-600">
                                                             Disallow
                                                         </span>
                                                         <button
@@ -186,7 +185,7 @@ export function RobotsTxtGenerator() {
                                                     </div>
                                                     {rule.disallow.length === 0 ? (
                                                         <p className="text-xs text-gray-600 py-2">
-                                                            No disallow paths — everything is accessible
+                                                            No disallow paths, so everything is crawlable
                                                         </p>
                                                     ) : (
                                                         <div className="space-y-2">
@@ -197,7 +196,7 @@ export function RobotsTxtGenerator() {
                                                                         aria-label={`Disallow path ${idx + 1}`}
                                                                         value={path}
                                                                         onChange={(e) => updatePathInRule(rule.id, 'disallow', idx, e.target.value)}
-                                                                        className="field flex-1 min-w-0 bg-red-50/50 border-red-100 text-sm font-mono"
+                                                                        className="field flex-1 min-w-0 bg-error-50 border-error-500/20 text-sm font-mono"
                                                                         placeholder="/path/"
                                                                         list={pathListId}
                                                                     />
@@ -205,7 +204,7 @@ export function RobotsTxtGenerator() {
                                                                         type="button"
                                                                         aria-label={`Remove Disallow path ${idx + 1}`}
                                                                         onClick={() => removePathFromRule(rule.id, 'disallow', idx)}
-                                                                        className="p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                                                                        className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                                     >
                                                                         <X className="h-3.5 w-3.5"  weight="duotone"/>
                                                                     </button>
@@ -233,7 +232,7 @@ export function RobotsTxtGenerator() {
                                                     </div>
                                                     {rule.allow.length === 0 ? (
                                                         <p className="text-xs text-gray-600 py-2">
-                                                            No allow paths specified
+                                                            No allow paths
                                                         </p>
                                                     ) : (
                                                         <div className="space-y-2">
@@ -252,7 +251,7 @@ export function RobotsTxtGenerator() {
                                                                         type="button"
                                                                         aria-label={`Remove Allow path ${idx + 1}`}
                                                                         onClick={() => removePathFromRule(rule.id, 'allow', idx)}
-                                                                        className="p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                                                                        className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                                     >
                                                                         <X className="h-3.5 w-3.5"  weight="duotone"/>
                                                                     </button>
@@ -279,7 +278,7 @@ export function RobotsTxtGenerator() {
                                                         min={0}
                                                         max={120}
                                                     />
-                                                    <p className="text-xs text-gray-600">Google ignores this directive.</p>
+                                                    <p className="text-xs text-gray-600">Google ignores this directive</p>
                                                 </div>
                                             </div>
                                         )}
@@ -307,7 +306,7 @@ export function RobotsTxtGenerator() {
                         </div>
                         {config.sitemaps.length === 0 ? (
                             <p className="text-sm text-gray-600 py-4 text-center">
-                                No sitemaps added. Click &quot;Add&quot; to include a sitemap URL.
+                                No sitemaps added
                             </p>
                         ) : (
                             <div className="space-y-2">
@@ -325,7 +324,7 @@ export function RobotsTxtGenerator() {
                                             type="button"
                                             aria-label={`Remove sitemap URL ${idx + 1}`}
                                             onClick={() => removeSitemap(idx)}
-                                            className="p-2 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                                            className="p-2 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                         >
                                             <X className="h-4 w-4"  weight="duotone"/>
                                         </button>
@@ -389,15 +388,10 @@ export function RobotsTxtGenerator() {
                             Download robots.txt
                         </Button>
 
-                        {/* Info */}
-                        <div className="mt-6 p-4 rounded-xl bg-primary-50/30 border border-primary-200">
-                            <p className="text-xs text-primary-800 leading-relaxed">
-                                <strong>Tip:</strong> Place the robots.txt file in the root directory of your website
-                                (e.g., <code className="bg-primary-100 px-1.5 py-0.5 rounded text-primary-800 font-mono">https://example.com/robots.txt</code>).
-                                Search engines check this file before crawling your site. It is a request, not access control: some bots,
-                                including some user-triggered AI fetchers, may ignore it.
-                            </p>
-                        </div>
+                        <p className="mt-4 text-xs leading-relaxed text-gray-600">
+                            Place the file at your site root, such as <code className="font-mono">https://example.com/robots.txt</code>.
+                            It is a request, not access control: some bots, including some user-triggered AI fetchers, may ignore it.
+                        </p>
                     </div>
                 </div>
             </div>

@@ -85,62 +85,26 @@ export default function TimeComplexityCalculatorPage() {
 
             {/* SEO Content */}
             <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-                    <div className="grid gap-10 border-t border-gray-200 pt-12 md:grid-cols-2">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                What is Time Complexity?
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">Big O Notation</strong> describes
-                                    how the running time or memory usage of an algorithm grows relative
-                                    to the input size <em>n</em>. It focuses on the dominant term and
-                                    ignores constants.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Time complexity</strong> measures
-                                    the number of operations performed. A single loop is O(n); two nested
-                                    loops are O(n²); divide-and-conquer algorithms like binary search are
-                                    O(log n).
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Space complexity</strong> measures
-                                    the additional memory your algorithm uses. Iterative solutions often
-                                    need O(1) extra space, while recursive ones use stack space in
-                                    proportion to their depth.
-                                </p>
-                                <p>
-                                    This tool reads JavaScript-style, Python, and simple pseudocode without
-                                    running it. No program can determine complexity for all code, so treat the
-                                    result as an estimate: loops or recursion it does not recognise are shown
-                                    as Unknown.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                How to Use This Tool
-                            </h2>
-                            <div className="space-y-2 text-sm text-gray-600">
-                                {[
-                                    { step: '1', text: 'Choose a quick pattern preset or paste your own code.' },
-                                    { step: '2', text: 'Click "Analyze Complexity" to run the heuristic analysis.' },
-                                    { step: '3', text: 'Review the estimated time and space Big O notation.' },
-                                    { step: '4', text: 'Read the explanation to understand the detected patterns.' },
-                                    { step: '5', text: 'Expand the reference table to compare all common complexities.' },
-                                ].map((s) => (
-                                    <div key={s.step} className="flex items-start gap-3 py-2 border-b border-gray-100 last:border-0">
-                                        <span className="flex-none w-6 h-6 rounded-full bg-washi-deep text-ink text-xs font-semibold flex items-center justify-center">
-                                            {s.step}
-                                        </span>
-                                        <span>{s.text}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+              <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-4 sm:px-8">
+                <div className="grid gap-10 lg:grid-cols-2">
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">What the estimate covers</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li><strong className="font-semibold text-ink">Big O</strong> describes how time or memory grows with input size n, ignoring constants.</li>
+                      <li>The analyzer reads JavaScript-style code, Python and simple pseudocode.</li>
+                      <li>Paste a single algorithm of up to 20,000 characters.</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>No program can determine complexity for all code, so treat every result as an estimate.</li>
+                      <li>Loops or recursion that are not recognised show as Unknown.</li>
+                      <li>Recursive code uses stack space in proportion to its depth.</li>
+                    </ul>
+                  </div>
                 </div>
+              </div>
             </section>
         </div>
     );

@@ -54,59 +54,23 @@ export default function ZipExtractorPage() {
       />
       <ZipExtractorClient />
 
-      <section className="mt-12 space-y-6 border-t border-dashed border-gray-300 pt-10">
-        <div className="max-w-2xl space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">How to unzip files online</h2>
-          <p className="leading-relaxed">
-            Our tool makes it simple to handle compressed archives. Whether you have a single small file or a
-            large project, you can get your files extracted into 3 simple steps.
-          </p>
+      <div className="mt-12 grid gap-10 border-t border-gray-200 pt-8 lg:grid-cols-2">
+        <div className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
+          <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+            <li>Standard ZIP files up to 1 GB can be opened.</li>
+            <li>Password-protected archives are not supported.</li>
+            <li>Files with unsupported compression cannot be extracted.</li>
+          </ul>
         </div>
-        <ol className="grid gap-6 md:grid-cols-2">
-          <li className="flex gap-4">
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-washi-deep font-mono text-sm text-ink">1</span>
-            <div className="space-y-1">
-              <h3 className="font-semibold text-ink">Select zip archive</h3>
-              <p className="text-sm leading-relaxed">Click the upload area or drag and drop your `.zip` file into the extractor. Standard ZIP files up to 1 GB are supported; password-protected archives are not.</p>
-            </div>
-          </li>
-          <li className="flex gap-4">
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-washi-deep font-mono text-sm text-ink">2</span>
-            <div className="space-y-1">
-              <h3 className="font-semibold text-ink">Browse contents</h3>
-              <p className="text-sm leading-relaxed">Once processed, you&apos;ll see a list of all files and folders. Use the search bar to quickly find specific items within large archives.</p>
-            </div>
-          </li>
-          <li className="flex gap-4">
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-washi-deep font-mono text-sm text-ink">3</span>
-            <div className="space-y-1">
-              <h3 className="font-semibold text-ink">Download files</h3>
-              <p className="text-sm leading-relaxed">Click the download icon on individual files, or use &quot;Download all&quot; to save every file from the archive. Folders are not recreated; each file downloads separately.</p>
-            </div>
-          </li>
-          <li className="flex gap-4">
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-washi-deep font-mono text-sm text-ink">4</span>
-            <div className="space-y-1">
-              <h3 className="font-semibold text-ink">Safe session</h3>
-              <p className="text-sm leading-relaxed">Your files remain in your browser memory only. Refreshing the page or closing the tab immediately wipes all session data for your security.</p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <div className="mt-10 grid gap-8 border-t border-gray-200 pt-8 md:grid-cols-3">
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold tracking-tight text-ink">Fast</h2>
-          <p className="text-sm leading-relaxed">Process archives instantly using client-side JSZip engine. No waiting for uploads or downloads.</p>
-        </section>
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold tracking-tight text-ink">Private</h2>
-          <p className="text-sm leading-relaxed">Your files never leave your computer. All extraction happens directly in your browser session.</p>
-        </section>
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold tracking-tight text-ink">No installation</h2>
-          <p className="text-sm leading-relaxed">Works on any device without downloading heavy software. Open zip files on mobile, tablet, or PC.</p>
-        </section>
+        <div className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Downloading</h2>
+          <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+            <li>Folders are not recreated; each file downloads separately.</li>
+            <li>For more than 20 files you are asked to confirm, and your browser may ask you to allow multiple downloads.</li>
+            <li>Closing or reloading the page clears the opened archive.</li>
+          </ul>
+        </div>
       </div>
     </div>
   );

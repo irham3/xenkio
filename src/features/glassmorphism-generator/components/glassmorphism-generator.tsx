@@ -58,7 +58,7 @@ const PRESET_GLASSES: PresetGlass[] = [
 ];
 
 const BACKGROUND_PRESETS = [
-  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+  'linear-gradient(135deg, #0278B8 0%, #0A1A2A 100%)',
   'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
   'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
   'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
@@ -105,8 +105,8 @@ export function GlassmorphismGenerator() {
   const [backgroundIndex, setBackgroundIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const [useCustomBg, setUseCustomBg] = useState(false);
-  const [customColor1, setCustomColor1] = useState('#667eea');
-  const [customColor2, setCustomColor2] = useState('#764ba2');
+  const [customColor1, setCustomColor1] = useState('#0278B8');
+  const [customColor2, setCustomColor2] = useState('#0A1A2A');
 
   const glassStyle = useMemo(() => buildGlassStyle(config), [config]);
   const declarations = toDeclarations(glassStyle);
@@ -122,7 +122,7 @@ export function GlassmorphismGenerator() {
     try {
       await navigator.clipboard.writeText(glassCss);
       setCopied(true);
-      toast.success('CSS copied to clipboard!');
+      toast.success('CSS copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy CSS');
@@ -330,7 +330,7 @@ export function GlassmorphismGenerator() {
                     className="h-11 text-xs gap-1.5"
                   >
                     <Palette className="w-3 h-3"  weight="duotone"/>
-                    {useCustomBg ? 'Active' : 'Use Custom'}
+                    {useCustomBg ? 'Active' : 'Use custom'}
                   </Button>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -380,7 +380,7 @@ export function GlassmorphismGenerator() {
                     <button
                       key={preset.name}
                       onClick={() => applyPreset(preset)}
-                      className="group relative overflow-hidden rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors h-16"
+                      className="relative overflow-hidden rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors h-16"
                       style={{ background: currentBg }}
                       title={preset.name}
                     >
@@ -412,7 +412,7 @@ export function GlassmorphismGenerator() {
                     )}
                   >
                     {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
-                    {copied ? 'Copied!' : 'Copy CSS'}
+                    {copied ? 'Copied' : 'Copy CSS'}
                   </Button>
                 </div>
                 <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Calendar, CalendarDots, Clock, ArrowRight, Plus, Minus, ArrowsLeftRight, Briefcase, Sun, Hash, CaretDown } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { EmptyState } from '@/components/shared';
 import { useDateCalculator } from '../hooks/use-date-calculator';
 import { formatNumber, parseDateString, addDays, toDateString, MAX_AMOUNT } from '../lib/date-utils';
 import { cn } from '@/lib/utils';
@@ -91,7 +92,7 @@ function DetailRow({ icon, label, value, color = 'text-gray-600' }: DetailRowPro
 /* ------------------------------------------------------------------ */
 
 const MODE_OPTIONS = [
-    { key: 'difference' as const, label: 'Date Difference', icon: ArrowsLeftRight },
+    { key: 'difference' as const, label: 'Date difference', icon: ArrowsLeftRight },
     { key: 'add-subtract' as const, label: 'Add / Subtract', icon: Plus },
 ];
 
@@ -182,7 +183,7 @@ export function DateCalculator() {
                                             htmlFor="start-date"
                                             className="text-sm font-semibold text-ink"
                                         >
-                                            Start Date
+                                            Start date
                                         </Label>
                                         <button
                                             type="button"
@@ -216,7 +217,7 @@ export function DateCalculator() {
                                             htmlFor="end-date"
                                             className="text-sm font-semibold text-ink"
                                         >
-                                            End Date
+                                            End date
                                         </Label>
                                         <button
                                             type="button"
@@ -255,7 +256,7 @@ export function DateCalculator() {
                                 {/* Quick Presets */}
                                 <div className="pt-4 border-t border-gray-100">
                                     <p className="text-xs font-medium text-gray-600 mb-2">
-                                        Quick Presets
+                                        Quick presets
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         {presets.map((preset) => {
@@ -310,20 +311,9 @@ export function DateCalculator() {
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
                                         exit={{ opacity: 0 }}
-                                        className="flex flex-col items-center justify-center h-full text-center opacity-60"
+                                        className="flex h-full"
                                     >
-                                        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                            <CalendarDots className="w-8 h-8 text-gray-400" />
-                                        </div>
-                                        <h3 className="text-sm font-semibold text-ink mb-1">
-                                            Pick Two Dates
-                                        </h3>
-                                        <p
-                                            className="text-xs text-gray-600"
-                                            style={{ maxWidth: '220px' }}
-                                        >
-                                            Select a start and end date to see the exact difference
-                                        </p>
+                                        <EmptyState>Pick a start and end date to see the difference</EmptyState>
                                     </motion.div>
                                 ) : (
                                     <motion.div
@@ -336,7 +326,7 @@ export function DateCalculator() {
                                         {dateDifference && (
                                             <div className="space-y-4">
                                                 <h3 className="text-sm font-semibold text-ink">
-                                                    Date Difference
+                                                    Date difference
                                                 </h3>
                                                 {isReversed && (
                                                     <p className="text-xs text-gray-600">
@@ -450,7 +440,7 @@ export function DateCalculator() {
                                             htmlFor="base-date"
                                             className="text-sm font-semibold text-ink"
                                         >
-                                            Start Date
+                                            Start date
                                         </Label>
                                         <button
                                             type="button"
@@ -561,7 +551,7 @@ export function DateCalculator() {
                                 {/* Quick amounts */}
                                 <div className="pt-4 border-t border-gray-100">
                                     <p className="text-xs font-medium text-gray-600 mb-2">
-                                        Quick Amounts
+                                        Quick amounts
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         {[7, 14, 30, 60, 90, 365].map((val) => (
@@ -601,20 +591,9 @@ export function DateCalculator() {
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
                                         exit={{ opacity: 0 }}
-                                        className="flex flex-col items-center justify-center h-full text-center opacity-60"
+                                        className="flex h-full"
                                     >
-                                        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                            <Calendar className="w-8 h-8 text-gray-400"  weight="duotone"/>
-                                        </div>
-                                        <h3 className="text-sm font-semibold text-ink mb-1">
-                                            Configure Calculation
-                                        </h3>
-                                        <p
-                                            className="text-xs text-gray-600"
-                                            style={{ maxWidth: '220px' }}
-                                        >
-                                            Select a date and amount to add or subtract
-                                        </p>
+                                        <EmptyState>Pick a date and amount to add or subtract</EmptyState>
                                     </motion.div>
                                 ) : (
                                     <motion.div
@@ -650,7 +629,7 @@ export function DateCalculator() {
                                                 <div className="grid grid-cols-2 gap-3">
                                                     <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                         <p className="text-xs text-gray-600 mb-1">
-                                                            ISO Week Number
+                                                            ISO week number
                                                         </p>
                                                         <p className="text-lg font-semibold text-ink">
                                                             {addSubtractResult.weekNumber}
@@ -658,7 +637,7 @@ export function DateCalculator() {
                                                     </div>
                                                     <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                         <p className="text-xs text-gray-600 mb-1">
-                                                            Day of Year
+                                                            Day of year
                                                         </p>
                                                         <p className="text-lg font-semibold text-ink">
                                                             {addSubtractResult.dayOfYear}
@@ -666,7 +645,7 @@ export function DateCalculator() {
                                                     </div>
                                                     <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                         <p className="text-xs text-gray-600 mb-1">
-                                                            Leap Year
+                                                            Leap year
                                                         </p>
                                                         <p className="text-lg font-semibold text-ink">
                                                             {addSubtractResult.isLeapYear
@@ -676,7 +655,7 @@ export function DateCalculator() {
                                                     </div>
                                                     <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                         <p className="text-xs text-gray-600 mb-1">
-                                                            Days in Month
+                                                            Days in month
                                                         </p>
                                                         <p className="text-lg font-semibold text-ink">
                                                             {addSubtractResult.daysInMonth}
@@ -700,28 +679,25 @@ export function DateCalculator() {
                 <>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         <StatCard
-                            label="Total Weeks"
+                            label="Total weeks"
                             value={formatNumber(dateDifference.totalWeeks)}
-                            sublabel="weeks"
                             icon={<CalendarDots className="w-4 h-4" />}
                             color="text-primary-600"
                             bgColor="bg-primary-50"
                         />
                         <StatCard
-                            label="Total Hours"
+                            label="Total hours"
                             value={formatNumber(dateDifference.totalHours)}
-                            sublabel="hours"
                             icon={<Clock className="w-4 h-4"  weight="duotone"/>}
-                            color="text-emerald-600"
-                            bgColor="bg-emerald-50"
+                            color="text-primary-600"
+                            bgColor="bg-primary-50"
                         />
                         <StatCard
-                            label="Total Minutes"
+                            label="Total minutes"
                             value={formatNumber(dateDifference.totalMinutes)}
-                            sublabel="minutes"
                             icon={<Clock className="w-4 h-4"  weight="duotone"/>}
-                            color="text-amber-600"
-                            bgColor="bg-amber-50"
+                            color="text-primary-600"
+                            bgColor="bg-primary-50"
                         />
                         <StatCard
                             label="Weekdays"
@@ -732,17 +708,16 @@ export function DateCalculator() {
                             bgColor="bg-primary-50"
                         />
                         <StatCard
-                            label="Weekend Days"
+                            label="Weekend days"
                             value={formatNumber(dateDifference.weekendsOnly)}
                             sublabel="Sat & Sun"
                             icon={<Sun className="w-4 h-4" />}
-                            color="text-orange-600"
-                            bgColor="bg-orange-50"
+                            color="text-primary-600"
+                            bgColor="bg-primary-50"
                         />
                         <StatCard
-                            label="Total Months"
+                            label="Total months"
                             value={formatNumber(dateDifference.totalMonths)}
-                            sublabel="months"
                             icon={<Calendar className="w-4 h-4"  weight="duotone"/>}
                             color="text-primary-600"
                             bgColor="bg-primary-50"
@@ -752,8 +727,8 @@ export function DateCalculator() {
                     {/* Detailed breakdown */}
                     <div className="panel p-5">
                         <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                            <Hash className="w-4 h-4 text-accent-500" />
-                            Detailed Breakdown
+                            <Hash className="w-4 h-4 text-primary-500" />
+                            Detailed breakdown
                         </h3>
                         <div>
                             <DetailRow
@@ -766,13 +741,13 @@ export function DateCalculator() {
                                 icon={<CalendarDots className="w-4 h-4" />}
                                 label="Total weeks"
                                 value={`${formatNumber(dateDifference.totalWeeks)} weeks, ${dateDifference.totalDays % 7} days`}
-                                color="text-emerald-500"
+                                color="text-primary-500"
                             />
                             <DetailRow
                                 icon={<Clock className="w-4 h-4"  weight="duotone"/>}
                                 label="Total seconds"
                                 value={formatNumber(dateDifference.totalSeconds)}
-                                color="text-amber-500"
+                                color="text-primary-500"
                             />
                         </div>
                     </div>

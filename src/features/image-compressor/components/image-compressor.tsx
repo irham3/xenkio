@@ -166,16 +166,12 @@ export function ImageCompressor() {
         <div
           onClick={open}
           className={cn(
-            "dropzone group cursor-pointer p-8 sm:p-16",
+            "dropzone cursor-pointer p-8 sm:p-16",
             isDragActive && "border-primary bg-primary-50"
           )}
         >
           <div className="flex flex-col items-center justify-center gap-4 text-center">
-            <div className={cn(
-              "rounded-2xl bg-primary-50 p-5 text-primary-600"
-            )}>
-              <UploadSimple className="w-10 h-10"  weight="duotone"/>
-            </div>
+            <UploadSimple className="h-8 w-8 text-primary" weight="duotone" />
             <div className="space-y-2">
               <p className="text-xl font-semibold text-ink">
                 {isDragActive ? "Drop images now" : "Click to upload or drag and drop"}
@@ -195,11 +191,11 @@ export function ImageCompressor() {
             <div className="flex items-center justify-between">
               <Button onClick={open} variant="outline" className="gap-2">
                 <UploadSimple className="w-4 h-4"  weight="duotone"/>
-                Add More Images
+                Add more images
               </Button>
 
               <span className="text-sm text-gray-600">
-                {images.filter(img => img.status === 'done').length} / {images.length} Compressed
+                {images.filter(img => img.status === 'done').length} / {images.length} compressed
               </span>
             </div>
 
@@ -239,7 +235,7 @@ export function ImageCompressor() {
                             <span className="text-primary-700 font-medium">
                               {formatSize(img.compressedFile.size)}
                             </span>
-                            <span className="text-green-600 font-semibold text-xs bg-green-50 px-2 py-0.5 rounded-full">
+                            <span className="text-success-700 font-semibold text-xs bg-success-50 px-2 py-0.5 rounded-full">
                               {img.compressedFile === img.originalFile
                                 ? "Already optimal"
                                 : `-${Math.round((1 - (img.compressedFile.size / img.originalFile.size)) * 100)}%`}
@@ -248,7 +244,7 @@ export function ImageCompressor() {
                         )}
                       </div>
                       <div className="pt-1">
-                        {img.status === "error" && <span className="text-red-500 text-xs">Failed</span>}
+                        {img.status === "error" && <span className="text-error-600 text-xs">Failed</span>}
                         {img.status === "compressing" && <span className="text-primary-500 text-xs">Compressing...</span>}
                       </div>
                     </div>
@@ -274,7 +270,7 @@ export function ImageCompressor() {
                           e.stopPropagation();
                           removeImage(img.id);
                         }}
-                        className="text-gray-500 hover:text-red-500 hover:bg-red-50"
+                        className="text-gray-500 hover:text-error-500 hover:bg-error-50"
                         aria-label={`Remove ${img.originalFile.name}`}
                       >
                         <X className="w-4 h-4"  weight="duotone"/>
@@ -291,7 +287,7 @@ export function ImageCompressor() {
             <div className="panel p-6 space-y-6 lg:sticky lg:top-24">
               <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
                 <Sliders className="w-5 h-5 text-gray-700"  weight="duotone"/>
-                <h2 className="font-semibold text-ink">Compression Settings</h2>
+                <h2 className="font-semibold text-ink">Compression settings</h2>
               </div>
 
               <div className="space-y-6">
@@ -310,12 +306,12 @@ export function ImageCompressor() {
                     onChange={(e) => setQuality(parseFloat(e.target.value))}
                     className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                   />
-                  <p className="text-xs text-gray-500">Lower quality = smaller file size (JPG and WebP; PNG is lossless)</p>
+                  <p className="text-xs text-gray-500">Quality applies to JPG and WebP; PNG is lossless</p>
                 </div>
 
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <Label htmlFor="compress-max-width" className="text-gray-700">Max Width / Height</Label>
+                    <Label htmlFor="compress-max-width" className="text-gray-700">Max width / height</Label>
                     <span className="text-sm font-medium text-primary-600">{maxWidth}px</span>
                   </div>
                   <input
@@ -328,7 +324,7 @@ export function ImageCompressor() {
                     onChange={(e) => setMaxWidth(parseInt(e.target.value))}
                     className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                   />
-                  <p className="text-xs text-gray-500">Downscales images whose longest side is larger</p>
+                  <p className="text-xs text-gray-500">Downscales images whose longest side is larger than this</p>
                 </div>
               </div>
 
@@ -347,7 +343,7 @@ export function ImageCompressor() {
                   ) : (
                     <>
                       <ArrowsClockwise className="mr-2 h-4 w-4"  weight="duotone"/>
-                      Compress All Images
+                      Compress all images
                     </>
                   )}
                 </Button>
@@ -359,7 +355,7 @@ export function ImageCompressor() {
                     onClick={downloadAllZip}
                   >
                     <Archive className="mr-2 h-4 w-4" />
-                    Download All (ZIP)
+                    Download all (ZIP)
                   </Button>
                 )}
               </div>

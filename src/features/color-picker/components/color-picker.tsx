@@ -393,7 +393,7 @@ export function ColorPicker() {
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-gray-600">CMYK is a formula conversion without a print color profile.</p>
+              <p className="text-xs text-gray-600">CMYK is a formula conversion without a print color profile</p>
             </div>
           </div>
         </div>

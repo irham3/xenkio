@@ -44,7 +44,7 @@ export function LinkShortenerTool() {
                 {/* URL Input */}
                 <div className="space-y-2">
                     <label htmlFor="long-url" className="text-xs font-semibold text-gray-600">
-                        Long URL <span className="text-red-500">*</span>
+                        Long URL <span className="text-error-500">*</span>
                     </label>
                     <div className="flex gap-2">
                         <input
@@ -55,7 +55,7 @@ export function LinkShortenerTool() {
                             onKeyDown={(e) => { if (e.key === 'Enter') shorten(); }}
                             disabled={isLoading}
                             className="field flex-1 text-sm font-mono disabled:opacity-50"
-                            placeholder="https://your-very-long-url.com/path?query=value"
+                            placeholder="https://example.com/path?query=value"
                         />
                     </div>
                 </div>
@@ -84,9 +84,8 @@ export function LinkShortenerTool() {
                 </div>
 
                 <p className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
-                    Shorten sends your long URL and alias to <strong>v.gd</strong>, an outside service, which also sees
-                    your IP address. v.gd stores the link, you cannot edit or delete it, and anyone who guesses the short
-                    URL can open it. Do not shorten private links. See the v.gd{' '}
+                    <strong>v.gd</strong>, an outside service, receives your URL, alias and IP address. Links cannot be
+                    edited or deleted and anyone who guesses one can open it, so do not shorten private links. See its{' '}
                     <a href="https://v.gd/terms.php" target="_blank" rel="noopener noreferrer" className="underline">terms</a>
                     {' '}and{' '}
                     <a href="https://v.gd/privacy.php" target="_blank" rel="noopener noreferrer" className="underline">privacy policy</a>.
@@ -122,7 +121,7 @@ export function LinkShortenerTool() {
 
                 {/* Error */}
                 {state.status === 'error' && state.error && (
-                    <div role="alert" className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                    <div role="alert" className="flex items-start gap-2.5 p-3.5 rounded-xl bg-error-50 border border-red-200 text-error-600 text-sm">
                         <WarningCircle className="h-4 w-4 mt-0.5 shrink-0"  weight="duotone"/>
                         <p>{state.error}</p>
                     </div>
@@ -133,7 +132,7 @@ export function LinkShortenerTool() {
                     <div className="p-4 rounded-xl bg-success-50 border border-success-100 space-y-3">
                         <div className="flex items-center gap-2 text-success-700">
                             <CheckCircle className="h-4 w-4 shrink-0"  weight="duotone"/>
-                            <span className="text-sm font-semibold">URL shortened successfully!</span>
+                            <span className="text-sm font-semibold">Link ready</span>
                         </div>
                         <div className="flex items-center gap-2 bg-white rounded-lg border border-success-100 px-3 py-2">
                             <Link className="h-4 w-4 text-success-600 shrink-0"/>
@@ -163,7 +162,7 @@ export function LinkShortenerTool() {
                         <Button
                             variant="outline"
                             onClick={clearHistory}
-                            className="rounded-xl border-gray-200 hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-gray-600 cursor-pointer transition-colors"
+                            className="rounded-xl border-gray-200 hover:bg-error-50 hover:border-red-200 hover:text-error-600 text-gray-600 cursor-pointer transition-colors"
                         >
                             <Trash className="h-3.5 w-3.5 mr-1.5"  weight="duotone"/>
                             Clear all
@@ -204,7 +203,7 @@ export function LinkShortenerTool() {
                                     <button
                                         type="button"
                                         onClick={() => deleteHistory(item.id)}
-                                        className="p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                                        className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                         aria-label="Delete from history"
                                     >
                                         <Trash className="h-3.5 w-3.5"  weight="duotone"/>
@@ -217,7 +216,7 @@ export function LinkShortenerTool() {
             )}
 
             <p className="text-xs text-gray-600 leading-relaxed">
-                History is saved only in this browser. Removing an entry here does not remove the short link from v.gd.
+                History is saved only in this browser. Removing an entry does not delete the v.gd link.
             </p>
         </div>
     );

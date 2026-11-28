@@ -99,7 +99,7 @@ export function PdfCard({
                         e.stopPropagation()
                         onRemove?.(pdf.id)
                     }}
-                    className="relative w-8 h-8 rounded-full bg-white border border-gray-200 after:absolute after:-inset-1.5 text-gray-500 hover:text-red-500 hover:border-red-200 flex items-center justify-center shadow-sm cursor-pointer"
+                    className="relative w-8 h-8 rounded-full bg-white border border-gray-200 after:absolute after:-inset-1.5 text-gray-500 hover:text-error-600 hover:border-red-200 flex items-center justify-center shadow-sm cursor-pointer"
                     aria-label={`Remove ${pdf.name}`}
                     title="Remove"
                 >

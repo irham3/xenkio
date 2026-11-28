@@ -81,9 +81,9 @@ export function FontPairingTool() {
                         <Button
                             size="lg"
                             onClick={handleRandomPair}
-                            className="font-semibold px-6 h-12 bg-ink hover:bg-primary-900 text-white rounded-xl transition group"
+                            className="font-semibold px-6 h-12 bg-ink hover:bg-primary-900 text-white rounded-xl transition"
                         >
-                            <Shuffle className="w-4 h-4 mr-2 group-hover:rotate-180 transition-transform duration-500"  weight="duotone"/>
+                            <Shuffle className="w-4 h-4 mr-2"  weight="duotone"/>
                             Random pair
                         </Button>
 
@@ -290,11 +290,11 @@ export function FontPairingTool() {
                 </div>
 
                 <p className="text-xs text-gray-600 text-center">
-                    Previews load fonts from Google Fonts (fonts.googleapis.com and fonts.gstatic.com), so Google receives your IP address. The copied CSS imports from the same host.
+                    Previews and the copied CSS load fonts from Google Fonts, so Google receives your IP address
                 </p>
                 {fontsFailed && (
-                    <p role="alert" className="text-xs text-red-700 text-center">
-                        Google Fonts could not be loaded. Previews are showing fallback fonts; check your connection or content blocker.
+                    <p role="alert" className="text-xs text-error-600 text-center">
+                        Google Fonts could not be loaded, so previews use fallback fonts. Check your connection or content blocker.
                     </p>
                 )}
 
@@ -339,7 +339,7 @@ export function FontPairingTool() {
                             onClick={() => setSelectedPair(pair)}
                             aria-pressed={selectedPair.id === pair.id}
                             className={cn(
-                                "group w-full flex flex-col gap-2 p-3 rounded-xl border transition-colors duration-200 text-left",
+                                "w-full flex flex-col gap-2 p-3 rounded-xl border transition-colors duration-200 text-left",
                                 selectedPair.id === pair.id
                                     ? "border-primary-300 bg-primary-50/50"
                                     : "border-gray-100 hover:border-primary-200 hover:bg-primary-50/30"
@@ -381,12 +381,9 @@ export function FontPairingTool() {
                         )}
                         Copy CSS for {selectedPair.name}
                     </Button>
-                    <div className="mt-3 p-3 rounded-xl bg-orange-50 border border-orange-100 space-y-2">
-                        <span className="text-xs font-semibold text-orange-700 block">Pro tip</span>
-                        <p className="text-xs text-orange-600 leading-tight">
-                            {selectedPair.description}
-                        </p>
-                    </div>
+                    <p className="mt-3 text-xs text-gray-600 leading-snug">
+                        {selectedPair.description}
+                    </p>
                 </div>
             </aside>
         </div>

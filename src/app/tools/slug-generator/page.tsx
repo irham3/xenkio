@@ -47,36 +47,18 @@ export default function SlugGeneratorPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">What is a URL Slug?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  A <strong className="font-semibold text-ink">URL slug</strong> is the part of a web address that identifies a page in a readable format.
-                  It&apos;s typically derived from a page title and made URL-friendly by removing special characters.
-                </p>
-                <p>
-                  Latin accents and letters such as ß, ø and ł are converted to ASCII. Letters from other
-                  scripts, such as Cyrillic, Arabic or Chinese, are kept as they are.
-                </p>
-                <p>
-                  Good slugs are <strong className="font-semibold text-ink">short, descriptive, and lowercase</strong>.
-                  They improve SEO and make links easier to read and share.
-                </p>
-              </div>
+          <div className="grid gap-10 text-sm leading-relaxed text-gray-600 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Characters</h2>
+              <p>Latin accents and letters such as ß, ø and ł are converted to ASCII.</p>
+              <p>Letters from other scripts, such as Cyrillic, Arabic or Chinese, are kept as they are.</p>
             </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Separator Formats</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Hyphens (-)</strong> | The most common and SEO-recommended separator.
-                  Used by most CMS platforms and blogs.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Underscores (_)</strong> | Common in file naming and some APIs.
-                  Not recommended for SEO as Google treats them differently.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Separators</h2>
+              <ul className="space-y-2">
+                <li><strong className="font-semibold text-ink">Hyphens (-)</strong> are the usual choice and the one recommended for SEO.</li>
+                <li><strong className="font-semibold text-ink">Underscores (_)</strong> suit file names and some APIs, but Google treats them differently.</li>
+              </ul>
             </div>
           </div>
         </div>

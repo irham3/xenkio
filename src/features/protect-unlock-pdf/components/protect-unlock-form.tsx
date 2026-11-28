@@ -97,7 +97,7 @@ export function ProtectUnlockForm() {
             const blob = await processPdfSecurity(file, { action, password, ownerPassword, permissions });
             const prefix = action === 'protect' ? 'protected' : 'unlocked';
             setResult({ url: URL.createObjectURL(blob), name: `${prefix}-${file.name}` });
-            toast.success(`PDF ${prefix} successfully!`);
+            toast.success(`PDF ${prefix}`);
         } catch (error) {
             toast.error(error instanceof Error ? error.message : 'An error occurred');
         } finally {
@@ -125,8 +125,8 @@ export function ProtectUnlockForm() {
                 </div>
                 <p className="text-sm text-gray-600">
                     {action === 'protect'
-                        ? 'Encrypt your document with AES-128 and choose what readers may do.'
-                        : 'Enter the password to save a copy without protection or restrictions.'}
+                        ? 'Encrypts with AES-128'
+                        : 'Saves a copy without protection or restrictions'}
                 </p>
             </div>
 
@@ -149,7 +149,7 @@ export function ProtectUnlockForm() {
                             {action === 'protect' ? <ShieldCheck className="size-10 text-primary" weight="duotone"/> : <FileText className="size-10 text-primary" weight="duotone"/>}
                             <div className="space-y-1">
                                 <h2 className="text-lg font-semibold text-ink">Drop your PDF here</h2>
-                                <p className="text-gray-600">Drag and drop your PDF file here, or click to browse from your computer</p>
+                                <p className="text-gray-600">One PDF file, or click to browse</p>
                             </div>
                             <Button size="lg">
                                 <UploadSimple className="mr-2 size-5" weight="duotone"/>
@@ -179,7 +179,7 @@ export function ProtectUnlockForm() {
                                 aria-label="Remove file"
                                 disabled={isProcessing}
                                 onClick={handleRemoveFile}
-                                className="shrink-0 text-gray-600 hover:bg-red-50 hover:text-red-600"
+                                className="shrink-0 text-gray-600 hover:bg-error-50 hover:text-error-600"
                             >
                                 <X className="size-5" weight="duotone"/>
                             </Button>
@@ -212,8 +212,8 @@ export function ProtectUnlockForm() {
                                                     {showPassword ? <EyeSlash className="w-4 h-4"  weight="duotone"/> : <Eye className="w-4 h-4"  weight="duotone"/>}
                                                 </button>
                                             </div>
-                                            <p id="password-help" aria-live="polite" className={cn("text-xs", passwordProblem ? "text-red-600" : "text-gray-600")}>
-                                                {passwordProblem ?? (action === 'protect' ? 'Up to 32 characters. It cannot be recovered if you lose it.' : '')}
+                                            <p id="password-help" aria-live="polite" className={cn("text-xs", passwordProblem ? "text-error-600" : "text-gray-600")}>
+                                                {passwordProblem ?? (action === 'protect' ? 'Up to 32 characters. A lost password cannot be recovered' : '')}
                                             </p>
                                         </div>
 
@@ -237,7 +237,7 @@ export function ProtectUnlockForm() {
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center space-x-2">
                                                         <ShieldCheck className="size-5 text-primary"  weight="duotone"/>
-                                                        <Label htmlFor="advanced" className="text-base font-semibold text-gray-900">Advanced options</Label>
+                                                        <Label htmlFor="advanced" className="text-base font-semibold text-ink">Advanced options</Label>
                                                     </div>
                                                     <Switch
                                                         id="advanced"
@@ -292,12 +292,9 @@ export function ProtectUnlockForm() {
                                                 <Button asChild variant="outline" className="h-12 w-full text-base">
                                                     <a href={result.url} download={result.name}>
                                                         <CheckCircle className="w-5 h-5 mr-2"  weight="duotone"/>
-                                                        Download {action === 'protect' ? 'Protected' : 'Unlocked'} PDF
+                                                        Download {action === 'protect' ? 'protected' : 'unlocked'} PDF
                                                     </a>
                                                 </Button>
-                                                <p className="text-center text-xs text-gray-600 mt-3">
-                                                    Your file is ready! Download it now.
-                                                </p>
                                             </motion.div>
                                         )}
                                     </fieldset>

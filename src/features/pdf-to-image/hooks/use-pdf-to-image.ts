@@ -35,7 +35,7 @@ export function usePdfToImage() {
             }
             setResult(converted);
             setStatus('completed');
-            toast.success('PDF converted to images successfully!');
+            toast.success('PDF converted to images');
             if (converted.reducedPages > 0) {
                 toast.warning(`${converted.reducedPages} oversized ${converted.reducedPages === 1 ? 'page was' : 'pages were'} exported at a lower resolution to stay within browser limits.`);
             }

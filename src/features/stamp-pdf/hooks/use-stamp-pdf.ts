@@ -95,7 +95,7 @@ export function useStampPdf() {
             ...all.filter((s) => s.id === id || s.groupId !== groupId),
             ...copies,
         ].map((s) => (s.id === id ? { ...s, groupId } : s)));
-        toast.success(`Copied to ${copies.length} other ${copies.length === 1 ? 'page' : 'pages'}.`);
+        toast.success(`Copied to ${copies.length} other ${copies.length === 1 ? 'page' : 'pages'}`);
     }, [pdf, stamps]);
 
     const changePage = useCallback((index: number) => {

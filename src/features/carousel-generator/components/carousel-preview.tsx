@@ -147,7 +147,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
             >
               <Minus size={14}  weight="duotone"/>
             </button>
-            <span className="text-[10px] font-mono w-10 text-center text-gray-300 select-none">
+            <span className="text-xs font-mono w-10 text-center text-gray-300 select-none">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -263,7 +263,7 @@ export function CarouselPreview({ config, onChange, selectedImageId, onSelectIma
                       <button
                         type="button"
                         aria-label="Delete image"
-                        className="absolute -top-3 -right-3 bg-red-500 text-white w-6 h-6 flex items-center justify-center rounded-full shadow-medium hover:bg-red-600 transition z-50"
+                        className="absolute -top-3 -right-3 bg-error-500 text-white w-6 h-6 flex items-center justify-center rounded-full shadow-medium hover:bg-error-600 transition z-50"
                         onClick={(e) => handleDelete(img.id, e)}
                         onMouseDown={(e) => e.stopPropagation()}
                         onTouchStart={(e) => e.stopPropagation()}

@@ -1,14 +1,14 @@
 
 'use client';
 
-import { Sparkle, WarningCircle, CaretDown, Lightning, FileCode, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { WarningCircle, CaretDown, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { SAMPLE_SQL, SQL_LANGUAGES, KEYWORD_CASES, INDENT_STYLES, INDENTATIONS } from '../constants';
 import type { SqlFormatterOptions, SqlFormatterResult, SqlFormatterStats } from '../types';
-import { CopyButton, ClearButton } from '@/components/shared';
+import { CopyButton, ClearButton, EmptyState } from '@/components/shared';
 import { toast } from 'sonner';
 
 interface SqlFormatterToolProps {
@@ -61,25 +61,24 @@ export function SqlFormatterTool({
                             <div className="space-y-2">
                                 <div className="flex items-baseline justify-between">
                                     <Label htmlFor="sql-input" className="text-sm font-semibold text-ink">
-                                        SQL Input
+                                        SQL input
                                     </Label>
                                     <button
                                         onClick={() => onLoadSample(SAMPLE_SQL)}
                                         className="flex min-h-11 items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 font-semibold transition-colors cursor-pointer"
                                     >
-                                        <Sparkle className="w-3.5 h-3.5"  weight="duotone"/>
-                                        Load Sample Query
+                                        Load sample query
                                     </button>
                                 </div>
                                 <div className={cn(
                                     "relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition",
-                                    validationError ? "border-red-200 focus-within:border-red-400 focus-within:ring-red-500/10" : "border-gray-200"
+                                    validationError ? "border-error-500 focus-within:border-error-500 focus-within:ring-error-500/10" : "border-gray-200"
                                 )}>
                                     <textarea
                                         id="sql-input"
                                         value={options.sql}
                                         onChange={(e) => updateOption('sql', e.target.value)}
-                                        placeholder='Paste your SQL query here... (e.g. SELECT * FROM users WHERE id = 1)'
+                                        placeholder='Paste SQL, e.g. SELECT * FROM users WHERE id = 1'
                                         spellCheck={false}
                                         className={cn(
                                             sharedClass,
@@ -94,10 +93,10 @@ export function SqlFormatterTool({
                                             initial={{ opacity: 0, y: -10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: -10 }}
-                                            className="flex items-start gap-2.5 p-3 bg-red-50 rounded-xl border border-red-100"
+                                            className="flex items-start gap-2.5 p-3 bg-error-50 rounded-xl border border-error-500/20"
                                         >
-                                            <WarningCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5"  weight="duotone"/>
-                                            <p className="text-xs text-red-700 leading-normal font-medium">{validationError}</p>
+                                            <WarningCircle className="w-4 h-4 text-error-600 shrink-0 mt-0.5"  weight="duotone"/>
+                                            <p className="text-xs text-error-600 leading-normal font-medium">{validationError}</p>
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
@@ -106,7 +105,7 @@ export function SqlFormatterTool({
                             {/* Settings */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-semibold text-gray-500 ">SQL Dialect</Label>
+                                    <Label className="text-xs font-semibold text-gray-500 ">SQL dialect</Label>
                                     <div className="relative">
                                         <select
                                             value={options.language}
@@ -124,7 +123,7 @@ export function SqlFormatterTool({
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-semibold text-gray-500 ">Keyword Case</Label>
+                                    <Label className="text-xs font-semibold text-gray-500 ">Keyword case</Label>
                                     <div className="relative">
                                         <select
                                             value={options.keywordCase}
@@ -145,7 +144,7 @@ export function SqlFormatterTool({
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-semibold text-gray-500 ">Indent Style</Label>
+                                    <Label className="text-xs font-semibold text-gray-500 ">Indent style</Label>
                                     <div className="relative">
                                         <select
                                             value={options.indentStyle}
@@ -192,7 +191,6 @@ export function SqlFormatterTool({
                                     disabled={!options.sql.trim() || isFormatting}
                                     className="flex-1 h-12 bg-ink hover:bg-primary-900 text-white font-semibold cursor-pointer"
                                 >
-                                    <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
                                     Format SQL
                                 </Button>
                             </div>
@@ -203,7 +201,7 @@ export function SqlFormatterTool({
                     <div className="p-6 bg-gray-50/30 flex flex-col">
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                                Formatted Output
+                                Formatted output
                                 {stats && result?.isValid && (
                                     <span className="text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full font-semibold">
                                         {(stats.formattedSize / 1024).toFixed(2)} KB
@@ -233,10 +231,7 @@ export function SqlFormatterTool({
                                 ) : result?.isValid && result?.formatted ? (
                                     <pre className="w-full whitespace-pre-wrap break-all">{result.formatted}</pre>
                                 ) : (
-                                    <>
-                                        <FileCode className="w-12 h-12 text-gray-200"  weight="duotone"/>
-                                        <p className="text-sm font-medium">Formatted SQL will appear here...</p>
-                                    </>
+                                    <EmptyState className="w-full">Formatted SQL appears here</EmptyState>
                                 )}
                             </div>
 
@@ -262,20 +257,20 @@ export function SqlFormatterTool({
                         </div>
 
                         {stats && result?.isValid && options.sql.trim() && (
-                            <div className="panel mt-6 p-4 grid grid-cols-3 gap-4">
+                            <div className="mt-6 grid grid-cols-3 gap-4 border-t border-gray-200 pt-4">
                                 <div className="text-center">
-                                    <p className="text-xs text-gray-400 font-semibold mb-1">Original Size</p>
+                                    <p className="text-xs text-gray-400 font-semibold mb-1">Original size</p>
                                     <p className="text-sm font-semibold text-ink">{stats.originalSize.toLocaleString()} bytes</p>
                                 </div>
                                 <div className="text-center border-x border-gray-100">
-                                    <p className="text-xs text-gray-400 font-semibold mb-1">Formatted Size</p>
+                                    <p className="text-xs text-gray-400 font-semibold mb-1">Formatted size</p>
                                     <p className="text-sm font-semibold text-gray-700">{stats.formattedSize.toLocaleString()} bytes</p>
                                 </div>
                                 <div className="text-center">
                                     <p className="text-xs text-gray-400 font-semibold mb-1">Diff</p>
                                     <p className={cn(
                                         "text-sm font-semibold",
-                                        stats.formattedSize > stats.originalSize ? "text-amber-600" : "text-green-600"
+                                        stats.formattedSize > stats.originalSize ? "text-gray-700" : "text-success-600"
                                     )}>
                                         {stats.formattedSize > stats.originalSize ? '+' : ''}
                                         {stats.originalSize > 0 ? ((stats.formattedSize / stats.originalSize - 1) * 100).toFixed(1) : '0.0'}%

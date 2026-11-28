@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Code, DownloadSimple, Globe, Info, Question, Newspaper, Plus, ArrowCounterClockwise, Sparkle, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
+import { Code, DownloadSimple, Globe, Info, Question, Newspaper, Plus, ArrowCounterClockwise, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
@@ -72,8 +72,7 @@ export function SchemaGenerator() {
     return (
         <div className="w-full space-y-8">
             <div className="panel p-6 md:p-8">
-                <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                    <Sparkle className="h-4 w-4 text-primary"  weight="duotone"/>
+                <h3 className="text-lg font-semibold text-ink mb-4">
                     Quick presets
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -141,7 +140,7 @@ export function SchemaGenerator() {
                             {type === 'article'
                                 ? <Field label="Headline" {...bind('headline')} placeholder="How to Improve Technical SEO" />
                                 : <Field label="Name" {...bind('name')} placeholder="Acme Digital Studio" />}
-                            <Field label="Description" {...bind('description')} multiline placeholder="Describe your page, site, or organization." />
+                            <Field label="Description" {...bind('description')} multiline placeholder="Describe your page, site or organization" />
                             <Field label="URL" type="url" {...bind('url')} placeholder="https://example.com" />
 
                             {type === 'organization' && (
@@ -198,7 +197,7 @@ export function SchemaGenerator() {
                                                     type="button"
                                                     aria-label={`Remove FAQ item ${index + 1}`}
                                                     onClick={() => removeFaq(item.id)}
-                                                    className="p-1.5 rounded-lg text-gray-600 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                                                    className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                 >
                                                     <Trash className="h-3.5 w-3.5"  weight="duotone"/>
                                                 </button>
@@ -289,7 +288,7 @@ export function SchemaGenerator() {
                         </Button>
 
                         <p className="text-xs text-gray-600 mt-3 leading-relaxed">
-                            Paste this script block into your page, then check it with the Schema Markup Validator or Google Rich Results Test.
+                            Paste into your page, then test it with the Schema Markup Validator or Google Rich Results Test
                         </p>
                     </div>
                 </div>

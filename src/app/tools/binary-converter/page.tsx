@@ -66,41 +66,16 @@ export default function BinaryConverterPage() {
         <BinaryConverterClient />
       </section>
 
-      <section className="border-t border-gray-200">
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">What is Binary Code?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Binary code</strong> represents data with
-                  only 0s and 1s. Text is encoded into bytes, and each byte can be shown as an
-                  8-bit binary group such as <code className="bg-gray-100 px-1 rounded text-xs">01000001</code>.
-                </p>
-                <p>
-                  This converter uses UTF-8 bytes, so it supports ASCII text, accented
-                  characters, symbols, and emoji while keeping conversion fully in your browser.
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">How to Use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Text to Binary</strong> converts your input
-                  to 8-bit binary groups with a space, dash, or no separator between bytes.
-                </p>
-                <p>
-                  <strong className="text-ink">Binary to Text</strong> accepts
-                  space-separated, dash-separated, newline-separated, or continuous binary and
-                  decodes it back to UTF-8 text.
-                </p>
-                <p>
-                  Use the <strong className="text-ink">Swap</strong> button to run the
-                  output back through the reverse conversion.
-                </p>
-              </div>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">How conversion works</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>Each UTF-8 byte becomes an 8-bit group, such as <code className="rounded bg-gray-100 px-1 font-mono text-xs">01000001</code> for A.</li>
+                <li>Accented characters and emoji take more than one byte.</li>
+                <li>Decoding accepts groups split by spaces, dashes or new lines, or one continuous string.</li>
+              </ul>
             </div>
           </div>
         </div>

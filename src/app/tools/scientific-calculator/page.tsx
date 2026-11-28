@@ -90,46 +90,16 @@ export default function ScientificCalculatorPage() {
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
                     <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Full Scientific Functions
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">Trigonometry:</strong>{' '}
-                                    sin, cos, tan and their inverses (arcsin, arccos, arctan).
-                                    Switch between degree and radian mode as needed.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Logarithms & Exponents:</strong>{' '}
-                                    Common log (log₁₀), natural log (ln), log₂, exponential (eˣ),
-                                    and arbitrary powers (xⁿ).
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Order of operations:</strong>{' '}
-                                    powers come before the minus sign (-2^2 = -4) and are read right
-                                    to left (2^3^2 = 512). Multiplication, including implied forms
-                                    such as 2π or 2(3), and division are read left to right.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Other Functions:</strong>{' '}
-                                    Square root, cube root, factorial (n!), absolute value,
-                                    reciprocal (1/x), and hyperbolic functions (sinh, cosh, tanh).
-                                </p>
-                            </div>
+                        <div className="space-y-3 text-sm leading-relaxed text-gray-600">
+                            <h2 className="text-xl font-semibold text-ink">Order of operations</h2>
+                            <p>Powers come before the minus sign (-2^2 = -4) and are read right to left (2^3^2 = 512).</p>
+                            <p>Multiplication, including implied forms such as 2π or 2(3), and division are read left to right.</p>
+                            <p>Percent applies to the running value, so 200+10% = 220.</p>
                         </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Keyboard Shortcuts
-                            </h2>
-                            <div className="space-y-1.5 text-sm text-gray-600">
+                        <div className="space-y-3 text-sm text-gray-600">
+                            <h2 className="text-xl font-semibold text-ink">Keyboard shortcuts</h2>
+                            <dl>
                                 {[
-                                    { key: '0–9, .', desc: 'Number input' },
-                                    { key: '+ − * /', desc: 'Basic operators' },
-                                    { key: '( )', desc: 'Parentheses' },
-                                    { key: '^', desc: 'Power' },
-                                    { key: '!', desc: 'Factorial' },
-                                    { key: '%', desc: 'Percent (200+10% = 220)' },
                                     { key: 'p / e', desc: 'π and e' },
                                     { key: 'Shift + E', desc: 'Scientific notation (2E5)' },
                                     { key: 'Enter / =', desc: 'Calculate' },
@@ -137,11 +107,11 @@ export default function ScientificCalculatorPage() {
                                     { key: 'Esc / C', desc: 'Clear all' },
                                 ].map((s) => (
                                     <div key={s.key} className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0">
-                                        <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">{s.key}</code>
-                                        <span className="text-gray-600">{s.desc}</span>
+                                        <dt><code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">{s.key}</code></dt>
+                                        <dd>{s.desc}</dd>
                                     </div>
                                 ))}
-                            </div>
+                            </dl>
                         </div>
                     </div>
                 </div>

@@ -15,7 +15,7 @@ import {
     toTailwindTheme,
 } from '../lib/utils';
 import { Color } from '../types';
-import { ArrowsClockwise, DownloadSimple, Copy, Sparkle, Info, X } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsClockwise, DownloadSimple, Copy, Info, X } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { RECOMMENDED_PALETTES } from '../constants';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -154,9 +154,9 @@ export function ColorPaletteGeneratorTool() {
                             <Button
                                 size="lg"
                                 onClick={handleGenerate}
-                                className="font-semibold px-6 h-12 bg-ink hover:bg-primary-900 text-white rounded-xl transition group"
+                                className="font-semibold px-6 h-12 bg-ink hover:bg-primary-900 text-white rounded-xl transition"
                             >
-                                <ArrowsClockwise className="w-4 h-4 mr-2 group-hover:rotate-180 transition-transform duration-500"  weight="duotone"/>
+                                <ArrowsClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
                                 Generate
                             </Button>
                         </div>
@@ -193,9 +193,9 @@ export function ColorPaletteGeneratorTool() {
                                         <TooltipContent side="top" className="max-w-xs text-xs">
                                             <p className="font-semibold mb-1 border-b border-white/20 pb-1">Generator mode</p>
                                             <ul className="space-y-1 opacity-90">
-                                                <li>• <b>Manual input</b> auto-locks the color.</li>
-                                                <li>• Locked colors act as <b>anchors</b> for matching.</li>
-                                                <li>• <b>Harmony</b> determines how other colors are chosen.</li>
+                                                <li>• Editing a color <b>locks</b> it</li>
+                                                <li>• Locked colors <b>anchor</b> the others</li>
+                                                <li>• <b>Harmony</b> picks the remaining colors</li>
                                             </ul>
                                         </TooltipContent>
                                     </Tooltip>
@@ -285,7 +285,6 @@ export function ColorPaletteGeneratorTool() {
                     <>
                         <div className="p-4 border-b border-gray-50 flex items-center justify-between">
                             <div className="flex items-center gap-2 font-semibold text-ink text-xs">
-                                <Sparkle className="w-3 h-3 text-primary"  weight="duotone"/>
                                 <span>Curated</span>
                             </div>
                             <Select value={sidebarFilter === "seed" ? "all" : sidebarFilter} onValueChange={setSidebarFilter}>
@@ -294,10 +293,10 @@ export function ColorPaletteGeneratorTool() {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="all">All sizes</SelectItem>
-                                    <SelectItem value="3">3 Colors</SelectItem>
-                                    <SelectItem value="4">4 Colors</SelectItem>
-                                    <SelectItem value="5">5 Colors</SelectItem>
-                                    <SelectItem value="6">6 Colors</SelectItem>
+                                    <SelectItem value="3">3 colors</SelectItem>
+                                    <SelectItem value="4">4 colors</SelectItem>
+                                    <SelectItem value="5">5 colors</SelectItem>
+                                    <SelectItem value="6">6 colors</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -355,7 +354,7 @@ export function ColorPaletteGeneratorTool() {
                                         <button
                                             onClick={() => toggleLock(c.id)}
                                             aria-label={`Unlock ${c.hex}`}
-                                            className="w-4 h-4 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors"
+                                            className="w-4 h-4 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center hover:bg-error-600 hover:text-white transition-colors"
                                         >
                                             <X className="w-2.5 h-2.5" weight="bold" />
                                         </button>
@@ -387,16 +386,8 @@ export function ColorPaletteGeneratorTool() {
                             className="w-full h-11 font-semibold bg-ink hover:bg-primary-900 text-white rounded-xl transition"
                             onClick={handleGenerate}
                         >
-                            <Sparkle className="w-4 h-4 mr-2"  weight="duotone"/>
                             Match & complete
                         </Button>
-
-                        <div className="p-3 rounded-xl bg-orange-50 border border-orange-100 space-y-2">
-                            <span className="text-xs font-semibold text-orange-700 block">Pro tip</span>
-                            <p className="text-xs text-orange-600 leading-tight">
-                                Added colors are automatically <b>locked</b>. The generator will fill the gaps using the chosen Harmony.
-                            </p>
-                        </div>
                     </div>
                 )}
             </aside>

@@ -76,7 +76,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                                     <span className="text-sm font-semibold text-ink">Swipe right</span>
                                     <CaretRight className="w-4 h-4 text-primary"  weight="duotone"/>
                                 </div>
-                                <p className="text-xs text-gray-600 leading-snug">Move hand right<br />to go to next page</p>
+                                <p className="text-xs text-gray-600 leading-snug">Next page</p>
                             </div>
                         </div>
 
@@ -114,7 +114,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                                     <CaretLeft className="w-4 h-4 text-primary"  weight="duotone"/>
                                     <span className="text-sm font-semibold text-ink">Swipe left</span>
                                 </div>
-                                <p className="text-xs text-gray-600 leading-snug">Move hand left<br />to go to previous page</p>
+                                <p className="text-xs text-gray-600 leading-snug">Previous page</p>
                             </div>
                         </div>
                     </div>
@@ -147,7 +147,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                         onClick={onClose}
                         className="btn-primary w-full text-sm"
                     >
-                        Got it, start detecting!
+                        Start detecting
                     </button>
                 </div>
 

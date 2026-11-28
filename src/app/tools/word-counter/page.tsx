@@ -59,31 +59,21 @@ export default function WordCounterPage() {
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Text Analysis Features</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Word & Character Count</strong> | Get instant counts
-                  of words and characters as you type. Track characters with and without spaces for precise formatting.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Reading & Speaking Time</strong> | Estimate how long it
-                  takes to read or speak your text based on average speeds of 200 and 130 words per minute.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">How text is counted</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li><strong className="font-semibold text-ink">Characters</strong> are counted as you see them, so an emoji or accented letter counts once.</li>
+                <li>Chinese, Japanese and Thai text is split into words with dictionary segmentation.</li>
+                <li>Punctuation standing alone is not counted as a word.</li>
+              </ul>
             </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Advanced Insights</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Keyword Density</strong> | Discover the most frequent
-                  words in your text. Useful for SEO optimization and content analysis.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Sentence & Paragraph Count</strong> | Analyze the
-                  structure of your text with sentence and paragraph breakdowns for better readability.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Keyword density</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>The list shows the ten most frequent words.</li>
+                <li>Letter case is ignored and tokens made only of numbers are left out.</li>
+                <li>Common words such as “the” are included.</li>
+              </ul>
             </div>
           </div>
         </div>

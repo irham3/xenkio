@@ -50,37 +50,6 @@ export default function PdfToImagePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <PdfToImageClient />
-
-      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Why use our PDF to Image tool?</h2>
-          <ul className="space-y-3">
-            <li className="flex gap-3">
-              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-              <span><strong className="font-semibold text-ink">High resolution:</strong> Choose up to 300 DPI for print-quality exports.</span>
-            </li>
-            <li className="flex gap-3">
-              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-              <span><strong className="font-semibold text-ink">Privacy first:</strong> Your files never leave your device. Processing happens locally.</span>
-            </li>
-            <li className="flex gap-3">
-              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-              <span><strong className="font-semibold text-ink">Bulk export:</strong> Download all pages, or a selection, as a ZIP archive.</span>
-            </li>
-          </ul>
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">How to convert</h2>
-          <p className="leading-relaxed">
-            Your document is never uploaded. Each page is rendered by Mozilla&apos;s PDF.js engine
-            inside your browser.
-          </p>
-          <p className="leading-relaxed">
-            Simply drop your PDF, select your preferred format (JPG for smaller size, PNG for best quality),
-            adjust the resolution, choose all pages or a selection, and convert.
-          </p>
-        </section>
-      </div>
     </div>
   );
 }

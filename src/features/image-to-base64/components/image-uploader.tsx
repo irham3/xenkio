@@ -40,27 +40,12 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
             >
                 <input {...getInputProps()} aria-label="Upload image" />
                 <div className="flex flex-col items-center justify-center gap-4 text-center">
-                    <div className={cn(
-                        "flex h-20 w-20 items-center justify-center rounded-2xl bg-primary-50"
-                    )}>
-                        <FileImage className={cn(
-                            "w-10 h-10 transition-colors",
-                            isDragActive ? "text-primary-600" : "text-primary-500"
-                        )} />
-                    </div>
+                    <FileImage className="h-8 w-8 text-primary" />
                     <div className="space-y-2">
                         <p className="text-xl font-semibold text-ink">
-                            {isDragActive ? "Drop your image here" : "Select Image"}
+                            {isDragActive ? "Drop your image here" : "Select an image"}
                         </p>
-                        <p className="text-sm text-gray-600 max-w-xs mx-auto">
-                            Drag and drop your image here to convert it to Base64 instantly (max 10 MB)
-                        </p>
-                        <div className="flex flex-wrap justify-center gap-2 pt-2">
-                            <span className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded">PNG</span>
-                            <span className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded">JPG</span>
-                            <span className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded">WEBP</span>
-                            <span className="px-2 py-1 bg-gray-100 font-mono text-xs text-gray-600 rounded">SVG</span>
-                        </div>
+                        <p className="text-sm text-gray-600">PNG, JPG, WebP, GIF, SVG, BMP or ICO, up to 10 MB</p>
                     </div>
                     <Button
                         size="lg"
@@ -69,7 +54,7 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
                         disabled={isProcessing}
                     >
                         <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
-                        {isProcessing ? "Processing..." : "Choose Image"}
+                        {isProcessing ? "Processing..." : "Choose image"}
                     </Button>
                 </div>
             </div>

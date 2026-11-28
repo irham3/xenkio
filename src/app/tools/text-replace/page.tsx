@@ -47,29 +47,16 @@ export default function TextReplacePage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Text Replace Features</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Find &amp; Replace</strong> | Search for specific text and replace it with new content.
-                  Works with any length of text.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Case Sensitive</strong> | Toggle case-sensitive matching to control whether uppercase and lowercase letters are treated differently.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Advanced Options</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Regex Support</strong> | Use JavaScript regular expressions with $1 capture groups. A pattern that runs longer than 5 seconds is stopped.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Replace All</strong> | Choose to replace all occurrences or just the first match found in your text.
-                </p>
-              </div>
+          <div className="grid gap-10">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Matching rules</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>Plain text mode inserts the replacement exactly as typed.</li>
+                <li><strong className="font-semibold text-ink">Regex mode</strong> uses JavaScript regular expression syntax.</li>
+                <li>Use <code>$1</code> or <code>$&amp;</code> in the replacement to reuse matched groups, and <code>\n</code> or <code>\t</code> for line breaks and tabs.</li>
+                <li>In regex mode, <code>^</code> and <code>$</code> match at every line break.</li>
+                <li>A pattern that runs longer than 5 seconds is stopped.</li>
+              </ul>
             </div>
           </div>
         </div>

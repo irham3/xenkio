@@ -5,7 +5,8 @@ import { useCssMinifier } from '../hooks/use-css-minifier';
 import { INDENT_SIZES, SAMPLE_CSS } from '../constants';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, CaretDown, Lightning, CodeSimple, CornersIn, ArrowCounterClockwise, FileCode, DownloadSimple, WarningCircle, Sparkle } from '@phosphor-icons/react/dist/ssr';
+import { EmptyState } from '@/components/shared';
+import { Copy, Check, CaretDown, CodeSimple, CornersIn, ArrowCounterClockwise, FileCode, DownloadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -104,7 +105,7 @@ export function CssMinifier() {
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between">
                   <Label htmlFor="css-input" className="text-sm font-semibold text-ink">
-                    CSS Input
+                    CSS input
                   </Label>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-400 font-medium tabular-nums">
@@ -114,8 +115,8 @@ export function CssMinifier() {
                       onClick={() => loadSample(SAMPLE_CSS)}
                       className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                     >
-                      <Sparkle className="w-3 h-3"  weight="duotone"/>
-                      Load Sample
+                      <FileCode className="w-3 h-3"  weight="duotone"/>
+                      Load sample
                     </button>
                   </div>
                 </div>
@@ -140,7 +141,7 @@ export function CssMinifier() {
                   >
                     <div className="pt-4 border-t border-gray-100 space-y-4">
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-700">Indent Size</Label>
+                        <Label className="text-sm font-medium text-gray-700">Indent size</Label>
                         <div className="relative">
                           <select
                             value={options.indentSize}
@@ -171,17 +172,9 @@ export function CssMinifier() {
                   disabled={isProcessing || !options.css.trim()}
                   className="flex-1 bg-ink hover:bg-primary-900 text-white transition"
                 >
-                  {isProcessing ? (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                      {activeTab === 'minify' ? 'Minifying...' : 'Beautifying...'}
-                    </>
-                  ) : (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                      {activeTab === 'minify' ? 'Minify CSS' : 'Beautify CSS'}
-                    </>
-                  )}
+                  {isProcessing
+                    ? activeTab === 'minify' ? 'Minifying...' : 'Beautifying...'
+                    : activeTab === 'minify' ? 'Minify CSS' : 'Beautify CSS'}
                 </Button>
                 <Button
                   variant="outline"
@@ -206,7 +199,6 @@ export function CssMinifier() {
                 <div className="flex items-center gap-2">
                   {result?.executionTime !== undefined && !result.error && result.output && (
                     <span className="flex items-center gap-1.5 text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                      <Lightning className="w-3 h-3"  weight="duotone"/>
                       {result.executionTime.toFixed(1)}ms
                     </span>
                   )}
@@ -231,7 +223,7 @@ export function CssMinifier() {
                   isProcessing
                     ? "bg-white border-primary-200 text-gray-400"
                     : result?.error
-                      ? "bg-error-50 border-red-200 text-error-600"
+                      ? "bg-error-50 border-error-500/30 text-error-600"
                       : result?.output
                         ? "bg-white border-gray-200 text-gray-700 shadow-sm"
                         : "bg-white/50 border-dashed border-gray-200 text-gray-400"
@@ -245,17 +237,16 @@ export function CssMinifier() {
                     </div>
                   ) : result?.error ? (
                     <div className="flex flex-col items-center justify-center h-full gap-2">
-                      <WarningCircle className="w-8 h-8 text-red-400 mb-2"  weight="duotone"/>
-                      <p className="font-semibold font-sans">Processing Failed</p>
+                      <WarningCircle className="w-8 h-8 text-error-500 mb-2"  weight="duotone"/>
+                      <p className="font-semibold font-sans">Processing failed</p>
                       <p className="text-xs opacity-80 font-sans">{result.error}</p>
                     </div>
                   ) : result?.output ? (
                     result.output
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-full gap-2 opacity-50">
-                      <FileCode className="w-8 h-8 text-gray-300"  weight="duotone"/>
-                      <p className="font-sans">Paste CSS and click {activeTab === 'minify' ? 'Minify' : 'Beautify'}...</p>
-                    </div>
+                    <EmptyState>
+                      {activeTab === 'minify' ? 'Minified CSS appears here' : 'Beautified CSS appears here'}
+                    </EmptyState>
                   )}
                 </div>
 
@@ -300,11 +291,11 @@ export function CssMinifier() {
                       <p className="text-sm font-semibold text-gray-700">{stats.resultLines} lines</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-xs text-gray-400 font-medium mb-1">Original Size</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Original size</p>
                       <p className="text-sm font-semibold text-gray-700">{(stats.originalSize / 1024).toFixed(2)} KB</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-xs text-gray-400 font-medium mb-1">New Size</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">New size</p>
                       <p className="text-sm font-semibold text-gray-700">{(stats.resultSize / 1024).toFixed(2)} KB</p>
                     </div>
                   </div>

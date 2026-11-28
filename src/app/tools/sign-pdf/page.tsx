@@ -54,20 +54,11 @@ export default function SignPdfPage() {
       />
       <SignPdfClient />
 
-      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Easy PDF signing</h2>
-          <p className="leading-relaxed">
-            Our PDF signing tool allows you to create a signature by drawing with your mouse or finger, typing your name, or uploading an image. Open your PDF, create your signature, and drag it into position. It is a visual signature, not a certificate-based digital signature.
-          </p>
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Secure and private</h2>
-          <p className="leading-relaxed">
-            All processing happens in your browser. Your files are never uploaded to our servers, ensuring complete privacy and security for your sensitive documents.
-          </p>
-        </section>
-      </div>
+      <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-10 [&>*]:max-w-2xl">
+        <h2 className="text-xl font-semibold tracking-tight text-ink">Not a digital signature</h2>
+        <p className="text-sm leading-relaxed text-gray-600">This places a signature image on the page, not a certificate-based digital signature.</p>
+        <p className="text-sm leading-relaxed text-gray-600">It does not verify who signed or detect later edits, so check what the recipient accepts.</p>
+      </section>
     </div>
   );
 }

@@ -2,30 +2,26 @@ import { UTMParams, UTMPreset } from '../types';
 
 export const UTM_PRESETS: UTMPreset[] = [
     {
-        label: 'Social Media',
-        description: 'Traffic from social channels',
+        label: 'Social media',
         params: {
             medium: 'social',
         },
     },
     {
-        label: 'Email Newsletter',
-        description: 'Weekly campaign emails',
+        label: 'Email newsletter',
         params: {
             source: 'newsletter',
             medium: 'email',
         },
     },
     {
-        label: 'Paid Ads',
-        description: 'Performance ad campaigns',
+        label: 'Paid ads',
         params: {
             medium: 'cpc',
         },
     },
     {
         label: 'Influencer',
-        description: 'Creator partnership tracking',
         params: {
             medium: 'influencer',
         },

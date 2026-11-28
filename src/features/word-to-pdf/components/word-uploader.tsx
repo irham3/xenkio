@@ -23,14 +23,9 @@ export function WordUploader({ isDragActive, getRootProps, getInputProps }: Word
                     <FileText className="size-10 text-primary" weight="duotone"/>
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
-                            {isDragActive ? "Drop your Word file here" : "Select Word file"}
+                            {isDragActive ? "Drop your Word file here" : "Drop a Word file or click to browse"}
                         </p>
-                        <p className="text-gray-600">
-                            or drag and drop Word file here to convert
-                        </p>
-                        <p className="pt-2 text-xs text-gray-600">
-                            Supports .docx. Save old .doc files as .docx first.
-                        </p>
+                        <p className="text-sm text-gray-600">.docx only; save old .doc files as .docx first</p>
                     </div>
                     <Button size="lg" type="button">
                         <Plus className="w-4 h-4 mr-2"  weight="duotone"/>

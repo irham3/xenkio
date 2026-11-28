@@ -167,7 +167,7 @@ export function TextReplaceTool() {
           )}
           {useRegex && (
             <p className="mt-2 text-xs text-gray-600">
-              Use $1 or $&amp; for matched groups and \n or \t in the replacement. ^ and $ match at line breaks.
+              Replacement accepts $1, $&amp;, \n and \t; ^ and $ match per line
             </p>
           )}
           {/* Toggle Options */}

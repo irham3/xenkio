@@ -105,7 +105,7 @@ function SortableRow({
             className={cn(
                 "flex flex-wrap items-center gap-2 sm:flex-nowrap md:gap-3 px-3 py-2.5 rounded-xl border transition-colors group",
                 isDragging && "opacity-50 z-50",
-                event.status === 'ongoing' && "bg-emerald-50 border-emerald-200 shadow-sm",
+                event.status === 'ongoing' && "bg-success-50 border-success-500 shadow-sm",
                 event.status === 'completed' && "bg-gray-50 border-gray-100 opacity-60",
                 event.status === 'upcoming' && "bg-white border-gray-150 hover:border-gray-200",
             )}
@@ -123,8 +123,8 @@ function SortableRow({
 
             {/* Status Icon */}
             <div className="shrink-0 w-6 h-6 flex items-center justify-center">
-                {event.status === 'completed' && <Check className="w-4 h-4 text-emerald-500"  weight="duotone"/>}
-                {event.status === 'ongoing' && <Play className="w-4 h-4 text-emerald-600 fill-emerald-600"  weight="duotone"/>}
+                {event.status === 'completed' && <Check className="w-4 h-4 text-success-600"  weight="duotone"/>}
+                {event.status === 'ongoing' && <Play className="w-4 h-4 text-success-600 fill-success-600"  weight="duotone"/>}
                 {event.status === 'upcoming' && <Clock className="w-4 h-4 text-gray-300"  weight="duotone"/>}
             </div>
 
@@ -133,8 +133,8 @@ function SortableRow({
                 <span className="text-xs font-mono text-gray-400">{event.startTime}</span>
                 {isRunning && event.delayMinutes !== 0 && (
                     <span className={cn(
-                        "text-[9px] font-semibold px-1 rounded-sm tracking-tight",
-                        event.delayMinutes > 0 ? "bg-red-100 text-red-600" : "bg-emerald-100 text-emerald-600"
+                        "text-xs font-semibold px-1 rounded-sm tracking-tight",
+                        event.delayMinutes > 0 ? "bg-error-50 text-error-600" : "bg-success-100 text-success-700"
                     )}>
                         {event.delayMinutes > 0 ? `+${event.delayMinutes}m` : `${event.delayMinutes}m`}
                     </span>
@@ -209,7 +209,7 @@ function SortableRow({
                             <p className="text-xs text-gray-400 truncate">{event.presenter}</p>
                         )}
                         {isRunning && event.delayMinutes !== 0 && (
-                            <span className="text-[10px] text-gray-300 font-mono">
+                            <span className="text-xs text-gray-300 font-mono">
                                 ({event.actualStartTime}–{event.actualEndTime})
                             </span>
                         )}
@@ -253,7 +253,7 @@ function SortableRow({
                 {isRunning && event.status === 'upcoming' && (
                     <button
                         onClick={() => onJumpTo(index)}
-                        className="p-1 text-gray-300 hover:text-emerald-600 rounded transition-colors"
+                        className="p-1 text-gray-300 hover:text-primary rounded transition-colors"
                         title="Jump to this session"
                         aria-label={`Jump to ${event.title}`}
                     >
@@ -262,7 +262,7 @@ function SortableRow({
                 )}
                 <button
                     onClick={() => onRemove(event.id)}
-                    className="p-1 text-gray-300 hover:text-red-500 rounded transition-colors"
+                    className="p-1 text-gray-300 hover:text-error-500 rounded transition-colors"
                     title="Remove"
                     aria-label={`Remove ${event.title}`}
                 >
@@ -388,7 +388,7 @@ export function EventList({
                             type="submit"
                             className="px-4 py-1.5 text-xs bg-ink text-white rounded-full hover:bg-primary-900 font-medium"
                         >
-                            Add Session
+                            Add session
                         </button>
                     </div>
                 </form>
@@ -399,7 +399,7 @@ export function EventList({
                     className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-gray-200 rounded-xl text-sm text-gray-400 hover:text-primary-600 hover:border-primary-300 transition-colors"
                 >
                     <Plus className="w-4 h-4"  weight="duotone"/>
-                    Add Session
+                    Add session
                 </button>
             )}
         </div>

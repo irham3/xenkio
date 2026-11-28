@@ -1,6 +1,6 @@
 'use client';
 
-import { DownloadSimple, ArrowCounterClockwise, Sparkle, Globe, ShareNetwork, MagnifyingGlass, XLogo, Warning } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, ArrowCounterClockwise, Globe, ShareNetwork, MagnifyingGlass, XLogo, Warning } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { CopyButton } from '@/components/shared';
@@ -31,7 +31,7 @@ function CharCounter({ count, status, label }: { count: number; status: LengthSt
     const colors = {
         good: 'text-success-700 bg-success-50',
         warning: 'text-amber-700 bg-amber-50',
-        danger: 'text-red-700 bg-red-50',
+        danger: 'text-red-700 bg-error-50',
     };
     return (
         <span className={cn('text-xs font-medium px-2 py-0.5 rounded-md', colors[status])}>
@@ -74,7 +74,6 @@ export function MetaTagGenerator() {
             {/* Presets */}
             <div className="panel p-6 md:p-8">
                 <h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                    <Sparkle className="h-4 w-4 text-primary" weight="duotone" />
                     Quick presets
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -115,7 +114,7 @@ export function MetaTagGenerator() {
                             <TextAreaField
                                 label="Meta description"
                                 {...bind('description')}
-                                placeholder="A short description of your page for search results."
+                                placeholder="A short description for search results"
                                 hint="Recommended: 120 to 160 characters"
                                 aside={<CharCounter count={descInfo.count} status={descInfo.status} label={getDescriptionStatusLabel(descInfo.count)} />}
                             />
@@ -123,7 +122,7 @@ export function MetaTagGenerator() {
                                 label="Keywords"
                                 {...bind('keywords')}
                                 placeholder="keyword1, keyword2, keyword3"
-                                hint="Optional. Google ignores the keywords meta tag."
+                                hint="Optional, Google ignores the keywords tag"
                             />
                             <TextField label="Author" {...bind('author')} placeholder="Jane Doe" />
                             <TextField label="Canonical URL" type="url" {...bind('canonical')} placeholder="https://example.com/page" />
@@ -138,7 +137,7 @@ export function MetaTagGenerator() {
                     >
                         <TextField label="OG title" {...bind('ogTitle')} placeholder={config.title || 'Falls back to page title'} />
                         <TextAreaField label="OG description" {...bind('ogDescription')} placeholder={config.description || 'Falls back to meta description'} />
-                        <TextField label="OG image URL" type="url" {...bind('ogImage')} placeholder="https://example.com/og-image.jpg" hint="Absolute URL. Recommended: 1200×630px" />
+                        <TextField label="OG image URL" type="url" {...bind('ogImage')} placeholder="https://example.com/og-image.jpg" hint="Absolute URL, recommended 1200×630px" />
                         <div className="grid grid-cols-2 gap-4">
                             <TextField label="Image width" {...bind('ogImageWidth')} placeholder="1200" />
                             <TextField label="Image height" {...bind('ogImageHeight')} placeholder="630" />
@@ -198,10 +197,10 @@ export function MetaTagGenerator() {
                         )}
                         {isApp && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <TextField label="iPhone App Name" {...bind('appNameIphone')} placeholder="App name" />
-                                <TextField label="iPhone App ID" {...bind('appIdIphone')} placeholder="123456789" />
-                                <TextField label="iPad App Name" {...bind('appNameIpad')} placeholder="App name" />
-                                <TextField label="iPad App ID" {...bind('appIdIpad')} placeholder="123456789" />
+                                <TextField label="iPhone app Name" {...bind('appNameIphone')} placeholder="App name" />
+                                <TextField label="iPhone app ID" {...bind('appIdIphone')} placeholder="123456789" />
+                                <TextField label="iPad app Name" {...bind('appNameIpad')} placeholder="App name" />
+                                <TextField label="iPad app ID" {...bind('appIdIpad')} placeholder="123456789" />
                                 <TextField label="Google Play app name" {...bind('appNameGooglePlay')} placeholder="App name" />
                                 <TextField label="Google Play app ID" {...bind('appIdGooglePlay')} placeholder="com.example.app" />
                             </div>
@@ -271,9 +270,9 @@ export function MetaTagGenerator() {
 
                         <div className="mt-6 p-4 rounded-xl bg-primary-50/30 border border-primary-200">
                             <p className="text-xs text-primary-800 leading-relaxed">
-                                <strong>Tip:</strong> Place these meta tags inside the{' '}
+                                Paste these tags inside the{' '}
                                 <code className="bg-primary-100 px-1.5 py-0.5 rounded text-primary-800 font-mono">&lt;head&gt;</code>{' '}
-                                section of your HTML document. Open Graph and Twitter Card tags control how your link looks when shared.
+                                of your HTML
                             </p>
                         </div>
                     </div>

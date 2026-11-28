@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback, useEffect, type ChangeEvent, type KeyboardEvent } from 'react';
-import { Code, Eye, ArrowsClockwise, Plus, X, Pencil, Columns, Rows, Lightning, LightningSlash, ArrowCounterClockwise, CaretDown, FileCode, FileText, BracketsCurly, Check, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { Code, Eye, ArrowsClockwise, Plus, X, Pencil, Columns, Rows, ArrowCounterClockwise, CaretDown, FileCode, FileText, BracketsCurly, Check, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useHtmlViewer } from '../hooks/use-html-viewer';
@@ -219,7 +219,7 @@ export function HtmlViewerContent() {
                                 )}
                             >
                                 <Code className="w-3.5 h-3.5"  weight="duotone"/>
-                                Single File
+                                Single file
                             </button>
                             <button
                                 onClick={() => setViewMode('multi')}
@@ -231,7 +231,7 @@ export function HtmlViewerContent() {
                                 )}
                             >
                                 <FileCode className="w-3.5 h-3.5"  weight="duotone"/>
-                                Multi File
+                                Multi file
                             </button>
                         </div>
 
@@ -269,21 +269,11 @@ export function HtmlViewerContent() {
                             className={cn(
                                 'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border',
                                 state.autoRefresh
-                                    ? 'bg-success-50 text-success-700 border-green-200'
+                                    ? 'bg-primary-50 text-primary-700 border-primary-200'
                                     : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50',
                             )}
                         >
-                            {state.autoRefresh ? (
-                                <>
-                                    <Lightning className="w-3.5 h-3.5"  weight="duotone"/>
-                                    Auto
-                                </>
-                            ) : (
-                                <>
-                                    <LightningSlash className="w-3.5 h-3.5"  weight="duotone"/>
-                                    Manual
-                                </>
-                            )}
+                            {state.autoRefresh ? 'Auto' : 'Manual'}
                         </button>
                     </div>
 
@@ -367,9 +357,6 @@ export function HtmlViewerContent() {
                                 <Code className="w-3.5 h-3.5 text-gray-400"  weight="duotone"/>
                                 <span className="text-xs font-medium text-gray-400">Editor</span>
                             </div>
-                            {state.viewMode === 'single' && (
-                                <span className="text-xs text-gray-500">Full HTML document</span>
-                            )}
                         </div>
 
                         {/* File tabs (multi mode) */}
@@ -544,11 +531,11 @@ export function HtmlViewerContent() {
                         <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 border border-gray-200 rounded font-mono">
                             Tab
                         </kbd>{' '}
-                        inserts 2 spaces (Shift+Tab leaves the editor) &nbsp;&middot;&nbsp; Double-click a tab to rename
+                        inserts 2 spaces, Shift+Tab leaves the editor &nbsp;&middot;&nbsp; Double-click a tab to rename
                     </p>
                     {state.viewMode === 'multi' && (
                         <p className="text-xs text-gray-400">
-                            Multi-file mode: CSS and JS are automatically injected into the HTML preview.
+                            CSS and JS files are added to the HTML preview
                         </p>
                     )}
                 </div>

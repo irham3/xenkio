@@ -19,6 +19,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { useUserAgent } from '../hooks/use-user-agent';
 
 interface InfoCardProps {
@@ -75,7 +76,7 @@ export function UserAgentChecker() {
 
     const getDeviceTypeColor = (): string => {
         if (!parsed) return 'bg-gray-100 text-gray-600';
-        if (parsed.isBot) return 'bg-warning-50 text-warning-700 border-warning-200';
+        if (parsed.isBot) return 'bg-amber-50 text-amber-700 border-amber-200';
         if (parsed.isMobile) return 'bg-primary-50 text-primary-800 border-primary-200';
         if (parsed.isTablet) return 'bg-primary-50 text-primary-800 border-primary-200';
         return 'bg-gray-50 text-gray-700 border-gray-200';
@@ -90,12 +91,10 @@ export function UserAgentChecker() {
                         <div className="flex flex-col md:flex-row md:flex-wrap md:items-start gap-6">
                             {/* Device + Browser Summary */}
                             <div className="flex items-center gap-4 md:min-w-[200px]">
-                                <div className="w-16 h-16 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0">
-                                    <DeviceTypeIcon
-                                        className={cn('w-8 h-8', parsed.isBot ? 'text-warning-500' : 'text-primary')}
-                                        weight="duotone"
-                                    />
-                                </div>
+                                <DeviceTypeIcon
+                                    className={cn('w-8 h-8 shrink-0', parsed.isBot ? 'text-amber-600' : 'text-primary')}
+                                    weight="duotone"
+                                />
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
                                         <p className="font-semibold text-ink text-lg leading-tight">
@@ -156,7 +155,7 @@ export function UserAgentChecker() {
                                     )}
                                 >
                                     {copied ? (
-                                        <><Check className="w-4 h-4" /> Copied!</>
+                                        <><Check className="w-4 h-4" /> Copied</>
                                     ) : (
                                         <><Copy className="w-4 h-4" /> Copy UA</>
                                     )}
@@ -174,12 +173,9 @@ export function UserAgentChecker() {
                             </div>
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center gap-3 py-8 text-gray-600">
-                            <Desktop className="w-10 h-10" />
-                            <p className="text-sm">
-                                {isCustomMode ? 'Paste a user agent string to parse it' : 'Detecting your browser…'}
-                            </p>
-                        </div>
+                        <EmptyState>
+                            {isCustomMode ? 'Paste a user agent string to parse it' : 'Detecting your browser…'}
+                        </EmptyState>
                     )}
                 </div>
 
@@ -243,7 +239,6 @@ export function UserAgentChecker() {
                         icon={<Robot className="w-3.5 h-3.5 text-primary" />}
                         label="Bot / crawler"
                         value={parsed.isBot ? 'Detected' : 'No'}
-                        sub={parsed.isBot ? 'This looks like an automated agent' : undefined}
                     />
                 </div>
             )}
@@ -263,7 +258,6 @@ export function UserAgentChecker() {
             <div className="panel overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-100">
                     <h2 className="text-sm font-semibold text-ink">Test any user agent string</h2>
-                    <p className="text-xs text-gray-600 mt-0.5">Paste a user agent string below to parse and inspect it</p>
                 </div>
                 <div className="p-6 space-y-3">
                     <textarea

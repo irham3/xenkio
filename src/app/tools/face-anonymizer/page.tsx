@@ -76,107 +76,21 @@ export default function FaceAnonymizerPage() {
                 <FaceAnonymizerClient />
             </section>
 
-            {/* Feature highlights */}
             <section className="border-t border-gray-200 py-12">
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8">
-                    <div className="grid gap-8 md:grid-cols-3">
-                        {[
-                            {
-                                title: 'AI-Powered Detection',
-                                body: 'The YuNet face detector scans the photo in tiles, so small and turned faces in group shots are found too. Drag over any face it misses to cover it by hand.',
-                            },
-                            {
-                                title: 'Fully Private',
-                                body: 'Your image never leaves the browser. All face detection and anonymization happens locally on your device.',
-                            },
-                            {
-                                title: 'Full-Resolution Output',
-                                body: 'Download the anonymized image at the original resolution as a lossless PNG file.',
-                            },
-                        ].map(({ title, body }) => (
-                            <div key={title} className="space-y-2 border-t border-dashed border-gray-300 pt-4">
-                                <h2 className="text-base font-semibold text-ink">{title}</h2>
-                                <p className="text-sm leading-relaxed text-gray-600">{body}</p>
-                            </div>
-                        ))}
+                <div className="mx-auto grid w-full max-w-[74rem] gap-8 px-4 text-sm leading-relaxed text-gray-600 sm:px-8 md:grid-cols-2">
+                    <div className="space-y-3">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">Check before publishing</h2>
+                        <p>
+                            A YuNet detector scans the photo in tiles to find small and turned faces. It can still miss
+                            one, so drag over any face left uncovered.
+                        </p>
                     </div>
-                </div>
-            </section>
-
-            {/* SEO content */}
-            <section className="border-t border-gray-200 py-12">
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8">
-                    <div className="max-w-3xl space-y-12">
-                        <div className="space-y-6">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                Why Anonymize Faces in Photos?
-                            </h2>
-                            <p className="text-gray-600 leading-relaxed">
-                                Publishing photos on the web, in reports, or on social media without
-                                consent can violate privacy laws such as GDPR. Blurring or
-                                pixelating faces is the simplest way to protect the identity of
-                                individuals who did not consent to being photographed or shared.
-                            </p>
-                            <p className="text-gray-600 leading-relaxed">
-                                Journalists, researchers, event photographers, and content creators
-                                regularly need to anonymize photos before publishing them. Our tool
-                                makes this effortless — upload once, get a privacy-safe image in
-                                seconds.
-                            </p>
-                        </div>
-
-                        <div className="space-y-6">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                Blur vs. Pixelate — Which to Choose?
-                            </h2>
-                            <div className="grid md:grid-cols-2 gap-8">
-                                <div className="space-y-3">
-                                    <h3 className="font-semibold text-ink">Gaussian Blur</h3>
-                                    <p className="text-gray-600 text-sm leading-relaxed">
-                                        Applies a smooth, soft blur that obscures facial features
-                                        while looking natural. Works well for news articles, social
-                                        posts, and anywhere you want the anonymization to be subtle.
-                                    </p>
-                                </div>
-                                <div className="space-y-3">
-                                    <h3 className="font-semibold text-ink">Pixelate</h3>
-                                    <p className="text-gray-600 text-sm leading-relaxed">
-                                        Replaces face regions with large colored blocks. Gives a
-                                        recognizable &quot;censored&quot; look often used in TV production and
-                                        official documents.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-6">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">
-                                How to Use the Face Anonymizer
-                            </h2>
-                            <ol className="space-y-4 list-decimal list-inside text-gray-600">
-                                <li className="leading-relaxed">
-                                    <strong className="text-ink">Upload your photo</strong> —
-                                    drag and drop or click to select a JPG, PNG, or WebP file.
-                                </li>
-                                <li className="leading-relaxed">
-                                    <strong className="text-ink">Faces are detected automatically</strong>{' '}
-                                    — numbered bounding boxes appear on each face found.
-                                </li>
-                                <li className="leading-relaxed">
-                                    <strong className="text-ink">Choose an effect</strong> —
-                                    select Blur or Pixelate and adjust the intensity with the slider.
-                                </li>
-                                <li className="leading-relaxed">
-                                    <strong className="text-ink">Pick which faces to anonymize</strong>{' '}
-                                    — use &quot;All Faces&quot; to process everything, or switch to
-                                    &quot;Selected&quot; and click individual face boxes to choose.
-                                </li>
-                                <li className="leading-relaxed">
-                                    <strong className="text-ink">Download</strong> — save the
-                                    full-resolution anonymized PNG to your device.
-                                </li>
-                            </ol>
-                        </div>
+                    <div className="space-y-3">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">Blur or pixelate</h2>
+                        <p>
+                            Blur looks softer, while pixelate reads as clearly censored. A low intensity can leave a face
+                            recognizable.
+                        </p>
                     </div>
                 </div>
             </section>

@@ -4,7 +4,7 @@ import { useState, useCallback, useMemo, useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, Plus, Trash, Play, Pause, ArrowsClockwise, CaretDown, CaretUp, Lightning } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, Plus, Trash, Play, Pause, ArrowsClockwise, CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { NumberField } from '@/features/box-shadow/components/css-fields';
@@ -309,7 +309,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
     try {
       await navigator.clipboard.writeText(generatedCSS);
       setCopied(true);
-      toast.success('CSS copied to clipboard!');
+      toast.success('CSS copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy CSS');
@@ -451,7 +451,6 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
       {/* Preset Animations */}
       <div className="panel p-4">
         <h2 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-          <Lightning className="w-4 h-4"  weight="duotone"/>
           Preset animations
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -496,7 +495,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
               />
               {outputName !== config.name && (
                 <p className="text-xs text-gray-600" role="status">
-                  Exported as <code className="font-mono text-gray-700">{outputName}</code> to keep the CSS valid.
+                  Exported as <code className="font-mono text-gray-700">{outputName}</code> to keep the CSS valid
                 </p>
               )}
             </div>
@@ -673,7 +672,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                           'p-1 rounded transition-colors',
                           config.keyframes.length <= 2
                             ? 'text-gray-300 cursor-not-allowed'
-                            : 'text-gray-600 hover:text-red-500 hover:bg-red-50'
+                            : 'text-gray-600 hover:text-error-600 hover:bg-error-50'
                         )}
                       >
                         <Trash className="w-3 h-3"  weight="duotone"/>
@@ -712,7 +711,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                           <button
                             onClick={() => removeProperty(kf.id, prop.id)}
                             aria-label={`Remove ${prop.property || 'empty property'}`}
-                            className="text-gray-600 hover:text-red-500 hover:bg-red-50 p-1 rounded transition-colors flex-shrink-0"
+                            className="text-gray-600 hover:text-error-600 hover:bg-error-50 p-1 rounded transition-colors flex-shrink-0"
                           >
                             <Trash className="w-3 h-3"  weight="duotone"/>
                           </button>
@@ -815,7 +814,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                 ) : (
                   <Copy className="w-3 h-3"  weight="duotone"/>
                 )}
-                {copied ? 'Copied!' : 'Copy CSS'}
+                {copied ? 'Copied' : 'Copy CSS'}
               </Button>
             </div>
             <pre className="p-4 text-xs text-gray-700 bg-white overflow-x-auto leading-relaxed font-mono max-h-72 overflow-y-auto whitespace-pre-wrap">

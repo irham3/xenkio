@@ -20,7 +20,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '1',
         title: 'Merge PDF',
-        description: 'Combine multiple PDF files into one document. Drag to reorder and download instantly.',
+        description: 'Combine PDF files into one and drag to set the order',
         icon: 'GitMerge',
         href: '/tools/merge-pdf',
         slug: 'merge-pdf',
@@ -78,7 +78,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '62',
         title: 'Invoice Generator',
-        description: 'Create professional invoices instantly. Add items, taxes, discounts, and download as PDF.',
+        description: 'Add items, taxes and discounts, then download a PDF invoice',
         icon: 'Receipt',
         href: '/tools/invoice-generator',
         slug: 'invoice-generator',
@@ -98,7 +98,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '102',
         title: 'Crop PDF',
-        description: 'Visually crop and trim PDF pages. Remove margins, headers, or resize page area with precision.',
+        description: 'Crop margins or resize the page area of a PDF',
         icon: 'Crop',
         href: '/tools/crop-pdf',
         slug: 'crop-pdf',
@@ -108,7 +108,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '3',
         title: 'PDF to Word',
-        description: 'Convert PDF to an editable Word file, keeping text, bold, italic, font sizes and tables.',
+        description: 'Convert PDF to editable Word, keeping text styles and tables',
         icon: 'FileText',
         href: '/tools/pdf-to-word',
         slug: 'pdf-to-word',
@@ -126,7 +126,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '139',
         title: 'Compare PDF',
-        description: 'Compare two PDF files side-by-side with visual ghosting overlay and pixel-level diff highlighting.',
+        description: 'Compare two PDFs with an overlay and pixel-level differences',
         icon: 'FileSearch2',
         href: '/tools/compare-pdf',
         slug: 'compare-pdf',
@@ -136,7 +136,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '138',
         title: 'Stamp PDF',
-        description: 'Add professional stamps to your PDF documents — approval, date, checklist, notes, and more.',
+        description: 'Add approval, date, checklist or note stamps to a PDF',
         icon: 'FileCheck',
         href: '/tools/stamp-pdf',
         slug: 'stamp-pdf',
@@ -146,7 +146,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '140',
         title: 'PDF Reader (AI Gestures)',
-        description: 'Read PDF documents in your browser with AI-powered hand gesture page navigation.',
+        description: 'Read PDFs and turn pages with hand gestures',
         icon: 'Eye',
         href: '/tools/pdf-reader',
         slug: 'pdf-reader',
@@ -157,7 +157,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '103',
         title: 'Document to Markdown',
-        description: 'Convert PDF, Word, Excel, and other documents into Markdown. Runs securely in your browser.',
+        description: 'Convert PDF, Word, Excel and other files to Markdown',
         icon: 'FileText',
         href: '/tools/doc-to-md',
         slug: 'doc-to-md',
@@ -168,7 +168,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '7',
         title: 'ZIP Extractor',
-        description: 'Open ZIP archives in your browser and download individual files or all of them.',
+        description: 'Open a ZIP and download single files or all of them',
         icon: 'Archive',
         href: '/tools/zip-extractor',
         slug: 'zip-extractor',
@@ -193,7 +193,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '8',
         title: 'Image Compressor',
-        description: 'Shrink JPG, PNG and WebP files with a quality slider, keeping the original format; batch ZIP download.',
+        description: 'Shrink JPG, PNG and WebP files in batches',
         icon: 'FileArrowDown',
         href: '/tools/image-compressor',
         slug: 'image-compressor',
@@ -203,7 +203,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '100',
         title: 'Video Compressor',
-        description: 'Re-encode a video to H.264 at a chosen resolution and quality in the browser, with cancel.',
+        description: 'Re-encode video to H.264 at your resolution and quality',
         icon: 'FilmStrip',
         href: '/tools/video-compressor',
         slug: 'video-compressor',
@@ -213,7 +213,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '11',
         title: 'Image Converter',
-        description: 'Convert between JPG, PNG, WebP, AVIF, GIF, BMP, ICO, TIFF, HEIC and SVG, with transparency handled correctly.',
+        description: 'Convert JPG, PNG, WebP, AVIF, GIF, TIFF, HEIC, SVG and more',
         icon: 'Stack',
         href: '/tools/image-converter',
         categoryId: 'media-images',
@@ -222,7 +222,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '12',
         title: 'Favicon Generator',
-        description: 'Build a multi-size favicon.ico, PNG icons, an apple-touch-icon, a manifest and the HTML tags from one logo.',
+        description: 'Make favicon.ico, PNG icons, a manifest and HTML tags from one logo',
         icon: 'FileImage',
         href: '/tools/favicon-generator',
         slug: 'favicon-generator',
@@ -248,7 +248,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '15',
         title: 'Collage Maker',
-        description: 'Lay images across 2–20 seamless 1080 px slides (panorama or one per slide) and download them as a ZIP.',
+        description: 'Split images into 2–20 seamless 1080 px slides',
         icon: 'Images',
         href: '/tools/instagram-carousel',
         slug: 'instagram-carousel',
@@ -262,7 +262,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '16',
         title: 'QR Code Generator',
-        description: 'Make styled QR codes with a logo, colours and frames, with a capacity check and PNG/SVG export.',
+        description: 'QR codes with logo, colours and frames, as PNG or SVG',
         icon: 'QrCode',
         href: '/tools/qr-code-generator',
         slug: 'qr-code-generator',
@@ -273,7 +273,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '18',
         title: 'Barcode Generator',
-        description: 'Create EAN, UPC, CODE128/39/93, ITF, Codabar and other barcodes with check-digit validation.',
+        description: 'EAN, UPC, Code 128 and other barcodes with check digits',
         icon: 'Barcode',
         href: '/tools/barcode-generator',
         slug: 'barcode-generator',
@@ -323,7 +323,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '127',
         title: 'Screen Recorder',
-        description: 'Record your screen, window, or browser tab with audio. No installation, no upload, 100% private.',
+        description: 'Record a screen, window or tab with audio',
         icon: 'Globe',
         href: '/tools/screen-recorder',
         slug: 'screen-recorder',
@@ -343,7 +343,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '136',
         title: 'Sound Recorder',
-        description: 'Record audio from your microphone in your browser. Pause, resume, and download as WebM or M4A, with no upload.',
+        description: 'Record from your microphone and download WebM or M4A',
         icon: 'Microphone',
         href: '/tools/sound-recorder',
         slug: 'sound-recorder',
@@ -353,7 +353,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '135',
         title: 'EXIF Viewer',
-        description: 'View embedded metadata from photos — camera model, settings, GPS, date and more. 100% private.',
+        description: 'Read camera, date, GPS and other data stored in photos',
         icon: 'FileText',
         href: '/tools/exif-viewer',
         slug: 'exif-viewer',
@@ -414,7 +414,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '24',
         title: 'JWT Debugger',
-        description: 'Decode, verify signature, and generate JSON Web Tokens (JWT) securely.',
+        description: 'Decode, verify and generate JSON Web Tokens',
         icon: 'Key',
         href: '/tools/jwt-debugger',
         slug: 'jwt-debugger',
@@ -424,7 +424,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '25',
         title: '2FA TOTP Authenticator',
-        description: 'Generate TOTP 2FA codes from secret keys or QR codes. Supports SHA1/SHA256/SHA512. 100% client-side.',
+        description: 'Generate 2FA codes from a secret key or QR code',
         icon: 'Shield',
         href: '/tools/totp-authenticator',
         slug: 'totp-authenticator',
@@ -434,7 +434,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '130',
         title: 'Checksum Checker',
-        description: 'Verify file integrity by computing MD5, SHA-1, SHA-256, SHA-512, and CRC32 checksums. Drop any file — runs entirely in your browser.',
+        description: 'Check files against MD5, SHA-1, SHA-256, SHA-512 or CRC32',
         icon: 'FilePlus',
         href: '/tools/checksum-checker',
         slug: 'checksum-checker',
@@ -488,7 +488,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '147',
         title: 'Data Checker',
-        description: 'Review pasted, CSV or Excel records one by one, mark them valid or invalid and export the result.',
+        description: 'Mark CSV or Excel records valid or invalid, then export',
         icon: 'Database',
         href: '/tools/data-checker',
         slug: 'data-checker',
@@ -498,7 +498,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '148',
         title: 'Data Verifier',
-        description: 'Compare CSV or Excel data against reference sheets, find mismatches and missing records, and fix them.',
+        description: 'Find mismatched and missing records between two data sheets',
         icon: 'ShieldCheck',
         href: '/tools/data-verifier',
         slug: 'data-verifier',
@@ -549,7 +549,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '131',
         title: 'SVG Optimizer',
-        description: 'Optimize and compress SVG files using SVGO. Remove metadata, comments, and redundant data to reduce file size.',
+        description: 'Shrink SVG files by removing metadata and redundant data',
         icon: 'FileCode',
         href: '/tools/svg-optimizer',
         slug: 'svg-optimizer',
@@ -606,7 +606,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '134',
         title: 'YAML Validator',
-        description: 'Validate, format, and convert YAML in real-time. Pinpoints errors by line and column. Convert YAML ↔ JSON instantly.',
+        description: 'Validate and format YAML, or convert to and from JSON',
         icon: 'FileCode',
         href: '/tools/yaml-validator',
         slug: 'yaml-validator',
@@ -620,7 +620,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '36',
         title: 'Color Picker',
-        description: 'Pick colors from your screen or an image and convert between HEX, RGB, HSL, HSV, CMYK and OKLCH.',
+        description: 'Pick colours and convert HEX, RGB, HSL, HSV, CMYK and OKLCH',
         icon: 'Palette',
         href: '/tools/color-picker',
         slug: 'color-picker',
@@ -683,7 +683,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '60',
         title: 'Speech to Text',
-        description: 'Transcribe the microphone or an audio/video file on-device with Whisper (TXT/SRT export); optional live dictation through the browser\'s speech service.',
+        description: 'Transcribe audio or video to TXT or SRT on your device',
         icon: 'Microphone',
         href: '/tools/speech-to-text',
         slug: 'speech-to-text',
@@ -732,7 +732,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '142',
         title: 'Text Replace',
-        description: 'Find and replace text instantly with support for plain text and regex patterns.',
+        description: 'Find and replace text, with regex support',
         icon: 'NotePencil',
         href: '/tools/text-replace',
         slug: 'text-replace',
@@ -762,7 +762,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '143',
         title: 'Morse Code Encoder & Decoder',
-        description: 'Convert text to Morse code or decode Morse code back to text instantly.',
+        description: 'Convert text to Morse code and back',
         icon: 'Hash',
         href: '/tools/morse-code',
         slug: 'morse-code',
@@ -837,7 +837,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '70',
         title: 'Scientific Calculator',
-        description: 'Calculator with trigonometric, logarithmic and exponential functions, memory and history.',
+        description: 'Trigonometry, logarithms, exponents, memory and history',
         icon: 'Calculator',
         href: '/tools/scientific-calculator',
         slug: 'scientific-calculator',
@@ -855,7 +855,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '53',
         title: 'Discount Calculator',
-        description: 'Find the final price after a percent or amount discount, with a second discount and tax.',
+        description: 'Final price after discounts and tax',
         icon: 'Percent',
         href: '/tools/discount-calculator',
         slug: 'discount-calculator',
@@ -864,7 +864,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '153',
         title: 'Percentage Calculator',
-        description: 'Find a percent of a value, a percentage share, the total behind a percentage, percent change, and increases or decreases.',
+        description: 'Percentages, totals and percent change',
         icon: 'Percent',
         href: '/tools/percentage-calculator',
         slug: 'percentage-calculator',
@@ -884,7 +884,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '54',
         title: 'Age Calculator',
-        description: 'Calculate your exact age on any date, with total days lived and a countdown to your next birthday.',
+        description: 'Exact age on any date and days until your next birthday',
         icon: 'Calendar',
         href: '/tools/age-calculator',
         slug: 'age-calculator',
@@ -894,7 +894,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '93',
         title: 'Date Calculator',
-        description: 'Count days and weekdays between two dates, or add and subtract days, weekdays, weeks, months and years.',
+        description: 'Count days between dates, or add and subtract time',
         icon: 'Calendar',
         href: '/tools/date-calculator',
         slug: 'date-calculator',
@@ -904,7 +904,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '160',
         title: 'Time Calculator',
-        description: 'Calculate the difference between two times or add/subtract hours, minutes, and seconds from any time.',
+        description: 'Time differences, plus adding and subtracting durations',
         icon: 'Clock',
         href: '/tools/time-calculator',
         slug: 'time-calculator',
@@ -914,7 +914,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '149',
         title: 'Event Timekeeper',
-        description: 'Run an event schedule with a live countdown, presenter focus mode and CSV or Excel import.',
+        description: 'Event countdown with focus mode and CSV or Excel import',
         icon: 'Timer',
         href: '/tools/event-timekeeper',
         slug: 'event-timekeeper',
@@ -924,7 +924,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '144',
         title: 'Matrix Calculator',
-        description: 'Add, subtract, multiply, invert and row-reduce matrices, with determinant and rank in exact fractions.',
+        description: 'Matrix arithmetic, inverse, row reduction and rank',
         icon: 'GridFour',
         href: '/tools/matrix-calculator',
         slug: 'matrix-calculator',
@@ -943,7 +943,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '101',
         title: 'Split Bill Calculator',
-        description: 'Split a bill by item with tax, service charge and discounts, multiple currencies, PDF export and sharing.',
+        description: 'Split a bill by item with tax, service and discounts',
         icon: 'Receipt',
         href: '/tools/split-bill',
         slug: 'split-bill',
@@ -1098,7 +1098,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '150',
         title: 'Screen Ruler',
-        description: 'Measure objects in screenshots or screen captures with pixel rulers, boxes, calibration, and exportable results.',
+        description: 'Measure screenshots and screen captures with rulers and boxes',
         icon: 'Ruler',
         href: '/tools/screen-ruler',
         slug: 'screen-ruler',
@@ -1112,7 +1112,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '79',
         title: 'Text Reverser',
-        description: 'Reverse text, words, or letters. Perfect for creating mirror text.',
+        description: 'Reverse characters, words or lines',
         icon: 'ArrowsLeftRight',
         href: '/tools/text-reverser',
         slug: 'text-reverser',
@@ -1173,7 +1173,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '86',
         title: 'HTTP Status Code Checker',
-        description: 'Check a URL\'s status code, redirects and headers through public checkers or directly from your browser.',
+        description: 'Check a URL’s status code, redirects and headers',
         icon: 'Globe',
         href: '/tools/http-status-checker',
         slug: 'http-status-checker',
@@ -1182,7 +1182,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '87',
         title: 'DNS Lookup',
-        description: 'Look up DNS records (A, AAAA, MX, TXT, CNAME, NS, SOA, PTR) through Cloudflare DNS over HTTPS.',
+        description: 'Look up DNS records over Cloudflare DNS over HTTPS',
         icon: 'HardDrives',
         href: '/tools/dns-lookup',
         slug: 'dns-lookup',
@@ -1191,7 +1191,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '159',
         title: 'IPv4 Subnet Calculator',
-        description: 'Calculate CIDR ranges, subnet masks, wildcard masks, broadcast addresses, and usable IPv4 hosts.',
+        description: 'Subnet masks, CIDR ranges and usable IPv4 hosts',
         icon: 'HardDrives',
         href: '/tools/ipv4-subnet-calculator',
         slug: 'ipv4-subnet-calculator',
@@ -1201,7 +1201,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '126',
         title: 'User Agent Checker',
-        description: 'Detect your browser, OS, device type, and rendering engine from your user agent string.',
+        description: 'Read browser, OS, device and engine from a user agent',
         icon: 'Globe',
         href: '/tools/user-agent-checker',
         slug: 'user-agent-checker',
@@ -1219,7 +1219,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '128',
         title: 'Tree Visualizer',
-        description: 'Build and animate binary trees from arrays or BST insertions. See interactive step-by-step traversal visualizations.',
+        description: 'Build binary trees and step through traversals',
         icon: 'GitMerge',
         href: '/tools/tree-visualizer',
         slug: 'tree-visualizer',
@@ -1233,7 +1233,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '121',
         title: 'Time Complexity Calculator',
-        description: 'Estimate time and space complexity of your algorithm. Paste code or pseudocode and get instant Big O notation with detailed explanation.',
+        description: 'Estimate Big O time and space from your code',
         icon: 'ChartLineUp',
         href: '/tools/time-complexity-calculator',
         slug: 'time-complexity-calculator',
@@ -1272,7 +1272,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '124',
         title: 'Face Anonymizer',
-        description: 'Detect faces with YuNet, including small ones in group photos, and blur or pixelate them; drag to cover any missed face.',
+        description: 'Find faces and blur or pixelate them',
         icon: 'Scan',
         href: '/tools/face-anonymizer',
         slug: 'face-anonymizer',
@@ -1284,7 +1284,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '117',
         title: 'HTML Viewer',
-        description: 'Paste HTML, CSS, and JavaScript and see the live rendered result instantly. Manage separate files or write everything in a single document.',
+        description: 'Preview HTML, CSS and JavaScript as you type',
         icon: 'CodeSimple',
         href: '/tools/html-viewer',
         slug: 'html-viewer',
@@ -1310,7 +1310,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '120',
         title: 'P2P Local Data Transfer',
-        description: 'Send text and files directly between two browsers over WebRTC, with no upload or account.',
+        description: 'Send text and files browser to browser over WebRTC',
         icon: 'ShareNetwork',
         href: '/tools/p2p-share',
         slug: 'p2p-share',
@@ -1323,7 +1323,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '122',
         title: 'Statistical Hypothesis Test',
-        description: 'Run t-test, z-test, chi-square, ANOVA and Pearson correlation on typed or pasted data.',
+        description: 't-test, z-test, chi-square, ANOVA and correlation',
         icon: 'MagicWand',
         href: '/tools/hypothesis-test',
         slug: 'hypothesis-test',
@@ -1336,7 +1336,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '129',
         title: 'Chmod Calculator',
-        description: 'Convert Unix file permissions between octal and symbolic notation, including setuid, setgid and sticky bits, and copy the chmod command.',
+        description: 'Convert Unix permissions between octal and symbolic',
         icon: 'Shield',
         href: '/tools/chmod-calculator',
         slug: 'chmod-calculator',
@@ -1346,7 +1346,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '133',
         title: 'UUID Collision Calculator',
-        description: 'Calculate the probability of generating duplicate UUIDs, ULIDs, or NanoIDs using the Birthday Problem formula.',
+        description: 'Collision odds for UUID, ULID and NanoID',
         icon: 'ArrowsLeftRight',
         href: '/tools/uuid-collision-calculator',
         slug: 'uuid-collision-calculator',
@@ -1359,7 +1359,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '132',
         title: 'Unicode Analyzer',
-        description: 'Inspect every character: code points (U+XXXX), UTF-8 bytes, categories, Unicode blocks, and normalization forms. Detects invisible and special characters.',
+        description: 'Code points, UTF-8 bytes and invisible characters',
         icon: 'Scan',
         href: '/tools/unicode-analyzer',
         slug: 'unicode-analyzer',
@@ -1369,7 +1369,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '155',
         title: 'Linebreak Swap',
-        description: 'Convert whitespace to newlines and vice versa. Split inline text into lines or join lines into one.',
+        description: 'Split text into lines or join lines into one',
         icon: 'ArrowsDownUp',
         href: '/tools/linebreak-swap',
         slug: 'linebreak-swap',
@@ -1379,7 +1379,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '156',
         title: 'Text Sorter',
-        description: 'Sort lists with 10 modes: alphabetical, natural, numeric, by length, reverse, and shuffle. Remove duplicates and pick any separator.',
+        description: 'Sort and deduplicate lists in 10 modes',
         icon: 'SortAscending',
         href: '/tools/text-sorter',
         slug: 'text-sorter',
@@ -1389,7 +1389,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '158',
         title: 'Line Numberer',
-        description: 'Add multiple numbering styles to every line or strip copied line numbers from text and code snippets.',
+        description: 'Add or remove line numbers',
         icon: 'ListNumbers',
         href: '/tools/line-numberer',
         slug: 'line-numberer',

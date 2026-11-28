@@ -267,13 +267,13 @@ export function TreeVisualizer() {
                         aria-pressed={state.mode === 'array'}
                         className={cn("min-h-11 rounded-full px-4 font-semibold text-sm transition-colors", state.mode === 'array' ? "bg-ink text-white" : "text-gray-700 hover:bg-white")}
                         onClick={() => setMode('array')}
-                    >Level-Order Array</button>
+                    >Level-order array</button>
                     <button 
                         type="button"
                         aria-pressed={state.mode === 'bst'}
                         className={cn("min-h-11 rounded-full px-4 font-semibold text-sm transition-colors", state.mode === 'bst' ? "bg-ink text-white" : "text-gray-700 hover:bg-white")}
                         onClick={() => setMode('bst')}
-                    >Binary Search Tree</button>
+                    >Binary search tree</button>
                 </div>
             </div>
 
@@ -284,7 +284,7 @@ export function TreeVisualizer() {
                     {state.mode === 'array' ? (
                         <div className="flex-1 space-y-2 w-full">
                             <label htmlFor="tree-array" className="text-sm font-semibold text-gray-700">
-                                Tree Array Representation (Level-order)
+                                Tree array representation (level-order)
                             </label>
                             <input
                                 id="tree-array"
@@ -295,18 +295,18 @@ export function TreeVisualizer() {
                                 placeholder="e.g. [1, 2, 3, null, 5]"
                                 className={cn(
                                     "field font-mono text-sm",
-                                    state.error && "border-red-500"
+                                    state.error && "border-error-500"
                                 )}
                             />
-                            {state.error && <p role="alert" className="text-xs text-red-500 mt-1">{state.error}</p>}
+                            {state.error && <p role="alert" className="text-xs text-error-600 mt-1">{state.error}</p>}
                             <p className="text-xs text-gray-500">
-                                Format: comma-separated values, LeetCode style.
+                                Comma-separated values, LeetCode style
                             </p>
                         </div>
                     ) : (
                         <div className="flex-1 space-y-2 w-full">
                             <label htmlFor="tree-bst-value" className="text-sm font-semibold text-gray-700">
-                                Interactive BST Tracer Operations
+                                Interactive BST tracer operations
                             </label>
                             <div className="flex flex-wrap gap-2">
                                 <input
@@ -334,9 +334,9 @@ export function TreeVisualizer() {
                                     <MagnifyingGlass className="w-4 h-4" /> Search
                                 </Button>
                             </div>
-                            {state.error && <p role="alert" className="text-xs text-red-500">{state.error}</p>}
+                            {state.error && <p role="alert" className="text-xs text-error-600">{state.error}</p>}
                             <p className="text-xs text-gray-500">
-                                Values already on screen are reinserted as a search tree; duplicates are dropped.
+                                Current values are reinserted as a search tree; duplicates are dropped
                             </p>
                         </div>
                     )}
@@ -344,7 +344,7 @@ export function TreeVisualizer() {
                     <div className="flex flex-col gap-2 min-w-[140px]">
                         <Button onClick={generateRandom} variant="outline" className="w-full shrink-0 gap-2">
                             <ArrowsClockwise className="w-4 h-4" />
-                            Random Tree
+                            Random tree
                         </Button>
                         <Button
                             onClick={invertCurrentTree}
@@ -354,7 +354,7 @@ export function TreeVisualizer() {
                             title={state.mode === 'bst' ? 'An inverted tree is no longer a search tree' : undefined}
                         >
                             <FlipHorizontal className="w-4 h-4" />
-                            Invert Tree
+                            Invert tree
                         </Button>
                     </div>
                 </div>
@@ -388,13 +388,13 @@ export function TreeVisualizer() {
                     onPointerCancel={stopDragging}
                 >
                     <div className="absolute right-4 top-4 z-10 flex gap-2 panel p-1">
-                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => handleZoom(1.25)} title="Zoom In" aria-label="Zoom in">
+                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => handleZoom(1.25)} title="Zoom in" aria-label="Zoom in">
                             <MagnifyingGlassPlus className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={handleResetView} title="Reset View" aria-label="Reset view">
+                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={handleResetView} title="Reset view" aria-label="Reset view">
                             <CornersOut className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => handleZoom(0.8)} title="Zoom Out" aria-label="Zoom out">
+                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => handleZoom(0.8)} title="Zoom out" aria-label="Zoom out">
                             <MagnifyingGlassMinus className="w-4 h-4" />
                         </Button>
                     </div>
@@ -413,7 +413,7 @@ export function TreeVisualizer() {
                                 currentStep={currentStep}
                             />
                         ) : (
-                            <div className="text-gray-400 font-medium">Empty Tree</div>
+                            <div className="text-gray-400 font-medium">Empty tree</div>
                         )}
                     </div>
                 </div>
@@ -488,15 +488,15 @@ export function TreeVisualizer() {
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="font-semibold text-ink ">
                             {state.traversalSteps.length > 0 ? (
-                                <span className="capitalize">{state.traversalType === 'bst-insert' ? 'BST Insertion' : state.traversalType === 'bst-search' ? 'BST Search' : `${state.traversalType} Traversal`}</span>
+                                <span className="block first-letter:uppercase">{state.traversalType === 'bst-insert' ? 'BST insertion' : state.traversalType === 'bst-search' ? 'BST search' : `${state.traversalType} traversal`}</span>
                             ) : (
-                                "Output Log"
+                                "Output log"
                             )}
                         </h3>
                         {currentStep && currentStep.outputVals.length > 0 && !['bst-insert', 'bst-search'].includes(state.traversalType) && (
                             <button onClick={copyOutput} className="flex min-h-11 items-center gap-1.5 text-xs text-gray-600 hover:text-primary-600 transition-colors">
-                                {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
-                                {copied ? 'Copied!' : 'Copy Array'}
+                                {copied ? <Check className="w-3.5 h-3.5 text-success-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                {copied ? 'Copied' : 'Copy array'}
                             </button>
                         )}
                     </div>
@@ -507,7 +507,7 @@ export function TreeVisualizer() {
 
                     <div className="bg-washi border border-gray-200 rounded-xl p-4 max-h-80 flex-1 font-mono text-lg flex flex-wrap gap-2 items-start content-start overflow-y-auto">
                         {!currentStep || currentStep.outputVals.length === 0 ? (
-                            <span className="text-gray-400 text-sm">Select an algorithm to start visualization</span>
+                            <span className="text-gray-600 text-sm">Select an algorithm to start visualization</span>
                         ) : (
                             currentStep.outputVals.map((val, idx) => (
                                 <span 

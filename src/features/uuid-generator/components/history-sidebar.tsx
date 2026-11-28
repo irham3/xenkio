@@ -1,9 +1,9 @@
 'use client';
 
-import { ClockCounterClockwise, Cpu } from '@phosphor-icons/react/dist/ssr';
+import { ClockCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { motion, AnimatePresence } from 'motion/react';
 import { type UUIDItem } from '../types';
-import { CopyButton, ClearButton } from '@/components/shared';
+import { CopyButton, ClearButton, EmptyState } from '@/components/shared';
 
 interface HistorySidebarProps {
     history: UUIDItem[];
@@ -26,10 +26,7 @@ export function HistorySidebar({ history, onClear }: HistorySidebarProps) {
 
                 <div className="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-themed bg-gray-50/50">
                     {history.length === 0 ? (
-                        <div className="h-full flex flex-col items-center justify-center text-center p-8 text-gray-400">
-                            <Cpu className="h-12 w-12 mb-4 opacity-10"  weight="duotone"/>
-                            <p className="text-sm font-semibold">History is empty</p>
-                        </div>
+                        <EmptyState className="h-full">History is empty</EmptyState>
                     ) : (
                         <AnimatePresence initial={false}>
                             {history.map((item) => (
@@ -40,10 +37,10 @@ export function HistorySidebar({ history, onClear }: HistorySidebarProps) {
                                     className="p-5 panel hover:border-primary-100 transition-colors group relative cursor-pointer"
                                 >
                                     <div className="flex justify-between items-center mb-3">
-                                        <span className="text-[10px] font-semibold px-2.5 py-1 rounded bg-primary-50 text-primary-700">
+                                        <span className="text-xs font-semibold px-2.5 py-1 rounded bg-primary-50 text-primary-700">
                                             {item.version}
                                         </span>
-                                        <span className="text-[10px] text-gray-400 font-semibold">
+                                        <span className="text-xs text-gray-600 font-semibold">
                                             {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         </span>
                                     </div>

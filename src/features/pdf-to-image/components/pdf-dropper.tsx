@@ -40,7 +40,7 @@ export function PdfDropper({ onFileSelect }: PdfDropperProps) {
                             {isDragActive ? "Drop your PDF here" : "Select PDF file"}
                         </p>
                         <p className="text-gray-600">
-                            or drag and drop PDF file here
+                            or drag and drop one PDF here
                         </p>
                     </div>
 

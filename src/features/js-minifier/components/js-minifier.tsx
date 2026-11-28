@@ -5,7 +5,8 @@ import { useJsMinifier } from '../hooks/use-js-minifier';
 import { INDENT_SIZES, SAMPLE_JS } from '../constants';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Copy, Check, CaretDown, Lightning, CodeSimple, CornersIn, ArrowCounterClockwise, FileCode, DownloadSimple, WarningCircle, Sparkle } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, CaretDown, CodeSimple, CornersIn, ArrowCounterClockwise, DownloadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -104,7 +105,7 @@ export function JsMinifier() {
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between">
                   <Label htmlFor="js-input" className="text-sm font-semibold text-ink">
-                    JavaScript Input
+                    JavaScript input
                   </Label>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-400 font-medium tabular-nums">
@@ -114,8 +115,7 @@ export function JsMinifier() {
                       onClick={() => loadSample(SAMPLE_JS)}
                       className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                     >
-                      <Sparkle className="w-3 h-3"  weight="duotone"/>
-                      Load Sample
+                      Load sample
                     </button>
                   </div>
                 </div>
@@ -123,7 +123,7 @@ export function JsMinifier() {
                   id="js-input"
                   value={options.js}
                   onChange={(e) => updateOption('js', e.target.value)}
-                  placeholder="Paste your JavaScript code here..."
+                  placeholder="Paste JavaScript"
                   spellCheck={false}
                   className="w-full min-h-[200px] lg:min-h-[280px] p-4 text-[13px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400"
                 />
@@ -140,7 +140,7 @@ export function JsMinifier() {
                   >
                     <div className="pt-4 border-t border-gray-100 space-y-4">
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-700">Indent Size</Label>
+                        <Label className="text-sm font-medium text-gray-700">Indent size</Label>
                         <div className="relative">
                           <select
                             value={options.indentSize}
@@ -171,17 +171,9 @@ export function JsMinifier() {
                   disabled={isProcessing || !options.js.trim()}
                   className="flex-1 bg-ink hover:bg-primary-900 text-white transition"
                 >
-                  {isProcessing ? (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                      {activeTab === 'minify' ? 'Minifying...' : 'Beautifying...'}
-                    </>
-                  ) : (
-                    <>
-                      <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                      {activeTab === 'minify' ? 'Minify JS' : 'Beautify JS'}
-                    </>
-                  )}
+                  {isProcessing
+                    ? activeTab === 'minify' ? 'Minifying...' : 'Beautifying...'
+                    : activeTab === 'minify' ? 'Minify JS' : 'Beautify JS'}
                 </Button>
                 <Button
                   variant="outline"
@@ -206,7 +198,6 @@ export function JsMinifier() {
                 <div className="flex items-center gap-2">
                   {result?.executionTime !== undefined && !result.error && result.output && (
                     <span className="flex items-center gap-1.5 text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                      <Lightning className="w-3 h-3"  weight="duotone"/>
                       {result.executionTime.toFixed(1)}ms
                     </span>
                   )}
@@ -246,16 +237,15 @@ export function JsMinifier() {
                   ) : result?.error ? (
                     <div className="flex flex-col items-center justify-center h-full gap-2">
                       <WarningCircle className="w-8 h-8 text-red-400 mb-2"  weight="duotone"/>
-                      <p className="font-semibold font-sans">Processing Failed</p>
+                      <p className="font-semibold font-sans">Processing failed</p>
                       <p className="text-xs opacity-80 font-sans">{result.error}</p>
                     </div>
                   ) : result?.output ? (
                     result.output
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-full gap-2 opacity-50">
-                      <FileCode className="w-8 h-8 text-gray-300"  weight="duotone"/>
-                      <p className="font-sans">Paste JavaScript and click {activeTab === 'minify' ? 'Minify' : 'Beautify'}...</p>
-                    </div>
+                    <EmptyState className="h-full font-sans">
+                      Paste JavaScript, then select {activeTab === 'minify' ? 'Minify' : 'Beautify'}
+                    </EmptyState>
                   )}
                 </div>
 
@@ -300,11 +290,11 @@ export function JsMinifier() {
                       <p className="text-sm font-semibold text-gray-700">{stats.resultLines} lines</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-xs text-gray-400 font-medium mb-1">Original Size</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">Original size</p>
                       <p className="text-sm font-semibold text-gray-700">{(stats.originalSize / 1024).toFixed(2)} KB</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-xs text-gray-400 font-medium mb-1">New Size</p>
+                      <p className="text-xs text-gray-400 font-medium mb-1">New size</p>
                       <p className="text-sm font-semibold text-gray-700">{(stats.resultSize / 1024).toFixed(2)} KB</p>
                     </div>
                   </div>

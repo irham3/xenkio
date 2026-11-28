@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react';
-import { FileText, DownloadSimple, SpinnerGap, CheckCircle, WarningCircle, ArrowsClockwise, FileArrowDown, ArrowRight } from '@phosphor-icons/react/dist/ssr';
+import { FileText, DownloadSimple, SpinnerGap, CheckCircle, WarningCircle, ArrowsClockwise, FileArrowDown } from '@phosphor-icons/react/dist/ssr';
 import { Button } from "@/components/ui/button"
 import { PdfFile, ConversionResult, ConversionStatus } from "../types"
 
@@ -86,15 +86,6 @@ export function ConversionPanel({
                 </div>
             </div>
 
-            {/* Conversion Arrow */}
-            {(isReady || isInitializing) && (
-                <div className="flex items-center justify-center gap-3 font-mono text-sm text-ink">
-                    <span>PDF</span>
-                    <ArrowRight className="size-5 text-primary" weight="duotone"/>
-                    <span>DOCX</span>
-                </div>
-            )}
-
             {/* Main Action Area */}
             <div className="panel p-5 sm:p-8">
                 {isInitializing && (
@@ -104,7 +95,7 @@ export function ConversionPanel({
                             Loading converter...
                         </h3>
                         <p className="text-gray-600 text-sm">
-                            Downloading the Python runtime and PDF libraries. Your file is not uploaded.
+                            Downloading the Python runtime and PDF libraries
                         </p>
                     </div>
                 )}
@@ -116,7 +107,7 @@ export function ConversionPanel({
                                 Ready to convert
                             </h3>
                             <p className="text-gray-600 text-sm mb-6">
-                                Text, <strong>bold</strong>, <em>italic</em>, font sizes and tables are carried over to Word.
+                                Colors, heading styles, columns and vector graphics are not recreated
                             </p>
                             
                             <label className="flex min-h-11 cursor-pointer items-center justify-center gap-3 mb-2">
@@ -186,7 +177,7 @@ export function ConversionPanel({
                         </h3>
                         <p className="text-gray-600 text-sm flex items-center justify-center gap-2">
                             <SpinnerGap className="w-4 h-4 animate-spin" />
-                            Extracting text, tables and styles. The page may pause briefly.
+                            The page may pause briefly
                         </p>
                     </div>
                 )}
@@ -237,7 +228,7 @@ export function ConversionPanel({
                             Conversion failed
                         </h3>
                         <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
-                            {error || "An unexpected error occurred. Please try again or use a different PDF file."}
+                            {error || "Something went wrong. Try again or use another PDF."}
                         </p>
 
                         <div className="flex flex-wrap items-center justify-center gap-3">
@@ -259,17 +250,6 @@ export function ConversionPanel({
                     </div>
                 )}
             </div>
-
-            {/* Info Note */}
-            {(isReady || isInitializing) && (
-                <div className="border-t border-dashed border-gray-300 pt-4">
-                    <p className="text-xs text-gray-600 leading-relaxed">
-                        <span className="font-semibold text-gray-600">What gets preserved:</span> text, bold, italic, font names and sizes, tables, page size, and most images (they may move).{' '}
-                        <span className="font-semibold text-gray-600">Not recreated:</span> text colors, heading styles, columns and vector graphics; each line becomes its own paragraph.{' '}
-                        Your PDF stays on this device. The converter and OCR language data are downloaded from a public CDN.
-                    </p>
-                </div>
-            )}
         </div>
     );
 }

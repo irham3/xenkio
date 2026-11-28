@@ -14,6 +14,5 @@ export interface UTMState {
 
 export interface UTMPreset {
     label: string;
-    description: string;
     params: Partial<UTMParams>;
 }

@@ -65,7 +65,7 @@ export default function JsonFormatterClient() {
                     )}
                 >
                     <BracketsCurly className="w-4 h-4"  weight="duotone"/>
-                    Format & Beautify
+                    Format & beautify
                 </button>
                 <button aria-pressed={activeTab === 'minify'}
                     onClick={() => setActiveTab('minify')}
@@ -77,7 +77,7 @@ export default function JsonFormatterClient() {
                     )}
                 >
                     <CornersIn className="w-4 h-4" />
-                    Minify / Compact
+                    Minify / compact
                 </button>
                 <button aria-pressed={activeTab === 'graph'}
                     onClick={() => setActiveTab('graph')}
@@ -89,7 +89,7 @@ export default function JsonFormatterClient() {
                     )}
                 >
                     <Graph className="w-4 h-4"  weight="duotone"/>
-                    Tree View
+                    Tree view
                 </button>
                 <button aria-pressed={activeTab === 'typescript'}
                     onClick={() => setActiveTab('typescript')}

@@ -65,37 +65,15 @@ export default function PDFCompressorPage() {
       />
       <PDFCompressorClient />
 
-      <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">How PDF compression works</h2>
-          <p className="leading-relaxed">
-            The JPEG images inside your document are re-encoded at the quality and resolution of the level you
-            pick, and the file structure is repacked. A result is offered only when it is smaller than the original.
-          </p>
-          <ul className="list-disc space-y-2 pl-5 marker:text-primary">
-            <li>Text and vector graphics are left untouched unless you flatten pages</li>
-            <li>All processing happens in your browser for privacy</li>
-            <li>Three compression levels for different needs</li>
-          </ul>
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Compression levels</h2>
-          <dl className="divide-y divide-gray-200 [&>div]:py-3">
-            <div>
-              <dt className="font-semibold text-ink">Low</dt>
-              <dd>Minimal quality loss, best for documents with detailed images</dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-ink">Medium</dt>
-              <dd>Balanced compression for email and web sharing</dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-ink">High</dt>
-              <dd>Smallest files, with visibly softer images</dd>
-            </div>
-          </dl>
-        </section>
-      </div>
+      <section className="mt-12 space-y-4 border-t border-gray-200 pt-12">
+        <h2 className="text-xl font-semibold tracking-tight text-ink">How PDF compression works</h2>
+        <ul className="max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
+          <li>JPEG images inside the document are re-encoded at the quality and resolution of the level you pick.</li>
+          <li>Text and vector graphics are left untouched unless you flatten pages.</li>
+          <li>A result is offered only when it is smaller than the original.</li>
+          <li>Photo-heavy PDFs shrink the most, while text-only files are often already close to their smallest size.</li>
+        </ul>
+      </section>
     </div>
   );
 }

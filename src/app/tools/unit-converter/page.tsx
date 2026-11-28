@@ -85,114 +85,27 @@ export default function UnitConverterPage() {
             </section>
 
             {/* SEO Content */}
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Universal Unit Conversion
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">
-                                        Comprehensive coverage
-                                    </strong>{' '}
-                                    of all major unit categories including metric and
-                                    imperial systems. From everyday measurements to
-                                    scientific units.
-                                </p>
-                                <p>
-                                    All conversions happen instantly in your browser with
-                                    no server requests required. Your data stays private and
-                                    secure.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Precision & Accuracy
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">
-                                        Scientific precision
-                                    </strong>{' '}
-                                    using standardized conversion factors. Results are
-                                    calculated with high precision and displayed in
-                                    easy-to-read formats.
-                                </p>
-                                <p>
-                                    Supports both common conversions and specialized units
-                                    for professional use cases.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="mt-12 pt-8 border-t border-gray-200">
-                        <h2 className="text-xl font-semibold text-ink mb-6">
-                            Supported Unit Categories
-                        </h2>
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {[
-                                {
-                                    title: 'Length',
-                                    desc: 'Meters, feet, inches, miles, kilometers, yards',
-                                },
-                                {
-                                    title: 'Weight/Mass',
-                                    desc: 'Kilograms, pounds, ounces, grams, tons, stones',
-                                },
-                                {
-                                    title: 'Temperature',
-                                    desc: 'Celsius, Fahrenheit, Kelvin, Rankine',
-                                },
-                                {
-                                    title: 'Volume',
-                                    desc: 'Liters, US and imperial gallons, pints and fluid ounces, cups',
-                                },
-                                {
-                                    title: 'Area',
-                                    desc: 'Square meters, acres, hectares, square feet',
-                                },
-                                {
-                                    title: 'Speed',
-                                    desc: 'MPH, KPH, knots, meters per second, Mach',
-                                },
-                                {
-                                    title: 'Pressure',
-                                    desc: 'Pascals, PSI, bar, atmospheres, torr',
-                                },
-                                {
-                                    title: 'Energy',
-                                    desc: 'Joules, calories, BTU, kilowatt-hours',
-                                },
-                                {
-                                    title: 'Data',
-                                    desc: 'Bits, bytes, decimal kB to PB (1000) and binary KiB to PiB (1024)',
-                                },
-                                {
-                                    title: 'Time',
-                                    desc: 'Seconds, minutes, hours, days, weeks, years',
-                                },
-                                {
-                                    title: 'Power',
-                                    desc: 'Watts, kilowatts, mechanical and metric horsepower, BTU/hr',
-                                },
-                            ].map((item) => (
-                                <div
-                                    key={item.title}
-                                    className="p-4 bg-white rounded-xl border border-gray-200"
-                                >
-                                    <h3 className="font-semibold text-ink mb-1">
-                                        {item.title}
-                                    </h3>
-                                    <p className="text-sm text-gray-600">{item.desc}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+            <section>
+              <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+                <div className="grid gap-10 lg:grid-cols-2">
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Units that differ</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li><strong className="font-semibold text-ink">Data</strong> uses kB to PB in steps of 1000 and KiB to PiB in steps of 1024.</li>
+                      <li><strong className="font-semibold text-ink">Volume</strong> lists US and imperial gallons, pints and fluid ounces separately.</li>
+                      <li><strong className="font-semibold text-ink">Power</strong> distinguishes mechanical from metric horsepower.</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-3">
+                    <h2 className="text-xl font-semibold tracking-tight text-ink">Temperature formulas</h2>
+                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                      <li>Fahrenheit = Celsius × 9/5 + 32.</li>
+                      <li>Kelvin = Celsius + 273.15.</li>
+                      <li>Values below absolute zero are flagged.</li>
+                    </ul>
+                  </div>
                 </div>
+              </div>
             </section>
         </div>
     );

@@ -60,42 +60,19 @@ export default function GradientGeneratorPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">CSS gradient types</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Linear gradient</strong> | Creates a smooth
-                  transition between colors along a straight line. Control the direction with angle
-                  presets or a custom degree value.
-                </p>
-                <p>
-                  <strong className="text-ink">Radial gradient</strong> | Colors radiate
-                  outward from a center point. Choose between circle and ellipse shapes with
-                  adjustable position.
-                </p>
-                <p>
-                  <strong className="text-ink">Conic gradient</strong> | Colors transition
-                  around a center point, creating pie-chart-like effects. Great for color wheels and
-                  decorative backgrounds.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">How to use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Color stops</strong> | Add multiple color stops
-                  to create complex gradients. Drag a handle on the stop bar or use the position
-                  slider, and click the bar to add a stop.
-                </p>
-                <p>
-                  <strong className="text-ink">Instant export</strong> | Copy the generated CSS
-                  code with one click. The live preview updates in real-time as you adjust the
-                  gradient parameters.
-                </p>
-              </div>
-            </div>
+          <div className="max-w-2xl space-y-3">
+            <h2 className="text-xl font-semibold text-ink">CSS gradient types</h2>
+            <dl className="space-y-2 text-sm leading-relaxed text-gray-600">
+              {[
+                ['Linear', 'changes color along a straight line at the chosen angle.'],
+                ['Radial', 'spreads color outward from a center point as a circle or ellipse.'],
+                ['Conic', 'sweeps color around a center point, which suits color wheels and pie shapes.'],
+              ].map(([term, desc]) => (
+                <div key={term}>
+                  <dt className="inline font-semibold text-ink">{term}</dt> <dd className="inline">{desc}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>

@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Plus, DownloadSimple, UploadSimple, Trash, ShieldCheck } from '@phosphor-icons/react';
+import { Plus, DownloadSimple, UploadSimple, Trash } from '@phosphor-icons/react';
+import { EmptyState } from '@/components/shared';
 import { useTotpAuthenticator } from '@/features/totp-authenticator/hooks/use-totp-authenticator';
 import { AccountCard } from '@/features/totp-authenticator/components/account-card';
 import { AddAccountModal } from '@/features/totp-authenticator/components/add-account-modal';
@@ -27,7 +28,7 @@ export function TotpAuthenticatorClient() {
                         className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-ink text-white rounded-full hover:bg-primary-900 transition-colors cursor-pointer shadow-sm"
                     >
                         <Plus className="w-4 h-4" />
-                        New Account
+                        New account
                     </button>
                 </div>
 
@@ -66,7 +67,7 @@ export function TotpAuthenticatorClient() {
                             title="Clear all accounts"
                         >
                             <Trash className="w-4 h-4" />
-                            Clear All
+                            Clear all
                         </button>
                     )}
                 </div>
@@ -74,20 +75,14 @@ export function TotpAuthenticatorClient() {
 
             {/* Account Grid */}
             {accounts.length === 0 ? (
-                <div className="panel p-16 text-center">
-                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <ShieldCheck className="w-7 h-7 text-primary-500" />
-                    </div>
-                    <h2 className="text-base font-semibold text-ink mb-2">No accounts yet</h2>
-                    <p className="text-sm text-gray-600 max-w-xs mx-auto mb-6">
-                        Add your first 2FA account by entering the secret key or reading the setup QR code a service gives you.
-                    </p>
+                <div className="panel flex flex-col items-center pb-10">
+                    <EmptyState>No accounts yet</EmptyState>
                     <button
                         onClick={() => setShowAddModal(true)}
                         className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-ink text-white rounded-full hover:bg-primary-900 transition-colors cursor-pointer"
                     >
                         <Plus className="w-4 h-4" />
-                        Add Account
+                        Add account
                     </button>
                 </div>
             ) : (
@@ -120,7 +115,7 @@ export function TotpAuthenticatorClient() {
             {showClearConfirm && (
                 <ConfirmDialog
                     title="Clear all accounts?"
-                    confirmLabel="Clear All"
+                    confirmLabel="Clear all"
                     onConfirm={clearAll}
                     onClose={() => setShowClearConfirm(false)}
                 >

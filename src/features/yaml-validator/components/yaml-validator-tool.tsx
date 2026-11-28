@@ -22,7 +22,7 @@ import {
 const TABS: { id: YamlValidatorMode; label: string; icon: React.ReactNode; inputLabel: string; outputLabel: string }[] = [
     {
         id: 'validate',
-        label: 'Validate & Format',
+        label: 'Validate & format',
         icon: <CheckCircle className="w-4 h-4" />,
         inputLabel: 'Input YAML',
         outputLabel: 'Formatted YAML',
@@ -96,7 +96,7 @@ export function YamlValidatorTool() {
             );
         }
         return (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 border border-red-100 px-2.5 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-error-600 bg-error-50 border border-error-500/40 px-2.5 py-1 rounded-full">
                 <XCircle className="w-3.5 h-3.5" />
                 Invalid
             </span>
@@ -156,7 +156,7 @@ export function YamlValidatorTool() {
                                     onClick={reset}
                                     title="Clear"
                                     aria-label="Clear input"
-                                    className="h-11 w-11 text-gray-500 hover:text-red-500 hover:bg-red-50"
+                                    className="h-11 w-11 text-gray-500 hover:text-error-600 hover:bg-error-50"
                                 >
                                     <Trash className="w-3.5 h-3.5" />
                                 </Button>
@@ -177,16 +177,16 @@ export function YamlValidatorTool() {
 
                         {/* Error overlay */}
                         {result && !result.isValid && result.error && (
-                            <div role="alert" className="absolute bottom-3 left-3 right-3 bg-red-50 border border-red-100 rounded-xl p-3 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+                            <div role="alert" className="absolute bottom-3 left-3 right-3 bg-error-50 border border-error-500/40 rounded-xl p-3 shadow-sm animate-in fade-in slide-in-from-bottom-2">
                                 <div className="flex items-start gap-2">
-                                    <WarningCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                                    <WarningCircle className="w-4 h-4 text-error-600 shrink-0 mt-0.5" />
                                     <div className="min-w-0">
-                                        <p className="text-xs font-semibold text-red-700">
+                                        <p className="text-xs font-semibold text-error-600">
                                             {result.error.line !== undefined
                                                 ? `Error at line ${result.error.line}, col ${result.error.column ?? '?'}`
-                                                : 'Parse Error'}
+                                                : 'Parse error'}
                                         </p>
-                                        <p className="text-xs text-red-600 mt-0.5 leading-relaxed break-words">
+                                        <p className="text-xs text-error-600 mt-0.5 leading-relaxed break-words">
                                             {result.error.message.replace(/^YAMLException:\s*/, '').replace(/\n[\s\S]*/g, '')}
                                         </p>
                                     </div>
@@ -246,7 +246,7 @@ export function YamlValidatorTool() {
                             value={result?.output ?? ''}
                             readOnly
                             placeholder="Result will appear here..."
-                            className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-green-400 bg-transparent placeholder-gray-600 selection:bg-primary-900 selection:text-white"
+                            className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-success-500 bg-transparent placeholder-gray-600 selection:bg-primary-900 selection:text-white"
                             spellCheck={false}
                         />
                     </div>

@@ -224,7 +224,6 @@ export function InvoiceForm({
                     <div className="flex items-center justify-between mb-4">
                         <div>
                             <p className="font-medium text-ink">Custom colors</p>
-                            <p className="text-xs text-gray-600">Override template colors</p>
                         </div>
                         <Switch
                             aria-label="Use custom colors"
@@ -309,7 +308,7 @@ export function InvoiceForm({
                             <button
                                 onClick={() => setLogo(undefined)}
                                 aria-label="Remove logo"
-                                className="absolute -right-3 -top-3 size-8 bg-red-600 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors cursor-pointer"
+                                className="absolute -right-3 -top-3 size-8 bg-error-600 text-white rounded-full flex items-center justify-center hover:bg-error-600 transition-colors cursor-pointer"
                             >
                                 <X className="w-3.5 h-3.5"  weight="duotone"/>
                             </button>
@@ -331,7 +330,7 @@ export function InvoiceForm({
                     >
                         <UploadSimple className="w-8 h-8 mx-auto text-gray-500 group-hover:text-primary mb-2"  weight="duotone"/>
                         <p className="text-sm font-medium text-gray-600 group-hover:text-primary">
-                            Click or drop an image to upload
+                            Drop an image or click to upload
                         </p>
                         <p className="text-xs text-gray-500 mt-1">PNG, JPG, SVG or WebP up to 2MB</p>
                     </button>
@@ -377,7 +376,7 @@ export function InvoiceForm({
                     </div>
                 </div>
                 {invoiceData.dueDate && invoiceData.dueDate < invoiceData.issueDate && (
-                    <p role="alert" className="mt-3 text-xs text-red-600">The due date is before the issue date.</p>
+                    <p role="alert" className="mt-3 text-xs text-error-600">The due date is before the issue date.</p>
                 )}
             </SectionCard>
 
@@ -539,7 +538,7 @@ export function InvoiceForm({
                                     onClick={() => removeItem(item.id)}
                                     aria-label={`Remove item ${index + 1}`}
                                     disabled={invoiceData.items.length <= 1}
-                                    className="text-gray-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
+                                    className="text-gray-600 hover:bg-error-50 hover:text-error-600 disabled:opacity-30"
                                 >
                                     <Trash className="w-4 h-4"  weight="duotone"/>
                                 </Button>
@@ -628,7 +627,6 @@ export function InvoiceForm({
                         <div className="flex items-center justify-between mb-3">
                             <div>
                                 <Label className="text-sm font-medium text-gray-700">Payment terms</Label>
-                                <p className="text-xs text-gray-600">Add payment terms to invoice</p>
                             </div>
                             <Switch
                                 aria-label="Show payment terms"
@@ -651,7 +649,6 @@ export function InvoiceForm({
                         <div className="flex items-center justify-between mb-3">
                             <div>
                                 <Label className="text-sm font-medium text-gray-700">Bank details</Label>
-                                <p className="text-xs text-gray-600">Add bank account for payment</p>
                             </div>
                             <Switch
                                 aria-label="Show bank details"
@@ -679,7 +676,7 @@ export function InvoiceForm({
                     aria-label="Notes"
                     value={invoiceData.notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Additional notes, payment instructions, or terms and conditions..."
+                    placeholder="Notes, payment instructions or terms"
                     rows={4}
                     className="field resize-none text-sm"
                 />

@@ -94,8 +94,8 @@ function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
 
     if (hasError) {
         return (
-            <div className="w-full h-full flex items-center justify-center bg-red-50 rounded-xl">
-                <FileText className="w-10 h-10 text-red-300"  weight="duotone"/>
+            <div className="w-full h-full flex items-center justify-center bg-error-50 rounded-xl">
+                <FileText className="w-10 h-10 text-error-500"  weight="duotone"/>
             </div>
         );
     }
@@ -555,7 +555,7 @@ export default function CropPdfTool() {
         try {
             const blob = await cropPdf(pdfFile, cropRects);
             saveAs(blob, `${pdfFile.name.replace(/\.pdf$/i, '')}-cropped.pdf`);
-            toast.success('Cropped PDF downloaded successfully!');
+            toast.success('Cropped PDF downloaded');
         } catch (error) {
             console.error('Crop failed:', error);
             toast.error('Failed to crop PDF. Please try again.');
@@ -672,14 +672,9 @@ export default function CropPdfTool() {
                         <input {...getInputProps()} />
                         <div className="flex flex-col items-center justify-center text-center gap-4">
                             <UploadSimple className="size-10 text-primary" weight="duotone"/>
-                            <div className="space-y-2">
-                                <p className="text-lg font-semibold text-ink">
+                            <p className="text-lg font-semibold text-ink">
                                     {isLoadingFile ? 'Opening PDF...' : isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
                                 </p>
-                                <p className="text-gray-600">
-                                    or drag and drop PDF file here to crop
-                                </p>
-                            </div>
                             <Button size="lg" type="button" disabled={isLoadingFile}>
                                 {isLoadingFile
                                     ? <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
@@ -688,21 +683,6 @@ export default function CropPdfTool() {
                             </Button>
                         </div>
                     </div>
-                </div>
-
-                <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-3">
-                    <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Visual crop editor</h2>
-                        <p className="text-sm leading-relaxed">Drag and resize the crop area directly on the PDF preview. Rule-of-thirds grid for precision.</p>
-                    </section>
-                    <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Batch or per page</h2>
-                        <p className="text-sm leading-relaxed">Apply the same crop to all pages at once, or customize the crop area for each page individually.</p>
-                    </section>
-                    <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Private</h2>
-                        <p className="text-sm leading-relaxed">Your files are processed locally in your browser and never uploaded to any server.</p>
-                    </section>
                 </div>
             </div>
         );

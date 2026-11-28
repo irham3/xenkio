@@ -42,7 +42,7 @@ export function SimpleSplitCalculator() {
             <div className="panel p-6 space-y-6">
                 <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
                     <Receipt className="w-5 h-5 text-gray-400" />
-                    <h2 className="text-lg font-semibold text-ink">Bill Details</h2>
+                    <h2 className="text-lg font-semibold text-ink">Bill details</h2>
                 </div>
 
                 <div className="space-y-4">
@@ -61,7 +61,7 @@ export function SimpleSplitCalculator() {
                     </div>
 
                     <div>
-                        <label htmlFor="simple-subtotal" className="text-xs font-semibold text-gray-600 mb-2 block">Total Bill / Subtotal</label>
+                        <label htmlFor="simple-subtotal" className="text-xs font-semibold text-gray-600 mb-2 block">Total bill / subtotal</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">{currency.symbol}</span>
                             <NumberInput
@@ -76,7 +76,7 @@ export function SimpleSplitCalculator() {
                     </div>
 
                     <div>
-                        <label htmlFor="simple-people" className="text-xs font-semibold text-gray-600 mb-2 block">Number of People</label>
+                        <label htmlFor="simple-people" className="text-xs font-semibold text-gray-600 mb-2 block">Number of people</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Users className="w-5 h-5"  weight="duotone"/></span>
                             <NumberInput
@@ -107,7 +107,7 @@ export function SimpleSplitCalculator() {
                             </div>
                         </div>
                         <div>
-                            <label htmlFor="simple-service" className="text-xs font-semibold text-gray-600 mb-2 block">Service Charge %</label>
+                            <label htmlFor="simple-service" className="text-xs font-semibold text-gray-600 mb-2 block">Service charge %</label>
                             <div className="relative">
                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"><Percent className="w-4 h-4" /></span>
                                 <NumberInput
@@ -123,7 +123,7 @@ export function SimpleSplitCalculator() {
                     </div>
 
                     <div>
-                        <label htmlFor="simple-discount" className="text-xs font-semibold text-gray-600 mb-2 block">Discount Amount</label>
+                        <label htmlFor="simple-discount" className="text-xs font-semibold text-gray-600 mb-2 block">Discount amount</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">{currency.symbol}</span>
                             <NumberInput
@@ -142,7 +142,7 @@ export function SimpleSplitCalculator() {
             <div aria-live="polite" className="panel p-8 lg:sticky lg:top-6">
                 <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-50">
                     <span className="w-2 h-6 bg-primary-600 rounded-full" />
-                    <h3 className="text-lg font-semibold text-ink tracking-tight">Summary Breakdown</h3>
+                    <h3 className="text-lg font-semibold text-ink tracking-tight">Summary breakdown</h3>
                 </div>
 
                 <div className="space-y-4 mb-8">
@@ -151,8 +151,8 @@ export function SimpleSplitCalculator() {
                         <span className="text-ink font-semibold">{money(subtotalMinor)}</span>
                     </div>
                     {discountTotal > 0 && (
-                        <div className="flex justify-between items-center text-amber-600 font-medium bg-amber-50/50 px-3 py-2 rounded-lg border border-amber-100/50">
-                            <span>Discount Applied</span>
+                        <div className="flex justify-between items-center text-gray-600 font-medium bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
+                            <span>Discount applied</span>
                             <span>-{money(discountTotal)}</span>
                         </div>
                     )}
@@ -160,7 +160,7 @@ export function SimpleSplitCalculator() {
                         <div className="space-y-3 pt-2">
                             {serviceChargeTotal > 0 && (
                                 <div className="flex justify-between items-center text-sm">
-                                    <span className="text-gray-600">Service Charge ({serviceChargePercentage}%)</span>
+                                    <span className="text-gray-600">Service charge ({serviceChargePercentage}%)</span>
                                     <span className="text-gray-700 font-medium">+{money(serviceChargeTotal)}</span>
                                 </div>
                             )}
@@ -174,7 +174,7 @@ export function SimpleSplitCalculator() {
                     )}
 
                     <div className="pt-6 border-t border-gray-100 flex justify-between items-end">
-                        <span className="text-gray-400 font-semibold text-[10px]">Grand Total</span>
+                        <span className="text-gray-600 font-semibold text-xs">Grand total</span>
                         <span className="text-3xl font-semibold text-ink tracking-tight">
                             {money(grandTotal)}
                         </span>
@@ -184,17 +184,17 @@ export function SimpleSplitCalculator() {
                 <div className="bg-primary-50/50 rounded-2xl p-8 border border-primary-100/50 text-center relative overflow-hidden group">
 
                     <div className="relative z-10">
-                        <div className="inline-block px-3 py-1 bg-white rounded-full text-[10px] font-semibold text-primary-600 border border-primary-100 mb-4">
+                        <div className="inline-block px-3 py-1 bg-white rounded-full text-xs font-semibold text-primary-600 border border-primary-100 mb-4">
                             {high === low ? 'Each person pays' : 'Per person'} ({people} {people === 1 ? 'person' : 'people'})
                         </div>
                         <div className="text-4xl sm:text-5xl font-semibold text-primary-600 tracking-tight break-words px-2">
                             {money(high)}
                         </div>
-                        <p className="text-xs text-primary-700 mt-2 font-medium">
-                            {high === low
-                                ? 'Split evenly among all participants'
-                                : `${highCount} ${highCount === 1 ? 'person pays' : 'people pay'} ${money(high)} and ${people - highCount} ${people - highCount === 1 ? 'pays' : 'pay'} ${money(low)}, so the total matches exactly`}
-                        </p>
+                        {high !== low && (
+                            <p className="text-xs text-primary-700 mt-2 font-medium">
+                                {`${highCount} ${highCount === 1 ? 'person pays' : 'people pay'} ${money(high)} and ${people - highCount} ${people - highCount === 1 ? 'pays' : 'pay'} ${money(low)}, so the total matches exactly`}
+                            </p>
+                        )}
                     </div>
                 </div>
             </div>

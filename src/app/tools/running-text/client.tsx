@@ -15,12 +15,7 @@ export default function RunningTextClient() {
                     <RunningTextDisplay config={config} playback={playback} />
                 </div>
                 <p className="text-sm text-gray-600 text-center">
-                    Use the buttons in the top-right corner to pause or go fullscreen (keys: Space and F).
-                    Press{' '}
-                    <kbd className="px-1 py-0.5 bg-gray-100 rounded text-gray-600 border border-gray-200">
-                        Esc
-                    </kbd>{' '}
-                    to exit fullscreen.
+                    Space pauses, F toggles fullscreen, Esc exits
                 </p>
             </div>
 

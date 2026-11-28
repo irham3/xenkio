@@ -69,7 +69,7 @@ export function ImageSampler({ onPick }: { onPick: (hex: string) => void }) {
         aria-label="Loaded image. Click a pixel to select its color."
         className={cn('w-full h-auto rounded-lg border border-gray-200 cursor-crosshair', !hasImage && 'hidden')}
       />
-      {hasImage && <p className="text-xs text-gray-600">Click the image to take a color. It stays on your device.</p>}
+      {hasImage && <p className="text-xs text-gray-600">Click the image to take a color</p>}
     </div>
   );
 }

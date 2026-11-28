@@ -43,7 +43,7 @@ function CopyButton({ text }: { text: string }) {
       onClick={handleCopy}
       className={cn(
         'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary-50',
-        copied ? 'text-green-600 bg-green-50' : 'text-gray-400 hover:text-gray-600'
+        copied ? 'text-success-700 bg-success-50' : 'text-gray-400 hover:text-gray-600'
       )}
       title="Copy"
       aria-label={`Copy ${text}`}
@@ -201,9 +201,8 @@ export function ChmodCalculator() {
       <div className="panel overflow-hidden">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-4 sm:px-5 border-b border-gray-100">
-          <h2 className="text-sm font-semibold text-gray-700">Permission Bits</h2>
+          <h2 className="text-sm font-semibold text-gray-700">Permission bits</h2>
           <div className="flex items-center gap-2">
-            <span className="hidden text-xs text-gray-400 sm:inline">or type it:</span>
             <Input
               type="text"
               aria-label="Permissions in octal or symbolic notation"
@@ -215,7 +214,7 @@ export function ChmodCalculator() {
               maxLength={12}
               className={cn(
                 'w-44 h-11 text-sm font-mono text-center',
-                octalError && 'border-red-400 focus-visible:ring-red-300'
+                octalError && 'border-error-500 focus-visible:ring-error-500'
               )}
             />
             <button
@@ -268,7 +267,7 @@ export function ChmodCalculator() {
 
         {/* Special bits */}
         <div className="px-5 pt-3 pb-4 border-t border-gray-100 space-y-2">
-          <p className="text-xs font-semibold text-gray-400 mb-2">Special Bits</p>
+          <p className="text-xs font-semibold text-gray-400 mb-2">Special bits</p>
           <div className="grid sm:grid-cols-3 gap-2">
             <SpecialBitRow
               label="Sticky"
@@ -330,14 +329,14 @@ export function ChmodCalculator() {
         {/* Command preview */}
         {[`chmod ${result.octal} filename`, symbolicCommand].map((command) => (
           <div key={command} className="mt-3 rounded-xl bg-white/10 p-3 flex items-center justify-between gap-3">
-            <code className="min-w-0 break-all text-sm font-mono text-green-400">{command}</code>
+            <code className="min-w-0 break-all text-sm font-mono text-success-500">{command}</code>
             <CopyButton text={command} />
           </div>
         ))}
 
         {/* Description */}
         {result.description !== 'no permissions' && (
-          <p className="text-xs text-gray-400 mt-3 leading-relaxed capitalize">
+          <p className="text-xs text-gray-400 mt-3 leading-relaxed first-letter:uppercase">
             {result.description}
           </p>
         )}
@@ -345,7 +344,7 @@ export function ChmodCalculator() {
 
       {/* Quick Presets */}
       <div className="panel p-5">
-        <p className="text-sm font-semibold text-gray-700 mb-3">Common Presets</p>
+        <p className="text-sm font-semibold text-gray-700 mb-3">Common presets</p>
         <div className="grid sm:grid-cols-2 gap-2">
           {COMMON_PRESETS.map((preset) => (
             <Button

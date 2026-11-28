@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { Copy, Check, Trash, Sparkle, Play } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, Trash, Play } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { countWords } from '@/features/word-counter/lib/text-stats';
@@ -53,7 +53,7 @@ export function TextCleanerTool() {
       return;
     }
     setSource(input);
-    toast.success('Text cleaned successfully');
+    toast.success('Text cleaned');
   }, [input]);
 
   const handleCopy = useCallback(async (): Promise<void> => {
@@ -78,12 +78,9 @@ export function TextCleanerTool() {
       <div className="panel overflow-hidden">
         {/* Cleaning options */}
         <div className="border-b border-gray-200 p-4 sm:p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkle className="w-4 h-4 text-gray-500"  weight="duotone"/>
-            <span className="text-sm font-semibold text-ink">
-              Cleaning options
-            </span>
-          </div>
+          <span className="mb-3 block text-sm font-semibold text-ink">
+            Cleaning options
+          </span>
           <div className="flex flex-wrap gap-1.5">
             {CLEANING_OPTIONS.map((option) => (
               <button
@@ -148,9 +145,6 @@ export function TextCleanerTool() {
                 className="text-sm font-semibold text-ink"
               >
                 Output
-                <span className="ml-2 text-xs font-normal text-gray-600">
-                  Cleaned
-                </span>
               </label>
               <button
                 onClick={handleCopy}

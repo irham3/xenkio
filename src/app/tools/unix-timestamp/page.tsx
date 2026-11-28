@@ -78,77 +78,22 @@ export default function UnixTimestampPage() {
 
       {/* SEO Content */}
       <section>
-        <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-          <div className="grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">What is Unix Timestamp?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Unix timestamp</strong> (also known as Epoch time or POSIX time)
-                  is a system for tracking time as a running total of seconds since the Unix Epoch |
-                  January 1, 1970, at 00:00:00 UTC.
-                </p>
-                <p>
-                  This simple representation makes it easy to store, compare, and calculate time differences
-                  across different systems and programming languages without timezone confusion.
-                </p>
-              </div>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Unix time</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>A Unix timestamp counts seconds since 1 January 1970, 00:00:00 UTC, ignoring leap seconds.</li>
+                <li>The value itself carries no timezone.</li>
+                <li>Systems that store it as a signed 32-bit integer overflow after 19 January 2038, 03:14:07 UTC.</li>
+              </ul>
             </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Seconds vs Milliseconds</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Seconds (10 digits)</strong> | Standard Unix timestamp used
-                  by most Unix systems, databases like MySQL and PostgreSQL, and backend systems.
-                </p>
-                <p>
-                  <strong className="text-ink">Milliseconds (13 digits)</strong> | Used by JavaScript
-                  (<code className="bg-gray-100 px-1 rounded">Date.now()</code>), Java, and many modern APIs
-                  for higher precision.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12 pt-8 border-t border-gray-200">
-            <h2 className="text-xl font-semibold tracking-tight text-ink mb-6">Common Use Cases</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">Database Queries</h3>
-                <p className="text-sm text-gray-600">
-                  Convert timestamps from database records to readable dates for debugging and analysis.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">API Development</h3>
-                <p className="text-sm text-gray-600">
-                  Generate timestamps for API requests and validate response timestamps.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">Log Analysis</h3>
-                <p className="text-sm text-gray-600">
-                  Decode timestamp values in server logs and application traces.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">JWT Tokens</h3>
-                <p className="text-sm text-gray-600">
-                  Check expiration times (exp) and issued-at times (iat) in JSON Web Tokens.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">Caching</h3>
-                <p className="text-sm text-gray-600">
-                  Calculate cache expiration times and verify TTL values.
-                </p>
-              </div>
-              <div className="panel p-5">
-                <h3 className="font-semibold text-ink mb-2">Scheduling</h3>
-                <p className="text-sm text-gray-600">
-                  Plan cron jobs and scheduled tasks with precise timestamp values.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Seconds or milliseconds</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>Current timestamps have 10 digits in seconds and 13 digits in milliseconds.</li>
+                <li>JavaScript <code>Date.now()</code> and Java return milliseconds, while most Unix tools use seconds.</li>
+              </ul>
             </div>
           </div>
         </div>

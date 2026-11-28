@@ -4,7 +4,7 @@ import { ResizeConfig, ImageFormat } from '../types';
 const FORMATS: { value: ImageFormat; label: string }[] = [
     { value: 'png', label: 'PNG' },
     { value: 'jpeg', label: 'JPEG' },
-    { value: 'webp', label: 'WEBP' },
+    { value: 'webp', label: 'WebP' },
 ];
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -77,13 +77,13 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     ) : (
                         <LockOpen className="w-3 h-3 mr-1 text-gray-500"  weight="duotone"/>
                     )}
-                    {config.maintainAspectRatio ? 'Aspect Ratio Locked' : 'Aspect Ratio Unlocked'}
+                    {config.maintainAspectRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'}
                 </Button>
             </div>
 
             <div className="space-y-3 pt-4 border-t border-gray-200">
                 <div className="flex justify-between items-center">
-                    <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-600">Quick Resize</Label>
+                    <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-600">Quick resize</Label>
                     <span className="text-xs font-semibold font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md min-w-12 text-center">
                         {percentage}%
                     </span>
@@ -103,7 +103,7 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     disabled={disabled || !baseWidth || !config.maintainAspectRatio}
                 />
                 {!config.maintainAspectRatio && (
-                    <p className="text-xs text-accent-700 mt-1">
+                    <p className="text-xs text-gray-600 mt-1">
                         Lock aspect ratio to use quick resize
                     </p>
                 )}

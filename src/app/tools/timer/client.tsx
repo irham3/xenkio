@@ -14,7 +14,7 @@ import { useShortcuts } from '@/features/timer/lib/shortcuts';
 import { useDocumentTitle } from '@/features/timer/lib/use-document-title';
 import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
 import { useWakeLock } from '@/features/timer/lib/use-wake-lock';
-import { ArrowsIn, ArrowsOut, Bell, BellSlash, Info } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsIn, ArrowsOut, Bell, BellSlash } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 
 export function TimerClient() {
@@ -64,7 +64,7 @@ export function TimerClient() {
                             aria-label="Alarm sound"
                             onClick={() => updateConfig({ soundEnabled: !config.soundEnabled })}
                             className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-washi-deep hover:text-ink"
-                            title={config.soundEnabled ? "Disable Alarm" : "Enable Alarm"}
+                            title={config.soundEnabled ? "Disable alarm" : "Enable alarm"}
                         >
                             {config.soundEnabled ? <Bell className="w-5 h-5"  weight="duotone"/> : <BellSlash className="w-5 h-5"  weight="duotone"/>}
                         </button>
@@ -76,7 +76,7 @@ export function TimerClient() {
                 <div className="panel p-6">
                     <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
                         <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">2</span>
-                        Quick Presets
+                        Quick presets
                     </h2>
                     <TimerPresets
                         onSelect={(seconds) => updateConfig({ duration: seconds, mode: 'countdown' })}
@@ -84,15 +84,9 @@ export function TimerClient() {
                     />
                 </div>
 
-                <div className="p-4 bg-primary-50 rounded-xl border border-primary-100">
-                    <div className="flex gap-3">
-                        <Info className="w-5 h-5 text-primary-500 shrink-0"  weight="duotone"/>
-                        <p className="text-sm text-primary-700 leading-relaxed">
-                            <strong>Tip:</strong> Use &quot;By Target Time&quot; to count down to a date and time.
-                            A running timer survives a reload. Keep this tab open to hear the alarm.
-                        </p>
-                    </div>
-                </div>
+                <p className="px-1 text-sm text-gray-600">
+                    Keep this tab open to hear the alarm; a running timer survives a reload
+                </p>
             </div>
 
             {/* Right Column: Main Timer Display */}
@@ -146,17 +140,11 @@ export function TimerClient() {
                         />
 
                         {!isFullscreen && (
-                            <p className="hidden md:block mt-6 text-center text-xs text-gray-400">
+                            <p className="hidden md:block mt-6 text-center text-xs text-gray-600">
                                 Space: start or pause · R: reset · F: fullscreen
                             </p>
                         )}
                     </div>
-                </div>
-
-                {/* Motivation Quote / Info */}
-                <div className="mt-8 text-center text-gray-500 max-w-lg mx-auto">
-                    <p>&quot;Time is what we want most, but what we use worst.&quot;</p>
-                    <p className="text-xs mt-2 font-medium ">William Penn</p>
                 </div>
             </div>
         </div>

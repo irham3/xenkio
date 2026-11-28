@@ -59,34 +59,20 @@ export default function RegexTesterPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-          <div className="grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">JavaScript Regex Flags</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Global (g)</strong> | Find all matches in the string, not just the first one. Essential for replacing or counting all occurrences.
-                </p>
-                <p>
-                  <strong className="text-ink">Case Insensitive (i)</strong> | Match regardless of letter case. Makes [a-z] also match uppercase letters.
-                </p>
-                <p>
-                  <strong className="text-ink">Multiline (m)</strong> | Changes behavior of ^ and $ to match start/end of each line instead of the whole string.
-                </p>
-              </div>
+          <div className="grid gap-10 border-t border-gray-200 pt-12 text-sm leading-relaxed text-gray-600 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">JavaScript regex flags</h2>
+              <ul className="space-y-2">
+                <li><strong className="font-semibold text-ink">g</strong> finds every match instead of the first one.</li>
+                <li><strong className="font-semibold text-ink">i</strong> ignores letter case.</li>
+                <li><strong className="font-semibold text-ink">m</strong> makes ^ and $ match at the start and end of each line.</li>
+              </ul>
             </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Common Use Cases</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Input Validation</strong> | Validate email addresses, phone numbers, URLs, and other structured data formats.
-                </p>
-                <p>
-                  <strong className="text-ink">Text Extraction</strong> | Extract specific patterns from text like dates, prices, or identifiers.
-                </p>
-                <p>
-                  <strong className="text-ink">Search & Replace</strong> | Find and transform text patterns in documents or code.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
+              <p>Patterns use JavaScript syntax, so other engines may behave differently.</p>
+              <p>A run stops after 3 seconds, which usually points to catastrophic backtracking.</p>
+              <p>Counting stops at 1,000 matches, and the list shows the first 50.</p>
             </div>
           </div>
         </div>

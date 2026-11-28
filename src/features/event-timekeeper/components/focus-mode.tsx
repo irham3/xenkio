@@ -56,10 +56,10 @@ export function FocusMode({
     }, []);
 
     const getColor = (): string => {
-        if (isOvertime || remainingSeconds <= 0) return 'text-red-400';
-        if (remainingSeconds <= criticalThreshold * 60) return 'text-red-400';
+        if (isOvertime || remainingSeconds <= 0) return 'text-error-500';
+        if (remainingSeconds <= criticalThreshold * 60) return 'text-error-500';
         if (remainingSeconds <= warningThreshold * 60) return 'text-amber-400';
-        return 'text-emerald-400';
+        return 'text-success-500';
     };
 
     return (
@@ -87,7 +87,7 @@ export function FocusMode({
                     type="button"
                     onClick={onToggleFocus}
                     className="p-3 text-gray-500 hover:text-white rounded-full hover:bg-white/10 transition-colors"
-                    title="Exit Focus Mode (Esc)"
+                    title="Exit focus mode (Esc)"
                     aria-label="Exit focus mode"
                 >
                     <X className="w-6 h-6" weight="duotone" />
@@ -99,7 +99,7 @@ export function FocusMode({
                 <div className="absolute top-20 left-6">
                     <span className={cn(
                         "text-xs font-semibold",
-                        activeEvent.delayMinutes > 0 ? "text-red-900/50" : "text-emerald-900/50"
+                        activeEvent.delayMinutes > 0 ? "text-error-500" : "text-success-500"
                     )}>
                         Schedule: {activeEvent.delayMinutes > 0 ? `+${activeEvent.delayMinutes}m delay` : `${activeEvent.delayMinutes}m ahead`}
                     </span>
@@ -164,7 +164,7 @@ export function FocusMode({
             {/* Next Up */}
             {nextEvent && (
                 <div className="mt-10 text-center text-gray-500">
-                    <p className="text-xs mb-1">Up Next</p>
+                    <p className="text-xs mb-1">Up next</p>
                     <p className="text-lg text-gray-400">{nextEvent.title} ({nextEvent.durationMinutes}m)</p>
                 </div>
             )}

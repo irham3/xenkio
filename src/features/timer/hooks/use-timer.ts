@@ -26,7 +26,7 @@ export function useTimer() {
         const after = timerStore.read();
         if (after === before || after.session.status !== 'done') return;
         if (after.config.soundEnabled) playChime();
-        toast.success(after.config.label ? `Time's up: ${after.config.label}` : "Time's up!");
+        toast.success(after.config.label ? `Time's up: ${after.config.label}` : "Time's up");
     });
 
     const start = useCallback(() => {

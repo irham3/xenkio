@@ -70,7 +70,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                         onClick={onGenerate}
                         className="rounded-xl px-6 h-12 bg-white text-gray-700 border-2 border-gray-200 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors shadow-sm cursor-pointer"
                     >
-                        <ArrowsClockwise className={cn("mr-2 h-5 w-5", "group-hover:rotate-180 transition-transform duration-500")}  weight="duotone"/>
+                        <ArrowsClockwise className="mr-2 h-5 w-5"  weight="duotone"/>
                         Regenerate
                     </Button>
 
@@ -84,8 +84,8 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
 
                 {/* Strength Text */}
                 <div className="mt-6 flex flex-col items-center">
-                    <span className={cn("text-sm font-semibold mb-1", getStrengthTextColor(strength.level))}>
-                        {strength.level} Password ({strength.bits} bits)
+                    <span className={cn("block first-letter:uppercase text-sm font-semibold mb-1", getStrengthTextColor(strength.level))}>
+                        {strength.level} password ({strength.bits} bits)
                     </span>
                     {strength.feedback.length > 0 && (
                         <span className="text-xs text-error-500 flex items-center gap-1">

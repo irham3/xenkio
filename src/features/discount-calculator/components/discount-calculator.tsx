@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { Copy, Check, ArrowCounterClockwise, CaretRight } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import {
     MAX_PRICE,
     MAX_TAX_PERCENT,
@@ -100,7 +101,7 @@ export function DiscountCalculator() {
                             {/* Price Input */}
                             <div className="space-y-1.5">
                                 <label htmlFor="discount-price" className="text-sm font-semibold text-ink block">
-                                    Original Price
+                                    Original price
                                 </label>
                                 <input
                                     id="discount-price"
@@ -219,10 +220,10 @@ export function DiscountCalculator() {
                                     {/* Additional Discount */}
                                     <div className="space-y-1.5">
                                         <label htmlFor="discount-additional" className="text-sm font-medium text-gray-600 block">
-                                            Additional Discount
+                                            Additional discount
                                         </label>
                                         <p className="text-[11px] text-gray-400 -mt-0.5 mb-1">
-                                            Applied after the first discount (stacked)
+                                            Applied after the first discount
                                         </p>
                                         <div className="relative">
                                             <input
@@ -243,10 +244,10 @@ export function DiscountCalculator() {
                                     {/* Tax */}
                                     <div className="space-y-1.5">
                                         <label htmlFor="discount-tax" className="text-sm font-medium text-gray-600 block">
-                                            Tax Rate
+                                            Tax rate
                                         </label>
                                         <p className="text-[11px] text-gray-400 -mt-0.5 mb-1">
-                                            Applied on the discounted price
+                                            Applied to the discounted price
                                         </p>
                                         <div className="relative">
                                             <input
@@ -283,30 +284,24 @@ export function DiscountCalculator() {
                     {/* Right: Results */}
                     <div aria-live="polite" className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col" style={{ minHeight: '340px' }}>
                         {!result ? (
-                            <div className="flex flex-col items-center justify-center h-full text-center opacity-50">
-                                <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                                    <ArrowCounterClockwise className="w-6 h-6 text-gray-400"  weight="duotone"/>
-                                </div>
-                                <p className="text-sm font-medium text-gray-600 mb-0.5">Enter a price</p>
-                                <p className="text-xs text-gray-400">Type the original price to see the result</p>
-                            </div>
+                            <EmptyState>Enter a price to see the result</EmptyState>
                         ) : (
                             <div className="space-y-4">
                                 <h3 className="text-sm font-semibold text-ink">
-                                    Price Breakdown
+                                    Price breakdown
                                 </h3>
 
                                 {/* Final Price | Highlight */}
                                 <div className="p-6 panel">
                                     <div className="text-center">
                                         <span className="text-[11px] text-gray-400 font-semibold block mb-1">
-                                            {hasTax ? 'Final Price (incl. tax)' : 'Final Price'}
+                                            {hasTax ? 'Final price (incl. tax)' : 'Final price'}
                                         </span>
                                         <p className="text-4xl md:text-5xl font-semibold text-ink tracking-tight">
                                             {formatCents(result.finalPrice)}
                                         </p>
                                         {result.effectiveDiscount > 0 && (
-                                            <span className="inline-block mt-3 px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100">
+                                            <span className="inline-block mt-3 px-2.5 py-1 text-xs font-semibold bg-success-50 text-success-700 rounded-full border border-success-100">
                                                 You save {result.effectiveDiscount % 1 === 0 ? result.effectiveDiscount : result.effectiveDiscount.toFixed(1)}%
                                             </span>
                                         )}
@@ -320,7 +315,7 @@ export function DiscountCalculator() {
                                             className={cn(
                                                 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors',
                                                 copiedField === 'final'
-                                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                                    ? 'bg-success-50 border-success-100 text-success-700'
                                                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                                             )}
                                         >
@@ -398,9 +393,7 @@ export function DiscountCalculator() {
                                 {/* Stacked Discount Note */}
                                 {isPercent && hasAdditional && discountNum > 0 && (
                                     <p className="text-[11px] text-gray-400 leading-relaxed pt-1">
-                                        Note: Two stacked discounts of {discountNum}% + {additionalNum}% result in an
-                                        effective discount of {result.effectiveDiscount.toFixed(1)}%, not {discountNum + additionalNum}%.
-                                        The second discount is applied to the already-reduced price.
+                                        {discountNum}% + {additionalNum}% is {result.effectiveDiscount.toFixed(1)}% off in total, not {discountNum + additionalNum}%
                                     </p>
                                 )}
                             </div>
@@ -411,7 +404,7 @@ export function DiscountCalculator() {
 
             {/* Quick Examples */}
             <div className="panel p-5 lg:p-6">
-                <h3 className="text-sm font-semibold text-ink mb-4">Common Calculations</h3>
+                <h3 className="text-sm font-semibold text-ink mb-4">Common calculations</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {EXAMPLES.map((ex) => (
                         <button
@@ -458,10 +451,10 @@ function BreakdownRow({
 }) {
     const valueColor = {
         default: 'text-ink',
-        saving: 'text-emerald-600',
-        tax: 'text-amber-600',
+        saving: 'text-success-700',
+        tax: 'text-ink',
         subtotal: 'text-gray-600',
-        'total-saving': 'text-emerald-700 font-semibold',
+        'total-saving': 'text-success-700 font-semibold',
     }[variant];
 
     return (
@@ -477,7 +470,7 @@ function BreakdownRow({
                         className={cn(
                             'p-1 rounded-md transition-colors',
                             copied
-                                ? 'text-emerald-500 bg-emerald-50'
+                                ? 'text-success-600 bg-success-50'
                                 : 'text-gray-400 hover:text-gray-600'
                         )}
                         title="Copy"

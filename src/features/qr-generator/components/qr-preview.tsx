@@ -241,7 +241,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
           ) : scanStatus === 'ok' ? (
             <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
               <CheckCircle className="w-3 h-3"  weight="duotone"/>
-              Safe to Scan
+              Safe to scan
             </div>
           ) : scanStatus === 'fail' ? (
             <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
@@ -255,7 +255,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
           <p role="alert" className="absolute inset-x-8 top-1/2 -translate-y-1/2 z-10 text-center text-sm font-medium text-gray-600">
             {tooLong
               ? `Content is too long: ${byteLength} of ${capacity} bytes allowed at this error correction level.`
-              : 'Enter content to generate a QR code.'}
+              : 'Enter content to generate a QR code'}
           </p>
         )}
 

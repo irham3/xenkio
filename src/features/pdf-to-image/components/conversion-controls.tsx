@@ -65,7 +65,7 @@ export function ConversionControls({
                     </div>
                     {/* Format Description */}
                     <p className="text-xs text-gray-600">
-                        {options.format === 'jpg' ? 'Best for photos & web. Smaller size.' : 'Best for text & sharpness. Lossless.'}
+                        {options.format === 'jpg' ? 'Smaller files, best for photos' : 'Lossless, best for text'}
                     </p>
                 </div>
 
@@ -90,9 +90,6 @@ export function ConversionControls({
                             className="h-11 w-full cursor-pointer accent-primary"
                         />
                     </div>
-                    <p className="text-xs text-gray-600">
-                        Lower quality reduces file size significantly.
-                    </p>
                 </div>
 
                 {/* Resolution Selection */}
@@ -118,9 +115,6 @@ export function ConversionControls({
                             </svg>
                         </div>
                     </div>
-                    <p className="text-xs text-gray-600">
-                        Higher resolution means sharper text but larger files.
-                    </p>
                 </div>
 
                 {/* Page Selection */}
@@ -138,7 +132,7 @@ export function ConversionControls({
                         className="field text-sm"
                     />
                     <p id="page-range-help" className="text-xs text-gray-600">
-                        Leave empty for every page, or enter a selection such as 1-3, 5.
+                        Leave empty for every page, or enter 1-3, 5
                     </p>
                 </div>
 

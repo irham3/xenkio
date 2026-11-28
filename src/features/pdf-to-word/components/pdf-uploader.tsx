@@ -26,7 +26,7 @@ export function PdfUploader({ isDragActive, getRootProps, getInputProps }: PdfUp
                             {isDragActive ? "Drop your PDF here" : "Select PDF file to convert"}
                         </h2>
                         <p className="text-gray-600">
-                            or drag and drop your PDF document here
+                            or drag and drop one PDF here
                         </p>
                     </div>
                     <Button size="lg">

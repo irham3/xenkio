@@ -16,7 +16,7 @@ export const FLAG_DESCRIPTIONS: Record<keyof RegexFlags, { label: string; flag: 
     description: 'Find all matches, not just the first one',
   },
   caseInsensitive: {
-    label: 'Case Insensitive',
+    label: 'Case insensitive',
     flag: 'i',
     description: 'Match both uppercase and lowercase letters',
   },
@@ -26,7 +26,7 @@ export const FLAG_DESCRIPTIONS: Record<keyof RegexFlags, { label: string; flag: 
     description: '^ and $ match start/end of each line',
   },
   dotAll: {
-    label: 'Dot All',
+    label: 'Dot all',
     flag: 's',
     description: '. matches newline characters as well',
   },
@@ -67,7 +67,7 @@ export const COMMON_PATTERNS: CommonPattern[] = [
     description: 'Match US phone numbers',
   },
   {
-    name: 'IPv4 Address',
+    name: 'IPv4 address',
     pattern: '\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b',
     description: 'Match IPv4 addresses',
   },
@@ -77,22 +77,22 @@ export const COMMON_PATTERNS: CommonPattern[] = [
     description: 'Match ISO date format',
   },
   {
-    name: 'Hex Color',
+    name: 'Hex color',
     pattern: '#[a-fA-F0-9]{6}\\b|#[a-fA-F0-9]{3}\\b',
     description: 'Match hex color codes',
   },
   {
-    name: 'HTML Tag',
+    name: 'HTML tag',
     pattern: '<([a-z]+)[^>]*>.*?<\\/\\1>|<[a-z]+[^>]*\\/>',
     description: 'Match HTML tags with content',
   },
   {
-    name: 'Numbers Only',
+    name: 'Numbers only',
     pattern: '\\d+',
     description: 'Match one or more digits',
   },
   {
-    name: 'Words Only',
+    name: 'Words only',
     pattern: '\\b[a-zA-Z]+\\b',
     description: 'Match whole words (letters only)',
   },

@@ -134,7 +134,7 @@ export function LineNumbererTool() {
                 aria-label="Input text"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder="Paste text or a numbered code snippet here..."
+                placeholder="Paste text or numbered code"
                 className="field h-64 resize-y text-sm leading-relaxed lg:h-72 font-mono"
               />
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
@@ -163,7 +163,7 @@ export function LineNumbererTool() {
                 aria-label="Output text"
                 value={output}
                 readOnly
-                placeholder="Processed text will appear here..."
+                placeholder="Processed text appears here"
                 className="field h-64 resize-y text-sm leading-relaxed lg:h-72 font-mono bg-washi"
               />
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
@@ -248,7 +248,7 @@ export function LineNumbererTool() {
               ))}
             </div>
             <p className="text-xs text-gray-600 mt-2">
-              Add uses the selected format. Remove keeps letters and bare numbers unless they run in sequence.
+              Remove keeps letters and bare numbers unless they run in sequence
             </p>
           </div>
         </div>

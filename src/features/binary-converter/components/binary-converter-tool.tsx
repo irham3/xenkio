@@ -9,7 +9,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { CopyButton, ClearButton } from '@/components/shared';
+import { CopyButton, ClearButton, EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import {
   decodeBinaryToText,
@@ -24,17 +24,9 @@ type BinaryMode = 'encode' | 'decode';
 // Longer output stays out of the DOM so the page keeps responding; Copy still takes all of it.
 const PREVIEW_LIMIT = 100_000;
 
-const MODES: { id: BinaryMode; name: string; description: string }[] = [
-  {
-    id: 'encode',
-    name: 'Text to Binary',
-    description: 'Convert text into 8-bit UTF-8 binary byte groups.',
-  },
-  {
-    id: 'decode',
-    name: 'Binary to Text',
-    description: 'Decode binary byte groups back into readable UTF-8 text.',
-  },
+const MODES: { id: BinaryMode; name: string }[] = [
+  { id: 'encode', name: 'Text to binary' },
+  { id: 'decode', name: 'Binary to text' },
 ];
 
 export function BinaryConverterTool() {
@@ -42,8 +34,6 @@ export function BinaryConverterTool() {
   const [separator, setSeparator] = useState<BinarySeparator>('space');
   const [input, setInput] = useState('');
   const deferredInput = useDeferredValue(input);
-
-  const activeMode = MODES.find((item) => item.id === mode) ?? MODES[0];
 
   const result = useMemo<BinaryConversion | null>(() => {
     const hasInput = mode === 'encode' ? deferredInput.length > 0 : deferredInput.trim().length > 0;
@@ -123,7 +113,7 @@ export function BinaryConverterTool() {
             <div className="space-y-4">
               <div className="flex items-baseline justify-between">
                 <Label htmlFor="binary-input" className="text-sm font-semibold text-ink">
-                  {mode === 'encode' ? 'Text Input' : 'Binary Input'}
+                  {mode === 'encode' ? 'Text input' : 'Binary input'}
                 </Label>
                 <span className="text-xs text-gray-400 font-medium tabular-nums">{inputLength.toLocaleString('en-US')} chars</span>
               </div>
@@ -154,8 +144,6 @@ export function BinaryConverterTool() {
                 </Button>
                 <ClearButton onClick={() => setInput('')} disabled={!input} className="flex-1" />
               </div>
-
-              <p className="text-xs text-gray-600 leading-relaxed">{activeMode.description}</p>
             </div>
           </div>
 
@@ -163,7 +151,7 @@ export function BinaryConverterTool() {
             <div className="flex flex-col h-auto">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-semibold text-ink">
-                  {mode === 'encode' ? 'Binary Output' : 'Decoded Text'}
+                  {mode === 'encode' ? 'Binary output' : 'Decoded text'}
                 </h2>
               </div>
 
@@ -172,7 +160,7 @@ export function BinaryConverterTool() {
                   className={cn(
                     'w-full min-h-50 p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap transition-colors duration-300',
                     result?.error
-                      ? 'bg-error-50 border-error-200 text-error-600'
+                      ? 'bg-error-50 border-error-500/30 text-error-600'
                       : result?.output
                         ? 'bg-white border-gray-200 text-gray-700 shadow-sm'
                         : 'bg-white/50 border-dashed border-gray-200 text-gray-400'
@@ -180,25 +168,16 @@ export function BinaryConverterTool() {
                 >
                   {result?.error ? (
                     <div role="alert" className="flex flex-col items-center justify-center h-full gap-3 py-8">
-                      <WarningCircle className="w-10 h-10 text-error-400" weight="duotone" />
-                      <p className="font-semibold text-sm">Conversion Error</p>
+                      <WarningCircle className="w-10 h-10 text-error-500" weight="duotone" />
+                      <p className="font-semibold text-sm">Conversion error</p>
                       <p className="text-xs opacity-80 text-center max-w-xs">{result.error}</p>
                     </div>
                   ) : result?.output ? (
                     result.output.slice(0, PREVIEW_LIMIT)
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-full gap-3 py-8 opacity-50">
-                      {mode === 'encode' ? (
-                        <CodeSimple className="w-10 h-10 text-gray-300" weight="duotone" />
-                      ) : (
-                        <FileText className="w-10 h-10 text-gray-300" weight="duotone" />
-                      )}
-                      <p className="text-sm">
-                        {mode === 'encode'
-                          ? 'Enter text to see binary output...'
-                          : 'Enter binary to see decoded text...'}
-                      </p>
-                    </div>
+                    <EmptyState>
+                      {mode === 'encode' ? 'Binary output appears here' : 'Decoded text appears here'}
+                    </EmptyState>
                   )}
                 </div>
 

@@ -75,7 +75,7 @@ export function StampPdfTool() {
                             {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
                         </p>
                         <p className="text-sm text-gray-600 mt-1">
-                            Drag & drop or click to browse · Max 20MB
+                            Drop or click to browse, PDF up to 20MB
                         </p>
                     </div>
                 </div>
@@ -86,7 +86,7 @@ export function StampPdfTool() {
                     </div>
                 )}
                 {error && (
-                    <div role="alert" className="mt-4 flex items-center justify-center gap-2 text-red-600">
+                    <div role="alert" className="mt-4 flex items-center justify-center gap-2 text-error-600">
                         <WarningCircle className="w-4 h-4"  weight="duotone"/>
                         <span className="text-sm">{error}</span>
                     </div>
@@ -141,7 +141,7 @@ export function StampPdfTool() {
             </div>
 
             {error && (
-                <div role="alert" className="flex items-center gap-2 text-red-600 bg-red-50 rounded-xl p-3 text-sm">
+                <div role="alert" className="flex items-center gap-2 text-error-600 bg-error-50 rounded-xl p-3 text-sm">
                     <WarningCircle className="w-4 h-4 flex-shrink-0"  weight="duotone"/>
                     {error}
                 </div>

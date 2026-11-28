@@ -1,8 +1,9 @@
 import type { BillSummary as BillSummaryType, Currency, PaymentInfo } from '../types';
 import { formatMoney as formatCurrency } from '../lib/split-math';
-import { DownloadSimple, ShareNetwork, Users, Calculator, Info } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, ShareNetwork, Calculator, Info } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { EmptyState } from '@/components/shared';
 
 interface BillSummaryProps {
     summary: BillSummaryType;
@@ -15,19 +16,7 @@ interface BillSummaryProps {
 
 export function BillSummary({ summary, currency, isExporting, onExportPdf, onShare, paymentInfo }: BillSummaryProps) {
     if (summary.peopleSummaries.length === 0 && summary.subtotal === 0) {
-        return (
-            <div className="bg-white rounded-xl border-2 border-dashed border-gray-100 p-12 text-center h-full flex flex-col items-center justify-center space-y-4">
-                <div className="p-4 bg-gray-50 rounded-full">
-                    <Users className="w-10 h-10 text-gray-300"  weight="duotone"/>
-                </div>
-                <div className="max-w-xs mx-auto">
-                    <h4 className="font-semibold text-ink text-lg">No Results Yet</h4>
-                    <p className="text-sm text-gray-600 mt-2">
-                        Add people and items. Each person&apos;s share will appear here.
-                    </p>
-                </div>
-            </div>
-        );
+        return <EmptyState className="panel h-full">Add people and items to see each share</EmptyState>;
     }
 
     const formatMoney = (amount: number) => formatCurrency(amount, currency);
@@ -42,7 +31,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                 <div>
                     <h3 className="font-semibold text-ink flex items-center gap-2">
                         <Calculator className="w-5 h-5 text-primary-600" />
-                        Final Breakdown
+                        Final breakdown
                     </h3>
                     <p className="text-xs text-gray-600 mt-1">
                         Subtotal: <span className="font-semibold text-gray-700">{formatMoney(summary.subtotal)}</span>
@@ -118,20 +107,20 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                                     {(ps.taxShare > 0 || ps.serviceChargeShare > 0 || ps.discountShare > 0) && (
                                         <div className="mt-3 pt-3 border-t border-gray-200/60 space-y-1.5">
                                             {ps.discountShare > 0 && (
-                                                <div className="flex justify-between text-[11px] font-medium text-amber-600">
-                                                    <span>Share of Discount</span>
+                                                <div className="flex justify-between text-xs font-medium text-gray-600">
+                                                    <span>Share of discount</span>
                                                     <span>-{formatMoney(ps.discountShare)}</span>
                                                 </div>
                                             )}
                                             {ps.serviceChargeShare > 0 && (
-                                                <div className="flex justify-between text-[11px] font-medium text-gray-600">
-                                                    <span>Share of Service (SVC)</span>
+                                                <div className="flex justify-between text-xs font-medium text-gray-600">
+                                                    <span>Share of service (SVC)</span>
                                                     <span>+{formatMoney(ps.serviceChargeShare)}</span>
                                                 </div>
                                             )}
                                             {ps.taxShare > 0 && (
-                                                <div className="flex justify-between text-[11px] font-medium text-gray-600">
-                                                    <span>Share of Tax</span>
+                                                <div className="flex justify-between text-xs font-medium text-gray-600">
+                                                    <span>Share of tax</span>
                                                     <span>+{formatMoney(ps.taxShare)}</span>
                                                 </div>
                                             )}
@@ -143,10 +132,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                     ))}
 
                     {summary.peopleSummaries.length === 0 && (
-                        <div className="text-center py-10 px-4">
-                            <Users className="w-10 h-10 text-gray-200 mx-auto mb-3"  weight="duotone"/>
-                            <p className="text-sm font-medium text-gray-600">Add people and items to see breakdown</p>
-                        </div>
+                        <EmptyState>Add people and items to see the breakdown</EmptyState>
                     )}
                 </div>
             </div>
@@ -156,7 +142,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                 <div className="bg-ink text-white p-5">
                     <div className="flex justify-between items-end border-b border-gray-800 pb-4 mb-4">
                         <div>
-                            <p className="text-xs text-gray-400 font-medium mb-1">Grand Total</p>
+                            <p className="text-xs text-gray-400 font-medium mb-1">Grand total</p>
                             <div className="flex items-center gap-2">
                                 <span className="text-3xl font-semibold">{formatMoney(summary.grandTotal)}</span>
                                 <TooltipProvider>
@@ -167,14 +153,14 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                                             </button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top" className="text-xs max-w-xs">
-                                            Includes Tax ({formatMoney(summary.taxTotal)}), SVC ({formatMoney(summary.serviceChargeTotal)}), minus Discount ({formatMoney(summary.discountTotal)})
+                                            Includes tax ({formatMoney(summary.taxTotal)}) and SVC ({formatMoney(summary.serviceChargeTotal)}), minus discount ({formatMoney(summary.discountTotal)})
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
                             </div>
                         </div>
                         <div className="text-right">
-                            <p className="text-[10px] text-gray-400 font-medium">Total Items</p>
+                            <p className="text-xs text-gray-400 font-medium">Total items</p>
                             <p className="text-lg font-semibold text-gray-100">{itemCount}</p>
                         </div>
                     </div>
@@ -182,18 +168,18 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                     {/* Payment Info */}
                     {(paymentInfo.method || paymentInfo.accountName || paymentInfo.accountNumber) && (
                         <div className="pt-2">
-                            <p className="text-[10px] text-gray-400 font-semibold mb-2">Payment Instruction</p>
+                            <p className="text-xs text-gray-400 font-semibold mb-2">Payment instruction</p>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-[10px] text-gray-400">Transfer to</p>
-                                    <p className="text-sm font-semibold text-primary-400">{paymentInfo.method || 'Not Specified'}</p>
+                                    <p className="text-xs text-gray-400">Transfer to</p>
+                                    <p className="text-sm font-semibold text-primary-400">{paymentInfo.method || 'Not specified'}</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-[10px] text-gray-400">Account Name</p>
+                                    <p className="text-xs text-gray-400">Account name</p>
                                     <p className="text-sm font-semibold text-gray-100">{paymentInfo.accountName || '-'}</p>
                                 </div>
                                 <div className="col-span-2">
-                                    <p className="text-[10px] text-gray-400">Account Number</p>
+                                    <p className="text-xs text-gray-400">Account number</p>
                                     <p className="text-base font-mono font-semibold text-gray-100">
                                         {paymentInfo.accountNumber || '-'}
                                     </p>

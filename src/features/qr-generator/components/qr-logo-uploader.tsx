@@ -80,21 +80,6 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-ink">Logo Customization</h3>
-        {config.imageSettings?.src && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={removeLogo}
-            className="h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
-          >
-            <X className="w-3 h-3 mr-1"  weight="duotone"/>
-            Remove
-          </Button>
-        )}
-      </div>
-
       {!config.imageSettings?.src ? (
         <div
           role="button"
@@ -118,9 +103,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
             isDragging && "border-primary bg-primary-50"
           )}
         >
-          <div className="w-12 h-12 rounded-2xl bg-primary-50 flex items-center justify-center mb-3">
-            <UploadSimple className="w-6 h-6 text-primary-600"  weight="duotone"/>
-          </div>
+          <UploadSimple className="mb-3 h-8 w-8 text-primary"  weight="duotone"/>
           <p className="text-sm font-medium text-gray-700">Drop your logo here</p>
           <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG up to 2MB</p>
           <input
@@ -144,17 +127,22 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                 unoptimized
                 className="max-w-full max-h-full object-contain"/>
             </div>
-            <div>
-              <p className="text-sm font-semibold text-ink">Active Logo</p>
-              <p className="text-xs text-gray-600">Customize how it looks on QR</p>
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={removeLogo}
+              className="ml-auto h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
+            >
+              <X className="w-3 h-3 mr-1"  weight="duotone"/>
+              Remove
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
-                  <Label htmlFor="logo-size">Logo Size</Label>
+                  <Label htmlFor="logo-size">Logo size</Label>
                   <span className="text-gray-600">{config.imageSettings.width}px</span>
                 </div>
                 <input
@@ -173,7 +161,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
 
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
-                  <Label htmlFor="logo-radius">Corner Radius</Label>
+                  <Label htmlFor="logo-radius">Corner radius</Label>
                   <span className="text-gray-600">{config.imageSettings.borderRadius || 0}px</span>
                 </div>
                 <input
@@ -207,7 +195,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-medium">
-                  <Label htmlFor="logo-border">Border Size</Label>
+                  <Label htmlFor="logo-border">Border size</Label>
                   <span className="text-gray-600">{config.imageSettings.borderSize || 0}px</span>
                 </div>
                 <input
@@ -222,7 +210,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="logo-border-color" className="text-xs font-medium">Border Color</Label>
+                <Label htmlFor="logo-border-color" className="text-xs font-medium">Border color</Label>
                 <div className="flex gap-2">
                   <input
                     id="logo-border-color"

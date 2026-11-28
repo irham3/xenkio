@@ -90,18 +90,16 @@ export function SplitPdfClient() {
                     getInputProps={getInputProps}
                 />
 
-                <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-3">
+                <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
                     <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Select and extract</h2>
-                        <p className="text-sm leading-relaxed">Visually select specific pages from your PDF and extract them into a new document instantly.</p>
+                        <h2 className="text-lg font-semibold tracking-tight text-ink">Page ranges</h2>
+                        <p className="text-sm leading-relaxed">Write ranges like 1-5, 8, 11-, where an open end runs to the last page.</p>
+                        <p className="text-sm leading-relaxed">A reversed range such as 5-3 outputs those pages in reverse order.</p>
                     </section>
                     <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Split by ranges</h2>
-                        <p className="text-sm leading-relaxed">Split your PDF into multiple files based on page ranges (e.g. 1-5, 6-10).</p>
-                    </section>
-                    <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Private</h2>
-                        <p className="text-sm leading-relaxed">Your files are processed locally in your browser and never uploaded to any server.</p>
+                        <h2 className="text-lg font-semibold tracking-tight text-ink">Files</h2>
+                        <p className="text-sm leading-relaxed">More than one output file downloads as a ZIP.</p>
+                        <p className="text-sm leading-relaxed">Password-protected or restricted PDFs must be unlocked first.</p>
                     </section>
                 </div>
             </div>

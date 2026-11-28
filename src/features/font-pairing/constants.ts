@@ -15,7 +15,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Playfair Display',
         body: 'Source Sans 3',
         category: 'serif-sans',
-        description: 'Elegant serif headlines with clean sans-serif body. Great for editorial, blogs, and magazines.',
+        description: 'Serif headlines and sans-serif body for editorial, blogs and magazines',
     },
     {
         id: '2',
@@ -23,7 +23,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Inter',
         body: 'Inter',
         category: 'sans-sans',
-        description: 'Versatile and highly readable. Perfect for SaaS products, dashboards, and professional apps.',
+        description: 'Readable choice for SaaS products, dashboards and work apps',
     },
     {
         id: '3',
@@ -31,7 +31,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Poppins',
         body: 'Open Sans',
         category: 'sans-sans',
-        description: 'Geometric headings with a friendly body font. Ideal for startups and creative brands.',
+        description: 'Geometric headings and a friendly body for startups and creative brands',
     },
     {
         id: '4',
@@ -39,7 +39,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Cormorant Garamond',
         body: 'Montserrat',
         category: 'serif-sans',
-        description: 'High-contrast serif with geometric sans. Perfect for luxury, fashion, and premium brands.',
+        description: 'High-contrast serif and geometric sans for luxury and fashion brands',
     },
     {
         id: '5',
@@ -47,7 +47,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Space Grotesk',
         body: 'DM Sans',
         category: 'sans-sans',
-        description: 'Contemporary and techy. Great for developer tools, tech companies, and innovative products.',
+        description: 'Contemporary pair for developer tools and tech companies',
     },
     {
         id: '6',
@@ -55,7 +55,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Lora',
         body: 'Nunito Sans',
         category: 'serif-sans',
-        description: 'Well-balanced and versatile. Suitable for portfolios, creative agencies, and lifestyle brands.',
+        description: 'Balanced pair for portfolios, agencies and lifestyle brands',
     },
     {
         id: '7',
@@ -63,7 +63,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Sora',
         body: 'Inter',
         category: 'sans-sans',
-        description: 'Modern geometric headings with neutral body text. Ideal for agencies and design studios.',
+        description: 'Geometric headings and neutral body for agencies and design studios',
     },
     {
         id: '8',
@@ -71,7 +71,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Merriweather',
         body: 'Roboto',
         category: 'serif-sans',
-        description: 'Traditional serif headings with clean body text. Great for academic, legal, and formal content.',
+        description: 'Traditional serif headings for academic, legal and formal content',
     },
     {
         id: '9',
@@ -79,7 +79,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'JetBrains Mono',
         body: 'Inter',
         category: 'mono-sans',
-        description: 'Monospace headings for technical feel with clean body. Perfect for documentation and dev tools.',
+        description: 'Monospace headings for documentation and developer tools',
     },
     {
         id: '10',
@@ -87,7 +87,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Outfit',
         body: 'Work Sans',
         category: 'display-sans',
-        description: 'Fun and approachable headings with a balanced body. Great for creative projects and portfolios.',
+        description: 'Approachable headings for creative projects and portfolios',
     },
     {
         id: '11',
@@ -95,7 +95,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Libre Baskerville',
         body: 'Source Sans 3',
         category: 'serif-sans',
-        description: 'Authoritative serif headings with readable body. Ideal for news, media, and publishing.',
+        description: 'Serif headings and a readable body for news and publishing',
     },
     {
         id: '12',
@@ -103,7 +103,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Plus Jakarta Sans',
         body: 'DM Sans',
         category: 'sans-sans',
-        description: 'Fresh and modern pairing. Perfect for tech startups, landing pages, and product sites.',
+        description: 'Modern pair for startups, landing pages and product sites',
     },
     {
         id: '13',
@@ -111,7 +111,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'DM Serif Display',
         body: 'DM Sans',
         category: 'serif-sans',
-        description: 'A cohesive DM family pairing. Excellent for branding, restaurants, and artisan brands.',
+        description: 'One DM family for restaurants and artisan brands',
     },
     {
         id: '14',
@@ -119,7 +119,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Manrope',
         body: 'Nunito Sans',
         category: 'sans-sans',
-        description: 'Clean geometric pairing with great readability. Suitable for apps, dashboards, and tools.',
+        description: 'Geometric, readable pair for apps, dashboards and tools',
     },
     {
         id: '15',
@@ -127,7 +127,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'EB Garamond',
         body: 'Lato',
         category: 'serif-sans',
-        description: 'Timeless serif with a neutral sans-serif body. Great for books, blogs, and literary sites.',
+        description: 'Serif headings and neutral sans body for books and literary sites',
     },
     {
         id: '16',
@@ -135,7 +135,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Fira Code',
         body: 'Nunito Sans',
         category: 'mono-sans',
-        description: 'Technical monospace with friendly body text. Great for developer blogs and coding tutorials.',
+        description: 'Monospace headings for developer blogs and coding tutorials',
     },
     {
         id: '17',
@@ -143,7 +143,7 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Playfair Display',
         body: 'Lora',
         category: 'serif-serif',
-        description: 'All-serif pairing with contrast. Beautiful for luxury editorials and premium content.',
+        description: 'Contrasting serifs for long-form editorial',
     },
     {
         id: '18',
@@ -151,14 +151,14 @@ export const FONT_PAIRS: FontPair[] = [
         heading: 'Archivo Black',
         body: 'Roboto',
         category: 'display-sans',
-        description: 'Heavy impact headings with clean body. Perfect for bold branding and marketing pages.',
+        description: 'Heavy headings for bold branding and marketing pages',
     },
 ];
 
 export const PREVIEW_TEXT = {
     heading: 'The Quick Brown Fox Jumps Over The Lazy Dog',
     subheading: 'Discover the art of typography with perfect font pairings',
-    body: 'Typography is one of the most important elements of design. The right font pairing can elevate your project from amateur to professional. A good combination creates visual harmony, establishes hierarchy, and improves readability across all devices.',
+    body: 'Typography is one of the most important elements of design. A good font combination creates visual harmony, establishes hierarchy, and improves readability across all devices.',
     short: 'A good font pairing creates visual harmony and establishes hierarchy.',
 };
 

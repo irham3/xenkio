@@ -99,43 +99,23 @@ export function WordToPdfClient() {
                 getInputProps={getInputProps}
             />
 
-            <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-3">
-                <section className="space-y-2">
-                    <h2 className="text-lg font-semibold tracking-tight text-ink">In your browser</h2>
-                    <p className="text-sm leading-relaxed">Convert Word documents to PDF directly in your browser. No queue and no upload.</p>
-                </section>
-                <section className="space-y-2">
-                    <h2 className="text-lg font-semibold tracking-tight text-ink">Preserves layout</h2>
-                    <p className="text-sm leading-relaxed">Keeps formatting, images, tables and page size. Fonts missing from your device are substituted, so line breaks can differ from Word.</p>
-                </section>
-                <section className="space-y-2">
-                    <h2 className="text-lg font-semibold tracking-tight text-ink">Files stay local</h2>
-                    <p className="text-sm leading-relaxed">Your files are processed locally on your device. We never upload or store your documents.</p>
-                </section>
-            </div>
-
-            <section className="mt-10 space-y-5 border-t border-gray-200 pt-8">
-                <div className="space-y-2">
-                    <h2 className="text-xl font-semibold tracking-tight text-ink">How to convert Word to PDF</h2>
-                    <p>Follow these steps to turn your DOCX files into PDFs</p>
+            <div className="mt-12 grid gap-10 border-t border-gray-200 pt-8 lg:grid-cols-2">
+                <div className="space-y-3">
+                  <h2 className="text-xl font-semibold tracking-tight text-ink">What carries over</h2>
+                  <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                    <li>Formatting, images, tables and page size are kept.</li>
+                    <li>Fonts missing from your device are substituted, so line breaks can differ from Word.</li>
+                    <li>Old .doc files and password-protected documents are not supported.</li>
+                  </ul>
                 </div>
-
-                <ol className="grid gap-6 md:grid-cols-3">
-                    {[
-                        { step: "1", title: "Upload Word file", desc: "Drag and drop your DOCX file into the box above." },
-                        { step: "2", title: "Convert to PDF", desc: "Click 'Convert to PDF' and wait for the conversion to finish." },
-                        { step: "3", title: "Download", desc: "Save the PDF to your device." }
-                    ].map((item) => (
-                        <li key={item.step} className="flex gap-4">
-                            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-washi-deep font-mono text-sm text-ink">{item.step}</span>
-                            <div className="space-y-1">
-                                <h3 className="font-semibold text-ink">{item.title}</h3>
-                                <p className="text-sm leading-relaxed">{item.desc}</p>
-                            </div>
-                        </li>
-                    ))}
-                </ol>
-            </section>
+                <div className="space-y-3">
+                  <h2 className="text-xl font-semibold tracking-tight text-ink">Two kinds of PDF</h2>
+                  <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                    <li><strong className="font-semibold text-ink">Convert to PDF</strong> downloads page images, so text cannot be selected or searched.</li>
+                    <li><strong className="font-semibold text-ink">Print or save as PDF</strong> opens the print dialog, where saving as PDF keeps text selectable.</li>
+                  </ul>
+                </div>
+            </div>
         </div>
     )
 }

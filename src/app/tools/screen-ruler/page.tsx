@@ -88,45 +88,12 @@ export default function ScreenRulerPage() {
 
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Screenshot measurement
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">Capture or upload:</strong>{' '}
-                                    Use a screen capture, pasted image, or uploaded screenshot as the measuring surface.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Measure objects:</strong>{' '}
-                                    Draw ruler lines for distances or boxes for object width, height, and area.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Export results:</strong>{' '}
-                                    Download a marked PNG with your measurement overlays included.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">
-                                Private calibration
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">Pixel accurate:</strong>{' '}
-                                    Rulers and coordinates are based on the source image pixels.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Real units:</strong>{' '}
-                                    Draw a reference line with a known size to convert later measurements to mm, cm, or inches.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Local only:</strong>{' '}
-                                    Screenshots and images stay on your device and are never uploaded.
-                                </p>
-                            </div>
-                        </div>
+                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
+                        <h2 className="text-xl font-semibold text-ink">Accuracy and calibration</h2>
+                        <p>Measurements are based on the pixels of the source image, so zooming does not change them.</p>
+                        <p>Millimeters, centimeters and inches apply only after you draw a reference line of known length.</p>
+                        <p>Perspective in photos distorts distances, so pick a reference on the same plane as the object.</p>
+                        <p>Export downloads a PNG with the measurements drawn on it.</p>
                     </div>
                 </div>
             </section>

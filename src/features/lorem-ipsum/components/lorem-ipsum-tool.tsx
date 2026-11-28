@@ -261,7 +261,7 @@ export function LoremIpsumTool() {
               aria-label="Generated text"
               value={output}
               readOnly
-              placeholder="Click &quot;Generate&quot; to create placeholder text..."
+              placeholder="Generated text appears here"
               className="field h-72 resize-y text-sm leading-relaxed bg-washi"
             />
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">

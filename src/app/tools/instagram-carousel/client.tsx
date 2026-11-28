@@ -10,8 +10,9 @@ import {
   CarouselPreview
 } from '@/features/carousel-generator';
 import NextImage from 'next/image';
+import { EmptyState } from '@/components/shared';
 import { Button } from '@/components/ui/button';
-import { DownloadSimple, SpinnerGap, Gear, Stack, Image as ImageIcon } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, SpinnerGap, Gear, Stack } from '@phosphor-icons/react/dist/ssr';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function InstagramCarouselClient() {
@@ -49,7 +50,7 @@ export function InstagramCarouselClient() {
               <TabsContent value="assets" className="mt-0 space-y-6 h-full data-[state=inactive]:hidden">
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
-                    <h2 className="text-sm font-semibold text-ink">Media Library</h2>
+                    <h2 className="text-sm font-semibold text-ink">Media library</h2>
                   </div>
 
                   <CarouselUploader onImagesSelected={handleImagesSelected} />
@@ -75,10 +76,7 @@ export function InstagramCarouselClient() {
                       </button>
                     ))}
                     {config.images.length === 0 && (
-                      <div className="col-span-2 py-12 flex flex-col items-center justify-center text-center border-2 border-dashed border-gray-200 rounded-xl bg-gray-50/50 text-gray-500">
-                        <ImageIcon className="w-8 h-8 opacity-20 mb-2"/>
-                        <span className="text-xs font-medium">No assets yet</span>
-                      </div>
+                      <EmptyState className="col-span-2">Uploaded images appear here</EmptyState>
                     )}
                   </div>
                 </div>
@@ -87,7 +85,7 @@ export function InstagramCarouselClient() {
               <TabsContent value="layout" className="mt-0 space-y-6 data-[state=inactive]:hidden">
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
-                    <h2 className="text-sm font-semibold text-ink">Canvas Settings</h2>
+                    <h2 className="text-sm font-semibold text-ink">Canvas settings</h2>
                   </div>
                   <CarouselGeneratorForm config={config} onChange={updateConfig} />
                 </div>
@@ -96,16 +94,13 @@ export function InstagramCarouselClient() {
               <TabsContent value="export" className="mt-0 space-y-6 data-[state=inactive]:hidden">
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
-                    <h2 className="text-sm font-semibold text-ink">Export & Save</h2>
+                    <h2 className="text-sm font-semibold text-ink">Export</h2>
                   </div>
 
                   <div>
-                    <div className="mb-4 space-y-1">
-                      <p className="text-sm font-semibold text-ink">Ready to post?</p>
-                      <p className="text-xs text-gray-600">
-                        Generates {config.slideCount} high-quality slices in a ZIP file.
-                      </p>
-                    </div>
+                    <p className="mb-4 text-xs text-gray-600">
+                      Downloads {config.slideCount} slides as a ZIP
+                    </p>
                     <Button
                       size="lg"
                       className="w-full"
@@ -113,7 +108,7 @@ export function InstagramCarouselClient() {
                       disabled={isExporting || config.images.length === 0}
                     >
                       {isExporting ? <SpinnerGap className="mr-2 h-5 w-5 animate-spin" /> : <DownloadSimple className="mr-2 h-5 w-5"  weight="duotone"/>}
-                      Export Carousel
+                      Export carousel
                     </Button>
                   </div>
                 </div>
@@ -158,7 +153,7 @@ export function InstagramCarouselClient() {
             <span className="w-px h-3 bg-gray-200 mx-1" />
             <span className="flex items-center gap-1.5 px-2">
               <Stack className="w-3.5 h-3.5 text-gray-500"  weight="duotone"/>
-              <span>{config.slideCount} Slides</span>
+              <span>{config.slideCount} slides</span>
             </span>
           </div>
         </div>

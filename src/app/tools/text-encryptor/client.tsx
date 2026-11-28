@@ -15,7 +15,7 @@ export default function TextEncryptorClient() {
                         value="symmetric" className="cursor-pointer"
                     >
                         <ShieldCheck className="w-4 h-4 mr-2"  weight="duotone"/>
-                        Symmetric Encryption
+                        Symmetric encryption
                     </TabsTrigger>
                     <TabsTrigger
                         value="asymmetric" className="cursor-pointer"

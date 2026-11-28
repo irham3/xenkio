@@ -27,11 +27,11 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 <div className="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
                     <div className="h-full flex ease-out">
                         <div
-                            className="bg-emerald-500 transition-[width] duration-500 ease-out"
+                            className="bg-success-600 transition-[width] duration-500 ease-out"
                             style={{ width: `${stats.total > 0 ? (stats.valid / stats.total) * 100 : 0}%` }}
                         />
                         <div
-                            className="bg-red-400 transition-[width] duration-500 ease-out"
+                            className="bg-error-500 transition-[width] duration-500 ease-out"
                             style={{ width: `${stats.total > 0 ? (stats.invalid / stats.total) * 100 : 0}%` }}
                         />
                     </div>
@@ -46,7 +46,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 <div className={cn(
                     "flex items-center gap-2 px-3 py-2 rounded-xl border transition",
                     stats.valid > 0
-                        ? "bg-emerald-50/80 border-emerald-200/60 text-emerald-700"
+                        ? "bg-success-50/80 border-success-500/30 text-success-700"
                         : "bg-gray-50 border-gray-100 text-gray-400"
                 )}>
                     <CheckCircle className="w-4 h-4 shrink-0"  weight="duotone"/>
@@ -58,7 +58,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 <div className={cn(
                     "flex items-center gap-2 px-3 py-2 rounded-xl border transition",
                     stats.invalid > 0
-                        ? "bg-red-50/80 border-red-200/60 text-red-600"
+                        ? "bg-error-50/80 border-error-500/30 text-error-600"
                         : "bg-gray-50 border-gray-100 text-gray-400"
                 )}>
                     <XCircle className="w-4 h-4 shrink-0"  weight="duotone"/>
@@ -87,7 +87,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 )}>
                     <Clock className="w-4 h-4 shrink-0"  weight="duotone"/>
                     <div className="min-w-0">
-                        <p className="text-xs font-medium opacity-70">Total Time</p>
+                        <p className="text-xs font-medium opacity-70">Total time</p>
                         <p className="text-sm font-semibold truncate leading-tight">{formatDuration(stats.totalTimeMs)}</p>
                     </div>
                 </div>
@@ -99,7 +99,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 )}>
                     <Timer className="w-4 h-4 shrink-0"  weight="duotone"/>
                     <div className="min-w-0">
-                        <p className="text-xs font-medium opacity-70">Est. Remaining</p>
+                        <p className="text-xs font-medium opacity-70">Est. remaining</p>
                         <p className="text-sm font-semibold truncate leading-tight">
                             {stats.unchecked === 0 ? 'Done' : formatDuration(stats.estimatedTimeRemainingMs)}
                         </p>

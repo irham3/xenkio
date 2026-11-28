@@ -52,42 +52,6 @@ export default function LinebreakSwapPage() {
       <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <LinebreakSwapClient />
       </section>
-
-      {/* SEO Content */}
-      <section>
-        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Space to Newline</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Split Words into Lines</strong> | Replace every space or tab with a
-                  line break. Perfect for converting a paragraph of comma-separated or space-separated values into a
-                  clean list — one item per line.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Bulk List Conversion</strong> | Turn inline CSV values, tag lists,
-                  or keyword strings into vertical lists ready for spreadsheets, config files, or further processing.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Newline to Space</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Join Lines into One</strong> | Replace every line break with a
-                  single space, merging a multi-line list into a continuous inline string. Great for creating
-                  comma-free keyword lists or single-paragraph output.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Clean Up Formatting</strong> | Remove unwanted line breaks from
-                  copied text, emails, or PDF extractions that split content across too many lines.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

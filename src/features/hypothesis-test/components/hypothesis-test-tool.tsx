@@ -166,7 +166,7 @@ export function HypothesisTestTool() {
     const formColumns = useMemo(() => {
         switch (inputCategory) {
             case 'single':
-                return [{ label: 'Sample Data', placeholder: 'value' }];
+                return [{ label: 'Sample data', placeholder: 'value' }];
             case 'dual':
                 return [
                     { label: 'Group 1', placeholder: 'value' },
@@ -352,7 +352,7 @@ export function HypothesisTestTool() {
         if (needsContingency) {
             return (
                 <div>
-                    <Label className="text-sm font-medium text-gray-700">Contingency Table</Label>
+                    <Label className="text-sm font-medium text-gray-700">Contingency table</Label>
                     <Textarea
                         placeholder={'Paste from Excel (rows = category A, columns = category B)\nExample 2x3:\n10\t20\t30\n15\t25\t10'}
                         value={state.contingencyInput}
@@ -360,10 +360,6 @@ export function HypothesisTestTool() {
                         className="mt-1.5 font-mono text-sm min-h-[100px] resize-y"
                         rows={5}
                     />
-                    <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-                        <Info className="w-3 h-3"  weight="duotone"/>
-                        Each row represents one category of variable A, columns = category of variable B.
-                    </p>
                 </div>
             );
         }
@@ -372,9 +368,9 @@ export function HypothesisTestTool() {
             return (
                 <>
                     <div>
-                        <Label className="text-sm font-medium text-gray-700">Observed Frequency (O)</Label>
+                        <Label className="text-sm font-medium text-gray-700">Observed frequency (O)</Label>
                         <Textarea
-                            placeholder="Example: 20 30 15 35\n(separate with spaces or enter)"
+                            placeholder="Example: 20 30 15 35"
                             value={state.observedInput}
                             onChange={(e) => setField('observedInput', e.target.value)}
                             className="mt-1.5 font-mono text-sm"
@@ -382,9 +378,9 @@ export function HypothesisTestTool() {
                         />
                     </div>
                     <div>
-                        <Label className="text-sm font-medium text-gray-700">Expected Frequency (E)</Label>
+                        <Label className="text-sm font-medium text-gray-700">Expected frequency (E)</Label>
                         <Textarea
-                            placeholder="Example: 25 25 25 25\n(separate with spaces or enter)"
+                            placeholder="Example: 25 25 25 25"
                             value={state.expectedInput}
                             onChange={(e) => setField('expectedInput', e.target.value)}
                             className="mt-1.5 font-mono text-sm"
@@ -400,16 +396,12 @@ export function HypothesisTestTool() {
                 <div>
                     <Label className="text-sm font-medium text-gray-700">Data (each column = one group)</Label>
                     <Textarea
-                        placeholder={'Paste from Excel — each column = one group (tab-separated)\nExample 3 groups:\n12\t15\t10\n14\t18\t11\n13\t16\t9'}
+                        placeholder={'Paste from Excel, each column = one group (tab-separated)\nExample 3 groups:\n12\t15\t10\n14\t18\t11\n13\t16\t9'}
                         value={state.anovaInput}
                         onChange={(e) => setField('anovaInput', e.target.value)}
                         className="mt-1.5 font-mono text-sm min-h-[120px] resize-y"
                         rows={6}
                     />
-                    <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-                        <Info className="w-3 h-3"  weight="duotone"/>
-                        Each column represents one group. Separate columns with tabs (direct from Excel).
-                    </p>
                 </div>
             );
         }
@@ -421,7 +413,7 @@ export function HypothesisTestTool() {
             <>
                 <div>
                     <Label htmlFor="data-first" className="text-sm font-medium text-gray-700">
-                        {isPairedOrCorr ? 'Data (2 columns: Before & After / X & Y)' : needsGroup2 ? 'Group 1 Data' : 'Sample Data'}
+                        {isPairedOrCorr ? 'Data (2 columns: before & after / X & Y)' : needsGroup2 ? 'Group 1 data' : 'Sample data'}
                     </Label>
                     <Textarea
                         id="data-first"
@@ -434,18 +426,18 @@ export function HypothesisTestTool() {
                     <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
                         <Info className="w-3 h-3"  weight="duotone"/>
                         {isPairedOrCorr
-                            ? 'Paste 2 columns from Excel. Or put one list here and one below.'
-                            : 'Use . for decimals. A decimal comma is read in tab or semicolon separated data.'}
+                            ? 'Paste 2 columns, or one list here and one below'
+                            : 'Use . for decimals; a decimal comma works in tab or semicolon separated data'}
                     </p>
                 </div>
                 {(needsGroup2 || isPairedOrCorr) && (
                     <div>
                         <Label htmlFor="data-second" className="text-sm font-medium text-gray-700">
                             {testType === 'paired-t'
-                                ? 'After Data (optional if already pasted 2 columns)'
+                                ? 'After data (optional if already pasted 2 columns)'
                                 : testType === 'pearson-correlation'
-                                  ? 'Y Data (optional if already pasted 2 columns)'
-                                  : 'Group 2 Data (optional if already pasted 2 columns)'}
+                                  ? 'Y data (optional if already pasted 2 columns)'
+                                  : 'Group 2 data (optional if already pasted 2 columns)'}
                         </Label>
                         <Textarea
                             id="data-second"
@@ -467,7 +459,7 @@ export function HypothesisTestTool() {
             <div className="panel p-5">
                 <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
                     <Flask className="w-4 h-4 text-primary-500"  weight="duotone"/>
-                    Select Hypothesis Test Type
+                    Select hypothesis test type
                 </h2>
                 <Tabs
                     value={TEST_CATEGORIES.find((c) => c.tests.some((t) => t.id === testType))?.label ?? TEST_CATEGORIES[0].label}
@@ -519,7 +511,7 @@ export function HypothesisTestTool() {
 
                     {/* Alpha */}
                     <div>
-                        <Label className="text-sm font-medium text-gray-700">Significance Level (α)</Label>
+                        <Label className="text-sm font-medium text-gray-700">Significance level (α)</Label>
                         <Select
                             value={String(config.alpha)}
                             onValueChange={(v) => updateConfig({ alpha: parseFloat(v) })}
@@ -538,7 +530,7 @@ export function HypothesisTestTool() {
                     {/* Alternative hypothesis */}
                     {needsAlt && (
                         <div>
-                            <Label className="text-sm font-medium text-gray-700">Alternative Hypothesis (H₁)</Label>
+                            <Label className="text-sm font-medium text-gray-700">Alternative hypothesis (H₁)</Label>
                             <Select
                                 value={config.alternative}
                                 onValueChange={(v) => {
@@ -550,9 +542,9 @@ export function HypothesisTestTool() {
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="two-tailed">Two-Tailed (≠) — most common</SelectItem>
-                                    <SelectItem value="right-tailed">Right-Tailed ({'>'}) </SelectItem>
-                                    <SelectItem value="left-tailed">Left-Tailed ({'<'})</SelectItem>
+                                    <SelectItem value="two-tailed">Two-tailed (≠), most common</SelectItem>
+                                    <SelectItem value="right-tailed">Right-tailed ({'>'}) </SelectItem>
+                                    <SelectItem value="left-tailed">Left-tailed ({'<'})</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -561,7 +553,7 @@ export function HypothesisTestTool() {
                     {/* μ₀ */}
                     {needsMu0 && (
                         <div>
-                            <Label htmlFor="mu0" className="text-sm font-medium text-gray-700">Hypothesized Value (μ₀)</Label>
+                            <Label htmlFor="mu0" className="text-sm font-medium text-gray-700">Hypothesized value (μ₀)</Label>
                             <Input
                                 id="mu0"
                                 type="text"
@@ -575,7 +567,7 @@ export function HypothesisTestTool() {
                     {/* σ one-sample */}
                     {needsSigma && testType === 'one-sample-z' && (
                         <div>
-                            <Label htmlFor="sigma" className="text-sm font-medium text-gray-700">Population Standard Deviation (σ)</Label>
+                            <Label htmlFor="sigma" className="text-sm font-medium text-gray-700">Population standard deviation (σ)</Label>
                             <Input
                                 id="sigma"
                                 type="text"
@@ -591,11 +583,11 @@ export function HypothesisTestTool() {
                     {testType === 'two-sample-z' && (
                         <>
                             <div>
-                                <Label htmlFor="sigma1" className="text-sm font-medium text-gray-700">σ₁ (Group 1 Population)</Label>
+                                <Label htmlFor="sigma1" className="text-sm font-medium text-gray-700">σ₁ (group 1 population)</Label>
                                 <Input id="sigma1" type="text" inputMode="decimal" value={config.sigma} onChange={(e) => updateConfig({ sigma: e.target.value })} className="mt-1.5" />
                             </div>
                             <div>
-                                <Label htmlFor="sigma2" className="text-sm font-medium text-gray-700">σ₂ (Group 2 Population)</Label>
+                                <Label htmlFor="sigma2" className="text-sm font-medium text-gray-700">σ₂ (group 2 population)</Label>
                                 <Input id="sigma2" type="text" inputMode="decimal" value={config.sigma2} onChange={(e) => updateConfig({ sigma2: e.target.value })} className="mt-1.5" />
                             </div>
                         </>
@@ -621,7 +613,7 @@ export function HypothesisTestTool() {
                 {/* Data panel */}
                 <div className="panel p-5 space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="font-semibold text-ink">Input Data</h2>
+                        <h2 className="font-semibold text-ink">Input data</h2>
                         <InputModeToggle mode={inputMode} onModeChange={handleModeSwitch} />
                     </div>
 
@@ -643,7 +635,7 @@ export function HypothesisTestTool() {
 
             {/* ── Error ── */}
             {error && (
-                <div role="alert" className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">
+                <div role="alert" className="flex items-start gap-3 bg-error-50 border border-red-200 rounded-xl p-4 text-sm text-error-600">
                     <WarningCircle className="w-4 h-4 mt-0.5 shrink-0"  weight="duotone"/>
                     <span>{error}</span>
                 </div>
@@ -665,8 +657,8 @@ export function HypothesisTestTool() {
                         <Badge
                             className={`text-sm px-3 py-1 flex items-center gap-1.5 ${
                                 result.reject
-                                    ? 'bg-red-100 text-red-700 border-red-200'
-                                    : 'bg-green-100 text-green-700 border-green-200'
+                                    ? 'bg-primary-100 text-primary-800 border-primary-200'
+                                    : 'bg-gray-100 text-ink border-gray-300'
                             }`}
                             variant="outline"
                         >
@@ -675,7 +667,7 @@ export function HypothesisTestTool() {
                             ) : (
                                 <CheckCircle className="w-3.5 h-3.5"  weight="duotone"/>
                             )}
-                            {result.reject ? 'Reject H₀' : 'Fail to Reject H₀'}
+                            {result.reject ? 'Reject H₀' : 'Fail to reject H₀'}
                         </Badge>
                     </div>
 
@@ -714,7 +706,7 @@ export function HypothesisTestTool() {
                     {/* Expected counts */}
                     {result.expected && (
                         <div>
-                            <h3 className="text-sm font-semibold text-gray-700 mb-2">Expected Counts</h3>
+                            <h3 className="text-sm font-semibold text-gray-700 mb-2">Expected counts</h3>
                             <div className="overflow-x-auto">
                                 <table className="text-sm border-collapse">
                                     <tbody>
@@ -734,7 +726,7 @@ export function HypothesisTestTool() {
                     {/* ANOVA table */}
                     {result.ssb !== undefined && (
                         <div>
-                            <h3 className="text-sm font-semibold text-gray-700 mb-2">ANOVA Table</h3>
+                            <h3 className="text-sm font-semibold text-gray-700 mb-2">ANOVA table</h3>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm border-collapse">
                                     <thead>
@@ -746,14 +738,14 @@ export function HypothesisTestTool() {
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td className="px-3 py-2 font-medium border border-gray-200">Between Groups</td>
+                                            <td className="px-3 py-2 font-medium border border-gray-200">Between groups</td>
                                             <td className="px-3 py-2 border border-gray-200">{fmt(result.ssb!)}</td>
                                             <td className="px-3 py-2 border border-gray-200">{result.dfb}</td>
                                             <td className="px-3 py-2 border border-gray-200">{fmt(result.msb!)}</td>
                                             <td className="px-3 py-2 font-semibold border border-gray-200">{fmt(result.statistic)}</td>
                                         </tr>
                                         <tr className="bg-gray-50/50">
-                                            <td className="px-3 py-2 font-medium border border-gray-200">Within Groups</td>
+                                            <td className="px-3 py-2 font-medium border border-gray-200">Within groups</td>
                                             <td className="px-3 py-2 border border-gray-200">{fmt(result.ssw!)}</td>
                                             <td className="px-3 py-2 border border-gray-200">{result.dfw}</td>
                                             <td className="px-3 py-2 border border-gray-200">{fmt(result.msw!)}</td>
@@ -780,7 +772,7 @@ export function HypothesisTestTool() {
                                 className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-ink"
                             >
                                 {showDesc ? <CaretUp className="w-4 h-4"  weight="duotone"/> : <CaretDown className="w-4 h-4"  weight="duotone"/>}
-                                Descriptive Statistics
+                                Descriptive statistics
                             </button>
                             {showDesc && (
                                 <div className="mt-2">
@@ -791,13 +783,13 @@ export function HypothesisTestTool() {
                     )}
 
                     {/* Conclusion */}
-                    <div className={`flex items-start gap-3 rounded-xl p-4 ${result.reject ? 'bg-red-50 border border-red-200' : 'bg-green-50 border border-green-200'}`}>
+                    <div className={`flex items-start gap-3 rounded-xl p-4 ${result.reject ? 'bg-primary-50 border border-primary-200' : 'bg-gray-50 border border-gray-200'}`}>
                         {result.reject ? (
-                            <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5"  weight="duotone"/>
+                            <XCircle className="w-5 h-5 text-primary-700 shrink-0 mt-0.5"  weight="duotone"/>
                         ) : (
-                            <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5"  weight="duotone"/>
+                            <CheckCircle className="w-5 h-5 text-gray-600 shrink-0 mt-0.5"  weight="duotone"/>
                         )}
-                        <p className={`text-sm ${result.reject ? 'text-red-700' : 'text-green-700'}`}>
+                        <p className={`text-sm ${result.reject ? 'text-primary-800' : 'text-ink'}`}>
                             {result.conclusion}
                         </p>
                     </div>

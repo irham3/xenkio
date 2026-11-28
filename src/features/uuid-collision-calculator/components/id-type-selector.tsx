@@ -15,7 +15,7 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
     return (
         <div className="space-y-4">
             <p className="text-sm font-semibold text-gray-700 tracking-tight">
-                Identifier Type
+                Identifier type
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {ID_TYPES.map((type) => (
@@ -32,7 +32,7 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
                         )}
                     >
                         <span className="text-sm font-semibold">{type.shortLabel}</span>
-                        <span className="text-[10px] font-semibold opacity-60 mt-0.5">
+                        <span className="text-xs font-semibold mt-0.5">
                             {type.key === 'custom' ? `${customBits} bits` : `${type.bits} bits`}
                         </span>
                     </button>
@@ -43,7 +43,7 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
                 <div className="pt-2 space-y-3">
                     <div className="flex justify-between items-center px-1">
                         <label htmlFor="custom-bits" className="text-sm font-semibold text-gray-700 tracking-tight">
-                            Bits of Entropy
+                            Bits of entropy
                         </label>
                         <span className="text-xs font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">
                             {customBits} bits
@@ -59,7 +59,7 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
                         onChange={(e) => onCustomBitsChange(Number(e.target.value))}
                         className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                     />
-                    <div className="flex justify-between text-[10px] font-semibold text-gray-400 px-1">
+                    <div className="flex justify-between text-xs font-semibold text-gray-600 px-1">
                         <span>8</span>
                         <span>132</span>
                         <span>256</span>

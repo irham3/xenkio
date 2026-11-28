@@ -1,6 +1,6 @@
 'use client';
 
-import { FileCode, DownloadSimple, Graph } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { JsonGraphView } from './json-graph-view';
@@ -8,7 +8,7 @@ import { jsonToTypeScript } from '../lib/json-utils';
 import { parseJson } from '../lib/json-parse';
 import { HIGHLIGHT_LIMIT } from '../constants';
 import { useMemo } from 'react';
-import { CopyButton } from '@/components/shared';
+import { CopyButton, EmptyState } from '@/components/shared';
 import { JsonHighlighter } from '@/components/shared/json-highlighter';
 
 interface JsonOutputPanelProps {
@@ -46,7 +46,7 @@ export function JsonOutputPanel({
         <div className="p-6 bg-gray-50/30 flex flex-col">
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                    Output Result
+                    Output
                     {stats && options.json.trim() && (
                         <span className="text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full font-semibold">
                             {(stats.formattedSize / 1024).toFixed(2)} KB
@@ -80,10 +80,7 @@ export function JsonOutputPanel({
                                 : result.formatted}
                         </div>
                     ) : (
-                        <>
-                            <FileCode className="w-12 h-12 text-gray-200"  weight="duotone"/>
-                            <p className="text-sm font-medium">Results will appear here...</p>
-                        </>
+                        <EmptyState>Output appears here</EmptyState>
                     )}
                 </div>
 
@@ -92,10 +89,7 @@ export function JsonOutputPanel({
                         {tree ? (
                             <JsonGraphView data={tree} />
                         ) : (
-                            <div className="flex flex-col items-center justify-center h-full gap-4 text-gray-400">
-                                <Graph className="w-12 h-12 opacity-20"  weight="duotone"/>
-                                <p className="text-sm font-medium">Please parse valid JSON to see the tree view</p>
-                            </div>
+                            <EmptyState className="h-full">Enter valid JSON to see the tree view</EmptyState>
                         )}
                     </div>
                 )}
@@ -103,16 +97,16 @@ export function JsonOutputPanel({
                 {activeTab === 'typescript' && (
                     <div className="absolute inset-0 bg-white z-20 flex flex-col rounded-xl border border-gray-200">
                         <div className="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-gray-500 ">Generated TypeScript Interfaces</span>
+                            <span className="text-xs font-semibold text-gray-500 ">Generated TypeScript interfaces</span>
                             <CopyButton
                                 value={typeScript}
                                 size="sm"
                                 variant="ghost"
                                 className="h-11 px-3 text-xs font-semibold text-primary-600 hover:text-primary-700 hover:bg-primary-50"
-                                label="Copy Code"
+                                label="Copy code"
                             />
                         </div>
-                        <pre className="flex-1 overflow-auto p-4 font-mono text-[13px] leading-relaxed text-primary-800 bg-white select-all italic-comments">
+                        <pre className="flex-1 overflow-auto p-4 font-mono text-[13px] leading-relaxed text-primary-800 bg-white select-all">
                             <code>{typeScript}</code>
                         </pre>
                     </div>
@@ -142,18 +136,18 @@ export function JsonOutputPanel({
             {stats && options.json.trim() && result?.isValid && (
                 <div className="panel mt-6 p-4 grid grid-cols-3 gap-4">
                     <div className="text-center">
-                        <p className="text-xs text-gray-400 font-semibold mb-1">Original Size</p>
+                        <p className="text-xs text-gray-400 font-semibold mb-1">Original size</p>
                         <p className="text-sm font-semibold text-ink">{stats.originalSize.toLocaleString()} bytes</p>
                     </div>
                     <div className="text-center border-x border-gray-100">
-                        <p className="text-xs text-gray-400 font-semibold mb-1">New Size</p>
+                        <p className="text-xs text-gray-400 font-semibold mb-1">New size</p>
                         <p className="text-sm font-semibold text-gray-700">{stats.formattedSize.toLocaleString()} bytes</p>
                     </div>
                     <div className="text-center">
                         <p className="text-xs text-gray-400 font-semibold mb-1">Diff</p>
                         <p className={cn(
                             "text-sm font-semibold",
-                            stats.formattedSize > stats.originalSize ? "text-amber-600" : "text-green-600"
+                            stats.formattedSize > stats.originalSize ? "text-amber-600" : "text-success-600"
                         )}>
                             {stats.formattedSize > stats.originalSize ? '+' : ''}
                             {((stats.formattedSize / stats.originalSize - 1) * 100).toFixed(1)}%

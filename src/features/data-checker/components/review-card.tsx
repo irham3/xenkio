@@ -2,6 +2,7 @@
 
 import { Fragment, useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
 import { formatWarning } from '../lib/review';
 import type { DataRow, DataCheckerStats } from '../types';
 import { CheckCircle, XCircle, CaretLeft, CaretRight, SkipForward, Pencil, FloppyDisk, ArrowCounterClockwise, Warning, Clock } from '@phosphor-icons/react/dist/ssr';
@@ -172,13 +173,7 @@ export function ReviewCard({
 
     if (!currentRow) {
         return (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-5">
-                    <CheckCircle className="w-10 h-10 text-emerald-500"  weight="duotone"/>
-                </div>
-                <h3 className="text-xl font-semibold text-ink mb-2">All Done!</h3>
-                <p className="text-sm text-gray-500">You&apos;ve reviewed all items.</p>
-            </div>
+            <EmptyState>All items reviewed</EmptyState>
         );
     }
 
@@ -218,7 +213,7 @@ export function ReviewCard({
                     <div
                         className={cn(
                             "ml-2 flex items-center gap-1.5 px-2 py-1 rounded-xl text-xs font-semibold tabular-nums transition-colors",
-                            (currentRow.timeSpentMs || 0) > 15000 ? "bg-red-50 text-red-600" : "bg-gray-100/80 text-gray-500"
+                            (currentRow.timeSpentMs || 0) > 15000 ? "bg-error-50 text-error-600" : "bg-gray-100/80 text-gray-500"
                         )}
                         title="Time spent on this item"
                     >
@@ -252,16 +247,16 @@ export function ReviewCard({
             {/* The Big Card */}
             <div className={cn(
                 "relative rounded-2xl border-2 transition duration-300 overflow-hidden",
-                currentRow.status === 'valid' && "border-emerald-300 bg-emerald-50/30",
-                currentRow.status === 'invalid' && "border-red-300 bg-red-50/30",
+                currentRow.status === 'valid' && "border-success-500/50 bg-success-50/30",
+                currentRow.status === 'invalid' && "border-error-500/50 bg-error-50/30",
                 currentRow.status === 'unchecked' && "border-gray-200 bg-white",
             )}>
                 {/* Status badge (if already checked) */}
                 {alreadyChecked && (
                     <div className={cn(
                         "absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold",
-                        currentRow.status === 'valid' && "bg-emerald-100 text-emerald-700",
-                        currentRow.status === 'invalid' && "bg-red-100 text-red-700",
+                        currentRow.status === 'valid' && "bg-success-100 text-success-700",
+                        currentRow.status === 'invalid' && "bg-error-50 text-error-600",
                     )}>
                         {currentRow.status === 'valid' ? (
                             <><CheckCircle className="w-3.5 h-3.5"  weight="duotone"/> Valid</>
@@ -298,7 +293,7 @@ export function ReviewCard({
                                     onClick={handleSaveEdit}
                                     className="btn-primary text-sm"
                                 >
-                                    <FloppyDisk className="w-4 h-4"  weight="duotone"/> Save Changes
+                                    <FloppyDisk className="w-4 h-4"  weight="duotone"/> Save changes
                                 </button>
                                 <button
                                     onClick={() => setIsEditingValue(false)}
@@ -343,9 +338,9 @@ export function ReviewCard({
                     )}
 
                     {currentRow.comment && !isEditingValue && (
-                        <div className="mt-4 flex items-start gap-2 px-3 py-2 bg-red-50 border border-red-200/50 rounded-lg">
-                            <XCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0"  weight="duotone"/>
-                            <p className="text-sm text-red-600">{currentRow.comment}</p>
+                        <div className="mt-4 flex items-start gap-2 px-3 py-2 bg-error-50 border border-error-500/30 rounded-lg">
+                            <XCircle className="w-4 h-4 text-error-500 mt-0.5 shrink-0"  weight="duotone"/>
+                            <p className="text-sm text-error-600">{currentRow.comment}</p>
                         </div>
                     )}
                 </div>
@@ -359,13 +354,13 @@ export function ReviewCard({
                                 onClick={handleMarkValid}
                                 className={cn(
                                     "w-full flex items-center justify-center gap-3 py-5 rounded-full text-lg font-semibold transition duration-200 active:scale-[0.98]",
-                                    "bg-emerald-500 hover:bg-emerald-600 text-white shadow-soft hover:shadow-soft",
-                                    "focus-visible:ring-4 focus-visible:ring-emerald-300",
+                                    "bg-success-700 hover:bg-success-700/90 text-white shadow-soft hover:shadow-soft",
+                                    "focus-visible:ring-4 focus-visible:ring-success-500/50",
                                 )}
                             >
                                 <CheckCircle className="w-6 h-6"  weight="duotone"/>
                                 Valid
-                                <kbd className="ml-2 px-2 py-0.5 bg-emerald-600/50 rounded text-xs font-mono opacity-70">Enter / Space</kbd>
+                                <kbd className="ml-2 px-2 py-0.5 bg-success-700/50 rounded text-xs font-mono opacity-70">Enter / Space</kbd>
                             </button>
 
                             {/* Invalid Button */}
@@ -373,13 +368,13 @@ export function ReviewCard({
                                 onClick={() => setIsCommentMode(true)}
                                 className={cn(
                                     "w-full flex items-center justify-center gap-3 py-4 rounded-full text-base font-semibold transition duration-200 active:scale-[0.98]",
-                                    "bg-white hover:bg-red-50 text-red-500 border-2 border-red-200 hover:border-red-300",
-                                    "focus-visible:ring-4 focus-visible:ring-red-200",
+                                    "bg-white hover:bg-error-50 text-error-600 border-2 border-error-500/30 hover:border-error-500/50",
+                                    "focus-visible:ring-4 focus-visible:ring-error-500/30",
                                 )}
                             >
                                 <XCircle className="w-5 h-5"  weight="duotone"/>
                                 Invalid: add comment
-                                <kbd className="ml-1 px-2 py-0.5 bg-red-50 rounded text-xs font-mono">X</kbd>
+                                <kbd className="ml-1 px-2 py-0.5 bg-error-50 rounded text-xs font-mono">X</kbd>
                             </button>
                         </div>
                     ) : (
@@ -394,7 +389,7 @@ export function ReviewCard({
                                     aria-label="Comment"
                                     placeholder="What's wrong with this data? (optional)"
                                     rows={2}
-                                    className="w-full px-4 py-3 text-sm bg-white border-2 border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-300/50 focus:border-red-300 transition resize-none placeholder:text-gray-400"
+                                    className="w-full px-4 py-3 text-sm bg-white border-2 border-error-500/30 rounded-xl outline-none focus:ring-2 focus:ring-error-500/50 focus:border-error-500/50 transition resize-none placeholder:text-gray-400"
                                 />
                             </div>
 
@@ -407,7 +402,7 @@ export function ReviewCard({
                                             playErrorSound();
                                             onMarkInvalid(commentText.trim() ? `${tag}: ${commentText.trim()}` : tag);
                                         }}
-                                        className="min-h-11 px-3 py-1 text-xs font-semibold bg-white border border-red-100 text-red-500 hover:bg-red-500 hover:text-white rounded-full transition"
+                                        className="min-h-11 px-3 py-1 text-xs font-semibold bg-white border border-error-50 text-error-600 hover:bg-error-600 hover:text-white rounded-full transition"
                                     >
                                         + {tag}
                                     </button>
@@ -416,11 +411,11 @@ export function ReviewCard({
                             <div className="flex gap-2">
                                 <button
                                     onClick={handleInvalidSubmit}
-                                    className="flex-1 flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-red-500 hover:bg-red-600 text-white transition duration-200 active:scale-[0.98] shadow-soft"
+                                    className="flex-1 flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-error-600 hover:bg-error-600/90 text-white transition duration-200 active:scale-[0.98] shadow-soft"
                                 >
                                     <XCircle className="w-5 h-5"  weight="duotone"/>
-                                    Mark Invalid
-                                    <kbd className="ml-1 px-2 py-0.5 bg-red-600/50 rounded text-xs font-mono opacity-70">Enter</kbd>
+                                    Mark invalid
+                                    <kbd className="ml-1 px-2 py-0.5 bg-error-600/50 rounded text-xs font-mono opacity-70">Enter</kbd>
                                 </button>
                                 <button
                                     onClick={() => {
@@ -432,9 +427,6 @@ export function ReviewCard({
                                     Cancel
                                 </button>
                             </div>
-                            <p className="text-xs text-gray-400 text-center">
-                                Press <kbd className="px-1 py-0.5 bg-gray-100 border border-gray-200 rounded text-xs font-mono">Enter</kbd> to submit · <kbd className="px-1 py-0.5 bg-gray-100 border border-gray-200 rounded text-xs font-mono">Esc</kbd> to cancel
-                            </p>
                         </div>
                     )}
                 </div>
@@ -446,7 +438,7 @@ export function ReviewCard({
                     <p className="text-xs text-gray-400 text-center flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
                         <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">Enter/Space/V</kbd> Valid</span>
                         <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">X</kbd> Invalid</span>
-                        <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">Ctrl+Shift+Enter</kbd> Valid All</span>
+                        <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">Ctrl+Shift+Enter</kbd> Valid all</span>
                         <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">E</kbd> Edit</span>
                         <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">Ctrl+Z</kbd> Undo</span>
                         <span><kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">←→</kbd> Navigate</span>
@@ -459,7 +451,7 @@ export function ReviewCard({
                 <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col items-center animate-in fade-in slide-in-from-bottom-2 duration-500">
                     <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-gray-400 ">
                         <SkipForward className="w-3.5 h-3.5"  weight="duotone"/>
-                        Next Up
+                        Next up
                     </div>
                     <div className="w-full max-w-md px-4 py-3 bg-gray-50/50 border border-gray-200/50 rounded-xl text-center shadow-sm">
                         <p className="text-sm font-medium text-gray-600 truncate opacity-70">

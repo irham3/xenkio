@@ -54,44 +54,6 @@ export default function CssTrianglePage() {
       <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <CssTriangleClient />
       </section>
-
-      {/* SEO Content */}
-      <section>
-        <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">CSS triangle directions</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Cardinal directions</strong> | Create triangles
-                  pointing up, down, left, or right. Perfect for tooltips, dropdowns, and navigation
-                  arrows.
-                </p>
-                <p>
-                  <strong className="text-ink">Diagonal directions</strong> | Generate corner
-                  triangles pointing top-left, top-right, bottom-left, or bottom-right. Ideal for
-                  decorative corners and ribbon effects.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">How it works</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">The border trick</strong> | CSS triangles use an
-                  element with zero width and height. The visible triangle is formed by a colored
-                  border, while adjacent transparent borders create the shape.
-                </p>
-                <p>
-                  <strong className="text-ink">Instant export</strong> | Copy the generated CSS
-                  code with one click. The live preview updates in real-time as you adjust the
-                  triangle parameters.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

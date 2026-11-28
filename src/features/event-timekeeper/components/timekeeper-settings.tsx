@@ -29,7 +29,7 @@ export function TimekeeperSettings({
 
             {/* Start Time */}
             <div className="space-y-1.5">
-                <label htmlFor="event-start" className="text-xs font-medium text-gray-600">Event Start Time</label>
+                <label htmlFor="event-start" className="text-xs font-medium text-gray-600">Event start time</label>
                 <input
                     id="event-start"
                     type="time"
@@ -42,7 +42,7 @@ export function TimekeeperSettings({
             {/* Summary */}
             <div className="flex gap-4 text-xs text-gray-600">
                 <span>Total: <strong className="text-gray-700">{totalH}h {totalM}m</strong></span>
-                <span>Est. End: <strong className="text-gray-700">{estimatedEnd}</strong></span>
+                <span>Est. end: <strong className="text-gray-700">{estimatedEnd}</strong></span>
             </div>
 
             {/* Auto Advance */}
@@ -69,7 +69,7 @@ export function TimekeeperSettings({
             {/* Warning Thresholds */}
             <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                    <label htmlFor="warning-minutes" className="text-[10px] font-medium text-amber-600">Warning (min)</label>
+                    <label htmlFor="warning-minutes" className="text-xs font-medium text-amber-600">Warning (min)</label>
                     <CommitNumberInput
                         id="warning-minutes"
                         min={1}
@@ -80,14 +80,14 @@ export function TimekeeperSettings({
                     />
                 </div>
                 <div className="space-y-1">
-                    <label htmlFor="critical-minutes" className="text-[10px] font-medium text-red-600">Critical (min)</label>
+                    <label htmlFor="critical-minutes" className="text-xs font-medium text-error-600">Critical (min)</label>
                     <CommitNumberInput
                         id="critical-minutes"
                         min={1}
                         max={10}
                         value={config.criticalThresholdMinutes}
                         onCommit={criticalThresholdMinutes => onChange({ criticalThresholdMinutes })}
-                        className="bg-gray-50 border-gray-200 text-center focus-visible:ring-red-500"
+                        className="bg-gray-50 border-gray-200 text-center focus-visible:ring-error-500"
                     />
                 </div>
             </div>

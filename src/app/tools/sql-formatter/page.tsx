@@ -65,34 +65,11 @@ export default function SqlFormatterPage() {
             {/* Educational Content */}
             <section>
                 <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-                    <div className="grid gap-10 border-t border-gray-200 pt-12 md:grid-cols-2">
-                        <div className="space-y-6">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">What is a SQL Formatter?</h2>
-                            <div className="space-y-4 text-gray-600 leading-relaxed font-medium">
-                                <p>
-                                    A <strong className="text-ink">SQL Formatter</strong> is a developer tool that transforms compact or messy SQL queries into well-structured, readable code with consistent indentation and formatting.
-                                </p>
-                                <p>
-                                    SQL is the standard language for managing relational databases. This tool helps you improve query readability, identify logic errors, and maintain coding standards across your team.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-6">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Key Features</h2>
-                            <div className="grid sm:grid-cols-2 gap-4">
-                                {[
-                                    { title: 'Multiple Dialects', desc: 'MySQL, PostgreSQL, SQLite, SQL Server, and more.' },
-                                    { title: 'Keyword Case', desc: 'UPPERCASE, lowercase, or preserve original case.' },
-                                    { title: 'Custom Indentation', desc: 'Choose 2 spaces, 4 spaces or tabs.' },
-                                    { title: 'One-Click Copy', desc: 'Instantly copy formatted result to clipboard.' }
-                                ].map((f, i) => (
-                                    <div key={i} className="border-t border-gray-200 pt-3">
-                                        <h3 className="font-semibold text-ink mb-1">{f.title}</h3>
-                                        <p className="text-xs text-gray-500 font-medium">{f.desc}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                    <div className="space-y-3 border-t border-gray-200 pt-12 text-sm leading-relaxed text-gray-600 [&>*]:max-w-2xl">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">What formatting does not do</h2>
+                        <p>Formatting changes indentation, line breaks and letter case, not what the query does.</p>
+                        <p>It does not check the query against your database, so a formatted query can still fail to run.</p>
+                        <p>Pick the dialect that matches your database, because other dialects may reject its syntax.</p>
                     </div>
                 </div>
             </section>

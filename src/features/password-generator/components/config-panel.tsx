@@ -116,7 +116,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                     onChange={(e) => updateConfig({ excludeAmbiguous: e.target.checked })}
                                 />
                                 <div className="flex flex-col">
-                                    <span className="text-sm font-medium text-ink group-hover:text-primary-700 transition-colors">Exclude Ambiguous Characters</span>
+                                    <span className="text-sm font-medium text-ink group-hover:text-primary-700 transition-colors">Exclude ambiguous characters</span>
                                     <span className="text-xs text-gray-600">No I, l, 1, O, o, 0, |</span>
                                 </div>
                             </label>
@@ -126,7 +126,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                     <div className="space-y-8">
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <label className="text-sm font-medium text-gray-700">Word Count</label>
+                                <label className="text-sm font-medium text-gray-700">Word count</label>
                                 <span className="text-sm font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">{config.wordCount} words</span>
                             </div>
                             <input
@@ -183,7 +183,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                         onChange={(e) => updateConfig({ capitalize: e.target.checked })}
                                         className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500"
                                     />
-                                    <span className="font-medium text-sm">Capitalize Words</span>
+                                    <span className="font-medium text-sm">Capitalize words</span>
                                 </label>
                             </div>
                         </div>

@@ -37,7 +37,7 @@ export function PdfUploader({ isDragActive, isLoading, getRootProps, getInputPro
                             {isDragActive ? "Drop your PDF here" : "Select PDF file"}
                         </p>
                         <p className="text-gray-600">
-                            or drag and drop PDF file here to split
+                            or drag and drop one PDF here
                         </p>
                     </div>
                     <Button size="lg" type="button">

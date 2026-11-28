@@ -77,54 +77,22 @@ export default function TextSorterPage() {
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Powerful Sorting Modes</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Alphabetical (A → Z / Z → A)</strong> | Classic lexicographic
-                  sorting with optional case sensitivity and locale-aware comparison for accented characters.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Natural Order</strong> | Sorts strings with embedded numbers the
-                  way humans expect — <code>item2</code> comes before <code>item10</code> — ideal for filenames,
-                  version numbers, and mixed content.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Numeric</strong> | Parses each line as a number (ignoring
-                  surrounding text) to sort purely by value, ascending or descending.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">By Length</strong> | Order entries by character count — shortest
-                  or longest first — great for finding outliers in a list.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Reverse & Shuffle</strong> | Flip the current order instantly, or
-                  generate a random arrangement with the unbiased Fisher–Yates shuffle.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Sorting rules</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li><strong className="font-semibold text-ink">Natural order</strong> compares embedded numbers by value, so item2 comes before item10.</li>
+                <li><strong className="font-semibold text-ink">Numeric</strong> sorts by the first number in each entry, reading commas as thousands separators.</li>
+                <li>Entries without a number go last in both directions.</li>
+                <li><strong className="font-semibold text-ink">Length</strong> counts visible characters, so one emoji counts once, and ties are sorted alphabetically.</li>
+              </ul>
             </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Smart Preprocessing</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Flexible Separators</strong> | Work with newline-delimited lists,
-                  CSV rows, semicolon-separated values, tab-separated data, pipe-delimited logs, or plain space-split
-                  tokens — output uses the same separator you picked.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Remove Duplicates</strong> | Deduplicate entries before sorting,
-                  with optional case-insensitive matching so <code>Hello</code> and <code>hello</code> collapse into
-                  one.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Trim & Clean</strong> | Automatically strip leading/trailing
-                  whitespace and drop empty items so copy-pasted lists sort cleanly without manual cleanup.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">100% Private</strong> | Everything runs in your browser. No
-                  uploads, no tracking, and no server ever sees your data — works offline once loaded.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Separators and cleanup</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>Output uses the separator you picked.</li>
+                <li><strong className="font-semibold text-ink">Remove duplicates</strong> runs before sorting and ignores letter case unless Case sensitive is on.</li>
+                <li>A single newline at the end of the input does not count as an extra entry.</li>
+              </ul>
             </div>
           </div>
         </div>

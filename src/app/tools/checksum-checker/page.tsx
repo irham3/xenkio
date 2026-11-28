@@ -75,42 +75,29 @@ export default function ChecksumCheckerPage() {
                 <ChecksumCheckerClient />
             </section>
 
-            {/* SEO Content */}
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="grid lg:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">Why Verify File Checksums?</h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">Detect tampering</strong> — A checksum mismatch
-                                    means the file was modified after the hash was published, either by corruption,
-                                    a man-in-the-middle attack, or a fake mirror.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">Confirm integrity</strong> — Software
-                                    developers publish checksums alongside downloads so you can confirm the installer
-                                    you received is byte-for-byte identical to what they shipped.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-semibold text-ink">Which Algorithm Should I Use?</h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-ink">SHA-256</strong> — Best choice for modern
-                                    software verification. Used by Linux distributions, Python, and most open-source
-                                    projects.
-                                </p>
-                                <p>
-                                    <strong className="text-ink">MD5 / CRC32</strong> — Faster but not
-                                    collision-resistant. Fine for detecting accidental corruption, not for security.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">What a mismatch means</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>The file differs from the one the hash was published for, through corruption or tampering.</li>
+              </ul>
+            </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Which algorithm to use</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>
+                  <strong className="font-semibold text-ink">SHA-256</strong> is the usual choice for verifying software downloads.
+                </li>
+                <li>
+                  <strong className="font-semibold text-ink">MD5 and CRC32</strong> catch accidental corruption but do not protect against tampering.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
         </div>
     );
 }

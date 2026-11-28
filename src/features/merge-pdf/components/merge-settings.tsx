@@ -76,7 +76,6 @@ export function MergeSettings({
                             />
                             <div>
                                 <p className="font-medium text-sm text-ink">Keep original</p>
-                                <p className="text-xs text-gray-600">Preserve original dimensions</p>
                             </div>
                         </label>
                         <label className={cn(
@@ -95,7 +94,7 @@ export function MergeSettings({
                             />
                             <div>
                                 <p className="font-medium text-sm text-ink">Standardize</p>
-                                <p className="text-xs text-gray-600">Fit every page onto the same portrait sheet</p>
+                                <p className="text-xs text-gray-600">Fit every page onto one portrait size</p>
                             </div>
                         </label>
                     </div>
@@ -129,8 +128,8 @@ export function MergeSettings({
             </div>
 
             {error && (
-                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-100">
-                    <p className="text-sm text-red-600">{error}</p>
+                <div role="alert" className="p-3 rounded-xl bg-error-50 border border-red-100">
+                    <p className="text-sm text-error-600">{error}</p>
                 </div>
             )}
 
@@ -167,13 +166,8 @@ export function MergeSettings({
 
             <div className="space-y-2 border-t border-gray-200 pt-4">
                 <p className="text-xs text-gray-600 leading-relaxed">
-                    <span className="font-semibold text-gray-600">Tips:</span>
+                    Form fields keep their values but may not stay editable
                 </p>
-                <ul className="text-xs text-gray-600 space-y-1 list-disc list-inside">
-                    <li>Drag cards to reorder</li>
-                    <li>Click rotate button to rotate pages</li>
-                    <li>Form fields keep their values but may not stay editable</li>
-                </ul>
             </div>
         </div>
     )

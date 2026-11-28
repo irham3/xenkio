@@ -58,33 +58,14 @@ export default function DuplicateRemoverPage() {
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Text Deduplication</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Case Sensitive</strong> | Control whether uppercase
-                  and lowercase variations are treated as duplicates or unique lines.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Trim Whitespace</strong> | Strip leading and trailing spaces from every line, so
-                  lines that differ only in spacing count as duplicates. The first occurrence keeps its place.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Advanced Options</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="font-semibold text-ink">Empty Line Removal</strong> | Strip out blank lines
-                  from your output for cleaner, more compact results.
-                </p>
-                <p>
-                  <strong className="font-semibold text-ink">Sort Output</strong> | Alphabetically sort the
-                  unique lines for easy scanning and organized output.
-                </p>
-              </div>
-            </div>
+          <div className="max-w-2xl space-y-3 text-sm text-gray-600 leading-relaxed">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">How lines are matched</h2>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>The first occurrence keeps its place unless Sort output is on.</li>
+              <li>Trim whitespace removes leading and trailing spaces, so lines differing only there match.</li>
+              <li>With Case sensitive off, lines differing only in letter case match.</li>
+              <li>Sort output orders numbers by value, so 2 comes before 10.</li>
+            </ul>
           </div>
         </div>
       </section>

@@ -96,7 +96,7 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
             >
                 <UploadSimple className="w-3.5 h-3.5"  weight="duotone"/>
-                Import File
+                Import file
             </button>
             <button
                 onClick={() => setIsPasteModalOpen(true)}
@@ -113,7 +113,7 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
                 <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
                 Export
             </button>
-            <div className="flex items-center gap-1 text-[10px] text-gray-300">
+            <div className="flex items-center gap-1 text-xs text-gray-600">
                 <FileXls className="w-3 h-3"  weight="duotone"/>
                 CSV, Excel, JSON
             </div>

@@ -10,39 +10,39 @@ export const SCHEMA_TYPES: SchemaTypeOption[] = [
     {
         value: 'organization',
         label: 'Organization',
-        description: 'Company, startup, agency, or other organization.',
+        description: 'Company, agency or other group',
     },
     {
         value: 'website',
         label: 'Website',
-        description: 'Site name and URL, with optional search action.',
+        description: 'Site name, URL and search action',
     },
     {
         value: 'article',
         label: 'Article',
-        description: 'Blog post, news article, or editorial content.',
+        description: 'Blog post or news story',
     },
     {
         value: 'faq',
         label: 'FAQ',
-        description: 'Frequently asked questions with answers.',
+        description: 'Questions with answers',
     },
 ];
 
 export const PRESETS: SchemaPreset[] = [
     {
-        label: 'Business Profile',
-        description: 'Organization schema for your company homepage.',
+        label: 'Business profile',
+        description: 'Organization, for a homepage',
         schemaType: 'organization',
     },
     {
-        label: 'Blog Article',
-        description: 'Article schema with author and publish date fields.',
+        label: 'Blog article',
+        description: 'Article with author and dates',
         schemaType: 'article',
     },
     {
-        label: 'Help Center FAQ',
-        description: 'FAQ schema for support or product pages.',
+        label: 'Help center FAQ',
+        description: 'FAQ, for support pages',
         schemaType: 'faq',
     },
 ];

@@ -55,31 +55,16 @@ export default function Base64EncoderPage() {
         <Base64EncoderClient />
       </section>
 
-      {/* SEO Content */}
-      <section className="border-t border-gray-200">
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">What is Base64?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Base64</strong> is a binary-to-text encoding scheme that represents binary data in an ASCII string format. It&apos;s commonly used to encode data for transmission over text-based protocols.
-                </p>
-                <p>
-                  Base64 encoding is often used for embedding images in HTML/CSS, encoding email attachments, storing complex data in JSON, and transmitting binary data over APIs.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-ink">How to Use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-ink">Encode</strong> | Enter any text in the input field and get the Base64 encoded version instantly. Supports full UTF-8 characters including emojis.
-                </p>
-                <p>
-                  <strong className="text-ink">Decode</strong> | Paste a Base64 string to convert it back to the original text. Invalid Base64 strings will show an error message.
-                </p>
-              </div>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">About Base64</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>Base64 writes binary data as ASCII text for HTML, CSS, JSON, email and APIs.</li>
+                <li>It is an encoding, not encryption, so anyone can decode it.</li>
+                <li>Text is encoded as UTF-8, including emoji.</li>
+              </ul>
             </div>
           </div>
         </div>

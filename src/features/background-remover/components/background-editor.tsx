@@ -584,7 +584,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                         <label className="shrink-0 w-24 h-24 rounded-lg border-2 border-dashed border-white/20 hover:border-white/50 flex flex-col items-center justify-center cursor-pointer text-white/50 hover:text-white bg-white/5 hover:bg-white/10 transition-colors">
                                             <input type="file" accept="image/*" className="hidden" onChange={handleBgUpload} />
                                             <UploadSimple className="w-6 h-6 mb-2"  weight="duotone"/>
-                                            <span className="text-[10px]">UploadSimple</span>
+                                            <span className="text-[10px]">Upload</span>
                                         </label>
 
                                         {IMAGE_TEMPLATES.map(img => (

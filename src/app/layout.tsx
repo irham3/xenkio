@@ -27,9 +27,9 @@ export const metadata: Metadata = {
     // Relative URLs resolve against each route, so every page points at itself.
     url: "./",
     siteName: "Xenkio",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Xenkio: your files stay on your device", type: "image/jpeg" }],
+    images: [{ url: "/og-image.jpg?v=2", width: 1200, height: 630, alt: "Xenkio: your files stay on your device", type: "image/jpeg" }],
   },
-  twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
+  twitter: { card: "summary_large_image", images: ["/og-image.jpg?v=2"] },
   robots: { index: true, follow: true },
   alternates: { canonical: "./" },
   applicationName: "Xenkio",

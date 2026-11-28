@@ -14,6 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/irham3/xenkio/actions/workflows/ci.yml"><img src="https://github.com/irham3/xenkio/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/irham3/xenkio/releases/latest"><img src="https://img.shields.io/github/v/release/irham3/xenkio" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
 </p>
 

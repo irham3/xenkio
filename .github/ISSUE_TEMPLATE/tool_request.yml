@@ -1,0 +1,23 @@
+name: Tool or feature request
+description: Suggest a new tool or an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the tool or change do?
+    validations:
+      required: true
+  - type: dropdown
+    id: local
+    attributes:
+      label: Can it run entirely in the browser?
+      options: ["Yes", "No, it needs an outside service", "Not sure"]
+    validations:
+      required: true

@@ -178,26 +178,25 @@ export function useVideoCompressor() {
             const targetAudioKbps = settings.audioMode === 'compress' ? settings.audioBitrate : 0
             const targetKbps = Math.max(50, Math.round((originalKbps * settings.ratio) - targetAudioKbps))
 
-            let blob = await runEncode(
-                ffmpeg, file, targetKbps, settings.resolution,
-                settings.audioMode, settings.audioBitrate,
-            )
+            let { audioMode, audioBitrate } = settings
+            let blob = await runEncode(ffmpeg, file, targetKbps, settings.resolution, audioMode, audioBitrate)
 
             // Audio stream may not fit in MP4 when copied; retry with AAC
-            if (!blob && settings.audioMode === 'copy') {
+            if (!blob && audioMode === 'copy') {
+                audioMode = 'compress'
+                audioBitrate = 96
                 setProgress(0)
-                blob = await runEncode(ffmpeg, file, targetKbps, settings.resolution, 'compress', 96)
+                blob = await runEncode(ffmpeg, file, targetKbps, settings.resolution, audioMode, audioBitrate)
             }
 
             if (!blob) {
                 throw new Error('Compression failed. The video format may not be supported, try a different file.')
             }
 
-            // Still larger than the source: retry with lower resolution, lower bitrate and no audio
+            // Still not smaller: retry at a lower bitrate, keeping the chosen resolution and audio
             if (blob.size >= file.size) {
                 setProgress(0)
-                const lowerRes = settings.resolution === 'original' ? '480' : settings.resolution
-                blob = await runEncode(ffmpeg, file, Math.round(targetKbps * 0.4), lowerRes, 'remove', 0)
+                blob = await runEncode(ffmpeg, file, Math.round(targetKbps * 0.4), settings.resolution, audioMode, audioBitrate)
                 if (!blob) throw new Error('Compression failed on retry.')
             }
 

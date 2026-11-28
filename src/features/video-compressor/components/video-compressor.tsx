@@ -82,7 +82,9 @@ export function VideoCompressor() {
             const res = await compressVideo(file.file, settings)
             setResult(res)
             const pctSaved = Math.round(((file.size - res.size) / file.size) * 100)
-            if (pctSaved > 0) {
+            if (res.size >= file.size) {
+                toast.warning('The output is not smaller than your original.')
+            } else if (pctSaved > 0) {
                 toast.success(`Compressed! ${pctSaved}% smaller in ${formatTime(res.timeTaken)}`)
             } else {
                 toast.info('Compression complete.')
@@ -126,6 +128,7 @@ export function VideoCompressor() {
 
     // Compute stats
     const savedPct = result && file ? Math.round(((file.size - result.size) / file.size) * 100) : 0
+    const isNotSmaller = !!result && !!file && result.size >= file.size
 
     // Estimated target size for display
     const estimatedSize = file ? file.size * settings.ratio : 0
@@ -412,7 +415,7 @@ export function VideoCompressor() {
                         <div className="text-center p-4 rounded-xl bg-green-50 border border-green-100">
                             <p className="text-sm text-gray-600">Saved</p>
                             <p className="text-lg font-semibold text-green-600 mt-1">
-                                {savedPct > 0 ? `${savedPct}%` : '<1%'}
+                                {isNotSmaller ? 'Nothing' : savedPct > 0 ? `${savedPct}%` : '<1%'}
                             </p>
                         </div>
                     </div>

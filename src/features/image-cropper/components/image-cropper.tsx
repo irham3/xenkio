@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import ReactCrop, {
     centerCrop,
     makeAspectCrop,
+    convertToPixelCrop,
     Crop,
     PixelCrop,
 } from 'react-image-crop';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, type FileRejection } from 'react-dropzone';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,7 +22,13 @@ import {
 import { Label } from '@/components/ui/label';
 import { ArrowClockwise, DownloadSimple, UploadSimple, Trash, Crop as CropIcon, MagnifyingGlassPlus, Monitor, DeviceMobile, Square, Sliders, Plus } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { canvasPreview, downloadCrop } from '../lib/crop-utils';
+import { canvasPreview, downloadCrop, rotateQuarter } from '../lib/crop-utils';
+
+const OUTPUT_EXT: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+};
 import { cn } from '@/lib/utils';
 import 'react-image-crop/dist/ReactCrop.css';
 
@@ -46,15 +54,15 @@ function centerAspectCrop(
 }
 
 const ASPECTS = [
-    { value: 0, label: 'Free / Custom', icon: CropIcon },
+    { value: 0, label: 'Free / custom', icon: CropIcon },
     { value: 1, label: 'Square (1:1)', icon: Square },
-    { value: 4 / 5, label: 'Instagram Portrait (4:5)', icon: DeviceMobile },
-    { value: 1.91 / 1, label: 'Instagram Landscape (1.91:1)', icon: Monitor },
+    { value: 4 / 5, label: 'Instagram portrait (4:5)', icon: DeviceMobile },
+    { value: 1.91 / 1, label: 'Instagram landscape (1.91:1)', icon: Monitor },
     { value: 16 / 9, label: 'Landscape (16:9)', icon: Monitor },
     { value: 4 / 3, label: 'Standard (4:3)', icon: Monitor },
     { value: 9 / 16, label: 'Portrait (9:16)', icon: DeviceMobile },
     { value: 3 / 4, label: 'Portrait (3:4)', icon: DeviceMobile },
-    { value: 2 / 1, label: 'Twitter Header (2:1)', icon: Monitor },
+    { value: 2 / 1, label: 'Twitter header (2:1)', icon: Monitor },
 ];
 
 export default function ImageCropper() {
@@ -69,51 +77,57 @@ export default function ImageCropper() {
     const [rotate, setRotate] = useState(0);
     const [aspect, setAspect] = useState<number | undefined>(undefined);
     const [fileName, setFileName] = useState('cropped-image');
+    const [mimeType, setMimeType] = useState('image/png');
+    // natural / displayed size, to report the real output dimensions
+    const [pixelScale, setPixelScale] = useState({ x: 1, y: 1 });
+    const [isRotating, setIsRotating] = useState(false);
+
+    // Revoke the object URL when it is replaced or on unmount
+    useEffect(() => {
+        if (!imgSrc) return;
+        return () => URL.revokeObjectURL(imgSrc);
+    }, [imgSrc]);
 
     const onSelectFile = (file: File) => {
-        if (!file) return;
-
         setFileName(file.name.replace(/\.[^/.]+$/, ""));
-
-        const reader = new FileReader();
-        reader.addEventListener('load', () => {
-            const imageElement = new Image();
-            const imageUrl = reader.result?.toString() || '';
-            imageElement.src = imageUrl;
-
-            imageElement.addEventListener('load', (e) => {
-                if (aspect) {
-                    const { naturalWidth: width, naturalHeight: height } = e.currentTarget as HTMLImageElement;
-                    const crop = centerAspectCrop(width, height, aspect);
-                    setCrop(crop);
-                }
-            });
-
-            setImgSrc(imageUrl);
-            setScale(1);
-            setRotate(0);
-        });
-        reader.readAsDataURL(file);
+        setMimeType(OUTPUT_EXT[file.type] ? file.type : 'image/png');
+        setCrop(undefined);
+        setCompletedCrop(undefined);
+        setScale(1);
+        setRotate(0);
+        setImgSrc(URL.createObjectURL(file));
     };
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop: (acceptedFiles) => {
-            if (acceptedFiles?.[0]) {
+        onDrop: (acceptedFiles: File[], rejected: FileRejection[]) => {
+            if (acceptedFiles[0]) {
                 onSelectFile(acceptedFiles[0]);
+            } else if (rejected.length > 0) {
+                toast.error('Please choose a PNG, JPG or WebP image');
             }
         },
         accept: {
-            'image/*': ['.png', '.jpg', '.jpeg', '.webp']
+            'image/png': ['.png'],
+            'image/jpeg': ['.jpg', '.jpeg'],
+            'image/webp': ['.webp'],
         },
         multiple: false
     });
 
-    // Handle Image Load
+    // Apply a crop and mark it complete so the preview and download work without a drag
+    const applyCrop = (next: Crop, width: number, height: number) => {
+        setCrop(next);
+        setCompletedCrop(convertToPixelCrop(next, width, height));
+    };
+
     function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
-        if (aspect) {
-            const { width, height } = e.currentTarget;
-            setCrop(centerAspectCrop(width, height, aspect));
-        }
+        const { width, height, naturalWidth, naturalHeight } = e.currentTarget;
+        setPixelScale({ x: naturalWidth / width, y: naturalHeight / height });
+        applyCrop(
+            aspect ? centerAspectCrop(width, height, aspect) : { unit: '%', x: 5, y: 5, width: 90, height: 90 },
+            width,
+            height,
+        );
     }
 
     // Effect for updating preview canvas
@@ -145,15 +159,35 @@ export default function ImageCropper() {
             await downloadCrop(
                 imgRef.current,
                 completedCrop,
-                `${fileName}-cropped.png`,
+                `${fileName}-cropped.${OUTPUT_EXT[mimeType]}`,
+                mimeType,
                 scale,
                 rotate,
-                0.9 // Default quality
             );
-            toast.success('Image downloaded successfully!');
+            toast.success('Image downloaded');
         } catch (e) {
             console.error(e);
             toast.error('Error downloading crop');
+        }
+    };
+
+    const handleQuarterTurn = async (direction: 1 | -1) => {
+        const image = imgRef.current;
+        if (!image) return;
+
+        setIsRotating(true);
+        try {
+            const blob = await rotateQuarter(image, direction);
+            // The editor may have been reset while the canvas was encoding.
+            if (imgRef.current !== image) return;
+            setCrop(undefined);
+            setCompletedCrop(undefined);
+            setImgSrc(URL.createObjectURL(blob));
+        } catch (e) {
+            console.error(e);
+            toast.error('Could not rotate this image');
+        } finally {
+            setIsRotating(false);
         }
     };
 
@@ -165,7 +199,7 @@ export default function ImageCropper() {
             setAspect(val);
             if (imgRef.current) {
                 const { width, height } = imgRef.current;
-                setCrop(centerAspectCrop(width, height, val));
+                applyCrop(centerAspectCrop(width, height, val), width, height);
             }
         }
     };
@@ -181,38 +215,28 @@ export default function ImageCropper() {
 
     if (!imgSrc) {
         return (
-            <div className="w-full max-w-4xl mx-auto">
+            <div className="w-full max-w-3xl mx-auto">
                 <div
                     {...getRootProps()}
                     className={cn(
-                        "relative border-2 border-dashed rounded-2xl p-16 transition-all duration-300 cursor-pointer",
-                        isDragActive
-                            ? "border-primary-500 bg-primary-50"
-                            : "border-gray-300 hover:border-primary-400 hover:bg-gray-50"
+                        "dropzone cursor-pointer p-8 sm:p-16",
+                        isDragActive && "border-primary bg-primary-50"
                     )}
                 >
                     <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center text-center space-y-6">
-                        <div className={cn(
-                            "w-20 h-20 rounded-2xl flex items-center justify-center transition-all",
-                            isDragActive ? "bg-primary-100" : "bg-gray-100"
-                        )}>
-                            <UploadSimple className={cn(
-                                "w-10 h-10 transition-colors",
-                                isDragActive ? "text-primary-600" : "text-gray-400"
-                            )}  weight="duotone"/>
-                        </div>
+                    <div className="flex flex-col items-center justify-center gap-4 text-center">
+                        <UploadSimple className="h-8 w-8 text-primary" weight="duotone" />
                         <div className="space-y-2">
-                            <p className="text-xl font-semibold text-gray-900">
+                            <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? "Drop your image here" : "Select an image to crop"}
                             </p>
-                            <p className="text-gray-500">
-                                or drag and drop image file here
+                            <p className="text-gray-600">
+                                PNG, JPG or WebP
                             </p>
                         </div>
-                        <Button size="lg" className="mt-4 pointer-events-none">
+                        <Button size="lg" className="pointer-events-none">
                             <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
-                            Select Image
+                            Select image
                         </Button>
                     </div>
                 </div>
@@ -221,13 +245,13 @@ export default function ImageCropper() {
     }
 
     return (
-        <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-4">
             {/* Editor Area */}
-            <div className="lg:col-span-3 space-y-4">
+            <div className="min-w-0 lg:col-span-3 space-y-4">
                 <div
-                    className="relative min-h-[500px] bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl flex items-center justify-center overflow-hidden"
+                    className="relative min-h-80 lg:min-h-125 bg-ink rounded-2xl flex items-center justify-center overflow-hidden"
                 >
-                    <div className="relative w-full h-full p-8 flex items-center justify-center">
+                    <div className="relative w-full h-full p-4 sm:p-8 flex items-center justify-center">
                         <ReactCrop
                             crop={crop}
                             onChange={(_, percentCrop) => setCrop(percentCrop)}
@@ -235,14 +259,18 @@ export default function ImageCropper() {
                             aspect={aspect}
                             className="max-h-[600px]"
                         >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
+                            {/* width/height are required by next/image; w-auto h-auto keeps the natural size */}
+                            <Image
                                 ref={imgRef}
-                                alt="Crop me"
+                                alt={`${fileName} (crop area)`}
                                 src={imgSrc}
+                                width={0}
+                                height={0}
+                                unoptimized
+                                loading="eager"
                                 style={{ transform: `scale(${scale}) rotate(${rotate}deg)` }}
                                 onLoad={onImageLoad}
-                                className="max-w-full max-h-[600px] object-contain shadow-lg rounded-sm"
+                                className="w-auto h-auto max-w-full max-h-[600px] object-contain shadow-medium rounded-sm"
                             />
                         </ReactCrop>
                     </div>
@@ -250,18 +278,19 @@ export default function ImageCropper() {
             </div>
 
             {/* Sidebar Controls */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-5 sticky top-6 h-fit lg:col-span-1">
-                <div className="flex items-center gap-2 pb-4 border-b border-gray-100">
+            <div className="panel p-5 space-y-5 h-fit lg:col-span-1 lg:sticky lg:top-24">
+                <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
                     <Sliders className="w-5 h-5 text-primary-600"  weight="duotone"/>
-                    <h2 className="font-semibold">Gear</h2>
+                    <h2 className="font-semibold text-ink">Settings</h2>
 
                     {imgSrc && (
                         <Button
                             variant="ghost"
                             size="icon"
                             onClick={reset}
-                            className="ml-auto h-6 w-6 text-gray-400 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                            className="ml-auto h-11 w-11 text-gray-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                             title="Reset all"
+                            aria-label="Remove image and reset"
                         >
                             <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                         </Button>
@@ -271,8 +300,8 @@ export default function ImageCropper() {
                 {/* PREVIEW CARD */}
                 {!!completedCrop && (
                     <div className="space-y-2">
-                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Preview</Label>
-                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-100 flex flex-col items-center justify-center space-y-2">
+                        <Label className="text-xs font-semibold text-gray-600">Preview</Label>
+                        <div className="bg-washi rounded-xl p-4 flex flex-col items-center justify-center space-y-2">
                             <canvas
                                 ref={previewCanvasRef}
                                 className="border border-gray-200 border-dashed rounded-lg object-contain max-h-[150px] max-w-full bg-[url('/transparent-grid.svg')]"
@@ -280,9 +309,12 @@ export default function ImageCropper() {
                                     width: completedCrop?.width ? Math.round(completedCrop.width) : 'auto',
                                     height: completedCrop?.height ? Math.round(completedCrop.height) : 'auto',
                                 }}
+                                aria-label="Crop preview"
                             />
-                            <p className="text-[10px] text-gray-400 font-mono">
-                                {completedCrop ? `${Math.round(completedCrop.width)} x ${Math.round(completedCrop.height)} px` : ''}
+                            <p className="text-xs text-gray-600 font-mono">
+                                {completedCrop
+                                    ? `${Math.floor(completedCrop.width * pixelScale.x)} x ${Math.floor(completedCrop.height * pixelScale.y)} px`
+                                    : ''}
                             </p>
                         </div>
                     </div>
@@ -291,9 +323,9 @@ export default function ImageCropper() {
                 <div className="space-y-4">
                     {/* Aspect Ratio */}
                     <div className="space-y-2">
-                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Aspect Ratio</Label>
+                        <Label htmlFor="crop-aspect" className="text-xs font-semibold text-gray-600">Aspect ratio</Label>
                         <Select value={aspect?.toString() || "0"} onValueChange={handleAspectChange}>
-                            <SelectTrigger className="w-full cursor-pointer bg-gray-50/50 border-gray-200">
+                            <SelectTrigger id="crop-aspect" className="w-full cursor-pointer">
                                 <SelectValue placeholder="Select ratio" />
                             </SelectTrigger>
                             <SelectContent>
@@ -312,11 +344,11 @@ export default function ImageCropper() {
                     {/* Zoom / Scale */}
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Zoom</Label>
-                            <span className="text-[10px] text-gray-500 font-mono bg-gray-100 px-1.5 py-0.5 rounded">{scale.toFixed(1)}x</span>
+                            <Label className="text-xs font-semibold text-gray-600">Zoom</Label>
+                            <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{scale.toFixed(1)}x</span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <MagnifyingGlassPlus className="w-4 h-4 text-gray-400"  weight="duotone"/>
+                            <MagnifyingGlassPlus className="w-4 h-4 text-gray-500"  weight="duotone"/>
                             <Slider
                                 value={[scale]}
                                 min={0.1}
@@ -331,38 +363,38 @@ export default function ImageCropper() {
                     {/* Rotate */}
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Rotation</Label>
-                            <span className="text-[10px] text-gray-500 font-mono bg-gray-100 px-1.5 py-0.5 rounded">{rotate}°</span>
+                            <Label className="text-xs font-semibold text-gray-600">Straighten</Label>
+                            <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">{rotate}°</span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <ArrowClockwise className="w-4 h-4 text-gray-400"  weight="duotone"/>
+                            <ArrowClockwise className="w-4 h-4 text-gray-500"  weight="duotone"/>
                             <Slider
                                 value={[rotate]}
-                                min={-180}
-                                max={180}
+                                min={-45}
+                                max={45}
                                 step={1}
                                 onValueChange={(vals) => setRotate(vals[0])}
                                 className="cursor-pointer"
                             />
                         </div>
                         <div className="flex gap-2 justify-between pt-1">
-                            <Button variant="outline" size="sm" onClick={() => setRotate((r) => r - 90)} className="flex-1 h-7 text-[10px] cursor-pointer">-90°</Button>
-                            <Button variant="outline" size="sm" onClick={() => setRotate(0)} className="flex-1 h-7 text-[10px] cursor-pointer">0°</Button>
-                            <Button variant="outline" size="sm" onClick={() => setRotate((r) => r + 90)} className="flex-1 h-7 text-[10px] cursor-pointer">+90°</Button>
+                            <Button variant="outline" size="sm" onClick={() => handleQuarterTurn(-1)} disabled={isRotating} className="flex-1 font-mono cursor-pointer">-90°</Button>
+                            <Button variant="outline" size="sm" onClick={() => setRotate(0)} className="flex-1 font-mono cursor-pointer">0°</Button>
+                            <Button variant="outline" size="sm" onClick={() => handleQuarterTurn(1)} disabled={isRotating} className="flex-1 font-mono cursor-pointer">+90°</Button>
                         </div>
                     </div>
                 </div>
 
                 {/* Download */}
-                <div className="pt-4 border-t border-gray-100">
+                <div className="pt-4 border-t border-gray-200">
                     <Button
                         onClick={handleDownload}
                         size="lg"
                         disabled={!completedCrop || !imgSrc}
-                        className="w-full h-12 bg-linear-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-lg shadow-primary-500/25 cursor-pointer disabled:opacity-50"
+                        className="w-full cursor-pointer"
                     >
                         <DownloadSimple className="w-5 h-5 mr-2"  weight="duotone"/>
-                        Download Crop
+                        Download crop
                     </Button>
                 </div>
             </div>

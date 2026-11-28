@@ -1,184 +1,199 @@
-import { VerificationRow, VerificationState } from '../types';
+// Comparison engine. Keep free of runtime imports so data-utils.check.mjs can load it directly.
+import type { AuditEntry, ColumnMapping, CompareOptions, MatchType, Project, VerificationRow } from '../types';
 
-export function parsePastedData(text: string): { headers: string[], rows: Record<string, string>[], error?: string } {
-    text = text.trim();
-    if (!text) return { headers: [], rows: [] };
+const MAX_FUZZY_LENGTH = 1000;
+const FUZZY_THRESHOLD = 0.75;
 
-    // Support mix of tab, comma, semicolon
-    const lines = text.split(/\r?\n/);
-    if (lines.length < 1) return { headers: [], rows: [], error: 'Data must include at least one row.' };
+export function normalizeValue(value: string, { caseSensitive, ignoreWhitespace }: CompareOptions): string {
+    const unified = value.normalize('NFC');
+    const spaced = ignoreWhitespace ? unified.replace(/\s+/g, ' ').trim() : unified;
+    return caseSensitive ? spaced : spaced.toLowerCase();
+}
 
-    const firstLine = lines[0];
-    const delimiter = firstLine.includes('\t') ? '\t' : (firstLine.includes(',') ? ',' : (firstLine.includes(';') ? ';' : '\t'));
+const lettersAndDigits = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
-    const headers = firstLine.split(delimiter).map(h => h.trim().replace(/^"|"$/g, '')).filter(h => h);
-    if (headers.length === 0) return { headers: [], rows: [], error: 'No valid headers found.' };
-
-    const rows: Record<string, string>[] = [];
-
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i];
-        if (!line.trim()) continue;
-
-        // Handle basic quoted-csv values if needed, but for excel copy-paste split is fine
-        const values = line.split(delimiter);
-        const rowData: Record<string, string> = {};
-
-        let hasData = false;
-        headers.forEach((header, index) => {
-            let val = values[index] ? values[index].trim() : '';
-            val = val.replace(/^"|"$/g, '').replace(/""/g, '"'); // Unquote
-            rowData[header] = val;
-            if (val) hasData = true;
-        });
-
-        if (hasData) {
-            rows.push(rowData);
+export function similarity(a: string, b: string): number {
+    const longest = Math.max(a.length, b.length);
+    if (longest === 0) return 1;
+    if (longest > MAX_FUZZY_LENGTH) return a === b ? 1 : 0;
+    let previous = Array.from({ length: a.length + 1 }, (_, i) => i);
+    for (let j = 1; j <= b.length; j++) {
+        const current = [j];
+        for (let i = 1; i <= a.length; i++) {
+            current[i] = Math.min(current[i - 1] + 1, previous[i] + 1, previous[i - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
         }
+        previous = current;
     }
-
-    return { headers, rows };
+    return (longest - previous[a.length]) / longest;
 }
 
-function exactMatch(s1: string, s2: string): boolean {
-    return s1.toLowerCase() === s2.toLowerCase();
+function isPartialMatch(source: string, target: string, matchType: MatchType): boolean {
+    if (matchType === 'contains') {
+        const a = lettersAndDigits(source);
+        const b = lettersAndDigits(target);
+        return a !== '' && b !== '' && (a.includes(b) || b.includes(a));
+    }
+    if (matchType === 'fuzzy') return similarity(source.toLowerCase(), target.toLowerCase()) >= FUZZY_THRESHOLD;
+    return false;
 }
 
-function containsMatch(sTarget: string, sSource: string): boolean {
-    if (!sTarget) return false;
-    const cleanT = sTarget.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const cleanS = sSource.toLowerCase().replace(/[^a-z0-9]/g, '');
-    return cleanS.includes(cleanT) || cleanT.includes(cleanS);
-}
+export function compareData(project: Project): VerificationRow[] {
+    const { targetRows, sources, columnMappings, checkDuplicates, duplicateKey, targetHeaders } = project;
+    const normalize = (value: string | undefined) => normalizeValue(value ?? '', project);
+    const labelColumn = targetHeaders.includes(duplicateKey) ? duplicateKey : targetHeaders[0];
 
-function calculateSimilarity(str1: string, str2: string): number {
-    const s1 = str1.toLowerCase();
-    const s2 = str2.toLowerCase();
-    if (s1 === s2) return 1.0;
-
-    const track = Array(s2.length + 1).fill(null).map(() =>
-        Array(s1.length + 1).fill(null)
-    );
-    for (let i = 0; i <= s1.length; i += 1) track[0][i] = i;
-    for (let j = 0; j <= s2.length; j += 1) track[j][0] = j;
-
-    for (let j = 1; j <= s2.length; j += 1) {
-        for (let i = 1; i <= s1.length; i += 1) {
-            const indicator = s1[i - 1] === s2[j - 1] ? 0 : 1;
-            track[j][i] = Math.min(
-                track[j][i - 1] + 1,
-                track[j - 1][i] + 1,
-                track[j - 1][i - 1] + indicator
-            );
+    const indexes = sources.map((source) => {
+        const byKey = new Map<string, { row: Record<string, string>; count: number }>();
+        for (const row of source.rows) {
+            const key = normalize(row[source.sourceKey]);
+            if (key === '') continue;
+            const entry = byKey.get(key);
+            if (entry) entry.count++;
+            else byKey.set(key, { row, count: 1 });
         }
-    }
-    const distance = track[s2.length][s1.length];
-    const maxLength = Math.max(s1.length, s2.length);
-    if (maxLength === 0) return 1.0;
-    return (maxLength - distance) / maxLength;
-}
-
-export function compareData(state: Omit<VerificationState, 'results' | 'auditLog'>): VerificationRow[] {
-    const { targetRaw, sources, columnMappings, checkDuplicates, duplicateKey } = state;
-
-    const results: VerificationRow[] = [];
-    const seenMap = new Map<string, number>();
-
-    const sourceMaps = new Map<string, Map<string, Record<string, string>>>();
-    sources.forEach(src => {
-        const keyMap = new Map<string, Record<string, string>>();
-        src.rows.forEach(r => {
-            const kv = r[src.sourceKey];
-            if (kv) keyMap.set(String(kv).toLowerCase(), r);
-        });
-        sourceMaps.set(src.id, keyMap);
+        return byKey;
     });
 
-    targetRaw.forEach((tRow, idx) => {
-        const _id = `v-row-${idx + 1}`;
-        let status: VerificationRow['status'] = 'identical';
-        const mismatchedColumns: string[] = [];
-        const partialColumns: string[] = [];
-        const sourceDataMap: Record<string, Record<string, string>> = {};
-
-        let isDuplicate = false;
-        if (checkDuplicates && duplicateKey && tRow[duplicateKey]) {
-            const dk = String(tRow[duplicateKey]).toLowerCase();
-            const count = seenMap.get(dk) || 0;
-            if (count > 0) isDuplicate = true;
-            seenMap.set(dk, count + 1);
+    const duplicateCounts = new Map<string, number>();
+    if (checkDuplicates) {
+        for (const row of targetRows) {
+            const key = normalize(row[duplicateKey]);
+            if (key !== '') duplicateCounts.set(key, (duplicateCounts.get(key) ?? 0) + 1);
         }
+    }
 
-        columnMappings.forEach(mapping => {
-            const source = sources.find(s => s.id === mapping.sourceId);
-            if (!source) return;
+    const results: VerificationRow[] = targetRows.map((data, targetIndex) => {
+        const matches = sources.map((source, i) => {
+            const key = normalize(data[source.targetKey]);
+            return key === '' ? undefined : indexes[i].get(key);
+        });
+        const mismatched: number[] = [];
+        const partial: number[] = [];
 
-            const tKeyVal = String(tRow[source.targetKey] || '').toLowerCase();
-            const sMap = sourceMaps.get(source.id);
-            const sRow = sMap?.get(tKeyVal);
-
-            if (!sRow) {
-                if (status === 'identical' || status === 'partial') status = 'mismatch';
-                mismatchedColumns.push(mapping.targetColumn);
-                return;
+        const sourceValues = columnMappings.map((mapping, mappingIndex) => {
+            const match = matches[sources.findIndex((source) => source.id === mapping.sourceId)];
+            if (!match) return null;
+            const sourceValue = match.row[mapping.sourceColumn] ?? '';
+            const targetValue = data[mapping.targetColumn] ?? '';
+            if (normalize(sourceValue) !== normalize(targetValue)) {
+                (isPartialMatch(sourceValue, targetValue, mapping.matchType) ? partial : mismatched).push(mappingIndex);
             }
-
-            sourceDataMap[source.id] = sRow;
-            const sVal = sRow[mapping.sourceColumn] || '';
-            const tVal = tRow[mapping.targetColumn] || '';
-
-            if (sVal !== tVal) {
-                let isMatch = false;
-                let isPartial = false;
-
-                if (mapping.matchType === 'exact') {
-                    isMatch = exactMatch(sVal, tVal);
-                } else if (mapping.matchType === 'contains') {
-                    if (exactMatch(sVal, tVal)) isMatch = true;
-                    else if (containsMatch(tVal, sVal)) isPartial = true;
-                } else if (mapping.matchType === 'fuzzy') {
-                    if (exactMatch(sVal, tVal)) isMatch = true;
-                    else if (calculateSimilarity(sVal, tVal) >= 0.75) isPartial = true;
-                }
-
-                if (!isMatch) {
-                    if (isPartial) {
-                        partialColumns.push(mapping.targetColumn);
-                        if (status === 'identical') status = 'partial';
-                    } else {
-                        mismatchedColumns.push(mapping.targetColumn);
-                        status = 'mismatch';
-                    }
-                }
-            }
+            return sourceValue;
         });
 
-        let finalStatus: VerificationRow['status'] = status;
-        if (mismatchedColumns.length === columnMappings.length && columnMappings.length > 0) {
-            const allMissingSource = columnMappings.every(m => {
-                const src = sources.find(s => s.id === m.sourceId);
-                const tKeyVal = String(tRow[src?.targetKey || '']).toLowerCase();
-                return !sourceMaps.get(src?.id || '')?.has(tKeyVal);
+        const missingFrom = sources.filter((_, i) => !matches[i]).map((source) => source.name);
+        const isDuplicate = (duplicateCounts.get(normalize(data[duplicateKey])) ?? 0) > 1;
+        const ambiguous = matches.some((match) => match !== undefined && match.count > 1);
+        const status = mismatched.length > 0 ? 'mismatch'
+            : missingFrom.length > 0 ? 'missing_in_source'
+                : partial.length > 0 ? 'partial'
+                    : isDuplicate || ambiguous ? 'duplicate'
+                        : 'identical';
+
+        return {
+            id: `target-${targetIndex}`,
+            targetIndex,
+            data,
+            label: data[labelColumn] ?? '',
+            status,
+            mismatched,
+            partial,
+            sourceValues,
+            missingFrom,
+            isDuplicate,
+            ambiguous,
+        };
+    });
+
+    sources.forEach((source, sourceIndex) => {
+        const targetKeys = new Set(targetRows.map((row) => normalize(row[source.targetKey])));
+        let position = 0;
+        for (const [key, { row, count }] of indexes[sourceIndex]) {
+            if (targetKeys.has(key)) continue;
+            results.push({
+                id: `${source.id}-${position++}`,
+                targetIndex: null,
+                data: {},
+                label: row[source.sourceKey] ?? '',
+                status: 'missing_in_target',
+                mismatched: [],
+                partial: [],
+                sourceValues: columnMappings.map((m) => (m.sourceId === source.id ? row[m.sourceColumn] ?? '' : null)),
+                missingFrom: [],
+                isDuplicate: false,
+                ambiguous: count > 1,
             });
-            if (allMissingSource) {
-                finalStatus = 'missing_in_source';
-            }
         }
-
-        // Prioritize mismatch/partial/missing over duplicate status for display
-        const resultStatus = (isDuplicate && finalStatus === 'identical') ? 'duplicate' : finalStatus;
-
-        results.push({
-            _id,
-            sourceData: sourceDataMap,
-            targetData: tRow,
-            originalTargetData: { ...tRow }, // Store initial snapshot
-            status: resultStatus,
-            mismatchedColumns,
-            partialColumns,
-            isDuplicate
-        });
     });
 
     return results;
+}
+
+/** Copies reference values into the differing cells of the given rows and logs every change. */
+export function applyFixes(project: Project, rows: VerificationRow[], timestamp: number): Project {
+    const targetRows = [...project.targetRows];
+    const changes: AuditEntry[] = [];
+
+    for (const row of rows) {
+        const { targetIndex } = row;
+        if (targetIndex === null) continue;
+        const next = { ...targetRows[targetIndex] };
+        const changed = new Set<string>();
+        for (const mappingIndex of [...row.mismatched, ...row.partial].sort((a, b) => a - b)) {
+            const column = project.columnMappings[mappingIndex].targetColumn;
+            const newValue = row.sourceValues[mappingIndex];
+            const oldValue = next[column] ?? '';
+            // When two sources feed one column, the first mapping wins.
+            if (newValue === null || newValue === oldValue || changed.has(column)) continue;
+            next[column] = newValue;
+            changed.add(column);
+            changes.push({ targetIndex, timestamp, column, oldValue, newValue });
+        }
+        if (changed.size > 0) targetRows[targetIndex] = next;
+    }
+
+    return changes.length === 0 ? project : { ...project, targetRows, auditLog: [...project.auditLog, ...changes] };
+}
+
+export function undoChange(project: Project, logIndex: number): Project {
+    const entry = project.auditLog[logIndex];
+    if (!entry) return project;
+    return {
+        ...project,
+        targetRows: project.targetRows.map((row, i) => (i === entry.targetIndex ? { ...row, [entry.column]: entry.oldValue } : row)),
+        auditLog: project.auditLog.filter((_, i) => i !== logIndex),
+    };
+}
+
+const ID_WORD = /(^|[^\p{L}])(id|email|e-mail|nik|nip|kode|code|sku|no|number|nomor)($|[^\p{L}])/iu;
+const isIdHeader = (header: string) => ID_WORD.test(header) || /[a-z](Id|ID)$/.test(header);
+
+export function guessKeys(targetHeaders: string[], sourceHeaders: string[]): { targetKey: string; sourceKey: string } {
+    const pairs = targetHeaders.flatMap((targetKey) => {
+        const sourceKey = sourceHeaders.find((header) => lettersAndDigits(header) === lettersAndDigits(targetKey));
+        return sourceKey ? [{ targetKey, sourceKey }] : [];
+    });
+    return (
+        pairs.find((pair) => isIdHeader(pair.targetKey)) ??
+        pairs[0] ?? {
+            targetKey: targetHeaders.find(isIdHeader) ?? targetHeaders[0],
+            sourceKey: sourceHeaders.find(isIdHeader) ?? sourceHeaders[0],
+        }
+    );
+}
+
+/** Pairs every non-key target column with the first source column that has the same name. */
+export function guessMappings(project: Pick<Project, 'targetHeaders' | 'sources'>): ColumnMapping[] {
+    return project.targetHeaders.flatMap((targetColumn) => {
+        const name = lettersAndDigits(targetColumn);
+        for (const source of project.sources) {
+            if (targetColumn === source.targetKey) continue;
+            const sourceColumn = source.headers.find((header) => header !== source.sourceKey && lettersAndDigits(header) === name);
+            if (sourceColumn && name !== '') {
+                const mapping: ColumnMapping = { sourceId: source.id, sourceColumn, targetColumn, matchType: 'exact' };
+                return [mapping];
+            }
+        }
+        return [];
+    });
 }

@@ -42,12 +42,10 @@ export interface InvoiceColors {
 
 export interface InvoiceSettings {
     currency: string;
-    currencySymbol: string;
     taxRate: number;
     taxEnabled: boolean;
     discountRate: number;
     discountEnabled: boolean;
-    dateFormat: string;
     template: InvoiceTemplate;
     customColors: InvoiceColors;
     useCustomColors: boolean;
@@ -85,12 +83,10 @@ export const DEFAULT_COLORS: InvoiceColors = {
 
 export const DEFAULT_SETTINGS: InvoiceSettings = {
     currency: 'USD',
-    currencySymbol: '$',
     taxRate: 10,
     taxEnabled: true,
     discountRate: 0,
     discountEnabled: false,
-    dateFormat: 'MM/DD/YYYY',
     template: 'modern-blue',
     customColors: DEFAULT_COLORS,
     useCustomColors: false,

@@ -4,26 +4,13 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import { ImageConverterClient } from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'image-converter';
 
 export const metadata: Metadata = {
-    title: 'Image Converter - Convert JPG, PNG, WebP, GIF Online Free',
+    title: 'Image Converter',
     description: 'Free online image converter. Convert images between JPG, PNG, WebP, and BMP formats. Batch processing and client-side privacy.',
-    openGraph: {
-        title: 'Image Converter | Xenkio',
-        description: 'Convert between JPG, PNG, WebP, GIF, and other formats instantly.',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function ImageConverterPage() {
@@ -54,19 +41,29 @@ export default function ImageConverterPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                {/* Feature UI (Client Component) */}
+                <ImageConverterClient />
             </div>
-
-            {/* Feature UI (Client Component) */}
-            <ImageConverterClient />
-        </div>
+            <ToolGuide
+                title="Which formats does the Image Converter support?"
+                summary="Image Converter reads JPG, PNG, WebP, GIF, BMP, ICO, SVG, TIFF, AVIF and HEIC images and writes JPG, PNG, WebP, BMP, ICO, SVG, GIF or TIFF in your browser."
+                questions={[
+                    {
+                        question: 'What happens to transparency and animation?',
+                        answer: 'JPG, BMP and GIF fill transparency with white. ICO fits within 256 by 256 pixels. Animations become one still frame; HEIC and TIFF use the first image or page.',
+                    },
+                    {
+                        question: 'Is the SVG output a true vector drawing?',
+                        answer: 'It is traced into colored paths, best for logos and flat art. More colors usually mean larger files.',
+                    },
+                ]}
+            />
+        </>
     );
 }

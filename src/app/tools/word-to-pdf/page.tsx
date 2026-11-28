@@ -1,28 +1,14 @@
 
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { WordToPdfClient } from './client';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-    title: 'Word to PDF Converter - Convert DOCX to PDF Online Free | Xenkio',
-    description: 'Convert Word documents (DOCX, DOC) to PDF professionally. Preserves layout, formatting, fonts, and images. Fast, secure, and private conversion.',
-    keywords: ['word to pdf', 'docx to pdf', 'convert word to pdf', 'doc to pdf', 'word converter', 'free pdf converter', 'online word to pdf'],
-    openGraph: {
-        title: 'Word to PDF Converter - Professional & Free | Xenkio',
-        description: 'Convert Word files to PDF instantly. No file upload required - secure local processing.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
+    title: 'Word to PDF Converter',
+    description: 'Convert Word documents (DOCX) to PDF in your browser. Keeps formatting, tables and images. Your file is never uploaded.',
+    keywords: ['word to pdf', 'docx to pdf', 'convert word to pdf', 'word converter', 'free pdf converter', 'online word to pdf'],
 };
 
 export default function WordToPdfPage() {
@@ -51,20 +37,29 @@ export default function WordToPdfPage() {
         ]
     };
 
-    return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+  return (
+      <>
+          <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
-            </div>
-
-            {/* Feature UI (Client Component) */}
             <WordToPdfClient />
-        </div>
-    );
+          </div>
+          <ToolGuide
+              title="How does Word to PDF conversion work here?"
+              summary="Word to PDF turns a .docx file into a PDF in your browser without uploading it. Convert to PDF makes image pages; Print or save as PDF keeps selectable text."
+              questions={[
+                  {
+                      question: "Will the PDF look exactly like Word?",
+                      answer: "Not always. A browser renderer lays out the document and substitutes missing fonts, which can move line and page breaks. Review the output before sending.",
+                  },
+                  {
+                      question: "Can I convert .doc or protected files?",
+                      answer: "No. Only unprotected .docx files are supported. Open old .doc or encrypted documents in a word processor and save an unprotected .docx first.",
+                  },
+              ]}
+          />
+      </>
+  );
 }

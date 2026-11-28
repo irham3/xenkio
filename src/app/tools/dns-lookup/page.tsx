@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { Fragment } from 'react';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import DnsLookupClient from './client';
@@ -6,8 +7,8 @@ import DnsLookupClient from './client';
 const slug = 'dns-lookup';
 
 export const metadata: Metadata = {
-    title: 'DNS Lookup — Query DNS Records Online | Xenkio',
-    description: 'Look up DNS records for any domain instantly. Query A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR records using Cloudflare DNS-over-HTTPS. Free, fast, and private.',
+    title: 'DNS Lookup — Query DNS Records Online',
+    description: 'Look up DNS records for any domain instantly. Query A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR records using Cloudflare DNS-over-HTTPS.',
     keywords: [
         'dns lookup',
         'dns records',
@@ -20,28 +21,7 @@ export const metadata: Metadata = {
         'ns record lookup',
         'dns over https',
         'domain dns check',
-        'dns propagation checker',
     ],
-    openGraph: {
-        title: 'DNS Lookup | Xenkio',
-        description: 'Instantly query DNS records (A, AAAA, MX, TXT, CNAME, NS, SOA, PTR) for any domain. Free and private.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'DNS Lookup — Query DNS Records Online',
-        description: 'Instantly query DNS records for any domain. A, AAAA, MX, TXT, CNAME, NS, SOA, PTR. Free and private.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function DnsLookupPage() {
@@ -73,118 +53,49 @@ export default function DnsLookupPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            DNS Lookup
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            Query DNS records for any domain instantly — A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR
-                        </p>
-                    </div>
-                </div>
-            </section>
 
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <DnsLookupClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
-                    <div className="grid lg:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">What is a DNS Record?</h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-gray-800">DNS (Domain Name System)</strong> records
-                                    map human-readable domain names to machine-readable addresses and other data.
-                                    Every domain on the internet relies on DNS to function.
-                                </p>
-                                <p>
-                                    When you visit a website, your browser performs a DNS lookup to translate the
-                                    domain (e.g., <code className="bg-gray-100 px-1 rounded">example.com</code>)
-                                    into an IP address that servers can understand.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">Common DNS Record Types</h2>
-                            <div className="space-y-2 text-sm text-gray-600">
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
+                    <div className="grid lg:grid-cols-2 gap-8">
+                        <div className="space-y-3">
+                            <h2 className="text-xl font-semibold text-ink">Record types</h2>
+                            <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2 text-sm text-gray-600">
                                 {[
-                                    { type: 'A', desc: 'Maps a domain to an IPv4 address' },
-                                    { type: 'AAAA', desc: 'Maps a domain to an IPv6 address' },
-                                    { type: 'MX', desc: 'Specifies mail servers for the domain' },
-                                    { type: 'TXT', desc: 'Stores text data (SPF, DKIM, domain verification)' },
-                                    { type: 'CNAME', desc: 'Alias pointing to another domain name' },
-                                    { type: 'NS', desc: 'Identifies the authoritative name servers' },
+                                    { type: 'A', desc: 'IPv4 address' },
+                                    { type: 'AAAA', desc: 'IPv6 address' },
+                                    { type: 'MX', desc: 'Mail servers' },
+                                    { type: 'TXT', desc: 'Text data such as SPF, DKIM and domain verification' },
+                                    { type: 'CNAME', desc: 'Alias to another domain name' },
+                                    { type: 'NS', desc: 'Authoritative name servers' },
+                                    { type: 'SOA', desc: 'Zone start of authority' },
+                                    { type: 'PTR', desc: 'Hostname for an IP address (reverse lookup)' },
                                 ].map(({ type, desc }) => (
-                                    <div key={type} className="flex items-baseline gap-2">
-                                        <span className="inline-block font-bold font-mono text-primary-700 bg-primary-50 px-1.5 rounded text-xs shrink-0">
-                                            {type}
-                                        </span>
-                                        <span>{desc}</span>
-                                    </div>
+                                    <Fragment key={type}>
+                                        <dt className="font-semibold font-mono text-primary-800 text-xs">{type}</dt>
+                                        <dd>{desc}</dd>
+                                    </Fragment>
                                 ))}
-                            </div>
+                            </dl>
                         </div>
-                    </div>
 
-                    <div className="mt-12 pt-8 border-t border-gray-200">
-                        <h2 className="text-xl font-bold text-gray-900 mb-6">Common Use Cases</h2>
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Domain Verification</h3>
-                                <p className="text-sm text-gray-600">
-                                    Confirm TXT records for Google Search Console, domain ownership proofs,
-                                    or SPF/DKIM email authentication.
-                                </p>
-                            </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Email Troubleshooting</h3>
-                                <p className="text-sm text-gray-600">
-                                    Check MX records to diagnose email delivery issues and verify mail server
-                                    configuration.
-                                </p>
-                            </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">DNS Propagation</h3>
-                                <p className="text-sm text-gray-600">
-                                    Verify whether updated DNS records have propagated by checking the
-                                    current values returned by Cloudflare DNS.
-                                </p>
-                            </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Security Audits</h3>
-                                <p className="text-sm text-gray-600">
-                                    Inspect NS records to identify the hosting provider and validate
-                                    authoritative name server configuration.
-                                </p>
-                            </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">CDN Configuration</h3>
-                                <p className="text-sm text-gray-600">
-                                    Verify CNAME records pointing to CDN providers like Cloudflare,
-                                    Fastly, or AWS CloudFront.
-                                </p>
-                            </div>
-                            <div className="p-4 bg-gray-50 rounded-xl">
-                                <h3 className="font-semibold text-gray-900 mb-2">Reverse DNS Lookup</h3>
-                                <p className="text-sm text-gray-600">
-                                    Use PTR records to resolve an IP address back to its associated
-                                    hostname for network diagnostics.
-                                </p>
-                            </div>
+                        <div className="space-y-3">
+                            <h2 className="text-xl font-semibold text-ink">Recent changes</h2>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                Answers come from Cloudflare&apos;s resolver, so an updated record may not appear until
+                                the cached TTL expires.
+                            </p>
                         </div>
                     </div>
                 </div>

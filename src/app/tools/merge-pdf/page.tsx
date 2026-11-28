@@ -4,28 +4,14 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { MergePdfClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'merge-pdf';
 
 export const metadata: Metadata = {
-  title: 'Merge PDF Online Free - Combine Multiple PDFs Instantly',
-  description: 'Combine multiple PDF files into one document. Drag to reorder, rotate pages, customize output. Fast, free, and secure PDF merger tool.',
+  title: 'Merge PDF Online Free',
+  description: 'Combine multiple PDF files into one document. Drag to reorder, rotate each file, and keep or standardize page sizes. Free and runs in your browser.',
   keywords: ['merge pdf', 'combine pdf', 'pdf merger', 'join pdf', 'merge pdf online', 'pdf combiner', 'free pdf merger'],
-  openGraph: {
-    title: 'Merge PDF Online Free | Xenkio',
-    description: 'Combine multiple PDF files into one document instantly with our free PDF merger tool.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  }
 };
 
 export default function MergePdfPage() {
@@ -56,20 +42,28 @@ export default function MergePdfPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-12 max-w-6xl">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Header */}
-      <div className="text-center mb-12">
-
-        <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-        <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
+    <>
+      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <MergePdfClient />
       </div>
-
-      {/* Feature UI (Client Component) */}
-      <MergePdfClient />
-    </div>
+      <ToolGuide
+          title={'What does the Merge PDF tool do?'}
+          summary={'Merge PDF joins two or more PDF files into one in the order you arrange, with per-file rotation and optional A4, Letter or Legal page size, in your browser.'}
+          questions={[
+              {
+                  question: 'Can I merge a password-protected PDF?',
+                  answer: 'No. Encrypted files, including ones that only restrict editing or printing, are rejected. Remove restrictions first, for example with Protect & Unlock PDF if you know the password.',
+              },
+              {
+                  question: 'Are bookmarks and form fields preserved?',
+                  answer: 'Bookmarks are not carried over. Links to other pages of the same file are re-pointed. Form fields keep values but may no longer be editable.',
+              },
+          ]}
+      />
+    </>
   );
 }

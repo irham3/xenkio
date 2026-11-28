@@ -21,6 +21,7 @@ export function useSqlFormatter() {
         setOptions(prev => ({ ...prev, [key]: value }));
         if (key === 'sql') {
             setValidationError(null);
+            if (typeof value === 'string' && !value.trim()) setResult(null);
         }
     }, []);
 
@@ -78,13 +79,14 @@ export function useSqlFormatter() {
         setOptions(prev => ({ ...prev, sql: sample }));
     }, []);
 
+    const formatted = result?.formatted;
     const stats: SqlFormatterStats | null = useMemo(() => {
-        if (!options.sql || !result?.formatted) return null;
+        if (!options.sql || !formatted) return null;
         return {
             originalSize: new Blob([options.sql]).size,
-            formattedSize: new Blob([result.formatted]).size,
+            formattedSize: new Blob([formatted]).size,
         };
-    }, [options.sql, result?.formatted]);
+    }, [options.sql, formatted]);
 
     return {
         options,

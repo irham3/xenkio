@@ -2,31 +2,16 @@ import type { Metadata } from 'next';
 import FontPairingClient from './client';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
-
-const slug = 'font-pairing';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 export const metadata: Metadata = {
-    title: 'Font Pairing Tool | Find Perfect Google Font Combinations',
-    description: 'Discover beautiful Google Font pairings for your designs. Preview combinations in real-time, copy CSS snippets, and find the perfect typography for headings and body text.',
+    title: 'Font Pairing Tool',
+    description: 'Preview Google Font pairings on headings and body text, then copy the CSS for the combination you like.',
     keywords: 'font pairing, google fonts, font combination, typography tool, font matcher, heading body font, web fonts, css fonts',
-    openGraph: {
-        title: 'Font Pairing Tool | Xenkio Tools',
-        description: 'Find perfect Google Font combinations for your designs. Preview and copy CSS instantly.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function FontPairingPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
+    const tool = TOOLS.find(t => t.slug === 'font-pairing');
 
     if (!tool) {
         notFound();
@@ -54,20 +39,28 @@ export default function FontPairingPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-7xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
-            </div>
-
-            <div className="space-y-16">
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
                 <FontPairingClient />
             </div>
-        </div>
+            <ToolGuide
+                title="What does the Font Pairing Tool do?"
+                summary="Font Pairing Tool previews 18 preset Google Fonts heading and body pairs in card, article and hero layouts, and copies a CSS snippet for your headings and body text."
+                questions={[
+                    {
+                        question: 'Does the tool contact Google?',
+                        answer: 'Yes. Previews load from fonts.googleapis.com and fonts.gstatic.com, so Google receives your IP address. The copied CSS imports from Google too; self-host the fonts to avoid that.',
+                    },
+                    {
+                        question: 'Can I preview my own text or fonts?',
+                        answer: 'No. Previews use fixed sample text and built-in pairs. To test others, paste the CSS into your project and change the family names.',
+                    },
+                ]}
+            />
+        </>
     );
 }

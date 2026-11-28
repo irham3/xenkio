@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { Shuffle, Trash, Copy, Check, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
+import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useMatrixCalculator } from '../hooks/use-matrix-calculator';
-import { formatNum } from '../lib/matrix-utils';
+import { useMatrixCalculator, MAX_SIZE } from '../hooks/use-matrix-calculator';
+import { formatNum, parseEntry, MAX_POWER } from '../lib/matrix-utils';
 import type { Matrix, OperationDef } from '../types';
 
 const OPERATIONS: OperationDef[] = [
@@ -18,7 +20,6 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: false,
         hasScalarInput: false,
         hasPowerInput: false,
-        resultType: 'matrix',
     },
     {
         id: 'add',
@@ -29,7 +30,6 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: false,
         hasScalarInput: false,
         hasPowerInput: false,
-        resultType: 'matrix',
     },
     {
         id: 'subtract',
@@ -40,7 +40,6 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: false,
         hasScalarInput: false,
         hasPowerInput: false,
-        resultType: 'matrix',
     },
     {
         id: 'multiply',
@@ -51,7 +50,6 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: false,
         hasScalarInput: false,
         hasPowerInput: false,
-        resultType: 'matrix',
     },
     {
         id: 'scalar-multiply',
@@ -62,7 +60,6 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: false,
         hasScalarInput: true,
         hasPowerInput: false,
-        resultType: 'matrix',
     },
     {
         id: 'determinant',
@@ -73,7 +70,6 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: true,
         hasScalarInput: false,
         hasPowerInput: false,
-        resultType: 'scalar',
     },
     {
         id: 'inverse',
@@ -84,7 +80,6 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: true,
         hasScalarInput: false,
         hasPowerInput: false,
-        resultType: 'matrix',
     },
     {
         id: 'trace',
@@ -95,7 +90,6 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: true,
         hasScalarInput: false,
         hasPowerInput: false,
-        resultType: 'scalar',
     },
     {
         id: 'rank',
@@ -106,7 +100,16 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: false,
         hasScalarInput: false,
         hasPowerInput: false,
-        resultType: 'scalar',
+    },
+    {
+        id: 'rref',
+        label: 'Row reduce',
+        symbol: 'rref(A)',
+        description: 'Reduced row echelon form',
+        isBinary: false,
+        requiresSquare: false,
+        hasScalarInput: false,
+        hasPowerInput: false,
     },
     {
         id: 'power',
@@ -117,117 +120,108 @@ const OPERATIONS: OperationDef[] = [
         requiresSquare: true,
         hasScalarInput: false,
         hasPowerInput: true,
-        resultType: 'matrix',
     },
 ];
 
-const SIZE_OPTIONS = [1, 2, 3, 4, 5];
-const MIN_SQUARE_MATRIX_SIZE = 2;
+const SIZE_OPTIONS = Array.from({ length: MAX_SIZE }, (_, i) => i + 1);
+
+function SizeSelect({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+    return (
+        <label className="flex items-center gap-1">
+            {label}:
+            <select
+                value={value}
+                onChange={(e) => onChange(Number(e.target.value))}
+                className="border border-gray-200 rounded px-1 py-0.5 text-xs bg-white cursor-pointer"
+            >
+                {SIZE_OPTIONS.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                ))}
+            </select>
+        </label>
+    );
+}
 
 function MatrixGrid({
-    matrix,
-    rows,
-    cols,
+    cells,
     label,
     onCellChange,
+    onPaste,
     onRandomize,
     onClear,
     onRowsChange,
     onColsChange,
-    fixedRows,
-    fixedCols,
-    showSizeControl = true,
 }: {
-    matrix: Matrix;
-    rows: number;
-    cols: number;
+    cells: string[][];
     label: string;
-    onCellChange: (r: number, c: number, v: number) => void;
+    onCellChange: (r: number, c: number, v: string) => void;
+    onPaste: (r: number, c: number, text: string) => boolean;
     onRandomize: () => void;
     onClear: () => void;
     onRowsChange?: (v: number) => void;
     onColsChange?: (v: number) => void;
-    fixedRows?: boolean;
-    fixedCols?: boolean;
-    showSizeControl?: boolean;
 }) {
+    const rows = cells.length;
+    const cols = cells[0].length;
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="font-semibold text-gray-800 text-sm">{label}</span>
-                {showSizeControl && (
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                        {!fixedRows && onRowsChange && (
-                            <span className="flex items-center gap-1">
-                                Rows:
-                                <select
-                                    value={rows}
-                                    onChange={(e) => onRowsChange(Number(e.target.value))}
-                                    className="border border-gray-200 rounded px-1 py-0.5 text-xs bg-white cursor-pointer"
-                                >
-                                    {SIZE_OPTIONS.map((s) => (
-                                        <option key={s} value={s}>{s}</option>
-                                    ))}
-                                </select>
-                            </span>
-                        )}
-                        {!fixedCols && onColsChange && (
-                            <span className="flex items-center gap-1">
-                                Columns:
-                                <select
-                                    value={cols}
-                                    onChange={(e) => onColsChange(Number(e.target.value))}
-                                    className="border border-gray-200 rounded px-1 py-0.5 text-xs bg-white cursor-pointer"
-                                >
-                                    {SIZE_OPTIONS.map((s) => (
-                                        <option key={s} value={s}>{s}</option>
-                                    ))}
-                                </select>
-                            </span>
-                        )}
-                    </div>
-                )}
+                <span className="font-semibold text-ink text-sm">{label}</span>
+                <div className="flex items-center gap-2 text-xs text-gray-600">
+                    {onRowsChange && <SizeSelect label="Rows" value={rows} onChange={onRowsChange} />}
+                    {onColsChange && <SizeSelect label="Columns" value={cols} onChange={onColsChange} />}
+                </div>
                 <div className="flex items-center gap-1">
                     <button
                         onClick={onRandomize}
                         title="Fill random"
-                        className="p-1.5 rounded text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                        aria-label={`Fill ${label} with random numbers`}
+                        className="p-1.5 rounded text-gray-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
                     >
                         <Shuffle className="w-3.5 h-3.5"  weight="duotone"/>
                     </button>
                     <button
                         onClick={onClear}
                         title="Clear"
-                        className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                        aria-label={`Clear ${label}`}
+                        className="p-1.5 rounded text-gray-400 hover:text-error-600 hover:bg-error-50 transition-colors"
                     >
                         <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                     </button>
                 </div>
             </div>
 
-            <div
-                className="inline-grid gap-1"
-                style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-            >
-                {Array.from({ length: rows }, (_, r) =>
-                    Array.from({ length: cols }, (_, c) => (
-                        <input
-                            key={`${r}-${c}`}
-                            type="number"
-                            value={matrix[r]?.[c] ?? 0}
-                            onChange={(e) => {
-                                const v = e.target.value === '' || e.target.value === '-' ? 0 : parseFloat(e.target.value);
-                                if (!isNaN(v)) onCellChange(r, c, v);
-                            }}
-                            className={cn(
-                                'text-center text-sm font-mono border border-gray-200 rounded-md bg-white',
-                                'focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400',
-                                'transition-colors hover:border-gray-300',
-                                cols <= 3 ? 'w-14 h-10' : cols === 4 ? 'w-12 h-10' : 'w-10 h-9'
-                            )}
-                        />
-                    ))
-                )}
+            <div className="overflow-x-auto p-1">
+                <div
+                    className="inline-grid gap-1"
+                    style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+                >
+                    {cells.map((row, r) =>
+                        row.map((text, c) => {
+                            const invalid = parseEntry(text) === null;
+                            return (
+                                <input
+                                    key={`${r}-${c}`}
+                                    type="text"
+                                    value={text}
+                                    placeholder="0"
+                                    aria-label={`${label} row ${r + 1} column ${c + 1}`}
+                                    aria-invalid={invalid}
+                                    onChange={(e) => onCellChange(r, c, e.target.value)}
+                                    onPaste={(e) => {
+                                        if (onPaste(r, c, e.clipboardData.getData('text'))) e.preventDefault();
+                                    }}
+                                    className={cn(
+                                        'text-center text-sm font-mono border border-gray-200 rounded-md bg-white',
+                                        'focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400',
+                                        'transition-colors hover:border-gray-300 aria-invalid:border-red-400 aria-invalid:bg-error-50',
+                                        cols <= 3 ? 'w-14 h-10' : cols === 4 ? 'w-12 h-10' : 'w-11 h-9'
+                                    )}
+                                />
+                            );
+                        })
+                    )}
+                </div>
             </div>
 
             <div className="text-xs text-gray-400 font-mono">
@@ -237,27 +231,25 @@ function MatrixGrid({
     );
 }
 
-function ResultMatrix({ matrix }: { matrix: Matrix }) {
+function ResultMatrix({ matrix, asFraction }: { matrix: Matrix; asFraction: boolean }) {
     const cols = matrix[0]?.length ?? 0;
     return (
-        <div
-            className="inline-grid gap-1"
-            style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-        >
-            {matrix.map((row, r) =>
-                row.map((val, c) => (
-                    <div
-                        key={`${r}-${c}`}
-                        className={cn(
-                            'flex items-center justify-center text-sm font-mono',
-                            'bg-indigo-50 border border-indigo-100 rounded-md text-indigo-800',
-                            cols <= 3 ? 'w-16 h-10' : cols === 4 ? 'w-14 h-10' : 'w-12 h-9'
-                        )}
-                    >
-                        {formatNum(val)}
-                    </div>
-                ))
-            )}
+        <div className="overflow-x-auto">
+            <div
+                className="inline-grid gap-1"
+                style={{ gridTemplateColumns: `repeat(${cols}, auto)` }}
+            >
+                {matrix.map((row, r) =>
+                    row.map((val, c) => (
+                        <div
+                            key={`${r}-${c}`}
+                            className="flex items-center justify-center min-w-16 h-10 px-2 whitespace-nowrap text-sm font-mono bg-primary-50 border border-primary-100 rounded-md text-primary-800"
+                        >
+                            {formatNum(val, asFraction)}
+                        </div>
+                    ))
+                )}
+            </div>
         </div>
     );
 }
@@ -266,52 +258,51 @@ export function MatrixCalculator() {
     const {
         operation,
         sizeA,
-        sizeB,
-        matrixA,
-        matrixB,
+        cellsA,
+        cellsB,
         scalar,
         power,
         result,
         changeOperation,
-        updateSizeA,
-        updateSizeB,
-        updateCellA,
-        updateCellB,
+        updateSize,
+        updateCell,
+        pasteCells,
         setScalar,
         setPower,
-        randomizeA,
-        randomizeB,
-        clearA,
-        clearB,
+        randomize,
+        clear,
         calculate,
     } = useMatrixCalculator();
 
     const [copied, setCopied] = useState(false);
+    const [asFraction, setAsFraction] = useState(false);
 
-    const currentOp = OPERATIONS.find((o) => o.id === operation)!;
+    const currentOp = OPERATIONS.find((o) => o.id === operation) ?? OPERATIONS[0];
+    const sizeBFollowsA = operation === 'add' || operation === 'subtract';
 
     const copyResult = () => {
-        if (!result) return;
-        let text = '';
-        if (result.type === 'scalar' && result.scalar !== undefined) {
-            text = String(result.scalar);
-        } else if (result.type === 'matrix' && result.matrix) {
-            text = result.matrix
-                .map((row) => row.map((v) => formatNum(v)).join('\t'))
-                .join('\n');
-        }
-        navigator.clipboard.writeText(text).then(() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-        });
+        if (!result || result.type === 'error') return;
+        const text =
+            result.type === 'scalar'
+                ? formatNum(result.scalar, asFraction)
+                : result.matrix
+                      .map((row) => row.map((v) => formatNum(v, asFraction)).join('\t'))
+                      .join('\n');
+        navigator.clipboard.writeText(text).then(
+            () => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+            },
+            () => toast.error('Could not copy to the clipboard')
+        );
     };
 
     return (
         <div className="space-y-8">
             {/* Operation Selector */}
             <div>
-                <p className="text-xs text-gray-400 mb-3 uppercase tracking-widest font-semibold">
-                    Select Operation
+                <p className="text-xs text-gray-400 mb-3 font-semibold">
+                    Operation
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                     {OPERATIONS.map((op) => (
@@ -319,20 +310,20 @@ export function MatrixCalculator() {
                             key={op.id}
                             onClick={() => changeOperation(op.id)}
                             className={cn(
-                                'flex flex-col items-center gap-1.5 px-3 py-3 rounded-xl border text-center transition-all text-xs',
+                                'flex flex-col items-center gap-1.5 px-3 py-3 rounded-xl border text-center transition-colors text-xs',
                                 operation === op.id
-                                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-sm'
-                                    : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-200 hover:bg-indigo-50/50'
+                                    ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
+                                    : 'border-gray-200 bg-white text-gray-600 hover:border-primary-200 hover:bg-primary-50/50'
                             )}
                         >
                             <span className={cn(
-                                'text-lg font-bold font-mono leading-none',
-                                operation === op.id ? 'text-indigo-600' : 'text-gray-500'
+                                'text-lg font-semibold font-mono leading-none',
+                                operation === op.id ? 'text-primary-600' : 'text-gray-600'
                             )}>
                                 {op.symbol}
                             </span>
                             <span className="font-medium leading-tight">{op.label}</span>
-                            <span className="text-[10px] text-gray-400 leading-tight hidden sm:block">
+                            <span className="text-xs text-gray-500 leading-tight hidden sm:block">
                                 {op.description}
                             </span>
                         </button>
@@ -340,47 +331,36 @@ export function MatrixCalculator() {
                 </div>
             </div>
 
-            {/* Info Banner */}
-            <div className="flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 text-xs text-amber-700">
-                <WarningCircle className="w-4 h-4 mt-0.5 shrink-0"  weight="duotone"/>
-                <span>
-                    <strong>{currentOp.label}:</strong> {currentOp.description}.
-                    {currentOp.requiresSquare && ' Requires a square matrix (rows = columns).'}
-                    {currentOp.isBinary && ' Requires two matrices.'}
-                    {currentOp.hasScalarInput && ' Enter a scalar value below.'}
-                    {currentOp.hasPowerInput && ' Enter a power value below.'}
-                </span>
-            </div>
-
             {/* Inputs */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Matrix A */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+                <div className="panel p-5">
                     <MatrixGrid
-                        matrix={matrixA}
-                        rows={sizeA.rows}
-                        cols={sizeA.cols}
+                        cells={cellsA}
                         label="Matrix A"
-                        onCellChange={updateCellA}
-                        onRandomize={randomizeA}
-                        onClear={clearA}
-                        onRowsChange={(v) => updateSizeA(v, sizeA.cols)}
-                        onColsChange={(v) => updateSizeA(sizeA.rows, v)}
-                        fixedRows={currentOp.requiresSquare}
-                        fixedCols={currentOp.requiresSquare}
+                        onCellChange={(r, c, v) => updateCell('A', r, c, v)}
+                        onPaste={(r, c, text) => pasteCells('A', r, c, text)}
+                        onRandomize={() => randomize('A')}
+                        onClear={() => clear('A')}
+                        onRowsChange={currentOp.requiresSquare ? undefined : (rows) => updateSize('A', { rows })}
+                        onColsChange={currentOp.requiresSquare ? undefined : (cols) => updateSize('A', { cols })}
                     />
+                    <p className="mt-2 text-xs text-gray-400">
+                        Fractions such as 3/4 work, empty cells count as 0, and you can paste from a spreadsheet
+                    </p>
                     {currentOp.requiresSquare && (
                         <div className="mt-3">
-                            <label className="text-xs text-gray-500 block mb-1">Size (square)</label>
+                            <label htmlFor="matrix-square-size" className="text-xs text-gray-600 block mb-1">Size (square)</label>
                             <select
+                                id="matrix-square-size"
                                 value={sizeA.rows}
                                 onChange={(e) => {
                                     const n = Number(e.target.value);
-                                    updateSizeA(n, n);
+                                    updateSize('A', { rows: n, cols: n });
                                 }}
                                 className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white cursor-pointer"
                             >
-                                {SIZE_OPTIONS.filter((s) => s >= MIN_SQUARE_MATRIX_SIZE).map((s) => (
+                                {SIZE_OPTIONS.map((s) => (
                                     <option key={s} value={s}>{s} × {s}</option>
                                 ))}
                             </select>
@@ -390,12 +370,13 @@ export function MatrixCalculator() {
                     {/* Scalar Input */}
                     {currentOp.hasScalarInput && (
                         <div className="mt-4 space-y-1">
-                            <label className="text-xs text-gray-500">Scalar Value (k)</label>
+                            <label htmlFor="matrix-scalar" className="text-xs text-gray-600 block">Scalar value (k)</label>
                             <input
-                                type="number"
+                                id="matrix-scalar"
+                                type="text"
                                 value={scalar}
-                                onChange={(e) => setScalar(parseFloat(e.target.value) || 0)}
-                                className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-28 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                                onChange={(e) => setScalar(e.target.value)}
+                                className="field px-3 text-sm w-28"
                             />
                         </div>
                     )}
@@ -403,46 +384,47 @@ export function MatrixCalculator() {
                     {/* Power Input */}
                     {currentOp.hasPowerInput && (
                         <div className="mt-4 space-y-1">
-                            <label className="text-xs text-gray-500">Power Value (n)</label>
+                            <label htmlFor="matrix-power" className="text-xs text-gray-600 block">Power value (n)</label>
                             <input
+                                id="matrix-power"
                                 type="number"
+                                step="1"
+                                min={-MAX_POWER}
+                                max={MAX_POWER}
                                 value={power}
-                                onChange={(e) => setPower(parseInt(e.target.value) || 0)}
-                                className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-28 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                                onChange={(e) => setPower(e.target.value)}
+                                className="field px-3 text-sm w-28"
                             />
-                            <p className="text-[10px] text-gray-400">Can be negative for inverse power</p>
+                            <p className="text-xs text-gray-500">Whole number from -{MAX_POWER} to {MAX_POWER}, negatives use the inverse</p>
                         </div>
                     )}
                 </div>
 
                 {/* Matrix B (binary only) */}
                 {currentOp.isBinary && (
-                    <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+                    <div className="panel p-5">
                         <MatrixGrid
-                            matrix={matrixB}
-                            rows={sizeB.rows}
-                            cols={sizeB.cols}
+                            cells={cellsB}
                             label="Matrix B"
-                            onCellChange={updateCellB}
-                            onRandomize={randomizeB}
-                            onClear={clearB}
+                            onCellChange={(r, c, v) => updateCell('B', r, c, v)}
+                            onPaste={(r, c, text) => pasteCells('B', r, c, text)}
+                            onRandomize={() => randomize('B')}
+                            onClear={() => clear('B')}
                             onRowsChange={
-                                operation !== 'multiply'
-                                    ? (v) => updateSizeB(v, sizeB.cols)
-                                    : undefined
+                                sizeBFollowsA || operation === 'multiply'
+                                    ? undefined
+                                    : (rows) => updateSize('B', { rows })
                             }
-                            onColsChange={(v) => updateSizeB(sizeB.rows, v)}
-                            fixedRows={operation === 'multiply'}
-                            showSizeControl={operation !== 'add' && operation !== 'subtract'}
+                            onColsChange={sizeBFollowsA ? undefined : (cols) => updateSize('B', { cols })}
                         />
-                        {(operation === 'add' || operation === 'subtract') && (
-                            <p className="mt-3 text-xs text-gray-400">
+                        {sizeBFollowsA && (
+                            <p className="mt-3 text-xs text-gray-500">
                                 Matrix B size follows Matrix A ({sizeA.rows} × {sizeA.cols})
                             </p>
                         )}
                         {operation === 'multiply' && (
-                            <p className="mt-3 text-xs text-gray-400">
-                                Matrix B rows locked = Matrix A columns ({sizeA.cols})
+                            <p className="mt-3 text-xs text-gray-500">
+                                Matrix B rows match Matrix A columns ({sizeA.cols})
                             </p>
                         )}
                     </div>
@@ -450,12 +432,9 @@ export function MatrixCalculator() {
 
                 {/* Placeholder when unary */}
                 {!currentOp.isBinary && (
-                    <div className="hidden md:flex items-center justify-center bg-gray-50 border border-dashed border-gray-200 rounded-2xl p-5 text-gray-400 text-sm">
-                        <div className="text-center space-y-1">
-                            <div className="text-3xl font-mono text-gray-200">{currentOp.symbol}</div>
-                            <div>Only uses Matrix A</div>
-                        </div>
-                    </div>
+                    <EmptyState className="hidden md:flex rounded-2xl border border-dashed border-gray-200 bg-gray-50">
+                        Only uses Matrix A
+                    </EmptyState>
                 )}
             </div>
 
@@ -464,7 +443,7 @@ export function MatrixCalculator() {
                 <Button
                     onClick={calculate}
                     size="lg"
-                    className="px-10 rounded-xl text-base font-semibold"
+                    className="px-10 text-base font-semibold"
                 >
                     Calculate {currentOp.symbol}
                 </Button>
@@ -472,63 +451,55 @@ export function MatrixCalculator() {
 
             {/* Result */}
             {result && (
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
+                <div className="panel p-6 space-y-4">
                     <div className="flex items-center justify-between">
-                        <h3 className="font-semibold text-gray-800">Result</h3>
-                        {!result.error && (
+                        <h3 className="font-semibold text-ink">Result</h3>
+                        {result.type !== 'error' && (
+                          <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={asFraction}
+                                    onChange={(e) => setAsFraction(e.target.checked)}
+                                />
+                                Exact fractions
+                            </label>
                             <button
                                 onClick={copyResult}
-                                className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-indigo-600 transition-colors"
+                                className="flex items-center gap-1.5 text-xs text-gray-600 hover:text-primary-600 transition-colors"
                             >
                                 {copied ? (
-                                    <Check className="w-3.5 h-3.5 text-green-500"  weight="duotone"/>
+                                    <Check className="w-3.5 h-3.5 text-success-600"  weight="duotone"/>
                                 ) : (
                                     <Copy className="w-3.5 h-3.5"  weight="duotone"/>
                                 )}
-                                {copied ? 'Copied!' : 'Copy'}
+                                {copied ? 'Copied' : 'Copy'}
                             </button>
+                          </div>
                         )}
                     </div>
 
-                    {result.error ? (
-                        <div className="flex items-start gap-2 text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3 text-sm">
+                    {result.type === 'error' ? (
+                        <div role="alert" className="flex items-start gap-2 text-error-600 bg-error-50 border border-red-100 rounded-xl px-4 py-3 text-sm">
                             <WarningCircle className="w-4 h-4 mt-0.5 shrink-0"  weight="duotone"/>
                             <span>{result.error}</span>
                         </div>
-                    ) : result.type === 'scalar' && result.scalar !== undefined ? (
-                        <div className="flex items-center gap-3">
-                            <div className="text-3xl font-bold font-mono text-indigo-700">
-                                {formatNum(result.scalar)}
-                            </div>
-                            <div className="text-sm text-gray-400">
-                                {operation === 'determinant' && '(determinant value)'}
-                                {operation === 'trace' && '(sum of diagonal elements)'}
-                                {operation === 'rank' && '(matrix rank)'}
+                    ) : result.type === 'scalar' ? (
+                        <div className="flex items-center gap-3 flex-wrap">
+                            <div className="text-3xl font-semibold font-mono text-primary-700 break-all">
+                                {formatNum(result.scalar, asFraction)}
                             </div>
                         </div>
-                    ) : result.type === 'matrix' && result.matrix ? (
+                    ) : (
                         <div className="space-y-2">
-                            <ResultMatrix matrix={result.matrix} />
+                            <ResultMatrix matrix={result.matrix} asFraction={asFraction} />
                             <div className="text-xs text-gray-400 font-mono">
                                 {result.matrix.length} × {result.matrix[0]?.length ?? 0}
                             </div>
                         </div>
-                    ) : null}
+                    )}
                 </div>
             )}
-
-            {/* Tips / Guide */}
-            <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 space-y-3">
-                <h4 className="font-semibold text-gray-700 text-sm">Operation Guide</h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
-                    {OPERATIONS.map((op) => (
-                        <div key={op.id} className="flex items-start gap-2 text-xs text-gray-500">
-                            <span className="font-mono font-bold text-indigo-500 w-16 shrink-0">{op.symbol}</span>
-                            <span>{op.description}{op.requiresSquare ? ' (square matrix)' : ''}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
         </div>
     );
 }

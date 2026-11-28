@@ -2,13 +2,14 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import P2PShareClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'p2p-share';
 
 export const metadata: Metadata = {
-    title: 'P2P Local Data Transfer - Xenkio',
+    title: 'P2P Local Data Transfer',
     description:
-        'Send text and files directly between devices using peer-to-peer WebRTC. No server uploads, no accounts — data travels straight from browser to browser.',
+        'Send text and files between two browsers with peer-to-peer WebRTC. No uploads or accounts; a public broker and STUN server only set up the connection.',
     keywords: [
         'p2p file transfer',
         'peer to peer share',
@@ -19,21 +20,6 @@ export const metadata: Metadata = {
         'direct transfer',
         'peerjs tool',
     ],
-    openGraph: {
-        title: 'P2P Local Data Transfer | Xenkio',
-        description:
-            'Send files and text directly between browsers with WebRTC. No uploads, completely private.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function P2PSharePage() {
@@ -58,31 +44,37 @@ export default function P2PSharePage() {
         featureList: [
             'Peer-to-peer file transfer via WebRTC',
             'Send text messages between devices',
-            'No file size limits',
-            'No server uploads — completely private',
+            'Files up to 256 MB with progress and integrity check',
+            'No server uploads; connections need approval on the receiving device',
             'Works in any modern browser',
             'Simple Peer ID sharing flow',
         ],
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    P2P Local Data Transfer
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Send text and files directly between devices via WebRTC — no
-                    uploads, no accounts, nothing stored on any server.
-                </p>
+                <P2PShareClient />
             </div>
-
-            <P2PShareClient />
-        </div>
+            <ToolGuide
+                title={'How does P2P Local Data Transfer work?'}
+                summary={'P2P Local Data Transfer sends text and files between two browsers over encrypted WebRTC, paired by a Peer ID. A public PeerJS broker and Google STUN server only help connect.'}
+                questions={[
+                    {
+                        question: 'What are the limits?',
+                        answer: '256 MB per file, one at a time; 512 MB of received files until cleared; 10,000 characters per message. Without a TURN relay, strict firewalls and some mobile carriers block connections.',
+                    },
+                    {
+                        question: 'Who can see my IP address?',
+                        answer: 'The PeerJS broker at 0.peerjs.com, the Google STUN server and your peer can see it. Share your ID with trusted people and decline unexpected requests.',
+                    },
+                ]}
+            />
+        </>
     );
 }

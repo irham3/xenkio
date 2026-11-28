@@ -2,11 +2,12 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import SitemapGeneratorClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'sitemap-generator';
 
 export const metadata: Metadata = {
-    title: 'Sitemap Generator - Create XML Sitemap Instantly | Xenkio',
+    title: 'Sitemap Generator - Create XML Sitemap Instantly',
     description: 'Generate valid XML sitemaps for search engines in seconds. Add URLs, set priority and change frequency, then copy or download sitemap.xml locally.',
     keywords: [
         'sitemap generator',
@@ -17,20 +18,6 @@ export const metadata: Metadata = {
         'google sitemap generator',
         'sitemap.xml creator',
     ],
-    openGraph: {
-        title: 'Sitemap Generator | Xenkio',
-        description: 'Generate valid XML sitemaps for search engines. Free, fast, and privacy-focused.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function SitemapGeneratorPage() {
@@ -55,6 +42,7 @@ export default function SitemapGeneratorPage() {
         'featureList': [
             'XML sitemap generation',
             'Bulk URL path import',
+            'URL encoding, duplicate removal and sitemap limit checks',
             'Priority and change frequency controls',
             'Optional last modified dates',
             'Quick presets for common site structures',
@@ -64,23 +52,29 @@ export default function SitemapGeneratorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Sitemap Generator
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Build a valid XML sitemap for your website in seconds. Add your page paths,
-                    customize SEO hints, and export a ready-to-upload sitemap.xml file.
-                </p>
+                <SitemapGeneratorClient />
             </div>
-
-            <SitemapGeneratorClient />
-        </div>
+            <ToolGuide
+                title="What does the Sitemap Generator do?"
+                summary="Sitemap Generator turns a base URL and your list of paths into a sitemaps.org 0.9 XML sitemap, built in your browser. It does not crawl your site."
+                questions={[
+                    {
+                        question: "How many URLs can one sitemap hold?",
+                        answer: "The protocol allows 50,000 URLs and 50 MB uncompressed per file. The generator warns past either limit but does not split the output.",
+                    },
+                    {
+                        question: "Does Google use priority and change frequency?",
+                        answer: "Google says it ignores priority and changefreq, and uses lastmod when consistently accurate. Set a Last modified date only when you know the real one.",
+                    },
+                ]}
+            />
+        </>
     );
 }

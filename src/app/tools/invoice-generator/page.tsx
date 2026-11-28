@@ -4,28 +4,14 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { InvoiceGeneratorClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'invoice-generator';
 
 export const metadata: Metadata = {
-    title: 'Free Invoice Generator - Create Professional PDF Invoices Online',
+    title: 'Free Invoice Generator',
     description: 'Generate professional invoices instantly with our free invoice generator. Add items, taxes, discounts, and download as PDF. No sign-up required.',
     keywords: ['invoice generator', 'free invoice maker', 'online invoice', 'pdf invoice generator', 'invoice template', 'create invoice online', 'professional invoice'],
-    openGraph: {
-        title: 'Free Invoice Generator | Xenkio',
-        description: 'Create professional PDF invoices instantly with our free online invoice generator.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function InvoiceGeneratorPage() {
@@ -57,20 +43,29 @@ export default function InvoiceGeneratorPage() {
         ]
     };
 
-    return (
-        <div className="container mx-auto px-4 py-12 max-w-7xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
-            </div>
-
-            {/* Feature UI (Client Component) */}
-            <InvoiceGeneratorClient />
+  return (
+    <>
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+          <InvoiceGeneratorClient />
         </div>
-    );
+        <ToolGuide
+            title="What does the Invoice Generator make?"
+            summary="Invoice Generator turns business, client and line item details into an A4 PDF with subtotal, discount, tax and total, built in your browser without an account."
+            questions={[
+                {
+                    question: 'How are tax and discount calculated?',
+                    answer: 'Discount comes off the subtotal first, then tax applies to the discounted amount, each limited to 0 through 100 percent. JPY, KRW and IDR round to whole units, others to two decimals.',
+                },
+                {
+                    question: 'Where is my invoice draft stored?',
+                    answer: "In this browser's local storage, including your logo (PNG, JPG, SVG or WebP up to 2 MB). Reset clears the invoice, worth doing on shared computers.",
+                },
+            ]}
+        />
+    </>
+  );
 }

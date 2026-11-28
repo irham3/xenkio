@@ -5,23 +5,6 @@ export interface SvgoPlugin {
   enabled: boolean;
 }
 
-export interface SvgOptimizerOptions {
-  svg: string;
-  multipass: boolean;
-  plugins: SvgoPlugin[];
-}
-
-export interface SvgOptimizerResult {
-  output: string;
-  originalSize: number;
-  resultSize: number;
-  executionTime: number;
-  error?: string;
-}
-
-export interface SvgOptimizerStats {
-  originalSize: number;
-  resultSize: number;
-  sizeDiff: number;
-  compressionRatio: number;
-}
+export type SvgOptimizerResult =
+  | { output: string; originalSize: number; resultSize: number; executionTime: number }
+  | { error: string };

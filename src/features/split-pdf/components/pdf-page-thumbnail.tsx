@@ -2,39 +2,31 @@
 
 import { useState, useEffect, useRef } from "react"
 import { FileText, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import { cn } from "@/lib/utils"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { getPdfjs } from "@/lib/pdf-worker"
+
+const GRID_WIDTH = 240
+const ZOOM_WIDTH = 900
 
 interface PdfPageThumbnailProps {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pdfDocument?: any
-    arrayBuffer: ArrayBuffer
+    pdfDocument?: PDFDocumentProxy
     pageNumber: number
-    scale?: number
 }
 
-export function PdfPageThumbnail({ pdfDocument, arrayBuffer, pageNumber, scale = 1 }: PdfPageThumbnailProps) {
+export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailProps) {
+    if (!pdfDocument) return <PreviewUnavailable />
+
     return (
         <HoverCard openDelay={300} closeDelay={0}>
             <HoverCardTrigger asChild>
                 <div className="w-full h-full">
-                    <PdfCanvas
-                        pdfDocument={pdfDocument}
-                        arrayBuffer={arrayBuffer}
-                        pageNumber={pageNumber}
-                        scale={scale}
-                    />
+                    <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={GRID_WIDTH} />
                 </div>
             </HoverCardTrigger>
-            <HoverCardContent side="right" align="center" className="w-[600px] p-2 bg-white rounded-xl shadow-2xl border-gray-200 z-50">
-                <div className="w-full aspect-3/4 bg-gray-50 rounded-lg overflow-hidden relative">
-                    <PdfCanvas
-                        pdfDocument={pdfDocument}
-                        arrayBuffer={arrayBuffer}
-                        pageNumber={pageNumber}
-                        scale={2}
-                    />
+            <HoverCardContent side="right" align="center" className="w-[min(600px,90vw)] p-2 bg-white rounded-xl shadow-lift border-gray-200 z-50">
+                <div className="w-full aspect-3/4 bg-gray-50 rounded-xl overflow-hidden relative">
+                    <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={ZOOM_WIDTH} />
                     <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/70 text-white text-xs rounded">
                         Page {pageNumber}
                     </div>
@@ -44,111 +36,87 @@ export function PdfPageThumbnail({ pdfDocument, arrayBuffer, pageNumber, scale =
     )
 }
 
-interface PdfCanvasProps {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pdfDocument?: any
-    arrayBuffer: ArrayBuffer
-    pageNumber: number
-    scale: number
-    priority?: boolean
+function PreviewUnavailable() {
+    return (
+        <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-xl">
+            <FileText className="w-10 h-10 text-gray-300" weight="duotone" aria-label="Preview unavailable" />
+        </div>
+    )
 }
 
-function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale }: PdfCanvasProps) {
+interface PdfCanvasProps {
+    pdfDocument: PDFDocumentProxy
+    pageNumber: number
+    width: number
+}
+
+function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
-    const renderTaskRef = useRef<{ cancel: () => void } | null>(null)
+    const [isVisible, setIsVisible] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
     const [hasError, setHasError] = useState(false)
 
+    // Long documents would otherwise rasterise every page at once.
     useEffect(() => {
+        const canvas = canvasRef.current
+        if (!canvas) return
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return
+                setIsVisible(true)
+                observer.disconnect()
+            },
+            { rootMargin: "200px" }
+        )
+        observer.observe(canvas)
+        return () => observer.disconnect()
+    }, [])
+
+    useEffect(() => {
+        const canvas = canvasRef.current
+        if (!isVisible || !canvas) return
         let isCancelled = false
+        let renderTask: RenderTask | undefined
 
         const render = async () => {
-            if (!canvasRef.current) return
-
-            // Cancel any existing render task
-            if (renderTaskRef.current) {
-                renderTaskRef.current.cancel()
-                renderTaskRef.current = null
-            }
-
-            try {
-                let pdf = pdfDocument;
-
-                if (!pdf) {
-                    const pdfjsLib = await getPdfjs();
-                    const bufferCopy = arrayBuffer.slice(0) // Fallback: slow copy
-                    pdf = await pdfjsLib.getDocument({ data: bufferCopy }).promise
-                }
-
-                if (isCancelled) return
-
-                const page = await pdf.getPage(pageNumber)
-
-                const canvas = canvasRef.current
-                if (!canvas || isCancelled) return
-                const context = canvas.getContext("2d")
-                if (!context) return
-
-                const viewport = page.getViewport({ scale })
-
-                canvas.width = viewport.width
-                canvas.height = viewport.height
-
-                const renderTask = page.render({
-                    canvasContext: context,
-                    viewport,
-                    canvas,
-                })
-
-                renderTaskRef.current = renderTask
-
-                await renderTask.promise
-
-                if (!isCancelled) {
-                    setIsLoading(false)
-                }
-            } catch (error) {
-                if (error instanceof Error && error.message.includes("Rendering cancelled")) {
-                    return
-                }
-                console.error(`Failed to render PDF page ${pageNumber}:`, error)
-                if (!isCancelled) {
-                    setIsLoading(false)
-                    setHasError(true)
-                }
-            }
+            const page = await pdfDocument.getPage(pageNumber)
+            if (isCancelled) return
+            const base = page.getViewport({ scale: 1 })
+            const viewport = page.getViewport({ scale: width / base.width })
+            canvas.width = viewport.width
+            canvas.height = viewport.height
+            renderTask = page.render({ canvas, viewport })
+            await renderTask.promise
+            if (!isCancelled) setIsLoading(false)
         }
 
-        render()
+        render().catch((error: unknown) => {
+            if (isCancelled) return
+            console.error(`Failed to render PDF page ${pageNumber}:`, error)
+            setHasError(true)
+        })
 
         return () => {
             isCancelled = true
-            if (renderTaskRef.current) {
-                renderTaskRef.current.cancel()
-                renderTaskRef.current = null
-            }
+            renderTask?.cancel()
         }
-    }, [pdfDocument, arrayBuffer, pageNumber, scale])
+    }, [isVisible, pdfDocument, pageNumber, width])
 
-    if (hasError) {
-        return (
-            <div className="w-full h-full flex items-center justify-center bg-red-50 rounded-lg">
-                <FileText className="w-10 h-10 text-red-300"  weight="duotone"/>
-            </div>
-        )
-    }
+    if (hasError) return <PreviewUnavailable />
 
     return (
         <div className="relative w-full h-full">
             {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-lg z-10">
-                    <SpinnerGap className="w-6 h-6 text-primary-500 animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-xl z-10">
+                    <SpinnerGap className="w-6 h-6 text-primary animate-spin" />
                 </div>
             )}
             <canvas
                 ref={canvasRef}
+                role="img"
+                aria-label={`Page ${pageNumber}`}
                 className={cn(
-                    "w-full h-full object-contain rounded-lg bg-white shadow-sm transition-opacity duration-300",
+                    "w-full h-full object-contain rounded-xl bg-white shadow-sm transition-opacity duration-300",
                     isLoading ? "opacity-0" : "opacity-100"
                 )}
             />

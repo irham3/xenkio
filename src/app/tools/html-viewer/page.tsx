@@ -2,13 +2,14 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import HtmlViewerClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'html-viewer';
 
 export const metadata: Metadata = {
-    title: 'HTML Viewer & Live Code Editor - Xenkio',
+    title: 'HTML Viewer & Live Code Editor',
     description:
-        'Paste HTML, CSS, and JavaScript code and see the live rendered result instantly. Manage multiple files, toggle between single and multi-file modes — all in your browser.',
+        'Paste HTML, CSS, and JavaScript code and see the live rendered result instantly.',
     keywords: [
         'html viewer',
         'html preview',
@@ -22,21 +23,6 @@ export const metadata: Metadata = {
         'jsfiddle alternative',
         'browser code editor',
     ],
-    openGraph: {
-        title: 'HTML Viewer & Live Code Editor | Xenkio',
-        description:
-            'Paste HTML, CSS, and JavaScript and see the result instantly. Manage separate files or write everything in one document — runs entirely in your browser.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function HtmlViewerPage() {
@@ -67,29 +53,36 @@ export default function HtmlViewerPage() {
             'Auto-refresh and manual refresh modes',
             'Tab key support for code indentation',
             'State persistence with localStorage',
-            '100% client-side — no data sent to server',
+            'Open local files and download the page as HTML',
+            'Sandboxed preview that cannot access this site',
         ],
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-7xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            {/* Tool Header */}
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    HTML Viewer
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Paste HTML, CSS, and JavaScript and see the rendered result instantly. Manage
-                    separate files or combine everything in a single document.
-                </p>
+
+                <HtmlViewerClient />
             </div>
-
-            <HtmlViewerClient />
-        </div>
+            <ToolGuide
+                title="What does the HTML Viewer do?"
+                summary="HTML Viewer renders HTML, CSS and JavaScript as a live preview and downloads page.html. Opening a file, up to 2 MB, replaces the selected editor's contents."
+                questions={[
+                    {
+                        question: 'Is my code uploaded or saved anywhere?',
+                        answer: "The editor saves code in this browser's localStorage without uploading it. Scripts, images or stylesheets linked from other sites are still requested from those servers in preview.",
+                    },
+                    {
+                        question: 'Can the previewed JavaScript access this website?',
+                        answer: "No. The sandboxed iframe lacks same-origin access, so it cannot read this site's storage or cookies. localStorage will not work in the preview.",
+                    },
+                ]}
+            />
+        </>
     );
 }

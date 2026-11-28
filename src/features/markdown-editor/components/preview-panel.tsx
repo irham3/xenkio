@@ -23,7 +23,7 @@ export function PreviewPanel({
         <div className="bg-gray-50/50 flex flex-col h-full overflow-hidden">
             <div className="p-5 flex-1 flex flex-col overflow-hidden">
                 <div className="flex items-baseline justify-between mb-3 shrink-0">
-                    <h3 className="text-sm font-semibold text-gray-800">Preview</h3>
+                    <h3 className="text-sm font-semibold text-ink">Preview</h3>
                 </div>
                 <MarkdownPreview
                     html={html}
@@ -36,7 +36,7 @@ export function PreviewPanel({
                         variant="outline"
                         onClick={onDownload}
                         disabled={!markdown.trim()}
-                        className="h-8 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100 cursor-pointer"
+                        className="h-11 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100 cursor-pointer"
                     >
                         <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
                         Download HTML
@@ -45,7 +45,7 @@ export function PreviewPanel({
                         value={html}
                         size="sm"
                         variant="outline"
-                        className="h-8 gap-1.5 text-xs font-medium border-gray-200"
+                        className="h-11 gap-1.5 text-xs font-medium border-gray-200"
                     />
                 </div>
             </div>

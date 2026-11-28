@@ -1,18 +1,21 @@
+import type { PageViewport, PDFDocumentProxy } from 'pdfjs-dist';
+
 export interface PdfFile {
-    file: File;
     name: string;
-    size: number;
     pageCount: number;
     arrayBuffer: ArrayBuffer;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pdfDocument?: any;
+    pdfDocument: PDFDocumentProxy;
+    /** Each page as displayed (CropBox applied, rotated) at scale 1. */
+    pageViews: PageViewport[];
+    destroy: () => Promise<void>;
 }
 
+/** Crop area in displayed page coordinates: points from the top-left corner. */
 export interface CropRect {
-    x: number;      // Left offset in points
-    y: number;      // Top offset in points
-    width: number;  // Crop width in points
-    height: number; // Crop height in points
+    x: number;
+    y: number;
+    width: number;
+    height: number;
 }
 
 export interface PageDimensions {

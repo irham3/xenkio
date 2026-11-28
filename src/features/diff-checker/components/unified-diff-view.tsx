@@ -15,8 +15,8 @@ export function UnifiedDiffView({ changes }: UnifiedDiffViewProps) {
                     <span
                         key={index}
                         className={cn(
-                            change.added && "bg-success-100 text-success-800 px-0.5 rounded",
-                            change.removed && "bg-error-100 text-error-800 line-through px-0.5 rounded",
+                            change.added && "bg-success-100 text-success-700 px-0.5 rounded",
+                            change.removed && "bg-error-500/15 text-red-800 line-through px-0.5 rounded",
                             !change.added && !change.removed && "text-gray-700"
                         )}
                     >

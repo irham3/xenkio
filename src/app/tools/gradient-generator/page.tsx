@@ -2,24 +2,9 @@ import { Metadata } from 'next';
 import GradientGeneratorClient from './client';
 
 export const metadata: Metadata = {
-  title: 'CSS Gradient Generator | Create Beautiful Gradients Online',
+  title: 'CSS Gradient Generator',
   description: 'Create beautiful CSS gradients with a visual editor. Linear, radial, and conic gradients with color stops, presets, and instant CSS code export.',
   keywords: ['gradient generator', 'css gradient', 'linear gradient', 'radial gradient', 'conic gradient', 'gradient maker', 'css background'],
-  openGraph: {
-    title: 'CSS Gradient Generator | Free Online Gradient Maker',
-    description: 'Create beautiful CSS gradients with visual editor. Copy CSS code instantly.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
 };
 
 export default function GradientGeneratorPage() {
@@ -39,76 +24,40 @@ export default function GradientGeneratorPage() {
       "Linear gradients",
       "Radial gradients",
       "Conic gradients",
-      "Color stops editor",
+      "Draggable color stops editor",
       "Preset gradients",
       "CSS code export"
     ]
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              CSS Gradient Generator
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Create beautiful linear, radial, and conic CSS gradients with a visual editor
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <GradientGeneratorClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">CSS Gradient Types</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Linear Gradient</strong> | Creates a smooth
-                  transition between colors along a straight line. Control the direction with angle
-                  presets or a custom degree value.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Radial Gradient</strong> | Colors radiate
-                  outward from a center point. Choose between circle and ellipse shapes with
-                  adjustable position.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Conic Gradient</strong> | Colors transition
-                  around a center point, creating pie-chart-like effects. Great for color wheels and
-                  decorative backgrounds.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Color Stops</strong> | Add multiple color stops
-                  to create complex gradients. Each stop has a color and position percentage that
-                  you can adjust.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Instant Export</strong> | Copy the generated CSS
-                  code with one click. The live preview updates in real-time as you adjust the
-                  gradient parameters.
-                </p>
-              </div>
-            </div>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
+          <div className="max-w-2xl space-y-3">
+            <h2 className="text-xl font-semibold text-ink">CSS gradient types</h2>
+            <dl className="space-y-2 text-sm leading-relaxed text-gray-600">
+              {[
+                ['Linear', 'changes color along a straight line at the chosen angle.'],
+                ['Radial', 'spreads color outward from a center point as a circle or ellipse.'],
+                ['Conic', 'sweeps color around a center point, which suits color wheels and pie shapes.'],
+              ].map(([term, desc]) => (
+                <div key={term}>
+                  <dt className="inline font-semibold text-ink">{term}</dt> <dd className="inline">{desc}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>

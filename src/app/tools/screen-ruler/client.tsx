@@ -8,8 +8,8 @@ const ScreenRuler = dynamic(
         ssr: false,
         loading: () => (
             <div className="flex flex-col items-center justify-center min-h-[420px] gap-4">
-                <div className="animate-spin rounded-full h-10 w-10 border-2 border-gray-200 border-t-primary-600" />
-                <p className="text-gray-500 animate-pulse">Loading screen ruler...</p>
+                <div className="animate-spin rounded-full h-10 w-10 border-2 border-gray-200 border-t-primary" />
+                <p className="text-gray-600">Loading screen ruler...</p>
             </div>
         ),
     },

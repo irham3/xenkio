@@ -2,11 +2,12 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { BmiCalculatorClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'bmi-calculator';
 
 export const metadata: Metadata = {
-    title: 'BMI Calculator | Free Online Body Mass Index Calculator',
+    title: 'BMI Calculator: Body Mass Index',
     description:
         'Calculate your Body Mass Index (BMI) instantly. Supports metric and imperial units. Get your BMI category, health risk assessment, and healthy weight range.',
     keywords: [
@@ -18,12 +19,6 @@ export const metadata: Metadata = {
         'BMI categories',
         'weight health check',
     ],
-    openGraph: {
-        title: 'BMI Calculator | Xenkio Tools',
-        description:
-            'Calculate your BMI instantly with metric or imperial units. See your BMI category, health risk, and ideal weight range.',
-        type: 'website',
-    },
 };
 
 export default function BmiCalculatorPage() {
@@ -56,31 +51,31 @@ export default function BmiCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <BmiCalculatorClient />
             </section>
+            <ToolGuide
+                title="What does the BMI Calculator tell you?"
+                summary="BMI Calculator takes an adult height and weight in metric or imperial units and returns body mass index to one decimal place, its category and a healthy weight range."
+                questions={[
+                    {
+                        question: 'Which BMI categories does it use?',
+                        answer: 'Below 18.5 is underweight, 18.5 to 24.9 normal weight, 25 to 29.9 overweight, 30 to 39.9 obese, and 40 or more severely obese.',
+                    },
+                    {
+                        question: 'Can I use it for a child?',
+                        answer: 'No. Categories are for adults 20 and over, not children, teenagers or pregnancy. BMI can overstate fat in muscular people, so it is screening, not diagnosis.',
+                    },
+                ]}
+            />
         </div>
     );
 }

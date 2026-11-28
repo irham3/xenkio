@@ -3,26 +3,12 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { HmacGeneratorClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 export const metadata: Metadata = {
-    title: 'HMAC Generator - Create Secure Hash-based Message Authentication Codes',
+    title: 'HMAC Generator',
     description: 'Generate HMAC signatures (MD5, SHA256, SHA512) instantly. Secure, client-side tool for developers to debug API webhooks and verify data integrity.',
     keywords: ['hmac generator', 'hmac sha256', 'hmac md5', 'hmac online', 'jwt signature', 'api security tool'],
-    openGraph: {
-        title: 'HMAC Generator | Xenkio',
-        description: 'Secure, instant HMAC generation for developers.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function HmacGeneratorPage() {
@@ -45,7 +31,9 @@ export default function HmacGeneratorPage() {
         },
         "description": tool.description,
         "featureList": [
-            "Support for MD5, SHA-1, SHA-256, SHA-512",
+            "Support for MD5, SHA-1, SHA-2, SHA3-256 and RIPEMD-160",
+            "Text, hex or Base64 secret keys",
+            "Signature verification",
             "Hex and Base64 output",
             "Client-side processing (Secure)",
             "Instant results"
@@ -53,30 +41,29 @@ export default function HmacGeneratorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            {/* Hero Header */}
-            <div className="text-center mb-12 space-y-4">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 rounded-full bg-primary-50 border border-primary-100 text-primary-600 text-xs font-black uppercase tracking-widest animate-in fade-in slide-in-from-bottom-2 duration-700">
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
-                    </span>
-                    Security Tools
-                </div>
-                <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-6xl animate-in fade-in slide-in-from-bottom-3 duration-700 delay-150 relative z-10">
-                    HMAC Generator
-                </h1>
-                <p className="text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 font-medium">
-                    Create secure Hash-based Message Authentication Codes instantly. Supports all standard algorithms (SHA256, SHA512, MD5).
-                </p>
+                <HmacGeneratorClient />
             </div>
-
-            <HmacGeneratorClient />
-        </div>
+            <ToolGuide
+                title="What does the HMAC Generator compute?"
+                summary="HMAC Generator signs a message with a text, hex or Base64 key using MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, SHA3-256 or RIPEMD-160, outputting Hex, Base64 or Base64URL in your browser."
+                questions={[
+                    {
+                        question: 'Why does my webhook signature not match?',
+                        answer: 'Use the raw request body byte for byte, then check algorithm, key encoding and output format. A sha256= prefix on the pasted signature is ignored.',
+                    },
+                    {
+                        question: 'Which algorithm should I choose?',
+                        answer: 'Whatever the receiving service specifies; for new designs, SHA-256 or stronger. MD5 and SHA-1 are for older systems and should be avoided in new work.',
+                    },
+                ]}
+            />
+        </>
     );
 }

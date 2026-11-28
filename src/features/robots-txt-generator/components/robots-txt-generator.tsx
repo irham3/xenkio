@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { Robot, Plus, Trash, DownloadSimple, ArrowCounterClockwise, Sparkle, Globe, ShieldCheck, CaretDown, CaretUp, X } from '@phosphor-icons/react/dist/ssr';
+import { useId, useState } from 'react';
+import { Robot, Plus, Trash, DownloadSimple, ArrowCounterClockwise, Globe, CaretDown, CaretUp, Warning, X } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { CopyButton } from '@/components/shared';
 import { useRobotsTxtGenerator } from '../hooks/use-robots-txt-generator';
-import { PRESETS, COMMON_USER_AGENTS, COMMON_PATHS } from '../lib/robots-txt-utils';
+import { PRESETS, COMMON_USER_AGENTS, COMMON_PATHS, getWarnings } from '../lib/robots-txt-utils';
 
 export function RobotsTxtGenerator() {
     const {
@@ -22,19 +22,20 @@ export function RobotsTxtGenerator() {
         addSitemap,
         updateSitemap,
         removeSitemap,
-        setHost,
         applyPreset,
         resetConfig,
         downloadFile,
     } = useRobotsTxtGenerator();
 
-    const [expandedRules, setExpandedRules] = useState<Set<string>>(
-        new Set(config.rules.map(r => r.id))
-    );
-    const [showAdvanced, setShowAdvanced] = useState(false);
+    // Track collapsed rules so new, preset and reset rules start open.
+    const [collapsedRules, setCollapsedRules] = useState<Set<string>>(new Set());
+    const fieldId = useId();
+    const userAgentListId = `${fieldId}-user-agents`;
+    const pathListId = `${fieldId}-paths`;
+    const warnings = getWarnings(config);
 
     const toggleRule = (id: string) => {
-        setExpandedRules(prev => {
+        setCollapsedRules(prev => {
             const next = new Set(prev);
             if (next.has(id)) {
                 next.delete(id);
@@ -45,39 +46,35 @@ export function RobotsTxtGenerator() {
         });
     };
 
-    const handleApplyPreset = (presetConfig: typeof config) => {
-        const newIds = applyPreset(presetConfig);
-        setExpandedRules(new Set(newIds));
-    };
-
-    const handleAddRule = () => {
-        const newId = addRule();
-        setExpandedRules(prev => {
-            const next = new Set(prev);
-            next.add(newId);
-            return next;
-        });
-    };
-
     return (
         <div className="w-full space-y-8">
+            <datalist id={userAgentListId}>
+                {COMMON_USER_AGENTS.map((ua) => (
+                    <option key={ua} value={ua} />
+                ))}
+            </datalist>
+            <datalist id={pathListId}>
+                {COMMON_PATHS.map((p) => (
+                    <option key={p} value={p} />
+                ))}
+            </datalist>
+
             {/* Presets */}
-            <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <Sparkle className="h-4 w-4 text-primary-500"  weight="duotone"/>
-                    Quick Presets
+            <div className="panel p-6 md:p-8">
+                <h3 className="text-lg font-semibold text-ink mb-4">
+                    Quick presets
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     {PRESETS.map((preset) => (
                         <button
                             key={preset.label}
-                            onClick={() => handleApplyPreset(preset.config)}
-                            className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-all cursor-pointer text-left group"
+                            onClick={() => applyPreset(preset.config)}
+                            className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors cursor-pointer text-left group"
                         >
-                            <span className="text-sm font-bold text-gray-900 block group-hover:text-primary-600 transition-colors">
+                            <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
                                 {preset.label}
                             </span>
-                            <span className="text-xs text-gray-400 mt-1 block leading-snug">
+                            <span className="text-xs text-gray-600 mt-1 block leading-snug">
                                 {preset.description}
                             </span>
                         </button>
@@ -87,22 +84,21 @@ export function RobotsTxtGenerator() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Configuration Panel */}
-                <div className="space-y-6">
+                <div className="space-y-6 min-w-0">
                     {/* Rules */}
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
-                        <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                <Robot className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                                User-Agent Rules
+                    <div className="panel p-6 md:p-8">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
+                                <Robot className="h-5 w-5 text-primary"  weight="duotone"/>
+                                User-agent rules
                             </h3>
                             <Button
-                                onClick={handleAddRule}
+                                onClick={addRule}
                                 variant="outline"
-                                size="sm"
-                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 cursor-pointer"
+                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
                             >
                                 <Plus className="h-4 w-4 mr-1"  weight="duotone"/>
-                                Add Rule
+                                Add rule
                             </Button>
                         </div>
 
@@ -117,80 +113,79 @@ export function RobotsTxtGenerator() {
                                         className="border border-gray-200 rounded-xl overflow-hidden"
                                     >
                                         {/* Rule header */}
-                                        <div
-                                            className="flex items-center justify-between p-4 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
-                                            onClick={() => toggleRule(rule.id)}
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-xs font-black text-primary-500 bg-primary-50 px-2 py-1 rounded-lg">
-                                                    UA
+                                        <div className="flex items-center gap-2 pr-4 bg-gray-50">
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleRule(rule.id)}
+                                                aria-expanded={!collapsedRules.has(rule.id)}
+                                                className="flex flex-1 min-w-0 items-center justify-between gap-3 p-4 cursor-pointer text-left hover:bg-gray-100 transition-colors"
+                                            >
+                                                <span className="flex min-w-0 items-center gap-3">
+                                                    <span className="text-xs font-semibold text-primary bg-primary-50 px-2 py-1 rounded-lg">
+                                                        UA
+                                                    </span>
+                                                    <span className="font-semibold text-sm text-ink font-mono truncate">
+                                                        {rule.userAgent || '(no user-agent)'}
+                                                    </span>
                                                 </span>
-                                                <span className="font-bold text-sm text-gray-900 font-mono">
-                                                    {rule.userAgent || '*'}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                {config.rules.length > 1 && (
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            removeRule(rule.id);
-                                                        }}
-                                                        className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all cursor-pointer"
-                                                    >
-                                                        <Trash className="h-3.5 w-3.5"  weight="duotone"/>
-                                                    </button>
-                                                )}
-                                                {expandedRules.has(rule.id) ? (
-                                                    <CaretUp className="h-4 w-4 text-gray-400"  weight="duotone"/>
+                                                {collapsedRules.has(rule.id) ? (
+                                                    <CaretDown className="h-4 w-4 shrink-0 text-gray-600"  weight="duotone"/>
                                                 ) : (
-                                                    <CaretDown className="h-4 w-4 text-gray-400"  weight="duotone"/>
+                                                    <CaretUp className="h-4 w-4 shrink-0 text-gray-600"  weight="duotone"/>
                                                 )}
-                                            </div>
+                                            </button>
+                                            {config.rules.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Remove rule for ${rule.userAgent || 'empty user-agent'}`}
+                                                    onClick={() => removeRule(rule.id)}
+                                                    className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
+                                                >
+                                                    <Trash className="h-3.5 w-3.5"  weight="duotone"/>
+                                                </button>
+                                            )}
                                         </div>
 
                                         {/* Rule body */}
-                                        {expandedRules.has(rule.id) && (
+                                        {!collapsedRules.has(rule.id) && (
                                             <div className="p-4 space-y-5">
                                                 {/* User Agent */}
                                                 <div className="space-y-2">
-                                                    <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                                    <label htmlFor={`${rule.id}-ua`} className="text-xs font-semibold text-gray-600">
                                                         User-Agent
                                                     </label>
                                                     <div className="relative">
                                                         <input
+                                                            id={`${rule.id}-ua`}
                                                             type="text"
                                                             value={rule.userAgent}
                                                             onChange={(e) => updateRule(rule.id, { userAgent: e.target.value })}
-                                                            className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
+                                                            className="field w-full text-sm font-mono"
                                                             placeholder="e.g. Googlebot"
-                                                            list={`ua-list-${rule.id}`}
+                                                            list={userAgentListId}
                                                         />
-                                                        <datalist id={`ua-list-${rule.id}`}>
-                                                            {COMMON_USER_AGENTS.map((ua) => (
-                                                                <option key={ua} value={ua} />
-                                                            ))}
-                                                        </datalist>
                                                     </div>
                                                 </div>
 
                                                 {/* Disallow paths */}
                                                 <div className="space-y-2">
                                                     <div className="flex items-center justify-between">
-                                                        <label className="text-xs font-semibold text-red-500 uppercase tracking-wider">
+                                                        <span className="text-xs font-semibold text-error-600">
                                                             Disallow
-                                                        </label>
+                                                        </span>
                                                         <button
+                                                            type="button"
+                                                            aria-label="Add Disallow path"
                                                             onClick={() => addPathToRule(rule.id, 'disallow')}
-                                                            className="text-xs font-medium text-gray-400 hover:text-primary-500 transition-colors cursor-pointer flex items-center gap-1"
+                                                            className="text-xs font-medium text-gray-600 hover:text-primary transition-colors cursor-pointer flex items-center gap-1"
                                                         >
                                                             <Plus className="h-3 w-3"  weight="duotone"/>
                                                             Add
                                                         </button>
                                                     </div>
                                                     {rule.disallow.length === 0 ? (
-                                                        <p className="text-xs text-gray-400 italic py-2">
-                                                            No disallow paths — everything is accessible
+                                                        <p className="text-xs text-gray-600 py-2">
+                                                            No disallow paths, so everything is crawlable
                                                         </p>
                                                     ) : (
                                                         <div className="space-y-2">
@@ -198,20 +193,18 @@ export function RobotsTxtGenerator() {
                                                                 <div key={idx} className="flex items-center gap-2">
                                                                     <input
                                                                         type="text"
+                                                                        aria-label={`Disallow path ${idx + 1}`}
                                                                         value={path}
                                                                         onChange={(e) => updatePathInRule(rule.id, 'disallow', idx, e.target.value)}
-                                                                        className="flex-1 h-9 px-3 bg-red-50/50 border border-red-100 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-300 transition-all"
+                                                                        className="field flex-1 min-w-0 bg-error-50 border-error-500/20 text-sm font-mono"
                                                                         placeholder="/path/"
-                                                                        list={`path-list-${rule.id}-d-${idx}`}
+                                                                        list={pathListId}
                                                                     />
-                                                                    <datalist id={`path-list-${rule.id}-d-${idx}`}>
-                                                                        {COMMON_PATHS.map((p) => (
-                                                                            <option key={p} value={p} />
-                                                                        ))}
-                                                                    </datalist>
                                                                     <button
+                                                                        type="button"
+                                                                        aria-label={`Remove Disallow path ${idx + 1}`}
                                                                         onClick={() => removePathFromRule(rule.id, 'disallow', idx)}
-                                                                        className="p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all cursor-pointer"
+                                                                        className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                                     >
                                                                         <X className="h-3.5 w-3.5"  weight="duotone"/>
                                                                     </button>
@@ -224,20 +217,22 @@ export function RobotsTxtGenerator() {
                                                 {/* Allow paths */}
                                                 <div className="space-y-2">
                                                     <div className="flex items-center justify-between">
-                                                        <label className="text-xs font-semibold text-green-600 uppercase tracking-wider">
+                                                        <span className="text-xs font-semibold text-success-700">
                                                             Allow
-                                                        </label>
+                                                        </span>
                                                         <button
+                                                            type="button"
+                                                            aria-label="Add Allow path"
                                                             onClick={() => addPathToRule(rule.id, 'allow')}
-                                                            className="text-xs font-medium text-gray-400 hover:text-primary-500 transition-colors cursor-pointer flex items-center gap-1"
+                                                            className="text-xs font-medium text-gray-600 hover:text-primary transition-colors cursor-pointer flex items-center gap-1"
                                                         >
                                                             <Plus className="h-3 w-3"  weight="duotone"/>
                                                             Add
                                                         </button>
                                                     </div>
                                                     {rule.allow.length === 0 ? (
-                                                        <p className="text-xs text-gray-400 italic py-2">
-                                                            No allow paths specified
+                                                        <p className="text-xs text-gray-600 py-2">
+                                                            No allow paths
                                                         </p>
                                                     ) : (
                                                         <div className="space-y-2">
@@ -245,20 +240,18 @@ export function RobotsTxtGenerator() {
                                                                 <div key={idx} className="flex items-center gap-2">
                                                                     <input
                                                                         type="text"
+                                                                        aria-label={`Allow path ${idx + 1}`}
                                                                         value={path}
                                                                         onChange={(e) => updatePathInRule(rule.id, 'allow', idx, e.target.value)}
-                                                                        className="flex-1 h-9 px-3 bg-green-50/50 border border-green-100 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-300 transition-all"
+                                                                        className="field flex-1 min-w-0 bg-success-50/50 border-success-100 text-sm font-mono"
                                                                         placeholder="/path/"
-                                                                        list={`path-list-${rule.id}-a-${idx}`}
+                                                                        list={pathListId}
                                                                     />
-                                                                    <datalist id={`path-list-${rule.id}-a-${idx}`}>
-                                                                        {COMMON_PATHS.map((p) => (
-                                                                            <option key={p} value={p} />
-                                                                        ))}
-                                                                    </datalist>
                                                                     <button
+                                                                        type="button"
+                                                                        aria-label={`Remove Allow path ${idx + 1}`}
                                                                         onClick={() => removePathFromRule(rule.id, 'allow', idx)}
-                                                                        className="p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all cursor-pointer"
+                                                                        className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                                     >
                                                                         <X className="h-3.5 w-3.5"  weight="duotone"/>
                                                                     </button>
@@ -270,20 +263,22 @@ export function RobotsTxtGenerator() {
 
                                                 {/* Crawl Delay */}
                                                 <div className="space-y-2">
-                                                    <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                                        Crawl Delay (seconds)
+                                                    <label htmlFor={`${rule.id}-delay`} className="text-xs font-semibold text-gray-600">
+                                                        Crawl delay (seconds)
                                                     </label>
                                                     <input
+                                                        id={`${rule.id}-delay`}
                                                         type="number"
                                                         value={rule.crawlDelay ?? ''}
                                                         onChange={(e) => updateRule(rule.id, {
                                                             crawlDelay: e.target.value ? parseInt(e.target.value, 10) : undefined,
                                                         })}
-                                                        className="w-full h-9 px-3 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
+                                                        className="field w-full text-sm font-mono"
                                                         placeholder="Optional"
                                                         min={0}
                                                         max={120}
                                                     />
+                                                    <p className="text-xs text-gray-600">Google ignores this directive</p>
                                                 </div>
                                             </div>
                                         )}
@@ -294,25 +289,24 @@ export function RobotsTxtGenerator() {
                     </div>
 
                     {/* Sitemaps */}
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8">
+                    <div className="panel p-6 md:p-8">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                <Globe className="h-5 w-5 text-primary-500"  weight="duotone"/>
+                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
+                                <Globe className="h-5 w-5 text-primary"  weight="duotone"/>
                                 Sitemaps
                             </h3>
                             <Button
                                 onClick={addSitemap}
                                 variant="outline"
-                                size="sm"
-                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 cursor-pointer"
+                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
                             >
                                 <Plus className="h-4 w-4 mr-1"  weight="duotone"/>
                                 Add
                             </Button>
                         </div>
                         {config.sitemaps.length === 0 ? (
-                            <p className="text-sm text-gray-400 italic py-4 text-center">
-                                No sitemaps added. Click &quot;Add&quot; to include a sitemap URL.
+                            <p className="text-sm text-gray-600 py-4 text-center">
+                                No sitemaps added
                             </p>
                         ) : (
                             <div className="space-y-2">
@@ -320,14 +314,17 @@ export function RobotsTxtGenerator() {
                                     <div key={idx} className="flex items-center gap-2">
                                         <input
                                             type="url"
+                                            aria-label={`Sitemap URL ${idx + 1}`}
                                             value={sitemap}
                                             onChange={(e) => updateSitemap(idx, e.target.value)}
-                                            className="flex-1 h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
+                                            className="field flex-1 min-w-0 text-sm font-mono"
                                             placeholder="https://example.com/sitemap.xml"
                                         />
                                         <button
+                                            type="button"
+                                            aria-label={`Remove sitemap URL ${idx + 1}`}
                                             onClick={() => removeSitemap(idx)}
-                                            className="p-2 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all cursor-pointer"
+                                            className="p-2 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                         >
                                             <X className="h-4 w-4"  weight="duotone"/>
                                         </button>
@@ -336,58 +333,19 @@ export function RobotsTxtGenerator() {
                             </div>
                         )}
                     </div>
-
-                    {/* Advanced Options */}
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 overflow-hidden">
-                        <button
-                            onClick={() => setShowAdvanced(!showAdvanced)}
-                            className="w-full flex items-center justify-between p-6 cursor-pointer hover:bg-gray-50 transition-colors"
-                        >
-                            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                <ShieldCheck className="h-5 w-5 text-primary-500"  weight="duotone"/>
-                                Advanced Options
-                            </h3>
-                            {showAdvanced ? (
-                                <CaretUp className="h-4 w-4 text-gray-400"  weight="duotone"/>
-                            ) : (
-                                <CaretDown className="h-4 w-4 text-gray-400"  weight="duotone"/>
-                            )}
-                        </button>
-                        {showAdvanced && (
-                            <div className="px-6 pb-6 space-y-4">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                        Host (optional)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={config.host ?? ''}
-                                        onChange={(e) => setHost(e.target.value)}
-                                        className="w-full h-10 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
-                                        placeholder="https://example.com"
-                                    />
-                                    <p className="text-xs text-gray-400">
-                                        The preferred domain for your site (used by Yandex).
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
                 </div>
 
                 {/* Output Panel */}
-                <div className="space-y-6">
-                    <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-6 md:p-8 sticky top-24">
-                        <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-gray-900">
+                <div className="space-y-6 min-w-0">
+                    <div className="panel p-6 md:p-8 lg:sticky lg:top-24">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <h3 className="text-lg font-semibold text-ink">
                                 Generated robots.txt
                             </h3>
                             <div className="flex items-center gap-2">
                                 <Button
                                     onClick={resetConfig}
                                     variant="outline"
-                                    size="sm"
-                                    className="rounded-xl border-gray-200 hover:bg-gray-50 cursor-pointer"
                                 >
                                     <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1"  weight="duotone"/>
                                     Reset
@@ -395,38 +353,45 @@ export function RobotsTxtGenerator() {
                                 <CopyButton
                                     value={output}
                                     label="Copy"
-                                    className="rounded-xl"
+                                    className="min-h-11 rounded-full"
                                 />
                             </div>
                         </div>
 
                         {/* Output preview */}
-                        <div className="bg-gray-900 rounded-xl p-5 overflow-auto max-h-[60vh]">
-                            <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap leading-relaxed select-all">
+                        <div className="bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]">
+                            <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap wrap-anywhere leading-relaxed select-all">
                                 {output}
                             </pre>
                         </div>
+
+                        {warnings.length > 0 && (
+                            <ul aria-live="polite" className="mt-4 space-y-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                                {warnings.map((warning) => (
+                                    <li key={warning} className="flex items-start gap-2">
+                                        <Warning className="h-4 w-4 shrink-0" weight="duotone" />
+                                        {warning}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
 
                         {/* Download button */}
                         <Button
                             onClick={downloadFile}
                             className={cn(
-                                "w-full mt-4 h-12 rounded-xl font-bold text-base cursor-pointer",
-                                "bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-all"
+                                "w-full mt-4 h-12 rounded-xl font-semibold text-base cursor-pointer",
+                                "bg-ink hover:bg-primary-900 text-white transition-colors"
                             )}
                         >
                             <DownloadSimple className="h-5 w-5 mr-2"  weight="duotone"/>
                             Download robots.txt
                         </Button>
 
-                        {/* Info */}
-                        <div className="mt-6 p-4 rounded-xl bg-primary-50/30 border border-primary-200">
-                            <p className="text-xs text-primary-700 leading-relaxed">
-                                <strong>Tip:</strong> Place the robots.txt file in the root directory of your website
-                                (e.g., <code className="bg-primary-100 px-1.5 py-0.5 rounded text-primary-800 font-mono">https://example.com/robots.txt</code>).
-                                Search engines check this file before crawling your site.
-                            </p>
-                        </div>
+                        <p className="mt-4 text-xs leading-relaxed text-gray-600">
+                            Place the file at your site root, such as <code className="font-mono">https://example.com/robots.txt</code>.
+                            It is a request, not access control: some bots, including some user-triggered AI fetchers, may ignore it.
+                        </p>
                     </div>
                 </div>
             </div>

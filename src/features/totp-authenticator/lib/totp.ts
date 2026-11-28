@@ -1,91 +1,95 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: resolution fallback
 import { sha1 } from '@noble/hashes/legacy.js';
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: resolution fallback
 import { sha256, sha512 } from '@noble/hashes/sha2.js';
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: resolution fallback
 import { hmac } from '@noble/hashes/hmac.js';
-import type { TotpAlgorithm } from '../types';
+import {
+    MAX_PERIOD_SECONDS,
+    TOTP_ALGORITHMS,
+    TOTP_DIGITS,
+    type TotpAccount,
+    type TotpAlgorithm,
+    type TotpDigits,
+} from '../types';
 
 const BASE32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const HASHES = { SHA1: sha1, SHA256: sha256, SHA512: sha512 };
+
+/** Uppercases and drops the spaces and dashes services print between groups. */
+export function normalizeSecret(secret: string): string {
+    return secret.toUpperCase().replace(/[\s-]/g, '').replace(/=+$/, '');
+}
 
 export function decodeBase32(input: string): Uint8Array {
-    const str = input.toUpperCase().replace(/=+$/, '').replace(/\s/g, '');
-    const bits: number[] = [];
+    const bytes: number[] = [];
+    let buffer = 0;
+    let bits = 0;
 
-    for (const char of str) {
-        const idx = BASE32_CHARS.indexOf(char);
-        if (idx === -1) throw new Error(`Invalid base32 character: ${char}`);
-        for (let i = 4; i >= 0; i--) {
-            bits.push((idx >> i) & 1);
+    for (const char of normalizeSecret(input)) {
+        const value = BASE32_CHARS.indexOf(char);
+        if (value === -1) throw new Error(`Invalid base32 character: ${char}`);
+        buffer = ((buffer << 5) | value) & 0xfff;
+        bits += 5;
+        if (bits >= 8) {
+            bits -= 8;
+            bytes.push((buffer >> bits) & 0xff);
         }
     }
 
-    const bytes = new Uint8Array(Math.floor(bits.length / 8));
-    for (let i = 0; i < bytes.length; i++) {
-        let byte = 0;
-        for (let j = 0; j < 8; j++) {
-            byte = (byte << 1) | bits[i * 8 + j];
-        }
-        bytes[i] = byte;
-    }
-    return bytes;
+    // An empty key would still produce plausible-looking codes.
+    if (bytes.length === 0) throw new Error('Secret key is too short');
+    return new Uint8Array(bytes);
 }
 
-function counterToBytes(counter: bigint): Uint8Array {
-    const buf = new Uint8Array(8);
-    let c = counter;
-    for (let i = 7; i >= 0; i--) {
-        buf[i] = Number(c & 0xffn);
-        c >>= 8n;
+/** Returns why the secret cannot be used, or null when it can. */
+export function getSecretError(secret: string): string | null {
+    try {
+        decodeBase32(secret);
+        return null;
+    } catch (error) {
+        return error instanceof Error ? error.message : 'Invalid secret key';
     }
-    return buf;
 }
 
-function getHashFn(algorithm: TotpAlgorithm) {
-    switch (algorithm) {
-        case 'SHA256': return sha256;
-        case 'SHA512': return sha512;
-        default: return sha1;
-    }
+export function isTotpAlgorithm(value: unknown): value is TotpAlgorithm {
+    return TOTP_ALGORITHMS.some((algorithm) => algorithm === value);
+}
+
+export function isTotpDigits(value: unknown): value is TotpDigits {
+    return TOTP_DIGITS.some((digits) => digits === value);
+}
+
+export function isTotpPeriod(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_PERIOD_SECONDS;
+}
+
+/** Guards entries read back from storage. */
+export function isTotpAccount(value: unknown): value is TotpAccount {
+    return (
+        typeof value === 'object' && value !== null &&
+        'id' in value && typeof value.id === 'string' &&
+        'name' in value && typeof value.name === 'string' &&
+        'issuer' in value && typeof value.issuer === 'string' &&
+        'secret' in value && typeof value.secret === 'string' &&
+        'algorithm' in value && isTotpAlgorithm(value.algorithm) &&
+        'digits' in value && isTotpDigits(value.digits) &&
+        'period' in value && isTotpPeriod(value.period)
+    );
 }
 
 export function generateTotp(
     secret: string,
     algorithm: TotpAlgorithm,
-    digits: 6 | 8,
+    digits: TotpDigits,
     period: number,
-    timeMs?: number
+    timeMs: number = Date.now()
 ): string {
-    const now = timeMs ?? Date.now();
-    const keyBytes = decodeBase32(secret);
-    const counter = BigInt(Math.floor(now / 1000 / period));
-    const counterBytes = counterToBytes(counter);
-    const hashFn = getHashFn(algorithm);
-    const hmacResult = hmac(hashFn, keyBytes, counterBytes);
-    const offset = hmacResult[hmacResult.length - 1] & 0x0f;
-    const code =
-        ((hmacResult[offset] & 0x7f) << 24) |
-        ((hmacResult[offset + 1] & 0xff) << 16) |
-        ((hmacResult[offset + 2] & 0xff) << 8) |
-        (hmacResult[offset + 3] & 0xff);
+    const counter = new Uint8Array(8);
+    new DataView(counter.buffer).setBigUint64(0, BigInt(Math.floor(timeMs / 1000 / period)));
+    const digest = hmac(HASHES[algorithm], decodeBase32(secret), counter);
+    const offset = digest[digest.length - 1] & 0x0f;
+    const code = new DataView(digest.buffer, digest.byteOffset).getUint32(offset) & 0x7fffffff;
     return String(code % 10 ** digits).padStart(digits, '0');
 }
 
-export function normalizeSecret(secret: string): string {
-    return secret.trim().toUpperCase().replace(/\s/g, '');
-}
-
-export function getRemainingSeconds(period: number, timeMs?: number): number {
-    const now = timeMs ?? Date.now();
-    const elapsed = Math.floor(now / 1000) % period;
-    return period - elapsed;
-}
-
-export function getProgress(period: number, timeMs?: number): number {
-    const now = timeMs ?? Date.now();
-    const elapsed = Math.floor(now / 1000) % period;
-    return elapsed / period;
+export function getRemainingSeconds(period: number, timeMs: number): number {
+    return period - (Math.floor(timeMs / 1000) % period);
 }

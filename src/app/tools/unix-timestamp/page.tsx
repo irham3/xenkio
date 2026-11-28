@@ -4,8 +4,8 @@ import UnixTimestampClient from './client';
 
 
 export const metadata: Metadata = {
-  title: 'Unix Timestamp Converter | Epoch Time to Date Online Tool',
-  description: 'Convert Unix timestamps to human-readable dates and vice versa. Supports seconds and milliseconds, multiple timezones, and various date formats. Free online tool.',
+  title: 'Unix Timestamp Converter',
+  description: 'Convert Unix timestamps to human-readable dates and vice versa. Supports seconds and milliseconds, multiple timezones, and various date formats.',
   keywords: [
     'unix timestamp',
     'epoch converter',
@@ -18,28 +18,6 @@ export const metadata: Metadata = {
     'time converter',
     'datetime converter',
   ],
-  openGraph: {
-    title: 'Unix Timestamp Converter | Free Online Epoch Time Tool',
-    description: 'Convert between Unix timestamps and human-readable dates instantly. Supports multiple timezones and formats.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Unix Timestamp Converter',
-    description: 'Convert Unix timestamps to dates and dates to timestamps online.',
-    images: ['/og-image.jpg'],
-
-  },
 };
 
 export default function UnixTimestampPage() {
@@ -64,103 +42,36 @@ export default function UnixTimestampPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Unix Timestamp Converter
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Convert between Unix timestamps and human-readable dates instantly
-            </p>
-          </div>
-        </div>
-      </section>
+
 
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
         <UnixTimestampClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">What is Unix Timestamp?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Unix timestamp</strong> (also known as Epoch time or POSIX time)
-                  is a system for tracking time as a running total of seconds since the Unix Epoch |
-                  January 1, 1970, at 00:00:00 UTC.
-                </p>
-                <p>
-                  This simple representation makes it easy to store, compare, and calculate time differences
-                  across different systems and programming languages without timezone confusion.
-                </p>
-              </div>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Unix time</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>A Unix timestamp counts seconds since 1 January 1970, 00:00:00 UTC, ignoring leap seconds.</li>
+                <li>The value itself carries no timezone.</li>
+                <li>Systems that store it as a signed 32-bit integer overflow after 19 January 2038, 03:14:07 UTC.</li>
+              </ul>
             </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Seconds vs Milliseconds</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Seconds (10 digits)</strong> | Standard Unix timestamp used
-                  by most Unix systems, databases like MySQL and PostgreSQL, and backend systems.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Milliseconds (13 digits)</strong> | Used by JavaScript
-                  (<code className="bg-gray-100 px-1 rounded">Date.now()</code>), Java, and many modern APIs
-                  for higher precision.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12 pt-8 border-t border-gray-200">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">Common Use Cases</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">Database Queries</h3>
-                <p className="text-sm text-gray-600">
-                  Convert timestamps from database records to readable dates for debugging and analysis.
-                </p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">API Development</h3>
-                <p className="text-sm text-gray-600">
-                  Generate timestamps for API requests and validate response timestamps.
-                </p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">Log Analysis</h3>
-                <p className="text-sm text-gray-600">
-                  Decode timestamp values in server logs and application traces.
-                </p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">JWT Tokens</h3>
-                <p className="text-sm text-gray-600">
-                  Check expiration times (exp) and issued-at times (iat) in JSON Web Tokens.
-                </p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">Caching</h3>
-                <p className="text-sm text-gray-600">
-                  Calculate cache expiration times and verify TTL values.
-                </p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-2">Scheduling</h3>
-                <p className="text-sm text-gray-600">
-                  Plan cron jobs and scheduled tasks with precise timestamp values.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Seconds or milliseconds</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>Current timestamps have 10 digits in seconds and 13 digits in milliseconds.</li>
+                <li>JavaScript <code>Date.now()</code> and Java return milliseconds, while most Unix tools use seconds.</li>
+              </ul>
             </div>
           </div>
         </div>

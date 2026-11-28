@@ -3,6 +3,7 @@ export type Base64Mode = 'encode' | 'decode';
 export interface Base64Options {
   mode: Base64Mode;
   input: string;
+  urlSafe: boolean;
 }
 
 export interface Base64Result {
@@ -10,6 +11,7 @@ export interface Base64Result {
   mode: Base64Mode;
   inputLength: number;
   outputLength: number;
-  executionTime: number;
+  /** Decoded bytes, for downloading. */
+  file?: { bytes: Uint8Array<ArrayBuffer>; mimeType: string };
   error?: string;
 }

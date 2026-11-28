@@ -2,25 +2,13 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { EventTimekeeperClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'event-timekeeper';
 
 export const metadata: Metadata = {
-    title: 'Event Timekeeper - Schedule & Countdown Manager for Events | Xenkio',
+    title: 'Event Timekeeper',
     description: 'Professional event schedule manager with real-time countdown, presenter focus mode, drag-and-drop reordering, and Excel/CSV import. Keep your events on track.',
-    openGraph: {
-        title: 'Event Timekeeper | Xenkio',
-        description: 'Real-time event schedule manager with countdown timer, visual alerts, and presenter focus mode.',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function EventTimekeeperPage() {
@@ -54,19 +42,30 @@ export default function EventTimekeeperPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
-            </div>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            {/* Feature UI (Client Component) */}
-            <EventTimekeeperClient />
-        </div>
+                {/* Feature UI (Client Component) */}
+                <EventTimekeeperClient />
+            </div>
+            <ToolGuide
+                title="How does the Event Timekeeper run a schedule?"
+                summary="Event Timekeeper takes sessions typed, pasted or imported from files, counts down each one and updates planned and actual times."
+                questions={[
+                    {
+                        question: 'What happens when a speaker runs over time?',
+                        answer: 'Overtime is counted and later actual times shift. Auto-advance starts the next session when time runs out, except after the last. Warnings default to 5 and 1 minutes.',
+                    },
+                    {
+                        question: 'Is the schedule saved, and what can I import?',
+                        answer: 'Schedule and run state are saved in your browser. CSV, TSV, TXT, XLSX, XLS and JSON imports up to 5 MB work; only the first workbook sheet is read.',
+                    },
+                ]}
+            />
+        </>
     );
 }

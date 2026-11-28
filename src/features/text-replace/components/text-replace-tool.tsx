@@ -1,80 +1,14 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Copy, Check, Trash, Play, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { countWords } from '@/features/word-counter/lib/text-stats';
+import type { ReplaceRequest, ReplaceResponse } from '../lib/replace';
 
-function countWords(text: string): number {
-  if (!text.trim()) return 0;
-  return text.trim().split(/\s+/).length;
-}
-
-function performReplace(
-  text: string,
-  search: string,
-  replace: string,
-  useRegex: boolean,
-  caseSensitive: boolean,
-  replaceAll: boolean
-): { result: string; count: number } {
-  if (!text || !search) return { result: text, count: 0 };
-
-  let count = 0;
-
-  if (useRegex) {
-    try {
-      let flags = '';
-      if (replaceAll) flags += 'g';
-      if (!caseSensitive) flags += 'i';
-      const regex = new RegExp(search, flags);
-      const result = text.replace(regex, () => {
-        count++;
-        return replace;
-      });
-      return { result, count };
-    } catch (e) {
-      const message = e instanceof Error ? e.message : 'Invalid regex pattern';
-      toast.error(`Invalid regex: ${message}`);
-      return { result: text, count: 0 };
-    }
-  }
-
-  if (!replaceAll) {
-    const index = caseSensitive
-      ? text.indexOf(search)
-      : text.toLowerCase().indexOf(search.toLowerCase());
-
-    if (index === -1) return { result: text, count: 0 };
-
-    return {
-      result: text.slice(0, index) + replace + text.slice(index + search.length),
-      count: 1,
-    };
-  }
-
-  // Replace all without regex
-  let result = '';
-  let remaining = text;
-  const searchLen = search.length;
-
-  while (remaining.length > 0) {
-    const index = caseSensitive
-      ? remaining.indexOf(search)
-      : remaining.toLowerCase().indexOf(search.toLowerCase());
-
-    if (index === -1) {
-      result += remaining;
-      break;
-    }
-
-    result += remaining.slice(0, index) + replace;
-    remaining = remaining.slice(index + searchLen);
-    count++;
-  }
-
-  return { result, count };
-}
+// A pattern with catastrophic backtracking never finishes, so the worker gets a deadline.
+const TIMEOUT_MS = 5000;
 
 export function TextReplaceTool() {
   const [input, setInput] = useState<string>('');
@@ -86,9 +20,31 @@ export function TextReplaceTool() {
   const [caseSensitive, setCaseSensitive] = useState<boolean>(true);
   const [replaceAll, setReplaceAll] = useState<boolean>(true);
   const [matchCount, setMatchCount] = useState<number>(0);
+  const [error, setError] = useState<string>('');
+  const [isRunning, setIsRunning] = useState<boolean>(false);
+  const jobRef = useRef<{ worker: Worker; timer: number } | null>(null);
+
+  const stopJob = useCallback((): void => {
+    const job = jobRef.current;
+    if (!job) return;
+    window.clearTimeout(job.timer);
+    job.worker.terminate();
+    jobRef.current = null;
+    setIsRunning(false);
+  }, []);
+
+  useEffect(() => stopJob, [stopJob]);
+
+  const fail = useCallback((message: string): void => {
+    stopJob();
+    setError(message);
+    setOutput('');
+    setMatchCount(0);
+    toast.error(message);
+  }, [stopJob]);
 
   const handleReplace = useCallback((): void => {
-    if (!input.trim()) {
+    if (!input) {
       toast.error('Please enter some text first');
       return;
     }
@@ -96,22 +52,44 @@ export function TextReplaceTool() {
       toast.error('Please enter a search term');
       return;
     }
-    const { result, count } = performReplace(
-      input,
-      searchText,
-      replaceText,
+    stopJob();
+    setError('');
+    setIsRunning(true);
+
+    const worker = new Worker(new URL('../lib/replace.worker.ts', import.meta.url));
+    const timer = window.setTimeout(
+      () => fail('Stopped after 5 seconds. Simplify the pattern (nested quantifiers like (a+)+ are the usual cause) or use less text.'),
+      TIMEOUT_MS
+    );
+    jobRef.current = { worker, timer };
+
+    worker.onmessage = (event: MessageEvent<ReplaceResponse>) => {
+      const response = event.data;
+      if (!response.ok) {
+        fail(response.error);
+        return;
+      }
+      stopJob();
+      setOutput(response.result);
+      setMatchCount(response.count);
+      if (response.count > 0) {
+        toast.success(`Replaced ${response.count} occurrence${response.count > 1 ? 's' : ''}`);
+      } else {
+        toast.info('No matches found');
+      }
+    };
+    worker.onerror = () => fail('Replace failed. The text may be too large for this browser.');
+
+    const request: ReplaceRequest = {
+      text: input,
+      search: searchText,
+      replacement: replaceText,
       useRegex,
       caseSensitive,
-      replaceAll
-    );
-    setOutput(result);
-    setMatchCount(count);
-    if (count > 0) {
-      toast.success(`Replaced ${count} occurrence${count > 1 ? 's' : ''}`);
-    } else {
-      toast.info('No matches found');
-    }
-  }, [input, searchText, replaceText, useRegex, caseSensitive, replaceAll]);
+      replaceAll,
+    };
+    worker.postMessage(request);
+  }, [input, searchText, replaceText, useRegex, caseSensitive, replaceAll, stopJob, fail]);
 
   const handleCopy = useCallback(async (): Promise<void> => {
     if (!output) return;
@@ -126,30 +104,32 @@ export function TextReplaceTool() {
   }, [output]);
 
   const handleClear = useCallback((): void => {
+    stopJob();
+    setError('');
     setInput('');
     setSearchText('');
     setReplaceText('');
     setOutput('');
     setMatchCount(0);
-  }, []);
+  }, [stopJob]);
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Options Bar */}
-        <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+        <div className="border-b border-gray-200 p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
             <ArrowsClockwise className="w-4 h-4 text-gray-500"  weight="duotone"/>
-            <span className="text-sm font-semibold text-gray-800">
-              Replace Options
+            <span className="text-sm font-semibold text-ink">
+              Replace options
             </span>
           </div>
           <div className="flex flex-wrap gap-3">
             {/* Search Field */}
-            <div className="flex-1 min-w-[200px]">
+            <div className="min-w-[min(200px,100%)] flex-1">
               <label
                 htmlFor="search-text"
-                className="block text-xs font-medium text-gray-500 mb-1"
+                className="mb-1 block text-sm font-medium text-ink"
               >
                 Search for
               </label>
@@ -159,14 +139,14 @@ export function TextReplaceTool() {
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Text to find..."
-                className="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all placeholder:text-gray-400"
+                className="field text-sm"
               />
             </div>
             {/* Replace Field */}
-            <div className="flex-1 min-w-[200px]">
+            <div className="min-w-[min(200px,100%)] flex-1">
               <label
                 htmlFor="replace-text"
-                className="block text-xs font-medium text-gray-500 mb-1"
+                className="mb-1 block text-sm font-medium text-ink"
               >
                 Replace with
               </label>
@@ -176,67 +156,60 @@ export function TextReplaceTool() {
                 value={replaceText}
                 onChange={(e) => setReplaceText(e.target.value)}
                 placeholder="Replacement text..."
-                className="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all placeholder:text-gray-400"
+                className="field text-sm"
               />
             </div>
           </div>
+          {error && (
+            <p role="alert" className="mt-2 text-xs text-error-600 break-words">
+              {error}
+            </p>
+          )}
+          {useRegex && (
+            <p className="mt-2 text-xs text-gray-600">
+              Replacement accepts $1, $&amp;, \n and \t; ^ and $ match per line
+            </p>
+          )}
           {/* Toggle Options */}
           <div className="flex flex-wrap gap-2 mt-3">
             <button
               onClick={() => setCaseSensitive(!caseSensitive)}
-              className={cn(
-                'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                caseSensitive
-                  ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800'
-              )}
+              aria-pressed={caseSensitive}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
             >
-              Case Sensitive
+              Case sensitive
             </button>
             <button
               onClick={() => setReplaceAll(!replaceAll)}
-              className={cn(
-                'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                replaceAll
-                  ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800'
-              )}
+              aria-pressed={replaceAll}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
             >
-              Replace All
+              Replace all
             </button>
             <button
               onClick={() => setUseRegex(!useRegex)}
-              className={cn(
-                'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                useRegex
-                  ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800'
-              )}
+              aria-pressed={useRegex}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
             >
-              Use Regex
+              Use regex
             </button>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-0">
+        <div className="grid lg:grid-cols-2">
           {/* Input Panel */}
-          <div className="p-5 border-b md:border-b-0 md:border-r border-gray-100">
-            <div className="flex items-center justify-between mb-3">
+          <div className="min-w-0 border-b border-gray-200 p-4 sm:p-5 lg:border-b-0 lg:border-r">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
               <label
                 htmlFor="replace-input"
-                className="text-sm font-semibold text-gray-800"
+                className="text-sm font-semibold text-ink"
               >
                 Input
               </label>
               <button
                 onClick={handleClear}
                 disabled={!input && !searchText && !replaceText}
-                className={cn(
-                  'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                  input || searchText || replaceText
-                    ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                    : 'text-gray-300 cursor-not-allowed'
-                )}
+                className="btn-secondary gap-1.5 px-4 text-sm"
               >
                 <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                 Clear
@@ -247,37 +220,32 @@ export function TextReplaceTool() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type or paste your text here..."
-              className="w-full h-56 p-3 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all placeholder:text-gray-400"
+              className="field h-64 resize-y text-sm leading-relaxed"
             />
-            <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
               <span>{input.length} characters</span>
               <span>{countWords(input)} words</span>
             </div>
             <button
               onClick={handleReplace}
-              disabled={!input.trim() || !searchText}
-              className={cn(
-                'w-full mt-3 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200',
-                input.trim() && searchText
-                  ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
-                  : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-              )}
+              disabled={!input || !searchText || isRunning}
+              className="btn-primary mt-3 w-full text-sm"
             >
               <Play className="w-4 h-4"  weight="duotone"/>
-              Replace
+              {isRunning ? 'Replacing...' : 'Replace'}
             </button>
           </div>
 
           {/* Output Panel */}
-          <div className="p-5 bg-gray-50/30">
-            <div className="flex items-center justify-between mb-3">
+          <div className="min-w-0 p-4 sm:p-5">
+            <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
               <label
                 htmlFor="replace-output"
-                className="text-sm font-semibold text-gray-800"
+                className="text-sm font-semibold text-ink"
               >
                 Output
                 {matchCount > 0 && (
-                  <span className="ml-2 text-xs font-normal text-gray-400">
+                  <span className="ml-2 text-xs font-normal text-gray-600">
                     {matchCount} replacement{matchCount > 1 ? 's' : ''} made
                   </span>
                 )}
@@ -285,14 +253,7 @@ export function TextReplaceTool() {
               <button
                 onClick={handleCopy}
                 disabled={!output}
-                className={cn(
-                  'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all',
-                  copied
-                    ? 'text-success-600 bg-success-50'
-                    : output
-                      ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                      : 'text-gray-300 cursor-not-allowed'
-                )}
+                className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
               >
                 {copied ? (
                   <Check className="w-3.5 h-3.5"  weight="duotone"/>
@@ -307,9 +268,9 @@ export function TextReplaceTool() {
               value={output}
               readOnly
               placeholder="Replaced text will appear here..."
-              className="w-full h-56 p-3 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl resize-none focus:outline-none placeholder:text-gray-400"
+              className="field h-64 resize-y text-sm leading-relaxed bg-washi"
             />
-            <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
               <span>{output.length} characters</span>
               <span>{countWords(output)} words</span>
             </div>

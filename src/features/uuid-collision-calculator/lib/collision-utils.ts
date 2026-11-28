@@ -1,6 +1,8 @@
 
 import { IdTypeDefinition, IdTypeKey, CollisionResult, RiskLevel } from '../types';
 
+export const MAX_ID_COUNT = 1e100;
+
 export const ID_TYPES: IdTypeDefinition[] = [
     {
         key: 'uuid-v4',
@@ -56,82 +58,79 @@ export function getIdType(key: IdTypeKey): IdTypeDefinition {
     return ID_TYPES.find((t) => t.key === key) ?? ID_TYPES[0];
 }
 
+/** Above this count the birthday approximation is accurate enough and the exact product is too slow. */
+const EXACT_LIMIT = 100_000;
+
 /**
- * Compute collision probability using the Birthday Problem approximation.
- * P(collision) ≈ 1 - exp(-n² / (2·N))
- * where N = 2^bits.
- *
- * To avoid numeric overflow with large exponents we work in log space:
- *   exponent = -n² / (2·2^bits)
- *            = -exp(2·ln(n) - (bits+1)·ln(2))
+ * Probability of at least one collision among n random IDs from N = 2^bits values.
+ * Exact for small n: 1 - prod(1 - i/N). Otherwise 1 - exp(-n(n-1) / 2N).
+ * log1p and expm1 keep tiny probabilities from rounding to zero.
  */
 export function calcCollisionProbability(n: number, bits: number): number {
     if (n <= 1) return 0;
 
-    // log of n²/(2·2^bits) in natural log
-    const logNumer = 2 * Math.log(n);       // ln(n²)
-    const logDenom = (bits + 1) * Math.LN2; // ln(2·2^bits) = (bits+1)·ln2
-    const logRatio = logNumer - logDenom;   // ln(n²/(2·2^bits))
+    const space = 2 ** bits;
+    if (n > space) return 1;
 
-    // the exponent inside exp() is -exp(logRatio)
-    const exponent = -Math.exp(logRatio);
+    if (n > EXACT_LIMIT) return -Math.expm1(-(n / space) * ((n - 1) / 2));
 
-    if (exponent < -700) return 1.0;  // exp(-700) ≈ 0, so collision ≈ certain
-    if (exponent > -1e-15) return -exponent; // Taylor: 1 - e^x ≈ -x for tiny x
-
-    return 1 - Math.exp(exponent);
+    let logNoCollision = 0;
+    for (let i = 1; i < n; i++) logNoCollision += Math.log1p(-i / space);
+    return -Math.expm1(logNoCollision);
 }
 
-/**
- * Find n such that P(collision) ≈ targetP.
- * Inverting Birthday formula: n ≈ sqrt(-2·N·ln(1-p)) ≈ sqrt(2·N·ln(1/(1-p)))
- * In log space: ln(n) = 0.5·(bits·ln2 + ln(2·(-ln(1-p))))
- */
+/** Smallest n whose collision probability reaches p. */
 export function safeCountForProbability(p: number, bits: number): number {
-    // ln(N) = bits * ln(2)
-    const lnN = bits * Math.LN2;
-    // -ln(1-p) ≈ p for small p, but use exact form
-    const innerLog = Math.log(-Math.log(1 - p));  // ln(-ln(1-p))
-    const lnN2 = Math.LN2;                         // ln(2)
-    const logN_val = lnN2 + lnN + innerLog;        // ln(2*N*(-ln(1-p)))
-    return Math.round(Math.exp(0.5 * logN_val));
+    const space = 2 ** bits;
+    // Positive root of n(n-1) = -2N ln(1-p).
+    let n = Math.ceil((1 + Math.sqrt(1 - 8 * space * Math.log1p(-p))) / 2);
+
+    // The approximation can be off by a step or two for small spaces.
+    if (n <= EXACT_LIMIT) {
+        while (n > 2 && calcCollisionProbability(n - 1, bits) >= p) n--;
+        while (calcCollisionProbability(n, bits) < p) n++;
+    }
+    return n;
+}
+
+/** Accepts "1000000", "1,000,000" or "1e12". Returns null unless it is a whole number of at least 1. */
+export function parseIdCount(input: string): number | null {
+    const text = input.replace(/[,_\s]/g, '');
+    if (!/^\d+(\.\d+)?(e\+?\d+)?$/i.test(text)) return null;
+
+    const n = Number(text);
+    return Number.isInteger(n) && n >= 1 && n <= MAX_ID_COUNT ? n : null;
 }
 
 /** Format very large numbers in scientific notation, e.g. "5.32 × 10^36" */
 export function formatScientific(n: number): string {
     if (n === 0) return '0';
-    const exp = Math.floor(Math.log10(n));
-    const mantissa = n / Math.pow(10, exp);
-    return `${mantissa.toFixed(2)} × 10^${exp}`;
+    const [mantissa, exponent] = n.toExponential(2).split('e');
+    return `${mantissa} × 10^${Number(exponent)}`;
 }
 
 /** Format a large integer count in a human-readable way */
 export function formatCount(n: number): string {
-    if (!isFinite(n) || n > 1e300) return '∞';
-    if (n >= 1e24) return `${formatScientific(n)}`;
-    if (n >= 1e18) return `${(n / 1e18).toFixed(2)} × 10^18`;
+    if (n >= 1e18) return formatScientific(n);
     if (n >= 1e15) return `${(n / 1e15).toFixed(2)} quadrillion`;
     if (n >= 1e12) return `${(n / 1e12).toFixed(2)} trillion`;
     if (n >= 1e9) return `${(n / 1e9).toFixed(2)} billion`;
     if (n >= 1e6) return `${(n / 1e6).toFixed(2)} million`;
-    return n.toLocaleString();
+    return n.toLocaleString('en-US');
 }
 
 /** Format probability as readable percentage */
 export function formatProbability(p: number): string {
     if (p <= 0) return '0%';
     if (p >= 1) return '100%';
-    if (p < 1e-15) {
-        const exp = Math.floor(Math.log10(p));
-        const m = p / Math.pow(10, exp);
-        return `${m.toFixed(2)} × 10^${exp}%`;
-    }
-    if (p < 0.0001) {
-        return `${(p * 100).toExponential(2)}%`;
-    }
-    if (p < 0.01) return `${(p * 100).toFixed(6)}%`;
-    if (p < 0.1) return `${(p * 100).toFixed(4)}%`;
-    return `${(p * 100).toFixed(2)}%`;
+
+    const percent = p * 100;
+    if (percent > 99.99) return '>99.99%';
+    if (percent < 1e-13) return `${formatScientific(percent)}%`;
+    if (percent < 0.01) return `${percent.toExponential(2)}%`;
+    if (percent < 1) return `${percent.toFixed(6)}%`;
+    if (percent < 10) return `${percent.toFixed(4)}%`;
+    return `${percent.toFixed(2)}%`;
 }
 
 function getRiskLevel(p: number): RiskLevel {
@@ -145,7 +144,6 @@ function getRiskLevel(p: number): RiskLevel {
 /** Main entry point: compute all collision stats */
 export function computeCollisionResult(n: number, bits: number): CollisionResult {
     const probability = calcCollisionProbability(n, bits);
-    const N = Math.pow(2, bits); // may be Infinity for large bits; we use formatScientific
 
     return {
         probability,
@@ -153,9 +151,9 @@ export function computeCollisionResult(n: number, bits: number): CollisionResult
         riskLevel: getRiskLevel(probability),
         safeCount50: formatCount(safeCountForProbability(0.5, bits)),
         safeCount1pct: formatCount(safeCountForProbability(0.01, bits)),
-        safeCount1in1million: formatCount(safeCountForProbability(0.00001, bits)),
+        safeCount1in1million: formatCount(safeCountForProbability(0.000001, bits)),
         idCount: n,
         bitsOfEntropy: bits,
-        spaceSize: formatScientific(N),
+        spaceSize: formatScientific(2 ** bits),
     };
 }

@@ -12,6 +12,7 @@ export interface YamlValidationResult {
     error?: YamlValidationError;
     executionTime?: number;
     documentCount?: number;
+    warnings?: string[];
 }
 
 export interface YamlValidationError {

@@ -1,63 +1,71 @@
 import { cn } from '@/lib/utils';
+import { formatClock, secondsLeft } from '../lib/countdown';
+import type { TimerStatus } from '../types';
 
 interface TimerDisplayProps {
-    remainingTime: number;
-    initialDuration: number;
-    isPaused: boolean;
+    remainingMs: number;
+    totalMs: number;
+    status: TimerStatus;
+    large: boolean;
 }
 
-export function TimerDisplay({ remainingTime, initialDuration, isPaused }: TimerDisplayProps) {
-    const hours = Math.floor(remainingTime / 3600);
-    const minutes = Math.floor((remainingTime % 3600) / 60);
-    const seconds = remainingTime % 60;
+const DAY_SECONDS = 86_400;
+const RADIUS = 45;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-    const percentage = initialDuration > 0 ? (remainingTime / initialDuration) * 100 : 0;
-    const radius = 45;
-    const circumference = 2 * Math.PI * radius;
-    const strokeDashoffset = ((100 - percentage) / 100) * circumference;
+export function TimerDisplay({ remainingMs, totalMs, status, large }: TimerDisplayProps) {
+    const seconds = secondsLeft(remainingMs);
+    const days = Math.floor(seconds / DAY_SECONDS);
+    const clock = formatClock(seconds % DAY_SECONDS);
+    const fraction = totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 0;
+    const isDone = status === 'done';
+    const isPaused = status === 'paused';
+    const isLong = clock.length > 5;
 
     return (
-        <div className="flex flex-col items-center justify-center py-12">
-            <div className="relative w-64 h-64 md:w-80 md:h-80">
+        <div className={cn("flex flex-col items-center justify-center", large ? "py-4" : "py-12")}>
+            <div className={cn("relative", large ? "w-[min(90vw,70dvh)] h-[min(90vw,70dvh)]" : "w-64 h-64 md:w-80 md:h-80")}>
                 {/* Progress Circle Background */}
-                <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
-                    <circle
-                        cx="50"
-                        cy="50"
-                        r={radius}
-                        className="stroke-gray-100 fill-none"
-                        strokeWidth="4"
-                    />
+                <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r={RADIUS} className="stroke-washi-deep fill-none" strokeWidth="4" />
                     {/* Progress Circle Foreground */}
                     <circle
                         cx="50"
                         cy="50"
-                        r={radius}
+                        r={RADIUS}
                         className={cn(
-                            "stroke-primary-500 fill-none transition-all duration-1000 ease-linear",
-                            remainingTime === 0 && "stroke-success-500",
-                            isPaused && "stroke-amber-400"
+                            "fill-none motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 motion-safe:ease-linear",
+                            isDone ? "stroke-success-500" : isPaused ? "stroke-amber-400" : "stroke-primary-500"
                         )}
                         strokeWidth="4"
-                        strokeDasharray={circumference}
-                        strokeDashoffset={strokeDashoffset}
+                        strokeDasharray={CIRCUMFERENCE}
+                        strokeDashoffset={(1 - fraction) * CIRCUMFERENCE}
                         strokeLinecap="round"
                     />
                 </svg>
 
                 {/* Timer Text */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <div className={cn(
-                        "text-6xl md:text-7xl font-mono font-bold tracking-tighter transition-colors",
-                        remainingTime === 0 ? "text-success-600" : isPaused ? "text-amber-600" : "text-gray-900"
-                    )}>
-                        {hours > 0 && <span>{String(hours).padStart(2, '0')}:</span>}
-                        <span>{String(minutes).padStart(2, '0')}</span>:
-                        <span>{String(seconds).padStart(2, '0')}</span>
+                    {days > 0 && (
+                        <div className="text-lg font-semibold text-gray-500">
+                            {days} {days === 1 ? 'day' : 'days'}
+                        </div>
+                    )}
+                    <div
+                        role="timer"
+                        className={cn(
+                            "font-mono font-semibold tracking-tighter tabular-nums transition-colors",
+                            large
+                                ? isLong ? "text-[min(13vw,10dvh)]" : "text-[min(21vw,16dvh)]"
+                                : isLong ? "text-4xl md:text-5xl" : "text-6xl md:text-7xl",
+                            isDone ? "text-success-600" : isPaused ? "text-amber-600" : "text-ink"
+                        )}
+                    >
+                        {clock}
                     </div>
-                    {remainingTime === 0 && (
-                        <div className="mt-2 text-success-600 font-semibold animate-bounce">
-                            Time&apos;s up!
+                    {isDone && (
+                        <div className="mt-2 text-success-600 font-semibold">
+                            Time&apos;s up
                         </div>
                     )}
                 </div>

@@ -32,6 +32,10 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
     // Background Tools
     const [bgType, setBgType] = useState<BackgroundType>('transparent')
     const [bgValue, setBgValue] = useState<string>('') // Hex, Gradient ID, or URL
+    const uploadedBgUrlRef = useRef<string | null>(null)
+    useEffect(() => () => {
+        if (uploadedBgUrlRef.current) URL.revokeObjectURL(uploadedBgUrlRef.current)
+    }, [])
     const [bgImageFile, setBgImageFile] = useState<HTMLImageElement | null>(null) // Loaded image for drawing
 
     // Zoom & Pan
@@ -246,7 +250,9 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
     const handleBgUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
+            if (uploadedBgUrlRef.current) URL.revokeObjectURL(uploadedBgUrlRef.current)
             const url = URL.createObjectURL(file)
+            uploadedBgUrlRef.current = url
             setBgType('image')
             setBgValue(url)
         }
@@ -340,7 +346,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
     }
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col animate-in fade-in zoom-in duration-200 select-none">
+        <div className="fixed inset-0 z-50 bg-ink flex flex-col select-none">
 
             {/* Custom Brush Cursor Overlay */}
             {showCursor && activeTab === 'manual' && (
@@ -356,18 +362,18 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
             )}
 
             {/* Header */}
-            <div className="h-14 shrink-0 flex items-center justify-between px-6 bg-black/40 border-b border-white/10 backdrop-blur text-white z-40">
-                <div className="flex items-center gap-4">
-                    <h3 className="text-lg font-bold mr-4">Edit Result</h3>
-                    <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'manual' | 'background')} className="w-100">
+            <div className="min-h-14 shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6 bg-black/40 border-b border-white/10 text-white z-40">
+                <div className="flex w-full items-center gap-4 sm:w-auto">
+                    <h3 className="hidden text-lg font-semibold mr-4 sm:block">Edit result</h3>
+                    <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'manual' | 'background')} className="w-full sm:w-100">
                         <TabsList className="grid w-full grid-cols-2 bg-white/10 text-white">
-                            <TabsTrigger value="manual" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Manual Edit</TabsTrigger>
-                            <TabsTrigger value="background" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Backround</TabsTrigger>
+                            <TabsTrigger value="manual" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Manual edit</TabsTrigger>
+                            <TabsTrigger value="background" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Background</TabsTrigger>
                         </TabsList>
                     </Tabs>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="ml-auto flex items-center gap-2">
                     <Button
                         size="sm" variant="ghost" className="h-9 w-9 p-0 text-white/70 hover:text-white hover:bg-white/20"
                         onClick={undo} disabled={historyStep <= 0}
@@ -383,7 +389,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                         <ArrowClockwise weight="duotone" className="w-5 h-5" />
                     </Button>
 
-                    <div className="h-6 w-px bg-white/20 mx-4" />
+                    <div className="h-6 w-px bg-white/20 mx-2 sm:mx-4" />
 
                     <Button
                         size="sm" variant="ghost" className="h-9 w-24 gap-2 text-white hover:bg-white/20 border border-white/20"
@@ -393,7 +399,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                         Cancel
                     </Button>
                     <Button
-                        size="sm" className="h-9 w-24 gap-2 bg-primary-600 hover:bg-primary-700 text-white border-0"
+                        size="sm" className="h-9 w-24 gap-2 bg-primary hover:bg-primary-700 text-white border-0"
                         onClick={handleSave}
                     >
                         <Check weight="duotone" className="w-4 h-4" />
@@ -408,7 +414,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                 {/* Canvas Container */}
                 <div
                     ref={containerRef}
-                    className="flex-1 overflow-auto flex items-center justify-center p-8 bg-[#1a1a1a] relative"
+                    className="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8 bg-ink relative"
                     onWheel={handleWheel}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
@@ -426,7 +432,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
 
                     {/* Canvas Wrapper for Stacking */}
                     <div
-                        className="relative z-10 shadow-2xl border border-white/10"
+                        className="relative z-10 shadow-medium border border-white/10"
                         style={{
                             width: canvasDims ? canvasDims.width * zoom : 'auto',
                             height: canvasDims ? canvasDims.height * zoom : 'auto',
@@ -459,16 +465,16 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
             </div>
 
             {/* Bottom Controls */}
-            <div className="h-auto shrink-0 bg-black/80 backdrop-blur-md border-t border-white/10 flex flex-col relative z-40">
+            <div className="h-auto shrink-0 bg-black/80 border-t border-white/10 flex flex-col relative z-40">
 
                 {/* Main Controls Row */}
-                <div className="flex items-center justify-center gap-8 p-4">
+                <div className="flex flex-wrap items-center justify-center gap-4 p-4 sm:gap-8">
                     {/* Scale Info */}
-                    <div className="absolute left-4 bottom-4 flex items-center gap-2 bg-white/10 rounded-full px-3 py-1">
+                    <div className="flex items-center sm:absolute sm:left-4 sm:bottom-4 gap-2 bg-white/10 rounded-full px-3 py-1">
                         <Button size="icon" variant="ghost" className="h-6 w-6 text-white/80 hover:text-white rounded-full" onClick={handleZoomOut}>
                             <MagnifyingGlassMinus weight="duotone" className="w-3 h-3" />
                         </Button>
-                        <span className="text-[10px] text-white/90 min-w-8 text-center font-mono">
+                        <span className="text-xs text-white/90 min-w-8 text-center font-mono">
                             {Math.round(zoom * 100)}%
                         </span>
                         <Button size="icon" variant="ghost" className="h-6 w-6 text-white/80 hover:text-white rounded-full" onClick={handleZoomIn}>
@@ -556,7 +562,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                         <button
                                             key={color}
                                             onClick={() => { setBgType('color'); setBgValue(color) }}
-                                            className={cn("w-8 h-8 rounded-full border-2 transition-transform hover:scale-110", bgValue === color && bgType === 'color' ? "border-white scale-110" : "border-white/10")}
+                                            className={cn("w-8 h-8 rounded-full border-2 transition-transform", bgValue === color && bgType === 'color' ? "border-white scale-110" : "border-white/10")}
                                             style={{ backgroundColor: color }}
                                         />
                                     ))}
@@ -567,7 +573,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                         <button
                                             key={grad.id}
                                             onClick={() => { setBgType('gradient'); setBgValue(grad.id) }}
-                                            className={cn("w-12 h-12 rounded-lg border-2 transition-transform hover:scale-105", bgValue === grad.id && bgType === 'gradient' ? "border-white" : "border-white/10")}
+                                            className={cn("w-12 h-12 rounded-lg border-2 transition-transform", bgValue === grad.id && bgType === 'gradient' ? "border-white" : "border-white/10")}
                                             style={{ background: grad.css }}
                                         />
                                     ))}
@@ -578,18 +584,18 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                         <label className="shrink-0 w-24 h-24 rounded-lg border-2 border-dashed border-white/20 hover:border-white/50 flex flex-col items-center justify-center cursor-pointer text-white/50 hover:text-white bg-white/5 hover:bg-white/10 transition-colors">
                                             <input type="file" accept="image/*" className="hidden" onChange={handleBgUpload} />
                                             <UploadSimple className="w-6 h-6 mb-2"  weight="duotone"/>
-                                            <span className="text-[10px]">UploadSimple</span>
+                                            <span className="text-xs">Upload</span>
                                         </label>
 
                                         {IMAGE_TEMPLATES.map(img => (
                                             <button
                                                 key={img.id}
                                                 onClick={() => { setBgType('image'); setBgValue(img.url) }}
-                                                className={cn("shrink-0 w-24 h-24 rounded-lg border-2 overflow-hidden relative transition-all", bgValue === img.url && bgType === 'image' ? "border-white ring-2 ring-white/50" : "border-white/10")}
+                                                className={cn("shrink-0 w-24 h-24 rounded-lg border-2 overflow-hidden relative transition", bgValue === img.url && bgType === 'image' ? "border-white ring-2 ring-white/50" : "border-white/10")}
                                             >
                                                 <Image src={img.url} alt={img.label} fill sizes="96px" className="object-cover"/>
-                                                <div className="absolute inset-0 flex items-end p-1 bg-linear-to-t from-black/60 to-transparent z-10">
-                                                    <span className="text-[10px] text-white font-medium">{img.label}</span>
+                                                <div className="absolute inset-0 flex items-end p-1 z-10">
+                                                    <span className="rounded bg-black/60 px-1 text-xs text-white font-medium">{img.label}</span>
                                                 </div>
                                             </button>
                                         ))}

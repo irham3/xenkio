@@ -1,6 +1,4 @@
-// @ts-expect-error utif does not have types
 import UTIF from 'utif';
-// @ts-expect-error gif.js does not have types
 import GIF from 'gif.js';
 
 export async function convertToBmp(imageData: ImageData): Promise<Blob> {
@@ -13,7 +11,7 @@ export async function convertToBmp(imageData: ImageData): Promise<Blob> {
     const view = new DataView(buffer);
 
     // Bitmap Header (14 bytes)
-    view.setUint16(0, 0x4D42, false); // BM
+    view.setUint16(0, 0x4D42, true); // 'BM' on disk
     view.setUint32(2, fileSize, true); // File size
     view.setUint32(6, 0, true); // Reserved
     view.setUint32(10, 54, true); // Offset to pixel data
@@ -48,7 +46,17 @@ export async function convertToBmp(imageData: ImageData): Promise<Blob> {
     return new Blob([buffer], { type: 'image/bmp' });
 }
 
-export async function convertToIco(canvas: HTMLCanvasElement): Promise<Blob> {
+export async function convertToIco(source: HTMLCanvasElement): Promise<Blob> {
+    // ICO entries are limited to 256x256; downscale larger images.
+    const scale = Math.min(1, 256 / Math.max(source.width, source.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(source.width * scale));
+    canvas.height = Math.max(1, Math.round(source.height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Could not get canvas context');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+
     // ICO format can store PNG content directly since Windows Vista
     const pngBlob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!pngBlob) throw new Error('Failed to create PNG blob for ICO');
@@ -69,8 +77,9 @@ export async function convertToIco(canvas: HTMLCanvasElement): Promise<Blob> {
     view.setUint16(4, 1, true); // Number of images (1)
 
     // ICONDIRENTRY (16 bytes)
-    const w = canvas.width > 255 ? 0 : canvas.width;
-    const h = canvas.height > 255 ? 0 : canvas.height;
+    // 0 means 256 in the ICO directory entry
+    const w = canvas.width >= 256 ? 0 : canvas.width;
+    const h = canvas.height >= 256 ? 0 : canvas.height;
     view.setUint8(6, w); // Width
     view.setUint8(7, h); // Height
     view.setUint8(8, 0); // Palette color count
@@ -85,6 +94,24 @@ export async function convertToIco(canvas: HTMLCanvasElement): Promise<Blob> {
     u8.set(pngData, offset);
 
     return new Blob([buffer], { type: 'image/x-icon' });
+}
+
+/** Browsers other than Safari cannot decode TIFF, so decode the first page to PNG. */
+export async function decodeTiffToPng(file: Blob): Promise<Blob> {
+    const buffer = await file.arrayBuffer();
+    const ifds = UTIF.decode(buffer);
+    if (!ifds.length) throw new Error('No image found in TIFF file');
+    UTIF.decodeImage(buffer, ifds[0]);
+    const { width, height } = ifds[0];
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Could not get canvas context');
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(UTIF.toRGBA8(ifds[0])), width, height), 0, 0);
+    const png = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!png) throw new Error('Failed to decode TIFF');
+    return png;
 }
 
 export async function convertToTiff(imageData: ImageData): Promise<Blob> {
@@ -112,6 +139,7 @@ export async function convertToGif(canvas: HTMLCanvasElement, quality: number = 
             gif.on('finished', (blob: Blob) => {
                 resolve(blob);
             });
+            gif.on('abort', () => reject(new Error('GIF encoding aborted')));
 
             gif.render();
         } catch (e) {
@@ -121,8 +149,7 @@ export async function convertToGif(canvas: HTMLCanvasElement, quality: number = 
 }
 
 export async function convertToSvg(imageData: ImageData, options: Record<string, unknown> = {}): Promise<Blob> {
-    // @ts-expect-error imagetracerjs does not have types
-    const ImageTracer = (await import('imagetracerjs')).default || (await import('imagetracerjs'));
+    const { default: ImageTracer } = await import('imagetracerjs');
 
     return new Promise((resolve, reject) => {
         try {

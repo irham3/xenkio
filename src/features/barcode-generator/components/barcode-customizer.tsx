@@ -73,39 +73,39 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
             {/* Colors */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                    <Label htmlFor="line-color">Line Color</Label>
+                    <Label htmlFor="line-color">Line color</Label>
                     <div className="flex items-center gap-2">
                         <Input
                             id="line-color"
                             type="color"
                             value={config.lineColor}
                             onChange={(e) => onChange({ lineColor: e.target.value })}
-                            className="w-12 h-10 p-1 cursor-pointer"
+                            className="w-14 shrink-0 p-1 cursor-pointer"
                         />
                         <Input
                             type="text"
                             value={config.lineColor}
                             onChange={(e) => onChange({ lineColor: e.target.value })}
-                            className="flex-1 font-mono uppercase"
+                            className="flex-1 font-mono"
                         />
                     </div>
                 </div>
 
                 <div className="space-y-2">
-                    <Label htmlFor="bg-color">Background Color</Label>
+                    <Label htmlFor="bg-color">Background color</Label>
                     <div className="flex items-center gap-2">
                         <Input
                             id="bg-color"
                             type="color"
                             value={config.background}
                             onChange={(e) => onChange({ background: e.target.value })}
-                            className="w-12 h-10 p-1 cursor-pointer"
+                            className="w-14 shrink-0 p-1 cursor-pointer"
                         />
                         <Input
                             type="text"
                             value={config.background}
                             onChange={(e) => onChange({ background: e.target.value })}
-                            className="flex-1 font-mono uppercase"
+                            className="flex-1 font-mono"
                         />
                     </div>
                 </div>
@@ -113,12 +113,12 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
 
             {/* Text Options */}
             {config.displayValue && (
-                <div className="space-y-4 pt-4 border-t border-gray-100">
-                    <h3 className="text-sm font-semibold text-gray-900">Text Options</h3>
+                <div className="space-y-4 pt-4 border-t border-gray-200">
+                    <h3 className="text-sm font-semibold text-ink">Text options</h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <Label>Font Size</Label>
+                            <Label>Font size</Label>
                             <div className="flex items-center space-x-4">
                                 <Slider
                                     value={[config.fontSize]}
@@ -135,7 +135,7 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                         </div>
 
                         <div className="space-y-2">
-                            <Label>Text Align</Label>
+                            <Label>Text align</Label>
                             <Select
                                 value={config.textAlign}
                                 onValueChange={(val) => onChange({ textAlign: val })}
@@ -153,7 +153,7 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
 
                         {/* Font Style */}
                         <div className="space-y-2">
-                            <Label>Font Style</Label>
+                            <Label>Font style</Label>
                             <Select
                                 value={config.fontOptions || "normal"}
                                 onValueChange={(val) => onChange({ fontOptions: val === "normal" ? "" : val })}
@@ -165,7 +165,7 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                                     <SelectItem value="normal">Normal</SelectItem>
                                     <SelectItem value="bold">Bold</SelectItem>
                                     <SelectItem value="italic">Italic</SelectItem>
-                                    <SelectItem value="bold italic">Bold Italic</SelectItem>
+                                    <SelectItem value="bold italic">Bold italic</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

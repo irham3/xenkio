@@ -20,6 +20,8 @@ export function useJsMinifier() {
   const runWorker = useCallback(
     (message: { type: 'minify'; js: string } | { type: 'beautify'; js: string; indentSize: number }) => {
       if (!message.js.trim()) {
+        terminateWorker();
+        setIsProcessing(false);
         setResult(null);
         setStats(null);
         return;
@@ -88,6 +90,8 @@ export function useJsMinifier() {
   };
 
   const reset = useCallback(() => {
+    terminateWorker();
+    setIsProcessing(false);
     setOptions(DEFAULT_OPTIONS);
     setResult(null);
     setStats(null);

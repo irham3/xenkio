@@ -6,7 +6,7 @@ import { AspectRatioCalculatorClient } from './client';
 const slug = 'aspect-ratio-calculator';
 
 export const metadata: Metadata = {
-    title: 'Aspect Ratio Calculator | Resize Images, Video, and Layouts',
+    title: 'Aspect Ratio Calculator for Images and Video',
     description:
         'Calculate aspect ratios, simplify dimensions, and resize images or videos while preserving proportions. Includes common presets and CSS aspect-ratio output.',
     keywords: [
@@ -19,21 +19,6 @@ export const metadata: Metadata = {
         '16:9 calculator',
         '9:16 calculator',
     ],
-    openGraph: {
-        title: 'Aspect Ratio Calculator | Xenkio Tools',
-        description:
-            'Simplify ratios and calculate resized dimensions for images, videos, thumbnails, and layouts.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function AspectRatioCalculatorPage() {
@@ -65,66 +50,29 @@ export default function AspectRatioCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <AspectRatioCalculatorClient />
             </section>
 
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                How Aspect Ratios Work
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    An aspect ratio describes the proportional relationship between
-                                    width and height. A 1920 x 1080 video reduces to 16:9 because
-                                    both numbers can be divided by 120.
-                                </p>
-                                <p>
-                                    To resize without distortion, keep the same ratio. If the width
-                                    changes, height is calculated as width divided by the ratio.
-                                    If height changes, width is calculated as height multiplied by
-                                    the ratio.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                Common Uses
-                            </h2>
-                            <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600 leading-relaxed">
-                                <li>Resize images for thumbnails, banners, and blog graphics</li>
-                                <li>Plan video exports for YouTube, Reels, Shorts, and Stories</li>
-                                <li>Keep UI mockups, cards, and media containers proportional</li>
-                                <li>Generate CSS aspect-ratio values for responsive layouts</li>
-                                <li>Find the closest common ratio for custom dimensions</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">How the ratio works</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>The ratio is width and height divided by their largest common divisor, so 1920 x 1080 becomes 16:9.</li>
+                <li>New height is the new width divided by the ratio, and new width is the new height multiplied by it.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
         </div>
     );
 }

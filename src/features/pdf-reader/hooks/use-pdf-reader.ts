@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { loadPdf } from '../lib/pdf-renderer';
+import { loadPdf, DEFAULT_ZOOM } from '../lib/pdf-renderer';
 
 interface UsePdfReaderReturn {
     file: File | null;
@@ -25,39 +25,50 @@ export function usePdfReader(): UsePdfReaderReturn {
     const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
-    const [zoom, setZoomState] = useState(1.2);
+    const [zoom, setZoomState] = useState(DEFAULT_ZOOM);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
+    // Bumped whenever a load is superseded, so a late result is thrown away.
+    const loadIdRef = useRef(0);
+
+    const releaseDocument = useCallback(() => {
+        loadIdRef.current += 1;
+        void pdfDocRef.current?.destroy();
+        pdfDocRef.current = null;
+    }, []);
 
     const handleFileUpload = useCallback(async (uploadedFile: File) => {
-        if (uploadedFile.type !== 'application/pdf') {
+        if (uploadedFile.type !== 'application/pdf' && !uploadedFile.name.toLowerCase().endsWith('.pdf')) {
             setError('Please upload a valid PDF file.');
             return;
         }
 
+        releaseDocument();
+        const loadId = loadIdRef.current;
         setIsLoading(true);
         setError(null);
         setFile(uploadedFile);
+        setPdfDoc(null);
+        setTotalPages(0);
+        setCurrentPage(1);
 
         try {
-            if (pdfDocRef.current) {
-                pdfDocRef.current.destroy();
-            }
             const doc = await loadPdf(uploadedFile);
+            if (loadId !== loadIdRef.current) {
+                void doc.destroy();
+                return;
+            }
             pdfDocRef.current = doc;
             setPdfDoc(doc);
             setTotalPages(doc.numPages);
-            setCurrentPage(1);
         } catch (err) {
-            const message = err instanceof Error ? err.message : 'Failed to load PDF';
-            setError(message);
-            setPdfDoc(null);
-            setTotalPages(0);
+            if (loadId !== loadIdRef.current) return;
+            setError(err instanceof Error ? err.message : 'Failed to load PDF');
         } finally {
-            setIsLoading(false);
+            if (loadId === loadIdRef.current) setIsLoading(false);
         }
-    }, []);
+    }, [releaseDocument]);
 
     const nextPage = useCallback(() => {
         setCurrentPage((prev) => Math.min(prev + 1, totalPages));
@@ -80,27 +91,28 @@ export function usePdfReader(): UsePdfReaderReturn {
     }, []);
 
     const resetReader = useCallback(() => {
-        if (pdfDocRef.current) {
-            pdfDocRef.current.destroy();
-            pdfDocRef.current = null;
-        }
+        releaseDocument();
         setFile(null);
         setPdfDoc(null);
         setCurrentPage(1);
         setTotalPages(0);
-        setZoomState(1.2);
+        setZoomState(DEFAULT_ZOOM);
+        setIsLoading(false);
         setError(null);
-    }, []);
+    }, [releaseDocument]);
 
     // Keyboard navigation
     useEffect(() => {
         if (!pdfDoc) return;
 
+        // Up and down stay free for scrolling a zoomed page.
         function handleKeyDown(e: KeyboardEvent): void {
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            if (e.target instanceof Element && e.target.closest('input, textarea, select, dialog')) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') {
                 e.preventDefault();
                 setCurrentPage((prev) => Math.min(prev + 1, totalPages));
-            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
                 e.preventDefault();
                 setCurrentPage((prev) => Math.max(prev - 1, 1));
             }
@@ -111,13 +123,7 @@ export function usePdfReader(): UsePdfReaderReturn {
     }, [pdfDoc, totalPages]);
 
     // Cleanup on unmount
-    useEffect(() => {
-        return () => {
-            if (pdfDocRef.current) {
-                pdfDocRef.current.destroy();
-            }
-        };
-    }, []);
+    useEffect(() => releaseDocument, [releaseDocument]);
 
     return {
         file,

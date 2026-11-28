@@ -1,42 +1,41 @@
-import { ConversionResult, TimestampUnit } from '../types';
+import { ConversionResult, DetectedUnit, TimestampUnit } from '../types';
 
 /**
- * Parse a timestamp string and detect its unit
+ * Parse a timestamp string, detecting its unit from its size
  */
-export function parseTimestamp(input: string): { value: number; unit: TimestampUnit } | null {
+export function parseTimestamp(input: string): { ms: number; unit: DetectedUnit } | null {
   const trimmed = input.trim();
-  if (!trimmed || !/^-?\d+$/.test(trimmed)) {
+  if (!/^-?\d+(\.\d+)?$/.test(trimmed)) {
     return null;
   }
 
-  const value = parseInt(trimmed, 10);
-  
-  // Heuristic: if the number is greater than year 3000 in seconds, it's likely milliseconds
-  // Year 3000 in seconds ≈ 32503680000
-  const unit: TimestampUnit = Math.abs(value) > 32503680000 ? 'milliseconds' : 'seconds';
-  
-  return { value, unit };
+  const value = Number(trimmed);
+  const size = Math.abs(value);
+  // Seconds up to about the year 3000; each finer unit is three digits longer.
+  if (size <= 32503680000) return { ms: Math.floor(value * 1000), unit: 'seconds' };
+  if (size < 1e14) return { ms: Math.floor(value), unit: 'milliseconds' };
+  if (size < 1e17) return { ms: Math.floor(value / 1e3), unit: 'microseconds' };
+  return { ms: Math.floor(value / 1e6), unit: 'nanoseconds' };
 }
 
 /**
- * Convert timestamp to milliseconds
+ * Value of a point in time in the given unit
  */
-export function toMilliseconds(timestamp: number, unit: TimestampUnit): number {
-  return unit === 'seconds' ? timestamp * 1000 : timestamp;
+export function fromMilliseconds(ms: number, unit: TimestampUnit): number {
+  return unit === 'seconds' ? Math.floor(ms / 1000) : ms;
 }
 
-/**
- * Convert timestamp to seconds
- */
-export function toSeconds(timestamp: number, unit: TimestampUnit): number {
-  return unit === 'milliseconds' ? Math.floor(timestamp / 1000) : timestamp;
+/** Value for a datetime-local input, in the visitor's own time zone. */
+export function toDateTimeLocal(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+    + `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
 /**
  * Get relative time string
  */
-export function getRelativeTime(date: Date): string {
-  const now = new Date();
+export function getRelativeTime(date: Date, now = new Date()): string {
   const diff = now.getTime() - date.getTime();
   const absDiff = Math.abs(diff);
   const isFuture = diff < 0;
@@ -46,7 +45,7 @@ export function getRelativeTime(date: Date): string {
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
   const weeks = Math.floor(days / 7);
-  const months = Math.floor(days / 30);
+  const months = Math.min(Math.floor(days / 30), 11);
   const years = Math.floor(days / 365);
 
   let timeString: string;
@@ -61,9 +60,9 @@ export function getRelativeTime(date: Date): string {
     timeString = `${hours} hour${hours !== 1 ? 's' : ''}`;
   } else if (days < 7) {
     timeString = `${days} day${days !== 1 ? 's' : ''}`;
-  } else if (weeks < 4) {
+  } else if (days < 30) {
     timeString = `${weeks} week${weeks !== 1 ? 's' : ''}`;
-  } else if (months < 12) {
+  } else if (days < 365) {
     timeString = `${months} month${months !== 1 ? 's' : ''}`;
   } else {
     timeString = `${years} year${years !== 1 ? 's' : ''}`;
@@ -124,73 +123,37 @@ export function formatInTimezone(date: Date, timezone: string): {
   }
 }
 
+const INVALID: ConversionResult = {
+  timestamp: 0,
+  timestampMs: 0,
+  iso: '',
+  utc: '',
+  local: '',
+  relative: '',
+  formatted: { date: '', time: '', full: '' },
+  isValid: false,
+  error: 'Invalid timestamp',
+};
+
 /**
- * Convert timestamp to all formats
+ * Convert a point in time to all formats
  */
-export function convertTimestamp(
-  timestamp: number,
-  unit: TimestampUnit,
-  timezone: string
-): ConversionResult {
-  try {
-    const ms = toMilliseconds(timestamp, unit);
-    const seconds = toSeconds(timestamp, unit);
-    const date = new Date(ms);
+export function convertTimestamp(ms: number, timezone: string): ConversionResult {
+  const date = new Date(ms);
+  if (Number.isNaN(date.getTime())) return INVALID;
 
-    // Validate the date
-    if (isNaN(date.getTime())) {
-      return {
-        timestamp: 0,
-        timestampMs: 0,
-        iso: '',
-        utc: '',
-        local: '',
-        relative: '',
-        formatted: { date: '', time: '', full: '' },
-        isValid: false,
-        error: 'Invalid timestamp',
-      };
-    }
-
-    // Check for reasonable date range (year 1970 to year 3000)
-    const year = date.getFullYear();
-    if (year < 1970 || year > 3000) {
-      return {
-        timestamp: seconds,
-        timestampMs: ms,
-        iso: date.toISOString(),
-        utc: date.toUTCString(),
-        local: date.toLocaleString(),
-        relative: getRelativeTime(date),
-        formatted: formatInTimezone(date, timezone),
-        isValid: true,
-        error: `Warning: Date is outside typical range (year ${year})`,
-      };
-    }
-
-    return {
-      timestamp: seconds,
-      timestampMs: ms,
-      iso: date.toISOString(),
-      utc: date.toUTCString(),
-      local: date.toLocaleString(),
-      relative: getRelativeTime(date),
-      formatted: formatInTimezone(date, timezone),
-      isValid: true,
-    };
-  } catch {
-    return {
-      timestamp: 0,
-      timestampMs: 0,
-      iso: '',
-      utc: '',
-      local: '',
-      relative: '',
-      formatted: { date: '', time: '', full: '' },
-      isValid: false,
-      error: 'Failed to convert timestamp',
-    };
-  }
+  const year = date.getUTCFullYear();
+  return {
+    timestamp: Math.floor(ms / 1000),
+    timestampMs: ms,
+    iso: date.toISOString(),
+    utc: date.toUTCString(),
+    local: date.toLocaleString(),
+    relative: getRelativeTime(date),
+    formatted: formatInTimezone(date, timezone),
+    isValid: true,
+    error: year < 1970 || year > 3000 ? `Date is outside the usual range (year ${year})` : undefined,
+  };
 }
 
 /**
@@ -213,14 +176,6 @@ export function parseDateString(dateString: string): { ms: number; isValid: bool
   } catch {
     return { ms: 0, isValid: false, error: 'Failed to parse date' };
   }
-}
-
-/**
- * Get current timestamp
- */
-export function getCurrentTimestamp(unit: TimestampUnit): number {
-  const now = Date.now();
-  return unit === 'seconds' ? Math.floor(now / 1000) : now;
 }
 
 /**

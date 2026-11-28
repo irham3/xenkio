@@ -3,7 +3,10 @@ export const DEFAULT_PIXELATE_INTENSITY = 10;
 export const MIN_INTENSITY = 1;
 export const MAX_BLUR_INTENSITY = 30;
 export const MAX_PIXELATE_INTENSITY = 20;
-export const MIN_PIXEL_SIZE = 2; // minimum pixel block size for pixelate effect
+// Detail kept across the longer side of a face, from the lightest setting to the strongest.
+// Few enough samples that a face cannot be recognised, whatever its size in the photo.
+export const BLUR_SAMPLES = { lightest: 10, strongest: 3 };
+export const PIXEL_BLOCKS = { lightest: 14, strongest: 4 };
 export const FACE_PADDING_RATIO = 0.15;
 export const MAX_DISPLAY_WIDTH = 900;
 export const MAX_DISPLAY_HEIGHT = 600;

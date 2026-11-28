@@ -1,12 +1,13 @@
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { notFound } from 'next/navigation';
 import TeleprompterClient from './client';
 
 const slug = 'teleprompter';
 
 export const metadata: Metadata = {
-    title: 'Free Online Teleprompter - Xenkio',
+    title: 'Free Online Teleprompter',
     description:
         'Free online teleprompter with two modes: auto-scroll mode for presentations & recording, or reading mode with page navigation for tablets, mobile, and laptops.',
     keywords: [
@@ -18,12 +19,6 @@ export const metadata: Metadata = {
         'auto scroll text',
         'reading mode',
     ],
-    openGraph: {
-        title: 'Online Teleprompter - Xenkio',
-        description:
-            'Read scripts with ease. Auto-scroll teleprompter mode or reading mode for any device.',
-        type: 'website',
-    },
 };
 
 export default function TeleprompterPage() {
@@ -61,6 +56,20 @@ export default function TeleprompterPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <TeleprompterClient />
+            <ToolGuide
+                title="What does the online Teleprompter do?"
+                summary="Teleprompter shows your typed or pasted script in large text, either auto-scrolling at ten speeds with optional mirroring for beam splitter glass, or one segment at a time."
+                questions={[
+                    {
+                        question: "Which keys control it?",
+                        answer: "Teleprompter mode: Space plays or pauses, up and down change speed, F toggles fullscreen. Reading mode: arrows, Space or Page Up and Down (presentation clickers).",
+                    },
+                    {
+                        question: "Is my script saved?",
+                        answer: "Yes. Script and display settings stay in your browser's local storage, not sent to a server. Clearing site data removes them.",
+                    },
+                ]}
+            />
         </>
     );
 }

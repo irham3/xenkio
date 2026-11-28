@@ -1,6 +1,21 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { toast } from 'sonner';
 import { CarouselConfig, CarouselImage, INSTAGRAM_SIZES } from '../types';
-import { recalculateLayout, generateCarouselDownloads } from '../lib/carousel-utils';
+import { recalculateLayout, generateCarouselDownloads, MAX_SLIDES } from '../lib/carousel-utils';
+
+export type LayerDirection = 'front' | 'back';
+
+// Changing any of these re-runs the automatic layout (grid / panorama)
+const LAYOUT_KEYS: (keyof CarouselConfig)[] = ['layout', 'size', 'gap'];
+
+function readImageSize(url: string): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () => reject(new Error('Unsupported image'));
+    img.src = url;
+  });
+}
 
 export function useCarouselGenerator() {
   const [config, setConfig] = useState<CarouselConfig>({
@@ -14,58 +29,68 @@ export function useCarouselGenerator() {
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
+  // Revoke every image blob URL when the tool unmounts
+  const imagesRef = useRef<CarouselImage[]>([]);
+  useEffect(() => {
+    imagesRef.current = config.images;
+  }, [config.images]);
+  useEffect(() => () => {
+    imagesRef.current.forEach(img => URL.revokeObjectURL(img.url));
+  }, []);
+
   const handleImagesSelected = useCallback(async (files: File[]) => {
     const { height } = INSTAGRAM_SIZES[config.size];
 
-    const newImagesPromises = files.map(async (file, index) => {
+    const results = await Promise.all(files.map(async (file): Promise<CarouselImage | null> => {
       const url = URL.createObjectURL(file);
+      try {
+        const size = await readImageSize(url);
+        return {
+          id: crypto.randomUUID(),
+          file,
+          url,
+          width: size.width,
+          height: size.height,
+          x: 0,
+          y: height * 0.1,
+          scale: 1,
+          baseScale: (height * 0.8) / size.height,
+          rotation: 0,
+          order: 0,
+        };
+      } catch {
+        URL.revokeObjectURL(url);
+        return null;
+      }
+    }));
 
-      const img = new Image();
-      img.src = url;
-      await new Promise((resolve) => { img.onload = resolve; });
-
-      const baseScale = (height * 0.8) / img.naturalHeight;
-
-      return {
-        id: Math.random().toString(36).substring(2, 11),
-        file,
-        url,
-        width: img.naturalWidth,
-        height: img.naturalHeight,
-        x: 0,
-        y: height * 0.1,
-        scale: 1,
-        baseScale: baseScale,
-        rotation: 0,
-        order: config.images.length + index
-      } as CarouselImage;
-    });
-
-    const newImages = await Promise.all(newImagesPromises);
+    const newImages = results.filter((img): img is CarouselImage => img !== null);
+    const failed = files.length - newImages.length;
+    if (failed > 0) toast.error(`${failed} file${failed > 1 ? 's' : ''} could not be opened. Use JPG, PNG, WebP or GIF.`);
+    if (newImages.length === 0) return;
+    if (config.layout === 'grid' && config.images.length + newImages.length > MAX_SLIDES) {
+      toast.warning(`Instagram allows ${MAX_SLIDES} slides; extra images are left off the canvas.`);
+    }
 
     setConfig(current => {
       const updated = {
         ...current,
-        images: [...current.images, ...newImages]
+        images: [
+          ...current.images,
+          ...newImages.map((img, i) => ({ ...img, order: current.images.length + i })),
+        ],
       };
-
-      if (current.layout === 'grid') {
-        return recalculateLayout({
-          ...updated,
-          slideCount: Math.max(updated.slideCount, updated.images.length)
-        });
-      }
-      return updated;
+      // Panorama only auto-fits the first image, so later additions keep the user's placement
+      const relayout = current.layout === 'grid' || (current.layout === 'split' && current.images.length === 0);
+      return relayout ? recalculateLayout(updated) : updated;
     });
-  }, [config.images.length, config.size]);
+  }, [config.size, config.layout, config.images.length]);
 
   const updateConfig = (updates: Partial<CarouselConfig>) => {
     setConfig(current => {
       const nextConfig = { ...current, ...updates };
-      if (updates.layout && updates.layout !== current.layout) {
-        return recalculateLayout(nextConfig);
-      }
-      return nextConfig;
+      const relayout = LAYOUT_KEYS.some(key => key in updates && updates[key] !== current[key]);
+      return relayout ? recalculateLayout(nextConfig) : nextConfig;
     });
   };
 
@@ -79,35 +104,30 @@ export function useCarouselGenerator() {
   };
 
   const deleteImage = (imageId: string) => {
-    setConfig(current => ({
-      ...current,
-      images: current.images.filter(img => img.id !== imageId)
-    }));
+    const removed = config.images.find(img => img.id === imageId);
+    if (removed) URL.revokeObjectURL(removed.url);
+    setConfig(current => {
+      const updated = { ...current, images: current.images.filter(img => img.id !== imageId) };
+      return current.layout === 'grid' ? recalculateLayout(updated) : updated;
+    });
     if (selectedImageId === imageId) {
       setSelectedImageId(null);
     }
   };
 
-  const handleLayerChange = (direction: 'front' | 'back' | 'forward' | 'backward') => {
+  const handleLayerChange = (direction: LayerDirection) => {
     if (!selectedImageId) return;
 
     setConfig(current => {
-      const images = [...current.images];
-      const index = images.findIndex(img => img.id === selectedImageId);
+      const sorted = [...current.images].sort((a, b) => a.order - b.order);
+      const index = sorted.findIndex(img => img.id === selectedImageId);
       if (index === -1) return current;
 
-      const img = images[index];
-      const newImages = [...images];
-      newImages.splice(index, 1);
+      const [img] = sorted.splice(index, 1);
+      if (direction === 'front') sorted.push(img);
+      else sorted.unshift(img);
 
-      if (direction === 'front') {
-        newImages.push(img);
-      } else if (direction === 'back') {
-        newImages.unshift(img);
-      }
-
-      const newImagesWithOrder = newImages.map((img, idx) => ({ ...img, order: idx }));
-      return { ...current, images: newImagesWithOrder };
+      return { ...current, images: sorted.map((item, idx) => ({ ...item, order: idx })) };
     });
   };
 
@@ -115,9 +135,10 @@ export function useCarouselGenerator() {
     setIsExporting(true);
     try {
       await generateCarouselDownloads(config);
+      toast.success(`Exported ${config.slideCount} slides`);
     } catch (error) {
-      console.error("Export failed", error);
-      alert("Export failed. See console.");
+      console.error('Export failed', error);
+      toast.error('Export failed. Try fewer or smaller images.');
     } finally {
       setIsExporting(false);
     }

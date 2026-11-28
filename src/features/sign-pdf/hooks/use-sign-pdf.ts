@@ -1,164 +1,114 @@
-
-import { useState, useCallback } from 'react';
-import { PDFSignature, SignMode, SignPdfState } from '../types';
-import { renderPdfPages, embedSignature } from '../lib/pdf-utils';
-import { MAX_PDF_SIZE } from '../constants';
+import { useCallback, useState } from 'react';
+import { toast } from 'sonner';
+import { v4 as uuidv4 } from 'uuid';
+import { boxAt, downloadPdf, embedPlacements, usePdfFile } from '../placement';
+import { DEFAULT_SIGNATURE_BOUNDS } from '../constants';
+import type { SignatureImage } from '../lib/signature-image';
+import type { PDFSignature, SignMode } from '../types';
 
 export function useSignPdf() {
-    const [state, setState] = useState<SignPdfState>({
-        file: null,
-        signatures: [],
-        currentSignature: null,
-        currentPageIndex: 0,
-        isProcessing: false,
-        activeMode: 'draw',
-        editingSignatureId: null,
-        error: null,
-    });
+    const { pdf, error, isLoading, load, close } = usePdfFile();
+    const [signatures, setSignatures] = useState<PDFSignature[]>([]);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [editingId, setEditingId] = useState<string | null>(null);
+    const [pageIndex, setPageIndex] = useState(0);
+    const [isSaving, setIsSaving] = useState(false);
 
-    const handleFileSelect = useCallback(async (file: File) => {
-        if (file.size > MAX_PDF_SIZE) {
-            setState(prev => ({ ...prev, error: 'File size exceeds 20MB limit.' }));
-            return;
-        }
-
-        setState(prev => ({ ...prev, isProcessing: true, error: null }));
-
-        try {
-            const previewUrls = await renderPdfPages(file);
-            setState(prev => ({
-                ...prev,
-                file: {
-                    file,
-                    name: file.name,
-                    size: file.size,
-                    totalPages: previewUrls.length,
-                    previewUrls,
-                },
-                isProcessing: false,
-            }));
-        } catch (err) {
-            console.error(err);
-            setState(prev => ({ ...prev, error: 'Failed to process PDF file.', isProcessing: false }));
-        }
+    const clear = useCallback(() => {
+        setSignatures([]);
+        setSelectedId(null);
+        setEditingId(null);
+        setPageIndex(0);
     }, []);
 
-    const addSignature = useCallback((signature: PDFSignature) => {
-        setState(prev => ({
-            ...prev,
-            signatures: [...prev.signatures, signature],
-            currentSignature: signature, // Automatically select newly added signature
-        }));
-    }, []);
+    const openFile = useCallback((file: File) => load(file, clear), [load, clear]);
 
-    const updateSignaturePosition = useCallback((id: string, x: number, y: number) => {
-        setState(prev => ({
-            ...prev,
-            signatures: prev.signatures.map(sig =>
-                sig.id === id ? { ...sig, x, y } : sig
-            ),
-        }));
+    const reset = useCallback(() => {
+        clear();
+        close();
+    }, [clear, close]);
+
+    const updateSignature = useCallback((id: string, updates: Partial<PDFSignature>) => {
+        setSignatures((all) => all.map((s) => (s.id === id ? { ...s, ...updates } : s)));
     }, []);
 
     const removeSignature = useCallback((id: string) => {
-        setState(prev => ({
-            ...prev,
-            signatures: prev.signatures.filter(sig => sig.id !== id),
-            currentSignature: prev.currentSignature?.id === id ? null : prev.currentSignature,
-        }));
+        setSignatures((all) => all.filter((s) => s.id !== id));
+        setSelectedId((current) => (current === id ? null : current));
+        setEditingId((current) => (current === id ? null : current));
     }, []);
 
-    const selectSignature = useCallback((id: string | null) => {
-        setState(prev => ({
-            ...prev,
-            currentSignature: id ? prev.signatures.find(s => s.id === id) || null : null,
-        }));
-    }, []);
+    /** Replaces the signature being edited, or places a new one in the middle of the current page. */
+    const applySignature = useCallback((image: SignatureImage, type: SignMode) => {
+        if (!pdf) return;
+        const aspect = image.imageWidth / image.imageHeight;
+        const edited = signatures.find((s) => s.id === editingId);
 
-    const setPage = useCallback((index: number) => {
-        setState(prev => ({ ...prev, currentPageIndex: index }));
-    }, []);
-
-    const setMode = useCallback((mode: SignMode) => {
-        setState(prev => ({ ...prev, activeMode: mode }));
-    }, []);
-
-    const generateSignedPdf = useCallback(async () => {
-        if (!state.file) return null;
-
-        setState(prev => ({ ...prev, isProcessing: true }));
-        try {
-            // Logic to actually embed signatures into PDF bytes
-            // Coordinates need to be passed correctly from UI state (DOM coordinates) to PDF coords
-            // We assume signatures state currently holds DOM coordinates relative to the page preview
-            // The embedSignature function should handle Y-flipping if needed, but scaling from CSS pixels to PDF points is critical.
-            // Usually PDF Points = 72 DPI, but browser CSS pixels depend on scaling.
-            // For simplicity, we assume 1:1 scaling if we render canvas heavily scaled or rely on standard PDF sizing.
-
-            // Let's verify scaling strategy:
-            // When rendering preview, we get width/height of viewport. 
-            // If we render at scale 1.5, the image is 1.5x larger than default PDF points.
-            // Signatures placed on this image need to be scaled down by 1.5 to match PDF points.
-
-            const scaleFactor = 1.5; // Matches renderPdfPages scale
-
-            const adjustedSignatures = state.signatures.map(sig => ({
-                ...sig,
-                x: sig.x / scaleFactor,
-                y: sig.y / scaleFactor,
-                width: sig.width / scaleFactor,
-                height: sig.height / scaleFactor,
-            }));
-
-            const pdfBytes = await embedSignature(state.file.file, adjustedSignatures);
-
-            setState(prev => ({ ...prev, isProcessing: false }));
-            return pdfBytes;
-        } catch (err) {
-            console.error(err);
-            setState(prev => ({ ...prev, error: 'Failed to sign PDF.', isProcessing: false }));
-            return null;
+        if (edited) {
+            // Same area and centre as before, with the new image's proportions.
+            const width = Math.sqrt(edited.width * edited.height * aspect);
+            const box = boxAt(
+                pdf.pages[edited.pageIndex],
+                { width, height: width / aspect },
+                edited.x + edited.width / 2,
+                edited.y + edited.height / 2,
+            );
+            updateSignature(edited.id, { ...image, ...box, type });
+            setEditingId(null);
+            return;
         }
-    }, [state.file, state.signatures]);
 
-    const updateSignature = useCallback((id: string, data: Partial<PDFSignature>) => {
-        setState(prev => ({
-            ...prev,
-            signatures: prev.signatures.map(sig =>
-                sig.id === id ? { ...sig, ...data } : sig
-            ),
-        }));
-    }, []);
+        const page = pdf.pages[pageIndex];
+        const scale = Math.min(DEFAULT_SIGNATURE_BOUNDS.width / aspect, DEFAULT_SIGNATURE_BOUNDS.height);
+        const offset = signatures.filter((s) => s.pageIndex === pageIndex).length * 16;
+        const id = uuidv4();
+        setSignatures((all) => [
+            ...all,
+            {
+                id,
+                type,
+                pageIndex,
+                ...image,
+                ...boxAt(page, { width: scale * aspect, height: scale }, page.width / 2 + offset, page.height / 2 + offset),
+            },
+        ]);
+        setSelectedId(id);
+    }, [pdf, signatures, editingId, pageIndex, updateSignature]);
 
-    const setEditingSignature = useCallback((id: string | null) => {
-        setState(prev => ({ ...prev, editingSignatureId: id }));
-    }, []);
-
-    const reset = useCallback(() => {
-        setState({
-            file: null,
-            signatures: [],
-            currentSignature: null,
-            currentPageIndex: 0,
-            isProcessing: false,
-            activeMode: 'draw',
-            editingSignatureId: null,
-            error: null,
-        });
-    }, []);
+    const download = useCallback(async () => {
+        if (!pdf) return;
+        setIsSaving(true);
+        try {
+            const bytes = await embedPlacements(
+                pdf,
+                signatures.map((s) => ({ pageIndex: s.pageIndex, box: s, image: s.dataUrl })),
+            );
+            downloadPdf(bytes, `signed_${pdf.file.name}`);
+        } catch (cause) {
+            console.error(cause);
+            toast.error('Failed to sign the PDF.');
+        } finally {
+            setIsSaving(false);
+        }
+    }, [pdf, signatures]);
 
     return {
-        state,
-        handleFileSelect,
-        addSignature,
-        updateSignature,
-        updateSignaturePosition,
-        removeSignature,
-        selectSignature,
-        setEditingSignature,
-        setPage,
-        setMode,
-        generateSignedPdf,
+        pdf,
+        error,
+        isLoading,
+        isSaving,
+        signatures,
+        selectedId,
+        editingId,
+        pageIndex,
+        openFile,
         reset,
+        applySignature,
+        updateSignature,
+        removeSignature,
+        selectSignature: setSelectedId,
+        setEditingId,
+        setPageIndex,
+        download,
     };
 }

@@ -1,70 +1,81 @@
-import type { TotpAccount, TotpAlgorithm } from '../types';
+import type { AccountForm, TotpAccount } from '../types';
+import { getSecretError, isTotpAlgorithm, isTotpDigits, isTotpPeriod, normalizeSecret } from './totp';
 
 function buildUri(account: TotpAccount): string {
-    const label = account.issuer
-        ? `${encodeURIComponent(account.issuer)}:${encodeURIComponent(account.name)}`
-        : encodeURIComponent(account.name);
-    const params = new URLSearchParams({
-        secret: account.secret,
-        issuer: account.issuer || account.name,
-        algorithm: account.algorithm,
-        digits: String(account.digits),
-        period: String(account.period),
-    });
-    return `otpauth://totp/${label}?${params.toString()}`;
+    const name = encodeURIComponent(account.name);
+    // A leading ":" keeps a colon inside the name from being read as the issuer separator.
+    const label = account.issuer || account.name.includes(':')
+        ? `${encodeURIComponent(account.issuer)}:${name}`
+        : name;
+    // encodeURIComponent, not URLSearchParams: authenticator apps read "+" literally.
+    const params = [
+        ['secret', account.secret],
+        ['issuer', account.issuer],
+        ['algorithm', account.algorithm],
+        ['digits', String(account.digits)],
+        ['period', String(account.period)],
+    ]
+        .filter(([, value]) => value)
+        .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+        .join('&');
+    return `otpauth://totp/${label}?${params}`;
 }
 
 export function exportAccountsToText(accounts: TotpAccount[]): string {
     return accounts.map(buildUri).join('\n');
 }
 
-export function parseOtpauthUri(uri: string): Omit<TotpAccount, 'id'> | null {
-    try {
-        const url = new URL(uri);
-        if (url.protocol !== 'otpauth:') return null;
-        if (url.hostname !== 'totp') return null;
-
-        const secret = url.searchParams.get('secret');
-        if (!secret) return null;
-
-        const rawLabel = decodeURIComponent(url.pathname.slice(1));
-        const colonIdx = rawLabel.indexOf(':');
-        let issuer = '';
-        let name = rawLabel;
-        if (colonIdx !== -1) {
-            issuer = rawLabel.slice(0, colonIdx).trim();
-            name = rawLabel.slice(colonIdx + 1).trim();
-        }
-
-        const issuerParam = url.searchParams.get('issuer');
-        if (issuerParam) issuer = issuerParam;
-
-        const algorithmParam = (url.searchParams.get('algorithm') ?? 'SHA1').toUpperCase() as TotpAlgorithm;
-        const algorithm: TotpAlgorithm = ['SHA1', 'SHA256', 'SHA512'].includes(algorithmParam)
-            ? algorithmParam
-            : 'SHA1';
-
-        const digitsParam = Number(url.searchParams.get('digits') ?? 6);
-        const digits: 6 | 8 = digitsParam === 8 ? 8 : 6;
-
-        const periodParam = Number(url.searchParams.get('period') ?? 30);
-        const period = periodParam > 0 ? periodParam : 30;
-
-        return { name, issuer, secret: secret.toUpperCase(), algorithm, digits, period };
-    } catch {
-        return null;
+/**
+ * Parses an otpauth URI, throwing a readable error instead of guessing at unsupported settings.
+ * Split by hand because older browsers do not parse the host of non-web URL schemes.
+ */
+export function parseOtpauthUri(uri: string): AccountForm {
+    const trimmed = uri.trim();
+    if (/^otpauth-migration:/i.test(trimmed)) {
+        throw new Error('Google Authenticator transfer codes are not supported. Use the setup QR code from each service.');
     }
+    const match = /^otpauth:\/\/([^/?#]+)\/([^?#]*)(?:\?([^#]*))?/i.exec(trimmed);
+    if (!match) throw new Error('Not a valid otpauth:// URI');
+    const [, type, rawLabel, query = ''] = match;
+    if (type.toLowerCase() !== 'totp') throw new Error('Only time-based (TOTP) codes are supported');
+
+    const params = new URLSearchParams(query);
+    const secret = normalizeSecret(params.get('secret') ?? '');
+    const secretError = getSecretError(secret);
+    if (secretError) throw new Error(secretError);
+
+    const algorithm = (params.get('algorithm') ?? 'SHA1').toUpperCase();
+    const digits = Number(params.get('digits') ?? 6);
+    const period = Number(params.get('period') ?? 30);
+    if (!isTotpAlgorithm(algorithm)) throw new Error(`Unsupported algorithm: ${algorithm}`);
+    if (!isTotpDigits(digits)) throw new Error('Unsupported number of digits');
+    if (!isTotpPeriod(period)) throw new Error('Unsupported period');
+
+    const label = decodeURIComponent(rawLabel);
+    const issuerParam = params.get('issuer') ?? '';
+    const separator = issuerParam && label.startsWith(`${issuerParam}:`) ? issuerParam.length : label.indexOf(':');
+    const name = label.slice(separator + 1).trim();
+    const issuer = issuerParam || label.slice(0, Math.max(separator, 0)).trim();
+
+    return { name, issuer, secret, algorithm, digits, period };
 }
 
-export function importAccountsFromText(text: string): TotpAccount[] {
-    return text
-        .split('\n')
-        .map(line => line.trim())
-        .filter(line => line.startsWith('otpauth://'))
-        .map(line => {
-            const parsed = parseOtpauthUri(line);
-            if (!parsed) return null;
-            return { id: crypto.randomUUID(), ...parsed } as TotpAccount;
-        })
-        .filter((a): a is TotpAccount => a !== null);
+export function importAccountsFromText(text: string): { accounts: AccountForm[]; rejected: number } {
+    const accounts: AccountForm[] = [];
+    let rejected = 0;
+    for (const line of text.split(/\r\n|\r|\n/)) {
+        if (!/^\s*otpauth/i.test(line)) continue;
+        try {
+            accounts.push(parseOtpauthUri(line));
+        } catch {
+            rejected++;
+        }
+    }
+    return { accounts, rejected };
+}
+
+/** Identity used to skip duplicates on import. */
+export function accountKey(account: AccountForm): string {
+    const { name, issuer, secret, algorithm, digits, period } = account;
+    return JSON.stringify([name, issuer, normalizeSecret(secret), algorithm, digits, period]);
 }

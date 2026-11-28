@@ -1,14 +1,15 @@
 
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { notFound } from 'next/navigation';
 import UUIDCollisionClient from './client';
 
 const slug = 'uuid-collision-calculator';
 
 export const metadata: Metadata = {
-    title: 'UUID Collision Probability Calculator - Xenkio',
-    description: 'Calculate the probability of UUID, ULID, NanoID, or any unique identifier collision using the Birthday Problem formula. Visualize collision risk for any identifier type.',
+    title: 'UUID Collision Probability Calculator',
+    description: 'Calculate the chance of a collision for UUID, ULID, NanoID or any random identifier using the birthday problem formula.',
     keywords: [
         'uuid collision probability',
         'birthday problem calculator',
@@ -19,20 +20,6 @@ export const metadata: Metadata = {
         'hash collision probability',
         'identifier space calculator',
     ],
-    openGraph: {
-        title: 'UUID Collision Probability Calculator | Xenkio',
-        description: 'Instantly calculate collision probability for UUID, ULID, NanoID, and custom identifiers using the Birthday Problem.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function UUIDCollisionPage() {
@@ -65,32 +52,30 @@ export default function UUIDCollisionPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            {/* Header */}
-            <div className="text-center mb-16">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full bg-primary-50 border border-primary-100 text-primary-600 text-xs font-black uppercase tracking-widest animate-in fade-in slide-in-from-bottom-2 duration-700">
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-500" />
-                    </span>
-                    Security & Privacy
-                </div>
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    UUID Collision Calculator
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed text-lg">
-                    Calculate the probability of a collision when generating UUIDs, ULIDs, NanoIDs, or any
-                    unique string — based on the Birthday Problem.
-                </p>
+                {/* Feature UI */}
+                <UUIDCollisionClient />
             </div>
-
-            {/* Feature UI */}
-            <UUIDCollisionClient />
-        </div>
+            <ToolGuide
+                title="What does the UUID collision calculator compute?"
+                summary="UUID Collision Calculator takes an ID type (UUID v4, v7, ULID, NanoID or custom bits) and a count, and estimates the chance of at least one random duplicate."
+                questions={[
+                    {
+                        question: "How many UUID v4 values before a likely collision?",
+                        answer: "About 2.7 quintillion for a 50% chance, given 122 random bits and a sound random number source.",
+                    },
+                    {
+                        question: "How do I read UUID v7 or ULID results?",
+                        answer: "Enter the number created within one millisecond, since timestamps separate other IDs. It uses 74 random bits for v7 and 80 for ULID.",
+                    },
+                ]}
+            />
+        </>
     );
 }

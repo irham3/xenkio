@@ -1,89 +1,50 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { DnsLookupState, DnsRecordType } from '../types';
-import { queryDns, isValidDomain } from '../lib/dns-utils';
+import { queryDns, toQueryName } from '../lib/dns-utils';
 
-const DEFAULT_DOMAIN = '';
-const DEFAULT_TYPE: DnsRecordType = 'A';
+const INITIAL_STATE: DnsLookupState = {
+    records: [],
+    status: 'idle',
+    error: null,
+    queriedName: '',
+    recordType: 'A',
+};
 
 export function useDnsLookup() {
-    const [state, setState] = useState<DnsLookupState>({
-        records: [],
-        status: 'idle',
-        error: null,
-        domain: DEFAULT_DOMAIN,
-        recordType: DEFAULT_TYPE,
-    });
+    const [state, setState] = useState<DnsLookupState>(INITIAL_STATE);
+    const abortRef = useRef<AbortController | null>(null);
 
-    const setDomain = useCallback((domain: string) => {
-        setState(prev => ({ ...prev, domain }));
-    }, []);
+    useEffect(() => () => abortRef.current?.abort(), []);
 
     const setRecordType = useCallback((recordType: DnsRecordType) => {
         setState(prev => ({ ...prev, recordType }));
     }, []);
 
-    const lookup = useCallback(async (domain?: string, recordType?: DnsRecordType) => {
-        const targetDomain = (domain ?? state.domain).trim();
-        const targetType = recordType ?? state.recordType;
-
-        if (!targetDomain) {
-            setState(prev => ({ ...prev, error: 'Please enter a domain name.', status: 'error' }));
-            return;
-        }
-
-        if (!isValidDomain(targetDomain)) {
-            setState(prev => ({
-                ...prev,
-                error: 'Invalid domain name. Please enter a valid domain (e.g., example.com).',
-                status: 'error',
-            }));
-            return;
-        }
-
-        setState(prev => ({
-            ...prev,
-            status: 'loading',
-            error: null,
-            records: [],
-            domain: targetDomain,
-            recordType: targetType,
-        }));
+    const lookup = useCallback(async (input: string, recordType: DnsRecordType) => {
+        // A newer lookup cancels the older one so a late answer cannot overwrite it.
+        abortRef.current?.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
 
         try {
-            const records = await queryDns(targetDomain, targetType);
-            setState(prev => ({
-                ...prev,
-                records,
-                status: 'success',
-                error: null,
-            }));
+            const queriedName = toQueryName(input, recordType);
+            setState({ records: [], status: 'loading', error: null, queriedName, recordType });
+            const records = await queryDns(queriedName, recordType, controller.signal);
+            if (controller.signal.aborted) return;
+            setState({ records, status: 'success', error: null, queriedName, recordType });
         } catch (err) {
-            setState(prev => ({
-                ...prev,
-                records: [],
-                status: 'error',
-                error: err instanceof Error ? err.message : 'DNS lookup failed. Please try again.',
-            }));
+            if (controller.signal.aborted) return;
+            const error = err instanceof Error ? err.message : 'DNS lookup failed. Please try again.';
+            setState(prev => ({ ...prev, records: [], status: 'error', error, recordType }));
         }
-    }, [state.domain, state.recordType]);
-
-    const reset = useCallback(() => {
-        setState({
-            records: [],
-            status: 'idle',
-            error: null,
-            domain: DEFAULT_DOMAIN,
-            recordType: DEFAULT_TYPE,
-        });
     }, []);
 
-    return {
-        state,
-        setDomain,
-        setRecordType,
-        lookup,
-        reset,
-    };
+    const reset = useCallback(() => {
+        abortRef.current?.abort();
+        setState(INITIAL_STATE);
+    }, []);
+
+    return { state, setRecordType, lookup, reset };
 }

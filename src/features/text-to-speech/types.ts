@@ -3,7 +3,6 @@ export type TextToSpeechState = {
     isPaused: boolean;
     isSupported: boolean;
     error: string | null;
-    currentCharIndex: number;
     voices: SpeechSynthesisVoice[];
 };
 

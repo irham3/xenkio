@@ -7,15 +7,20 @@ export const DIFF_TYPES: { id: DiffType; name: string; description: string }[] =
 ];
 
 export const VIEW_MODES: { id: DiffViewMode; name: string }[] = [
-  { id: 'split', name: 'Split View' },
-  { id: 'unified', name: 'Unified View' },
+  { id: 'split', name: 'Split view' },
+  { id: 'unified', name: 'Unified view' },
 ];
 
-export const DEFAULT_OPTIONS = {
-  diffType: 'words' as DiffType,
+export const DEFAULT_OPTIONS: {
+  diffType: DiffType;
+  ignoreCase: boolean;
+  ignoreWhitespace: boolean;
+  viewMode: DiffViewMode;
+} = {
+  diffType: 'words',
   ignoreCase: false,
   ignoreWhitespace: false,
-  viewMode: 'unified' as DiffViewMode,
+  viewMode: 'unified',
 };
 
 export const SAMPLE_ORIGINAL = `The quick brown fox jumps over the lazy dog.

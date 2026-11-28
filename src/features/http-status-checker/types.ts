@@ -1,5 +1,8 @@
 export type CheckState = 'idle' | 'loading' | 'success' | 'error';
 
+/** 'public' sends the URL to a third-party checker; 'browser' only contacts the target. */
+export type CheckMethod = 'public' | 'browser';
+
 export interface HttpHeader {
     name: string;
     value: string;
@@ -8,11 +11,9 @@ export interface HttpHeader {
 export interface RedirectHop {
     from: string;
     to: string | null;
-    statusCode: number;
-    statusText: string;
+    statusCode: number | null;
     type: string;
     duration: number | null;
-    headers: HttpHeader[];
 }
 
 export interface StatusCheckResult {
@@ -22,17 +23,15 @@ export interface StatusCheckResult {
     statusText: string;
     statusClass: '1xx' | '2xx' | '3xx' | '4xx' | '5xx';
     contentType: string | null;
-    responseTime: number;
+    responseTime: number | null;
     headers: HttpHeader[];
     redirects: RedirectHop[];
     warnings: string[];
-    checkedVia: 'browser' | 'external';
-    headerSource: 'browser' | 'external' | 'summary';
+    checkedVia: CheckMethod;
     headerNote: string | null;
 }
 
 export interface HttpStatusCheckerState {
-    url: string;
     result: StatusCheckResult | null;
     status: CheckState;
     error: string | null;

@@ -20,7 +20,9 @@ import {
     useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared";
 
 interface ImageGridProps {
     images: ImageFile[];
@@ -58,19 +60,19 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             {...attributes}
             {...listeners}
             className={cn(
-                "relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition-all group touch-none overflow-hidden hover:shadow-md",
+                "relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition group touch-none overflow-hidden hover:shadow-md",
                 isDragging
-                    ? "border-primary-500 ring-2 ring-primary-200 shadow-xl scale-105"
+                    ? "border-primary-500 ring-2 ring-primary-200 shadow-medium scale-105"
                     : "border-gray-200 hover:border-primary-300"
             )}
         >
             {/* Page Number Badge */}
-            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center backdrop-blur-sm shadow-sm">
+            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center shadow-sm">
                 {index + 1}
             </div>
 
             {/* Remove Button */}
-            <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                 <Button
                     variant="destructive"
                     size="icon"
@@ -80,24 +82,27 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
                         onRemove(image.id);
                     }}
                     onPointerDown={(e) => e.stopPropagation()} // Prevent drag start
+                    onKeyDown={(e) => e.stopPropagation()} // Keep Enter/Space from starting a keyboard drag
+                    aria-label={`Remove ${image.name}`}
                 >
                     <Trash className="w-3 h-3"  weight="duotone"/>
                 </Button>
             </div>
 
             {/* Image Preview */}
-            <div className="w-full h-full p-3 flex items-center justify-center bg-gray-50/50">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+            <div className="relative w-full h-full bg-gray-50/50">
+                <Image
                     src={image.preview}
                     alt={image.name}
-                    className="w-full h-full object-contain shadow-sm rounded-sm"
+                    fill
+                    unoptimized
+                    className="object-contain p-3"
                 />
             </div>
 
             {/* Image Info Overlay on Hover */}
-            <div className="absolute bottom-0 left-0 right-0 p-2 bg-linear-to-t from-black/60 to-transparent text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                <p className="text-[10px] truncate px-1 text-center font-medium">
+            <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                <p className="text-xs truncate px-1 text-center font-medium">
                     {image.name}
                 </p>
             </div>
@@ -155,9 +160,7 @@ export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
                 </SortableContext>
 
                 {images.length === 0 && (
-                    <div className="col-span-full h-full flex items-center justify-center text-gray-400 font-medium">
-                        No images selected
-                    </div>
+                    <EmptyState className="col-span-full">No images selected</EmptyState>
                 )}
             </div>
         </DndContext>

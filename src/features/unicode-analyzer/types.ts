@@ -25,6 +25,7 @@ export interface NormalizationInfo {
 
 export interface UnicodeStats {
     totalCodePoints: number;
+    graphemeCount: number;
     uniqueCodePoints: number;
     asciiCount: number;
     nonAsciiCount: number;
@@ -40,4 +41,5 @@ export interface UnicodeAnalysis {
     stats: UnicodeStats;
     normalizations: NormalizationInfo[];
     isAlreadyNFC: boolean;
+    truncated: boolean;
 }

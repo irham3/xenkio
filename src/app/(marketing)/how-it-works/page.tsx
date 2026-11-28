@@ -1,105 +1,100 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
-import dynamic from "next/dynamic";
-import { HowItWorksClient } from "./client";
-
-const Footer = dynamic(() => import("@/components/layout/footer").then(mod => mod.Footer), {
-    ssr: true,
-});
+import { TOOLS } from "@/data/tools";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { usesNetwork } from "@/lib/network-tools";
+import { toolSlug } from "@/lib/tool-slug";
 
 export const metadata: Metadata = {
-    title: "How Xenkio Works | 100% Browser-Based, Zero Uploads, GDPR Compliant",
-    description: "Unlike other tools, Xenkio processes everything in your browser using JavaScript and WebAssembly. Your files never leave your device | no uploads, no servers, no limits. Inherently GDPR compliant by design.",
-    keywords: [
-        "browser-based tools",
-        "local file processing",
-        "GDPR compliant tools",
-        "no upload file tools",
-        "privacy-first tools",
-        "offline tools",
-        "WebAssembly tools",
-        "client-side processing",
-        "data protection by design",
-        "HIPAA compliant",
-        "enterprise file tools",
-    ],
-    openGraph: {
-        title: "How Xenkio Works | Your Files Never Leave Your Device",
-        description: "Process files locally in your browser with JavaScript and WebAssembly. No uploads, no server processing, no limits. Inherently GDPR compliant.",
-        url: "https://xenkio.com/how-it-works",
-        siteName: "Xenkio",
-        locale: "en_US",
-        type: "website",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "How Xenkio Works | Your Files Never Leave Your Device",
-                type: "image/jpeg",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "How Xenkio Works | Your Files Never Leave Your Device",
-        description: "Process files locally in your browser with JavaScript and WebAssembly. No uploads, no server processing, no limits.",
-        images: ["/og-image.jpg"],
-    },
-    alternates: {
-        canonical: "https://xenkio.com/how-it-works",
-    },
+    title: "How the tools work in your browser",
+    description: "Xenkio processes files with JavaScript and WebAssembly inside your browser, so documents and images are not uploaded to a server.",
 };
 
+const STEPS = [
+    {
+        title: "You choose a file",
+        body: "The browser reads it into memory with the File API. Choosing a file does not send it anywhere.",
+    },
+    {
+        title: "Your device does the work",
+        body: "JavaScript and WebAssembly process it on your own processor. AI tools run their models in the browser too.",
+    },
+    {
+        title: "You download the result",
+        body: "The new file is created locally and saved straight from the browser.",
+    },
+];
+
 export default function HowItWorksPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "How does Xenkio process files without uploading them?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Xenkio uses modern browser technologies like JavaScript and WebAssembly (WASM) to process files entirely on your device. When you select a file, it's read through the browser's File API and processed in memory | the data never leaves your browser."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Is Xenkio GDPR compliant?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes, Xenkio is inherently GDPR compliant because your files never leave your browser. Since no personal data is collected, transmitted, or stored on our servers, there's no data processing to regulate."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can I use Xenkio offline?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes. Once you load Xenkio, the Progressive Web App caches the tool code on your device. You can continue using tools even without an internet connection | the strongest possible proof that no data is sent to any server."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Are there file size limits on Xenkio?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "No. Since there's no server processing cost, there are no artificial limits. Your device's RAM is the only practical limit. Xenkio will display a device capacity estimate when applicable."
-                }
-            }
-        ]
-    };
+    const networkTools = TOOLS.filter((tool) => usesNetwork(toolSlug(tool)));
 
     return (
-        <main className="min-h-screen bg-white flex flex-col font-sans">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <div className="flex min-h-screen flex-col bg-white">
             <Navbar />
-            <HowItWorksClient />
+            <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-12 px-4 py-16 sm:px-6">
+                <div className="flex flex-col gap-4">
+                    <h1 className="text-balance text-4xl font-semibold tracking-tight text-gray-950">
+                        How the tools work in your browser
+                    </h1>
+                    <p className="text-lg leading-relaxed text-gray-600">
+                        Most online file tools upload your document, process it on their server and send it back. Here the
+                        code comes to you instead.
+                    </p>
+                </div>
+
+                <ScrollReveal className="flex flex-col gap-12">
+                <section data-reveal="" className="flex flex-col gap-3">
+                    <h2 className="text-2xl font-semibold text-gray-950">What is Xenkio?</h2>
+                    <p className="leading-relaxed text-gray-600">
+                        Xenkio is a website with {TOOLS.length} free tools for PDFs, images, video, text and code. There
+                        is no account to create. File tools such as <Link href="/tools/merge-pdf" className="text-primary-700 hover:text-primary-800">Merge PDF</Link> and{" "}
+                        <Link href="/tools/image-compressor" className="text-primary-700 hover:text-primary-800">Image Compressor</Link> run
+                        in your browser, so the file stays on your device.{" "}
+                        <Link href="/tools" className="text-primary-700 hover:text-primary-800">See every tool</Link>.
+                    </p>
+                </section>
+
+                <ol className="flex flex-col gap-6">
+                    {STEPS.map((step, index) => (
+                        <li key={step.title} data-reveal="" className="flex gap-4">
+                            <span aria-hidden="true" className="font-mono text-sm leading-7 text-primary-700">{index + 1}</span>
+                            <div>
+                                <h2 className="text-xl font-semibold text-gray-950">{step.title}</h2>
+                                <p className="mt-1 leading-relaxed text-gray-600">{step.body}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+
+                <section data-reveal="" className="flex flex-col gap-3">
+                    <h2 className="text-2xl font-semibold text-gray-950">What does use the network</h2>
+                    <p className="leading-relaxed text-gray-600">
+                        The site itself loads over the network, and it may be measured with privacy-focused page analytics.
+                        Some tools download an engine or an AI model the first time you use them, then work on your file
+                        locally. Live dictation in speech to text uses your browser&apos;s own speech service if you choose
+                        that mode. These tools cannot work without contacting a service or another device:
+                    </p>
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                        {networkTools.map((tool) => (
+                            <li key={tool.id}>
+                                <Link href={tool.href} className="text-primary-700 hover:text-primary-800">{tool.title}</Link>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <section data-reveal="" className="flex flex-col gap-3">
+                    <h2 className="text-2xl font-semibold text-gray-950">Check it yourself</h2>
+                    <p className="leading-relaxed text-gray-600">
+                        Open your browser&apos;s developer tools, switch to the network tab and run a tool. For file tools you
+                        will not see your file being sent.
+                    </p>
+                </section>
+                </ScrollReveal>
+            </main>
             <Footer />
-        </main>
+        </div>
     );
 }

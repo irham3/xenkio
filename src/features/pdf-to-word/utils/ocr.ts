@@ -1,4 +1,9 @@
-export interface OCRWord {
+import type { PDFPageProxy } from 'pdfjs-dist';
+import type { Worker } from 'tesseract.js';
+import { getPdfjs } from '@/lib/pdf-worker';
+
+/** Shape read by converter.py; each entry is one recognised line of text. */
+export interface OCRLine {
     text: string;
     x0: number;
     top: number;
@@ -7,83 +12,90 @@ export interface OCRWord {
     size: number;
 }
 
-export async function extractOcrWordsFromPdf(
-    fileUrl: string, 
-    onProgress?: (progress: number) => void
-): Promise<Record<number, OCRWord[]>> {
-    
-    // Dynamically import libraries to prevent SSR crashes (DOMMatrix is not defined)
-    const { createWorker } = await import('tesseract.js');
-    const pdfjsLib = await import('pdfjs-dist');
-    
-    // Ensure the worker is configured
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
-    
-    onProgress?.(0);
-    
-    // 1. Load PDF
-    const loadingTask = pdfjsLib.getDocument(fileUrl);
-    const pdf = await loadingTask.promise;
-    const numPages = pdf.numPages;
-    
-    // 2. Initialize Tesseract Worker
-    const worker = await createWorker('ind+eng');
-    
-    const allWords: Record<number, OCRWord[]> = {};
+export interface ScanResult {
+    /** Pages without any text layer. */
+    scannedPages: number;
+    /** Recognised lines keyed by zero-based page index. */
+    lines: Record<number, OCRLine[]>;
+}
 
-    for (let pageNum = 1; pageNum <= numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
-        
-        // Render to canvas at scale 1.0 (1 pixel = 1 PDF point)
-        // However, scale 1.0 might be too low resolution for good OCR.
-        // Let's render at scale 2.0 and then divide coordinates by 2.0.
-        const scale = 2.0;
-        const viewport = page.getViewport({ scale });
-        
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-        if (!context) continue;
-        
-        canvas.height = viewport.height;
-        canvas.width = viewport.width;
-        
-        await page.render({
-            canvas: canvas,
-            canvasContext: context,
-            viewport: viewport
-        }).promise;
-        
-        // Convert canvas to data URL
-        const dataUrl = canvas.toDataURL('image/png');
-        
-        // Run OCR
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data } = await worker.recognize(dataUrl) as { data: any };
-        
-        const pageWords: OCRWord[] = [];
-        
-        if (data && data.words) {
-            for (const w of data.words) {
-                // Ignore empty or whitespace-only words
-                if (!w.text.trim()) continue;
-                
-                pageWords.push({
-                    text: w.text,
-                    x0: w.bbox.x0 / scale,
-                    top: w.bbox.y0 / scale,
-                    x1: w.bbox.x1 / scale,
-                    bottom: w.bbox.y1 / scale,
-                    size: (w.font_size ? w.font_size : 12) / scale
-                });
-            }
-        }
-        
-        allWords[pageNum - 1] = pageWords; // 0-indexed for python compatibility
-        
-        onProgress?.((pageNum / numPages) * 100);
+const MAX_CANVAS_PIXELS = 16_000_000;
+
+async function hasTextLayer(page: PDFPageProxy): Promise<boolean> {
+    const { items } = await page.getTextContent();
+    return items.some((item) => 'str' in item && item.str.trim() !== '');
+}
+
+async function recognisePage(page: PDFPageProxy, worker: Worker): Promise<OCRLine[]> {
+    const base = page.getViewport({ scale: 1 });
+    const scale = Math.min(2.5, Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height)));
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+
+    try {
+        await page.render({ canvas, viewport }).promise;
+        const { data } = await worker.recognize(canvas, {}, { blocks: true });
+        const lines = (data.blocks ?? []).flatMap((block) =>
+            block.paragraphs.flatMap((paragraph) => paragraph.lines)
+        );
+        // Whole lines keep Tesseract's own word spacing (CJK has none) and reading order.
+        return lines
+            .filter((line) => line.text.trim() !== '')
+            .map((line) => ({
+                text: line.text.trim(),
+                x0: line.bbox.x0 / scale,
+                top: line.bbox.y0 / scale,
+                x1: line.bbox.x1 / scale,
+                bottom: line.bbox.y1 / scale,
+                size: Math.min(48, Math.max(6, line.rowAttributes.rowHeight / scale)),
+            }));
+    } finally {
+        canvas.width = 0;
+        canvas.height = 0;
     }
-    
-    await worker.terminate();
-    
-    return allWords;
+}
+
+/**
+ * Finds pages without a text layer and, when `languages` is set (e.g. "ind+eng"),
+ * reads them with Tesseract. Pages that already have text are never OCRed, so
+ * nothing is duplicated.
+ */
+export async function scanPdf(
+    data: Uint8Array,
+    languages: string | null,
+    signal: AbortSignal,
+    onProgress: (fraction: number) => void
+): Promise<ScanResult> {
+    const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
+    // pdf.js transfers the buffer to its worker, so hand it a copy.
+    const loadingTask = pdfjs.getDocument({ data: data.slice() });
+    let worker: Worker | null = null;
+    const result: ScanResult = { scannedPages: 0, lines: {} };
+
+    try {
+        const pdf = await loadingTask.promise;
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+            signal.throwIfAborted();
+            const page = await pdf.getPage(pageNumber);
+            if (!(await hasTextLayer(page))) {
+                result.scannedPages++;
+                if (languages) {
+                    if (!worker) {
+                        const { createWorker } = await import('tesseract.js');
+                        worker = await createWorker(languages);
+                    }
+                    signal.throwIfAborted();
+                    result.lines[pageNumber - 1] = await recognisePage(page, worker);
+                }
+            }
+            page.cleanup();
+            onProgress(pageNumber / pdf.numPages);
+        }
+        return result;
+    } finally {
+        await worker?.terminate();
+        await loadingTask.destroy();
+    }
 }

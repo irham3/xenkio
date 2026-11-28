@@ -21,8 +21,8 @@ export const WRAP_LINE_LENGTHS: { id: WrapLineLength; label: string }[] = [
 export const WRAP_ATTRIBUTES_OPTIONS: { id: HtmlFormatterOptions['wrapAttributes']; label: string; description: string }[] = [
   { id: 'auto', label: 'Auto', description: 'Wrap when line exceeds max length' },
   { id: 'force', label: 'Force', description: 'Always wrap attributes' },
-  { id: 'force-aligned', label: 'Force Aligned', description: 'Wrap and align attributes' },
-  { id: 'force-expand-multiline', label: 'Expand Multiline', description: 'Expand multiline attributes' },
+  { id: 'force-aligned', label: 'Force aligned', description: 'Wrap and align attributes' },
+  { id: 'force-expand-multiline', label: 'Expand multiline', description: 'Expand multiline attributes' },
 ];
 
 export const DEFAULT_OPTIONS: HtmlFormatterOptions = {

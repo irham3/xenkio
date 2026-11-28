@@ -12,13 +12,9 @@ const SplitBillCalculator = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="flex flex-col items-center justify-center min-h-100 w-full max-w-350 mx-auto bg-white rounded-2xl border border-gray-100 shadow-sm p-12">
-                <div className="relative flex items-center justify-center w-16 h-16 mb-6">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-primary-100 opacity-50 animate-ping"></span>
-                    <span className="relative inline-flex rounded-full h-8 w-8 bg-primary-600"></span>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Loading Calculator...</h3>
-                <p className="text-sm text-gray-500 font-medium">Preparing advanced split bill engine</p>
+            <div className="flex flex-col items-center justify-center min-h-100 w-full max-w-350 mx-auto panel p-12">
+                <span className="mb-6 h-10 w-10 rounded-full border-4 border-primary-100 border-t-primary animate-spin"></span>
+                <p className="text-sm text-gray-600">Loading calculator...</p>
             </div>
         )
     }
@@ -30,24 +26,34 @@ export default function SplitBillClient() {
     return (
         <div className="w-full max-w-350 mx-auto space-y-6">
             <div className="flex justify-center mb-6">
-                <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200 shadow-sm backdrop-blur-sm">
+                <div className="flex bg-washi-deep p-1.5 rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
                     <button
+                        type="button"
+                        aria-pressed={mode === 'advanced'}
                         onClick={() => setMode('advanced')}
-                        className={`px-6 py-2.5 text-sm font-bold rounded-lg transition-all duration-300 ${mode === 'advanced' ? 'bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1)] text-primary-600 ring-1 ring-gray-900/5' : 'text-gray-500 hover:text-gray-900'}`}
+                        className={`px-6 py-2.5 text-sm font-semibold transition-colors ${mode === 'advanced' ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'}`}
                     >
-                        Advanced Split
+                        Advanced split
                     </button>
                     <button
+                        type="button"
+                        aria-pressed={mode === 'simple'}
                         onClick={() => setMode('simple')}
-                        className={`px-6 py-2.5 text-sm font-bold rounded-lg transition-all duration-300 ${mode === 'simple' ? 'bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1)] text-primary-600 ring-1 ring-gray-900/5' : 'text-gray-500 hover:text-gray-900'}`}
+                        className={`px-6 py-2.5 text-sm font-semibold transition-colors ${mode === 'simple' ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'}`}
                     >
-                        Simple Split
+                        Simple split
                     </button>
                 </div>
             </div>
 
-            <div className="transition-all duration-500">
-                {mode === 'advanced' ? <SplitBillCalculator /> : <SimpleSplitCalculator />}
+            <div className="transition-colors duration-500">
+                {/* Both stay mounted so switching tabs never discards what was typed. */}
+                <div hidden={mode !== 'advanced'}>
+                    <SplitBillCalculator />
+                </div>
+                <div hidden={mode !== 'simple'}>
+                    <SimpleSplitCalculator />
+                </div>
             </div>
         </div>
     );

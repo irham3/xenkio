@@ -2,40 +2,24 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import MatrixCalculatorClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'matrix-calculator';
 
 export const metadata: Metadata = {
-    title: 'Matrix Calculator - Xenkio',
+    title: 'Matrix Calculator',
     description:
-        'Online matrix calculator: transpose, multiplication, inverse, determinant, trace, rank, and more. Easy to use, runs in browser, no account needed.',
+        'Online matrix calculator: transpose, multiplication, inverse, determinant, trace, rank, RREF, and more. Easy to use, runs in browser, no account needed.',
     keywords: [
-        'matrix calculator',
         'matrix calculator',
         'matrix transpose',
         'matrix inverse',
         'matrix determinant',
         'matrix multiplication',
-        'matrix inverse',
-        'matrix multiplication',
-        'matrix determinant',
-        'matrix transpose online',
+        'matrix rank',
+        'reduced row echelon form',
+        'rref calculator',
     ],
-    openGraph: {
-        title: 'Matrix Calculator | Xenkio',
-        description:
-            'Online matrix operations: transpose, multiplication, inverse, determinant, trace, rank, and more.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function MatrixCalculatorPage() {
@@ -65,28 +49,36 @@ export default function MatrixCalculatorPage() {
             'Matrix addition & subtraction',
             'Scalar multiplication',
             'Trace & matrix rank',
+            'Reduced row echelon form',
             'Matrix power',
+            'Exact fraction arithmetic for matrices up to 8 × 8',
         ],
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            <div className="text-center mb-12">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Matrix Calculator
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Perform matrix operations with ease — transpose, multiplication, inverse, determinant, and more.
-                    All processed in your browser, no data upload needed.
-                </p>
+                <MatrixCalculatorClient />
             </div>
-
-            <MatrixCalculatorClient />
-        </div>
+            <ToolGuide
+                title={'What can the Matrix Calculator compute?'}
+                summary={'Matrix Calculator takes one or two matrices up to 8 × 8 and returns results such as determinant, inverse, rank, row reduction or product, using exact fractions in your browser.'}
+                questions={[
+                    {
+                        question: 'What kinds of numbers can I enter?',
+                        answer: 'Cells accept whole numbers, decimals with a point or comma, scientific notation and fractions such as 3/4, up to 40 characters each. Empty cells count as zero.',
+                    },
+                    {
+                        question: 'How high can the matrix power go?',
+                        answer: 'Exponents are whole numbers from -50 to 50 on a square matrix. Negative powers invert the matrix first, so they fail when it is singular.',
+                    },
+                ]}
+            />
+        </>
     );
 }

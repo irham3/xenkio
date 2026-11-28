@@ -60,7 +60,7 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
             <div className="absolute inset-0 w-full h-full">
                 <Image
                     src={modified}
-                    alt="Modified"
+                    alt="Background removed"
                     fill
                     className="object-contain pointer-events-none bg-[url('/transparent-bg.png')] bg-repeat"
                     unoptimized
@@ -92,17 +92,17 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
                 onMouseDown={onMouseDown}
                 onTouchStart={onTouchStart}
             >
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center text-gray-400 group-hover:scale-110 transition-transform">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white rounded-full shadow-medium flex items-center justify-center text-gray-400 transition-transform">
                     <ArrowsLeftRight weight="duotone" size={16} />
                 </div>
             </div>
 
             {/* Labels */}
-            <div className="absolute bottom-4 left-4 bg-black/50 text-white text-xs px-2 py-1 rounded backdrop-blur-sm pointer-events-none z-20">
+            <div className="absolute bottom-4 left-4 bg-black/50 text-white text-xs px-2 py-1 rounded pointer-events-none z-20">
                 Original
             </div>
-            <div className="absolute bottom-4 right-4 bg-black/50 text-white text-xs px-2 py-1 rounded backdrop-blur-sm pointer-events-none z-20">
-                Removed Info
+            <div className="absolute bottom-4 right-4 bg-black/50 text-white text-xs px-2 py-1 rounded pointer-events-none z-20">
+                Background removed
             </div>
         </div>
     );

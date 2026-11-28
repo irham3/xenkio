@@ -2,11 +2,12 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import HypothesisTestClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'hypothesis-test';
 
 export const metadata: Metadata = {
-    title: 'Statistical Hypothesis Test - Xenkio',
+    title: 'Statistical Hypothesis Test',
     description:
         'Online statistical hypothesis test calculator: t-test, z-test, chi-square, ANOVA, Pearson correlation. Paste data from Excel, processed in browser, no upload.',
     keywords: [
@@ -23,21 +24,6 @@ export const metadata: Metadata = {
         'hypothesis calculator',
         'statistical significance',
     ],
-    openGraph: {
-        title: 'Statistical Hypothesis Test | Xenkio',
-        description:
-            'Hypothesis test calculator: t-test, z-test, chi-square, ANOVA, correlation. Paste data from Excel, instant results in browser.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function HypothesisTestPage() {
@@ -69,27 +55,34 @@ export default function HypothesisTestPage() {
             'Pearson Correlation',
             'Paste data directly from Excel',
             'Automatic descriptive statistics',
+            'Effect sizes and confidence intervals',
         ],
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            <div className="text-center mb-10">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Statistical Hypothesis Test
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Calculate statistical tests for research needs — t-test, z-test, chi-square, ANOVA, and
-                    Pearson correlation. Paste data directly from Excel or type manually. All calculated in browser.
-                </p>
+                <HypothesisTestClient />
             </div>
-
-            <HypothesisTestClient />
-        </div>
+            <ToolGuide
+                title="Which tests does the Hypothesis Test calculator run?"
+                summary="Hypothesis Test calculator runs t-tests, z-tests, chi-square tests, one-way ANOVA or Pearson correlation on typed or pasted numbers, returning statistic, p-value, critical value and decision in your browser."
+                questions={[
+                    {
+                        question: 'Does the two-sample t-test use Welch or pooled variance?',
+                        answer: "Welch by default, which does not assume equal variances; pooled is optional. Cohen's d uses the pooled standard deviation.",
+                    },
+                    {
+                        question: 'When will the chi-square result carry a warning?',
+                        answer: 'When any expected count is below 5. The independence test applies no Yates correction. Goodness-of-fit requires observed and expected totals to match within 0.1 percent.',
+                    },
+                ]}
+            />
+        </>
     );
 }

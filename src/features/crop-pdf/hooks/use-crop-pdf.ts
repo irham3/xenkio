@@ -1,76 +1,77 @@
 import { useState, useCallback } from 'react';
-import { PDFDocument } from 'pdf-lib';
+import { EncryptedPDFError, PDFDocument } from 'pdf-lib';
 import { getPdfjs } from '@/lib/pdf-worker';
-import { PdfFile, CropRect, PageDimensions } from '../types';
+import type { PageViewport } from 'pdfjs-dist';
+import { PdfFile, CropRect } from '../types';
+
+const PASSWORD_MESSAGE = 'This PDF is password protected. Unlock it first, then crop it.';
+
+function describeLoadError(error: unknown) {
+    const isEncrypted = error instanceof EncryptedPDFError
+        || (error instanceof Error && error.name === 'PasswordException');
+    return new Error(isEncrypted ? PASSWORD_MESSAGE : 'This file could not be read as a PDF. It may be damaged.');
+}
 
 export function useCropPdf() {
     const [isProcessing, setIsProcessing] = useState(false);
 
     const loadPdf = useCallback(async (file: File): Promise<PdfFile> => {
         const arrayBuffer = await file.arrayBuffer();
+        const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
+        // pdf.js takes ownership of the buffer, so it gets a copy.
+        const loadingTask = pdfjs.getDocument({ data: arrayBuffer.slice(0) });
 
-        // Load with pdf-lib for manipulation
-        const pdfDoc = await PDFDocument.load(arrayBuffer);
-
-        // Load with pdf.js for rendering
-        let pdfjsDoc;
         try {
-            const pdfjsLib = await getPdfjs();
-            const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0) });
-            pdfjsDoc = await loadingTask.promise;
+            const pdfDocument = await loadingTask.promise;
+            // Fail now, not at download time, if pdf-lib cannot edit this file.
+            await PDFDocument.load(arrayBuffer);
+            const pageViews: PageViewport[] = [];
+            for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
+                const page = await pdfDocument.getPage(pageNumber);
+                pageViews.push(page.getViewport({ scale: 1 }));
+            }
+
+            return {
+                name: file.name,
+                pageCount: pdfDocument.numPages,
+                arrayBuffer,
+                pdfDocument,
+                pageViews,
+                destroy: () => loadingTask.destroy(),
+            };
         } catch (error) {
-            console.warn('Failed to load PDF preview:', error);
+            await loadingTask.destroy();
+            console.error(error);
+            throw describeLoadError(error);
         }
-
-        return {
-            file,
-            name: file.name,
-            size: file.size,
-            pageCount: pdfDoc.getPageCount(),
-            arrayBuffer,
-            pdfDocument: pdfjsDoc,
-        };
-    }, []);
-
-    const getPageDimensions = useCallback(async (pdfFile: PdfFile): Promise<PageDimensions[]> => {
-        const pdfDoc = await PDFDocument.load(pdfFile.arrayBuffer);
-        const pages = pdfDoc.getPages();
-
-        return pages.map((page) => {
-            const { width, height } = page.getSize();
-            return { width, height };
-        });
     }, []);
 
     const cropPdf = useCallback(async (
         pdfFile: PdfFile,
-        cropRects: Map<number, CropRect>,
-        pageDimensions: PageDimensions[]
+        cropRects: Map<number, CropRect>
     ): Promise<Blob> => {
         setIsProcessing(true);
 
         try {
             const pdfDoc = await PDFDocument.load(pdfFile.arrayBuffer);
-            const pages = pdfDoc.getPages();
 
-            for (let i = 0; i < pages.length; i++) {
-                const page = pages[i];
-                const crop = cropRects.get(i);
-                const dims = pageDimensions[i];
+            pdfDoc.getPages().forEach((page, index) => {
+                const crop = cropRects.get(index);
+                const view = pdfFile.pageViews[index];
+                if (!crop || !view) return;
 
-                if (crop && dims) {
-                    // PDF coordinate system: origin at bottom-left
-                    // Our crop rect: origin at top-left
-                    const pdfX = crop.x;
-                    const pdfY = dims.height - crop.y - crop.height;
+                // The viewport maps what was drawn on screen back to PDF space,
+                // accounting for page rotation and a CropBox that does not start at 0,0.
+                const [x1, y1]: number[] = view.convertToPdfPoint(crop.x, crop.y);
+                const [x2, y2]: number[] = view.convertToPdfPoint(crop.x + crop.width, crop.y + crop.height);
+                const box: [number, number, number, number] = [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)];
 
-                    page.setCropBox(pdfX, pdfY, crop.width, crop.height);
-                    page.setMediaBox(pdfX, pdfY, crop.width, crop.height);
-                }
-            }
+                page.setMediaBox(...box);
+                page.setCropBox(...box);
+            });
 
             const pdfBytes = await pdfDoc.save();
-            return new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
+            return new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         } finally {
             setIsProcessing(false);
         }
@@ -78,7 +79,6 @@ export function useCropPdf() {
 
     return {
         loadPdf,
-        getPageDimensions,
         cropPdf,
         isProcessing,
     };

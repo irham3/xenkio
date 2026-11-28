@@ -21,18 +21,17 @@ export function LanguageSelector({
     disabled,
 }: LanguageSelectorProps) {
     return (
-        <div className="w-full max-w-xs">
-            <label className="text-sm font-medium mb-1.5 block">
-                Spoken Language
+        <div className="w-full">
+            <label className="mb-1.5 block text-sm font-medium text-ink">
+                Spoken language
             </label>
             <Select value={value} onValueChange={onChange} disabled={disabled}>
-                <SelectTrigger className="bg-background">
+                <SelectTrigger className="h-11 rounded-xl border-gray-300 bg-white text-ink" aria-label="Spoken language">
                     <SelectValue placeholder="Select language" />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-slate-950 border shadow-xl z-[100] min-w-[200px]">
+                <SelectContent className="z-[100] min-w-[200px] border bg-white text-ink shadow-medium">
                     {SUPPORTED_LANGUAGES.map((lang) => (
                         <SelectItem key={lang.code} value={lang.code}>
-                            <span className="mr-2">{lang.flag}</span>
                             {lang.name}
                         </SelectItem>
                     ))}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { SpeedTestState } from '../types';
 import {
     measurePingStats,
@@ -20,6 +20,8 @@ export function useSpeedTest() {
     const [state, setState] = useState<SpeedTestState>(INITIAL_STATE);
     const abortControllerRef = useRef<AbortController | null>(null);
 
+    useEffect(() => () => abortControllerRef.current?.abort(), []);
+
     const runTest = useCallback(async () => {
         abortControllerRef.current?.abort();
         const controller = new AbortController();
@@ -29,8 +31,8 @@ export function useSpeedTest() {
 
         try {
             // Phase 1: Ping
-            const { avg: ping, jitter } = await measurePingStats(
-                8,
+            const { ping, jitter } = await measurePingStats(
+                controller.signal,
                 (done, total, latestMs) => {
                     if (controller.signal.aborted) return;
                     setState(prev => ({
@@ -39,7 +41,6 @@ export function useSpeedTest() {
                         liveValue: Math.round(latestMs),
                     }));
                 },
-                controller.signal,
             );
 
             if (controller.signal.aborted) return;
@@ -53,14 +54,14 @@ export function useSpeedTest() {
             }));
 
             // Phase 2: Download
-            const download = await measureDownloadSpeed((pct, mbps) => {
+            const download = await measureDownloadSpeed(controller.signal, (pct, mbps) => {
                 if (controller.signal.aborted) return;
                 setState(prev => ({
                     ...prev,
                     progress: Math.round(pct),
                     liveValue: Math.round(mbps * 10) / 10,
                 }));
-            }, controller.signal);
+            });
 
             if (controller.signal.aborted) return;
 
@@ -73,14 +74,14 @@ export function useSpeedTest() {
             }));
 
             // Phase 3: Upload
-            const upload = await measureUploadSpeed((pct, mbps) => {
+            const upload = await measureUploadSpeed(controller.signal, (pct, mbps) => {
                 if (controller.signal.aborted) return;
                 setState(prev => ({
                     ...prev,
                     progress: Math.round(pct),
                     liveValue: Math.round(mbps * 10) / 10,
                 }));
-            }, controller.signal);
+            });
 
             if (controller.signal.aborted) return;
 
@@ -117,7 +118,11 @@ export function useSpeedTest() {
 
 function getSpeedTestErrorMessage(err: unknown): string {
     if (err instanceof TypeError) {
-        return 'Chrome or an extension blocked the external speed test server. Allow speed.cloudflare.com and try again.';
+        return 'Could not reach speed.cloudflare.com. Check your connection, or allow it in your content blocker, and try again.';
+    }
+
+    if (err instanceof DOMException && err.name === 'TimeoutError') {
+        return 'speed.cloudflare.com did not answer in time. Check your connection and try again.';
     }
 
     return err instanceof Error

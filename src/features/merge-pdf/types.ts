@@ -4,7 +4,6 @@ export interface PdfFile {
     name: string
     pageCount: number
     size: number
-    arrayBuffer: ArrayBuffer
     thumbnailUrl?: string
     rotation: number // 0, 90, 180, 270
 }

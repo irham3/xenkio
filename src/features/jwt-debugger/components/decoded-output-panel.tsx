@@ -1,6 +1,7 @@
 'use client';
 
-import { FileCode, WarningCircle, TerminalWindow } from '@phosphor-icons/react/dist/ssr';
+import { WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { JwtResult } from '../types';
 import { CopyButton } from '@/components/shared';
@@ -22,8 +23,8 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
     return (
         <div className="p-5 lg:p-6 space-y-6 flex flex-col h-full">
             <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                    {isDecode ? 'Decoded Result' : 'Generated Token'}
+                <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+                    {isDecode ? 'Decoded result' : 'Generated token'}
                     {isDecode && <VerificationBadge isVerified={result.isVerified} hasToken={hasToken} verificationError={result.verificationError} />}
                 </h3>
             </div>
@@ -31,10 +32,26 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
             <div className="flex-1 space-y-6">
                 {isDecode ? (
                     <>
+                        {result.timing && (
+                            <p
+                                role="status"
+                                className={cn(
+                                    "text-xs font-semibold rounded-lg border px-3 py-2",
+                                    result.timing.isActive
+                                        ? "border-success-500/30 bg-success-50 text-success-700"
+                                        : "border-red-200 bg-error-50 text-error-600"
+                                )}
+                            >
+                                {result.timing.message}
+                            </p>
+                        )}
+                        {result.verificationError && result.decodedHeader && (
+                            <p className="text-xs text-error-600">{result.verificationError}</p>
+                        )}
                         {/* Header */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <LabelSm text="Header" color="text-gray-900" />
+                                <LabelSm text="Header" color="text-ink" />
                                 {result.decodedHeader && (
                                     <CopyButton
                                         value={JSON.stringify(result.decodedHeader, null, 2)}
@@ -47,14 +64,14 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                             <CodeBlock
                                 content={result.decodedHeader}
                                 colorClass="text-gray-600 border-gray-200 bg-gray-50"
-                                placeholder="Header data will appear here"
+                                placeholder="Header appears here"
                             />
                         </div>
 
                         {/* Payload */}
                         <div className="space-y-3 flex-1">
                             <div className="flex items-center justify-between">
-                                <LabelSm text="Payload" color="text-gray-900" />
+                                <LabelSm text="Payload" color="text-ink" />
                                 {result.decodedPayload && (
                                     <CopyButton
                                         value={JSON.stringify(result.decodedPayload, null, 2)}
@@ -67,7 +84,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                             <CodeBlock
                                 content={result.decodedPayload}
                                 colorClass="text-gray-600 border-gray-200 bg-gray-50"
-                                placeholder="Payload claims will appear here"
+                                placeholder="Payload appears here"
                                 className="min-h-[250px]"
                             />
                         </div>
@@ -86,8 +103,8 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                             )}
                         </div>
                         <div className={cn(
-                            "w-full flex-1 p-5 rounded-xl border font-mono text-sm leading-relaxed break-all transition-all duration-300 overflow-auto",
-                            result.error ? "border-red-200 bg-red-50 text-red-600" : "bg-gray-50 border-gray-200 text-gray-700"
+                            "w-full flex-1 p-5 rounded-xl border font-mono text-sm leading-relaxed break-all transition-colors duration-300 overflow-auto",
+                            result.error ? "border-red-200 bg-error-50 text-error-600" : "bg-gray-50 border-gray-200 text-gray-700"
                         )}>
                             {result.error ? (
                                 <div className="h-full flex flex-col items-center justify-center gap-2">
@@ -97,16 +114,13 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                             ) : result.encodedToken ? (
                                 <div className="space-y-1 break-all">
                                     <span className="text-red-500 font-medium">{result.encodedToken.split('.')[0]}</span>
-                                    <span className="text-gray-400 font-bold mx-px">.</span>
+                                    <span className="text-gray-400 font-semibold mx-px">.</span>
                                     <span className="text-purple-500 font-medium">{result.encodedToken.split('.')[1]}</span>
-                                    <span className="text-gray-400 font-bold mx-px">.</span>
+                                    <span className="text-gray-400 font-semibold mx-px">.</span>
                                     <span className="text-blue-500 font-medium">{result.encodedToken.split('.')[2] || ''}</span>
                                 </div>
                             ) : (
-                                <div className="h-full flex flex-col items-center justify-center gap-3 text-gray-400">
-                                    <FileCode className="w-10 h-10 opacity-20"  weight="duotone"/>
-                                    <p className="text-xs font-medium italic">Resulting token will appear here...</p>
-                                </div>
+                                <EmptyState className="h-full font-sans">The signed token appears here</EmptyState>
                             )}
                         </div>
                     </div>
@@ -118,7 +132,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
 
 function LabelSm({ text, color }: { text: string, color: string }) {
     return (
-        <span className={cn("text-[10px] font-semibold uppercase tracking-wider", color)}>
+        <span className={cn("text-xs font-semibold", color)}>
             {text}
         </span>
     );
@@ -127,8 +141,8 @@ function LabelSm({ text, color }: { text: string, color: string }) {
 function CodeBlock({ content, colorClass, placeholder, className }: { content: Record<string, unknown> | null, colorClass: string, placeholder: string, className?: string }) {
     return (
         <div className={cn(
-            "w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-all duration-300 overflow-auto min-h-[120px] shadow-sm whitespace-pre-wrap",
-            content ? colorClass : "bg-gray-50 border-gray-200 text-gray-300 flex items-center justify-center italic",
+            "w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-sm whitespace-pre-wrap",
+            content ? colorClass : "bg-gray-50 border-gray-200 flex items-center justify-center",
             className
         )}>
             {content ? (
@@ -136,10 +150,7 @@ function CodeBlock({ content, colorClass, placeholder, className }: { content: R
                     <JsonHighlighter json={JSON.stringify(content, null, 2)} keyTooltips={STANDARD_CLAIMS} />
                 </TooltipProvider>
             ) : (
-                <div className="flex items-center gap-2 opacity-30">
-                    <TerminalWindow className="w-4 h-4"  weight="duotone"/>
-                    <span className="text-xs">{placeholder}</span>
-                </div>
+                <EmptyState className="min-h-0 p-0 font-sans">{placeholder}</EmptyState>
             )}
         </div>
     );

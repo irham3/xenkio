@@ -2,13 +2,14 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { PdfReaderClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'pdf-reader';
 
 export const metadata: Metadata = {
-    title: 'PDF Reader with Hand Gesture Navigation | Free Online AI PDF Viewer',
+    title: 'PDF Reader with Hand Gesture Navigation',
     description:
-        'Read PDF documents in your browser with AI-powered hand gesture page navigation. Swipe your hand in front of your camera to flip pages. No uploads, 100% private.',
+        'Read PDF documents in your browser with AI-powered hand gesture page navigation. Swipe your hand in front of your camera to flip pages.',
     keywords: [
         'pdf reader',
         'pdf viewer online',
@@ -21,12 +22,6 @@ export const metadata: Metadata = {
         'free pdf viewer',
         'hands-free pdf reader',
     ],
-    openGraph: {
-        title: 'PDF Reader with Gesture Navigation | Xenkio Tools',
-        description:
-            'Read PDFs with AI-powered hand gesture page navigation. Swipe in front of your camera to flip pages — 100% browser-based.',
-        type: 'website',
-    },
 };
 
 export default function PdfReaderPage() {
@@ -54,37 +49,34 @@ export default function PdfReaderPage() {
             'TensorFlow.js AI hand detection',
             'Keyboard and button navigation',
             'Zoom controls',
-            'Webcam preview with hand landmarks',
+            'Optional camera preview',
             '100% client-side processing',
         ],
     };
 
-    return (
-        <div className="min-h-screen bg-white">
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
-                <PdfReaderClient />
-            </section>
-        </div>
-    );
+  return (
+    <>
+      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <PdfReaderClient />
+      </div>
+      <ToolGuide
+          title={'What is the PDF Reader with hand gestures?'}
+          summary={'PDF Reader with Hand Gesture Navigation opens a PDF in your browser and turns pages with buttons, keys or camera hand swipes. The document and camera frames stay on your device.'}
+          questions={[
+              {
+                  question: 'What do I need for gesture control?',
+                  answer: 'A camera, WebGL support and a network connection to download the hand tracking model. The camera is only used after you turn Gesture on.',
+              },
+              {
+                  question: 'Can it open password-protected PDFs?',
+                  answer: 'No. Remove the password needed to open it first. Damaged files and files that are not PDFs are also rejected.',
+              },
+          ]}
+      />
+    </>
+  );
 }

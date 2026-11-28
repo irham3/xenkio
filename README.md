@@ -1,71 +1,128 @@
-<div align="center">
-    <a href="https://xenkio.com/">
-        <img height="40" src="https://github.com/irham3/xenkio/blob/c84223f58891c521fa25a6346d3febd6abdc175c/src/app/icon.svg" />
-        <br>
-        <strong>Xenkio</strong>
-    </a>
-</div>
-
-<br />
-
-<div align="center">
-
-[![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion/)
-
-</div>
-
-<br />
-
-> **Free Browser-Based Tools. No Uploads, No Limits.**
-
-Free online tools for PDFs, images, and developer utilities. Everything runs locally in your browser. Your files never leave your device. No sign-up, no limits. GDPR compliant by design.
-
-## The Name Behind Xenkio
-
-### XEN | *From Greek "xenos" (ξένος)*
-
-- **Meaning:** Foreign, new, innovative, different
-- **In tech context:** Cutting-edge, modern, forward-thinking
-
-### KIO | *From Japanese "器" (utsuwa/ki)*
-
-- **Meaning:** Tool, vessel, container, instrument
-- **Modern interpretation:** "Key" in pronunciation
-
-### XENKIO = **"Innovative Tools"** or **"Key to Innovation"**
-
-## Core Value Proposition
-
-- **100% Client-Side Processing**: All processing happens locally in your browser.
-- **Privacy First, Zero Uploads**: Your files never leave your device. No server uploads means GDPR compliance by design.
-- **No Limits, No Sign-ups**: Free forever, no file size limitations, no strings attached, and no account creation required.
-- **Instant & Offline Capable**: Instant results without waiting for uploads/downloads. Once loaded, tools work seamlessly even without an internet connection.
-
-## About the Tools
-
-Xenkio provides a comprehensive suite of web-based utilities designed to streamline common digital tasks, including:
-
-- **PDF Tools**: Compress, merge, split, converter, and protect.
-- **Image Tools**: Resize, compress, format conversion, background remover, and EXIF readers.
-- **Developer Utilities**: JSON formatter, JWT debugger, Regex tester, hash generators, and more.
-- **Text & Data Tools**: Markdown editor, CSV converter, and text manipulation.
-
-*Everything is built around the core philosophy: your data remains yours.*
-
-## Browser Support
-
-Xenkio supports the latest versions of modern browsers to ensure optimal local processing capabilities:
-
-| Browser | Support |
-|---------|---------|
-| Chrome  | Yes |
-| Firefox | Yes |
-| Safari  | Yes |
-| Edge    | Yes |
+<p align="center">
+  <a href="https://xenkio.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/xenkio-white.svg">
+      <img src="docs/brand/xenkio-black.svg" alt="Xenkio" width="220">
+    </picture>
+  </a>
+</p>
 
 <p align="center">
-  <strong>Xenkio</strong> | Every tool you need. One platform.
+  Free tools for PDFs, images, video, text and code that run in your browser.<br>
+  <a href="https://xenkio.com"><strong>xenkio.com</strong></a>
 </p>
+
+<p align="center">
+  <a href="https://github.com/irham3/xenkio/actions/workflows/ci.yml"><img src="https://github.com/irham3/xenkio/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
+</p>
+
+![Xenkio: your files stay on your device](public/og-image.jpg)
+
+## What it is
+
+Xenkio is a static web app with 130 tools. There is no account, no paid tier and no application server: your browser does the work, so the files you open are processed on your own device.
+
+| Category | Tools | Examples |
+|---|---:|---|
+| Developer tools | 24 | JSON formatter, JWT debugger, regex tester, cron generator |
+| Media and images | 20 | Compress, resize, background remover, video compressor |
+| Text utilities | 18 | Diff checker, case converter, Markdown editor, word counter |
+| PDF and documents | 16 | Merge, split, compress, sign, PDF to Word |
+| Security and privacy | 13 | Password generator, text encryptor, hashes, TOTP |
+| Design tools | 13 | Palettes, gradients, contrast checker, flexbox generator |
+| Web and SEO | 13 | Meta tags, sitemap, schema markup, DNS lookup |
+| Calculators | 13 | Age, BMI, unit, subnet, scientific |
+
+The full registry is in [`src/data/tools.ts`](src/data/tools.ts).
+
+## What uses the network
+
+Most tools make no request with your input. The exceptions are listed here so you can decide before using them.
+
+**Download code or models on first use.** Your files stay local, but the host sees your IP address.
+
+| Tool | Downloads from |
+|---|---|
+| Video compressor | jsDelivr or unpkg (FFmpeg) |
+| PDF to Word, Doc to Markdown | jsDelivr and PyPI (Pyodide and Python packages), plus OCR data for scanned PDFs |
+| Background remover, speech to text | Hugging Face (models) |
+| Face anonymizer | Hugging Face and jsDelivr (model and runtime) |
+| PDF reader gesture control | TensorFlow Hub, served by Kaggle (hand-tracking model) |
+| Font pairing | Google Fonts |
+| Background remover sample backdrops | Unsplash |
+
+**Send input to an outside service.** These cannot work locally.
+
+| Tool | What is sent, and where |
+|---|---|
+| Link shortener | The long URL and alias, to v.gd |
+| DNS lookup | The domain and record type, to Cloudflare DNS |
+| HTTP status checker | The URL, to redirectcheck.org and api.hackertarget.com |
+| My IP address | A request from your IP, to ipinfo.io or ipwho.is |
+| Speed test | Filler data, to speed.cloudflare.com |
+| P2P share | A connection handshake through a PeerJS server, then data goes between peers |
+| Speech to text (browser engine) | Some browsers send microphone audio to their vendor's recognition service |
+| Feedback form | Your email and message, to a Google Apps Script endpoint |
+
+The hosted site may also load Cloudflare Web Analytics.
+
+## Run it locally
+
+You need Node.js 20.9 or newer and npm.
+
+```bash
+git clone https://github.com/irham3/xenkio.git
+cd xenkio
+npm ci
+npm run dev
+```
+
+Open <http://localhost:3000>.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run lint` | ESLint |
+| `npm run build` | Type check and static export to `out/` |
+| `npm start` | Serve `out/` locally (fetches the `serve` package through `npx`) |
+
+### Configuration
+
+Nothing is required. The one optional variable is described in [`.env.example`](.env.example). If you deploy a fork, set it, or feedback from your users goes to the Xenkio maintainers.
+
+### Deployment
+
+`npm run build` writes plain static files to `out/`, ready for any static host. xenkio.com runs on Cloudflare Pages, which also reads [`public/_headers`](public/_headers) and [`public/_redirects`](public/_redirects). On another host, reproduce those headers: the video compressor needs the `Cross-Origin-Embedder-Policy` and `Cross-Origin-Opener-Policy` pair.
+
+## Project layout
+
+```text
+src/
+  app/          routes; one folder per tool under app/tools/
+  features/     tool logic: components, hooks and lib per tool
+  components/   shared layout, UI and the tool page shell
+  data/         tool and category registry
+public/         static assets, service worker, Python converters
+docs/           brand files and design notes
+```
+
+Built with Next.js (App Router, static export), React, TypeScript and Tailwind CSS.
+
+## Browser support
+
+Chrome, Edge and Firefox 95 or newer, and Safari 15.4 or newer. Some tools depend on newer browser features and may need a more recent version.
+
+## Contributing
+
+Bug reports, tool ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[GNU Affero General Public License v3.0](LICENSE). If you run a modified version as a network service, you must offer its users your source code.
+
+Third-party libraries and models keep their own licenses. Note that [GSAP](https://gsap.com/standard-license) is distributed under its own terms, not an open source license. The Xenkio name and logo are not covered by the code license; use your own branding for a fork.
+
+## The name
+
+*Xen* comes from the Greek *xenos* (foreign, new) and *ki* from the Japanese 器 (vessel, tool).

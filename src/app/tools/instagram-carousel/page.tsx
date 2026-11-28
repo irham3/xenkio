@@ -2,27 +2,13 @@
 
 import type { Metadata } from 'next';
 import { InstagramCarouselClient } from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 
 export const metadata: Metadata = {
     title: 'Collage Maker | Instagram Carousel Maker',
-    description: 'Design stunning, seamless panoramic carousels for Instagram. The ultimate free tool to create continuous, swipeable layouts that wow your audience.',
+    description: 'Make Instagram carousels in your browser with grid, panorama, collage or freeform layouts, exported as JPG slides in a ZIP file.',
     keywords: ['instagram carousel', 'seamless scroll', 'panorama maker', 'scrl alternative', 'instagram design', 'content creator tools'],
-    openGraph: {
-        title: 'Collage Maker',
-        description: 'Create premium seamless carousels for Instagram. Free, pro-level design tool.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function InstagramCarouselPage() {
@@ -37,40 +23,39 @@ export default function InstagramCarouselPage() {
             "price": "0",
             "priceCurrency": "USD"
         },
-        "description": "The professional tool for creating seamless Instagram carousels. drag-and-drop, auto-slicing, and premium export quality.",
+        "description": "Arrange photos across Instagram slides and export each slide as a JPG in a ZIP file.",
         "featureList": [
-            "Seamless panoramic canvas",
-            "Smart auto-slicing",
-            "Drag & drop layer management",
-            "High-fidelity export"
+            "Panoramic canvas up to 20 slides",
+            "Automatic slicing into numbered JPG slides",
+            "Drag to position images, with front and back layer controls",
+            "1080 pixel wide ZIP export"
         ]
     };
 
     return (
-        <div className="container mx-auto px-4 py-8 max-w-400">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Header */}
-            <div className="text-center mb-12 space-y-4">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 rounded-full bg-primary/5 border border-primary/10 text-primary text-xs font-black uppercase tracking-widest animate-in fade-in slide-in-from-bottom-2 duration-700">
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                    </span>
-                    Pro Creator Tools
-                </div>
-                <h1 className="text-5xl font-black tracking-tight text-foreground sm:text-7xl animate-in fade-in slide-in-from-bottom-3 duration-700 delay-150 relative z-10">
-                    Seamless <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-purple-500 to-primary/60">Scroll</span> Studio
-                </h1>
-                <p className="text-xl text-muted-foreground/80 max-w-2xl mx-auto leading-relaxed animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 font-medium">
-                    Craft immersive, continuous visual stories for Instagram. Drag, drop, and design on an infinite canvas|we handle the seamless slicing.
-                </p>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                {/* Feature UI (Client Component) */}
+                <InstagramCarouselClient />
             </div>
-
-            {/* Feature UI (Client Component) */}
-            <InstagramCarouselClient />
-        </div>
+            <ToolGuide
+                title="What does the Instagram Carousel Maker create?"
+                summary="Instagram Carousel Maker arranges your photos across slides and exports numbered JPGs in a ZIP, at 1080x1080, 1080x1350 or 1080x566 pixels, rendered in your browser."
+                questions={[
+                    {
+                        question: 'How many slides can I export?',
+                        answer: 'Up to 20. Grid mode makes one slide per image, with an optional 0 to 100 pixel gap. Other modes let you add or remove slides.',
+                    },
+                    {
+                        question: 'How do I make a panorama across slides?',
+                        answer: 'Panorama (Seamless) scales the first image to cover 2 to 20 slides, based on its width, so edges line up when someone swipes.',
+                    },
+                ]}
+            />
+        </>
     );
 }

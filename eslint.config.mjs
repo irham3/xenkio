@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/**",
     ".open-next/**",
+    // Hidden folders hold local tooling and extra checkouts
+    ".*/**",
   ]),
 ]);
 

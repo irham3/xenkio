@@ -1,4 +1,5 @@
 export interface UTMParams {
+    id: string;
     source: string;
     medium: string;
     campaign: string;
@@ -13,6 +14,5 @@ export interface UTMState {
 
 export interface UTMPreset {
     label: string;
-    description: string;
     params: Partial<UTMParams>;
 }

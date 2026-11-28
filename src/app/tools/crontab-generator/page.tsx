@@ -2,12 +2,13 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import CrontabGeneratorClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'crontab-generator';
 
 export const metadata: Metadata = {
-    title: 'Crontab Generator & Parser - Xenkio',
-    description: 'Build cron expressions visually or parse existing ones into human-readable format. Supports all standard cron fields with presets, validation, and next execution preview.',
+    title: 'Crontab Generator & Parser',
+    description: 'Build cron expressions visually or parse existing ones into human-readable format.',
     keywords: [
         'crontab generator',
         'cron expression generator',
@@ -18,20 +19,6 @@ export const metadata: Metadata = {
         'crontab maker',
         'cron expression builder',
     ],
-    openGraph: {
-        title: 'Crontab Generator & Parser | Xenkio',
-        description: 'Build cron expressions visually or parse existing ones into human-readable format. Free, fast, and privacy-focused.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function CrontabGeneratorPage() {
@@ -64,24 +51,31 @@ export default function CrontabGeneratorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            {/* Tool Header */}
-            <div className="text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Crontab Generator
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Build cron expressions visually or parse existing ones into human-readable schedules.
-                </p>
+
+                {/* Feature UI (Client Component) */}
+                <CrontabGeneratorClient />
             </div>
-
-            {/* Feature UI (Client Component) */}
-            <CrontabGeneratorClient />
-        </div>
+            <ToolGuide
+                title="What does the Crontab Generator do?"
+                summary="Crontab Generator builds or parses five-field cron expressions and shows a plain English description and the next five run times in local time or UTC. Confirm your server's time zone."
+                questions={[
+                    {
+                        question: 'What cron syntax does the parser accept?',
+                        answer: 'Asterisks, numbers, ranges, lists, steps and month or weekday names; 0 and 7 mean Sunday. @daily, @hourly and @reboot work. Six-field expressions with seconds are rejected.',
+                    },
+                    {
+                        question: 'What if day of month and weekday are both set?',
+                        answer: 'The job runs when either matches, as in Vixie cron. For example, 0 0 1 * 1 runs at midnight on the first of each month and every Monday.',
+                    },
+                ]}
+            />
+        </>
     );
 }

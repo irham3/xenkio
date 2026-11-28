@@ -1,30 +1,10 @@
 import { ExifViewerClient } from "./client"
 import { Metadata } from "next"
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 export const metadata: Metadata = {
-  title: "EXIF Viewer | Xenkio Tools",
-  description: "View EXIF metadata from photos — camera model, settings, GPS location, date and more. 100% private, processed in your browser.",
-
-  openGraph: {
-    title: "EXIF Viewer | Xenkio Tools",
-    description: "View EXIF metadata from photos — camera model, settings, GPS location, date and more. 100% private, processed in your browser.",
-    type: "website",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "EXIF Viewer | Xenkio Tools",
-        type: "image/jpeg",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "EXIF Viewer | Xenkio Tools",
-    description: "View EXIF metadata from photos — camera model, settings, GPS location, date and more. 100% private, processed in your browser.",
-    images: ["/og-image.jpg"],
-  },
+  title: "EXIF Viewer",
+  description: "View EXIF metadata from photos: camera model, settings, GPS location, date and more. Photos are read in your browser and never uploaded.",
 }
 
 export default function ExifViewerPage() {
@@ -40,7 +20,7 @@ export default function ExifViewerPage() {
       priceCurrency: "USD",
     },
     description:
-      "View EXIF metadata from photos — camera model, settings, GPS location, date and more. 100% private, processed in your browser.",
+      "View EXIF metadata from photos: camera model, settings, GPS location, date and more. Photos are read in your browser and never uploaded.",
     featureList: [
       "View EXIF metadata",
       "Camera & lens info",
@@ -52,12 +32,28 @@ export default function ExifViewerPage() {
   }
 
   return (
-    <div className="container mx-auto py-12 px-4">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    <>
+      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <ExifViewerClient />
+      </div>
+      <ToolGuide
+          title="What does the EXIF Viewer show?"
+          summary="EXIF Viewer reads metadata from a JPEG, TIFF, HEIC, AVIF or PNG photo in your browser, groups camera, capture, date and GPS tags, and exports them as JSON."
+          questions={[
+              {
+                  question: 'Does viewing the location share it?',
+                  answer: 'Reading happens on your device. Opening the View on OpenStreetMap link sends latitude and longitude to openstreetmap.org, so skip it if the location is private.',
+              },
+              {
+                  question: 'Can this tool remove EXIF data?',
+                  answer: 'No. It does not modify the photo or save a cleaned copy. Capture time is shown as the camera recorded it, without time zone conversion.',
+              },
+          ]}
       />
-      <ExifViewerClient />
-    </div>
+    </>
   )
 }

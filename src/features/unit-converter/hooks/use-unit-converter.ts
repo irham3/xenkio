@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
+import { toast } from 'sonner';
 import {
     UnitCategory,
     ConversionHistoryItem,
@@ -9,15 +10,14 @@ import {
 import {
     getCategoryById,
     getUnitById,
-    convertValue,
-    formatResult,
-    parseInputValue,
     generateConversionId,
     getDefaultUnitsForCategory,
 } from '../lib/unit-utils';
+import { convertValue, formatResult, parseInputValue } from '../lib/convert';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
 const MAX_HISTORY_ITEMS = 10;
+const EMPTY_HISTORY: ConversionHistoryItem[] = [];
 
 export function useUnitConverter() {
     // Initialize with length category and default units
@@ -28,9 +28,24 @@ export function useUnitConverter() {
     const [copiedField, setCopiedField] = useState<string | null>(null);
 
     // Use the existing localStorage hook for history
-    const [history, setHistory] = useLocalStorage<ConversionHistoryItem[]>(
+    const [storedHistory, setHistory] = useLocalStorage<ConversionHistoryItem[]>(
         'unit-converter-history',
-        []
+        EMPTY_HISTORY
+    );
+
+    // Stored data can be stale or edited: keep only entries whose units still exist.
+    const history = useMemo(
+        () =>
+            Array.isArray(storedHistory)
+                ? storedHistory.filter(
+                      (item) =>
+                          Number.isFinite(item?.fromValue) &&
+                          Number.isFinite(item.toValue) &&
+                          getUnitById(item.category, item.fromUnit) &&
+                          getUnitById(item.category, item.toUnit)
+                  )
+                : EMPTY_HISTORY,
+        [storedHistory]
     );
 
     // Calculate result using useMemo instead of useEffect
@@ -48,7 +63,7 @@ export function useUnitConverter() {
         }
 
         const converted = convertValue(numValue, from, to);
-        return formatResult(converted);
+        return Number.isFinite(converted) ? formatResult(converted) : null;
     }, [category, fromUnit, toUnit, inputValue]);
 
     const currentCategory = useMemo(
@@ -60,6 +75,25 @@ export function useUnitConverter() {
         () => currentCategory?.units || [],
         [currentCategory]
     );
+
+    const allResults = useMemo(() => {
+        const numValue = parseInputValue(inputValue);
+        const from = getUnitById(category, fromUnit);
+        if (numValue === null || !from) return [];
+
+        return availableUnits.map((unit) => ({
+            unit,
+            formatted: formatResult(convertValue(numValue, from, unit)).formatted,
+        }));
+    }, [availableUnits, category, fromUnit, inputValue]);
+
+    const isBelowAbsoluteZero = useMemo(() => {
+        const numValue = parseInputValue(inputValue);
+        const from = getUnitById(category, fromUnit);
+        const kelvin = getUnitById('temperature', 'k');
+        if (category !== 'temperature' || numValue === null || !from || !kelvin) return false;
+        return convertValue(numValue, from, kelvin) < 0;
+    }, [category, fromUnit, inputValue]);
 
     const handleCategoryChange = useCallback(
         (newCategory: UnitCategory) => {
@@ -126,7 +160,12 @@ export function useUnitConverter() {
 
     const handleCopy = useCallback(
         async (text: string, field: string) => {
-            await navigator.clipboard.writeText(text);
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                toast.error('Could not copy to the clipboard');
+                return;
+            }
             setCopiedField(field);
             setTimeout(() => setCopiedField(null), 2000);
         },
@@ -148,6 +187,8 @@ export function useUnitConverter() {
         inputValue,
         result,
         history,
+        allResults,
+        isBelowAbsoluteZero,
         copiedField,
         currentCategory,
         availableUnits,

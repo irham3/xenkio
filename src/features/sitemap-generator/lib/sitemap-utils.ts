@@ -17,18 +17,18 @@ export const CHANGE_FREQUENCIES: SitemapChangeFrequency[] = [
 
 export const PRESETS: SitemapPreset[] = [
     {
-        label: 'Basic Site',
-        description: 'Homepage, about, and contact pages',
+        label: 'Basic site',
+        description: 'Home, about and contact',
         paths: ['/', '/about', '/contact'],
     },
     {
         label: 'Blog',
-        description: 'Homepage, blog index, and categories',
+        description: 'Home, blog and categories',
         paths: ['/', '/blog', '/categories', '/about', '/contact'],
     },
     {
-        label: 'E-Commerce',
-        description: 'Store pages for products and policies',
+        label: 'E-commerce',
+        description: 'Products and policy pages',
         paths: ['/', '/shop', '/categories', '/cart', '/checkout', '/privacy-policy'],
     },
 ];
@@ -41,9 +41,9 @@ export function generateId(): string {
     return `sitemap-url-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-export function createUrlEntry(path = '/'): SitemapUrlEntry {
+export function createUrlEntry(path = '/', id = generateId()): SitemapUrlEntry {
     return {
-        id: generateId(),
+        id,
         path,
         lastmod: '',
         changefreq: 'weekly',
@@ -53,10 +53,14 @@ export function createUrlEntry(path = '/'): SitemapUrlEntry {
 
 export function getDefaultConfig(): SitemapGeneratorConfig {
     return {
-        baseUrl: 'https://example.com',
-        urls: [createUrlEntry('/')],
+        baseUrl: '',
+        // A fixed id keeps the prerendered markup and the first client render identical.
+        urls: [createUrlEntry('/', 'sitemap-url-default')],
     };
 }
+
+export const MAX_SITEMAP_URLS = 50_000;
+export const MAX_SITEMAP_BYTES = 50 * 1024 * 1024;
 
 function escapeXml(value: string): string {
     return value
@@ -67,42 +71,36 @@ function escapeXml(value: string): string {
         .replace(/'/g, '&apos;');
 }
 
-function normalizeBaseUrl(baseUrl: string): string {
-    return baseUrl.trim().replace(/\/+$/, '');
+/** Parses an absolute http(s) URL, percent-encodes it and drops the fragment. */
+function toSitemapUrl(value: string): URL | null {
+    if (!/^https?:\/\/[^/]/i.test(value)) return null;
+
+    try {
+        // A "%" that does not start an escape sequence has to be encoded itself.
+        const url = new URL(value.replace(/%(?![0-9a-f]{2})/gi, '%25'));
+        url.hash = '';
+        return url;
+    } catch {
+        return null;
+    }
 }
 
-function normalizePath(path: string): string {
+function toBase(baseUrl: string): URL | null {
+    const url = toSitemapUrl(baseUrl.trim());
+
+    if (url) url.search = '';
+    return url;
+}
+
+function toLocation(base: URL | null, path: string): URL | null {
     const trimmed = path.trim();
 
-    if (!trimmed) {
-        return '';
-    }
+    // Anything with a scheme must stand on its own as an http(s) URL.
+    if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return toSitemapUrl(trimmed);
+    if (!trimmed || !base) return null;
 
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-        return trimmed;
-    }
-
-    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-}
-
-function toLocation(baseUrl: string, path: string): string {
-    const normalizedPath = normalizePath(path);
-
-    if (!normalizedPath) {
-        return '';
-    }
-
-    if (normalizedPath.startsWith('http://') || normalizedPath.startsWith('https://')) {
-        return normalizedPath;
-    }
-
-    const normalizedBase = normalizeBaseUrl(baseUrl);
-
-    if (!normalizedBase) {
-        return normalizedPath;
-    }
-
-    return `${normalizedBase}${normalizedPath}`;
+    // Concatenate rather than resolve, so a base path such as /blog is kept.
+    return toSitemapUrl(`${base.href.replace(/\/+$/, '')}/${trimmed.replace(/^\/+/, '')}`);
 }
 
 export function clampPriority(priority: number): number {
@@ -113,37 +111,60 @@ export function clampPriority(priority: number): number {
     return Math.min(1, Math.max(0, priority));
 }
 
-export function configToSitemapXml(config: SitemapGeneratorConfig): string {
-    const urlBlocks = config.urls
-        .map((entry) => {
-            const location = toLocation(config.baseUrl, entry.path);
+export function buildSitemap(config: SitemapGeneratorConfig) {
+    const base = toBase(config.baseUrl);
+    const blocks = new Map<string, string>();
+    const hosts = new Set<string>(base ? [base.host] : []);
+    let invalid = 0;
+    let duplicates = 0;
 
-            if (!location) {
-                return '';
-            }
+    for (const entry of config.urls) {
+        if (!entry.path.trim()) continue;
 
-            const lines = [
-                '  <url>',
-                `    <loc>${escapeXml(location)}</loc>`,
-            ];
+        const location = toLocation(base, entry.path);
+        if (!location) {
+            invalid += 1;
+            continue;
+        }
+        if (blocks.has(location.href)) {
+            duplicates += 1;
+            continue;
+        }
+        hosts.add(location.host);
 
-            if (entry.lastmod.trim()) {
-                lines.push(`    <lastmod>${escapeXml(entry.lastmod.trim())}</lastmod>`);
-            }
+        const lines = ['  <url>', `    <loc>${escapeXml(location.href)}</loc>`];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(entry.lastmod)) {
+            lines.push(`    <lastmod>${entry.lastmod}</lastmod>`);
+        }
+        lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
+        lines.push(`    <priority>${clampPriority(entry.priority).toFixed(1)}</priority>`);
+        lines.push('  </url>');
+        blocks.set(location.href, lines.join('\n'));
+    }
 
-            lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
-            lines.push(`    <priority>${clampPriority(entry.priority).toFixed(1)}</priority>`);
-            lines.push('  </url>');
-
-            return lines.join('\n');
-        })
-        .filter(Boolean)
-        .join('\n');
-
-    return [
+    const xml = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        urlBlocks,
+        ...blocks.values(),
         '</urlset>',
     ].join('\n');
+
+    const warnings: string[] = [];
+    if (!base) {
+        warnings.push(config.baseUrl.trim()
+            ? 'Base URL must be an absolute http(s) URL.'
+            : 'Enter a base URL to include relative paths.');
+    }
+    if (invalid > 0) warnings.push(`${invalid} entry(s) left out: not a valid http(s) URL.`);
+    if (duplicates > 0) warnings.push(`${duplicates} duplicate URL(s) left out.`);
+    if (hosts.size > 1) {
+        warnings.push('URLs use more than one host. A sitemap normally lists only the host it is served from.');
+    }
+    if (blocks.size > MAX_SITEMAP_URLS) {
+        warnings.push(`A sitemap file is limited to 50,000 URLs. This one has ${blocks.size}; split it.`);
+    }
+    // URLs are percent-encoded, so the output is ASCII and its length equals its byte size.
+    if (xml.length > MAX_SITEMAP_BYTES) warnings.push('A sitemap file is limited to 50 MB uncompressed; split it.');
+
+    return { xml, count: blocks.size, warnings };
 }

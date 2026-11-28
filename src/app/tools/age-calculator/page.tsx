@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { AgeCalculatorClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'age-calculator';
 
@@ -21,12 +22,6 @@ export const metadata: Metadata = {
         'next birthday countdown',
         'online age calculator',
     ],
-    openGraph: {
-        title: 'Age Calculator | Xenkio Tools',
-        description:
-            'Calculate your exact age instantly. See years, months, days, and fun facts about your birth date.',
-        type: 'website',
-    },
 };
 
 export default function AgeCalculatorPage() {
@@ -59,34 +54,33 @@ export default function AgeCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <AgeCalculatorClient />
             </section>
 
 
+            <ToolGuide
+                title="What does the Age Calculator work out?"
+                summary="Age Calculator takes a date of birth, from 1900 onwards, and a second date, today by default, and returns years, months and days, lifetime totals and the next birthday."
+                questions={[
+                    {
+                        question: 'How are leap day birthdays counted?',
+                        answer: 'February 29 birthdays are counted on February 28 in common years, and the calculator flags this under the result.',
+                    },
+                    {
+                        question: 'How accurate are the total hours?',
+                        answer: 'Total hours are full calendar days multiplied by 24. Time of birth is ignored, and daylight saving changes do not shift the day count.',
+                    },
+                ]}
+            />
         </div>
     );
 }

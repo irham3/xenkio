@@ -1,10 +1,11 @@
 import { Metadata } from 'next';
 import ImageAnnotatorClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 export const metadata: Metadata = {
     title: 'Image Annotator | Free Online Image Markup Tool',
     description:
-        'Annotate images directly in your browser with arrows, shapes, text, and freehand drawing. Upload or paste an image and download the annotated result. 100% private — no file is ever uploaded.',
+        'Annotate images directly in your browser with arrows, shapes, text, and freehand drawing. Upload or paste an image and download the annotated result.',
     keywords: [
         'image annotator',
         'annotate image',
@@ -15,37 +16,49 @@ export const metadata: Metadata = {
         'photo annotation',
         'add text to image',
     ],
-    openGraph: {
-        title: 'Image Annotator | Free Online Image Markup Tool',
-        description:
-            'Add arrows, shapes, and text to images in seconds. Works entirely in your browser — zero uploads.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function ImageAnnotatorPage() {
-    return (
-        <div className="container mx-auto max-w-7xl pb-20 pt-10 px-4">
-            <div className="text-center space-y-4 mb-12">
-                <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
-                    Image Annotator
-                </h1>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                    Upload or paste an image, then add arrows, shapes, and text annotations.
-                    <br className="hidden md:inline" /> Everything runs locally — your images never leave your device.
-                </p>
-            </div>
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Image Annotator',
+      applicationCategory: 'MultimediaApplication',
+      operatingSystem: 'Any',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      description: 'Add arrows, shapes, text, freehand drawing and pixelated censor boxes to an image in the browser.',
+      featureList: [
+        'Arrow, rectangle, ellipse, line, text and freehand tools',
+        'Pixelate censor tool',
+        'Paste images from the clipboard',
+        'Undo and redo',
+        'PNG download',
+      ],
+    };
 
-            <ImageAnnotatorClient />
-        </div>
+    return (
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                <ImageAnnotatorClient />
+            </div>
+            <ToolGuide
+                title="What can you mark up with the Image Annotator?"
+                summary="Image Annotator adds arrows, shapes, text, freehand strokes and pixelated censor boxes to an image from your device or clipboard, then downloads a PNG at original dimensions, edited in your browser."
+                questions={[
+                    {
+                        question: 'How do I hide private details in a screenshot?',
+                        answer: 'Censor pixelates in blocks of at least 10 pixels. For passwords or text that must stay unreadable, draw a filled rectangle at 100 percent Fill Opacity.',
+                    },
+                    {
+                        question: 'Which keyboard shortcuts work?',
+                        answer: 'Ctrl+V pastes, Ctrl+Z undoes, and Ctrl+Shift+Z or Ctrl+Y redoes; Command also undoes and redoes on Mac. Delete removes a selected annotation.',
+                    },
+                ]}
+            />
+        </>
     );
 }

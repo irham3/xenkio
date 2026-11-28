@@ -1,22 +1,13 @@
 import { marked } from 'marked';
+import { sanitizeHtml } from './sanitize-html';
 
-// Configure marked options for safety
-marked.setOptions({
-    gfm: true, // GitHub Flavored Markdown
-    breaks: true, // Convert \n to <br>
-});
-
-/**
- * Convert markdown to HTML
- * Note: marked.parse with default options is safe for basic markdown rendering
- */
+/** Convert markdown to sanitised HTML. Browser only. */
 export function markdownToHtml(markdown: string): string {
     try {
-        const rawHtml = marked.parse(markdown) as string;
-        return rawHtml;
+        return sanitizeHtml(marked.parse(markdown, { async: false, gfm: true, breaks: true }));
     } catch (error) {
         console.error('Error converting markdown:', error);
-        return `<p>Error rendering markdown</p>`;
+        return '<p>Error rendering markdown</p>';
     }
 }
 
@@ -33,28 +24,6 @@ export function downloadFile(content: string, filename: string, type: string): v
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-}
-
-/**
- * Copy text to clipboard
- */
-export async function copyToClipboard(text: string): Promise<boolean> {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch (error) {
-        console.error('Failed to copy:', error);
-        return false;
-    }
-}
-
-/**
- * Get word count from markdown
- */
-export function getWordCount(markdown: string): number {
-    const text = markdown.replace(/[#*`~\[\]()]/g, '').trim();
-    if (!text) return 0;
-    return text.split(/\s+/).length;
 }
 
 /**
@@ -75,13 +44,13 @@ export function getLineCount(markdown: string): number {
 /**
  * Sample markdown content for demo
  */
-export const SAMPLE_MARKDOWN = `# Xenkio Technical Documentation
+export const SAMPLE_MARKDOWN = `## Xenkio Technical Documentation
 
 This document serves as a comprehensive reference for the Xenkio productivity suite. It outlines the architectural specifications, module capabilities, and usage patterns for the platform's client-side tools.
 
 ## 1. Platform Architecture
 
-Xenkio operates on a serverless infrastructure, prioritizing privacy and performance. All sensitive data processing|including PDF manipulation and image conversion|is executed locally within the user's browser or on transient edge workers.
+Xenkio operates on a serverless infrastructure, prioritizing privacy and performance. All sensitive data processing, including PDF manipulation and image conversion, is executed locally within the user's browser.
 
 ### Key Performance Indicators
 The following table summarizes the performance benchmarks for core modules at reasonable load.
@@ -99,7 +68,7 @@ The following table summarizes the performance benchmarks for core modules at re
 To ensure optimal results when integrating with the Xenkio ecosystem, adhere to the following standards.
 
 > "Efficiency is not just about speed, but about the precision of execution. Our tools are designed to respect the user's workflow without introducing unnecessary friction."
-> | *Xenkio Engineering Standard*
+> *Xenkio Engineering Standard*
 
 ### Text Formatting
 Standard markdown formatting is fully supported:
@@ -158,7 +127,7 @@ You can also reference \`config.maxRetries\` in your local environment settings.
 
 The interface is designed with a focus on minimalism and data density.
 
-![System Workspace](https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?auto=format&fit=crop&q=80&w=1200&h=600)
+![System Workspace](/og-image.jpg)
 
 ---
 

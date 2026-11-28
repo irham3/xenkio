@@ -1,159 +1,153 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import type { TotpAccount, TotpAlgorithm } from '../types';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import type { AccountForm, TotpAccount } from '../types';
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import { generateTotp, getRemainingSeconds, getProgress, normalizeSecret } from '../lib/totp';
-import { exportAccountsToText, importAccountsFromText } from '../lib/export-import';
-import { scanQrFromFile } from '../lib/qr-scanner';
+import { generateTotp, getRemainingSeconds, isTotpAccount, normalizeSecret } from '../lib/totp';
+import { accountKey, exportAccountsToText, importAccountsFromText } from '../lib/export-import';
 import { toast } from 'sonner';
 
 export interface TotpCodeEntry {
-    id: string;
     code: string;
     remainingSeconds: number;
-    progress: number;
 }
 
-export interface AddAccountForm {
-    name: string;
-    issuer: string;
-    secret: string;
-    algorithm: TotpAlgorithm;
-    digits: 6 | 8;
-    period: number;
+const STORAGE_KEY = 'totp-authenticator-accounts';
+const EMPTY: unknown[] = [];
+
+const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/** The storage hook swallows write errors, so read back before reporting success. */
+function isSaved(id: string): boolean {
+    try {
+        return localStorage.getItem(STORAGE_KEY)?.includes(id) ?? false;
+    } catch {
+        return false;
+    }
 }
 
-const EMPTY_ACCOUNTS: TotpAccount[] = [];
-
-export function useTotpAuthenticator() {
-    const [accounts, setAccounts, clearStoredAccounts] = useLocalStorage<TotpAccount[]>('totp-authenticator-accounts', EMPTY_ACCOUNTS);
-    const [codes, setCodes] = useState<Record<string, TotpCodeEntry>>({});
-    const [showAddModal, setShowAddModal] = useState(false);
-    const [showClearConfirm, setShowClearConfirm] = useState(false);
-    const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-    const refreshCodes = useCallback(() => {
-        const now = Date.now();
-        const newCodes: Record<string, TotpCodeEntry> = {};
-        for (const account of accounts) {
-            try {
-                const code = generateTotp(account.secret, account.algorithm, account.digits, account.period, now);
-                const remainingSeconds = getRemainingSeconds(account.period, now);
-                const progress = getProgress(account.period, now);
-                newCodes[account.id] = { id: account.id, code, remainingSeconds, progress };
-            } catch {
-                newCodes[account.id] = { id: account.id, code: '------', remainingSeconds: 0, progress: 0 };
-            }
-        }
-        setCodes(newCodes);
-    }, [accounts]);
+/** Current Unix time in whole seconds, null until mounted. */
+function useNowSeconds(): number | null {
+    const [now, setNow] = useState<number | null>(null);
 
     useEffect(() => {
-        if (timerRef.current) clearInterval(timerRef.current);
-        timerRef.current = setInterval(refreshCodes, 1000);
-        // Defer the initial refresh by one tick so React finishes the current render cycle
-        // before triggering a setState call, preventing a synchronous setState-during-render warning.
-        const id = setTimeout(refreshCodes, 0);
+        const tick = () => setNow(Math.floor(Date.now() / 1000));
+        const first = setTimeout(tick, 0);
+        // Polling well under a second keeps the rollover close to the real boundary.
+        const timer = setInterval(tick, 250);
         return () => {
-            if (timerRef.current) clearInterval(timerRef.current);
-            clearTimeout(id);
+            clearTimeout(first);
+            clearInterval(timer);
         };
-    }, [refreshCodes]);
+    }, []);
 
-    const addAccount = useCallback((form: AddAccountForm) => {
-        const newAccount: TotpAccount = {
+    return now;
+}
+
+export function useTotpAuthenticator() {
+    const [stored, setStored, clearStored] = useLocalStorage<unknown>(STORAGE_KEY, EMPTY);
+    const accounts = useMemo(() => asList(stored).filter(isTotpAccount), [stored]);
+    const now = useNowSeconds();
+
+    const codes = useMemo(() => {
+        const entries = new Map<string, TotpCodeEntry>();
+        if (now === null) return entries;
+        for (const account of accounts) {
+            try {
+                entries.set(account.id, {
+                    code: generateTotp(account.secret, account.algorithm, account.digits, account.period, now * 1000),
+                    remainingSeconds: getRemainingSeconds(account.period, now * 1000),
+                });
+            } catch {
+                // An unusable secret saved earlier keeps the placeholder code.
+            }
+        }
+        return entries;
+    }, [accounts, now]);
+
+    const append = useCallback((added: TotpAccount[]): boolean => {
+        setStored((prev: unknown) => [...asList(prev), ...added]);
+        if (added.every((account) => isSaved(account.id))) return true;
+        toast.error('Could not save. Browser storage is full or blocked.');
+        return false;
+    }, [setStored]);
+
+    const addAccount = useCallback((form: AccountForm): boolean => {
+        const saved = append([{
+            ...form,
             id: crypto.randomUUID(),
             name: form.name.trim(),
             issuer: form.issuer.trim(),
             secret: normalizeSecret(form.secret),
-            algorithm: form.algorithm,
-            digits: form.digits,
-            period: form.period,
-        };
-        setAccounts(prev => [...prev, newAccount]);
-        setShowAddModal(false);
-        toast.success('Account added');
-    }, [setAccounts]);
+        }]);
+        if (saved) toast.success('Account added');
+        return saved;
+    }, [append]);
 
     const removeAccount = useCallback((id: string) => {
-        setAccounts(prev => prev.filter(a => a.id !== id));
+        setStored((prev: unknown) => asList(prev).filter((item) => !(isTotpAccount(item) && item.id === id)));
         toast.success('Account removed');
-    }, [setAccounts]);
+    }, [setStored]);
 
-    const handleClearAll = useCallback(() => {
-        clearStoredAccounts();
-        setShowClearConfirm(false);
+    const clearAll = useCallback(() => {
+        clearStored();
         toast.success('All accounts cleared');
-    }, [clearStoredAccounts]);
+    }, [clearStored]);
 
-    const handleExport = useCallback(() => {
+    const exportAccounts = useCallback(() => {
         if (accounts.length === 0) {
             toast.error('No accounts to export');
             return;
         }
-        const text = exportAccountsToText(accounts);
-        const blob = new Blob([text], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'totp-accounts.txt';
-        a.click();
-        URL.revokeObjectURL(url);
-        toast.success('Accounts exported');
+        const url = URL.createObjectURL(new Blob([exportAccountsToText(accounts)], { type: 'text/plain' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'totp-accounts.txt';
+        link.click();
+        // Revoking in the same tick cancels the download in some browsers.
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast.success('Accounts exported', { description: 'The file holds your secret keys in plain text. Keep it safe.' });
     }, [accounts]);
 
-    const handleImport = useCallback((text: string) => {
-        const imported = importAccountsFromText(text);
-        if (imported.length === 0) {
-            toast.error('No valid accounts found in file');
+    const importFile = useCallback(async (file: File) => {
+        let text: string;
+        try {
+            text = await file.text();
+        } catch {
+            toast.error('Could not read the file');
             return;
         }
-        setAccounts(prev => {
-            const existingSecrets = new Set(prev.map(a => a.secret));
-            const newOnes = imported.filter(a => !existingSecrets.has(a.secret));
-            if (newOnes.length === 0) {
-                toast.info('All accounts already exist');
-                return prev;
-            }
-            toast.success(`Imported ${newOnes.length} account${newOnes.length > 1 ? 's' : ''}`);
-            return [...prev, ...newOnes];
-        });
-    }, [setAccounts]);
+        const { accounts: parsed, rejected } = importAccountsFromText(text);
+        const skipped = rejected > 0 ? `${rejected} unsupported or invalid line${rejected > 1 ? 's' : ''} skipped` : undefined;
+        if (parsed.length === 0) {
+            toast.error('No valid accounts found in file', { description: skipped });
+            return;
+        }
+        const seen = new Set(accounts.map(accountKey));
+        const added: TotpAccount[] = [];
+        for (const account of parsed) {
+            const key = accountKey(account);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            added.push({ ...account, id: crypto.randomUUID() });
+        }
+        if (added.length === 0) {
+            toast.info('All accounts already exist', { description: skipped });
+            return;
+        }
+        if (append(added)) {
+            toast.success(`Imported ${added.length} account${added.length > 1 ? 's' : ''}`, { description: skipped });
+        }
+    }, [accounts, append]);
 
-    const handleQrScan = useCallback(async (file: File) => {
+    const copyCode = useCallback(async (code: string) => {
         try {
-            const parsed = await scanQrFromFile(file);
-            return parsed;
-        } catch (err) {
-            const msg = err instanceof Error ? err.message : 'Failed to scan QR code';
-            toast.error(msg);
-            return null;
+            await navigator.clipboard.writeText(code);
+            toast.success('Code copied to clipboard');
+        } catch {
+            toast.error('Failed to copy code');
         }
     }, []);
 
-    const copyCode = useCallback((code: string) => {
-        navigator.clipboard.writeText(code).then(() => {
-            toast.success('Code copied to clipboard');
-        }).catch(() => {
-            toast.error('Failed to copy code');
-        });
-    }, []);
-
-    return {
-        accounts,
-        codes,
-        showAddModal,
-        showClearConfirm,
-        setShowAddModal,
-        setShowClearConfirm,
-        addAccount,
-        removeAccount,
-        handleClearAll,
-        handleExport,
-        handleImport,
-        handleQrScan,
-        copyCode,
-    };
+    return { accounts, codes, addAccount, removeAccount, clearAll, exportAccounts, importFile, copyCode };
 }
-

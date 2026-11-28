@@ -1,27 +1,14 @@
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { TimerClient } from './client';
 import { notFound } from 'next/navigation';
 
 const slug = 'timer';
 
 export const metadata: Metadata = {
-    title: 'Event Timer & Countdown - Professional Time Management Tool',
-    description: 'A professional countdown timer with customizable deadlines, presets, and visual progress tracking. Set specific end times or fixed durations easily.',
-    openGraph: {
-        title: 'Event Timer & Countdown | Xenkio',
-        description: 'Professional time management tool with countdown and deadline tracking.',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
+    title: 'Event Timer & Countdown',
+    description: 'A countdown timer for a fixed duration or a target date and time, with presets, an alarm sound, fullscreen display, and progress that survives a reload.',
 };
 
 export default function TimerPage() {
@@ -45,27 +32,41 @@ export default function TimerPage() {
         "description": tool.description,
         "featureList": [
             "Countdown timer",
-            "Custom deadlines",
+            "Countdown to a date and time",
+            "Alarm sound",
+            "Fullscreen display",
             "Visual progress",
             "Presets"
         ]
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
-            </div>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            {/* Feature UI (Client Component) */}
-            <TimerClient />
-        </div>
+
+                {/* Feature UI (Client Component) */}
+                <TimerClient />
+            </div>
+            <ToolGuide
+                title="What does the online Timer do?"
+                summary="Timer counts down a duration up to 99:59:59 or to a chosen date and time, with an optional alarm. A running countdown is kept in your browser across reloads."
+                questions={[
+                    {
+                        question: "Will the alarm ring if I switch tabs?",
+                        answer: "Keep the tab open to hear it. After a reload, click or press a key once so the browser allows sound again.",
+                    },
+                    {
+                        question: "Can I pause or keep the screen awake?",
+                        answer: "Only duration mode can pause. A screen wake lock is requested where supported, but the browser can refuse it, for example in battery saver mode.",
+                    },
+                ]}
+            />
+        </>
     );
 }
 

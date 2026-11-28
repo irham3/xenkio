@@ -2,23 +2,9 @@ import { Metadata } from 'next';
 import BorderRadiusClient from './client';
 
 export const metadata: Metadata = {
-  title: 'CSS Border Radius Generator | Create Custom Rounded Corners',
+  title: 'CSS Border Radius Generator',
   description: 'Generate custom CSS border-radius values with a visual editor. Control individual corners, choose units, use presets, and copy CSS code instantly.',
   keywords: ['border radius generator', 'css border radius', 'rounded corners', 'border radius tool', 'css generator', 'border radius preview'],
-  openGraph: {
-    title: 'CSS Border Radius Generator | Free Online Tool',
-    description: 'Generate custom CSS border-radius with visual editor. Copy CSS code instantly.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function BorderRadiusPage() {
@@ -36,6 +22,7 @@ export default function BorderRadiusPage() {
     "description": "Generate custom CSS border-radius values with a visual editor. Control individual corners, use preset shapes, and copy CSS code instantly.",
     "featureList": [
       "Individual corner control",
+      "Elliptical corners with separate horizontal and vertical radii",
       "Linked/unlinked mode",
       "Multiple unit support (px, %, rem, em)",
       "Preset shapes",
@@ -45,67 +32,30 @@ export default function BorderRadiusPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              CSS Border Radius Generator
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Create custom rounded corners with a visual editor and copy the CSS instantly
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <BorderRadiusClient />
       </section>
 
-      {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Understanding Border Radius</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Single Value</strong> | Apply the same radius to
-                  all four corners for uniform rounded corners. Link all corners together for quick
-                  adjustments.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Individual Corners</strong> | Control each corner
-                  independently to create unique shapes like speech bubbles, tabs, tickets, and organic
-                  blob shapes.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Units</strong> | Choose between px for fixed
-                  sizes, % for responsive shapes, or rem/em for scalable designs that adapt to font
-                  size.
-                </p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Preset Shapes</strong> | Start with a preset
-                  shape like Pill, Leaf, or Drop and fine-tune the values to match your design.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Instant Export</strong> | Copy the generated CSS
-                  code with one click. The live preview updates in real-time as you adjust the
-                  border-radius parameters.
-                </p>
-              </div>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Radius syntax</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>
+                  <strong className="font-semibold text-ink">Elliptical corners</strong> use the slash syntax, for example 30% 70% / 40% 60%.
+                </li>
+                <li>
+                  <strong className="font-semibold text-ink">Percentages</strong> scale with the element size, rem and em scale with font size, and px stays fixed.
+                </li>
+              </ul>
             </div>
           </div>
         </div>

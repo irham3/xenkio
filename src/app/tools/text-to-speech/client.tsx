@@ -8,7 +8,6 @@ import { LanguageSelector } from "@/features/text-to-speech/components/language-
 import { VoiceSelector } from "@/features/text-to-speech/components/voice-selector";
 import { SpeechSettings } from "@/features/text-to-speech/components/speech-settings";
 import { DEFAULT_LANGUAGE, DEFAULT_RATE, DEFAULT_PITCH } from "@/features/text-to-speech/constants";
-import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { WarningCircle } from '@phosphor-icons/react/dist/ssr';
 
@@ -38,16 +37,7 @@ export default function TextToSpeechClient() {
     };
 
     return (
-        <div className="container mx-auto py-12 px-4 max-w-4xl">
-            <div className="text-center mb-12 space-y-4">
-                <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">
-                    Text to Speech
-                </h1>
-                <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                    Convert your text into natural-sounding speech instantly.
-                </p>
-            </div>
-
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             {error && (
                 <Alert variant="destructive" className="mb-6">
                     <WarningCircle className="h-4 w-4"  weight="duotone"/>
@@ -56,51 +46,15 @@ export default function TextToSpeechClient() {
                 </Alert>
             )}
 
-            <div className="grid gap-8 md:grid-cols-[300px_1fr]">
-                <div className="space-y-6">
-                    <Card className="p-6 space-y-5">
-                        <LanguageSelector
-                            value={language}
-                            onChange={handleLanguageChange}
-                            disabled={isSpeaking}
-                        />
-                        <VoiceSelector
-                            voices={voices}
-                            selectedVoice={selectedVoice}
-                            onChange={setSelectedVoice}
-                            language={language}
-                            disabled={isSpeaking}
-                        />
-                    </Card>
-
-                    <Card className="p-6">
-                        <SpeechSettings
-                            rate={rate}
-                            pitch={pitch}
-                            onRateChange={setRate}
-                            onPitchChange={setPitch}
-                            disabled={isSpeaking && !isPaused}
-                        />
-                    </Card>
-
-                    <div className="bg-muted/50 p-4 rounded-lg text-sm text-muted-foreground">
-                        <h4 className="font-semibold mb-2 text-foreground">Tips:</h4>
-                        <ul className="list-disc pl-4 space-y-1">
-                            <li>Adjust speed and pitch before playing</li>
-                            <li>Try different voices for the selected language</li>
-                            <li>Use punctuation for natural pauses</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div className="space-y-6">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <div className="flex min-w-0 flex-col gap-6">
                     <TextInput
                         value={text}
                         onChange={setText}
                         disabled={isSpeaking && !isPaused}
                     />
 
-                    <Card className="p-6">
+                    <div className="panel p-5">
                         <SpeechControls
                             isSpeaking={isSpeaking}
                             isPaused={isPaused}
@@ -111,7 +65,36 @@ export default function TextToSpeechClient() {
                             onResume={resume}
                             onStop={stop}
                         />
-                    </Card>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    <div className="panel divide-y divide-gray-200">
+                        <div className="space-y-5 p-5">
+                            <LanguageSelector
+                                value={language}
+                                onChange={handleLanguageChange}
+                                disabled={isSpeaking}
+                            />
+                            <VoiceSelector
+                                voices={voices}
+                                selectedVoice={selectedVoice}
+                                onChange={setSelectedVoice}
+                                language={language}
+                                disabled={isSpeaking}
+                            />
+                        </div>
+
+                        <div className="p-5">
+                            <SpeechSettings
+                                rate={rate}
+                                pitch={pitch}
+                                onRateChange={setRate}
+                                onPitchChange={setPitch}
+                                disabled={isSpeaking && !isPaused}
+                            />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

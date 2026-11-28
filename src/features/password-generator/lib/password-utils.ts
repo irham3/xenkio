@@ -1,4 +1,5 @@
 import { PasswordConfig, PasswordStrength, StrengthLevel } from '../types';
+import { randomInt } from './random';
 import { WORD_LIST } from './word-list';
 
 const CHAR_SETS = {
@@ -6,7 +7,7 @@ const CHAR_SETS = {
   lowercase: 'abcdefghijklmnopqrstuvwxyz',
   numbers: '0123456789',
   symbols: '!@#$%^&*()_+~`|}{[]:;?><,./-=',
-  ambiguous: 'il1Lo0O',
+  ambiguous: 'Il1O0o|',
 };
 
 export function generatePassword(config: PasswordConfig): string {
@@ -21,11 +22,8 @@ function generateMemorablePassword(config: PasswordConfig): string {
   const listLength = WORD_LIST.length;
 
   for (let i = 0; i < config.wordCount; i++) {
-    const arr = new Uint32Array(1);
-    crypto.getRandomValues(arr);
-    const index = arr[0] % listLength;
-    let word = WORD_LIST[index];
-    
+    let word = WORD_LIST[randomInt(listLength)];
+
     if (config.capitalize) {
       word = word.charAt(0).toUpperCase() + word.slice(1);
     }
@@ -36,57 +34,26 @@ function generateMemorablePassword(config: PasswordConfig): string {
   return words.join(config.separator);
 }
 
+function selectedSets(config: PasswordConfig): string[] {
+  const sets: string[] = [];
+  if (config.includeLowercase) sets.push(CHAR_SETS.lowercase);
+  if (config.includeUppercase) sets.push(CHAR_SETS.uppercase);
+  if (config.includeNumbers) sets.push(CHAR_SETS.numbers);
+  if (config.includeSymbols) sets.push(CHAR_SETS.symbols);
+  return config.excludeAmbiguous ? sets.map(removeAmbiguous) : sets;
+}
+
 function generateRandomPassword(config: PasswordConfig): string {
-  let charset = '';
-  // Ensure we have at least one character from each selected set
-  let requiredChars = '';
-
-  if (config.includeLowercase) {
-    const chars = config.excludeAmbiguous 
-      ? removeAmbiguous(CHAR_SETS.lowercase) 
-      : CHAR_SETS.lowercase;
-    charset += chars;
-    requiredChars += getRandomChar(chars);
-  }
-  
-  if (config.includeUppercase) {
-    const chars = config.excludeAmbiguous 
-      ? removeAmbiguous(CHAR_SETS.uppercase) 
-      : CHAR_SETS.uppercase;
-    charset += chars;
-    requiredChars += getRandomChar(chars);
-  }
-  
-  if (config.includeNumbers) {
-    const chars = config.excludeAmbiguous 
-      ? removeAmbiguous(CHAR_SETS.numbers) 
-      : CHAR_SETS.numbers;
-    charset += chars;
-    requiredChars += getRandomChar(chars);
-  }
-  
-  if (config.includeSymbols) {
-    const chars = config.excludeAmbiguous 
-      ? removeAmbiguous(CHAR_SETS.symbols) 
-      : CHAR_SETS.symbols;
-    charset += chars;
-    requiredChars += getRandomChar(chars);
-  }
-
+  const sets = selectedSets(config);
+  const charset = sets.join('');
   if (charset === '') return '';
 
-  // If length is less than required, adjust length or just return required
-  // But usually UI prevents this. 
-  
-  let password = requiredChars;
-  
-  // Fill the rest
-  for (let i = requiredChars.length; i < config.length; i++) {
-    password += getRandomChar(charset);
+  // At least one character from each selected set, then fill from all of them.
+  const chars = sets.map(getRandomChar);
+  while (chars.length < config.length) {
+    chars.push(getRandomChar(charset));
   }
-
-  // Shuffle the password
-  return shuffleString(password);
+  return shuffle(chars).join('');
 }
 
 function removeAmbiguous(chars: string): string {
@@ -94,57 +61,33 @@ function removeAmbiguous(chars: string): string {
 }
 
 function getRandomChar(chars: string): string {
-  const array = new Uint32Array(1);
-  crypto.getRandomValues(array);
-  return chars[array[0] % chars.length];
+  return chars[randomInt(chars.length)];
 }
 
-function shuffleString(str: string): string {
-  const array = str.split('');
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
+function shuffle(items: string[]): string[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [items[i], items[j]] = [items[j], items[i]];
   }
-  return array.join('');
+  return items;
 }
 
-export function calculateStrength(password: string): PasswordStrength {
-  let score = 0;
-  const feedback: string[] = [];
-  
-  // Logic for passphrases (detected by separator or length/structure)
-  // For simplicity, we check length extensively
-  const isPassphrase = password.length > 20 || password.split(/[-_ .]/).length > 2;
-  
-  if (isPassphrase) {
-     if (password.length > 15) score += 2;
-     if (password.length > 25) score += 2;
-     if (/[A-Z]/.test(password)) score++;
-     // Cap at 4
-     score = Math.min(score, 4);
-     
-     if (password.length < 15) feedback.push('Add more words for better security');
-  } else {
-    // Logic for random passwords
-    if (password.length > 8) score++;
-    if (password.length > 12) score++;
-    if (/[A-Z]/.test(password)) score++;
-    if (/[0-9]/.test(password)) score++;
-    if (/[^A-Za-z0-9]/.test(password)) score++;
-    
-    // Cap score at 4
-    score = Math.min(score, 4);
-
-    if (password.length < 8) {
-        feedback.push('Password should be at least 8 characters long');
-    }
-  }
-
+/** Entropy of the generator settings, which is what an attacker who knows them has to search. */
+export function calculateStrength(config: PasswordConfig): PasswordStrength {
+  const pool = selectedSets(config).join('').length;
+  const bits = Math.round(
+    config.type === 'memorable'
+      ? config.wordCount * Math.log2(WORD_LIST.length)
+      : config.length * Math.log2(Math.max(pool, 1)),
+  );
+  const score = bits < 40 ? 1 : bits < 60 ? 2 : bits < 80 ? 3 : 4;
   const levels: StrengthLevel[] = ['weak', 'weak', 'fair', 'good', 'strong'];
-  
+  const advice = config.type === 'memorable' ? 'Add more words' : 'Increase the length';
+
   return {
     score,
     level: levels[score],
-    feedback
+    bits,
+    feedback: score < 3 ? [`${advice} for better security`] : [],
   };
 }

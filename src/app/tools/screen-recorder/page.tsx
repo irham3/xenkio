@@ -20,26 +20,6 @@ export const metadata: Metadata = {
         'rekam layar online',
         'screen recorder gratis',
     ],
-    openGraph: {
-        title: 'Screen Recorder | Xenkio Tools',
-        description: 'Record your screen directly in the browser. No installation, no upload. 100% client-side and private.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Screen Recorder | Free Online Tool',
-        description: 'Record your screen, window, or tab in your browser. No upload, no watermarks.',
-        images: ['/og-image.jpg'],
-    },
 };
 
 export default function ScreenRecorderPage() {
@@ -74,74 +54,27 @@ export default function ScreenRecorderPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <ScreenRecorderClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                How It Works
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-gray-800">1. Choose Source:</strong>{' '}
-                                    Click &quot;Start Recording&quot; and select what to capture — your entire screen, a specific window, or a browser tab.
-                                </p>
-                                <p>
-                                    <strong className="text-gray-800">2. Record:</strong>{' '}
-                                    Your recording starts immediately. Pause and resume anytime. Optionally include microphone or system audio.
-                                </p>
-                                <p>
-                                    <strong className="text-gray-800">3. Download:</strong>{' '}
-                                    Stop the recording and preview it instantly. Download your video in WebM or MP4 format with no watermarks.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                Why Use This Tool?
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-gray-800">100% Private:</strong>{' '}
-                                    Your recording never leaves your device. Everything happens directly in your browser using native APIs.
-                                </p>
-                                <p>
-                                    <strong className="text-gray-800">No Installation:</strong>{' '}
-                                    No extensions, no desktop apps. Just open this page and start recording instantly in any modern browser.
-                                </p>
-                                <p>
-                                    <strong className="text-gray-800">No Limits:</strong>{' '}
-                                    No time limits, no watermarks, no sign-up required. Record as many videos as you need.
-                                </p>
-                            </div>
-                        </div>
+            <section className="border-t border-gray-200">
+                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
+                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">Browser limits</h2>
+                        <p>Mobile browsers and some older browsers cannot record the screen.</p>
+                        <p>System audio depends on your browser and the source you share, and recording continues without it.</p>
+                        <p>If the browser cannot record the format you pick, it saves the other one.</p>
+                        <p>Download the file before you close the page, because the recording is not saved anywhere else.</p>
                     </div>
                 </div>
             </section>

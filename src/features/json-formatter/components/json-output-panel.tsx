@@ -1,11 +1,14 @@
 'use client';
 
-import { FileCode, DownloadSimple, Graph } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { JsonGraphView } from './json-graph-view';
 import { jsonToTypeScript } from '../lib/json-utils';
-import { CopyButton } from '@/components/shared';
+import { parseJson } from '../lib/json-parse';
+import { HIGHLIGHT_LIMIT } from '../constants';
+import { useMemo } from 'react';
+import { CopyButton, EmptyState } from '@/components/shared';
 import { JsonHighlighter } from '@/components/shared/json-highlighter';
 
 interface JsonOutputPanelProps {
@@ -25,28 +28,34 @@ export function JsonOutputPanel({
     activeTab,
     onDownload
 }: JsonOutputPanelProps) {
-    const getParsedJson = () => {
+    const tree = useMemo(() => {
+        if (activeTab !== 'graph' || !options.json.trim()) return null;
         try {
-            return options.json ? JSON.parse(options.json) : null;
+            return parseJson(options.json);
         } catch {
             return null;
         }
-    };
+    }, [activeTab, options.json]);
+
+    const typeScript = useMemo(
+        () => (activeTab === 'typescript' && options.json.trim() ? jsonToTypeScript(options.json) : ''),
+        [activeTab, options.json]
+    );
 
     return (
         <div className="p-6 bg-gray-50/30 flex flex-col">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    Output Result
+                <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+                    Output
                     {stats && options.json.trim() && (
-                        <span className="text-[10px] bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full font-bold">
+                        <span className="text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full font-semibold">
                             {(stats.formattedSize / 1024).toFixed(2)} KB
                         </span>
                     )}
                 </h3>
                 <div className="flex items-center gap-2">
                     {result?.executionTime !== undefined && result.isValid && result.formatted && (
-                        <span className="text-[11px] font-bold text-gray-400 tabular-nums">
+                        <span className="text-xs font-semibold text-gray-400 tabular-nums">
                             {result.executionTime.toFixed(2)}ms
                         </span>
                     )}
@@ -55,39 +64,32 @@ export function JsonOutputPanel({
 
             <div className="flex-1 relative min-h-[400px]">
                 <div className={cn(
-                    "w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition-all duration-300",
+                    "w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition duration-300",
                     result?.isValid && result?.formatted
-                        ? "bg-white border-gray-200 text-gray-800 shadow-inner"
+                        ? "bg-white border-gray-200 text-ink"
                         : "bg-gray-100/50 border-dashed border-gray-300 text-gray-400 flex flex-col items-center justify-center gap-4"
                 )}>
                     {isFormatting ? (
                         <div className="flex flex-col items-center justify-center h-full gap-3">
-                            <span className="relative flex h-3 w-3">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary-500"></span>
-                            </span>
+                            <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />
                         </div>
                     ) : result?.isValid && result?.formatted ? (
                         <div className="w-full whitespace-pre-wrap break-all">
-                            <JsonHighlighter json={result.formatted} />
+                            {result.formatted.length <= HIGHLIGHT_LIMIT
+                                ? <JsonHighlighter json={result.formatted} />
+                                : result.formatted}
                         </div>
                     ) : (
-                        <>
-                            <FileCode className="w-12 h-12 text-gray-200"  weight="duotone"/>
-                            <p className="text-sm font-medium">Results will appear here...</p>
-                        </>
+                        <EmptyState>Output appears here</EmptyState>
                     )}
                 </div>
 
                 {activeTab === 'graph' && (
                     <div className="absolute inset-0 bg-white z-20 overflow-hidden rounded-xl border border-gray-200">
-                        {getParsedJson() ? (
-                            <JsonGraphView data={getParsedJson()} />
+                        {tree ? (
+                            <JsonGraphView data={tree} />
                         ) : (
-                            <div className="flex flex-col items-center justify-center h-full gap-4 text-gray-400">
-                                <Graph className="w-12 h-12 opacity-20"  weight="duotone"/>
-                                <p className="text-sm font-medium">Please parse valid JSON to see the tree view</p>
-                            </div>
+                            <EmptyState className="h-full">Enter valid JSON to see the tree view</EmptyState>
                         )}
                     </div>
                 )}
@@ -95,17 +97,17 @@ export function JsonOutputPanel({
                 {activeTab === 'typescript' && (
                     <div className="absolute inset-0 bg-white z-20 flex flex-col rounded-xl border border-gray-200">
                         <div className="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Generated TypeScript Interfaces</span>
+                            <span className="text-xs font-semibold text-gray-500 ">Generated TypeScript interfaces</span>
                             <CopyButton
-                                value={jsonToTypeScript(options.json)}
+                                value={typeScript}
                                 size="sm"
                                 variant="ghost"
-                                className="h-8 px-3 text-xs font-bold text-primary-600 hover:text-primary-700 hover:bg-primary-50"
-                                label="Copy Code"
+                                className="h-11 px-3 text-xs font-semibold text-primary-600 hover:text-primary-700 hover:bg-primary-50"
+                                label="Copy code"
                             />
                         </div>
-                        <pre className="flex-1 overflow-auto p-4 font-mono text-[13px] leading-relaxed text-blue-800 bg-white select-all italic-comments">
-                            <code>{jsonToTypeScript(options.json)}</code>
+                        <pre className="flex-1 overflow-auto p-4 font-mono text-[13px] leading-relaxed text-primary-800 bg-white select-all">
+                            <code>{typeScript}</code>
                         </pre>
                     </div>
                 )}
@@ -116,7 +118,7 @@ export function JsonOutputPanel({
                             size="sm"
                             variant="outline"
                             onClick={onDownload}
-                            className="h-9 bg-white/90 backdrop-blur-sm border-gray-200 font-bold hover:bg-white cursor-pointer"
+                            className="h-9 bg-white/90 border-gray-200 font-semibold hover:bg-white cursor-pointer"
                         >
                             <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
                             Save
@@ -124,7 +126,7 @@ export function JsonOutputPanel({
                         <CopyButton
                             value={result.formatted}
                             size="sm"
-                            className="h-9 font-bold px-4 transition-all"
+                            className="h-9 font-semibold px-4 transition"
                             variant="default"
                         />
                     </div>
@@ -132,20 +134,20 @@ export function JsonOutputPanel({
             </div>
 
             {stats && options.json.trim() && result?.isValid && (
-                <div className="mt-6 p-4 bg-white rounded-xl border border-gray-200 shadow-soft grid grid-cols-3 gap-4">
+                <div className="panel mt-6 p-4 grid grid-cols-3 gap-4">
                     <div className="text-center">
-                        <p className="text-[10px] text-gray-400 font-bold uppercase mb-1">Original Size</p>
-                        <p className="text-sm font-bold text-gray-900">{stats.originalSize.toLocaleString()} bytes</p>
+                        <p className="text-xs text-gray-400 font-semibold mb-1">Original size</p>
+                        <p className="text-sm font-semibold text-ink">{stats.originalSize.toLocaleString()} bytes</p>
                     </div>
                     <div className="text-center border-x border-gray-100">
-                        <p className="text-[10px] text-gray-400 font-bold uppercase mb-1">New Size</p>
-                        <p className="text-sm font-bold text-gray-700">{stats.formattedSize.toLocaleString()} bytes</p>
+                        <p className="text-xs text-gray-400 font-semibold mb-1">New size</p>
+                        <p className="text-sm font-semibold text-gray-700">{stats.formattedSize.toLocaleString()} bytes</p>
                     </div>
                     <div className="text-center">
-                        <p className="text-[10px] text-gray-400 font-bold uppercase mb-1">Diff</p>
+                        <p className="text-xs text-gray-400 font-semibold mb-1">Diff</p>
                         <p className={cn(
-                            "text-sm font-bold",
-                            stats.formattedSize > stats.originalSize ? "text-amber-600" : "text-green-600"
+                            "text-sm font-semibold",
+                            stats.formattedSize > stats.originalSize ? "text-amber-600" : "text-success-600"
                         )}>
                             {stats.formattedSize > stats.originalSize ? '+' : ''}
                             {((stats.formattedSize / stats.originalSize - 1) * 100).toFixed(1)}%

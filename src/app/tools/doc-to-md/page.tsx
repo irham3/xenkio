@@ -2,27 +2,14 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import { DocToMdClient } from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'doc-to-md';
 
 export const metadata: Metadata = {
-    title: 'Document to Markdown Converter Online - Convert PDF, Word, Excel to MD',
-    description: 'Convert PDF, Microsoft Word (DOCX), Excel (XLSX), PPTX and more to Markdown (MD) online. Free, private, and secure browser-based conversion without uploading files.',
+    title: 'Document to Markdown Converter Online',
+    description: 'Convert PDF, Microsoft Word (DOCX), Excel (XLSX), PPTX and more to Markdown (MD) online. Free browser-based conversion without uploading files.',
     keywords: ['document to markdown', 'pdf to md', 'word to md', 'docx to markdown', 'excel to markdown', 'markdown converter'],
-    openGraph: {
-        title: 'Document to Markdown Converter | Xenkio',
-        description: 'Convert any document to Markdown instantly. 100% private and runs securely in your browser.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Document to Markdown Converter',
-          type: 'image/jpeg',
-        },
-      ],
-    }
 };
 
 export default function DocToMdPage() {
@@ -53,14 +40,29 @@ export default function DocToMdPage() {
         ]
     };
 
-    return (
-        <div className="container mx-auto px-4 py-6 sm:py-8 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Feature UI (Client Component) */}
-            <DocToMdClient title={tool.title} description={tool.description} />
-        </div>
-    );
+  return (
+    <>
+      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <DocToMdClient />
+      </div>
+      <ToolGuide
+          title="Which files does Document to Markdown convert?"
+          summary="Document to Markdown converts PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, RTF and plain text into Markdown in your browser, up to 50 files of 50 MB each."
+          questions={[
+              {
+                  question: 'Are my documents uploaded to a server?',
+                  answer: 'No. It does need internet: the Pyodide Python runtime loads from the jsDelivr CDN, followed by the Python packages for each format.',
+              },
+              {
+                  question: 'Which files will it not read?',
+                  answer: 'Scanned PDFs, since there is no OCR, and old .doc, .xls, .ppt or Outlook .msg files. EPUB and ZIP need the Preload all mode.',
+              },
+          ]}
+      />
+    </>
+  );
 }

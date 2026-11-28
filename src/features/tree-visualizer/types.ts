@@ -6,18 +6,13 @@ export interface TreeNode {
     val: number;
     left: TreeNode | null;
     right: TreeNode | null;
-    // Visualization positions (relative 0-1 or absolute coords)
+    // Position in the drawing, in SVG units
     x?: number;
     y?: number;
     // Advanced stats for hover
     height?: number;
     depth?: number;
     balanceFactor?: number;
-}
-
-export interface TreeEdge {
-    source: TreeNode;
-    target: TreeNode;
 }
 
 export interface TraversalStep {
@@ -33,7 +28,6 @@ export interface TraversalStep {
 export interface TreeVisualizerState {
     mode: TreeMode;
     arrayInput: string;
-    bstInput: string;
     root: TreeNode | null;
     error: string | null;
 

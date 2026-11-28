@@ -1,26 +1,55 @@
 import { Metadata } from "next";
 import SpeechToTextClient from "./client";
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 export const metadata: Metadata = {
-    title: "Free Speech to Text Converter | Online Dictation Tool",
-    description: "Convert voice to text instantly with our free online speech recognition tool. Support multiple languages, unlimited dictation, and privacy-focused processing.",
-    openGraph: {
-        title: "Free Speech to Text Converter",
-        description: "Convert voice to text instantly. Free, unlimited, and private.",
-        type: "website",
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
+    title: "Free Speech to Text Converter",
+    description: "Transcribe recordings, audio or video with Whisper in your browser, or use live dictation in 14 languages. Copy the text or export TXT and SRT.",
+};
 
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Speech to Text",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
     },
+    "description": metadata.description,
+    "featureList": [
+        "On-device transcription with Whisper",
+        "Microphone recording and audio or video files",
+        "Optional live dictation",
+        "14 languages",
+        "TXT and SRT export",
+    ]
 };
 
 export default function SpeechToTextPage() {
-    return <SpeechToTextClient />;
+    return (
+        <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            />
+            <SpeechToTextClient />
+            <ToolGuide
+                title="What does the Speech to Text tool do?"
+                summary="Speech to Text turns a microphone recording or audio or video file into editable text you can copy or export. On-device mode runs Whisper base in your browser."
+                questions={[
+                    {
+                        question: "Is my audio uploaded?",
+                        answer: "Not in On-device mode, which first downloads a model of about 80 MB. Live dictation sends audio to your browser's speech service: Google in Chrome, Apple in Safari.",
+                    },
+                    {
+                        question: "How do I get subtitles?",
+                        answer: "In On-device mode, transcribe a file or recording into an empty transcript, then press SRT. For video, the browser must be able to decode the audio track.",
+                    },
+                ]}
+            />
+        </>
+    );
 }

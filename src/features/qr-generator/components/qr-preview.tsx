@@ -1,15 +1,16 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useId, useRef } from 'react';
 import { QRConfig } from '../types';
 import { Button } from '@/components/ui/button';
 import { FileImage, FileCode, CheckCircle, XCircle, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
-import { QRCodeCanvas } from 'qrcode.react';
-import jsQR from 'jsqr';
+import { QRCodeSVG } from 'qrcode.react';
+import { QR_BYTE_CAPACITY, qrByteLength } from '../constants';
+import { useQrMatrix, useScannability } from '../hooks/use-qr-render';
 
 interface QrPreviewProps {
   config: QRConfig;
-  onDownload: (format: 'png' | 'svg' | 'pdf', elementId: string) => void;
+  onDownload: (format: 'png' | 'svg', elementId: string) => void;
 }
 
 // FrameLayer component moved outside to avoid "creating components during render" error
@@ -24,8 +25,8 @@ function FrameLayer({ config, SIZE }: { config: QRConfig; SIZE: number }) {
       <g>
         <rect x="10" y="10" width={SIZE - 20} height={SIZE - 20} rx="24" ry="24" fill="none" stroke={color} strokeWidth="8" />
         <rect x={CENTER - 80} y={SIZE - 55} width="160" height="40" rx="8" fill="white" stroke={color} strokeWidth="2" />
-        <text x={CENTER} y={SIZE - 28} textAnchor="middle" fill={color} fontSize="18" fontWeight="bold" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>
-          {text}
+        <text x={CENTER} y={SIZE - 28} textAnchor="middle" fill={color} fontSize="18" fontWeight="bold" letterSpacing="1">
+          {text.toUpperCase()}
         </text>
       </g>
     );
@@ -36,8 +37,8 @@ function FrameLayer({ config, SIZE }: { config: QRConfig; SIZE: number }) {
       <g>
         <rect x="0" y="0" width={SIZE} height={SIZE} rx="40" ry="40" fill={color} fillOpacity="0.08" />
         <rect x={CENTER - 90} y="15" width="180" height="40" rx="20" fill={color} />
-        <text x={CENTER} y="41" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="black" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>
-          {text}
+        <text x={CENTER} y="41" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="900" letterSpacing="1">
+          {text.toUpperCase()}
         </text>
       </g>
     );
@@ -46,10 +47,10 @@ function FrameLayer({ config, SIZE }: { config: QRConfig; SIZE: number }) {
   if (style === 'badge') {
     return (
       <g>
-        <rect x="0" y="0" width={SIZE} height={SIZE} rx="20" ry="20" fill="white" stroke="var(--color-gray-200)" strokeWidth="2" />
+        <rect x="0" y="0" width={SIZE} height={SIZE} rx="20" ry="20" fill="white" stroke="#e5e7eb" strokeWidth="2" />
         <path d={`M 0 20 A 20 20 0 0 1 20 0 L ${SIZE - 20} 0 A 20 20 0 0 1 ${SIZE} 20 L ${SIZE} 60 L 0 60 Z`} fill={color} />
-        <text x={CENTER} y="38" textAnchor="middle" fill="#ffffff" fontSize="20" fontWeight="bold" style={{ textTransform: 'uppercase', letterSpacing: '3px' }}>
-          {text}
+        <text x={CENTER} y="38" textAnchor="middle" fill="#ffffff" fontSize="20" fontWeight="bold" letterSpacing="3">
+          {text.toUpperCase()}
         </text>
         <rect x="20" y="80" width={SIZE - 40} height={SIZE - 100} rx="12" fill={color} fillOpacity="0.03" />
       </g>
@@ -60,117 +61,20 @@ function FrameLayer({ config, SIZE }: { config: QRConfig; SIZE: number }) {
 }
 
 export function QrPreview({ config, onDownload }: QrPreviewProps) {
-  // Use state lazy initializer for stable ID, which is pure
-  const [gradientId] = useState(() => `qr-gradient-${Math.random().toString(36).substring(2, 11)}`);
+  const baseId = `qr-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`;
+  const gradientId = `${baseId}-gradient`;
+  const logoClipId = `${baseId}-logo-clip`;
   const svgId = 'qr-preview-svg';
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [matrix, setMatrix] = useState<boolean[][]>([]);
-  const [isScannable, setIsScannable] = useState<boolean | null>(null);
-  const [isValidating, setIsValidating] = useState(false);
+  const svgRef = useRef<SVGSVGElement>(null);
 
-  // Memoized function to extract matrix from canvas
-  const extractMatrix = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+  const byteLength = qrByteLength(config.value);
+  const capacity = QR_BYTE_CAPACITY[config.level];
+  const hasValue = config.value.trim().length > 0;
+  const tooLong = byteLength > capacity;
+  const canRender = hasValue && !tooLong;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const size = canvas.width;
-    const imageData = ctx.getImageData(0, 0, size, size).data;
-
-    // 1. Find the first black pixel (start of top-left finder pattern)
-    let firstBlack = -1;
-    for (let i = 0; i < imageData.length; i += 4) {
-      if (imageData[i] < 128) {
-        firstBlack = i / 4;
-        break;
-      }
-    }
-
-    if (firstBlack === -1) return;
-
-    const startX = firstBlack % size;
-    const startY = Math.floor(firstBlack / size);
-
-    // 2. Measure the finder pattern (7 modules wide)
-    let finderWidth = 0;
-    for (let i = startX; i < size; i++) {
-      const idx = (startY * size + i) * 4;
-      if (imageData[idx] < 128) finderWidth++;
-      else break;
-    }
-
-    // 3. Precise module size
-    const modSize = finderWidth / 7;
-    const modulesCount = Math.round((size - startX * 2) / modSize);
-
-    const newMatrix: boolean[][] = [];
-    for (let r = 0; r < modulesCount; r++) {
-      const row: boolean[] = [];
-      for (let c = 0; c < modulesCount; c++) {
-        // Sample the center of the module
-        const x = Math.floor(startX + (c + 0.5) * modSize);
-        const y = Math.floor(startY + (r + 0.5) * modSize);
-        const idx = (y * size + x) * 4;
-        row.push(imageData[idx] < 128);
-      }
-      newMatrix.push(row);
-    }
-    return newMatrix;
-  }, []);
-
-  // Capture the matrix from a hidden canvas
-  useEffect(() => {
-    // Use requestAnimationFrame to defer state update
-    const rafId = requestAnimationFrame(() => {
-      const newMatrix = extractMatrix();
-      if (newMatrix) {
-        setMatrix(newMatrix);
-      }
-    });
-    return () => cancelAnimationFrame(rafId);
-  }, [config.value, config.level, extractMatrix]);
-
-  // Scannability Check
-  useEffect(() => {
-    const svg = document.getElementById(svgId) as SVGSVGElement | null;
-    if (!svg) return;
-
-    // Use requestAnimationFrame to defer state update and satisfy linter
-    const rafId = requestAnimationFrame(() => setIsValidating(true));
-    const timeoutId = setTimeout(() => {
-      const svgData = new XMLSerializer().serializeToString(svg);
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-
-      const svgSize = 350; // Match SIZE
-      canvas.width = svgSize;
-      canvas.height = svgSize;
-
-      img.onload = () => {
-        if (!ctx) return;
-        ctx.fillStyle = config.bgColor;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0);
-
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = jsQR(imageData.data, imageData.width, imageData.height);
-
-        setIsScannable(!!code);
-        setIsValidating(false);
-      };
-
-      const base64 = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgData)))}`;
-      img.src = base64;
-    }, 500); // 500ms debounce
-
-    return () => {
-      clearTimeout(timeoutId);
-      cancelAnimationFrame(rafId);
-    };
-  }, [config, svgId]);
+  const { sourceRef, matrix } = useQrMatrix(config.value, config.level);
+  const scanStatus = useScannability(svgRef, config.bgColor, canRender && matrix.length > 0, config, matrix);
 
   // Fixed canvas size for display
   const SIZE = 350;
@@ -178,7 +82,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
   const OFFSET = (SIZE - QR_SIZE) / 2;
 
   const renderDots = () => {
-    if (matrix.length === 0) return null;
+    if (!canRender || matrix.length === 0) return null;
 
     const moduleCount = matrix.length;
     const mSize = QR_SIZE / moduleCount;
@@ -198,7 +102,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
     // Helper to check if a module is masked by the logo
     const isMaskedByLogo = (r: number, c: number) => {
       if (!config.imageSettings?.excavate) return false;
-      const logoSize = config.imageSettings.width;
+      const logoSize = config.imageSettings.width + 2 * (config.imageSettings.borderSize ?? 0);
       const logoModules = (logoSize / QR_SIZE) * moduleCount;
       const center = moduleCount / 2;
       const half = logoModules / 2 + 0.5;
@@ -226,7 +130,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
   };
 
   const renderCorners = () => {
-    if (matrix.length === 0) return null;
+    if (!canRender || matrix.length === 0) return null;
     const moduleCount = matrix.length;
     const mSize = QR_SIZE / moduleCount;
     const corners: React.ReactNode[] = [];
@@ -273,7 +177,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
   };
 
   const renderLogo = () => {
-    if (!config.imageSettings?.src) return null;
+    if (!canRender || !config.imageSettings?.src) return null;
     const { src, width, opacity, borderRadius, borderSize, borderColor } = config.imageSettings;
     const size = width;
     const x = (QR_SIZE - size) / 2;
@@ -281,7 +185,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
 
     return (
       <g transform={`translate(${x}, ${y})`}>
-        {borderSize && borderSize > 0 && (
+        {borderSize !== undefined && borderSize > 0 && (
           <rect
             x={-borderSize}
             y={-borderSize}
@@ -292,7 +196,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
           />
         )}
         <defs>
-          <clipPath id="logo-clip">
+          <clipPath id={logoClipId}>
             <rect x="0" y="0" width={size} height={size} rx={borderRadius || 0} />
           </clipPath>
         </defs>
@@ -301,53 +205,69 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
           width={size}
           height={size}
           opacity={opacity ?? 1}
-          clipPath="url(#logo-clip)"
+          clipPath={`url(#${logoClipId})`}
         />
       </g>
     );
   };
 
-  return (
-    <div className="flex flex-col items-center justify-center space-y-6 rounded-xl border border-gray-200 bg-gray-50/50 p-8 shadow-sm">
+  // Without a frame, "no margin" crops the export to the code itself.
+  const cropToCode = !config.includeMargin && (!config.frame || config.frame.style === 'none');
+  const viewBox = cropToCode ? `${OFFSET} ${OFFSET} ${QR_SIZE} ${QR_SIZE}` : `0 0 ${SIZE} ${SIZE}`;
 
-      {/* Hidden QRCodeCanvas to extract matrix */}
-      <div className="hidden">
-        <QRCodeCanvas
-          ref={canvasRef}
-          value={config.value || 'https://xenkio.com'}
-          size={128} // Use fixed small size for matrix extraction
+  return (
+    <div className="flex flex-col items-center justify-center gap-6">
+
+      {/* Hidden source SVG; its module matrix drives the styled render below */}
+      {canRender && (
+        <QRCodeSVG
+          ref={sourceRef}
+          value={config.value}
           level={config.level}
           marginSize={0}
+          className="hidden"
+          aria-hidden="true"
         />
-      </div>
+      )}
 
-      <div className="relative flex items-center justify-center bg-white p-4 rounded-xl shadow-sm overflow-hidden">
+      <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-washi p-4 pt-10 [&>svg]:h-auto [&>svg]:max-w-full">
         {/* Scannability Status Badge */}
-        <div className="absolute top-2 right-2 z-10">
-          {isValidating ? (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-500 text-[10px] font-bold uppercase tracking-wider animate-pulse">
+        <div className="absolute top-2 right-2 z-10" aria-live="polite">
+          {scanStatus === 'checking' ? (
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
               <SpinnerGap className="w-3 h-3 animate-spin" />
               Validating...
             </div>
-          ) : isScannable ? (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-50 text-green-600 text-[10px] font-bold uppercase tracking-wider border border-green-100 shadow-sm">
+          ) : scanStatus === 'ok' ? (
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
               <CheckCircle className="w-3 h-3"  weight="duotone"/>
-              Safe to Scan
+              Safe to scan
             </div>
-          ) : (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-red-50 text-red-600 text-[10px] font-bold uppercase tracking-wider border border-red-100 shadow-sm">
+          ) : scanStatus === 'fail' ? (
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
               <XCircle className="w-3 h-3"  weight="duotone"/>
               Unscannable
             </div>
-          )}
+          ) : null}
         </div>
 
+        {!canRender && (
+          <p role="alert" className="absolute inset-x-8 top-1/2 -translate-y-1/2 z-10 text-center text-sm font-medium text-gray-600">
+            {tooLong
+              ? `Content is too long: ${byteLength} of ${capacity} bytes allowed at this error correction level.`
+              : 'Enter content to generate a QR code'}
+          </p>
+        )}
+
         <svg
+          ref={svgRef}
           id={svgId}
           width={SIZE}
           height={SIZE}
-          viewBox={`0 0 ${SIZE} ${SIZE}`}
+          viewBox={viewBox}
           xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="QR code preview"
         >
           <defs>
             {config.gradient?.enabled && (
@@ -359,7 +279,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
           </defs>
 
           {/* Background */}
-          <rect x="0" y="0" width={SIZE} height={SIZE} fill={config.bgColor} rx="12" />
+          <rect x="0" y="0" width={SIZE} height={SIZE} fill={config.bgColor} rx={cropToCode ? 0 : 12} />
 
           {/* Frame Layer */}
           <FrameLayer config={config} SIZE={SIZE} />
@@ -377,11 +297,11 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
       </div>
 
       <div className="grid w-full grid-cols-2 gap-3 max-w-xs">
-        <Button onClick={() => onDownload('png', svgId)} className="w-full">
+        <Button onClick={() => onDownload('png', svgId)} className="w-full" disabled={!canRender}>
           <FileImage className="mr-2 h-4 w-4" />
           PNG
         </Button>
-        <Button onClick={() => onDownload('svg', svgId)} variant="outline" className="w-full">
+        <Button onClick={() => onDownload('svg', svgId)} variant="outline" className="w-full" disabled={!canRender}>
           <FileCode className="mr-2 h-4 w-4"  weight="duotone"/>
           SVG
         </Button>

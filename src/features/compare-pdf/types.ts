@@ -1,3 +1,5 @@
+import type { PDFPageProxy } from 'pdfjs-dist';
+
 export type CompareViewMode = 'ghost' | 'diff' | 'sidebyside';
 
 export type CompareStatus =
@@ -10,26 +12,26 @@ export type CompareStatus =
     | 'error';
 
 export interface PdfInfo {
-    file: File;
+    /** Fetched at load time; see loadPdfInfo. */
+    pages: PDFPageProxy[];
     numPages: number;
     name: string;
     size: number;
+    destroy: () => Promise<void>;
 }
 
 export interface RenderedPage {
-    pageNumber: number;
     imageData: ImageData;
     width: number;
     height: number;
-    dataUrl: string;
 }
 
 export interface PageDiffResult {
     pageNumber: number;
     diffPercentage: number;
-    diffCount: number;
-    totalPixels: number;
-    diffDataUrl: string;
+    /** Set when the other document has no page with this number. */
+    onlyIn: 'a' | 'b' | null;
+    diffUrl: string; // Blob URL
 }
 
 export interface CompareResult {

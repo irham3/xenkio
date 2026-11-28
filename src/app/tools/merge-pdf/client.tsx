@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, useCallback } from "react"
-import { useDropzone } from "react-dropzone"
-import { PDFDocument, PageSizes, degrees } from "pdf-lib"
-import { motion } from "framer-motion"
+import { useState, useCallback, useRef } from "react"
+import { useDropzone, FileRejection } from "react-dropzone"
+import { motion } from "motion/react"
 import { Trash, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,7 +10,8 @@ import {
   DndContext,
   closestCenter,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   DragEndEvent,
@@ -29,6 +29,8 @@ import { PdfUploader } from "@/features/merge-pdf/components/pdf-uploader"
 import { PdfCard } from "@/features/merge-pdf/components/pdf-card"
 import { SortablePdfCard } from "@/features/merge-pdf/components/sortable-pdf-card"
 import { MergeSettings } from "@/features/merge-pdf/components/merge-settings"
+import { mergePdfFiles } from "@/features/merge-pdf/lib/merge"
+import { describeLoadError, downloadBlob, formatSize, loadPdfDocument, pdfBlob } from "@/features/merge-pdf/lib/pdf-utils"
 
 
 export function MergePdfClient() {
@@ -40,35 +42,28 @@ export function MergePdfClient() {
   const [outputFilename, setOutputFilename] = useState("merged")
   const [activeId, setActiveId] = useState<string | null>(null)
   const [activeDragWidth, setActiveDragWidth] = useState<number | undefined>(undefined)
+  const [pendingLoads, setPendingLoads] = useState(0)
+  // Bumped by "Clear all" so files still being read are not added afterwards.
+  const listVersion = useRef(0)
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: {
         distance: 4,
       },
+    }),
+    // Press and hold, so a swipe still scrolls the page.
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   )
 
-  const loadPdfInfo = async (file: File): Promise<PdfFile> => {
-    const arrayBuffer = await file.arrayBuffer()
-    const pdfDoc = await PDFDocument.load(arrayBuffer)
-    return {
-      id: crypto.randomUUID(),
-      file,
-      name: file.name,
-      pageCount: pdfDoc.getPageCount(),
-      size: file.size,
-      arrayBuffer,
-      rotation: 0,
-    }
-  }
-
-  const updateThumbnail = useCallback((id: string, thumbnailUrl: string) => {
+  const updateThumbnail = useCallback((id: string, rotation: number, thumbnailUrl: string) => {
     setPdfFiles(prev => prev.map(pdf =>
-      pdf.id === id ? { ...pdf, thumbnailUrl } : pdf
+      pdf.id === id && pdf.rotation === rotation ? { ...pdf, thumbnailUrl } : pdf
     ))
   }, [])
 
@@ -82,27 +77,28 @@ export function MergePdfClient() {
     ))
   }, [])
 
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+  const onDrop = useCallback(async (acceptedFiles: File[], rejections: FileRejection[]) => {
+    const failures = rejections.map(({ file }) => `${file.name} (not a PDF)`)
+    const version = listVersion.current
     setError(null)
-    const validPdfs: PdfFile[] = []
-    const failedFiles: string[] = []
+    setPendingLoads((count) => count + 1)
 
+    const loaded: PdfFile[] = []
     for (const file of acceptedFiles) {
       try {
-        const pdfInfo = await loadPdfInfo(file)
-        validPdfs.push(pdfInfo)
-      } catch {
-        failedFiles.push(file.name)
+        const pdf = await loadPdfDocument(await file.arrayBuffer())
+        const pageCount = pdf.getPageCount()
+        if (pageCount === 0) throw new Error("PDF has no pages")
+        loaded.push({ id: crypto.randomUUID(), file, name: file.name, pageCount, size: file.size, rotation: 0 })
+      } catch (error) {
+        failures.push(`${file.name} (${describeLoadError(error)})`)
       }
     }
 
-    if (failedFiles.length > 0) {
-      setError(`Failed to load: ${failedFiles.join(", ")}`)
-    }
-
-    if (validPdfs.length > 0) {
-      setPdfFiles((prev) => [...prev, ...validPdfs])
-    }
+    setPendingLoads((count) => count - 1)
+    if (version !== listVersion.current) return
+    if (failures.length > 0) setError(`Failed to load: ${failures.join(", ")}`)
+    if (loaded.length > 0) setPdfFiles((prev) => [...prev, ...loaded])
   }, [])
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
@@ -111,24 +107,25 @@ export function MergePdfClient() {
       "application/pdf": [".pdf"],
     },
     noClick: pdfFiles.length > 0,
+    noKeyboard: pdfFiles.length > 0,
   })
 
   const removePdf = (id: string) => {
     setPdfFiles((prev) => prev.filter((pdf) => pdf.id !== id))
+    setError(null)
   }
 
   const clearAll = () => {
+    listVersion.current += 1
     setPdfFiles([])
     setError(null)
   }
 
   const handleDragStart = (event: DragStartEvent) => {
-    const elem = document.getElementById(event.active.id as string)
-    if (elem) {
-      const { width } = elem.getBoundingClientRect()
-      setActiveDragWidth(width)
-    }
-    setActiveId(event.active.id as string)
+    const { activatorEvent } = event
+    const card = activatorEvent.target instanceof Element ? activatorEvent.target.closest("[aria-roledescription]") : null
+    setActiveDragWidth(card?.getBoundingClientRect().width)
+    setActiveId(String(event.active.id))
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -145,88 +142,21 @@ export function MergePdfClient() {
     setActiveDragWidth(undefined)
   }
 
-  const getPageSize = (size: StandardPageSize): [number, number] => {
-    switch (size) {
-      case "A4":
-        return PageSizes.A4
-      case "LETTER":
-        return PageSizes.Letter
-      case "LEGAL":
-        return PageSizes.Legal
-      default:
-        return PageSizes.A4
-    }
-  }
-
   const mergePdfs = async () => {
     if (pdfFiles.length === 0) return
     setIsProcessing(true)
     setError(null)
 
     try {
-      const mergedPdf = await PDFDocument.create()
-      const targetPageSize = getPageSize(standardSize)
-
-      for (const pdfFile of pdfFiles) {
-        const pdfDoc = await PDFDocument.load(pdfFile.arrayBuffer)
-        const copiedPages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())
-
-        for (const page of copiedPages) {
-          if (pdfFile.rotation !== 0) {
-            page.setRotation(degrees(pdfFile.rotation))
-          }
-
-          if (pageMode === "standard") {
-            const [targetWidth, targetHeight] = targetPageSize
-            const { width: originalWidth, height: originalHeight } = page.getSize()
-
-            const scaleX = targetWidth / originalWidth
-            const scaleY = targetHeight / originalHeight
-            const scale = Math.min(scaleX, scaleY)
-
-            const newPage = mergedPdf.addPage(targetPageSize)
-            const embeddedPage = await mergedPdf.embedPage(page)
-
-            const scaledWidth = originalWidth * scale
-            const scaledHeight = originalHeight * scale
-            const xOffset = (targetWidth - scaledWidth) / 2
-            const yOffset = (targetHeight - scaledHeight) / 2
-
-            newPage.drawPage(embeddedPage, {
-              x: xOffset,
-              y: yOffset,
-              width: scaledWidth,
-              height: scaledHeight,
-            })
-          } else {
-            mergedPdf.addPage(page)
-          }
-        }
-      }
-
-      const pdfBytes = await mergedPdf.save()
-      const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = url
-      link.download = `${outputFilename || "merged"}.pdf`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
-    } catch {
-      setError("Failed to merge PDFs. Please check if all files are valid.")
+      const bytes = await mergePdfFiles(pdfFiles, pageMode, standardSize)
+      const baseName = outputFilename.trim().replace(/\.pdf$/i, "") || "merged"
+      downloadBlob(pdfBlob(bytes), `${baseName}.pdf`)
+    } catch (error) {
+      console.error("Merge failed:", error)
+      setError(error instanceof Error ? error.message : "Failed to merge PDFs.")
     } finally {
       setIsProcessing(false)
     }
-  }
-
-  const formatSize = (bytes: number) => {
-    if (bytes === 0) return "0 B"
-    const k = 1024
-    const sizes = ["B", "KB", "MB", "GB"]
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i]
   }
 
   const totalPages = pdfFiles.reduce((sum, pdf) => sum + pdf.pageCount, 0)
@@ -235,11 +165,17 @@ export function MergePdfClient() {
 
   if (pdfFiles.length === 0) {
     return (
-      <PdfUploader
-        isDragActive={isDragActive}
-        getRootProps={getRootProps}
-        getInputProps={getInputProps}
-      />
+      <div className="space-y-3">
+        <PdfUploader
+          isDragActive={isDragActive}
+          getRootProps={getRootProps}
+          getInputProps={getInputProps}
+        />
+        <p role="status" className="text-center text-sm text-gray-600">
+          {pendingLoads > 0 ? "Reading files..." : ""}
+        </p>
+        {error && <p role="alert" className="text-center text-sm text-error-600">{error}</p>}
+      </div>
     )
   }
 
@@ -250,22 +186,22 @@ export function MergePdfClient() {
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="w-full max-w-6xl mx-auto space-y-6">
+      <div className="w-full space-y-4">
         {/* Top Bar Info */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <span className="font-medium">{pdfFiles.length}</span>
               <span>file{pdfFiles.length !== 1 ? "s" : ""}</span>
-              <span className="text-gray-300">•</span>
+              <span aria-hidden="true" className="text-gray-300">/</span>
               <span className="font-medium">{totalPages}</span>
               <span>page{totalPages !== 1 ? "s" : ""}</span>
-              <span className="text-gray-300">•</span>
-              <span className="font-medium">{formatSize(totalSize)}</span>
+              <span aria-hidden="true" className="text-gray-300">/</span>
+              <span className="font-mono">{formatSize(totalSize)}</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={clearAll} className="text-gray-500 hover:text-red-600 cursor-pointer">
+            <Button variant="ghost" size="sm" onClick={clearAll} className="h-11 text-gray-600 hover:text-error-600">
               <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
               Clear all
             </Button>
@@ -276,8 +212,8 @@ export function MergePdfClient() {
           <div
             {...getRootProps()}
             className={cn(
-              "lg:col-span-3 min-h-100 rounded-2xl border-2 border-dashed p-6 transition-colors relative",
-              isDragActive ? "border-primary-500 bg-primary-50/50" : "border-transparent bg-gray-50/50"
+              "relative min-h-100 rounded-3xl border-2 border-dashed p-4 transition-colors sm:p-6 lg:col-span-3",
+              isDragActive ? "border-primary bg-primary-50" : "border-gray-300"
             )}
           >
             <input {...getInputProps()} />
@@ -296,15 +232,14 @@ export function MergePdfClient() {
                 ))}
 
                 {/* Add More Card */}
-                <motion.div
-                  className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] bg-white/60 rounded-xl border-2 border-dashed border-gray-200 p-4 cursor-pointer hover:border-primary-300 hover:bg-primary-50/30 transition-all duration-200 flex flex-col items-center justify-center text-center min-h-50"
+                <motion.button
+                  type="button"
+                  className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] dropzone p-4 cursor-pointer flex flex-col items-center justify-center text-center min-h-50"
                   onClick={open}
                 >
-                  <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                    <Plus className="w-6 h-6 text-gray-400"  weight="duotone"/>
-                  </div>
-                  <p className="text-sm text-gray-500 font-medium">Add PDF</p>
-                </motion.div>
+                  <Plus className="mb-2 size-7 text-primary" weight="duotone"/>
+                  <span className="text-sm font-medium text-ink">Add PDF</span>
+                </motion.button>
               </div>
             </SortableContext>
 
@@ -323,7 +258,7 @@ export function MergePdfClient() {
 
             {isDragActive && (
               <div className="absolute inset-0 flex items-center justify-center bg-primary-50/90 rounded-2xl z-20">
-                <p className="text-lg font-medium text-primary-600">Drop PDFs here to add</p>
+                <p className="text-lg font-semibold text-primary">Drop PDFs here to add</p>
               </div>
             )}
           </div>
@@ -339,6 +274,7 @@ export function MergePdfClient() {
               error={error}
               pdfFilesCount={pdfFiles.length}
               isProcessing={isProcessing}
+              isLoading={pendingLoads > 0}
               onMerge={mergePdfs}
             />
           </div>

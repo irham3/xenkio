@@ -2,16 +2,22 @@ export type TimerMode = 'countdown' | 'deadline';
 
 export interface TimerConfig {
     mode: TimerMode;
-    duration: number; // in seconds, for countdown mode
-    deadline: string; // ISO string or time string, for deadline mode
+    duration: number; // seconds, countdown mode
+    deadline: string; // local `YYYY-MM-DDTHH:mm`, deadline mode
     label: string;
-    autoStart: boolean;
     soundEnabled: boolean;
 }
 
-export interface TimerState {
-    remainingTime: number; // in seconds
-    isActive: boolean;
-    isPaused: boolean;
-    initialDuration: number;
+export type TimerStatus = 'idle' | 'running' | 'paused' | 'done';
+
+export interface TimerSession {
+    status: TimerStatus;
+    endAt: number | null; // epoch ms while running
+    remainingMs: number; // frozen value while paused or done
+    totalMs: number;
+}
+
+export interface TimerData {
+    config: TimerConfig;
+    session: TimerSession;
 }

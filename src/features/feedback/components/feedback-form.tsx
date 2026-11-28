@@ -54,7 +54,7 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
                     type="email"
                     placeholder="your@email.com"
                     disabled={isPending}
-                    className="bg-muted/50 border-transparent focus-visible:bg-background transition-all duration-200 rounded-md"
+                    className="rounded-xl"
                 />
                 {state.errors?.email && (
                     <p className="text-xs font-medium text-destructive mt-1 animate-in slide-in-from-top-1">{state.errors.email[0]}</p>
@@ -64,13 +64,13 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
             <div className="space-y-2">
                 <div className="flex justify-between items-center">
                     <Label htmlFor="feedback" className="text-sm font-medium text-foreground/80">Your feedback</Label>
-                    <span className="text-[10px] text-muted-foreground/60 uppercase font-medium tracking-wider">Max 2000 chars</span>
+                    <span className="text-xs text-gray-600">Max 2000 characters</span>
                 </div>
                 <Textarea
                     id="feedback"
                     name="feedback"
                     placeholder="Tell us what you think..."
-                    className="min-h-30 bg-muted/50 border-transparent focus-visible:bg-background transition-all duration-200 resize-none rounded-md"
+                    className="min-h-30 resize-none rounded-xl"
                     required
                     disabled={isPending}
                     maxLength={2000}
@@ -84,7 +84,7 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
                 <Button
                     type="submit"
                     disabled={isPending}
-                    className="w-full shadow-sm transition-all duration-300 rounded-md"
+                    className="w-full"
                 >
                     {isPending ? (
                         <>

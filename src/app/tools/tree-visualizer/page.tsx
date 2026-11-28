@@ -1,14 +1,15 @@
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { notFound } from 'next/navigation';
 import TreeVisualizerClient from './client';
 
 const slug = 'tree-visualizer';
 
 export const metadata: Metadata = {
-    title: 'Tree Visualizer - Xenkio',
+    title: 'Binary Tree and BST Visualizer',
     description:
-        'Online interactive Tree Visualizer: build binary trees from arrays, visualize BST insertions, and watch step-by-step traversal animations (inorder, preorder, postorder, BFS).',
+        'Build binary trees from arrays, insert into a binary search tree and watch inorder, preorder, postorder and breadth-first traversals.',
     keywords: [
         'tree visualizer',
         'binary tree visualizer',
@@ -20,21 +21,6 @@ export const metadata: Metadata = {
         'level order traversal',
         'binary search tree'
     ],
-    openGraph: {
-        title: 'Tree Visualizer | Xenkio',
-        description:
-            'Interactive Tree Visualizer for binary trees and BSTs with traversal animations.',
-        type: 'website',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function TreeVisualizerPage() {
@@ -62,27 +48,35 @@ export default function TreeVisualizerPage() {
             'Preorder Traversal Animation',
             'Postorder Traversal Animation',
             'Breadth-First Search (BFS) Animation',
-            'Export Tree as SVG'
+            'Export Tree as SVG or PNG'
         ],
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-7xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-            <div className="text-center mb-12">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Tree Visualizer
-                </h1>
-                <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                    Build and animate binary trees instantly. See how data structures work with interactive step-by-step traversal visualizations. No account required.
-                </p>
+
+                <TreeVisualizerClient />
             </div>
-
-            <TreeVisualizerClient />
-        </div>
+            <ToolGuide
+                title="What does the Tree Visualizer show?"
+                summary="Tree Visualizer draws binary trees from a level-order array or binary search tree insertions, animates pre-order, in-order, post-order and level-order traversals, and exports SVG or PNG."
+                questions={[
+                    {
+                        question: "What array format does it accept?",
+                        answer: "Comma separated numbers in level order, null for a missing child, brackets optional. Values under a null parent are errors; the maximum is 255 nodes.",
+                    },
+                    {
+                        question: "How are search tree duplicates treated?",
+                        answer: "They are ignored. Switching to search tree mode reinserts the values on screen, which removes duplicates and may change the tree's shape.",
+                    },
+                ]}
+            />
+        </>
     );
 }

@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { CodeFile, FileType, HtmlViewerState, PreviewLayout, ViewMode } from '../types';
+import { buildMultiFileDoc, restoreState } from '../lib/preview-document';
 
 const STORAGE_KEY = 'html-viewer-state';
 
@@ -75,76 +76,57 @@ const DEFAULT_STATE: HtmlViewerState = {
     autoRefresh: true,
 };
 
-function buildMultiFileDoc(files: CodeFile[]): string {
-    const htmlFile = files.find((f) => f.type === 'html');
-    const cssFiles = files.filter((f) => f.type === 'css');
-    const jsFiles = files.filter((f) => f.type === 'js');
-
-    const cssBlock = cssFiles.length
-        ? `<style>\n${cssFiles.map((f) => `/* ${f.name} */\n${f.content}`).join('\n\n')}\n</style>`
-        : '';
-
-    const jsBlock = jsFiles.length
-        ? `<script>\n${jsFiles.map((f) => `// ${f.name}\n${f.content}`).join('\n\n')}\n</script>`
-        : '';
-
-    return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n${cssBlock}\n</head>\n<body>\n${htmlFile?.content ?? ''}\n${jsBlock}\n</body>\n</html>`;
-}
-
 export function useHtmlViewer() {
     const [state, setState] = useState<HtmlViewerState>(DEFAULT_STATE);
-    const [previewDoc, setPreviewDoc] = useState<string>('');
+    // Set once saved work has been read, so the defaults never overwrite it.
+    const [loaded, setLoaded] = useState(false);
+    const [preview, setPreview] = useState({ doc: '', version: 0 });
     const [renamingFileId, setRenamingFileId] = useState<string | null>(null);
-    const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const previewBuiltRef = useRef(false);
 
     // Load from localStorage on mount
     useEffect(() => {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const parsed = JSON.parse(saved) as Partial<HtmlViewerState>;
-                setState((prev) => ({ ...prev, ...parsed }));
+        const timer = setTimeout(() => {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) setState(restoreState(JSON.parse(saved), DEFAULT_STATE));
+            } catch {
+                // Unavailable or corrupt storage: keep the defaults.
             }
-        } catch {
-            // ignore
-        }
+            setLoaded(true);
+        });
+        return () => clearTimeout(timer);
     }, []);
 
     // Persist state to localStorage whenever it changes
     useEffect(() => {
+        if (!loaded) return;
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch {
-            // ignore
+            // Storage full or blocked: editing keeps working without persistence.
         }
-    }, [state]);
+    }, [state, loaded]);
 
-    const buildPreview = useCallback((s: HtmlViewerState) => {
-        const doc = s.viewMode === 'single' ? s.singleFileContent : buildMultiFileDoc(s.files);
-        setPreviewDoc(doc);
-    }, []);
+    const source = useMemo(
+        () => (state.viewMode === 'single' ? state.singleFileContent : buildMultiFileDoc(state.files)),
+        [state.viewMode, state.singleFileContent, state.files],
+    );
 
-    // Auto-refresh with debounce
+    // Debounced live preview; in manual mode only the first render is automatic.
     useEffect(() => {
-        if (!state.autoRefresh) return;
-        if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
-        refreshTimerRef.current = setTimeout(() => {
-            buildPreview(state);
+        if (!loaded || (!state.autoRefresh && previewBuiltRef.current)) return;
+        const timer = setTimeout(() => {
+            previewBuiltRef.current = true;
+            setPreview((prev) => ({ ...prev, doc: source }));
         }, 300);
-        return () => {
-            if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
-        };
-    }, [state, buildPreview]);
+        return () => clearTimeout(timer);
+    }, [source, state.autoRefresh, loaded]);
 
-    // Initial preview render (even when autoRefresh is off)
-    useEffect(() => {
-        buildPreview(state);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
+    // Bumping the version reloads the frame even when the code is unchanged.
     const manualRefresh = useCallback(() => {
-        buildPreview(state);
-    }, [state, buildPreview]);
+        setPreview((prev) => ({ doc: source, version: prev.version + 1 }));
+    }, [source]);
 
     const setViewMode = useCallback((viewMode: ViewMode) => {
         setState((prev) => ({ ...prev, viewMode }));
@@ -227,7 +209,8 @@ export function useHtmlViewer() {
 
     return {
         state,
-        previewDoc,
+        preview,
+        source,
         activeFile,
         renamingFileId,
         setRenamingFileId,

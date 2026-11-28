@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { MagnifyingGlass, X, ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { useRouter } from 'next/navigation';
 import { TOOLS } from '@/data/tools';
 import { cn } from '@/lib/utils';
-import { IconRenderer } from '../ui/icon-renderer';
+import { ToolIcon } from '@/components/icons/ki';
+import { toolSlug } from '@/lib/tool-slug';
 import type Fuse from 'fuse.js';
 
 interface SearchModalProps {
@@ -114,7 +115,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={onClose}
-                className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50"
+                className="fixed inset-0 bg-black/40 z-50"
             />
 
             {/* Modal */}
@@ -157,13 +158,16 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                         {results.length > 0 ? (
                             <div className="space-y-1">
                                 {query.trim() === '' && (
-                                    <div className="px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                        Popular Tools
+                                    <div className="px-3 py-2 text-sm font-semibold text-gray-600">
+                                        Popular tools
                                     </div>
                                 )}
                                 {results.map((tool, index) => (
-                                    <button
+                                    <motion.button
                                         key={tool.id}
+                                        initial={{ opacity: 0, x: -14 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{ delay: index * 0.035, duration: 0.2 }}
                                         onClick={() => handleSelect(tool)}
                                         onMouseEnter={() => setSelectedIndex(index)}
                                         aria-disabled={tool.isComingSoon}
@@ -173,12 +177,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                             selectedIndex === index && !tool.isComingSoon ? "bg-primary-50" : !tool.isComingSoon && "hover:bg-gray-50"
                                         )}
                                     >
-                                        <div className={cn(
-                                            "flex items-center justify-center w-8 h-8 rounded-lg shrink-0",
-                                            selectedIndex === index ? "bg-primary-100 text-primary-600" : "bg-gray-100 text-gray-500"
-                                        )}>
-                                            <IconRenderer name={tool.icon} className="w-4 h-4" />
-                                        </div>
+                                        <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={36} />
                                         <div className="flex-1 min-w-0">
                                             <div className={cn(
                                                 "font-medium truncate",
@@ -194,13 +193,13 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                             </div>
                                         </div>
                                         {tool.isComingSoon ? (
-                                            <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase text-gray-500 bg-gray-100 rounded border border-gray-200">
+                                            <span className="px-1.5 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded border border-gray-200">
                                                 Soon
                                             </span>
                                         ) : selectedIndex === index && (
                                             <ArrowRight className="w-4 h-4 text-primary-500"  weight="duotone"/>
                                         )}
-                                    </button>
+                                    </motion.button>
                                 ))}
                             </div>
                         ) : (

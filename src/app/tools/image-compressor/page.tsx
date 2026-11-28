@@ -2,32 +2,11 @@
 
 import { ImageCompressorClient } from "./client"
 import { Metadata } from "next"
+import { ToolGuide } from "@/components/tools/tool-guide"
 
 export const metadata: Metadata = {
-  title: "Image Compressor | Xenkio Tools",
-  description: "Compress your images securely in the browser. Reduce file size without losing quality for better web performance and SEO.",
-
-  openGraph: {
-    title: 'Image Compressor | Xenkio Tools',
-    description: 'Compress your images securely in the browser. Reduce file size without losing quality for better web performance and SEO.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Image Compressor | Xenkio Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Image Compressor | Xenkio Tools',
-    description: 'Compress your images securely in the browser. Reduce file size without losing quality for better web performance and SEO.',
-    images: ['/og-image.jpg'],
-  },
-
+  title: "Image Compressor",
+  description: "Compress JPG, PNG and WebP images in your browser with quality and size controls, then download them individually or as a ZIP.",
 }
 
 export default function ImageCompressorPage() {
@@ -42,22 +21,38 @@ export default function ImageCompressorPage() {
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Compress your images securely in the browser. Reduce file size without losing quality for better web performance and SEO.",
+    "description": "Compress JPG, PNG and WebP images in your browser with quality and size controls, then download them individually or as a ZIP.",
     "featureList": [
       "Compress JPG/PNG/WebP",
-      "Reduce file size up to 80%",
+      "Adjustable quality and maximum side length",
       "Batch processing",
-      "Client-side only"
+      "Images processed in the browser"
     ]
   };
 
   return (
-    <div className="container mx-auto py-12 px-4">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <ImageCompressorClient />
-    </div>
+    <>
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+          <ImageCompressorClient />
+        </div>
+        <ToolGuide
+            title="How does the Image Compressor shrink files?"
+            summary="Image Compressor re-encodes JPG, PNG or WebP images in your browser at your chosen quality and maximum side length, returning files in the same format, singly or as a ZIP."
+            questions={[
+                {
+                    question: 'Will compression lower the image quality?',
+                    answer: 'It can. Quality runs 10 to 100 percent, default 80. JPG and WebP are lossy, PNG colors may be reduced, and sides over the maximum (default 1920 px) are scaled down.',
+                },
+                {
+                    question: 'Why does a file say Already optimal?',
+                    answer: 'The re-encoded version was not smaller, so you download your original, with dimensions and quality unchanged even if you set a smaller maximum size.',
+                },
+            ]}
+        />
+    </>
   )
 }

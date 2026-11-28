@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Copy, Trash, Check } from '@phosphor-icons/react/dist/ssr';
 import { toast } from "sonner";
@@ -32,13 +31,12 @@ export function TextInput({ value, onChange, disabled }: TextInputProps) {
     };
 
     return (
-        <div className="space-y-4 w-full bg-card p-4 rounded-xl shadow-sm border">
-            <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">Text</h3>
+        <div className="panel flex w-full flex-1 flex-col gap-4 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold text-ink">Text</h2>
                 <div className="flex gap-2">
                     <Button
                         variant="outline"
-                        size="sm"
                         onClick={handleCopy}
                         disabled={!value}
                     >
@@ -51,10 +49,9 @@ export function TextInput({ value, onChange, disabled }: TextInputProps) {
                     </Button>
                     <Button
                         variant="ghost"
-                        size="sm"
                         onClick={handleClear}
                         disabled={!value}
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="text-error-600 hover:bg-error-50 hover:text-error-600"
                     >
                         <Trash className="h-4 w-4 mr-2"  weight="duotone"/>
                         Clear
@@ -62,15 +59,16 @@ export function TextInput({ value, onChange, disabled }: TextInputProps) {
                 </div>
             </div>
 
-            <Textarea
+            <textarea
+                aria-label="Text to speak"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="Type or paste your text here..."
-                className="min-h-[300px] text-lg leading-relaxed resize-none p-4 font-normal"
+                className="field min-h-[20rem] flex-1 resize-none text-base leading-relaxed disabled:bg-washi"
                 disabled={disabled}
             />
 
-            <div className="text-xs text-muted-foreground text-right">
+            <div className="text-right text-xs text-gray-600">
                 {value.length} characters | {value.split(/\s+/).filter(Boolean).length} words
             </div>
         </div>

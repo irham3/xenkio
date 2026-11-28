@@ -16,6 +16,12 @@ export const SQL_LANGUAGES: { id: SqlLanguage; label: string }[] = [
     { id: 'snowflake', label: 'Snowflake' },
     { id: 'spark', label: 'Spark SQL' },
     { id: 'trino', label: 'Trino / Presto' },
+    { id: 'clickhouse', label: 'ClickHouse' },
+    { id: 'duckdb', label: 'DuckDB' },
+    { id: 'tidb', label: 'TiDB' },
+    { id: 'singlestoredb', label: 'SingleStoreDB' },
+    { id: 'db2i', label: 'IBM DB2 for i' },
+    { id: 'n1ql', label: 'Couchbase N1QL' },
 ];
 
 export const KEYWORD_CASES: { id: KeywordCase; label: string }[] = [
@@ -26,13 +32,14 @@ export const KEYWORD_CASES: { id: KeywordCase; label: string }[] = [
 
 export const INDENT_STYLES: { id: IndentStyle; label: string }[] = [
     { id: 'standard', label: 'Standard' },
-    { id: 'tabularLeft', label: 'Tabular Left' },
-    { id: 'tabularRight', label: 'Tabular Right' },
+    { id: 'tabularLeft', label: 'Tabular left' },
+    { id: 'tabularRight', label: 'Tabular right' },
 ];
 
-export const TAB_WIDTHS: { id: number; label: string }[] = [
-    { id: 2, label: '2 Spaces' },
-    { id: 4, label: '4 Spaces' },
+export const INDENTATIONS: { id: string; label: string; tabWidth: number; useTabs: boolean }[] = [
+    { id: '2', label: '2 spaces', tabWidth: 2, useTabs: false },
+    { id: '4', label: '4 spaces', tabWidth: 4, useTabs: false },
+    { id: 'tab', label: 'Tabs', tabWidth: 4, useTabs: true },
 ];
 
 export const SAMPLE_SQL = `select u.id, u.name, u.email, o.order_id, o.total_amount, p.product_name

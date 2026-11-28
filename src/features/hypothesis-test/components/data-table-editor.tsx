@@ -4,16 +4,9 @@ import { useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Plus, Trash, X } from '@phosphor-icons/react/dist/ssr';
+import { splitCells } from '../lib/parse';
 
 // ── Types ──────────────────────────────────────────────────────────────────
-
-export type TableEditorVariant =
-    | 'single'          // one-sample-t, one-sample-z
-    | 'dual'            // two-sample-t, two-sample-z
-    | 'paired'          // paired-t, pearson-correlation
-    | 'observed-expected' // chi-square-goodness
-    | 'contingency'     // chi-square-independence
-    | 'anova';          // one-way-anova
 
 interface ColumnDef {
     label: string;
@@ -21,7 +14,6 @@ interface ColumnDef {
 }
 
 interface DataTableEditorProps {
-    variant: TableEditorVariant;
     columns: ColumnDef[];
     /** 2D array: rows x cols of string values */
     data: string[][];
@@ -32,10 +24,19 @@ interface DataTableEditorProps {
     minCols?: number;
 }
 
+const isNumberText = (value: string) => Number.isFinite(Number(value.replace(',', '.')));
+const isPartial = (value: string) => /^[+-]?\.?$|^[+-]?(\d+[.,]?\d*|\.\d+)e[+-]?$/i.test(value);
+
+function focusCell(row: number, col: number) {
+    // Deferred so that a row added by the same key press exists.
+    setTimeout(() => {
+        document.querySelector<HTMLInputElement>(`[data-cell="${row}-${col}"]`)?.focus();
+    }, 0);
+}
+
 // ── Component ──────────────────────────────────────────────────────────────
 
 export function DataTableEditor({
-    variant: _variant,
     columns,
     data,
     onChange,
@@ -43,21 +44,46 @@ export function DataTableEditor({
     minRows = 1,
     minCols = 2,
 }: DataTableEditorProps) {
-    void _variant;
     const numCols = columns.length;
     const numRows = data.length;
 
     // ── Cell update ──
     const updateCell = useCallback(
         (row: number, col: number, value: string) => {
-            // Allow empty, minus sign, decimal point, and numbers
-            if (value !== '' && value !== '-' && value !== '.' && value !== '-.' && isNaN(Number(value))) return;
+            // Allow empty, numbers (with . or , decimals) and numbers still being typed
+            if (!isNumberText(value) && !isPartial(value)) return;
             const next = data.map((r) => [...r]);
             next[row][col] = value;
             onChange(next);
         },
         [data, onChange],
     );
+
+    /** Spreads a pasted block over the grid; returns false for a single value. */
+    const pasteCells = (row: number, col: number, text: string) => {
+        if (isNumberText(text.trim())) return false;
+        let pasted: string[][];
+        try {
+            pasted = splitCells(text);
+        } catch {
+            return false;
+        }
+        if (numCols === 1) pasted = pasted.flat().map((value) => [value]);
+        if (pasted.length === 0) return false;
+
+        const pastedWidth = Math.max(...pasted.map((r) => r.length));
+        const width = allowAddColumns ? Math.max(numCols, col + pastedWidth) : numCols;
+        const height = Math.max(numRows, row + pasted.length);
+        onChange(
+            Array.from({ length: height }, (_, i) =>
+                Array.from(
+                    { length: width },
+                    (_, j) => pasted[i - row]?.[j - col] ?? data[i]?.[j] ?? '',
+                ),
+            ),
+        );
+        return true;
+    };
 
     // ── Row operations ──
     const addRow = useCallback(() => {
@@ -90,8 +116,7 @@ export function DataTableEditor({
 
     // ── Determine cell style based on validity ──
     const cellClass = (value: string) => {
-        if (value === '' || value === '-' || value === '.' || value === '-.') return '';
-        return isNaN(Number(value)) ? 'ring-2 ring-red-300 bg-red-50' : '';
+        return isNumberText(value) || isPartial(value) ? '' : 'ring-2 ring-red-300 bg-error-50';
     };
 
     // ── Keyboard navigation ──
@@ -102,37 +127,19 @@ export function DataTableEditor({
     ) => {
         if (e.key === 'Enter' || e.key === 'ArrowDown') {
             e.preventDefault();
-            if (row === numRows - 1) {
-                addRow();
-                // Focus will happen after render via autoFocus or effect
-                setTimeout(() => {
-                    const next = document.querySelector(
-                        `[data-cell="${row + 1}-${col}"]`,
-                    ) as HTMLInputElement;
-                    next?.focus();
-                }, 0);
-            } else {
-                const next = document.querySelector(
-                    `[data-cell="${row + 1}-${col}"]`,
-                ) as HTMLInputElement;
-                next?.focus();
-            }
+            if (row === numRows - 1) addRow();
+            focusCell(row + 1, col);
         } else if (e.key === 'ArrowUp' && row > 0) {
             e.preventDefault();
-            const prev = document.querySelector(
-                `[data-cell="${row - 1}-${col}"]`,
-            ) as HTMLInputElement;
-            prev?.focus();
-        } else if (e.key === 'Tab' && !e.shiftKey && col === numCols - 1 && row === numRows - 1) {
-            // Auto-add row when tabbing past last cell
+            focusCell(row - 1, col);
+        } else if (
+            e.key === 'Tab' && !e.shiftKey && col === numCols - 1 && row === numRows - 1 &&
+            data[row].some((v) => v !== '')
+        ) {
+            // Auto-add row when tabbing past a filled last row; an empty one lets focus leave
             e.preventDefault();
             addRow();
-            setTimeout(() => {
-                const next = document.querySelector(
-                    `[data-cell="${row + 1}-0"]`,
-                ) as HTMLInputElement;
-                next?.focus();
-            }, 0);
+            focusCell(row + 1, 0);
         }
     };
 
@@ -157,8 +164,9 @@ export function DataTableEditor({
                                         {allowAddColumns && numCols > minCols && (
                                             <button
                                                 onClick={() => removeColumn(ci)}
-                                                className="p-0.5 rounded hover:bg-red-100 text-gray-400 hover:text-red-500 transition-colors"
+                                                className="p-0.5 rounded hover:bg-error-50 text-gray-400 hover:text-error-500 transition-colors"
                                                 title={`Remove ${col.label}`}
+                                                aria-label={`Remove ${col.label}`}
                                             >
                                                 <X className="w-3 h-3"  weight="duotone"/>
                                             </button>
@@ -175,7 +183,7 @@ export function DataTableEditor({
                         {data.map((row, ri) => (
                             <tr
                                 key={ri}
-                                className="group hover:bg-blue-50/30 transition-colors"
+                                className="group hover:bg-primary-50/30 transition-colors"
                             >
                                 {/* Row number */}
                                 <td className="px-2 py-1 text-xs text-gray-400 text-center font-mono border-b border-gray-100">
@@ -199,10 +207,16 @@ export function DataTableEditor({
                                             onKeyDown={(e) =>
                                                 handleKeyDown(e, ri, ci)
                                             }
+                                            onPaste={(e) => {
+                                                if (pasteCells(ri, ci, e.clipboardData.getData('text'))) {
+                                                    e.preventDefault();
+                                                }
+                                            }}
+                                            aria-label={`${columns[ci]?.label} row ${ri + 1}`}
                                             placeholder={
                                                 columns[ci]?.placeholder ?? '0'
                                             }
-                                            className={`h-8 text-sm font-mono text-center px-2 ${cellClass(cell)} transition-all`}
+                                            className={`h-8 text-sm font-mono text-center px-2 ${cellClass(cell)} transition-colors`}
                                         />
                                     </td>
                                 ))}
@@ -212,8 +226,9 @@ export function DataTableEditor({
                                     <button
                                         onClick={() => removeRow(ri)}
                                         disabled={numRows <= minRows}
-                                        className="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-red-100 text-gray-400 hover:text-red-500 transition-all disabled:opacity-0"
+                                        className="p-1 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-error-50 text-gray-400 hover:text-error-500 transition-opacity disabled:opacity-0"
                                         title="Remove row"
+                                        aria-label={`Remove row ${ri + 1}`}
                                     >
                                         <Trash className="w-3.5 h-3.5"  weight="duotone"/>
                                     </button>
@@ -234,7 +249,7 @@ export function DataTableEditor({
                     className="h-7 text-xs gap-1 text-gray-600"
                 >
                     <Plus className="w-3 h-3"  weight="duotone"/>
-                    Add Row
+                    Add row
                 </Button>
                 {allowAddColumns && (
                     <Button
@@ -247,13 +262,13 @@ export function DataTableEditor({
                         className="h-7 text-xs gap-1 text-gray-600"
                     >
                         <Plus className="w-3 h-3"  weight="duotone"/>
-                        Add Column
+                        Add column
                     </Button>
                 )}
                 <span className="text-xs text-gray-400 ml-auto">
                     {numRows} row{numRows !== 1 ? 's' : ''}
                     {allowAddColumns ? `, ${numCols} col${numCols !== 1 ? 's' : ''}` : ''}
-                    {' · Press Enter or ↓ to add rows'}
+                    {' · Enter or ↓ adds a row'}
                 </span>
             </div>
         </div>
@@ -262,53 +277,22 @@ export function DataTableEditor({
 
 // ── Helper: convert form data to paste-format string ──────────────────────
 
-/** Convert 2D string array to whitespace-separated text (for syncing with paste mode). */
-export function formDataToText(data: string[][], separator = '\n'): string {
-    if (data.length === 0) return '';
-    const numCols = data[0].length;
-
-    if (numCols === 1) {
-        // Single column: just join values by newline
-        return data.map((r) => r[0]).filter((v) => v.trim() !== '').join(separator);
-    }
-
-    // Multiple columns: tab-separated
+/** Convert 2D string array to text. Rows that are entirely empty are left out. */
+export function formDataToText(data: string[][]): string {
     return data
         .filter((r) => r.some((v) => v.trim() !== ''))
-        .map((r) => r.join('\t'))
+        .map((r) => r.map((v) => v.replace(',', '.')).join('\t'))
         .join('\n');
 }
 
-/** Convert paste-format text to 2D string array. */
-export function textToFormData(text: string, numCols: number): string[][] {
-    if (!text.trim()) return [Array(numCols).fill('')];
-
-    const lines = text.trim().split(/\n|\r\n/);
-    const result: string[][] = [];
-
-    for (const line of lines) {
-        // Try tab/comma/semicolon split first
-        const parts = line.split(/[\t,;]/).map((s) => s.trim());
-
-        if (parts.length >= numCols) {
-            result.push(parts.slice(0, numCols));
-        } else if (numCols === 1) {
-            // Single column: each space-separated value becomes a row
-            const tokens = line.split(/[\s,;]+/).filter((s) => s.trim() !== '');
-            for (const t of tokens) {
-                result.push([t]);
-            }
-        } else {
-            // Pad with empty strings
-            result.push([...parts, ...Array(numCols - parts.length).fill('')]);
-        }
-    }
-
-    if (result.length === 0) return [Array(numCols).fill('')];
-    return result;
+/** Pad or trim rows of cells into a grid with `cols` columns and at least `minRows` rows. */
+export function toGrid(rows: string[][], cols: number, minRows: number): string[][] {
+    return Array.from({ length: Math.max(rows.length, minRows) }, (_, i) =>
+        Array.from({ length: cols }, (_, j) => rows[i]?.[j] ?? ''),
+    );
 }
 
 /** Create an empty form data grid. */
 export function createEmptyFormData(rows: number, cols: number): string[][] {
-    return Array.from({ length: rows }, () => Array(cols).fill(''));
+    return toGrid([], cols, rows);
 }

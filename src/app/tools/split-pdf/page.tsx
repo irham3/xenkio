@@ -2,28 +2,14 @@
 
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { SplitPdfClient } from './client';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-    title: 'Split PDF Online Free - Extract Pages from PDF | Xenkio',
+    title: 'Split PDF Online Free - Extract Pages from PDF',
     description: 'Split PDF files online for free. Extract specific pages or split PDF by ranges. Fast, secure, and easy to use PDF splitter tool.',
     keywords: ['split pdf', 'extract pdf pages', 'separate pdf', 'cut pdf', 'pdf splitter', 'free pdf splitter', 'online pdf tool'],
-    openGraph: {
-        title: 'Split PDF Online Free - Extract Pages | Xenkio',
-        description: 'Split PDF documents instantly. Extract pages or separate by range. No file upload required - secure local processing.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function SplitPdfPage() {
@@ -53,20 +39,29 @@ export default function SplitPdfPage() {
         ]
     };
 
-    return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+  return (
+      <>
+          <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
-            </div>
-
-            {/* Feature UI (Client Component) */}
             <SplitPdfClient />
-        </div>
-    );
+          </div>
+          <ToolGuide
+              title="What does the Split PDF tool do?"
+              summary="Split PDF saves pages from one PDF as new documents, chosen by thumbnails, ranges such as 1-5, 8, 11-, or a size limit. Several results download as a ZIP."
+              questions={[
+                  {
+                      question: "Can I stay under an upload limit?",
+                      answer: "Yes. Split by file size in KB, MB or GB. A single page larger than the limit still gets its own file, with a warning.",
+                  },
+                  {
+                      question: "Can it open a password protected PDF?",
+                      answer: "No. Encrypted or restricted files are rejected, so remove the restrictions first. Files that open are processed in your browser, not uploaded.",
+                  },
+              ]}
+          />
+      </>
+  );
 }

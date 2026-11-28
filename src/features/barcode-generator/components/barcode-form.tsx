@@ -21,6 +21,8 @@ export function BarcodeForm({ config, onChange }: BarcodeFormProps) {
         { value: 'EAN8', label: 'EAN8' },
         { value: 'UPC', label: 'UPC' },
         { value: 'CODE39', label: 'CODE39' },
+        { value: 'CODE93', label: 'CODE93' },
+        { value: 'codabar', label: 'Codabar' },
         { value: 'ITF14', label: 'ITF14' },
         { value: 'ITF', label: 'ITF' },
         { value: 'MSI', label: 'MSI' },
@@ -42,9 +44,6 @@ export function BarcodeForm({ config, onChange }: BarcodeFormProps) {
                     onChange={(e) => onChange({ value: e.target.value })}
                     placeholder="Enter barcode value"
                 />
-                <p className="text-sm text-gray-500">
-                    Enter the data you want to encode.
-                </p>
             </div>
 
             {/* Barcode Format */}
@@ -73,10 +72,10 @@ export function BarcodeForm({ config, onChange }: BarcodeFormProps) {
                     id="display-value"
                     checked={config.displayValue}
                     onCheckedChange={(checked) =>
-                        onChange({ displayValue: checked as boolean })
+                        onChange({ displayValue: checked === true })
                     }
                 />
-                <Label htmlFor="display-value">Show Text (Value)</Label>
+                <Label htmlFor="display-value">Show text (value)</Label>
             </div>
         </div>
     );

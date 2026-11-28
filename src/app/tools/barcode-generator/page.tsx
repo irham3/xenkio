@@ -2,26 +2,12 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { BarcodeGeneratorClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 export const metadata: Metadata = {
-    title: 'Free Barcode Generator - Create Custom Barcodes Online | Xenkio',
+    title: 'Free Barcode Generator',
     description: 'Generate customizable barcodes in various formats including CODE128, EAN13, and UPC. Download as PNG or SVG instantly.',
     keywords: ['barcode generator', 'free barcode maker', 'online barcode', 'code128 generator', 'ean13 generator', 'upc generator'],
-    openGraph: {
-        title: 'Free Barcode Generator - Custom Design & Formats',
-        description: 'Create professional barcodes instantly. Support for all major formats. No signup required.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function BarcodeGeneratorPage() {
@@ -46,25 +32,35 @@ export default function BarcodeGeneratorPage() {
         "featureList": [
             "Support for EAN, UPC, Code128 and more",
             "Customizable width, height and colors",
-            "High resolution PNG and SVG download",
+            "PNG and SVG download",
             "Real-time preview"
         ]
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                {/* Feature UI (Client Component) */}
+                <BarcodeGeneratorClient />
             </div>
-
-            {/* Feature UI (Client Component) */}
-            <BarcodeGeneratorClient />
-        </div>
+            <ToolGuide
+                title="What barcodes can the Barcode Generator make?"
+                summary="Barcode Generator turns a typed value into a barcode in one of 18 formats, including CODE128, EAN13, UPC, CODE39 and ITF14, checks it and saves SVG or PNG."
+                questions={[
+                    {
+                        question: 'Do I need to type the check digit?',
+                        answer: 'Not for EAN-13, EAN-8, UPC-A or ITF-14, where it is added to the data digits. A full number has its last digit verified with GS1 mod 10.',
+                    },
+                    {
+                        question: 'Does generating a barcode register the number?',
+                        answer: 'No. The tool only draws bars. Retail product numbers such as EAN or UPC codes are normally licensed through GS1 separately.',
+                    },
+                ]}
+            />
+        </>
     );
 }

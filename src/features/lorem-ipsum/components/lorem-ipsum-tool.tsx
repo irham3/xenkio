@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { Copy, Check, Trash, NotePencil, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { countWords } from '@/features/word-counter/lib/text-stats';
 
 type UnitType = 'paragraphs' | 'sentences' | 'words';
 
@@ -19,7 +20,11 @@ const UNIT_OPTIONS: UnitOption[] = [
 ];
 
 const MIN_COUNT = 1;
-const MAX_COUNT = 100;
+const MAX_COUNT: Record<UnitType, number> = { paragraphs: 100, sentences: 500, words: 5000 };
+
+function parseCount(value: string, unit: UnitType): number {
+  return Math.min(MAX_COUNT[unit], Math.max(MIN_COUNT, Math.trunc(Number(value)) || MIN_COUNT));
+}
 
 const LOREM_WORDS = [
   'lorem', 'ipsum', 'dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit',
@@ -116,11 +121,6 @@ function generateLoremIpsum(count: number, unit: UnitType, startWithLorem: boole
   }
 }
 
-function countWords(text: string): number {
-  if (!text.trim()) return 0;
-  return text.trim().split(/\s+/).length;
-}
-
 function countParagraphs(text: string): number {
   if (!text.trim()) return 0;
   return text.trim().split(/\n\n+/).length;
@@ -128,19 +128,17 @@ function countParagraphs(text: string): number {
 
 export function LoremIpsumTool() {
   const [unit, setUnit] = useState<UnitType>('paragraphs');
-  const [count, setCount] = useState<number>(3);
+  // Kept as text while typing; clamping on each keystroke would fight the user.
+  const [countText, setCountText] = useState<string>('3');
   const [startWithLorem, setStartWithLorem] = useState<boolean>(true);
   const [output, setOutput] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
 
   const handleGenerate = useCallback((): void => {
-    if (count <= 0) {
-      toast.error('Please enter a number greater than 0');
-      return;
-    }
-    const result = generateLoremIpsum(count, unit, startWithLorem);
-    setOutput(result);
-  }, [count, unit, startWithLorem]);
+    const count = parseCount(countText, unit);
+    setCountText(String(count));
+    setOutput(generateLoremIpsum(count, unit, startWithLorem));
+  }, [countText, unit, startWithLorem]);
 
   const handleCopy = useCallback(async (): Promise<void> => {
     if (!output) return;
@@ -160,29 +158,33 @@ export function LoremIpsumTool() {
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+      <div className="panel overflow-hidden">
         {/* Options Section */}
-        <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+        <div className="border-b border-gray-200 p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
             <NotePencil className="w-4 h-4 text-gray-500"  weight="duotone"/>
-            <span className="text-sm font-semibold text-gray-800">
+            <span className="text-sm font-semibold text-ink">
               Options
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             {/* Count input */}
             <div className="flex items-center gap-2">
-              <label htmlFor="lorem-count" className="text-sm text-gray-600">
+              <label htmlFor="lorem-count" className="text-sm text-ink">
                 Generate
               </label>
               <input
                 id="lorem-count"
                 type="number"
                 min={MIN_COUNT}
-                max={MAX_COUNT}
-                value={count}
-                onChange={(e) => setCount(Math.max(MIN_COUNT, Math.min(MAX_COUNT, parseInt(e.target.value) || MIN_COUNT)))}
-                className="w-20 px-3 py-1.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
+                max={MAX_COUNT[unit]}
+                value={countText}
+                onChange={(e) => setCountText(e.target.value)}
+                onBlur={() => setCountText(String(parseCount(countText, unit)))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleGenerate();
+                }}
+                className="field w-24 text-sm"
               />
             </div>
 
@@ -191,28 +193,29 @@ export function LoremIpsumTool() {
               {UNIT_OPTIONS.map((option) => (
                 <button
                   key={option.key}
-                  onClick={() => setUnit(option.key)}
-                  className={cn(
-                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200',
-                    unit === option.key
-                      ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-800'
-                  )}
+                  onClick={() => {
+                    setUnit(option.key);
+                    setCountText(String(parseCount(countText, option.key)));
+                  }}
+                  aria-pressed={unit === option.key}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                 >
                   {option.label}
                 </button>
               ))}
             </div>
 
+            <span className="text-xs text-gray-600">Max {MAX_COUNT[unit]}</span>
+
             {/* Start with Lorem Ipsum toggle */}
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+            <label className="flex min-h-11 cursor-pointer select-none items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={startWithLorem}
                 onChange={(e) => setStartWithLorem(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500/20"
+                className="h-5 w-5 shrink-0 accent-primary"
               />
-              <span className="text-xs font-medium text-gray-600">
+              <span>
                 Start with &ldquo;Lorem ipsum...&rdquo;
               </span>
             </label>
@@ -220,11 +223,11 @@ export function LoremIpsumTool() {
         </div>
 
         {/* Generate Button + Output */}
-        <div className="p-5">
-          <div className="flex items-center gap-2 mb-4">
+        <div className="p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             <button
               onClick={handleGenerate}
-              className="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold bg-primary-500 text-white rounded-xl hover:bg-primary-600 shadow-sm transition-all duration-200"
+              className="btn-primary text-sm"
             >
               <ArrowsClockwise className="w-4 h-4"  weight="duotone"/>
               Generate
@@ -232,14 +235,7 @@ export function LoremIpsumTool() {
             <button
               onClick={handleCopy}
               disabled={!output}
-              className={cn(
-                'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-xl border transition-all duration-200',
-                copied
-                  ? 'text-success-600 bg-success-50 border-success-200'
-                  : output
-                    ? 'text-gray-600 bg-white border-gray-200 hover:border-gray-300 hover:text-gray-800'
-                    : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
-              )}
+              className={cn('btn-secondary gap-1.5 text-sm', copied && 'text-success-700')}
             >
               {copied ? (
                 <Check className="w-4 h-4"  weight="duotone"/>
@@ -251,12 +247,7 @@ export function LoremIpsumTool() {
             <button
               onClick={handleClear}
               disabled={!output}
-              className={cn(
-                'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-xl border transition-all duration-200',
-                output
-                  ? 'text-gray-500 bg-white border-gray-200 hover:text-gray-700 hover:border-gray-300'
-                  : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
-              )}
+              className="btn-secondary gap-1.5 text-sm"
             >
               <Trash className="w-3.5 h-3.5"  weight="duotone"/>
               Clear
@@ -267,12 +258,13 @@ export function LoremIpsumTool() {
           <div className="relative">
             <textarea
               id="lorem-output"
+              aria-label="Generated text"
               value={output}
               readOnly
-              placeholder="Click &quot;Generate&quot; to create placeholder text..."
-              className="w-full h-72 p-4 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl resize-none focus:outline-none placeholder:text-gray-400"
+              placeholder="Generated text appears here"
+              className="field h-72 resize-y text-sm leading-relaxed bg-washi"
             />
-            <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
               <span>{countParagraphs(output)} paragraphs</span>
               <span>{countWords(output)} words</span>
               <span>{output.length} characters</span>

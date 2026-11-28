@@ -8,9 +8,16 @@ export type MatrixOperation =
     | 'scalar-multiply'
     | 'trace'
     | 'rank'
+    | 'rref'
     | 'power';
 
-export type Matrix = number[][];
+/** Exact fraction in lowest terms; `den` is always positive. */
+export interface Rational {
+    num: bigint;
+    den: bigint;
+}
+
+export type Matrix = Rational[][];
 
 export interface MatrixSize {
     rows: number;
@@ -26,12 +33,9 @@ export interface OperationDef {
     requiresSquare: boolean;
     hasScalarInput: boolean;
     hasPowerInput: boolean;
-    resultType: 'matrix' | 'scalar';
 }
 
-export interface MatrixResult {
-    type: 'matrix' | 'scalar';
-    matrix?: Matrix;
-    scalar?: number;
-    error?: string;
-}
+export type MatrixResult =
+    | { type: 'matrix'; matrix: Matrix }
+    | { type: 'scalar'; scalar: Rational }
+    | { type: 'error'; error: string };

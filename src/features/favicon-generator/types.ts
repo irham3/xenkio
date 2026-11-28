@@ -5,6 +5,7 @@ export interface FaviconFile {
     width: number;
     height: number;
     type: 'png' | 'ico' | 'svg';
+    url: string; // Object URL for previews, revoked when the result is replaced
 }
 
 export interface FaviconSettings {

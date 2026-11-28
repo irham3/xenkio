@@ -2,7 +2,9 @@ export type HashAlgorithm =
   | 'MD5' 
   | 'SHA1' 
   | 'SHA256' 
+  | 'SHA384' 
   | 'SHA512' 
+  | 'SHA3_256' 
   | 'RIPEMD160' 
   | 'BCRYPT' 
   | 'ARGON2';

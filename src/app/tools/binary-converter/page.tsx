@@ -15,21 +15,6 @@ export const metadata: Metadata = {
     'binary code translator',
     'utf-8 binary converter',
   ],
-  openGraph: {
-    title: 'Binary Converter | Text to Binary & Binary to Text',
-    description:
-      'Convert text to binary and decode binary strings back to text in your browser.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function BinaryConverterPage() {
@@ -56,64 +41,26 @@ export default function BinaryConverterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Binary Converter
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Convert text into binary byte groups, then decode binary back to readable text.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <BinaryConverterClient />
       </section>
 
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">What is Binary Code?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Binary code</strong> represents data with
-                  only 0s and 1s. Text is encoded into bytes, and each byte can be shown as an
-                  8-bit binary group such as <code className="bg-gray-100 px-1 rounded text-xs">01000001</code>.
-                </p>
-                <p>
-                  This converter uses UTF-8 bytes, so it supports ASCII text, accented
-                  characters, symbols, and emoji while keeping conversion fully in your browser.
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">How to Use</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Text to Binary</strong> converts your input
-                  to 8-bit binary groups with a space, dash, or no separator between bytes.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Binary to Text</strong> accepts
-                  space-separated, dash-separated, newline-separated, or continuous binary and
-                  decodes it back to UTF-8 text.
-                </p>
-                <p>
-                  Use the <strong className="text-gray-800">Swap</strong> button to run the
-                  output back through the reverse conversion.
-                </p>
-              </div>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">How conversion works</h2>
+              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                <li>Each UTF-8 byte becomes an 8-bit group, such as <code className="rounded bg-gray-100 px-1 font-mono text-xs">01000001</code> for A.</li>
+                <li>Accented characters and emoji take more than one byte.</li>
+                <li>Decoding accepts groups split by spaces, dashes or new lines, or one continuous string.</li>
+              </ul>
             </div>
           </div>
         </div>

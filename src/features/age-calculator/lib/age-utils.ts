@@ -1,5 +1,7 @@
 import type { AgeResult, AgeDetails } from '../types';
 
+const DAY_MS = 86_400_000;
+
 const BIRTHSTONES: Record<number, string> = {
     1: 'Garnet',
     2: 'Amethyst',
@@ -36,76 +38,83 @@ export function isLeapYear(year: number): boolean {
     return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
+// Calendar dates are held as UTC midnight so daylight saving never shifts a day count.
+function utcDate(year: number, month: number, day: number): Date {
+    const date = new Date(0);
+    date.setUTCFullYear(year, month, day);
+    return date;
+}
+
+export function parseDateString(dateStr: string): Date | null {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+    if (!match) return null;
+    const date = utcDate(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    // Rejects rollovers such as 2023-02-30.
+    return toDateString(date) === dateStr ? date : null;
+}
+
+export function toDateString(date: Date): string {
+    return date.toISOString().slice(0, 10);
+}
+
+/** Today's date as seen on the user's own clock. */
+export function getTodayString(now = new Date()): string {
+    return toDateString(utcDate(now.getFullYear(), now.getMonth(), now.getDate()));
+}
+
+/** Adds months, clamping to the last day of a shorter month (Jan 31 + 1 = Feb 28/29). */
+export function addMonths(date: Date, months: number): Date {
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth() + months;
+    const lastDay = utcDate(year, month + 1, 0).getUTCDate();
+    return utcDate(year, month, Math.min(date.getUTCDate(), lastDay));
+}
+
 export function calculateAge(birthDate: Date, referenceDate: Date): AgeResult {
-    let years = referenceDate.getFullYear() - birthDate.getFullYear();
-    let months = referenceDate.getMonth() - birthDate.getMonth();
-    let days = referenceDate.getDate() - birthDate.getDate();
+    let months =
+        (referenceDate.getUTCFullYear() - birthDate.getUTCFullYear()) * 12 +
+        referenceDate.getUTCMonth() -
+        birthDate.getUTCMonth();
+    if (addMonths(birthDate, months) > referenceDate) months -= 1;
 
-    if (days < 0) {
-        months -= 1;
-        const prevMonth = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), 0);
-        days += prevMonth.getDate();
-    }
-
-    if (months < 0) {
-        years -= 1;
-        months += 12;
-    }
-
-    return { years, months, days };
+    return {
+        years: Math.floor(months / 12),
+        months: months % 12,
+        days: calculateTotalDays(addMonths(birthDate, months), referenceDate),
+    };
 }
 
-export function calculateTotalDays(birthDate: Date, referenceDate: Date): number {
-    const diffTime = referenceDate.getTime() - birthDate.getTime();
-    return Math.floor(diffTime / (1000 * 60 * 60 * 24));
+export function calculateTotalDays(from: Date, to: Date): number {
+    return Math.round((to.getTime() - from.getTime()) / DAY_MS);
 }
 
+/** First birthday on or after the reference date. Feb 29 falls on Feb 28 in common years. */
 export function getNextBirthday(birthDate: Date, referenceDate: Date): Date {
-    const thisYearBirthday = new Date(
-        referenceDate.getFullYear(),
-        birthDate.getMonth(),
-        birthDate.getDate()
-    );
-
-    if (thisYearBirthday > referenceDate) {
-        return thisYearBirthday;
-    }
-
-    return new Date(
-        referenceDate.getFullYear() + 1,
-        birthDate.getMonth(),
-        birthDate.getDate()
-    );
+    const years = Math.max(1, referenceDate.getUTCFullYear() - birthDate.getUTCFullYear());
+    const candidate = addMonths(birthDate, years * 12);
+    return candidate >= referenceDate ? candidate : addMonths(birthDate, (years + 1) * 12);
 }
 
 export function calculateAgeDetails(birthDate: Date, referenceDate: Date): AgeDetails {
     const age = calculateAge(birthDate, referenceDate);
     const totalDays = calculateTotalDays(birthDate, referenceDate);
-    const totalWeeks = Math.floor(totalDays / 7);
-    const totalMonths = age.years * 12 + age.months;
-    const totalSeconds = totalDays * 86400;
-
     const nextBirthday = getNextBirthday(birthDate, referenceDate);
-    const daysUntilBirthday = calculateTotalDays(referenceDate, nextBirthday);
-
-    const dayOfBirth = DAY_NAMES[birthDate.getDay()];
-    const birthMonth = birthDate.getMonth() + 1;
-    const birthstone = BIRTHSTONES[birthMonth] || 'Unknown';
-    const season = SEASONS[birthMonth] || 'Unknown';
-    const leapYearBorn = isLeapYear(birthDate.getFullYear());
+    const birthMonth = birthDate.getUTCMonth() + 1;
 
     return {
         age,
         totalDays,
-        totalWeeks,
-        totalMonths,
-        totalSeconds,
+        totalWeeks: Math.floor(totalDays / 7),
+        totalMonths: age.years * 12 + age.months,
+        totalHours: totalDays * 24,
         nextBirthday,
-        daysUntilBirthday,
-        dayOfBirth,
-        birthstone,
-        season,
-        leapYearBorn,
+        turningAge: nextBirthday.getUTCFullYear() - birthDate.getUTCFullYear(),
+        daysUntilBirthday: calculateTotalDays(referenceDate, nextBirthday),
+        dayOfBirth: DAY_NAMES[birthDate.getUTCDay()],
+        birthstone: BIRTHSTONES[birthMonth],
+        season: SEASONS[birthMonth],
+        leapYearBorn: isLeapYear(birthDate.getUTCFullYear()),
+        leapDayBorn: birthMonth === 2 && birthDate.getUTCDate() === 29,
     };
 }
 
@@ -115,28 +124,10 @@ export function formatNumber(num: number): string {
 
 export function formatDate(date: Date): string {
     return date.toLocaleDateString('en-US', {
+        timeZone: 'UTC',
         weekday: 'long',
         year: 'numeric',
         month: 'long',
         day: 'numeric',
     });
-}
-
-export function isValidBirthDate(date: Date): boolean {
-    const now = new Date();
-    now.setHours(23, 59, 59, 999);
-
-    if (date > now) return false;
-
-    const minDate = new Date(1900, 0, 1);
-    if (date < minDate) return false;
-
-    return true;
-}
-
-export function parseDateString(dateStr: string): Date | null {
-    if (!dateStr) return null;
-    const date = new Date(dateStr + 'T00:00:00');
-    if (Number.isNaN(date.getTime())) return null;
-    return date;
 }

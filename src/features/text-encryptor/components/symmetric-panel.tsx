@@ -11,32 +11,31 @@ import {
     SelectContent,
     SelectItem,
     SelectTrigger,
-    SelectValue,
-    SelectGroup,
-    SelectLabel
+    SelectValue
 } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { type SymmetricAlgorithm } from '../utils/encryption-utils';
 import { cn } from '@/lib/utils';
 import { CopyButton, ClearButton } from '@/components/shared';
+import { decryptAesGcm, encryptAesGcm, isAesGcmMessage } from '../utils/aes-gcm';
+import { LEGACY_ALGORITHMS, type LegacyAlgorithm } from '../utils/legacy-algorithms';
 
-const SYMMETRIC_ALGORITHMS: { value: SymmetricAlgorithm; label: string; description: string }[] = [
-    { value: 'AES', label: 'AES (Recommended)', description: 'Standard secure encryption (256-bit).' },
-    { value: 'ChaCha20', label: 'ChaCha20 (Fast)', description: 'Modern, high-performance stream cipher.' },
-    { value: 'Twofish', label: 'Twofish', description: 'Secure, unpatented 128-bit block cipher.' },
-    { value: 'Camellia', label: 'Camellia', description: 'Internationally approved secure block cipher.' },
-    { value: 'Blowfish', label: 'Blowfish', description: 'Legacy but fast. Good for small data.' },
-    { value: 'Cast5', label: 'CAST5', description: 'Standard PGP algorithm (64-bit block).' },
-    { value: 'TripleDES', label: '3DES', description: 'Legacy standard. Slower but widely supported.' },
-    { value: 'Rabbit', label: 'Rabbit', description: 'High-speed stream cipher.' },
-    { value: 'RC4', label: 'RC4', description: 'Legacy stream cipher. Use with caution.' },
-    { value: 'RC4Drop', label: 'RC4Drop', description: 'RC4 variant with keystream drop.' },
-];
+const ENCRYPT_FORMATS = [
+    { value: 'aes', label: 'AES-256-GCM (recommended)' },
+    { value: 'pgp', label: 'OpenPGP password message (GnuPG compatible)' },
+] as const;
+
+type EncryptFormat = (typeof ENCRYPT_FORMATS)[number]['value'];
+
+const detectFormat = (message: string): EncryptFormat | 'legacy' => {
+    if (message.trim().startsWith('-----BEGIN PGP MESSAGE-----')) return 'pgp';
+    return isAesGcmMessage(message) ? 'aes' : 'legacy';
+};
 
 export function SymmetricPanel() {
     const [symMode, setSymMode] = useState<'encrypt' | 'decrypt'>('encrypt');
-    const [symAlgorithm, setSymAlgorithm] = useState<SymmetricAlgorithm>('AES');
+    const [encryptFormat, setEncryptFormat] = useState<EncryptFormat>('aes');
+    const [legacyAlgorithm, setLegacyAlgorithm] = useState<LegacyAlgorithm>('AES');
     const [symInput, setSymInput] = useState('');
     const [symOutput, setSymOutput] = useState('');
     const [symKey, setSymKey] = useState('');
@@ -44,40 +43,54 @@ export function SymmetricPanel() {
     const [isSymLoading, setIsSymLoading] = useState(false);
     const [showSymKey, setShowSymKey] = useState(false);
 
+    const inputFormat = detectFormat(symInput);
+    const isLegacyInput = symMode === 'decrypt' && symInput.trim() !== '' && inputFormat === 'legacy';
+
+    const run = async () => {
+        if (symMode === 'encrypt') {
+            if (encryptFormat === 'aes') return encryptAesGcm(symInput, symKey);
+            const { encryptWithPassword } = await import('../utils/openpgp-utils');
+            return encryptWithPassword(symInput, symKey);
+        }
+        if (inputFormat === 'aes') return decryptAesGcm(symInput, symKey);
+        if (inputFormat === 'pgp') {
+            const { decryptWithPassword } = await import('../utils/openpgp-utils');
+            return decryptWithPassword(symInput.trim(), symKey);
+        }
+        const { decryptLegacy } = await import('../utils/legacy-decrypt');
+        return decryptLegacy(symInput, legacyAlgorithm, symKey, rc4Drop);
+    };
+
     const handleSymmetricProcess = async () => {
         if (!symInput.trim()) return toast.error('Please enter text to process');
-        if (!symKey.trim()) return toast.error('Please enter a secret key');
+        if (!symKey) return toast.error('Please enter a secret key');
 
         setIsSymLoading(true);
-        setTimeout(async () => {
-            const { encryptText, decryptText } = await import('../utils/encryption-utils');
-            const result = symMode === 'encrypt'
-                ? await encryptText(symInput, symAlgorithm, symKey, { drop: rc4Drop })
-                : await decryptText(symInput, symAlgorithm, symKey, { drop: rc4Drop });
-
-            if (result.error) {
-                toast.error(result.error);
-                setSymOutput('');
-            } else {
-                setSymOutput(result.text);
-                toast.success(symMode === 'encrypt' ? 'Encrypted successfully!' : 'Decrypted successfully!');
-            }
+        try {
+            setSymOutput(await run());
+            toast.success(symMode === 'encrypt' ? 'Encrypted' : 'Decrypted');
+        } catch {
+            setSymOutput('');
+            toast.error(symMode === 'encrypt'
+                ? 'Encryption failed.'
+                : 'Decryption failed. Wrong passphrase or damaged text.');
+        } finally {
             setIsSymLoading(false);
-        }, 100);
+        }
     };
 
     return (
-        <Card className="p-8 border border-gray-200 shadow-sm bg-white rounded-2xl space-y-8">
+        <Card className="p-8 panel space-y-8">
             {/* Top Controls: Mode & Algo */}
             <div className="grid md:grid-cols-2 gap-8 items-start">
                 <div className="space-y-4">
-                    <Label className="text-base font-semibold text-gray-900">Operation Mode</Label>
+                    <Label className="text-base font-semibold text-ink">Operation mode</Label>
                     <div className="flex bg-gray-50 p-1.5 rounded-xl border border-gray-200">
                         <button
                             onClick={() => { setSymMode('encrypt'); setSymOutput(''); }}
                             className={cn(
-                                "flex-1 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
-                                symMode === 'encrypt' ? "bg-white text-primary-600 shadow-sm ring-1 ring-gray-200" : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                                "flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer",
+                                symMode === 'encrypt' ? "bg-ink text-white" : "text-gray-600 hover:text-gray-700 hover:bg-white"
                             )}
                         >
                             <Lock className="w-4 h-4"  weight="duotone"/> Encrypt
@@ -85,8 +98,8 @@ export function SymmetricPanel() {
                         <button
                             onClick={() => { setSymMode('decrypt'); setSymOutput(''); }}
                             className={cn(
-                                "flex-1 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
-                                symMode === 'decrypt' ? "bg-white text-primary-600 shadow-sm ring-1 ring-gray-200" : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                                "flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer",
+                                symMode === 'decrypt' ? "bg-ink text-white" : "text-gray-600 hover:text-gray-700 hover:bg-white"
                             )}
                         >
                             <LockOpen className="w-4 h-4"  weight="duotone"/> Decrypt
@@ -95,26 +108,43 @@ export function SymmetricPanel() {
                 </div>
 
                 <div className="space-y-4">
-                    <Label className="text-base font-semibold text-gray-900">Algorithm</Label>
-                    <Select value={symAlgorithm} onValueChange={(v: SymmetricAlgorithm) => setSymAlgorithm(v)}>
-                        <SelectTrigger className="h-[52px] bg-white border-gray-200 focus:ring-primary-500 rounded-xl px-4">
-                            <SelectValue placeholder="Select Algorithm" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectGroup>
-                                <SelectLabel>Modern Standards</SelectLabel>
-                                {SYMMETRIC_ALGORITHMS.filter(a => ['AES', 'ChaCha20', 'Twofish', 'Camellia'].includes(a.value)).map(algo => (
-                                    <SelectItem key={algo.value} value={algo.value}>{algo.label}</SelectItem>
+                    <Label className="text-base font-semibold text-ink">Format</Label>
+                    {symMode === 'encrypt' ? (
+                        <Select
+                            value={encryptFormat}
+                            onValueChange={(v) => setEncryptFormat(v === 'pgp' ? 'pgp' : 'aes')}
+                        >
+                            <SelectTrigger className="h-[52px] bg-white border-gray-200 focus:ring-primary-500 rounded-xl px-4">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {ENCRYPT_FORMATS.map(format => (
+                                    <SelectItem key={format.value} value={format.value}>{format.label}</SelectItem>
                                 ))}
-                            </SelectGroup>
-                            <SelectGroup>
-                                <SelectLabel>Legacy / Specialized</SelectLabel>
-                                {SYMMETRIC_ALGORITHMS.filter(a => !['AES', 'ChaCha20', 'Twofish', 'Camellia'].includes(a.value)).map(algo => (
-                                    <SelectItem key={algo.value} value={algo.value}>{algo.label}</SelectItem>
-                                ))}
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>
+                            </SelectContent>
+                        </Select>
+                    ) : isLegacyInput ? (
+                        <>
+                            <Select
+                                value={legacyAlgorithm}
+                                onValueChange={(v) => setLegacyAlgorithm(LEGACY_ALGORITHMS.find(a => a === v) ?? 'AES')}
+                            >
+                                <SelectTrigger className="h-[52px] bg-white border-gray-200 focus:ring-primary-500 rounded-xl px-4">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {LEGACY_ALGORITHMS.map(algorithm => (
+                                        <SelectItem key={algorithm} value={algorithm}>{algorithm}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <p className="text-xs text-gray-600">
+                                Older format: pick the algorithm that encrypted it
+                            </p>
+                        </>
+                    ) : (
+                        <p className="text-sm text-gray-600 py-3">Detected from the pasted text</p>
+                    )}
                 </div>
             </div>
 
@@ -122,21 +152,21 @@ export function SymmetricPanel() {
             <div className="grid lg:grid-cols-2 gap-8">
                 <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                        <Label className="text-sm font-medium text-gray-700">Message Input</Label>
-                        <ClearButton onClick={() => setSymInput('')} />
+                        <Label className="text-sm font-medium text-gray-700">Message input</Label>
+                        <ClearButton onClick={() => { setSymInput(''); setSymOutput(''); }} />
                     </div>
                     <Textarea
                         value={symInput}
                         onChange={(e) => setSymInput(e.target.value)}
                         placeholder={symMode === 'encrypt' ? "Type your plain text message here..." : "Paste the encrypted text here..."}
-                        className="min-h-[200px] font-mono text-sm bg-gray-50/50 border-gray-200 focus:ring-primary-500 focus:bg-white transition-all rounded-xl resize-none p-4"
+                        className="min-h-[200px] font-mono text-sm bg-gray-50/50 border-gray-200 focus:ring-primary-500 focus:bg-white transition-colors rounded-xl resize-none p-4"
                     />
                 </div>
 
                 <div className="space-y-6">
-                    <div className="space-y-4 p-5 bg-gray-50 rounded-xl border border-gray-100">
-                        <Label className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                            <Key className="w-4 h-4 text-primary-500" /> Secret Passphrase
+                    <div className="space-y-4">
+                        <Label className="flex items-center gap-2 text-sm font-semibold text-ink">
+                            <Key className="w-4 h-4 text-primary-500" /> Secret passphrase
                         </Label>
                         <div className="relative">
                             <Input
@@ -147,18 +177,17 @@ export function SymmetricPanel() {
                                 placeholder="Enter strong password..."
                             />
                             <button
+                                type="button"
                                 onClick={() => setShowSymKey(!showSymKey)}
+                                aria-label={showSymKey ? 'Hide passphrase' : 'Show passphrase'}
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
                             >
                                 {showSymKey ? <EyeSlash className="w-4 h-4"  weight="duotone"/> : <Eye className="w-4 h-4"  weight="duotone"/>}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-500">
-                            All encryption happens locally in your browser. Your key never leaves this device.
-                        </p>
-                        {symAlgorithm === 'RC4Drop' && (
+                        {isLegacyInput && legacyAlgorithm === 'RC4Drop' && (
                             <div className="pt-2">
-                                <Label className="text-xs">Drop Count</Label>
+                                <Label className="text-xs">Drop count</Label>
                                 <Input type="number" value={rc4Drop} onChange={(e) => setRc4Drop(Number(e.target.value))} className="bg-white mt-1" />
                             </div>
                         )}
@@ -168,8 +197,8 @@ export function SymmetricPanel() {
                         onClick={handleSymmetricProcess}
                         disabled={isSymLoading}
                         className={cn(
-                            "w-full h-12 text-base font-semibold shadow-lg transition-all cursor-pointer",
-                            "bg-primary-600 hover:bg-primary-700 text-white"
+                            "w-full h-12 text-base font-semibold transition-colors cursor-pointer",
+                            "bg-ink hover:bg-primary-900 text-white"
                         )}
                     >
                         {isSymLoading ? (
@@ -177,7 +206,7 @@ export function SymmetricPanel() {
                         ) : (
                             symMode === 'encrypt' ? <Lock className="w-5 h-5 mr-2"  weight="duotone"/> : <LockOpen className="w-5 h-5 mr-2"  weight="duotone"/>
                         )}
-                        {symMode === 'encrypt' ? 'Encrypt Message' : 'Decrypt Message'}
+                        {symMode === 'encrypt' ? 'Encrypt message' : 'Decrypt message'}
                     </Button>
                 </div>
             </div>
@@ -185,8 +214,8 @@ export function SymmetricPanel() {
             {/* Output */}
             <div className="space-y-3 pt-4 border-t border-gray-100">
                 <div className="flex justify-between items-center">
-                    <Label className="text-sm font-semibold text-gray-900">Result Output</Label>
-                    <CopyButton value={symOutput} label="Copy Result" />
+                    <Label className="text-sm font-semibold text-ink">Result output</Label>
+                    <CopyButton value={symOutput} label="Copy result" />
                 </div>
                 <Textarea
                     readOnly

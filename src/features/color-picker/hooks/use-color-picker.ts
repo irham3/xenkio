@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { ColorValue } from '../types';
+import type { ColorValue } from '../types';
 import { DEFAULT_COLOR, MAX_RECENT_COLORS } from '../constants';
 import { createColorValue, rgbToHex, hslToRgb } from '../lib/color-utils';
 
@@ -10,21 +10,17 @@ export function useColorPicker() {
   const [recentColors, setRecentColors] = useState<string[]>([]);
 
   const updateFromHex = useCallback((hex: string) => {
-    const newColor = createColorValue(hex);
-    setColor(newColor);
+    setColor(createColorValue(hex));
   }, []);
 
   const updateFromRgb = useCallback((r: number, g: number, b: number) => {
-    const hex = rgbToHex(r, g, b);
-    const newColor = createColorValue(hex);
-    setColor(newColor);
+    setColor(createColorValue(rgbToHex(r, g, b)));
   }, []);
 
+  // HSL stays as typed: re-deriving it from RGB loses the hue of grays, black and white.
   const updateFromHsl = useCallback((h: number, s: number, l: number) => {
     const rgb = hslToRgb(h, s, l);
-    const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-    const newColor = createColorValue(hex);
-    setColor(newColor);
+    setColor({ hex: rgbToHex(rgb.r, rgb.g, rgb.b), rgb, hsl: { h, s, l } });
   }, []);
 
   const addToRecent = useCallback((hex: string) => {

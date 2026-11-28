@@ -1,12 +1,12 @@
 'use client';
 
-import { Sparkle, WarningCircle, CaretDown, SortDescending, Lightning } from '@phosphor-icons/react/dist/ssr';
+import { WarningCircle, CaretDown, SortDescending } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
-import { INDENT_SIZES, INDENT_TYPES, SAMPLE_JSON } from '../constants';
-import { type IndentType, type IndentSize, type JsonFormatterOptions } from '../types';
+import { motion, AnimatePresence } from 'motion/react';
+import { HIGHLIGHT_LIMIT, INDENT_SIZES, INDENT_TYPES, SAMPLE_JSON } from '../constants';
+import { type JsonFormatterOptions } from '../types';
 import { ClearButton } from '@/components/shared';
 import { useRef } from 'react';
 import { JsonHighlighter } from '@/components/shared/json-highlighter';
@@ -35,6 +35,8 @@ export function JsonInputPanel({
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const highlightRef = useRef<HTMLDivElement>(null);
 
+    const highlighted = options.json.length > 0 && options.json.length <= HIGHLIGHT_LIMIT;
+
     const handleScroll = () => {
         if (textareaRef.current && highlightRef.current) {
             highlightRef.current.scrollTop = textareaRef.current.scrollTop;
@@ -49,20 +51,19 @@ export function JsonInputPanel({
             <div className="space-y-5">
                 <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
-                        <Label htmlFor="json-input" className="text-sm font-bold text-gray-900">
-                            JSON Input
+                        <Label htmlFor="json-input" className="text-sm font-semibold text-ink">
+                            JSON input
                         </Label>
                         <button
                             onClick={() => onLoadSample(SAMPLE_JSON)}
-                            className="text-xs text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="flex min-h-11 items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 font-semibold transition-colors cursor-pointer"
                         >
-                            <Sparkle className="w-3.5 h-3.5"  weight="duotone"/>
-                            Load Sample Data
+                            Load sample data
                         </button>
                     </div>
                     <div className={cn(
-                        "relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition-all",
-                        validationError ? "border-red-200 focus-within:border-red-400 focus-within:ring-red-500/10" : "border-gray-200"
+                        "relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition",
+                        validationError ? "border-red-200 focus-within:border-error-500 focus-within:ring-error-500/10" : "border-gray-200"
                     )}>
                         {/* Highlight Layer (Visual) */}
                         <div
@@ -70,7 +71,7 @@ export function JsonInputPanel({
                             className={cn(sharedClass, "absolute inset-0 z-20 text-transparent overflow-hidden pointer-events-none select-none")}
                             aria-hidden="true"
                         >
-                            <JsonHighlighter json={options.json} />
+                            {highlighted && <JsonHighlighter json={options.json} />}
                         </div>
 
                         {/* Editor Layer (Input) */}
@@ -80,14 +81,14 @@ export function JsonInputPanel({
                             value={options.json}
                             onScroll={handleScroll}
                             onChange={(e) => updateOption('json', e.target.value)}
-                            placeholder='Paste your JSON content here... (e.g. {"name": "Xenkio"})'
+                            placeholder='Paste JSON, for example {"name": "Xenkio"}'
                             spellCheck={false}
                             className={cn(
                                 sharedClass,
                                 "absolute inset-0 z-10 caret-gray-900 focus:ring-0",
-                                options.json
+                                highlighted
                                     ? "text-transparent placeholder:text-gray-400"
-                                    : "text-gray-900 placeholder:text-gray-400"
+                                    : "text-ink placeholder:text-gray-400"
                             )}
                         />
                     </div>
@@ -98,10 +99,10 @@ export function JsonInputPanel({
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -10 }}
-                                className="flex items-start gap-2.5 p-3 bg-red-50 rounded-xl border border-red-100"
+                                className="flex items-start gap-2.5 p-3 bg-error-50 rounded-xl border border-red-100"
                             >
-                                <WarningCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5"  weight="duotone"/>
-                                <p className="text-xs text-red-700 leading-normal font-medium">{validationError}</p>
+                                <WarningCircle className="w-4 h-4 text-error-500 shrink-0 mt-0.5"  weight="duotone"/>
+                                <p className="text-xs text-error-600 leading-normal font-medium">{validationError}</p>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -110,12 +111,15 @@ export function JsonInputPanel({
                 {activeTab === 'format' && (
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Indent Type</Label>
+                            <Label className="text-xs font-semibold text-gray-500 ">Indent type</Label>
                             <div className="relative">
                                 <select
                                     value={options.indentType}
-                                    onChange={(e) => updateOption('indentType', e.target.value as IndentType)}
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-100"
+                                    onChange={(e) => {
+                                        const type = INDENT_TYPES.find((t) => t.id === e.target.value);
+                                        if (type) updateOption('indentType', type.id);
+                                    }}
+                                    className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                 >
                                     {INDENT_TYPES.map((type) => (
                                         <option key={type.id} value={type.id}>{type.label}</option>
@@ -125,12 +129,15 @@ export function JsonInputPanel({
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Indent Size</Label>
+                            <Label className="text-xs font-semibold text-gray-500 ">Indent size</Label>
                             <div className="relative">
                                 <select
                                     value={options.indentSize}
-                                    onChange={(e) => updateOption('indentSize', parseInt(e.target.value) as IndentSize)}
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition-all cursor-pointer hover:bg-gray-100"
+                                    onChange={(e) => {
+                                        const size = INDENT_SIZES.find((s) => String(s.id) === e.target.value);
+                                        if (size) updateOption('indentSize', size.id);
+                                    }}
+                                    className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                 >
                                     {INDENT_SIZES.map((size) => (
                                         <option key={size.id} value={size.id}>{size.label}</option>
@@ -146,8 +153,7 @@ export function JsonInputPanel({
                     <div className="flex items-center gap-3">
                         <SortDescending className="w-5 h-5 text-gray-400" />
                         <div>
-                            <Label htmlFor="sort-keys" className="text-sm font-bold text-gray-800 cursor-pointer">Sort Alphabetically</Label>
-                            <p className="text-[11px] text-gray-500 font-medium">Reorder keys in A-Z order</p>
+                            <Label htmlFor="sort-keys" className="text-sm font-semibold text-ink cursor-pointer">Sort alphabetically</Label>
                         </div>
                     </div>
                     <button
@@ -156,7 +162,7 @@ export function JsonInputPanel({
                         aria-checked={options.sortKeys}
                         onClick={() => updateOption('sortKeys', !options.sortKeys)}
                         className={cn(
-                            "relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer",
+                            "relative inline-flex h-6 w-11 shrink-0 items-center after:absolute after:-inset-y-2.5 after:inset-x-0 rounded-full transition-colors cursor-pointer",
                             options.sortKeys ? "bg-primary-600" : "bg-gray-300"
                         )}
                     >
@@ -175,10 +181,9 @@ export function JsonInputPanel({
                         <Button
                             onClick={activeTab === 'format' ? onFormat : onMinify}
                             disabled={!options.json.trim()}
-                            className="flex-1 h-12 bg-primary-600 hover:bg-primary-700 text-white font-bold shadow-lg shadow-primary-500/20 cursor-pointer"
+                            className="flex-1 h-12 bg-ink hover:bg-primary-900 text-white font-semibold cursor-pointer"
                         >
-                            <Lightning className="w-4 h-4 mr-2"  weight="duotone"/>
-                            {activeTab === 'format' ? 'Apply Formatting' : 'Apply Minification'}
+                            {activeTab === 'format' ? 'Apply formatting' : 'Apply minification'}
                         </Button>
                     )}
                 </div>

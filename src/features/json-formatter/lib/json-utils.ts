@@ -1,7 +1,5 @@
-
-import { IndentType, IndentSize } from '../types';
-
-type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+import type { IndentType, IndentSize } from '../types';
+import { parseJson, stringifyJson } from './json-parse';
 
 export function formatJson(
     json: string,
@@ -10,96 +8,101 @@ export function formatJson(
     sortKeys: boolean
 ): string {
     const space = indentType === 'TAB' ? '\t' : ' '.repeat(indentSize);
-    let parsed: JsonValue = JSON.parse(json);
-
-    if (sortKeys) {
-        parsed = sortObjectKeys(parsed) as JsonValue;
-    }
-
-    return JSON.stringify(parsed, null, space);
+    return stringifyJson(parseJson(json), space, sortKeys);
 }
 
-export function minifyJson(json: string): string {
-    const parsed = JSON.parse(json);
-    return JSON.stringify(parsed);
+export function minifyJson(json: string, sortKeys = false): string {
+    return stringifyJson(parseJson(json), '', sortKeys);
 }
 
-function sortObjectKeys(obj: unknown): unknown {
-    if (typeof obj !== 'object' || obj === null) {
-        return obj;
-    }
-
-    if (Array.isArray(obj)) {
-        return obj.map(sortObjectKeys);
-    }
-
-    const objectVal = obj as Record<string, unknown>;
-    return Object.keys(objectVal)
-        .sort()
-        .reduce((acc: Record<string, unknown>, key) => {
-            acc[key] = sortObjectKeys(objectVal[key]);
-            return acc;
-        }, {});
-}
-
-export function jsonToTypeScript(json: string, interfaceName: string = 'RootObject'): string {
+export function jsonToTypeScript(json: string, rootName = 'RootObject'): string {
+    let root: unknown;
     try {
-        const obj = JSON.parse(json);
-        return JsonToTs(obj, interfaceName);
+        root = JSON.parse(json.replace(/^\uFEFF/, ''));
     } catch {
         return '// Invalid JSON';
     }
-}
 
-function JsonToTs(obj: unknown, name: string): string {
-    if (obj === null) return `export interface ${name} { [key: string]: any; }`;
+    // Built-in names are reserved so a "date" or "array" key cannot shadow them.
+    const usedNames = new Set(['Array', 'Object', 'String', 'Number', 'Boolean', 'Date', 'Record', 'Map', 'Set', rootName]);
+    const declarations: string[] = [];
 
-    const output: string[] = [];
-    const nestedInterfaces: string[] = [];
+    const uniqueName = (wanted: string): string => {
+        let name = wanted;
+        for (let suffix = 2; usedNames.has(name); suffix++) name = wanted + suffix;
+        usedNames.add(name);
+        return name;
+    };
 
-    if (Array.isArray(obj)) {
-        if (obj.length > 0) {
-            return `export type ${name} = ${getType(obj[0])}[];\n`;
-        }
-        return `export type ${name} = any[];\n`;
-    }
-
-    if (typeof obj === 'object') {
-        output.push(`export interface ${name} {`);
-
-        const objectVal = obj as Record<string, unknown>;
-        for (const key in objectVal) {
-            const value = objectVal[key];
-            const type = getType(value);
-
-            if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-                const nestedName = capitalize(key);
-                nestedInterfaces.push(JsonToTs(value, nestedName));
-                output.push(`  ${key}: ${nestedName};`);
-            } else if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'object') {
-                const nestedName = capitalize(key.replace(/s$/, '')) || 'Item';
-                nestedInterfaces.push(JsonToTs(value[0], nestedName));
-                output.push(`  ${key}: ${nestedName}[];`);
-            }
-            else {
-                output.push(`  ${key}: ${type};`);
+    const declareInterface = (objects: object[], name: string): void => {
+        const fields = new Map<string, unknown[]>();
+        for (const object of objects) {
+            for (const [key, value] of Object.entries(object)) {
+                const samples = fields.get(key);
+                if (samples) samples.push(value);
+                else fields.set(key, [value]);
             }
         }
-        output.push('}');
+        const slot = declarations.push('') - 1;
+        const lines = Array.from(fields, ([key, samples]) => {
+            const property = /^[$_\p{ID_Start}][$\p{ID_Continue}]*$/u.test(key) ? key : JSON.stringify(key);
+            const optional = samples.length < objects.length ? '?' : '';
+            return `  ${property}${optional}: ${typeOf(samples, toTypeName(key))};`;
+        });
+        declarations[slot] = `export interface ${name} {\n${lines.join('\n')}\n}`;
+    };
+
+    /** One TypeScript type covering every sample value found at the same path. */
+    const typeOf = (samples: unknown[], name: string): string => {
+        const primitives = new Set<string>();
+        const objects: object[] = [];
+        const elements: unknown[] = [];
+        let hasArray = false;
+
+        for (const sample of samples) {
+            if (Array.isArray(sample)) {
+                hasArray = true;
+                for (const element of sample) elements.push(element);
+            } else if (sample === null) {
+                primitives.add('null');
+            } else if (typeof sample === 'object') {
+                objects.push(sample);
+            } else {
+                primitives.add(typeof sample);
+            }
+        }
+
+        const types = Array.from(primitives);
+        if (objects.length) {
+            const interfaceName = uniqueName(name);
+            declareInterface(objects, interfaceName);
+            types.push(interfaceName);
+        }
+        if (hasArray) {
+            const element = elements.length ? typeOf(elements, singular(name)) : 'unknown';
+            types.push(element.includes(' | ') ? `(${element})[]` : `${element}[]`);
+        }
+        return types.join(' | ');
+    };
+
+    if (typeof root === 'object' && root !== null && !Array.isArray(root)) {
+        declareInterface([root], rootName);
+    } else {
+        const slot = declarations.push('') - 1;
+        declarations[slot] = `export type ${rootName} = ${typeOf([root], `${rootName}Item`)};`;
     }
 
-    return nestedInterfaces.join('\n\n') + (nestedInterfaces.length > 0 ? '\n\n' : '') + output.join('\n');
+    return declarations.join('\n\n') + '\n';
 }
 
-function getType(value: unknown): string {
-    if (value === null) return 'any';
-    if (Array.isArray(value)) {
-        if (value.length > 0) return `${getType(value[0])}[]`;
-        return 'any[]';
-    }
-    return typeof value;
+function toTypeName(key: string): string {
+    const name = key
+        .split(/[^\p{L}\p{N}]+/u)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join('');
+    return /^\p{L}/u.test(name) ? name : `Item${name}`;
 }
 
-function capitalize(s: string): string {
-    return s.charAt(0).toUpperCase() + s.slice(1);
+function singular(name: string): string {
+    return name.replace(/ies$/, 'y').replace(/([^s])s$/, '$1') || name;
 }

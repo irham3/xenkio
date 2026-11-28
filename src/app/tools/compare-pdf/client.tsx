@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { CircleNotch, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { CompareViewMode } from '@/features/compare-pdf/types';
 import { usePdfCompare } from '@/features/compare-pdf/hooks/use-pdf-compare';
@@ -22,7 +22,6 @@ export default function ComparePdfClient() {
         result,
         error,
         progress,
-        maxPages,
         loadPdf,
         clearPdf,
         compare,
@@ -33,6 +32,9 @@ export default function ComparePdfClient() {
     const isComparing = status === 'comparing';
     const isLoading = status === 'loading-a' || status === 'loading-b';
     const hasResult = status === 'complete' && result !== null;
+
+    const maxPages = result?.totalPages ?? 0;
+    const changedPages = result?.pages.filter((p) => p.onlyIn !== null || p.diffPercentage > 0).length ?? 0;
 
     const currentDiffPage = result
         ? result.pages.find((p) => p.pageNumber === currentPage) ?? null
@@ -46,11 +48,11 @@ export default function ComparePdfClient() {
                         key="upload"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.98 }}
-                        className="max-w-3xl mx-auto py-4"
+                        exit={{ opacity: 0 }}
+                        className="mx-auto max-w-3xl"
                     >
                         {/* Upload + Compare trigger */}
-                        <div className="bg-white rounded-2xl ring-1 ring-gray-100 shadow-sm p-6 space-y-4">
+                        <div className="panel p-5">
                             <PdfUploadPair
                                 pdfA={pdfA}
                                 pdfB={pdfB}
@@ -71,15 +73,22 @@ export default function ComparePdfClient() {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}
                                     exit={{ opacity: 0, height: 0 }}
-                                    className="mt-4 bg-white rounded-2xl ring-1 ring-gray-100 p-5 flex flex-col items-center gap-3"
+                                    className="panel mt-4 p-5 flex flex-col items-center gap-3"
                                 >
-                                    <CircleNotch className="w-8 h-8 text-primary-500 animate-spin"  weight="duotone"/>
+                                    <CircleNotch className="w-8 h-8 text-primary animate-spin"  weight="duotone"/>
                                     <p className="text-sm font-medium text-gray-700">
-                                        Comparing PDFs — {progress}%
+                                        Comparing PDFs: {progress}%
                                     </p>
-                                    <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    <div
+                                        role="progressbar"
+                                        aria-label="Comparison progress"
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={progress}
+                                        className="w-full h-2 bg-washi-deep rounded-full overflow-hidden"
+                                    >
                                         <motion.div
-                                            className="h-full bg-primary-500 rounded-full"
+                                            className="h-full rounded-full bg-primary"
                                             style={{ width: `${progress}%` }}
                                             transition={{ duration: 0.2 }}
                                         />
@@ -95,7 +104,8 @@ export default function ComparePdfClient() {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}
                                     exit={{ opacity: 0, height: 0 }}
-                                    className="mt-4 flex items-center gap-3 p-4 bg-error-50 text-error-700 rounded-xl border border-error-100 text-sm"
+                                    role="alert"
+                                    className="mt-4 flex items-center gap-3 p-4 bg-error-50 text-error-600 rounded-xl border border-error-500/30 text-sm"
                                 >
                                     <WarningCircle className="w-5 h-5 shrink-0"  weight="duotone"/>
                                     {error}
@@ -108,28 +118,31 @@ export default function ComparePdfClient() {
                         key="results"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="flex flex-col lg:flex-row gap-6 items-start"
+                        className="flex flex-col items-start gap-4 lg:flex-row"
                     >
                         {/* Main comparison canvas */}
-                        <div className="flex-1 min-w-0 bg-white rounded-2xl ring-1 ring-gray-100 shadow-sm p-5 overflow-auto">
+                        <div className="panel w-full min-w-0 flex-1 overflow-auto p-4 sm:p-5">
                             {/* Summary banner */}
                             {currentDiffPage && (
-                                <div className="mb-4 px-4 py-2.5 rounded-xl bg-gray-50 ring-1 ring-gray-200 flex flex-wrap items-center justify-between gap-2 text-sm">
+                                <div className="mb-4 border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                                     <span className="font-medium text-gray-700">
                                         Page {currentPage} of {maxPages}
+                                        <span className="font-normal text-gray-600"> ({changedPages} with differences)</span>
                                     </span>
                                     <span
                                         className={
-                                            currentDiffPage.diffPercentage > 5
+                                            currentDiffPage.onlyIn !== null || currentDiffPage.diffPercentage > 5
                                                 ? 'text-error-600 font-semibold'
                                                 : currentDiffPage.diffPercentage > 0
-                                                ? 'text-warning-600 font-semibold'
+                                                ? 'text-amber-700 font-semibold'
                                                 : 'text-success-600 font-semibold'
                                         }
                                     >
-                                        {currentDiffPage.diffPercentage === 0
-                                            ? 'Identical'
-                                            : `${currentDiffPage.diffPercentage.toFixed(2)}% changed`}
+                                        {currentDiffPage.onlyIn !== null
+                                            ? `Only in version ${currentDiffPage.onlyIn.toUpperCase()}`
+                                            : currentDiffPage.diffPercentage === 0
+                                                ? 'No visible differences'
+                                                : `${currentDiffPage.diffPercentage.toFixed(2)}% changed`}
                                     </span>
                                 </div>
                             )}
@@ -144,10 +157,10 @@ export default function ComparePdfClient() {
                         </div>
 
                         {/* Sidebar controls */}
-                        <div className="w-full lg:w-70 shrink-0 lg:sticky lg:top-6 bg-white rounded-2xl ring-1 ring-gray-100 shadow-sm p-5">
-                            <h3 className="text-sm font-bold text-gray-900 mb-4">
-                                Comparison Settings
-                            </h3>
+                        <div className="panel w-full shrink-0 p-5 lg:sticky lg:top-24 lg:w-70">
+                            <h2 className="mb-4 font-semibold text-ink">
+                                Comparison settings
+                            </h2>
                             <CompareControls
                                 viewMode={viewMode}
                                 onViewModeChange={setViewMode}
@@ -162,9 +175,9 @@ export default function ComparePdfClient() {
 
                             {/* Pages overview */}
                             {result && result.pages.length > 1 && (
-                                <div className="mt-5 pt-5 border-t border-gray-100">
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
-                                        All Pages
+                                <div className="mt-5 pt-5 border-t border-gray-200">
+                                    <p className="text-xs font-semibold text-gray-600 mb-3">
+                                        All pages
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">
                                         {result.pages.map((p) => (
@@ -172,15 +185,17 @@ export default function ComparePdfClient() {
                                                 key={p.pageNumber}
                                                 type="button"
                                                 onClick={() => setCurrentPage(p.pageNumber)}
-                                                title={`Page ${p.pageNumber}: ${p.diffPercentage.toFixed(2)}% changed`}
-                                                className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all ${
+                                                title={p.onlyIn ? `Page ${p.pageNumber}: only in version ${p.onlyIn.toUpperCase()}` : `Page ${p.pageNumber}: ${p.diffPercentage.toFixed(2)}% changed`}
+                                                aria-label={p.onlyIn ? `Page ${p.pageNumber}, only in version ${p.onlyIn.toUpperCase()}` : `Page ${p.pageNumber}, ${p.diffPercentage.toFixed(2)}% changed`}
+                                                aria-current={p.pageNumber === currentPage ? 'page' : undefined}
+                                                className={`size-11 rounded-xl font-mono text-xs font-semibold transition-colors ${
                                                     p.pageNumber === currentPage
-                                                        ? 'bg-gray-900 text-white'
-                                                        : p.diffPercentage > 5
-                                                        ? 'bg-error-100 text-error-700 hover:bg-error-200'
+                                                        ? 'bg-ink text-white'
+                                                        : p.onlyIn !== null || p.diffPercentage > 5
+                                                        ? 'bg-error-50 text-error-600 hover:bg-error-50'
                                                         : p.diffPercentage > 0
-                                                        ? 'bg-warning-100 text-warning-700 hover:bg-warning-200'
-                                                        : 'bg-success-100 text-success-700 hover:bg-success-200'
+                                                        ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                                                        : 'bg-success-100 text-success-700 hover:bg-success-100'
                                                 }`}
                                             >
                                                 {p.pageNumber}

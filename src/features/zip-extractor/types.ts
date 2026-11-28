@@ -1,10 +1,12 @@
+import type JSZip from 'jszip';
 
 export interface ZipFileEntry {
     name: string;
-    size: number;
+    /** Uncompressed size declared by the archive; undefined for directories. */
+    size: number | undefined;
     isDirectory: boolean;
     path: string;
-    blob?: Blob;
+    source: JSZip.JSZipObject;
 }
 
 export interface ZipExtractorState {
@@ -12,4 +14,9 @@ export interface ZipExtractorState {
     zipName: string;
     isExtracting: boolean;
     error: string | null;
+}
+
+export interface ZipDownloadProgress {
+    done: number;
+    total: number;
 }

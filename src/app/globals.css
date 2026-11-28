@@ -48,6 +48,15 @@
   --color-error-600: #DC2626;
 
   /* Semantic Tokens */
+  /* Colour system: ink, paper, deep indigo and the two sky tones of the hero */
+  --color-ink: #0A1A2A;
+  --color-washi: #F7FAFC;
+  --color-washi-deep: #EEF5FA;
+  --color-ai: #0F4C74;
+  --color-sky-paper-top: #8FCFF2;
+  --color-sky-paper-bottom: #D7EEFB;
+  --shadow-lift: 0 40px 70px -36px rgba(10, 60, 100, 0.55), 0 1px 3px rgba(10, 26, 42, 0.06);
+
   --color-background: #ffffff;
   --color-foreground: var(--color-gray-950);
 
@@ -57,7 +66,7 @@
   --color-popover: #ffffff;
   --color-popover-foreground: var(--color-gray-950);
 
-  --color-primary: var(--color-primary-600);
+  --color-primary: #0278B8;
   --color-primary-foreground: #ffffff;
 
   --color-secondary: var(--color-gray-100);
@@ -77,8 +86,10 @@
   --color-ring: var(--color-primary-400);
 
   /* Typography */
-  --font-heading: var(--font-heading), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-body: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-gabarito), ui-sans-serif, sans-serif;
+  --font-heading: var(--font-gabarito), ui-sans-serif, sans-serif;
+  --font-body: var(--font-gabarito), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --text-5xl: 3rem;
   --text-5xl--line-height: 1.16;
@@ -110,7 +121,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -118,7 +128,6 @@
   body {
     @apply bg-gray-50 text-gray-600 antialiased;
     font-family: var(--font-body);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   h1, h2, h3, h4 {
@@ -218,3 +227,126 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* Tool page building blocks. See docs/design/tool-pages.md */
+@utility panel {
+  border: 1px solid var(--color-gray-200);
+  border-radius: 0.375rem 1.25rem 1.25rem 1.25rem;
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  padding-inline: 1.5rem;
+  color: #ffffff;
+  font-weight: 600;
+  transition: background-color 0.15s;
+  &:hover { background: var(--color-primary-900); }
+  &:disabled { pointer-events: none; opacity: 0.45; }
+}
+
+@utility btn-secondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-gray-300);
+  border-radius: 9999px;
+  background: #ffffff;
+  padding-inline: 1.25rem;
+  color: var(--color-ink);
+  font-weight: 500;
+  transition: background-color 0.15s;
+  &:hover { background: var(--color-washi-deep); }
+  &:disabled { pointer-events: none; opacity: 0.45; }
+}
+
+@utility field {
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1px solid var(--color-gray-300);
+  border-radius: 0.875rem;
+  background: #ffffff;
+  padding: 0.625rem 0.875rem;
+  color: var(--color-ink);
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+}
+
+@utility dropzone {
+  border: 2px dashed var(--color-primary-300);
+  border-radius: 1.5rem;
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.15s, background-color 0.15s;
+  &:hover { border-color: var(--color-primary); background: var(--color-primary-50); }
+}
+
+/* Motion. First-paint entrances are CSS so nothing flashes before scripts run;
+   scroll and pointer motion use GSAP, component motion uses Motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word { display: inline-block; white-space: pre; animation: word-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+  .cloud-from-left { animation: cloud-left 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .cloud-from-right { animation: cloud-right 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .paper-rise { animation: paper-rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .tool-header [data-vt-header] { animation: icon-drop 0.65s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+  .tool-header h1 { animation: word-in 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) 0.05s backwards; }
+  .tool-header h1 + p, .tool-header h1 ~ span { animation: word-in 0.55s ease-out 0.12s backwards; }
+
+  /* Press and lift feedback everywhere. */
+  button:not(:disabled):active, .btn-primary:active, .btn-secondary:active { scale: 0.96; }
+  .note-card:hover, .tool-body .dropzone:hover { translate: 0 -4px; box-shadow: var(--shadow-lift); }
+  .tool-body .dropzone { transition: translate 0.25s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.25s, border-color 0.2s, background-color 0.2s; }
+  a svg[data-tool-icon] { transition: rotate 0.3s cubic-bezier(0.2, 1.8, 0.4, 1), scale 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
+  a:hover > svg[data-tool-icon], a:focus-visible > svg[data-tool-icon] { rotate: -8deg; scale: 1.12; }
+
+  ::view-transition-old(.page) { animation: page-out 0.18s ease-in both; }
+  ::view-transition-new(.page) { animation: page-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both; }
+  ::view-transition-group(tool-icon) { z-index: 60; animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1); }
+}
+
+/* In the base layer so a component's own transition utility still wins. */
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled), a { transition-property: color, background-color, border-color, box-shadow, scale, translate; transition-duration: 0.18s; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* The torn strip of paper under the second line of the homepage headline. */
+.hero-tape { isolation: isolate; rotate: -1.2deg; }
+.hero-tape::before {
+  content: '';
+  position: absolute;
+  inset: 0.02em 0 -0.02em;
+  z-index: -1;
+  transform-origin: left;
+  background: #ffe48a;
+  clip-path: polygon(0 10%, 1.4% 0, 22% 4%, 47% 1%, 71% 5%, 98.6% 1%, 100% 18%, 98.4% 36%, 100% 57%, 98.2% 76%, 99.6% 96%, 76% 100%, 52% 95%, 27% 99%, 1% 94%, 2.2% 72%, 0 52%, 1.8% 31%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-tape::before { animation: tape-unroll 0.75s cubic-bezier(0.65, 0, 0.2, 1) 0.5s backwards; }
+}
+@keyframes tape-unroll { from { scale: 0 1; } }
+
+/* The navigation stays put while pages change underneath it. */
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { z-index: 50; animation: none; }
+::view-transition-old(site-header) { display: none; }
+
+@keyframes word-in { from { opacity: 0; translate: 0 0.55em; rotate: 3deg; } }
+@keyframes cloud-left { from { opacity: 0; translate: -140px 0; } }
+@keyframes cloud-right { from { opacity: 0; translate: 140px 0; } }
+@keyframes paper-rise { from { translate: 0 70%; } }
+@keyframes icon-drop { from { opacity: 0; translate: 0 -28px; rotate: -14deg; scale: 0.7; } }
+@keyframes page-out { to { opacity: 0; translate: 0 -14px; } }
+@keyframes page-in { from { opacity: 0; translate: 0 28px; } }

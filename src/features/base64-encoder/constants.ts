@@ -1,11 +1,14 @@
-import { Base64Mode } from './types';
+import type { Base64Mode, Base64Options } from './types';
 
-export const BASE64_MODES: { id: Base64Mode; name: string; description: string }[] = [
-  { id: 'encode', name: 'Encode', description: 'Convert text to Base64 encoded string' },
-  { id: 'decode', name: 'Decode', description: 'Convert Base64 encoded string back to text' },
+export const BASE64_MODES: { id: Base64Mode; name: string }[] = [
+  { id: 'encode', name: 'Encode' },
+  { id: 'decode', name: 'Decode' },
 ];
 
-export const DEFAULT_OPTIONS = {
-  mode: 'encode' as Base64Mode,
+export const DEFAULT_OPTIONS: Base64Options = {
+  mode: 'encode',
   input: '',
+  urlSafe: false,
 };
+
+export const MAX_FILE_BYTES = 5 * 1024 * 1024;

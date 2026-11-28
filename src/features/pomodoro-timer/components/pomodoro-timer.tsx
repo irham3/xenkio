@@ -1,103 +1,89 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, ArrowCounterClockwise, Sliders, SpeakerHigh, SpeakerSlash } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { CommitNumberInput } from '@/features/timer/components/commit-number-input';
+import { formatClock, secondsLeft } from '@/features/timer/lib/countdown';
+import { useShortcuts } from '@/features/timer/lib/shortcuts';
+import { useDocumentTitle } from '@/features/timer/lib/use-document-title';
 import { usePomodoro } from '../hooks/use-pomodoro';
-import { TIMER_MODES } from '../constants';
+import { MAX_LONG_BREAK_EVERY, MAX_MINUTES, MODES, TIMER_MODES } from '../constants';
+import { requestNotificationPermission } from '../lib/notify';
 import { cn } from '@/lib/utils';
-import { TimerMode } from '../types';
+
+const DURATION_FIELDS = [
+    { key: 'pomodoro', label: 'Focus' },
+    { key: 'shortBreak', label: 'Short' },
+    { key: 'longBreak', label: 'Long' },
+] as const;
 
 export function PomodoroTimer() {
     const {
         mode,
-        timeLeft,
+        status,
+        timeLeftMs,
         isActive,
         progress,
+        completed,
         settings,
         switchMode,
         toggleTimer,
         resetTimer,
+        resetCount,
         updateSettings,
     } = usePomodoro();
 
-    const formatTime = (seconds: number) => {
-        const mins = Math.floor(seconds / 60);
-        const secs = seconds % 60;
-        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    };
+    const clock = formatClock(secondsLeft(timeLeftMs));
 
-    // Update document title
-    useEffect(() => {
-        document.title = `${formatTime(timeLeft)} - ${TIMER_MODES[mode].label}`;
-        return () => {
-            document.title = 'Pomodoro Timer - Xenkio';
-        };
-    }, [timeLeft, mode]);
+    useDocumentTitle(status === 'idle' ? null : `${clock} - ${TIMER_MODES[mode].label}`);
+    useShortcuts({ ' ': toggleTimer, r: resetTimer });
 
     const [showSettings, setShowSettings] = React.useState(false);
 
-    // Dynamic color maps based on global theme
-    const modeColors = {
-        pomodoro: {
-            text: 'text-primary-600',
-            ring: 'text-primary-500',
-            bg: 'bg-primary-50',
-            button: 'bg-primary-600 hover:bg-primary-700 ring-primary-100',
-            shadow: 'shadow-primary-lg'
-        },
-        shortBreak: {
-            text: 'text-success-600',
-            ring: 'text-success-500',
-            bg: 'bg-success-50',
-            button: 'bg-success-600 hover:bg-success-700 ring-success-100',
-            shadow: 'shadow-xl'
-        },
-        longBreak: {
-            text: 'text-accent-600',
-            ring: 'text-accent-500',
-            bg: 'bg-accent-50',
-            button: 'bg-accent-600 hover:bg-accent-700 ring-accent-100',
-            shadow: 'shadow-xl'
+    const setNotifications = async (enabled: boolean) => {
+        if (!enabled) {
+            updateSettings({ notificationsEnabled: false });
+            return;
+        }
+        const permission = await requestNotificationPermission();
+        updateSettings({ notificationsEnabled: permission === 'granted' });
+        if (permission === 'unsupported') {
+            toast.error('This browser does not support notifications. The chime still plays.');
+        } else if (permission !== 'granted') {
+            toast.error('Notifications are blocked. Allow them in your browser settings.');
         }
     };
-
-    const currentTheme = modeColors[mode];
 
     return (
         <div className="flex flex-col items-center justify-center w-full max-w-2xl mx-auto gap-8 md:gap-12">
             {/* Tabs */}
-            <div className="w-full bg-gray-100/80 backdrop-blur-sm p-1.5 rounded-2xl ring-1 ring-gray-200/50 shadow-inner max-w-sm mx-auto">
+            <div className="flex w-full justify-center">
                 <Tabs
-                    defaultValue="pomodoro"
                     value={mode}
-                    onValueChange={(v) => switchMode(v as TimerMode)}
-                    className="w-full"
+                    onValueChange={(value) => {
+                        const next = MODES.find((candidate) => candidate === value);
+                        if (next) switchMode(next);
+                    }}
+                    className="flex w-full justify-center"
                 >
-                    <TabsList className="w-full grid grid-cols-3 bg-transparent gap-1 p-0 h-auto">
+                    <TabsList className="grid w-full max-w-sm grid-cols-3">
                         <TabsTrigger
-                            value="pomodoro"
-                            className="py-2.5 rounded-xl data-[state=active]:bg-white data-[state=active]:text-primary-600 data-[state=active]:shadow-sm font-medium transition-all duration-300"
-                        >
+                            value="pomodoro" className="h-11 px-2">
                             Pomodoro
                         </TabsTrigger>
                         <TabsTrigger
-                            value="shortBreak"
-                            className="py-2.5 rounded-xl data-[state=active]:bg-white data-[state=active]:text-success-600 data-[state=active]:shadow-sm font-medium transition-all duration-300"
-                        >
-                            Short Break
+                            value="shortBreak" className="h-11 px-2">
+                            Short break
                         </TabsTrigger>
                         <TabsTrigger
-                            value="longBreak"
-                            className="py-2.5 rounded-xl data-[state=active]:bg-white data-[state=active]:text-accent-600 data-[state=active]:shadow-sm font-medium transition-all duration-300"
-                        >
-                            Long Break
+                            value="longBreak" className="h-11 px-2">
+                            Long break
                         </TabsTrigger>
                     </TabsList>
                 </Tabs>
@@ -106,7 +92,7 @@ export function PomodoroTimer() {
             <div className="relative flex flex-col items-center">
                 {/* Circular Timer */}
                 <div className="relative w-64 h-64 md:w-80 md:h-80 flex items-center justify-center">
-                    <svg className="w-full h-full transform -rotate-90">
+                    <svg className="w-full h-full transform -rotate-90" aria-hidden="true">
                         {/* Track */}
                         <circle
                             cx="50%"
@@ -115,10 +101,10 @@ export function PomodoroTimer() {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="8"
-                            className="text-gray-100/50"
+                            className="text-washi-deep"
                         />
                         {/* Indicator */}
-                        <motion.circle
+                        <circle
                             cx="50%"
                             cy="50%"
                             r="45%"
@@ -126,27 +112,25 @@ export function PomodoroTimer() {
                             stroke="currentColor"
                             strokeWidth="10"
                             strokeLinecap="round"
-                            className={cn(
-                                "transition-colors duration-500 drop-shadow-md",
-                                currentTheme.ring
-                            )}
-                            key={mode}
-                            animate={{ pathLength: progress / 100 }}
-                            transition={{ duration: 1, ease: "linear" }}
-                            style={{
-                                strokeDasharray: "283% 283%",
-                            }}
+                            pathLength={100}
+                            strokeDasharray={100}
+                            strokeDashoffset={100 - progress}
+                            className="text-primary motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 motion-safe:ease-linear"
                         />
                     </svg>
 
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
                         <div
-                            className="text-6xl md:text-7xl font-sans font-bold tracking-tight tabular-nums text-gray-900"
+                            role="timer"
+                            className={cn(
+                                "font-sans font-semibold tracking-tight tabular-nums text-ink",
+                                clock.length > 5 ? "text-5xl md:text-6xl" : "text-6xl md:text-7xl"
+                            )}
                         >
-                            {formatTime(timeLeft)}
+                            {clock}
                         </div>
-                        <p className={cn("mt-2 font-medium uppercase tracking-[0.2em] text-sm", isActive ? currentTheme.text : 'text-gray-400')}>
-                            {isActive ? (mode === 'pomodoro' ? 'Focus' : 'Break') : 'Paused'}
+                        <p className={cn("mt-2 font-medium text-sm", isActive ? 'text-primary' : 'text-gray-500')}>
+                            {isActive ? (mode === 'pomodoro' ? 'Focus' : 'Break') : status === 'paused' ? 'Paused' : 'Ready'}
                         </p>
                     </div>
                 </div>
@@ -156,7 +140,9 @@ export function PomodoroTimer() {
                     <Button
                         size="icon"
                         variant="ghost"
-                        className="h-14 w-14 rounded-2xl bg-gray-50 text-gray-500 hover:text-primary-600 hover:bg-white border border-gray-200 shadow-sm transition-all"
+                        className="h-14 w-14 border border-gray-300 bg-white text-gray-600 hover:bg-washi-deep hover:text-ink"
+                        aria-label="Alarm sound"
+                        aria-pressed={settings.soundEnabled}
                         onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
                     >
                         {settings.soundEnabled ? <SpeakerHigh className="h-6 w-6" /> : <SpeakerSlash className="h-6 w-6 text-gray-400" />}
@@ -164,12 +150,9 @@ export function PomodoroTimer() {
 
                     <Button
                         size="lg"
-                        className={cn(
-                            "h-24 w-24 rounded-3xl text-white transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center ring-4 ring-offset-2 ring-offset-white ring-transparent",
-                            currentTheme.button,
-                            currentTheme.shadow
-                        )}
+                        className="h-24 w-24 transition-transform active:scale-95"
                         onClick={toggleTimer}
+                        aria-label={isActive ? 'Pause' : 'Start'}
                     >
                         {isActive ? <Pause className="h-10 w-10 fill-current"  weight="duotone"/> : <Play className="h-10 w-10 fill-current ml-1"  weight="duotone"/>}
                     </Button>
@@ -177,23 +160,37 @@ export function PomodoroTimer() {
                     <Button
                         size="icon"
                         variant="ghost"
-                        className="h-14 w-14 rounded-2xl bg-gray-50 text-gray-500 hover:text-primary-600 hover:bg-white border border-gray-200 shadow-sm transition-all"
+                        className="h-14 w-14 border border-gray-300 bg-white text-gray-600 hover:bg-washi-deep hover:text-ink"
                         onClick={resetTimer}
+                        aria-label="Reset timer"
                     >
                         <ArrowCounterClockwise className="h-6 w-6"  weight="duotone"/>
                     </Button>
                 </div>
             </div>
 
+            <div className="text-center text-sm text-gray-500">
+                <p>
+                    Focus sessions completed today: <strong className="font-semibold text-ink tabular-nums">{completed}</strong>
+                    {' · '}long break every {settings.longBreakEvery}
+                </p>
+                {completed > 0 && (
+                    <button type="button" onClick={resetCount} className="mt-1 min-h-11 text-xs text-gray-500 underline hover:text-ink">
+                        Reset count
+                    </button>
+                )}
+                <p className="hidden md:block mt-2 text-xs text-gray-400">Space: start or pause · R: reset</p>
+            </div>
+
             {/* Settings */}
             <div className="w-full max-w-sm mx-auto">
                 <Button
                     variant="ghost"
-                    className="w-full flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl"
+                    className="w-full flex items-center justify-center text-gray-500 hover:text-ink hover:bg-gray-50 rounded-xl"
                     onClick={() => setShowSettings(!showSettings)}
                 >
                     <Sliders className="h-4 w-4 mr-2"  weight="duotone"/>
-                    <span>{showSettings ? 'Hide Settings' : 'Configure Timer'}</span>
+                    <span>{showSettings ? 'Hide settings' : 'Configure timer'}</span>
                 </Button>
 
                 <AnimatePresence>
@@ -204,40 +201,40 @@ export function PomodoroTimer() {
                             exit={{ height: 0, opacity: 0, marginTop: 0 }}
                             className="overflow-hidden"
                         >
-                            <Card className="p-6 space-y-6 shadow-medium bg-gray-50/50 border-gray-200 rounded-2xl">
+                            <div className="space-y-6 border-t border-gray-200 pt-6">
                                 <div className="grid grid-cols-3 gap-4">
-                                    <div className="space-y-2">
-                                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Focus</Label>
-                                        <Input
-                                            type="number"
-                                            className="bg-white border-gray-200 text-center font-medium shadow-sm"
-                                            value={settings.pomodoro}
-                                            onChange={(e) => updateSettings({ pomodoro: parseInt(e.target.value) || 25 })}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Short</Label>
-                                        <Input
-                                            type="number"
-                                            className="bg-white border-gray-200 text-center font-medium shadow-sm"
-                                            value={settings.shortBreak}
-                                            onChange={(e) => updateSettings({ shortBreak: parseInt(e.target.value) || 5 })}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Long</Label>
-                                        <Input
-                                            type="number"
-                                            className="bg-white border-gray-200 text-center font-medium shadow-sm"
-                                            value={settings.longBreak}
-                                            onChange={(e) => updateSettings({ longBreak: parseInt(e.target.value) || 15 })}
-                                        />
-                                    </div>
+                                    {DURATION_FIELDS.map(({ key, label }) => (
+                                        <div key={key} className="space-y-2">
+                                            <Label htmlFor={`pomodoro-${key}`} className="text-xs font-semibold text-gray-500 ">{label}</Label>
+                                            <CommitNumberInput
+                                                id={`pomodoro-${key}`}
+                                                className="text-center font-medium"
+                                                value={settings[key]}
+                                                min={1}
+                                                max={MAX_MINUTES}
+                                                onCommit={(value) => updateSettings({ [key]: value })}
+                                            />
+                                        </div>
+                                    ))}
                                 </div>
+                                <p className="text-xs text-gray-400">
+                                    Minutes. A session in progress keeps its length
+                                </p>
 
                                 <div className="space-y-3 pt-4 border-t border-gray-200">
+                                    <div className="flex items-center justify-between gap-4">
+                                        <Label htmlFor="long-break-every" className="text-sm font-medium text-gray-700">Focus sessions per long break</Label>
+                                        <CommitNumberInput
+                                            id="long-break-every"
+                                            className="w-20 text-center font-medium"
+                                            value={settings.longBreakEvery}
+                                            min={1}
+                                            max={MAX_LONG_BREAK_EVERY}
+                                            onCommit={(longBreakEvery) => updateSettings({ longBreakEvery })}
+                                        />
+                                    </div>
                                     <div className="flex items-center justify-between">
-                                        <Label htmlFor="auto-breaks" className="text-sm font-medium text-gray-700">Auto-start Breaks</Label>
+                                        <Label htmlFor="auto-breaks" className="text-sm font-medium text-gray-700">Auto-start breaks</Label>
                                         <Switch
                                             id="auto-breaks"
                                             checked={settings.autoStartBreaks}
@@ -245,15 +242,23 @@ export function PomodoroTimer() {
                                         />
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <Label htmlFor="auto-pomodoros" className="text-sm font-medium text-gray-700">Auto-start Pomodoros</Label>
+                                        <Label htmlFor="auto-pomodoros" className="text-sm font-medium text-gray-700">Auto-start pomodoros</Label>
                                         <Switch
                                             id="auto-pomodoros"
                                             checked={settings.autoStartPomodoros}
                                             onCheckedChange={(c) => updateSettings({ autoStartPomodoros: c })}
                                         />
                                     </div>
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="notifications" className="text-sm font-medium text-gray-700">Desktop notifications</Label>
+                                        <Switch
+                                            id="notifications"
+                                            checked={settings.notificationsEnabled}
+                                            onCheckedChange={(c) => void setNotifications(c)}
+                                        />
+                                    </div>
                                 </div>
-                            </Card>
+                            </div>
                         </motion.div>
                     )}
                 </AnimatePresence>

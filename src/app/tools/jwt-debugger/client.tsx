@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { DEFAULT_TOKEN } from '@/features/jwt-debugger/types';
 
 export function JwtDebuggerClient() {
-    const { options, result, updateOption, trigger } = useJwtDebugger();
+    const { options, result, updateOption } = useJwtDebugger();
 
     const handleModeChange = (mode: 'encode' | 'decode') => {
         if (mode === 'decode' && !options.token) {
@@ -21,39 +21,38 @@ export function JwtDebuggerClient() {
     return (
         <div className="w-full">
             {/* Tab Switcher */}
-            <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200">
+            <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full mb-6 w-full [&_button]:min-h-11 [&_button]:rounded-full">
                 <button
                     onClick={() => handleModeChange('encode')}
                     className={cn(
-                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer",
+                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer",
                         options.mode === 'encode'
-                            ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-                            : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                            ? "bg-ink text-white"
+                            : "text-gray-600 hover:text-gray-700 hover:bg-white"
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />
-                    Sign & Encode
+                    Sign & encode
                 </button>
                 <button
                     onClick={() => handleModeChange('decode')}
                     className={cn(
-                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer",
+                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer",
                         options.mode === 'decode'
-                            ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-                            : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+                            ? "bg-ink text-white"
+                            : "text-gray-600 hover:text-gray-700 hover:bg-white"
                     )}
                 >
                     <FileMagnifyingGlass className="w-4 h-4" />
-                    Verify & Decode
+                    Verify & decode
                 </button>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft">
+            <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     <TokenInputPanel
                         options={options}
                         updateOption={updateOption}
-                        onTrigger={trigger}
                     />
                     <DecodedOutputPanel
                         mode={options.mode}

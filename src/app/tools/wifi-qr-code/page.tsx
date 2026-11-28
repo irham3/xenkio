@@ -1,27 +1,15 @@
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { WifiQrCodeClient } from './client';
 import { notFound } from 'next/navigation';
 
 const slug = 'wifi-qr-code';
 
 export const metadata: Metadata = {
-    title: 'WiFi QR Code Generator - Share WiFi Access Instantly | Xenkio',
+    title: 'WiFi QR Code Generator',
     description: 'Create QR codes to share WiFi access without typing passwords. Supports WPA, WPA2, WPA3, WEP, and open networks. Free and secure.',
     keywords: ['wifi qr code', 'wifi qr generator', 'share wifi', 'wifi password qr', 'qr code wifi', 'wifi sharing'],
-    openGraph: {
-        title: 'WiFi QR Code Generator | Xenkio',
-        description: 'Create QR codes to share WiFi access without typing passwords.',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Xenkio | Free Browser-Based Tools',
-                type: 'image/jpeg',
-            },
-        ],
-    },
 };
 
 export default function WifiQrCodePage() {
@@ -53,16 +41,28 @@ export default function WifiQrCodePage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                <WifiQrCodeClient />
             </div>
-            <WifiQrCodeClient />
-        </div>
+            <ToolGuide
+                title="What does the WiFi QR Code Generator do?"
+                summary="WiFi QR Code Generator turns a network name, security type (WPA/WPA2/WPA3, WEP or open) and password into a scannable join code, downloadable as PNG or SVG."
+                questions={[
+                    {
+                        question: "Is my WiFi password sent anywhere?",
+                        answer: "No. The code is built in your browser, and details are not uploaded or saved. Anyone who scans or decodes the image can read the password.",
+                    },
+                    {
+                        question: "Which error correction level should I choose?",
+                        answer: "Low (7%), Medium (15%, default), Quartile (25%) or High (30%). Higher levels tolerate more damage but make a denser pattern.",
+                    },
+                ]}
+            />
+        </>
     );
 }

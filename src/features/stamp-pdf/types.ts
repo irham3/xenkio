@@ -1,4 +1,5 @@
-import { Icon } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import type { PlacedBox } from '../sign-pdf/placement/geometry';
 
 export type StampType = 'approval' | 'date' | 'notes' | 'checklist' | 'cost';
 
@@ -10,16 +11,13 @@ export interface ChecklistItem {
     checked: boolean;
 }
 
-export interface PDFStamp {
+export interface PDFStamp extends PlacedBox {
     id: string;
     type: StampType;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
     pageIndex: number;
-    rotation: number;
     opacity: number;
+    /** Shared by a stamp and its copies on other pages. */
+    groupId?: string;
 
     // Approval stamp
     label?: string;
@@ -58,21 +56,3 @@ export interface StampTemplate {
     defaultConfig: Partial<PDFStamp>;
 }
 
-
-export interface PDFFile {
-    file: File;
-    name: string;
-    size: number;
-    totalPages: number;
-    previewUrls: string[];
-}
-
-export interface StampPdfState {
-    file: PDFFile | null;
-    stamps: PDFStamp[];
-    selectedStampId: string | null;
-    editingStampId: string | null;
-    currentPageIndex: number;
-    isProcessing: boolean;
-    error: string | null;
-}

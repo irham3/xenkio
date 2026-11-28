@@ -1,12 +1,13 @@
 import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
+import { ToolGuide } from '@/components/tools/tool-guide';
 import { TimeCalculatorClient } from './client';
 import { notFound } from 'next/navigation';
 
 const slug = 'time-calculator';
 
 export const metadata: Metadata = {
-    title: 'Time Calculator | Free Online Time Difference & Add/Subtract Tool',
+    title: 'Time Calculator: Add and Subtract Time',
     description:
         'Calculate the exact difference between two times in hours, minutes, and seconds. Add or subtract any duration from a given time.',
     keywords: [
@@ -19,12 +20,6 @@ export const metadata: Metadata = {
         'time arithmetic calculator',
         'HH MM SS calculator',
     ],
-    openGraph: {
-        title: 'Time Calculator | Xenkio Tools',
-        description:
-            'Calculate time differences, add or subtract hours, minutes, or seconds from any time. Free, fast, and private.',
-        type: 'website',
-    },
 };
 
 export default function TimeCalculatorPage() {
@@ -50,37 +45,39 @@ export default function TimeCalculatorPage() {
             'Time difference in hours, minutes, and seconds',
             'Add or subtract hours, minutes, seconds',
             'Total seconds, minutes, hours between times',
-            'Day-wrap tracking for add/subtract',
+            'Next-day and previous-day tracking',
+            'Overnight difference when the end is before the start',
             'Instant results, no server needed',
         ],
     };
 
     return (
-        <div className="min-h-screen bg-white">
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        <>
+            <div>
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+
+                {/* Tool Section */}
+                <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                    <TimeCalculatorClient />
+                </section>
+            </div>
+            <ToolGuide
+                title="What does the Time Calculator do?"
+                summary="Time Calculator takes times in hours, minutes and seconds and returns the duration between two of them, or adds or subtracts an amount and shows any day change."
+                questions={[
+                    {
+                        question: "How does it handle crossing midnight?",
+                        answer: "An end earlier than the start shows a negative result plus an overnight duration assuming next day: 22:00 to 06:00 gives 08:00:00.",
+                    },
+                    {
+                        question: "Does it account for dates or time zones?",
+                        answer: "No. It is plain clock arithmetic, ignoring dates, time zones and daylight saving. Added or subtracted amounts range from 0 to 1,000,000,000.",
+                    },
+                ]}
             />
-
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
-                <TimeCalculatorClient />
-            </section>
-        </div>
+        </>
     );
 }

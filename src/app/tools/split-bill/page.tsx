@@ -1,47 +1,57 @@
 import { Metadata } from 'next';
 import SplitBillClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 export const metadata: Metadata = {
-    title: 'Advanced Split Bill Calculator | Xenkio',
-    description: 'Split bills unfairly but accurately. Calculate individual shares including tax, service charge, and discounts. Export to PDF and share receipts. 100% Client-Side Private Processing.',
+    title: 'Advanced Split Bill Calculator',
+    description: 'Split bills unfairly but accurately. Calculate individual shares including tax, service charge, and discounts. Export to PDF and share receipts.',
+};
 
-    openGraph: {
-      title: 'Advanced Split Bill Calculator | Xenkio',
-      description: 'Split bills unfairly but accurately. Calculate individual shares including tax, service charge, and discounts. Export to PDF and share receipts. 100% Client-Side Private Processing.',
-      type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Advanced Split Bill Calculator | Xenkio',
-          type: 'image/jpeg',
-        },
-      ],
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Split Bill Calculator",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Any",
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Advanced Split Bill Calculator | Xenkio',
-      description: 'Split bills unfairly but accurately. Calculate individual shares including tax, service charge, and discounts. Export to PDF and share receipts. 100% Client-Side Private Processing.',
-      images: ['/og-image.jpg'],
-    },
-
+    "description": metadata.description,
+    "featureList": [
+        "Split by item or evenly",
+        "Tax, service charge and discount",
+        "8 currencies",
+        "PDF receipt export",
+        "Share summary as text",
+    ]
 };
 
 export default function SplitBillPage() {
     return (
-        <main className="min-h-screen bg-gray-50/50 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-350 mx-auto mb-8 text-center space-y-4">
-                <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight">
-                    Split Bill
-                </h1>
-
-                <p className="text-gray-500 max-w-2xl mx-auto text-sm sm:text-base">
-                    Not just a simple divider. Assign items to specific people, calculate proportional tax and service charges, and export receipts to PDF instantly.
-                </p>
+        <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            />
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <SplitBillClient />
             </div>
-
-            <SplitBillClient />
-        </main>
+            <ToolGuide
+                title="How does the Split Bill calculator work?"
+                summary="Split Bill takes names, receipt items, tax, service charge and discount and shows what each person owes, exportable as a PDF or text. Simple Split divides a subtotal evenly."
+                questions={[
+                    {
+                        question: "How are discount, service and tax applied?",
+                        answer: "Discount first, capped at the subtotal; then service on the discounted amount; then tax on that plus service. Unassigned items are not charged to anyone.",
+                    },
+                    {
+                        question: "Which currencies are supported?",
+                        answer: "IDR, USD, EUR, GBP, JPY, SGD, MYR and AUD, with no exchange conversion. Rupiah and yen round to whole units, others to two decimals.",
+                    },
+                ]}
+            />
+        </>
     );
 }

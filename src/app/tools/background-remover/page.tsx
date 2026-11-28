@@ -2,26 +2,13 @@ import { Metadata } from 'next';
 import { BackgroundRemoverClient } from './client';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'background-remover';
 
 export const metadata: Metadata = {
-    title: 'AI Background Remover - Remove Background from Image Free',
-    description: 'Remove image backgrounds instantly with AI. Free online background remover for JPG, PNG, and WebP images. High precision, no signup required.',
-    openGraph: {
-        title: 'Free AI Background Remover | Xenkio',
-        description: 'Remove backgrounds from images instantly with AI. 100% free and secure.',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
+    title: 'AI Background Remover',
+    description: 'Remove image backgrounds with an AI model that runs on your device. JPG, PNG and WebP up to 10 MB, transparent PNG output, no signup.',
 };
 
 export default function BackgroundRemoverPage() {
@@ -42,23 +29,39 @@ export default function BackgroundRemoverPage() {
             "price": "0",
             "priceCurrency": "USD"
         },
-        "description": "Remove image backgrounds instantly with AI. Free online background remover for JPG, PNG, and WebP images.",
+        "description": "Remove image backgrounds with an AI model that runs on your device. Free background remover for JPG, PNG and WebP images.",
         "featureList": [
-            "AI-powered precision",
-            "Instant background removal",
+            "Standard and high detail AI models",
+            "Manual erase and restore editing",
             "Support for JPG, PNG, WebP",
-            "100% Client-side privacy",
+            "Images processed on your device",
             "Download as transparent PNG"
         ]
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-7xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                <BackgroundRemoverClient />
+            </div>
+            <ToolGuide
+                title="How does the AI Background Remover work?"
+                summary="AI Background Remover takes JPG, PNG or WebP images up to 10 MB each, finds the subject with a model on your device and gives you a transparent PNG."
+                questions={[
+                    {
+                        question: 'Are my photos uploaded?',
+                        answer: "No, images are processed on your device. Model files download from Hugging Face the first time, and the editor's sample background photos load from Unsplash.",
+                    },
+                    {
+                        question: 'How do Standard and High detail differ?',
+                        answer: 'Standard (RMBG-1.4) downloads about 44 to 88 MB and works without a graphics processor. High detail (BiRefNet lite, about 123 MB) handles hair and edges better but needs 16-bit WebGPU.',
+                    },
+                ]}
             />
-            <BackgroundRemoverClient />
-        </div>
+        </>
     );
 }

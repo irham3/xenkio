@@ -2,8 +2,10 @@
 export type SqlLanguage =
     | 'sql'
     | 'bigquery'
+    | 'clickhouse'
     | 'db2'
     | 'db2i'
+    | 'duckdb'
     | 'hive'
     | 'mariadb'
     | 'mysql'

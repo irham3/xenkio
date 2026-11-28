@@ -7,6 +7,8 @@ export type BarcodeFormat =
     | 'EAN8'
     | 'UPC'
     | 'CODE39'
+    | 'CODE93'
+    | 'codabar'
     | 'ITF14'
     | 'ITF'
     | 'MSI'

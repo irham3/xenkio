@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: 'Slug Generator | Create URL-Friendly Slugs Online',
   description: 'Generate clean, URL-friendly slugs from any text. Supports custom separators, max length, and multiple formats. Free online slug generator tool.',
   keywords: ['slug generator', 'url slug', 'url friendly', 'seo slug', 'permalink generator', 'slug converter', 'text to slug'],
-  openGraph: {
-    title: 'Slug Generator | Free Online URL Slug Generator',
-    description: 'Generate clean, URL-friendly slugs from any text instantly. Supports hyphens, underscores, and dots.',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Xenkio | Free Browser-Based Tools',
-        type: 'image/jpeg',
-      },
-    ],
-  },
 };
 
 export default function SlugGeneratorPage() {
@@ -34,59 +20,31 @@ export default function SlugGeneratorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-              Slug Generator
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Generate clean, URL-friendly slugs from any text with custom separators and formatting
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* Tool Section */}
-      <section className="container mx-auto px-4 max-w-5xl">
+      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
         <SlugGeneratorClient />
       </section>
 
       {/* SEO Content */}
-      <section className="bg-white">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">What is a URL Slug?</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  A <strong className="text-gray-800">URL slug</strong> is the part of a web address that identifies a page in a readable format.
-                  It&apos;s typically derived from a page title and made URL-friendly by removing special characters.
-                </p>
-                <p>
-                  Good slugs are <strong className="text-gray-800">short, descriptive, and lowercase</strong>.
-                  They improve SEO and make links easier to read and share.
-                </p>
-              </div>
+      <section>
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+          <div className="grid gap-10 text-sm leading-relaxed text-gray-600 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Characters</h2>
+              <p>Latin accents and letters such as ß, ø and ł are converted to ASCII.</p>
+              <p>Letters from other scripts, such as Cyrillic, Arabic or Chinese, are kept as they are.</p>
             </div>
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Separator Formats</h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                <p>
-                  <strong className="text-gray-800">Hyphens (-)</strong> | The most common and SEO-recommended separator.
-                  Used by most CMS platforms and blogs.
-                </p>
-                <p>
-                  <strong className="text-gray-800">Underscores (_)</strong> | Common in file naming and some APIs.
-                  Not recommended for SEO as Google treats them differently.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Separators</h2>
+              <ul className="space-y-2">
+                <li><strong className="font-semibold text-ink">Hyphens (-)</strong> are the usual choice and the one recommended for SEO.</li>
+                <li><strong className="font-semibold text-ink">Underscores (_)</strong> suit file names and some APIs, but Google treats them differently.</li>
+              </ul>
             </div>
           </div>
         </div>

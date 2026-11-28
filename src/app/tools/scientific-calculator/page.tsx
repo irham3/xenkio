@@ -6,8 +6,8 @@ import { notFound } from 'next/navigation';
 const slug = 'scientific-calculator';
 
 export const metadata: Metadata = {
-    title: 'Scientific Calculator | Free Online Calculator with Advanced Functions',
-    description: 'Free scientific calculator with trigonometric, logarithmic, exponential, and factorial functions. Supports DEG/RAD mode, expression history, and keyboard input. No sign-up required.',
+    title: 'Scientific Calculator',
+    description: 'Free scientific calculator with trigonometric, logarithmic, exponential, and factorial functions.',
     keywords: [
         'scientific calculator',
         'online calculator',
@@ -20,21 +20,6 @@ export const metadata: Metadata = {
         'kalkulator ilmiah',
         'kalkulator online',
     ],
-    openGraph: {
-        title: 'Scientific Calculator | Xenkio Tools',
-        description: 'Full-featured scientific calculator with trig, log, power, and factorial functions. Free, instant, no sign-up.',
-        type: 'website',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    },
 };
 
 export default function ScientificCalculatorPage() {
@@ -65,6 +50,8 @@ export default function ScientificCalculatorPage() {
             'Powers and roots',
             'Factorial',
             'Constants (π, e)',
+            'Percent, modulo and scientific notation',
+            'Memory keys and last answer (Ans)',
             'DEG/RAD angle mode',
             'Expression history',
             'Keyboard support',
@@ -72,79 +59,44 @@ export default function ScientificCalculatorPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div>
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
 
-            {/* Hero Section */}
-            <section className="bg-white">
-                <div className="container mx-auto px-4 pt-16 pb-12 max-w-5xl">
-                    <div className="text-center space-y-4">
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                            {tool.title}
-                        </h1>
-                        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            {tool.description}
-                        </p>
-                    </div>
-                </div>
-            </section>
-
             {/* Tool Section */}
-            <section className="container mx-auto px-4 max-w-5xl pb-16">
+            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <ScientificCalculatorClient />
             </section>
 
             {/* SEO Content */}
-            <section className="bg-gray-50 border-t border-gray-200">
-                <div className="container mx-auto px-4 py-16 max-w-4xl">
+            <section className="border-t border-gray-200">
+                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
                     <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                Full Scientific Functions
-                            </h2>
-                            <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                                <p>
-                                    <strong className="text-gray-800">Trigonometry:</strong>{' '}
-                                    sin, cos, tan and their inverses (arcsin, arccos, arctan).
-                                    Switch between degree and radian mode as needed.
-                                </p>
-                                <p>
-                                    <strong className="text-gray-800">Logarithms & Exponents:</strong>{' '}
-                                    Common log (log₁₀), natural log (ln), log₂, exponential (eˣ),
-                                    and arbitrary powers (xⁿ).
-                                </p>
-                                <p>
-                                    <strong className="text-gray-800">Other Functions:</strong>{' '}
-                                    Square root, cube root, factorial (n!), absolute value,
-                                    reciprocal (1/x), and hyperbolic functions (sinh, cosh, tanh).
-                                </p>
-                            </div>
+                        <div className="space-y-3 text-sm leading-relaxed text-gray-600">
+                            <h2 className="text-xl font-semibold text-ink">Order of operations</h2>
+                            <p>Powers come before the minus sign (-2^2 = -4) and are read right to left (2^3^2 = 512).</p>
+                            <p>Multiplication, including implied forms such as 2π or 2(3), and division are read left to right.</p>
+                            <p>Percent applies to the running value, so 200+10% = 220.</p>
                         </div>
-                        <div className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                Keyboard Shortcuts
-                            </h2>
-                            <div className="space-y-1.5 text-sm text-gray-600">
+                        <div className="space-y-3 text-sm text-gray-600">
+                            <h2 className="text-xl font-semibold text-ink">Keyboard shortcuts</h2>
+                            <dl>
                                 {[
-                                    { key: '0–9, .', desc: 'Number input' },
-                                    { key: '+ − * /', desc: 'Basic operators' },
-                                    { key: '( )', desc: 'Parentheses' },
-                                    { key: '^', desc: 'Power' },
-                                    { key: '!', desc: 'Factorial' },
+                                    { key: 'p / e', desc: 'π and e' },
+                                    { key: 'Shift + E', desc: 'Scientific notation (2E5)' },
                                     { key: 'Enter / =', desc: 'Calculate' },
                                     { key: 'Backspace', desc: 'Delete last character' },
                                     { key: 'Esc / C', desc: 'Clear all' },
                                 ].map((s) => (
                                     <div key={s.key} className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0">
-                                        <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">{s.key}</code>
-                                        <span className="text-gray-500">{s.desc}</span>
+                                        <dt><code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">{s.key}</code></dt>
+                                        <dd>{s.desc}</dd>
                                     </div>
                                 ))}
-                            </div>
+                            </dl>
                         </div>
                     </div>
                 </div>

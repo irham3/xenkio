@@ -9,26 +9,26 @@ export const DEFAULT_SETTINGS: CompressionSettings = {
 
 export const QUALITY_PRESETS = [
     {
-        label: 'High Quality',
-        description: 'Slight reduction, preserves visual quality',
+        label: 'High quality',
+        description: 'Little quality loss',
         ratio: 0.7,
         resolution: 'original',
     },
     {
         label: 'Balanced',
-        description: 'Good quality with ~50% size reduction',
+        description: 'Good quality',
         ratio: 0.5,
         resolution: 'original',
     },
     {
-        label: 'Small File',
-        description: 'Maximum compression, visibly lower quality',
+        label: 'Small file',
+        description: 'Visibly lower quality',
         ratio: 0.3,
         resolution: '720',
     },
     {
         label: 'Tiny',
-        description: 'Extreme compression for sharing on chat',
+        description: 'For sharing in chats',
         ratio: 0.15,
         resolution: '480',
     },

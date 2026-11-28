@@ -4,26 +4,13 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import { FaviconGeneratorClient } from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'favicon-generator';
 
 export const metadata: Metadata = {
-    title: 'Favicon Generator - Create Website Icons (ICO, PNG) Online Free',
-    description: 'Free online favicon generator. Convert any image to favicon.ico, Apple touch icons, and Android chrome icons instantly. Customize radius and padding.',
-    openGraph: {
-        title: 'Favicon Generator | Xenkio',
-        description: 'Create professional favicons for your website from any image instantly.',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
+    title: 'Favicon Generator',
+    description: 'Free online favicon generator. Turn a PNG, JPG, WebP or SVG logo into favicon.ico, Apple touch and Android Chrome icons. Set radius, padding and background.',
 };
 
 export default function FaviconGeneratorPage() {
@@ -46,7 +33,7 @@ export default function FaviconGeneratorPage() {
         },
         "description": tool.description,
         "featureList": [
-            "Convert PNG/JPG/SVG to ICO",
+            "Convert PNG, JPG, WebP or SVG to ICO",
             "Generate Apple Touch Icons",
             "Generate Android Chrome Icons",
             "Custom border radius and padding",
@@ -56,23 +43,29 @@ export default function FaviconGeneratorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12 animate-slide-up">
-                <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
-                    {tool.title}
-                </h1>
-                <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                    {tool.description}
-                </p>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                {/* Feature UI (Client Component) */}
+                <FaviconGeneratorClient />
             </div>
-
-            {/* Feature UI (Client Component) */}
-            <FaviconGeneratorClient />
-        </div>
+            <ToolGuide
+                title="What files does the Favicon Generator create?"
+                summary="Favicon Generator takes a PNG, JPG, WebP or SVG logo and draws, in your browser, a ZIP of PNG and ICO icons, a site.webmanifest and an HTML snippet."
+                questions={[
+                    {
+                        question: 'Which icon sizes are included?',
+                        answer: '16 and 32 pixel PNGs, a 180 pixel Apple icon, 192 and 512 pixel Android icons, and favicon.ico with 16, 32 and 48. Apple, Android and ICO are optional.',
+                    },
+                    {
+                        question: 'How do I add the favicon to my website?',
+                        answer: 'Unzip into your site root and paste the head-snippet.html tags into the page head. Replace the placeholder app name and theme colors in site.webmanifest.',
+                    },
+                ]}
+            />
+        </>
     );
 }

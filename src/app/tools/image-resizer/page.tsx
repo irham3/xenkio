@@ -3,26 +3,13 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import ImageResizerClient from './client';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'image-resizer';
 
 export const metadata: Metadata = {
     title: 'Image Resizer - Resize and Crop Images Online',
     description: 'Free online image resizer. Resize images by pixel or percentage, maintain aspect ratio, and crop photos for social media.',
-    openGraph: {
-        title: 'Image Resizer | Xenkio',
-        description: 'Professional image resizing and cropping tool.',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function ImageResizerPage() {
@@ -59,19 +46,29 @@ export default function ImageResizerPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{targetTool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{targetTool.description}</p>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                {/* Feature UI (Client Component) */}
+                <ImageResizerClient />
             </div>
-
-            {/* Feature UI (Client Component) */}
-            <ImageResizerClient />
-        </div>
+            <ToolGuide
+                title="What does the Image Resizer change?"
+                summary="Image Resizer takes one JPG, PNG or WebP image, optionally crops it, resizes it by pixels or by 1 to 200 percent, and exports PNG, JPEG or WEBP from your browser."
+                questions={[
+                    {
+                        question: 'What is the largest size I can export?',
+                        answer: 'Each side is limited to 16,384 pixels, and very large canvases may still fail on low-memory devices. Enlarging adds no detail, so upscaled results look softer.',
+                    },
+                    {
+                        question: 'Can I control the file size?',
+                        answer: 'JPEG and WEBP have a Quality slider, 90 percent by default; PNG has none. JPEG cannot store transparency, so transparent pixels are filled with white.',
+                    },
+                ]}
+            />
+        </>
     );
 }

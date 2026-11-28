@@ -90,14 +90,11 @@ export function calculateResult(permissions: ChmodPermissions): ChmodResult {
 }
 
 export function octalToPermissions(octalStr: string): ChmodPermissions | null {
-  const cleaned = octalStr.replace(/^0+/, '') || '0';
+  const match = /^0*([0-7]{1,4})$/.exec(octalStr);
 
-  if (!/^\d{1,4}$/.test(cleaned)) return null;
+  if (!match) return null;
 
-  const padded = cleaned.padStart(4, '0');
-  const [special, owner, group, others] = padded.split('').map(Number);
-
-  if ([special, owner, group, others].some((n) => n > 7)) return null;
+  const [special, owner, group, others] = match[1].padStart(4, '0').split('').map(Number);
 
   return {
     setuid: (special & 4) !== 0,
@@ -121,14 +118,53 @@ export function octalToPermissions(octalStr: string): ChmodPermissions | null {
   };
 }
 
+/** Accepts `rwxr-xr-x`, optionally as printed by `ls -l` (leading file type, trailing `.`, `+` or `@`). */
+export function symbolicToPermissions(input: string): ChmodPermissions | null {
+  const match = /^[-dlbcps]?([r-][w-][xsS-])([r-][w-][xsS-])([r-][w-][xtT-])[.+@]?$/.exec(input);
+  if (!match) return null;
+
+  const [, owner, group, others] = match;
+  const toBit = (triplet: string): PermissionBit => ({
+    read: triplet[0] === 'r',
+    write: triplet[1] === 'w',
+    execute: 'xst'.includes(triplet[2]),
+  });
+
+  return {
+    setuid: /s/i.test(owner[2]),
+    setgid: /s/i.test(group[2]),
+    sticky: /t/i.test(others[2]),
+    owner: toBit(owner),
+    group: toBit(group),
+    others: toBit(others),
+  };
+}
+
+export function parsePermissionInput(input: string): ChmodPermissions | null {
+  const value = input.trim();
+  return octalToPermissions(value) ?? symbolicToPermissions(value);
+}
+
+/** The `chmod` symbolic mode that sets exactly these permissions, e.g. `u=rwx,g=rx,o=rx`. */
+export function permissionsToSymbolicMode(permissions: ChmodPermissions): string {
+  const clause = (who: string, bit: PermissionBit, special: string) =>
+    `${who}=${bit.read ? 'r' : ''}${bit.write ? 'w' : ''}${bit.execute ? 'x' : ''}${special}`;
+
+  return [
+    clause('u', permissions.owner, permissions.setuid ? 's' : ''),
+    clause('g', permissions.group, permissions.setgid ? 's' : ''),
+    clause('o', permissions.others, permissions.sticky ? 't' : ''),
+  ].join(',');
+}
+
 export const COMMON_PRESETS: { label: string; octal: string; description: string }[] = [
-  { label: '644', octal: '644', description: 'Standard file — owner read/write, others read-only' },
-  { label: '755', octal: '755', description: 'Executable / directory — owner full, others read+execute' },
-  { label: '600', octal: '600', description: 'Private file — owner read/write only' },
-  { label: '700', octal: '700', description: 'Private executable — owner only' },
+  { label: '644', octal: '644', description: 'Standard file: owner read/write, others read-only' },
+  { label: '755', octal: '755', description: 'Executable or directory: owner full, others read and execute' },
+  { label: '600', octal: '600', description: 'Private file: owner read/write only' },
+  { label: '700', octal: '700', description: 'Private executable: owner only' },
   { label: '777', octal: '777', description: 'Full permissions for everyone (use with caution)' },
-  { label: '664', octal: '664', description: 'Group writable — owner + group read/write, others read' },
-  { label: '775', octal: '775', description: 'Group directory — owner + group full, others read+execute' },
+  { label: '664', octal: '664', description: 'Group writable: owner and group read/write, others read' },
+  { label: '775', octal: '775', description: 'Group directory: owner and group full, others read and execute' },
   { label: '444', octal: '444', description: 'Read-only for all' },
   { label: '400', octal: '400', description: 'Read-only for owner' },
   { label: '000', octal: '000', description: 'No permissions' },

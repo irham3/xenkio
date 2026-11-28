@@ -16,3 +16,8 @@ export interface BmiResult {
     range: string;
     healthRisk: string;
 }
+
+export interface WeightGoal {
+    direction: 'gain' | 'lose';
+    kg: number;
+}

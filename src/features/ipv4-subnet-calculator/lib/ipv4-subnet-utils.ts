@@ -10,21 +10,11 @@ export function parseIpv4(address: string): number | null {
         return null;
     }
 
-    const parsed = octets.map((octet) => {
-        if (!/^\d{1,3}$/.test(octet)) {
-            return null;
-        }
-
-        const value = Number(octet);
-        return value >= 0 && value <= 255 ? value : null;
-    });
-
-    if (parsed.some((octet) => octet === null)) {
+    if (!octets.every((octet) => /^\d{1,3}$/.test(octet) && Number(octet) <= 255)) {
         return null;
     }
 
-    const [a, b, c, d] = parsed as number[];
-    return ((a * 256 + b) * 256 + c) * 256 + d;
+    return octets.reduce((total, octet) => total * 256 + Number(octet), 0);
 }
 
 export function numberToIpv4(value: number): string {
@@ -79,14 +69,14 @@ export function parseCidrInput(value: string): CidrInput | null {
         return null;
     }
 
-    const [address, prefixText] = parts;
+    const [address, prefixText] = parts.map((part) => part.trim());
     const prefix = Number(prefixText);
 
     if (parseIpv4(address) === null || !/^\d{1,2}$/.test(prefixText) || !isValidPrefix(prefix)) {
         return null;
     }
 
-    return { address: address.trim(), prefix };
+    return { address, prefix };
 }
 
 export function formatAddressCount(value: number): string {
@@ -141,6 +131,10 @@ export function getAddressType(value: number): string {
         return 'Unspecified / default route';
     }
 
+    if (isInCidr(value, '0.0.0.0', 8)) {
+        return 'This network (reserved)';
+    }
+
     if (value === MAX_IPV4) {
         return 'Limited broadcast';
     }
@@ -167,6 +161,10 @@ export function getAddressType(value: number): string {
 
     if (isInCidr(value, '100.64.0.0', 10)) {
         return 'Carrier-grade NAT';
+    }
+
+    if (isInCidr(value, '192.0.0.0', 24)) {
+        return 'IETF protocol assignments';
     }
 
     if (

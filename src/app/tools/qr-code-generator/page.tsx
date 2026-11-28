@@ -2,26 +2,13 @@ import { Metadata } from 'next';
 import { TOOLS } from '@/data/tools';
 import { QrGeneratorClient } from './client';
 import { notFound } from 'next/navigation';
+import { ToolGuide } from '@/components/tools/tool-guide';
 
 const slug = 'qr-code-generator';
 
 export const metadata: Metadata = {
     title: 'QR Code Generator - Create Custom QR Codes for Free',
     description: 'Create custom QR codes with logos, colors, and multiple export formats including PNG, and SVG. 100% free and secure.',
-    openGraph: {
-        title: 'QR Code Generator | Xenkio',
-        description: 'Professional QR code generator with customization options.',
-      images: [
-        {
-          url: '/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Xenkio | Free Browser-Based Tools',
-          type: 'image/jpeg',
-        },
-      ],
-
-    }
 };
 
 export default function QrGeneratorPage() {
@@ -52,19 +39,29 @@ export default function QrGeneratorPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* Tool Header */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{tool.title}</h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto">{tool.description}</p>
+        <>
+            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+                {/* Feature UI (Client Component) */}
+                <QrGeneratorClient />
             </div>
-
-            {/* Feature UI (Client Component) */}
-            <QrGeneratorClient />
-        </div>
+            <ToolGuide
+                title="What can the QR Code Generator make?"
+                summary="QR Code Generator turns a link or text into a styled QR code in your browser, stored directly with no redirect, for PNG or SVG download."
+                questions={[
+                    {
+                        question: "How much text fits in one code?",
+                        answer: "2,953 bytes at Low error correction, 2,331 at Medium (default), 1,663 at Quartile and 1,273 at High. Characters outside basic Latin take more than one byte.",
+                    },
+                    {
+                        question: "Will a code with a logo scan?",
+                        answer: "A PNG, JPG or SVG logo up to 2 MB switches error correction to High (about 30% damage tolerance). Test the exported file with a phone before printing.",
+                    },
+                ]}
+            />
+        </>
     );
 }

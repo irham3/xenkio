@@ -1,6 +1,7 @@
 
 import { useState, useMemo } from 'react';
 import { calculatePasswordStrength, PasswordStrength } from '../lib/password-utils';
+import { generatePassword } from '../../password-generator/lib/password-utils';
 
 export function usePasswordStrength() {
     const [password, setPassword] = useState('');
@@ -12,13 +13,19 @@ export function usePasswordStrength() {
 
     const toggleVisibility = () => setIsVisible(!isVisible);
 
-    const generatePassword = (length = 16) => {
-        const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+';
-        let retVal = '';
-        for (let i = 0, n = charset.length; i < length; ++i) {
-            retVal += charset.charAt(Math.floor(Math.random() * n));
-        }
-        setPassword(retVal);
+    const generateStrongPassword = () => {
+        setPassword(generatePassword({
+            type: 'random',
+            length: 20,
+            includeUppercase: true,
+            includeLowercase: true,
+            includeNumbers: true,
+            includeSymbols: true,
+            excludeAmbiguous: false,
+            wordCount: 0,
+            separator: '',
+            capitalize: false,
+        }));
     };
 
     return {
@@ -27,6 +34,6 @@ export function usePasswordStrength() {
         isVisible,
         toggleVisibility,
         strength,
-        generatePassword
+        generatePassword: generateStrongPassword
     };
 }

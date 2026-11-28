@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { HashGenerate } from '@/features/hash-generator/components/hash-generate';
 import { HashVerify } from '@/features/hash-generator/components/hash-verify';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 type TabMode = 'generate' | 'verify';
 
@@ -14,14 +14,14 @@ export default function HashGeneratorClient() {
   return (
     <div className="w-full">
       {/* Tab Switcher */}
-      <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl mb-6 w-full border border-gray-200">
+      <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full mb-6 w-full [&_button]:min-h-11 [&_button]:rounded-full">
         <button
           onClick={() => setActiveTab('generate')}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+            "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200",
             activeTab === 'generate'
-              ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-              : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+              ? "bg-ink text-white"
+              : "text-gray-600 hover:text-gray-700 hover:bg-white"
           )}
         >
           Generate
@@ -29,10 +29,10 @@ export default function HashGeneratorClient() {
         <button
           onClick={() => setActiveTab('verify')}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+            "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200",
             activeTab === 'verify'
-              ? "bg-white text-primary-600 shadow-sm border border-gray-100"
-              : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
+              ? "bg-ink text-white"
+              : "text-gray-600 hover:text-gray-700 hover:bg-white"
           )}
         >
           Verify

@@ -1,141 +1,92 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
-import * as jose from 'jose';
-import { JwtOptions, JwtResult, DEFAULT_HEADER, createDefaultPayload } from '../types';
+import { JwtOptions, JwtResult, createDefaultPayload } from '../types';
+import { decodeToken, describeTiming, normalizeToken, signToken, verifySignature } from '../lib/jwt';
+
+// Fixed timestamp for the first render, to avoid a hydration mismatch.
+const INITIAL_PAYLOAD = createDefaultPayload(1704067200);
+
+const EMPTY_RESULT: JwtResult = {
+    decodedHeader: null,
+    decodedPayload: null,
+    encodedToken: '',
+    isVerified: null,
+    verificationError: null,
+    timing: null,
+    error: null,
+};
+
+const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
+
+async function decode({ token, secret, isBase64Secret }: JwtOptions): Promise<JwtResult> {
+    const compact = normalizeToken(token);
+    if (!compact) return EMPTY_RESULT;
+
+    let decoded: ReturnType<typeof decodeToken>;
+    try {
+        decoded = decodeToken(compact);
+    } catch {
+        return { ...EMPTY_RESULT, isVerified: false, verificationError: 'Invalid JWT format', error: 'Invalid JWT format' };
+    }
+
+    const result: JwtResult = {
+        ...EMPTY_RESULT,
+        decodedHeader: { ...decoded.header },
+        decodedPayload: { ...decoded.payload },
+        timing: describeTiming(decoded.payload),
+    };
+    if (!secret) return result;
+
+    try {
+        await verifySignature(compact, { key: secret, isBase64Secret });
+        return { ...result, isVerified: true };
+    } catch (error) {
+        return { ...result, isVerified: false, verificationError: messageOf(error, 'Signature verification failed') };
+    }
+}
+
+async function encode({ payload, algorithm, secret, isBase64Secret }: JwtOptions): Promise<JwtResult> {
+    try {
+        const encodedToken = await signToken(payload, algorithm, { key: secret, isBase64Secret });
+        return { ...EMPTY_RESULT, encodedToken, isVerified: true };
+    } catch (error) {
+        return { ...EMPTY_RESULT, error: messageOf(error, 'Encoding failed') };
+    }
+}
 
 export function useJwtDebugger() {
     const [options, setOptions] = useState<JwtOptions>({
         mode: 'encode',
         token: '',
         secret: 'your-256-bit-secret',
-        // Use a static date (2024-01-01) for initial render to avoid hydration mismatch
-        payload: createDefaultPayload(1704067200),
-        header: DEFAULT_HEADER,
-        algorithm: 'HS256'
+        isBase64Secret: false,
+        payload: INITIAL_PAYLOAD,
+        algorithm: 'HS256',
     });
-
-    const [result, setResult] = useState<JwtResult>({
-        decodedHeader: null,
-        decodedPayload: null,
-        encodedToken: '',
-        isValid: false,
-        isVerified: null,
-        verificationError: null,
-        error: null
-    });
-
-    const [isProcessing, setIsProcessing] = useState(false);
+    const [result, setResult] = useState<JwtResult>(EMPTY_RESULT);
 
     const updateOption = useCallback(<K extends keyof JwtOptions>(key: K, value: JwtOptions[K]) => {
         setOptions(prev => ({ ...prev, [key]: value }));
     }, []);
 
-    const decode = useCallback(async () => {
-        if (!options.token) {
-            setResult({
-                decodedHeader: null,
-                decodedPayload: null,
-                encodedToken: '',
-                isValid: false,
-                isVerified: null,
-                verificationError: null,
-                error: null
-            });
-            return;
-        }
-
-        try {
-            const header = jose.decodeProtectedHeader(options.token);
-            const payload = jose.decodeJwt(options.token);
-
-            let isVerified = null;
-            let verificationError = null;
-
-            if (options.secret) {
-                try {
-                    const secretKey = new TextEncoder().encode(options.secret);
-                    await jose.jwtVerify(options.token.trim(), secretKey, {
-                        clockTolerance: 999999999, // Effectively ignore exp/nbf by allowing huge clock skew
-                        algorithms: ['HS256', 'HS384', 'HS512']
-                    });
-                    isVerified = true;
-                } catch (e) {
-                    isVerified = false;
-                    verificationError = e instanceof Error ? e.message : 'Signature verification failed';
-                }
-            }
-
-            setResult({
-                decodedHeader: header,
-                decodedPayload: payload,
-                encodedToken: '',
-                isValid: true,
-                isVerified,
-                verificationError,
-                error: null
-            });
-        } catch {
-            setResult(prev => ({
-                ...prev,
-                isValid: false,
-                isVerified: false,
-                verificationError: 'Invalid JWT format',
-                error: 'Invalid JWT format'
-            }));
-        }
-    }, [options.token, options.secret]);
-
-    const encode = useCallback(async () => {
-        setIsProcessing(true);
-        try {
-            const parsedPayload = JSON.parse(options.payload);
-            const secretKey = new TextEncoder().encode(options.secret);
-
-            const jwt = await new jose.SignJWT(parsedPayload)
-                .setProtectedHeader({ alg: options.algorithm })
-                .sign(secretKey);
-
-            setResult({
-                decodedHeader: null,
-                decodedPayload: null,
-                encodedToken: jwt,
-                isValid: true,
-                isVerified: true,
-                verificationError: null,
-                error: null
-            });
-        } catch (err) {
-            setResult(prev => ({
-                ...prev,
-                error: err instanceof Error ? err.message : 'Encoding failed'
-            }));
-        } finally {
-            setIsProcessing(false);
-        }
-    }, [options.payload, options.secret, options.algorithm]);
+    // Once mounted, move the untouched sample payload to the current time so it is not expired.
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setOptions(prev => (prev.payload === INITIAL_PAYLOAD ? { ...prev, payload: createDefaultPayload() } : prev));
+        }, 0);
+        return () => clearTimeout(timer);
+    }, []);
 
     useEffect(() => {
-        if (options.mode === 'decode') {
-            decode();
-        } else {
-            encode();
-        }
-    }, [options.mode, options.token, options.secret, options.payload, options.algorithm, decode, encode]);
+        let stale = false;
+        (options.mode === 'decode' ? decode(options) : encode(options)).then((next) => {
+            if (!stale) setResult(next);
+        });
+        return () => {
+            stale = true;
+        };
+    }, [options]);
 
-    const trigger = useCallback(() => {
-        if (options.mode === 'decode') {
-            decode();
-        } else {
-            encode();
-        }
-    }, [options.mode, decode, encode]);
-
-    return {
-        options,
-        result,
-        isProcessing,
-        updateOption,
-        trigger
-    };
+    return { options, result, updateOption };
 }

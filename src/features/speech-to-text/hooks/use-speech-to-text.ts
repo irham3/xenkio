@@ -8,7 +8,8 @@ export function useSpeechToText(options: SpeechToTextOptions = {}) {
         transcript: '',
         interimTranscript: '',
         error: null,
-        isSupported: false, // Will be checked in useEffect
+        // Assume support until checked on mount, so the "not supported" box never flashes.
+        isSupported: true,
     });
 
     const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -85,36 +86,15 @@ export function useSpeechToText(options: SpeechToTextOptions = {}) {
     }
 
     useEffect(() => {
-        // innovative check for browser support
         const isSupported = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
         const rafId = requestAnimationFrame(() => {
             setState(prev => ({ ...prev, isSupported }));
         });
-
-        if (isSupported) {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const recognition = new SpeechRecognition();
-            recognition.continuous = options.continuous ?? true;
-            recognition.interimResults = options.interimResults ?? true;
-            recognition.lang = options.lang ?? DEFAULT_LANGUAGE;
-            recognitionRef.current = recognition;
-            setupEventListeners(recognition);
-        }
-
         return () => {
             cancelAnimationFrame(rafId);
-            if (recognitionRef.current) {
-                recognitionRef.current.abort();
-            }
+            recognitionRef.current?.abort();
         };
-    }, [options.continuous, options.interimResults, options.lang]); // Run when options change to re-setup or update mount setup
-
-    // Update language if options change
-    useEffect(() => {
-        if (recognitionRef.current) {
-            recognitionRef.current.lang = options.lang ?? DEFAULT_LANGUAGE;
-        }
-    }, [options.lang]);
+    }, []);
 
     const startListening = useCallback(async () => {
         if (state.isListening) return;
@@ -127,7 +107,9 @@ export function useSpeechToText(options: SpeechToTextOptions = {}) {
 
         // Force a permission prompt using the MediaDevices API if needed
         try {
-            await window.navigator.mediaDevices.getUserMedia({ audio: true });
+            const stream = await window.navigator.mediaDevices.getUserMedia({ audio: true });
+            // Only needed for the permission prompt; recognition opens its own capture.
+            stream.getTracks().forEach(track => track.stop());
         } catch (err) {
             console.error("Microphone access denied via MediaDevices", err);
             setState(prev => ({

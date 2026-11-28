@@ -13,12 +13,16 @@ import {
     TrendDown,
     TrendUp,
 } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { formatNumber, formatPercent, parseNumber } from '../lib/percentage-utils';
 
-type CalculationMode = 'percentOf' | 'percentIs' | 'percentChange' | 'adjustByPercent';
+type CalculationMode = 'percentOf' | 'percentIs' | 'findWhole' | 'percentChange' | 'adjustByPercent';
 type AdjustmentDirection = 'increase' | 'decrease';
+
+const DIRECTIONS: AdjustmentDirection[] = ['increase', 'decrease'];
 
 const MODE_OPTIONS: Array<{
     id: CalculationMode;
@@ -34,6 +38,11 @@ const MODE_OPTIONS: Array<{
         id: 'percentIs',
         title: 'Percent share',
         description: 'A is what percent of B?',
+    },
+    {
+        id: 'findWhole',
+        title: 'Find the total',
+        description: 'A is P% of what?',
     },
     {
         id: 'percentChange',
@@ -63,6 +72,11 @@ const EXAMPLES: Array<{
         values: { percentIsPart: '45', percentIsWhole: '180' },
     },
     {
+        label: '30 is 20% of?',
+        mode: 'findWhole',
+        values: { wholePart: '30', wholePercent: '20' },
+    },
+    {
         label: '120 to 150',
         mode: 'percentChange',
         values: { changeFrom: '120', changeTo: '150' },
@@ -79,6 +93,8 @@ interface CalculatorState {
     percentOfValue: string;
     percentIsPart: string;
     percentIsWhole: string;
+    wholePart: string;
+    wholePercent: string;
     changeFrom: string;
     changeTo: string;
     adjustValue: string;
@@ -104,6 +120,8 @@ const DEFAULT_STATE: CalculatorState = {
     percentOfValue: '150',
     percentIsPart: '45',
     percentIsWhole: '180',
+    wholePart: '30',
+    wholePercent: '20',
     changeFrom: '120',
     changeTo: '150',
     adjustValue: '250',
@@ -111,33 +129,18 @@ const DEFAULT_STATE: CalculatorState = {
     adjustmentDirection: 'increase',
 };
 
-function sanitizeNumberInput(value: string): string {
-    const withoutCommas = value.replace(/,/g, '');
-    const hasNegative = withoutCommas.trim().startsWith('-');
-    const cleaned = withoutCommas.replace(/[^0-9.]/g, '');
-    const [whole, ...decimalParts] = cleaned.split('.');
-    const decimal = decimalParts.length > 0 ? `.${decimalParts.join('')}` : '';
-
-    return `${hasNegative ? '-' : ''}${whole}${decimal}`;
-}
-
-function toNumber(value: string): number {
-    const parsed = Number.parseFloat(value.replace(/,/g, ''));
-    return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function formatNumber(value: number, maximumFractionDigits = 4): string {
-    if (!Number.isFinite(value)) return 'Not available';
-    const normalized = Math.abs(value) < 1e-10 ? 0 : value;
-
-    return normalized.toLocaleString('en-US', {
-        maximumFractionDigits,
-    });
-}
-
-function formatPercent(value: number): string {
-    return `${formatNumber(value, 4)}%`;
-}
+const INCOMPLETE_RESULT: CalculationResult = {
+    isValid: false,
+    label: 'Result',
+    value: 'Enter numbers',
+    detail: 'Fill in both fields',
+    formula: 'Waiting for input',
+    secondaryLabel: 'Also',
+    secondaryValue: 'Not available',
+    secondaryDetail: 'Needs both fields',
+    copyText: '',
+    tone: 'neutral',
+};
 
 function getResultIcon(tone: CalculationResult['tone']) {
     if (tone === 'positive') return <TrendUp className="h-5 w-5" weight="duotone" />;
@@ -150,20 +153,23 @@ function CopyButton({
     value,
     copied,
     onCopy,
+    disabled,
 }: {
     value: string;
     copied: boolean;
     onCopy: (value: string) => void;
+    disabled: boolean;
 }) {
     return (
         <button
             type="button"
             onClick={() => onCopy(value)}
+            disabled={disabled}
             className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all',
+                'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 copied
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                    ? 'border-success-500 bg-success-50 text-success-700'
+                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700'
             )}
         >
             {copied ? (
@@ -189,9 +195,11 @@ function InputField({
     unit?: string;
     onChange: (value: string) => void;
 }) {
+    const isInvalid = value.trim() !== '' && Number.isNaN(parseNumber(value));
+
     return (
         <div className="space-y-2">
-            <Label htmlFor={id} className="text-sm font-semibold text-gray-800">
+            <Label htmlFor={id} className="text-sm font-semibold text-ink">
                 {label}
             </Label>
             <div className="relative">
@@ -200,11 +208,13 @@ function InputField({
                     type="text"
                     inputMode="decimal"
                     value={value}
-                    onChange={(event) => onChange(sanitizeNumberInput(event.target.value))}
+                    onChange={(event) => onChange(event.target.value)}
+                    aria-invalid={isInvalid}
                     placeholder="0"
                     className={cn(
-                        'h-14 bg-gray-50 text-lg font-semibold text-gray-900 placeholder:text-gray-300 focus:bg-white',
-                        unit && 'pr-12'
+                        'h-14 bg-gray-50 text-lg font-semibold text-ink placeholder:text-gray-300 focus:bg-white',
+                        unit && 'pr-12',
+                        isInvalid && 'border-error-500 focus-visible:ring-error-500'
                     )}
                 />
                 {unit && (
@@ -213,6 +223,11 @@ function InputField({
                     </span>
                 )}
             </div>
+            {isInvalid && (
+                <p role="alert" className="text-xs font-medium text-error-600">
+                    Enter a number, such as 12.5 or -1,000
+                </p>
+            )}
         </div>
     );
 }
@@ -231,16 +246,16 @@ function ResultCard({
     className?: string;
 }) {
     return (
-        <div className={cn('rounded-xl border border-gray-200 bg-white p-4 shadow-sm', className)}>
+        <div className={cn('panel p-4', className)}>
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    <p className="text-xs font-semibold text-gray-600">
                         {label}
                     </p>
-                    <p className="mt-1 break-words text-3xl font-bold tracking-tight text-gray-900">
+                    <p className="mt-1 break-words text-3xl font-semibold tracking-tight text-ink">
                         {value}
                     </p>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-500">{detail}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-gray-600">{detail}</p>
                 </div>
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
                     {icon}
@@ -264,9 +279,10 @@ export function PercentageCalculator() {
 
     const result = useMemo<CalculationResult>(() => {
         if (activeMode === 'percentOf') {
-            const percent = toNumber(state.percentOfPercent);
-            const value = toNumber(state.percentOfValue);
-            const answer = (percent / 100) * value;
+            const percent = parseNumber(state.percentOfPercent);
+            const value = parseNumber(state.percentOfValue);
+            if (Number.isNaN(percent + value)) return INCOMPLETE_RESULT;
+            const answer = (percent * value) / 100;
 
             return {
                 isValid: Number.isFinite(answer),
@@ -283,92 +299,122 @@ export function PercentageCalculator() {
         }
 
         if (activeMode === 'percentIs') {
-            const part = toNumber(state.percentIsPart);
-            const whole = toNumber(state.percentIsWhole);
-            const percent = whole === 0 ? Number.NaN : (part / whole) * 100;
+            const part = parseNumber(state.percentIsPart);
+            const whole = parseNumber(state.percentIsWhole);
+            if (Number.isNaN(part + whole)) return INCOMPLETE_RESULT;
+            if (whole === 0) {
+                return {
+                    ...INCOMPLETE_RESULT,
+                    value: 'Set a total',
+                    detail: 'The total cannot be zero.',
+                    formula: 'Part / total x 100',
+                };
+            }
+            const percent = (part / whole) * 100;
 
             return {
-                isValid: whole !== 0 && Number.isFinite(percent),
+                isValid: Number.isFinite(percent),
                 label: 'Percentage',
-                value: whole === 0 ? 'Set a total' : formatPercent(percent),
-                detail:
-                    whole === 0
-                        ? 'The total must be greater than or less than zero.'
-                        : `${formatNumber(part)} is ${formatPercent(percent)} of ${formatNumber(whole)}.`,
-                formula:
-                    whole === 0
-                        ? 'Part / total x 100'
-                        : `${formatNumber(part)} / ${formatNumber(whole)} x 100 = ${formatPercent(percent)}`,
+                value: formatPercent(percent),
+                detail: `${formatNumber(part)} is ${formatPercent(percent)} of ${formatNumber(whole)}.`,
+                formula: `${formatNumber(part)} / ${formatNumber(whole)} x 100 = ${formatPercent(percent)}`,
                 secondaryLabel: 'Difference to total',
                 secondaryValue: formatNumber(whole - part),
-                secondaryDetail: 'How much remains between the part and the total.',
-                copyText:
-                    whole === 0
-                        ? 'Percentage cannot be calculated with a zero total.'
-                        : `${formatNumber(part)} is ${formatPercent(percent)} of ${formatNumber(whole)}`,
+                secondaryDetail: 'Total minus part',
+                copyText: `${formatNumber(part)} is ${formatPercent(percent)} of ${formatNumber(whole)}`,
+                tone: 'primary',
+            };
+        }
+
+        if (activeMode === 'findWhole') {
+            const part = parseNumber(state.wholePart);
+            const percent = parseNumber(state.wholePercent);
+            if (Number.isNaN(part + percent)) return INCOMPLETE_RESULT;
+            if (percent === 0) {
+                return {
+                    ...INCOMPLETE_RESULT,
+                    value: 'Set a percentage',
+                    detail: 'The percentage cannot be zero.',
+                    formula: 'Part x 100 / percentage',
+                };
+            }
+            const whole = (part * 100) / percent;
+
+            return {
+                isValid: Number.isFinite(whole),
+                label: 'Total',
+                value: formatNumber(whole),
+                detail: `${formatNumber(part)} is ${formatPercent(percent)} of ${formatNumber(whole)}.`,
+                formula: `${formatNumber(part)} x 100 / ${formatNumber(percent)} = ${formatNumber(whole)}`,
+                secondaryLabel: 'Difference to total',
+                secondaryValue: formatNumber(whole - part),
+                secondaryDetail: 'Total minus part',
+                copyText: `${formatNumber(part)} is ${formatPercent(percent)} of ${formatNumber(whole)}`,
                 tone: 'primary',
             };
         }
 
         if (activeMode === 'percentChange') {
-            const from = toNumber(state.changeFrom);
-            const to = toNumber(state.changeTo);
+            const from = parseNumber(state.changeFrom);
+            const to = parseNumber(state.changeTo);
+            if (Number.isNaN(from + to)) return INCOMPLETE_RESULT;
+            if (from === 0) {
+                return {
+                    ...INCOMPLETE_RESULT,
+                    value: 'Set a starting value',
+                    detail: 'The starting value cannot be zero for percent change.',
+                    formula: '(New value - old value) / |old value| x 100',
+                };
+            }
             const difference = to - from;
-            const percent = from === 0 ? Number.NaN : (difference / Math.abs(from)) * 100;
+            const percent = (difference / Math.abs(from)) * 100;
             const tone = difference > 0 ? 'positive' : difference < 0 ? 'negative' : 'neutral';
             const direction = difference > 0 ? 'increase' : difference < 0 ? 'decrease' : 'change';
 
             return {
-                isValid: from !== 0 && Number.isFinite(percent),
+                isValid: Number.isFinite(percent),
                 label: 'Percent change',
-                value: from === 0 ? 'Set a starting value' : formatPercent(percent),
-                detail:
-                    from === 0
-                        ? 'The starting value cannot be zero for percent change.'
-                        : `This is a ${formatPercent(Math.abs(percent))} ${direction}.`,
-                formula:
-                    from === 0
-                        ? '(New value - old value) / old value x 100'
-                        : `(${formatNumber(to)} - ${formatNumber(from)}) / ${formatNumber(from)} x 100 = ${formatPercent(percent)}`,
+                value: formatPercent(percent),
+                detail: `This is a ${formatPercent(Math.abs(percent))} ${direction}.`,
+                formula: `(${formatNumber(to)} - ${formatNumber(from)}) / ${formatNumber(Math.abs(from))} x 100 = ${formatPercent(percent)}`,
                 secondaryLabel: 'Absolute change',
                 secondaryValue: formatNumber(difference),
                 secondaryDetail: `The value moved from ${formatNumber(from)} to ${formatNumber(to)}.`,
-                copyText:
-                    from === 0
-                        ? 'Percent change cannot be calculated from zero.'
-                        : `${formatNumber(from)} to ${formatNumber(to)} = ${formatPercent(percent)} change`,
+                copyText: `${formatNumber(from)} to ${formatNumber(to)} = ${formatPercent(percent)} change`,
                 tone,
             };
         }
 
-        const value = toNumber(state.adjustValue);
-        const percent = toNumber(state.adjustPercent);
-        const delta = value * (percent / 100);
-        const signedDelta = state.adjustmentDirection === 'increase' ? delta : -delta;
-        const adjusted = value + signedDelta;
-        const directionLabel = state.adjustmentDirection === 'increase' ? 'increased' : 'decreased';
+        const value = parseNumber(state.adjustValue);
+        const percent = parseNumber(state.adjustPercent);
+        if (Number.isNaN(value + percent)) return INCOMPLETE_RESULT;
+        const isIncrease = state.adjustmentDirection === 'increase';
+        const delta = (value * percent) / 100;
+        const adjusted = isIncrease ? value + delta : value - delta;
+        const directionLabel = isIncrease ? 'increased' : 'decreased';
 
         return {
             isValid: Number.isFinite(adjusted),
             label: 'Adjusted value',
             value: formatNumber(adjusted),
             detail: `${formatNumber(value)} ${directionLabel} by ${formatPercent(percent)}.`,
-            formula:
-                state.adjustmentDirection === 'increase'
-                    ? `${formatNumber(value)} + (${formatNumber(value)} x ${formatNumber(percent)} / 100) = ${formatNumber(adjusted)}`
-                    : `${formatNumber(value)} - (${formatNumber(value)} x ${formatNumber(percent)} / 100) = ${formatNumber(adjusted)}`,
+            formula: `${formatNumber(value)} ${isIncrease ? '+' : '-'} (${formatNumber(value)} x ${formatNumber(percent)} / 100) = ${formatNumber(adjusted)}`,
             secondaryLabel: 'Percent amount',
             secondaryValue: formatNumber(Math.abs(delta)),
-            secondaryDetail: `The ${formatPercent(percent)} amount before applying it.`,
+            secondaryDetail: `The ${formatPercent(percent)} amount`,
             copyText: `${formatNumber(value)} ${directionLabel} by ${formatPercent(percent)} = ${formatNumber(adjusted)}`,
-            tone: state.adjustmentDirection === 'increase' ? 'positive' : 'negative',
+            tone: isIncrease ? 'positive' : 'negative',
         };
     }, [activeMode, state]);
 
-    const handleCopy = useCallback((value: string) => {
-        navigator.clipboard.writeText(value);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1500);
+    const handleCopy = useCallback(async (value: string) => {
+        try {
+            await navigator.clipboard.writeText(value);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1500);
+        } catch {
+            toast.error('Failed to copy');
+        }
     }, []);
 
     const handleReset = useCallback(() => {
@@ -386,22 +432,23 @@ export function PercentageCalculator() {
 
     return (
         <div className="w-full space-y-6">
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft">
+            <div className="overflow-hidden panel">
                 <div className="grid gap-0 lg:grid-cols-5">
                     <div className="border-b border-gray-100 p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
                         <div className="space-y-5">
                             <div>
-                                <h2 className="text-sm font-semibold text-gray-900">
-                                    Calculation Type
+                                <h2 className="text-sm font-semibold text-ink">
+                                    Calculation type
                                 </h2>
                                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
                                     {MODE_OPTIONS.map((mode) => (
                                         <button
                                             key={mode.id}
                                             type="button"
+                                            aria-pressed={activeMode === mode.id}
                                             onClick={() => setActiveMode(mode.id)}
                                             className={cn(
-                                                'rounded-xl border p-3 text-left transition-all',
+                                                'rounded-xl border p-3 text-left transition-colors',
                                                 activeMode === mode.id
                                                     ? 'border-primary-200 bg-primary-50 text-primary-900'
                                                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
@@ -410,7 +457,7 @@ export function PercentageCalculator() {
                                             <span className="block text-sm font-semibold">
                                                 {mode.title}
                                             </span>
-                                            <span className="mt-1 block text-xs leading-relaxed text-gray-500">
+                                            <span className="mt-1 block text-xs leading-relaxed text-gray-600">
                                                 {mode.description}
                                             </span>
                                         </button>
@@ -455,6 +502,24 @@ export function PercentageCalculator() {
                                 </div>
                             )}
 
+                            {activeMode === 'findWhole' && (
+                                <div className="space-y-4">
+                                    <InputField
+                                        id="whole-part"
+                                        label="Part"
+                                        value={state.wholePart}
+                                        onChange={(value) => updateState('wholePart', value)}
+                                    />
+                                    <InputField
+                                        id="whole-percent"
+                                        label="Is this percentage of the total"
+                                        value={state.wholePercent}
+                                        unit="%"
+                                        onChange={(value) => updateState('wholePercent', value)}
+                                    />
+                                </div>
+                            )}
+
                             {activeMode === 'percentChange' && (
                                 <div className="space-y-4">
                                     <InputField
@@ -487,17 +552,18 @@ export function PercentageCalculator() {
                                         unit="%"
                                         onChange={(value) => updateState('adjustPercent', value)}
                                     />
-                                    <div className="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
-                                        {(['increase', 'decrease'] as AdjustmentDirection[]).map((direction) => (
+                                    <div className="grid grid-cols-2 gap-2 rounded-full bg-washi-deep p-1 [&_button]:min-h-11 [&_button]:rounded-full">
+                                        {DIRECTIONS.map((direction) => (
                                             <button
                                                 key={direction}
                                                 type="button"
+                                                aria-pressed={state.adjustmentDirection === direction}
                                                 onClick={() => updateState('adjustmentDirection', direction)}
                                                 className={cn(
-                                                    'inline-flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold capitalize transition-all',
+                                                    'inline-flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold capitalize transition-colors',
                                                     state.adjustmentDirection === direction
-                                                        ? 'bg-white text-gray-900 shadow-sm'
-                                                        : 'text-gray-500 hover:text-gray-700'
+                                                        ? 'bg-ink text-white'
+                                                        : 'text-gray-600 hover:text-gray-700'
                                                 )}
                                             >
                                                 {direction === 'increase' ? (
@@ -525,12 +591,13 @@ export function PercentageCalculator() {
                                     value={result.copyText}
                                     copied={copied}
                                     onCopy={handleCopy}
+                                    disabled={!result.isValid}
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-gray-50/60 p-5 lg:col-span-3 lg:p-6">
+                    <div className="bg-gray-50/60 p-5 lg:col-span-3 lg:p-6" aria-live="polite">
                         <div className="flex h-full flex-col gap-4">
                             <ResultCard
                                 label={result.label}
@@ -538,8 +605,8 @@ export function PercentageCalculator() {
                                 detail={result.detail}
                                 icon={getResultIcon(result.tone)}
                                 className={cn(
-                                    result.tone === 'positive' && 'border-emerald-200 bg-emerald-50/70',
-                                    result.tone === 'negative' && 'border-rose-200 bg-rose-50/70'
+                                    result.tone === 'positive' && 'border-success-500 bg-success-50',
+                                    result.tone === 'negative' && 'border-error-500 bg-error-50'
                                 )}
                             />
 
@@ -550,8 +617,8 @@ export function PercentageCalculator() {
                                     detail={result.secondaryDetail}
                                     icon={<Calculator className="h-5 w-5" weight="duotone" />}
                                 />
-                                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                <div className="panel p-4">
+                                    <p className="text-xs font-semibold text-gray-600">
                                         Formula
                                     </p>
                                     <code className="mt-3 block break-words rounded-lg bg-gray-100 px-3 py-2 text-sm leading-relaxed text-gray-700">
@@ -559,14 +626,14 @@ export function PercentageCalculator() {
                                     </code>
                                     {!result.isValid && (
                                         <p className="mt-3 text-xs leading-relaxed text-amber-700">
-                                            Adjust the inputs to get a valid percentage result.
+                                            Adjust the inputs to get a valid result
                                         </p>
                                     )}
                                 </div>
                             </div>
 
                             <div className="mt-auto rounded-xl border border-gray-200 bg-white p-4">
-                                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900">
+                                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
                                     <Percent className="h-4 w-4 text-primary-600" weight="duotone" />
                                     Common calculations
                                 </div>
@@ -576,7 +643,7 @@ export function PercentageCalculator() {
                                             key={example.label}
                                             type="button"
                                             onClick={() => applyExample(example)}
-                                            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-800"
+                                            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-ink"
                                         >
                                             {example.label}
                                         </button>

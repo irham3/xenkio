@@ -1,0 +1,31 @@
+name: Bug report
+description: A tool or page does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Security problems go through private reporting, not here. Do not attach private files.
+  - type: input
+    id: page
+    attributes:
+      label: Tool or page URL
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, version and operating system
+    validations:
+      required: true

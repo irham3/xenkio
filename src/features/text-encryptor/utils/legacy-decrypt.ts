@@ -1,7 +1,7 @@
 // Decrypt-only support for messages made by earlier versions of this tool. These formats
 // carry no authentication tag and are never used to encrypt anymore.
 import CryptoJS from 'crypto-js';
-import { chacha20poly1305 } from '@noble/ciphers/chacha';
+import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { base64ToBytes, derivePbkdf2 } from './aes-gcm';
 import type { LegacyAlgorithm } from './legacy-algorithms';
 

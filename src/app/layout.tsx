@@ -5,6 +5,7 @@ import "./globals.css";
 import "@/lib/polyfills";
 import { Providers } from "./providers";
 import { PwaRegister } from "@/components/pwa-register";
+import { REPO_URL } from "@/data/site";
 
 // Self-hosted at build time by next/font; no runtime font CDN.
 const fontSans = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-gabarito", display: "swap" });
@@ -58,7 +59,7 @@ const SITE_SCHEMA = {
       name: "Xenkio",
       url: "https://xenkio.com",
       logo: "https://xenkio.com/icon-512.png",
-      sameAs: ["https://github.com/irham3/xenkio"],
+      sameAs: [REPO_URL],
     },
     {
       "@type": "WebSite",

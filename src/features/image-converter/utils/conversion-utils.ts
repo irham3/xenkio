@@ -11,7 +11,7 @@ export async function convertToBmp(imageData: ImageData): Promise<Blob> {
     const view = new DataView(buffer);
 
     // Bitmap Header (14 bytes)
-    view.setUint16(0, 0x4D42, false); // BM
+    view.setUint16(0, 0x4D42, true); // 'BM' on disk
     view.setUint32(2, fileSize, true); // File size
     view.setUint32(6, 0, true); // Reserved
     view.setUint32(10, 54, true); // Offset to pixel data

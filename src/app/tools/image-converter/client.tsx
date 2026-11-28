@@ -209,8 +209,6 @@ export function ImageConverterClient() {
                 return { blob: await encode("image/png", "PNG"), extension: "png" };
             case "webp":
                 return { blob: await encode("image/webp", "WebP"), extension: "webp" };
-            case "avif":
-                return { blob: await encode("image/avif", "AVIF"), extension: "avif" };
             case "bmp":
                 return { blob: await convertToBmp(pixels()), extension: "bmp" };
             case "ico":
@@ -248,8 +246,6 @@ export function ImageConverterClient() {
                 };
                 return { blob: await convertToSvg(pixels(), tracingOptions), extension: "svg" };
             }
-            case "heic":
-                throw new Error("HEIC output is not supported");
         }
     }
 

@@ -16,7 +16,6 @@ const FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
     { value: "jpeg", label: "JPG / JPEG" },
     { value: "png", label: "PNG" },
     { value: "webp", label: "WebP" },
-    { value: "avif", label: "AVIF" },
     { value: "bmp", label: "BMP" },
     { value: "ico", label: "ICO" },
     { value: "svg", label: "SVG (vector trace)" },
@@ -63,7 +62,7 @@ export function ImageSettings({
             </div>
 
             {
-                (options.targetFormat === 'jpeg' || options.targetFormat === 'webp' || options.targetFormat === 'avif' || options.targetFormat === 'gif' || options.targetFormat === 'svg') && (
+                (options.targetFormat === 'jpeg' || options.targetFormat === 'webp' || options.targetFormat === 'gif' || options.targetFormat === 'svg') && (
                     <div className="space-y-4 pt-2">
                         <div className="flex justify-between">
                             <Label htmlFor="convert-quality">{options.targetFormat === 'svg' ? 'Detail level' : 'Quality'}</Label>

@@ -52,7 +52,7 @@ export default function ImageConverterPage() {
             </div>
             <ToolGuide
                 title="Which formats does the Image Converter support?"
-                summary="Image Converter reads JPG, PNG, WebP, GIF, BMP, ICO, SVG, TIFF, AVIF and HEIC images and writes JPG, PNG, WebP, AVIF, BMP, ICO, SVG, GIF or TIFF in your browser."
+                summary="Image Converter reads JPG, PNG, WebP, GIF, BMP, ICO, SVG, TIFF, AVIF and HEIC images and writes JPG, PNG, WebP, BMP, ICO, SVG, GIF or TIFF in your browser."
                 questions={[
                     {
                         question: 'What happens to transparency and animation?',
@@ -60,7 +60,7 @@ export default function ImageConverterPage() {
                     },
                     {
                         question: 'Is the SVG output a true vector drawing?',
-                        answer: 'It is traced into colored paths, best for logos and flat art. More colors usually mean larger files. AVIF output works only in browsers that can encode it.',
+                        answer: 'It is traced into colored paths, best for logos and flat art. More colors usually mean larger files.',
                     },
                 ]}
             />

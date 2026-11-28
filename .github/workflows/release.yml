@@ -23,10 +23,11 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
       # Pull requests opened with GITHUB_TOKEN start no workflows, and master requires the "build" check.
+      # Step env is evaluated even when the step is skipped, so an empty output must still parse.
       - name: Run CI on the release pull request
         if: steps.release.outputs.prs_created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
         run: gh workflow run ci.yml --ref "$BRANCH"

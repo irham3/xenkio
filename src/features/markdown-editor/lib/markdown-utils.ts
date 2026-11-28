@@ -44,7 +44,7 @@ export function getLineCount(markdown: string): number {
 /**
  * Sample markdown content for demo
  */
-export const SAMPLE_MARKDOWN = `# Xenkio Technical Documentation
+export const SAMPLE_MARKDOWN = `## Xenkio Technical Documentation
 
 This document serves as a comprehensive reference for the Xenkio productivity suite. It outlines the architectural specifications, module capabilities, and usage patterns for the platform's client-side tools.
 

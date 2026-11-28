@@ -27,7 +27,7 @@ export function useSvgOptimizer() {
 
     let next: SvgOptimizerResult;
     try {
-      const svgo = await import('svgo/dist/svgo.browser.js');
+      const svgo = await import('svgo/browser');
       // SVGO is synchronous; let the busy state paint first.
       await new Promise((resolve) => setTimeout(resolve, 30));
       const startTime = performance.now();

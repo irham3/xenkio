@@ -8,7 +8,7 @@ export async function requestNotificationPermission(): Promise<NotifyPermission>
 export async function showNotification(title: string, body: string): Promise<void> {
     // iOS Safari tabs have no Notification at all.
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    const options = { body, icon: '/icon.svg', tag: 'xenkio-pomodoro' };
+    const options = { body, icon: '/icon-192.png', tag: 'xenkio-pomodoro' };
     try {
         // Android Chrome only allows notifications through the service worker.
         const registration = await navigator.serviceWorker?.getRegistration();

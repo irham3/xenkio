@@ -66,7 +66,7 @@
     "html2canvas": "^1.4.1",
     "imagetracerjs": "^1.2.6",
     "jose": "^6.2.18",
-    "js-yaml": "^4.1.1",
+    "js-yaml": "^5.5.0",
     "jsbarcode": "^3.12.3",
     "jspdf": "^4.1.0",
     "jsqr": "^1.4.0",

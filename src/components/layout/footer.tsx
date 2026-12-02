@@ -15,7 +15,7 @@ export function Footer() {
     const columns = [
         { title: 'Popular tools', links: POPULAR.map((tool) => ({ label: tool.title, href: tool.href })) },
         { title: 'Categories', links: CATEGORIES.map((category) => ({ label: category.name, href: `/tools#${category.id}` })) },
-        { title: 'Xenkio', links: [{ label: 'All tools', href: '/tools' }, { label: 'How it works', href: '/how-it-works' }] },
+        { title: 'Xenkio', links: [{ label: 'All tools', href: '/tools' }, { label: 'How it works', href: '/how-it-works' }, { label: 'Self-host it', href: `${REPO_URL}#self-host-it` }] },
     ];
 
     return (

@@ -31,3 +31,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
         run: gh workflow run ci.yml --ref "$BRANCH"
+      # Tags created with GITHUB_TOKEN trigger no workflows, so start the image build explicitly.
+      - name: Publish the Docker image for the new release
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: gh workflow run docker.yml --ref "$TAG"

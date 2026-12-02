@@ -364,6 +364,16 @@ export const TOOLS: ToolData[] = [
     // SECURITY & PRIVACY TOOLS
     // =====================================================
     {
+        id: '161',
+        title: 'Metadata Editor',
+        description: 'Edit or remove metadata in PDF, Office and JPEG files',
+        icon: 'ShieldCheck',
+        href: '/tools/metadata-editor',
+        slug: 'metadata-editor',
+        categoryId: 'security-privacy',
+        isNew: true,
+    },
+    {
         id: '19',
         title: 'Password Generator',
         description: 'Generate secure passwords with custom complexity rules.',
@@ -1416,7 +1426,7 @@ export const SEARCH_SUGGESTIONS = [
     { type: 'tool' as const, name: 'IPv4 Subnet Calculator', category: 'Web & SEO' },
     { type: 'category' as const, name: 'PDF & Documents', count: 15 },
     { type: 'category' as const, name: 'Media & Images', count: 20 },
-    { type: 'category' as const, name: 'Security & Privacy', count: 13 },
+    { type: 'category' as const, name: 'Security & Privacy', count: 14 },
     { type: 'category' as const, name: 'Developer Tools', count: 24 },
     { type: 'category' as const, name: 'Design Tools', count: 13 },
     { type: 'category' as const, name: 'Text Utilities', count: 18 },

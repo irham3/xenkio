@@ -1,6 +1,14 @@
 import { Box, Cross, Dot, Hills, Line, Ring, Shape, Sheet, type Glyph } from './primitives';
 
 export const securityGlyphs: Record<string, Glyph> = {
+    'metadata-editor': (k) => (
+        <>
+            <Sheet x={8} y={5} w={26} h={36} o={0.42} />
+            <Line d="M14 15H27M14 22H23" w={3.4} />
+            <Line d="M24 40L27 31L39 19L44 24L32 36Z" w={3.4} />
+            <Dot x={14} y={31} r={2.6} c={k} />
+        </>
+    ),
     'password-generator': (k) => (
         <>
             <Line d="M9 15H9.100M19 15H19.100M29 15H29.100M39 15H39.100" w={5.5} o={0.6} />

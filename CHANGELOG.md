@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.1.0](https://github.com/irham3/xenkio/compare/v1.0.0...v1.1.0) (2026-12-02)
+
+
+### Features
+
+* publish a self-hostable Docker image ([9cf066a](https://github.com/irham3/xenkio/commit/9cf066ae81947e521d320e9d0945aa68607eaf0a))
+
 ## [1.0.0](https://github.com/irham3/xenkio/releases/tag/v1.0.0) (2026-11-28)
 
 First tagged release: 130 browser-based tools for PDFs, images and video, text, development, design, security, web and calculations.

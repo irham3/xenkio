@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES } from '@/data/categories';
+import { REPO_URL } from '@/data/site';
 import { toolsBySlug } from '@/lib/tool-slug';
 
 const POPULAR = toolsBySlug(['merge-pdf', 'pdf-compressor', 'background-remover', 'image-compressor', 'json-formatter', 'password-generator']);
@@ -12,7 +13,7 @@ export function Footer() {
     const columns = [
         { title: 'Popular tools', links: POPULAR.map((tool) => ({ label: tool.title, href: tool.href })) },
         { title: 'Categories', links: CATEGORIES.map((category) => ({ label: category.name, href: `/tools#${category.id}` })) },
-        { title: 'Xenkio', links: [{ label: 'All tools', href: '/tools' }, { label: 'How it works', href: '/how-it-works' }] },
+        { title: 'Xenkio', links: [{ label: 'All tools', href: '/tools' }, { label: 'How it works', href: '/how-it-works' }, { label: 'Source code', href: REPO_URL }, { label: 'Self-host it', href: `${REPO_URL}#self-host-it` }] },
     ];
 
     return (
@@ -42,9 +43,10 @@ export function Footer() {
                         </nav>
                     ))}
                 </div>
-                <p className="flex items-center gap-2.5 text-sm">
+                <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
                     <XenkioLogo className="size-5 text-primary-300" />
-                    © {new Date().getFullYear()} Xenkio
+                    © {new Date().getFullYear()} Xenkio. Open source under AGPL-3.0,
+                    <a href={REPO_URL} className="underline decoration-primary-300/60 underline-offset-4 transition-colors hover:text-white">star it on GitHub</a>
                 </p>
             </ScrollReveal>
         </footer>

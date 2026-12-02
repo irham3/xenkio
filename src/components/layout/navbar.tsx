@@ -1,6 +1,6 @@
 'use client';
 
-import { CaretDown, ListBullets, MagnifyingGlass, X } from '@phosphor-icons/react';
+import { CaretDown, GithubLogo, ListBullets, MagnifyingGlass, X } from '@phosphor-icons/react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, type Variants } from 'motion/react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -11,6 +11,7 @@ import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES, getCategoryById } from '@/data/categories';
 import { TOOLS } from '@/data/tools';
 import { FeedbackPopover } from '@/features/feedback/components/feedback-popover';
+import { REPO_URL } from '@/data/site';
 import { toolSlug } from '@/lib/tool-slug';
 
 const SearchModal = dynamic(() => import('./search-modal').then((mod) => mod.SearchModal), { ssr: false });
@@ -200,6 +201,9 @@ export function Navbar() {
                         <kbd className="hidden font-mono text-xs sm:inline">⌘K</kbd>
                     </button>
                     <FeedbackPopover />
+                    <a href={REPO_URL} aria-label="Xenkio source code on GitHub" className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep">
+                        <GithubLogo aria-hidden="true" weight="bold" className="size-5" />
+                    </a>
                     <Link href="/tools" className="hidden h-11 items-center whitespace-nowrap rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-primary-900 sm:flex">
                         All {TOOLS.length} tools
                     </Link>

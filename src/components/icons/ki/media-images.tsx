@@ -56,6 +56,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M5 17L10 24L5 31M43 17L38 24L43 31" w={3.4} o={0.6} />
         </>
     ),
+    'video-downloader': (k) => (
+        <>
+            <Box x={8} y={8} w={32} h={22} rx={4} o={0.42} />
+            <Shape d="M20 14L30 19L20 24Z" o={0.7} />
+            <Line d="M24 33V42M18 37L24 43L30 37" w={3.4} c={k} />
+        </>
+    ),
     'favicon-generator': (k) => (
         <>
             <Box x={5} y={9} w={25} h={25} rx={7} />

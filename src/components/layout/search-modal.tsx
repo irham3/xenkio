@@ -80,10 +80,11 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
     }, [query, fuse]);
 
     // Searches that find nothing show which tools people expect and Xenkio lacks.
+    // Only short plain words are sent, so a pasted token, email or URL never leaves the tab.
     useEffect(() => {
-        const term = query.trim();
-        if (term.length < 3 || results.length > 0) return;
-        const timer = setTimeout(() => track('search_no_results', { query: term.slice(0, 60).toLowerCase() }), 1000);
+        const term = query.trim().toLowerCase();
+        if (results.length > 0 || !/^[a-z][a-z -]{2,29}$/.test(term)) return;
+        const timer = setTimeout(() => track('search_no_results', { query: term }), 1000);
         return () => clearTimeout(timer);
     }, [query, results.length]);
 

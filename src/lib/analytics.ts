@@ -1,4 +1,4 @@
-import type { PostHog } from 'posthog-js';
+import type { BeforeSendFn, PostHog, Properties } from 'posthog-js';
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
@@ -8,12 +8,35 @@ const enabled = Boolean(KEY) && process.env.NODE_ENV === 'production';
 
 let client: Promise<PostHog> | undefined;
 
+/** Share links such as the running-text tool carry user text in the query or hash, so only the path may leave. */
+function stripUrl(value: unknown): unknown {
+    if (typeof value !== 'string' || !/^https?:\/\//.test(value)) return value;
+    try {
+        const url = new URL(value);
+        return url.origin + url.pathname;
+    } catch {
+        return value;
+    }
+}
+
+function stripUrls(props?: Properties): Properties | undefined {
+    return props && Object.fromEntries(Object.entries(props).map(([key, value]) => [key, stripUrl(value)]));
+}
+
+const stripQueryAndHash: BeforeSendFn = (event) => ({
+    ...event,
+    properties: stripUrls(event.properties) ?? {},
+    $set: stripUrls(event.$set),
+    $set_once: stripUrls(event.$set_once),
+});
+
 /** Loads PostHog on first use, so visitors without analytics never download it. */
 function load(): Promise<PostHog> | undefined {
     if (!enabled || !KEY) return undefined;
     client ??= import('posthog-js').then(({ default: posthog }) => {
         posthog.init(KEY, {
             api_host: HOST,
+            before_send: stripQueryAndHash,
             // Memory only: no cookie, no localStorage, so no consent banner is needed.
             persistence: 'memory',
             person_profiles: 'identified_only',

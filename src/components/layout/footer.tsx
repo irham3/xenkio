@@ -1,8 +1,10 @@
+import { GithubLogo } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES } from '@/data/categories';
 import { REPO_URL } from '@/data/site';
+import { FeedbackDialog } from '@/features/feedback/components/feedback-dialog';
 import { toolsBySlug } from '@/lib/tool-slug';
 
 const POPULAR = toolsBySlug(['merge-pdf', 'pdf-compressor', 'background-remover', 'image-compressor', 'json-formatter', 'password-generator']);
@@ -13,7 +15,7 @@ export function Footer() {
     const columns = [
         { title: 'Popular tools', links: POPULAR.map((tool) => ({ label: tool.title, href: tool.href })) },
         { title: 'Categories', links: CATEGORIES.map((category) => ({ label: category.name, href: `/tools#${category.id}` })) },
-        { title: 'Xenkio', links: [{ label: 'All tools', href: '/tools' }, { label: 'How it works', href: '/how-it-works' }, { label: 'Source code', href: REPO_URL }, { label: 'Self-host it', href: `${REPO_URL}#self-host-it` }] },
+        { title: 'Xenkio', links: [{ label: 'All tools', href: '/tools' }, { label: 'How it works', href: '/how-it-works' }, { label: 'Self-host it', href: `${REPO_URL}#self-host-it` }] },
     ];
 
     return (
@@ -23,9 +25,21 @@ export function Footer() {
                     <p data-reveal="" className="text-balance text-3xl font-semibold leading-tight tracking-tight text-white sm:text-[2.75rem]">
                         Nothing to upload,<br />nothing to sign up for
                     </p>
-                    <p data-reveal="" className="max-w-md text-[1.0625rem] leading-relaxed">
-                        File tools run in this tab. The few tools that need a network service say so on their page.
-                    </p>
+                    <div data-reveal="" className="flex max-w-md flex-col items-start gap-5">
+                        <p className="text-[1.0625rem] leading-relaxed">
+                            File tools run in this tab. The few tools that need a network service say so on their page.
+                        </p>
+                        <p className="text-[1.0625rem] leading-relaxed">
+                            Xenkio is open source. If it helps you, give the repository a star
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-primary-100">
+                                <GithubLogo aria-hidden="true" weight="fill" className="size-5" />
+                                Star on GitHub
+                            </a>
+                            <FeedbackDialog className="flex h-11 items-center gap-2 rounded-full border border-primary-100/50 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10" />
+                        </div>
+                    </div>
                 </div>
                 <div className="grid gap-8 border-t border-dashed border-primary-100/35 pt-10 sm:grid-cols-3">
                     {columns.map((column) => (
@@ -43,10 +57,9 @@ export function Footer() {
                         </nav>
                     ))}
                 </div>
-                <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+                <p className="flex items-center gap-2.5 text-sm">
                     <XenkioLogo className="size-5 text-primary-300" />
-                    © {new Date().getFullYear()} Xenkio. Open source under AGPL-3.0,
-                    <a href={REPO_URL} className="underline decoration-primary-300/60 underline-offset-4 transition-colors hover:text-white">star it on GitHub</a>
+                    © {new Date().getFullYear()} Xenkio. Open source under AGPL-3.0
                 </p>
             </ScrollReveal>
         </footer>

@@ -14,7 +14,17 @@
 
 <p align="center">
   <a href="https://github.com/irham3/xenkio/actions/workflows/ci.yml"><img src="https://github.com/irham3/xenkio/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/irham3/xenkio/releases/latest"><img src="https://img.shields.io/github/v/release/irham3/xenkio" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
+  <a href="https://github.com/irham3/xenkio/stargazers"><img src="https://img.shields.io/github/stars/irham3/xenkio?style=flat" alt="GitHub stars"></a>
+  <a href="https://github.com/irham3/xenkio/pkgs/container/xenkio"><img src="https://img.shields.io/badge/docker-ghcr.io%2Firham3%2Fxenkio-2496ED?logo=docker&logoColor=white" alt="Docker image"></a>
+</p>
+
+<p align="center">
+  <a href="https://xenkio.com">Use it online</a> ·
+  <a href="#self-host-it">Self-host it</a> ·
+  <a href="https://github.com/irham3/xenkio/issues/new?template=tool_request.yml">Request a tool</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 ![Xenkio: your files stay on your device](public/og-image.jpg)
@@ -22,6 +32,12 @@
 ## What it is
 
 Xenkio is a static web app with 130 tools. There is no account, no paid tier and no application server: your browser does the work, so the files you open are processed on your own device.
+
+Most online PDF and image sites upload your file to their server, cap how many files you can process, and ask for an account or a subscription past that. Xenkio does the same jobs in the tab, with no limit, and you can run your own copy with one Docker command.
+
+![Merge PDF merging three files after the network is switched off](docs/demo/merge-pdf-offline.gif)
+
+<sub>Merge PDF on xenkio.com with the network switched off after the page loads. The files are merged in the tab and nothing is uploaded.</sub>
 
 | Category | Tools | Examples |
 |---|---:|---|
@@ -87,9 +103,30 @@ Open <http://localhost:3000>.
 | `npm run build` | Type check and static export to `out/` |
 | `npm start` | Serve `out/` locally (fetches the `serve` package through `npx`) |
 
+## Self-host it
+
+Xenkio is plain static files, so one small container serves everything. Images for amd64 and arm64 (Raspberry Pi included) are published to the GitHub Container Registry.
+
+```bash
+docker run -d --name xenkio -p 8080:80 --restart unless-stopped ghcr.io/irham3/xenkio:latest
+```
+
+Open <http://localhost:8080>. With Docker Compose:
+
+```yaml
+services:
+  xenkio:
+    image: ghcr.io/irham3/xenkio:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+```
+
+To build the image yourself, run `docker build -t xenkio .`. The image serves the export with nginx and the same headers as xenkio.com ([`docker/nginx.conf`](docker/nginx.conf)). Put it behind HTTPS: camera, microphone and service worker features need a secure context on any host other than `localhost`.
+
 ### Configuration
 
-Nothing is required. The one optional variable is described in [`.env.example`](.env.example). If you deploy a fork, set it, or feedback from your users goes to the Xenkio maintainers.
+Nothing is required. The one optional variable is described in [`.env.example`](.env.example). If you deploy a fork, set it, or feedback from your users goes to the Xenkio maintainers. For a Docker build, pass it with `--build-arg NEXT_PUBLIC_FEEDBACK_API_URL=...`.
 
 ### Deployment
 
@@ -115,13 +152,15 @@ Chrome, Edge and Firefox 95 or newer, and Safari 15.4 or newer. Some tools depen
 
 ## Contributing
 
-Bug reports, tool ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+Bug reports, tool ideas and pull requests are welcome. Issues labelled [good first issue](https://github.com/irham3/xenkio/labels/good%20first%20issue) are small and self-contained. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
 [GNU Affero General Public License v3.0](LICENSE). If you run a modified version as a network service, you must offer its users your source code.
 
 Third-party libraries and models keep their own licenses. Note that [GSAP](https://gsap.com/standard-license) is distributed under its own terms, not an open source license. The Xenkio name and logo are not covered by the code license; use your own branding for a fork.
+
+If Xenkio saved you a trip to an upload site, a star helps other people find it.
 
 ## The name
 

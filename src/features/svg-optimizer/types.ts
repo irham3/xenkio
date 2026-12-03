@@ -1,5 +1,8 @@
+import type { PluginConfig } from 'svgo/browser';
+
 export interface SvgoPlugin {
-  name: string;
+  /** A built-in SVGO plugin, so a renamed or removed one fails the type check. */
+  name: Extract<PluginConfig, string>;
   label: string;
   description: string;
   enabled: boolean;

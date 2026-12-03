@@ -1,0 +1,14 @@
+.git
+.github
+.next
+.vscode
+.claude
+node_modules
+out
+graphify-out
+prototypes
+plans
+docs
+.env*
+*.tsbuildinfo
+Dockerfile

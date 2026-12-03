@@ -9,9 +9,9 @@ import { useEffect, useState } from 'react';
 import { ToolIcon } from '@/components/icons/ki';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES, getCategoryById } from '@/data/categories';
-import { TOOLS } from '@/data/tools';
-import { FeedbackPopover } from '@/features/feedback/components/feedback-popover';
 import { REPO_URL } from '@/data/site';
+import { TOOLS } from '@/data/tools';
+import { FeedbackDialog } from '@/features/feedback/components/feedback-dialog';
 import { toolSlug } from '@/lib/tool-slug';
 
 const SearchModal = dynamic(() => import('./search-modal').then((mod) => mod.SearchModal), { ssr: false });
@@ -76,7 +76,7 @@ function Highlight() {
 }
 
 function ActiveMark() {
-    return <span aria-hidden="true" className="absolute inset-x-4 bottom-1 h-0.5 rounded-full bg-primary" />;
+    return <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-primary" />;
 }
 
 export function Navbar() {
@@ -160,7 +160,7 @@ export function Navbar() {
                                     type="button"
                                     aria-expanded={openMenu === item.id}
                                     onClick={() => setOpenMenu(openMenu === item.id ? null : item.id)}
-                                    className="relative flex h-11 items-center rounded-full px-4 text-[0.9375rem] font-medium text-ink"
+                                    className="relative flex h-11 items-center rounded-full px-3 text-[0.9375rem] font-medium text-ink"
                                 >
                                     {highlighted === item.id && <Highlight />}
                                     <span className="relative flex items-center gap-1.5">
@@ -186,7 +186,7 @@ export function Navbar() {
                             </li>
                         ))}
                         <li className="relative" onMouseEnter={() => setHovered('how')}>
-                            <Link href="/how-it-works" aria-current={pathname === '/how-it-works' ? 'page' : undefined} className="relative flex h-11 items-center rounded-full px-4 text-[0.9375rem] font-medium text-ink">
+                            <Link href="/how-it-works" aria-current={pathname === '/how-it-works' ? 'page' : undefined} className="relative flex h-11 items-center rounded-full px-3 text-[0.9375rem] font-medium text-ink">
                                 {highlighted === 'how' && <Highlight />}
                                 <span className="relative">How it works</span>
                                 {pathname === '/how-it-works' && <ActiveMark />}
@@ -200,9 +200,8 @@ export function Navbar() {
                         <MagnifyingGlass aria-hidden="true" weight="bold" className="size-4 text-primary" />
                         <kbd className="hidden font-mono text-xs sm:inline">⌘K</kbd>
                     </button>
-                    <FeedbackPopover />
-                    <a href={REPO_URL} aria-label="Xenkio source code on GitHub" className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep">
-                        <GithubLogo aria-hidden="true" weight="bold" className="size-5" />
+                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="Star Xenkio on GitHub" title="Star Xenkio on GitHub" className="hidden size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep sm:flex">
+                        <GithubLogo aria-hidden="true" weight="fill" className="size-6" />
                     </a>
                     <Link href="/tools" className="hidden h-11 items-center whitespace-nowrap rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-primary-900 sm:flex">
                         All {TOOLS.length} tools
@@ -224,7 +223,7 @@ export function Navbar() {
                             initial="closed"
                             animate="open"
                             exit="closed"
-                            className="absolute inset-x-0 top-full mt-3 max-h-[70vh] overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift xl:hidden"
+                            className="absolute inset-x-0 top-full mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift xl:hidden"
                         >
                             <ul className="grid gap-1 sm:grid-cols-2">
                                 {[...CATEGORIES.map((category) => ({ href: `/tools#${category.id}`, label: category.name })), { href: '/how-it-works', label: 'How it works' }, { href: '/tools', label: 'All tools' }].map((link) => (
@@ -234,6 +233,15 @@ export function Navbar() {
                                         </Link>
                                     </motion.li>
                                 ))}
+                                <motion.li variants={ENTRY}>
+                                    <FeedbackDialog className="flex min-h-12 w-full items-center gap-2 rounded-xl px-4 font-medium text-ink hover:bg-primary-50" />
+                                </motion.li>
+                                <motion.li variants={ENTRY}>
+                                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-2 rounded-xl px-4 font-medium text-ink hover:bg-primary-50">
+                                        <GithubLogo aria-hidden="true" weight="fill" className="size-5" />
+                                        Star on GitHub
+                                    </a>
+                                </motion.li>
                             </ul>
                         </motion.nav>
                     )}

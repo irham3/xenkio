@@ -1,37 +1,27 @@
 'use client';
 
-import { useState } from 'react';
-import {
-    Dialog,
-    DialogContent,
-    // DialogDescription,
-    DialogHeader,
-    // DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { ChatCircle } from '@phosphor-icons/react/dist/ssr';
+import { useCallback, useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { FeedbackForm } from './feedback-form';
 
-export function FeedbackDialog() {
+/** A "Send feedback" button that opens the form; the caller styles the button. */
+export function FeedbackDialog({ className }: { className: string }) {
     const [open, setOpen] = useState(false);
+    // Stable, so the form's success effect runs once and shows one toast.
+    const close = useCallback(() => setOpen(false), []);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="hidden sm:flex gap-2">
-                    <ChatCircle className="h-4 w-4"  weight="duotone"/>
-                    Feedback
-                </Button>
+            <DialogTrigger className={className}>
+                <ChatCircle aria-hidden="true" weight="fill" className="size-5" />
+                Send feedback
             </DialogTrigger>
-            <DialogContent className="sm:max-w-106.25">
+            <DialogContent aria-describedby={undefined} className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-3xl border-gray-200 bg-white text-ink sm:rounded-3xl">
                 <DialogHeader>
-                    {/* <DialogTitle>Send Feedback</DialogTitle> */}
-                    {/* <DialogDescription>
-                        Help us improve our service
-                    </DialogDescription> */}
+                    <DialogTitle>Send feedback</DialogTitle>
                 </DialogHeader>
-                <FeedbackForm onSuccess={() => setOpen(false)} />
+                <FeedbackForm onSuccess={close} />
             </DialogContent>
         </Dialog>
     );

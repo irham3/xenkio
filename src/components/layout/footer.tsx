@@ -59,7 +59,7 @@ export function Footer() {
                 </div>
                 <p className="flex items-center gap-2.5 text-sm">
                     <XenkioLogo className="size-5 text-primary-300" />
-                    © {new Date().getFullYear()} Xenkio
+                    © {new Date().getFullYear()} Xenkio. Open source under AGPL-3.0
                 </p>
             </ScrollReveal>
         </footer>

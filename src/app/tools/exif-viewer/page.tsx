@@ -50,7 +50,7 @@ export default function ExifViewerPage() {
               },
               {
                   question: 'Can this tool remove EXIF data?',
-                  answer: 'No. It does not modify the photo or save a cleaned copy. Capture time is shown as the camera recorded it, without time zone conversion.',
+                  answer: 'Not here. Use the Metadata Editor tool to save a copy of a JPEG without it. Capture time is shown as the camera recorded it, without time zone conversion.',
               },
           ]}
       />

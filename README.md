@@ -35,6 +35,10 @@ Xenkio is a static web app with 130 tools. There is no account, no paid tier and
 
 Most online PDF and image sites upload your file to their server, cap how many files you can process, and ask for an account or a subscription past that. Xenkio does the same jobs in the tab, with no limit, and you can run your own copy with one Docker command.
 
+![Merge PDF merging three files after the network is switched off](docs/demo/merge-pdf-offline.gif)
+
+<sub>Merge PDF on xenkio.com with the network switched off after the page loads. The files are merged in the tab and nothing is uploaded.</sub>
+
 | Category | Tools | Examples |
 |---|---:|---|
 | Developer tools | 24 | JSON formatter, JWT debugger, regex tester, cron generator |

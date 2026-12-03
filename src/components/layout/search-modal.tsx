@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { TOOLS } from '@/data/tools';
 import { cn } from '@/lib/utils';
 import { ToolIcon } from '@/components/icons/ki';
+import { track } from '@/lib/analytics';
 import { toolSlug } from '@/lib/tool-slug';
 import type Fuse from 'fuse.js';
 
@@ -77,6 +78,14 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
         }
         return [];
     }, [query, fuse]);
+
+    // Searches that find nothing show which tools people expect and Xenkio lacks.
+    useEffect(() => {
+        const term = query.trim();
+        if (term.length < 3 || results.length > 0) return;
+        const timer = setTimeout(() => track('search_no_results', { query: term.slice(0, 60).toLowerCase() }), 1000);
+        return () => clearTimeout(timer);
+    }, [query, results.length]);
 
     const handleSelect = useCallback((tool: typeof TOOLS[0]) => {
         if (tool.isComingSoon) return;

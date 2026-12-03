@@ -82,6 +82,7 @@
     "pdf-lib": "npm:pdf-lib-with-encrypt@^1.2.1",
     "pdfjs-dist": "^5.4.530",
     "peerjs": "^1.5.5",
+    "posthog-js": "^1.457.0",
     "qrcode.react": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

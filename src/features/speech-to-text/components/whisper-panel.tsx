@@ -19,7 +19,7 @@ interface WhisperPanelProps {
 
 const PHASE_LABEL: Record<WhisperPhase, string> = {
     idle: '',
-    'loading-model': 'Downloading the Whisper model (about 80 MB, once)…',
+    'loading-model': 'Downloading the Whisper model (once)…',
     recording: 'Recording…',
     decoding: 'Reading audio…',
     transcribing: 'Transcribing on your device…',

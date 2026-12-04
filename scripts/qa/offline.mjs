@@ -5,7 +5,7 @@
 //   npm run qa:offline -- --all   also every tool page, offline
 //
 // Needs a Chromium that playwright-core can find (npx playwright-core install chromium), or set
-// QA_CHROMIUM to a browser binary. The first online visit downloads the Whisper model (about 80 MB)
+// QA_CHROMIUM to a browser binary. The first online visit downloads the Whisper model (about 250 MB)
 // into a throwaway profile, so a run takes a few minutes and needs a connection for that part only.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -126,7 +126,9 @@ async function speechToText(context, origin) {
     const text = page.getByRole('textbox', { name: 'Transcript' });
     const deadline = Date.now() + 5 * 60_000;
     while (Date.now() < deadline && !(await text.inputValue())) {
-        if (await bar.isVisible()) seen.add(await bar.locator('div').first().getAttribute('style'));
+        // The bar can vanish between the two calls when the last segment finishes.
+        const style = await bar.locator('div').first().getAttribute('style', { timeout: 500 }).catch(() => null);
+        if (style) seen.add(style);
         await page.waitForTimeout(200);
     }
     const transcript = await text.inputValue();
@@ -162,6 +164,27 @@ async function speechToText(context, origin) {
 
     check('offline: no request went to the network', failedExternal.length === 0, failedExternal[0] ?? '');
     check('no uncaught page errors', pageErrors.length === 0, pageErrors[0] ?? '');
+    await page.close();
+    await context.setOffline(false);
+}
+
+/** The lighter Fast model is a choice the page remembers; it must download on selection and work offline. */
+async function speechToTextFast(context, origin) {
+    const page = await context.newPage();
+    await page.goto(`${origin}/tools/speech-to-text`);
+    await page.getByText(MODEL_READY).waitFor({ timeout: MODEL_TIMEOUT });
+    await page.getByRole('radio', { name: /Fast/ }).check();
+    await page.getByText(MODEL_READY).waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => undefined);
+    await page.getByText(MODEL_READY).waitFor({ timeout: MODEL_TIMEOUT }).then(
+        () => check('online: choosing Fast downloads its model', true),
+        () => check('online: choosing Fast downloads its model', false, 'model never became ready'),
+    );
+    await context.setOffline(true);
+    await page.reload().catch(() => undefined);
+    await page.getByText(MODEL_READY).waitFor({ timeout: 2 * 60_000 }).then(
+        async () => check('offline: the Fast choice is remembered and loads offline', await page.getByRole('radio', { name: /Fast/ }).isChecked()),
+        () => check('offline: the Fast choice is remembered and loads offline', false, 'model did not load without a connection'),
+    );
     await page.close();
     await context.setOffline(false);
 }
@@ -265,6 +288,7 @@ const browser = await chromium.launch({
 try {
     const context = await browser.newContext({ permissions: ['microphone'] });
     await speechToText(context, origin);
+    await speechToTextFast(context, origin);
     if (runAll) await everyTool(context, origin);
     if (runAll) {
         for (const tool of ENGINE_TOOLS) await engineTool(browser, origin, tool);

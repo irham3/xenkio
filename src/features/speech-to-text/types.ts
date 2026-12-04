@@ -1,6 +1,8 @@
+import type { WhisperModelId } from './constants';
+
 export type WhisperRequest =
-    | { type: 'load' }
-    | { type: 'transcribe'; audio: Float32Array; language: string };
+    | { type: 'load'; model: WhisperModelId }
+    | { type: 'transcribe'; model: WhisperModelId; audio: Float32Array; language: string };
 
 export interface TranscriptChunk {
     start: number;

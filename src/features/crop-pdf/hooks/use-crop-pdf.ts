@@ -3,6 +3,7 @@ import { EncryptedPDFError, PDFDocument } from 'pdf-lib';
 import { getPdfjs } from '@/lib/pdf-worker';
 import type { PageViewport } from 'pdfjs-dist';
 import { PdfFile, CropRect } from '../types';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 const PASSWORD_MESSAGE = 'This PDF is password protected. Unlock it first, then crop it.';
 
@@ -14,6 +15,7 @@ function describeLoadError(error: unknown) {
 
 export function useCropPdf() {
     const [isProcessing, setIsProcessing] = useState(false);
+    useLeaveGuard(isProcessing);
 
     const loadPdf = useCallback(async (file: File): Promise<PdfFile> => {
         const arrayBuffer = await file.arrayBuffer();

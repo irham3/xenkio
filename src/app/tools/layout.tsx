@@ -1,6 +1,7 @@
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { LeaveGuard } from "@/components/tools/leave-guard";
 import { ToolShell } from "@/components/tools/tool-shell";
 
 export default function ToolsLayout({
@@ -13,6 +14,7 @@ export default function ToolsLayout({
             <Navbar />
             <main className="flex-1">
                 <ToolShell>{children}</ToolShell>
+                <LeaveGuard />
             </main>
             <Footer />
         </div>

@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { WordFile, ConversionStatus } from '../types'
 import { renderDocx, sectionsToPdf, printSections } from '../lib/docx-render'
+import { useLeaveGuard } from '@/lib/leave-guard'
 
 export function useWordToPdf() {
     const [status, setStatus] = useState<ConversionStatus>('idle')
@@ -11,6 +12,7 @@ export function useWordToPdf() {
     const [pdfBlob, setPdfBlob] = useState<Blob | null>(null)
     const [isPreparingPrint, setIsPreparingPrint] = useState(false)
     const abortRef = useRef<AbortController | null>(null)
+    useLeaveGuard(status === 'processing', () => abortRef.current?.abort())
     // The print dialog reads from this frame, so it lives until the next job or unmount.
     const printFrameRef = useRef<HTMLIFrameElement | null>(null)
 

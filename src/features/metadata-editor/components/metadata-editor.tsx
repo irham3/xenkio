@@ -9,6 +9,7 @@ import { downloadBlob, EncryptedFileError } from "@/features/merge-pdf/lib/pdf-u
 import type { DocumentMetadata, MetadataValues } from "../lib/fields"
 import { stripJpeg } from "../lib/jpeg"
 import { SystemCommands } from "./system-commands"
+import { useLeaveGuard } from "@/lib/leave-guard"
 
 const MAX_BYTES = 200 * 1024 * 1024
 
@@ -77,6 +78,7 @@ export function MetadataEditor() {
     const [filename, setFilename] = useState("")
     const [isDragOver, setIsDragOver] = useState(false)
     const [saving, setSaving] = useState(false)
+    useLeaveGuard(saving)
     const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
     const inputRef = useRef<HTMLInputElement>(null)
     const latestFile = useRef<File | null>(null)

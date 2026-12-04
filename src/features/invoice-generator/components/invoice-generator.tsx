@@ -9,6 +9,7 @@ import { DownloadSimple, ArrowCounterClockwise, Eye, CaretDown } from '@phosphor
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export function InvoiceGenerator() {
     const {
@@ -31,6 +32,7 @@ export function InvoiceGenerator() {
     } = useInvoiceGenerator();
 
     const [isGenerating, setIsGenerating] = useState(false);
+    useLeaveGuard(isGenerating);
     const [showMobilePreview, setShowMobilePreview] = useState(false);
 
     const handleDownloadPDF = async () => {

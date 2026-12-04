@@ -146,6 +146,20 @@ async function speechToText(context, origin) {
         check(`offline: ${format} timestamps cover the whole file`, stamps.length > 0 && stamps.at(-1)[1] > 120, `last cue ends at ${stamps.at(-1)?.[1]?.toFixed(1)} s`);
     }
 
+    // The microphone path must also work with no connection (a fake device stands in for the microphone).
+    check('no cloud dictation mode is offered', (await page.getByText('Live dictation').count()) === 0);
+    await page.getByRole('button', { name: 'Record from microphone' }).click();
+    const recording = await page.getByRole('button', { name: 'Stop and transcribe' }).waitFor({ timeout: 10_000 }).then(() => true, () => false);
+    check('offline: microphone recording starts', recording);
+    if (recording) {
+        await page.waitForTimeout(2000);
+        await page.getByRole('button', { name: 'Stop and transcribe' }).click();
+        await page.getByRole('button', { name: 'Record from microphone' }).waitFor({ state: 'visible' });
+        await page.waitForFunction(() => !document.querySelector('[role=status]'), null, { timeout: 2 * 60_000 }).catch(() => undefined);
+        const failure = await page.getByText(/Transcription failed|Could not start the microphone|Microphone access is blocked/).count();
+        check('offline: microphone recording is transcribed without error', failure === 0);
+    }
+
     check('offline: no request went to the network', failedExternal.length === 0, failedExternal[0] ?? '');
     check('no uncaught page errors', pageErrors.length === 0, pageErrors[0] ?? '');
     await page.close();
@@ -245,9 +259,12 @@ async function ocrLanguages(browser, origin) {
 const server = await serve();
 // The app only registers its service worker on https or the host name localhost, not 127.0.0.1.
 const origin = `http://localhost:${server.address().port}`;
-const browser = await chromium.launch({ executablePath: process.env.QA_CHROMIUM || undefined });
+const browser = await chromium.launch({
+    executablePath: process.env.QA_CHROMIUM || undefined,
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+});
 try {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ permissions: ['microphone'] });
     await speechToText(context, origin);
     if (runAll) await everyTool(context, origin);
     if (runAll) {

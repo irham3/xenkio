@@ -73,8 +73,7 @@ export default function HowItWorksPage() {
                     <p className="leading-relaxed text-gray-600">
                         The site itself loads over the network, and it may be measured with privacy-focused page analytics.
                         Some tools download an engine or an AI model the first time you use them, then work on your file
-                        locally. Live dictation in speech to text uses your browser&apos;s own speech service if you choose
-                        that mode. These tools cannot work without contacting a service or another device:
+                        locally. These tools cannot work without contacting a service or another device:
                     </p>
                     <ul className="grid gap-2 sm:grid-cols-2">
                         {networkTools.map((tool) => (

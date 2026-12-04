@@ -1,13 +1,14 @@
-// Run: npx jiti src/features/text-encryptor/utils/encryption.selfcheck.ts
+import { describe, it } from 'vitest';
 import assert from 'node:assert/strict';
 import CryptoJS from 'crypto-js';
 import { bytesToBase64, decryptAesGcm, derivePbkdf2, encryptAesGcm } from './aes-gcm';
 import { decryptLegacy } from './legacy-decrypt';
 import { decryptWithPrivateKey, encryptWithPublicKey, generateKeyPair } from './openpgp-utils';
 
-const message = 'héllo 👋 '.repeat(20_000);
+describe('text-encryptor', () => {
+  it('behaves as specified', async () => {
+    const message = 'héllo 👋 '.repeat(20_000);
 
-const main = async () => {
     const sealed = await encryptAesGcm(message, 'pässword');
     assert.equal(await decryptAesGcm(`  ${sealed}\n`, 'pässword'), message);
     assert.notEqual(sealed, await encryptAesGcm(message, 'pässword'));
@@ -27,8 +28,5 @@ const main = async () => {
     const keys = await generateKeyPair('ECC', { name: 'Test', email: 'test@example.com' }, 'secret');
     const armored = await encryptWithPublicKey('pgp text', keys.publicKey);
     assert.equal(await decryptWithPrivateKey(armored, keys.privateKey, 'secret'), 'pgp text');
-
-    console.log('text-encryptor self-check passed');
-};
-
-void main();
+  });
+});

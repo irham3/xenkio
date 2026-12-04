@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FileText, DownloadSimple, SpinnerGap, CheckCircle, WarningCircle, ArrowsClockwise, FileArrowDown } from '@phosphor-icons/react/dist/ssr';
 import { Button } from "@/components/ui/button"
 import { PdfFile, ConversionResult, ConversionStatus } from "../types"
-import { warmOcr } from "../utils/ocr"
+import { OCR_LANGUAGES, warmOcr } from "../utils/ocr"
 
 interface ConversionPanelProps {
     file: PdfFile
@@ -16,20 +16,6 @@ interface ConversionPanelProps {
     onDownload: () => void
     onReset: () => void
 }
-
-const OCR_LANGUAGES = [
-    { value: 'ind+eng', label: 'Indonesian + English' },
-    { value: 'eng', label: 'English' },
-    { value: 'spa+eng', label: 'Spanish' },
-    { value: 'fra+eng', label: 'French' },
-    { value: 'deu+eng', label: 'German' },
-    { value: 'rus+eng', label: 'Russian' },
-    { value: 'ara+eng', label: 'Arabic' },
-    { value: 'hin+eng', label: 'Hindi' },
-    { value: 'chi_sim+eng', label: 'Chinese (Simplified)' },
-    { value: 'jpn+eng', label: 'Japanese' },
-    { value: 'kor+eng', label: 'Korean' },
-];
 
 function formatFileSize(bytes: number): string {
     if (bytes === 0) return '0 B';

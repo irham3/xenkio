@@ -178,6 +178,70 @@ async function everyTool(context, origin) {
     await page.close();
 }
 
+// Tools whose engine or model must be fetched when the page opens, with no click, so it is saved for offline use.
+const ENGINE_TOOLS = [
+    ['/tools/face-anonymizer', 'Face Anonymizer'],
+    ['/tools/video-compressor', 'Video Compressor'],
+    ['/tools/video-to-gif', 'Video to GIF'],
+    ['/tools/pdf-to-word', 'PDF to Word'],
+    ['/tools/doc-to-md', 'Document to Markdown'],
+    ['/tools/pdf-reader', 'PDF Reader'],
+    ['/tools/background-remover', 'Remove Background'],
+];
+const ENGINE_HOSTS = ['cdn.jsdelivr.net', 'unpkg.com', 'huggingface.co', 'hf.co', 'pypi.org', 'files.pythonhosted.org', 'tessdata.projectnaptha.com', 'tfhub.dev', 'www.kaggle.com', 'storage.googleapis.com'];
+const isEngineUrl = (url) => ENGINE_HOSTS.some((host) => new URL(url).hostname.endsWith(host));
+const engineKeys = (page) => page.evaluate(async () => (await caches.keys()).length === 0 ? [] : (await Promise.all((await caches.keys()).map(async (name) => (await (await caches.open(name)).keys()).map((r) => r.url)))).flat());
+
+/** Waits until the saved engine files stop growing (nothing new for `quiet` ms). */
+async function settled(page, quiet = 20_000, max = 4 * 60_000) {
+    const start = Date.now();
+    let last = -1;
+    let lastChange = Date.now();
+    while (Date.now() - start < max) {
+        const count = (await engineKeys(page)).filter(isEngineUrl).length;
+        if (count !== last) { last = count; lastChange = Date.now(); }
+        if (last > 0 && Date.now() - lastChange > quiet) break;
+        await page.waitForTimeout(1000);
+    }
+    return last;
+}
+
+async function engineTool(browser, origin, [path, name]) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(origin + path);
+    const saved = await settled(page);
+    check(`online: ${name} saves its engine on load`, saved > 0, `${saved} files`);
+    if (saved > 0) {
+        await context.setOffline(true);
+        const failed = [];
+        page.on('requestfailed', (request) => { if (isEngineUrl(request.url())) failed.push(request.url()); });
+        const reopened = await page.reload().then(() => true, () => false);
+        await page.waitForTimeout(15_000);
+        check(`offline: ${name} loads its engine from the saved copy`, reopened && failed.length === 0 && errors.length === 0, failed[0] ?? errors[0] ?? '');
+    }
+    await context.close();
+}
+
+/** The offline pack's extra OCR languages must be saved, so a non-default document language works offline. */
+async function ocrLanguages(browser, origin) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${origin}/tools`);
+    await page.getByRole('button', { name: 'Save for offline use' }).click();
+    const row = page.locator('li', { hasText: 'for the other document languages' });
+    await row.getByText(/· Saved$/).waitFor({ timeout: 10 * 60_000 }).then(
+        () => check('online: pack saves the other OCR languages', true),
+        async () => check('online: pack saves the other OCR languages', false, (await row.innerText()).replace(/\s+/g, ' ')),
+    );
+    const urls = (await engineKeys(page)).filter((url) => url.includes('tessdata') || url.includes('traineddata'));
+    const missing = ['spa', 'fra', 'deu', 'rus', 'ara', 'hin', 'chi_sim', 'jpn', 'kor'].filter((code) => !urls.some((url) => url.includes(`/${code}`) || url.includes(`${code}.traineddata`)));
+    check('offline: every OCR language file is in the saved copy', urls.length > 0 && missing.length === 0, missing.join(', ') || `${urls.length} files`);
+    await context.close();
+}
+
 const server = await serve();
 // The app only registers its service worker on https or the host name localhost, not 127.0.0.1.
 const origin = `http://localhost:${server.address().port}`;
@@ -186,6 +250,10 @@ try {
     const context = await browser.newContext();
     await speechToText(context, origin);
     if (runAll) await everyTool(context, origin);
+    if (runAll) {
+        for (const tool of ENGINE_TOOLS) await engineTool(browser, origin, tool);
+        await ocrLanguages(browser, origin);
+    }
 } finally {
     await browser.close();
     server.close();

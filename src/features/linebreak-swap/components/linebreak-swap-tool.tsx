@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-
-type SwapMode = 'space-to-newline' | 'newline-to-space';
+import { applySwap, type SwapMode } from '../lib/swap';
 
 interface ModeOption {
   id: SwapMode;
@@ -27,22 +26,6 @@ const MODES: ModeOption[] = [
     icon: <ArrowRight className="w-4 h-4" weight="duotone" />,
   },
 ];
-
-// Horizontal whitespace, leaving non-breaking spaces alone.
-const SPACES = /[^\S\r\n\u2028\u2029\u00a0\u202f\ufeff]+/g;
-
-function applySwap(text: string, mode: SwapMode): string {
-  const lines = text.split(/\r\n|\r|\n|\u2028|\u2029/);
-
-  switch (mode) {
-    case 'space-to-newline':
-      // Blank lines and the final newline survive; edge spaces add no empty lines.
-      return lines.map((line) => line.split(SPACES).filter(Boolean).join('\n')).join('\n');
-    case 'newline-to-space':
-      // Only line edges are trimmed, so spacing inside a line is kept as typed.
-      return lines.map((line) => line.trim()).filter(Boolean).join(' ');
-  }
-}
 
 export function LinebreakSwapTool() {
   const [input, setInput] = useState('');

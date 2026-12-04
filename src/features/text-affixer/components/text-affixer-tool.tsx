@@ -4,13 +4,7 @@ import { useCallback, useState } from 'react';
 import { BracketsCurly, Check, Copy, Play, TextT, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-
-type AffixMode = 'lines' | 'whole';
-
-interface AffixResult {
-  output: string;
-  affectedCount: number;
-}
+import { addAffixes, type AffixMode } from '../lib/affix';
 
 function countCharacters(text: string): number {
   return text.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ' ').length;
@@ -24,39 +18,6 @@ function countWords(text: string): number {
 function countLines(text: string): number {
   if (!text) return 0;
   return text.replace(/\n$/, '').split('\n').length;
-}
-
-function addAffixes(
-  text: string,
-  prefix: string,
-  suffix: string,
-  mode: AffixMode,
-  skipEmptyLines: boolean
-): AffixResult {
-  if (mode === 'whole') {
-    return {
-      output: `${prefix}${text}${suffix}`,
-      affectedCount: text ? 1 : 0,
-    };
-  }
-
-  let affectedCount = 0;
-  // The final newline ends the last line; it is not an empty line to affix.
-  const trailingNewline = text.endsWith('\n') ? '\n' : '';
-  const output = text
-    .slice(0, text.length - trailingNewline.length)
-    .split('\n')
-    .map((line) => {
-      if (skipEmptyLines && line.trim().length === 0) {
-        return line;
-      }
-
-      affectedCount++;
-      return `${prefix}${line}${suffix}`;
-    })
-    .join('\n');
-
-  return { output: output + trailingNewline, affectedCount };
 }
 
 export function TextAffixerTool() {

@@ -18,6 +18,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/vendor-workers.mjs",
     "build": "next build",
+    "postbuild": "node scripts/offline-manifest.mjs",
     "start": "npx serve out",
     "lint": "eslint"
   },

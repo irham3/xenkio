@@ -79,6 +79,17 @@ export function BackgroundRemover() {
         if (!modelStatus.isReady && !modelStatus.isLoading && !modelStatus.error) initModel();
     }, [modelStatus.isReady, modelStatus.isLoading, modelStatus.error, initModel]);
 
+    // Once the model in use is saved, quietly save High detail too (when this device can run it), so
+    // switching to it later works with no connection. Skipped when the browser asks to save data.
+    const detailedSaved = useRef(false);
+    useEffect(() => {
+        if (!modelStatus.isReady || detailedSaved.current) return;
+        detailedSaved.current = true;
+        const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+        if (saveData) return;
+        void import('../lib/prefetch').then((m) => m.prefetchBackgroundModel('detailed')).catch(() => undefined);
+    }, [modelStatus.isReady]);
+
     // Auto-process newly added images
     useEffect(() => {
         const idleImage = images.find(img => img.status === 'idle');

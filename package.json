@@ -14,7 +14,9 @@
   },
   "type": "module",
   "scripts": {
+    "predev": "node scripts/vendor-workers.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/vendor-workers.mjs",
     "build": "next build",
     "start": "npx serve out",
     "lint": "eslint"

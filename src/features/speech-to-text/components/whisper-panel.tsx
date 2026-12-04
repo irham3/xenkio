@@ -10,6 +10,7 @@ interface WhisperPanelProps {
     phase: WhisperPhase;
     progress: number;
     device: 'webgpu' | 'wasm' | null;
+    isPreloading: boolean;
     onStartRecording: () => void;
     onStopRecording: () => void;
     onFile: (file: File) => void;
@@ -23,7 +24,7 @@ const PHASE_LABEL: Record<WhisperPhase, string> = {
     transcribing: 'Transcribing on your device…',
 };
 
-export function WhisperPanel({ phase, progress, device, onStartRecording, onStopRecording, onFile }: WhisperPanelProps) {
+export function WhisperPanel({ phase, progress, device, isPreloading, onStartRecording, onStopRecording, onFile }: WhisperPanelProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const busy = phase !== 'idle' && phase !== 'recording';
 
@@ -69,8 +70,20 @@ export function WhisperPanel({ phase, progress, device, onStartRecording, onStop
                 </div>
             )}
 
+            {isPreloading && phase === 'idle' && (
+                <div role="status" className="space-y-2 text-sm text-gray-600">
+                    <p className="flex items-center gap-2">
+                        <CircleNotch className="h-4 w-4 animate-spin" weight="duotone" />
+                        Downloading the speech model so this tool works offline…
+                    </p>
+                    <Progress value={progress} aria-label="Model download progress" />
+                </div>
+            )}
+
             {device && (
-                <p className="text-xs text-gray-600">Running Whisper on {device === 'webgpu' ? 'GPU' : 'CPU'}</p>
+                <p className="text-xs text-gray-600">
+                    Running Whisper on {device === 'webgpu' ? 'GPU' : 'CPU'}. Model saved, works offline.
+                </p>
             )}
         </div>
     );

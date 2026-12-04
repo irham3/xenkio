@@ -1,12 +1,13 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { useDropzone } from "react-dropzone"
 import { PDFDocument } from "pdf-lib"
 import { PdfUploader } from "@/features/pdf-to-word/components/pdf-uploader"
 import { ConversionPanel } from "@/features/pdf-to-word/components/conversion-panel"
 import { usePdfToWord } from "@/features/pdf-to-word/hooks/use-pdf-to-word"
 import { PdfFile } from "@/features/pdf-to-word/types"
+import { warmOcr } from "@/features/pdf-to-word/utils/ocr"
 
 export function PdfToWordClient() {
     const [pdfFile, setPdfFile] = useState<PdfFile | null>(null)
@@ -21,6 +22,11 @@ export function PdfToWordClient() {
         result,
         reset
     } = usePdfToWord()
+
+    // Fetch the default OCR language data now so scanned pages also convert offline.
+    useEffect(() => {
+        warmOcr('ind+eng').catch(() => undefined)
+    }, [])
 
     const onDrop = useCallback(async (acceptedFiles: File[]) => {
         const file = acceptedFiles[0]

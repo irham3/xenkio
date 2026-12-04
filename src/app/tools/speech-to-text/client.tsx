@@ -94,6 +94,7 @@ export default function SpeechToTextClient() {
                                     phase={whisper.phase}
                                     progress={whisper.progress}
                                     device={whisper.device}
+                                    isPreloading={whisper.isPreloading}
                                     onStartRecording={whisper.startRecording}
                                     onStopRecording={whisper.stopRecording}
                                     onFile={whisper.transcribe}

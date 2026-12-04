@@ -1,6 +1,7 @@
 import type { PDFPageProxy } from 'pdfjs-dist';
 import type { Worker } from 'tesseract.js';
 import { getPdfjs } from '@/lib/pdf-worker';
+import { whenCachingReady } from '@/lib/service-worker';
 
 /** Shape read by converter.py; each entry is one recognised line of text. */
 export interface OCRLine {
@@ -58,6 +59,36 @@ async function recognisePage(page: PDFPageProxy, worker: Worker): Promise<OCRLin
 }
 
 /**
+ * Tesseract's worker and core are served from this site. Its default is a CDN script loaded
+ * through a blob worker, which the service worker cannot cache, so OCR would fail offline.
+ */
+async function createOcrWorker(languages: string): Promise<Worker> {
+    const { createWorker } = await import('tesseract.js');
+    const base = `${window.location.origin}/vendor/tesseract`;
+    return createWorker(languages, undefined, {
+        workerPath: `${base}/worker.min.js`,
+        corePath: base,
+        workerBlobURL: false,
+    });
+}
+
+const warmed = new Set<string>();
+
+/** Downloads the OCR engine and language data ahead of a scan so they are saved for offline use. Rejects on failure. */
+export async function warmOcr(languages: string): Promise<void> {
+    if (warmed.has(languages)) return;
+    warmed.add(languages);
+    try {
+        await whenCachingReady();
+        const worker = await createOcrWorker(languages);
+        await worker.terminate();
+    } catch (error) {
+        warmed.delete(languages);
+        throw error;
+    }
+}
+
+/**
  * Finds pages without a text layer and, when `languages` is set (e.g. "ind+eng"),
  * reads them with Tesseract. Pages that already have text are never OCRed, so
  * nothing is duplicated.
@@ -83,8 +114,7 @@ export async function scanPdf(
                 result.scannedPages++;
                 if (languages) {
                     if (!worker) {
-                        const { createWorker } = await import('tesseract.js');
-                        worker = await createWorker(languages);
+                        worker = await createOcrWorker(languages);
                     }
                     signal.throwIfAborted();
                     result.lines[pageNumber - 1] = await recognisePage(page, worker);

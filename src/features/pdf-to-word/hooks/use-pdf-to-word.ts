@@ -1,7 +1,8 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import type { PdfFile, ConversionResult, ConversionStatus } from '../types'
+import type { PdfFile, ConversionResult, ConversionStatus, ConversionMode } from '../types'
 import { loadEngine } from '../utils/engine'
 import { scanPdf } from '../utils/ocr'
+import { convertLayout } from '../utils/layout-docx'
 import { useLeaveGuard } from '@/lib/leave-guard'
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -14,7 +15,7 @@ function describeError(err: unknown, fallback: string): string {
     return err.message.trim().split('\n').pop() || fallback
 }
 
-export function usePdfToWord() {
+export function usePdfToWord(mode: ConversionMode) {
     const [engine, setEngine] = useState<'loading' | 'ready' | 'error'>('loading')
     const [engineError, setEngineError] = useState<string | null>(null)
     const [job, setJob] = useState<'idle' | 'processing' | 'completed' | 'error'>('idle')
@@ -25,6 +26,7 @@ export function usePdfToWord() {
     useLeaveGuard(job === 'processing', () => abortRef.current?.abort())
 
     useEffect(() => {
+        if (mode === 'layout') return
         let mounted = true
         loadEngine().then(
             () => { if (mounted) setEngine('ready') },
@@ -37,9 +39,10 @@ export function usePdfToWord() {
         )
         return () => {
             mounted = false
-            abortRef.current?.abort()
         }
-    }, [])
+    }, [mode])
+
+    useEffect(() => () => abortRef.current?.abort(), [])
 
     const convertToWord = useCallback(async (pdfFile: PdfFile, ocrLanguages: string | null) => {
         abortRef.current?.abort()
@@ -53,6 +56,22 @@ export function usePdfToWord() {
         setResult(null)
 
         try {
+            if (mode === 'layout') {
+                const layout = await convertLayout(new Uint8Array(pdfFile.arrayBuffer), signal, (fraction) => {
+                    setProgress(Math.round(5 + fraction * 95))
+                })
+                signal.throwIfAborted()
+                setResult({
+                    blob: layout.blob,
+                    fileName: pdfFile.name.replace(/\.pdf$/i, '') + '.docx',
+                    pageCount: layout.pageCount,
+                    unreadScannedPages: 0,
+                    picturePages: layout.picturePages,
+                })
+                setProgress(100)
+                setJob('completed')
+                return
+            }
             // Retries the download if the first attempt failed.
             const pyodide = await loadEngine()
             signal.throwIfAborted()
@@ -80,6 +99,7 @@ export function usePdfToWord() {
                     fileName: pdfFile.name.replace(/\.pdf$/i, '') + '.docx',
                     pageCount: pdfFile.pageCount,
                     unreadScannedPages: ocrLanguages ? 0 : scan.scannedPages,
+                    picturePages: 0,
                 })
             } finally {
                 for (const path of [INPUT_PATH, OUTPUT_PATH]) {
@@ -99,7 +119,7 @@ export function usePdfToWord() {
             setJobError(describeError(err, 'Conversion failed.'))
             setJob('error')
         }
-    }, [])
+    }, [mode])
 
     const downloadResult = useCallback(() => {
         if (!result) return
@@ -119,14 +139,14 @@ export function usePdfToWord() {
         setResult(null)
     }, [])
 
-    const status: ConversionStatus = job === 'idle' ? engine : job
+    const status: ConversionStatus = job === 'idle' ? (mode === 'layout' ? 'ready' : engine) : job
 
     return {
         convertToWord,
         downloadResult,
         status,
         progress,
-        error: jobError ?? engineError,
+        error: jobError ?? (mode === 'flow' ? engineError : null),
         result,
         reset
     }

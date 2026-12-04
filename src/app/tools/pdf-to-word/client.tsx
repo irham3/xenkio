@@ -6,12 +6,13 @@ import { PDFDocument } from "pdf-lib"
 import { PdfUploader } from "@/features/pdf-to-word/components/pdf-uploader"
 import { ConversionPanel } from "@/features/pdf-to-word/components/conversion-panel"
 import { usePdfToWord } from "@/features/pdf-to-word/hooks/use-pdf-to-word"
-import { PdfFile } from "@/features/pdf-to-word/types"
+import { PdfFile, ConversionMode } from "@/features/pdf-to-word/types"
 import { warmOcr } from "@/features/pdf-to-word/utils/ocr"
 
 export function PdfToWordClient() {
     const [pdfFile, setPdfFile] = useState<PdfFile | null>(null)
     const [loadError, setLoadError] = useState<string | null>(null)
+    const [mode, setMode] = useState<ConversionMode>('layout')
 
     const {
         convertToWord,
@@ -21,12 +22,13 @@ export function PdfToWordClient() {
         error,
         result,
         reset
-    } = usePdfToWord()
+    } = usePdfToWord(mode)
 
     // Fetch the default OCR language data now so scanned pages also convert offline.
     useEffect(() => {
+        if (mode !== 'flow') return
         warmOcr('ind+eng').catch(() => undefined)
-    }, [])
+    }, [mode])
 
     const onDrop = useCallback(async (acceptedFiles: File[]) => {
         const file = acceptedFiles[0]
@@ -97,13 +99,13 @@ export function PdfToWordClient() {
                 <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
                     <section className="space-y-2">
                         <h2 className="text-lg font-semibold tracking-tight text-ink">What carries over</h2>
-                        <p className="text-sm leading-relaxed">Text, bold, italic, font names and sizes, tables, page size and most images carry over, though images may move.</p>
-                        <p className="text-sm leading-relaxed">Text colors, heading styles, columns and vector graphics are not recreated, and each line becomes its own paragraph.</p>
+                        <p className="text-sm leading-relaxed">Exact layout keeps lines, boxes, shaded bars, colors, pictures and filled form fields in place. Each line of text is an editable text box.</p>
+                        <p className="text-sm leading-relaxed">Editable text flow rebuilds paragraphs and tables you can reflow, but colors, columns and vector graphics are not recreated.</p>
                     </section>
                     <section className="space-y-2">
                         <h2 className="text-lg font-semibold tracking-tight text-ink">Scanned pages</h2>
-                        <p className="text-sm leading-relaxed">Turn on OCR to read scanned pages, which makes conversion slower.</p>
-                        <p className="text-sm leading-relaxed">The converter and OCR language data download from a public CDN.</p>
+                        <p className="text-sm leading-relaxed">Exact layout keeps a scanned page as a picture. To get its text, use Editable text flow with OCR, which is slower.</p>
+                        <p className="text-sm leading-relaxed">Exact layout needs no download. Editable text flow loads its converter and OCR language data from a public CDN.</p>
                     </section>
                 </div>
             </div>
@@ -118,6 +120,8 @@ export function PdfToWordClient() {
                 progress={progress}
                 error={error}
                 result={result}
+                mode={mode}
+                onModeChange={setMode}
                 onConvert={handleConvert}
                 onDownload={downloadResult}
                 onReset={handleReset}

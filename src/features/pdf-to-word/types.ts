@@ -12,7 +12,12 @@ export interface ConversionResult {
     pageCount: number;
     /** Pages without a text layer that were left unread because OCR was off. */
     unreadScannedPages: number;
+    /** Exact layout only: pages that hold nothing but a picture, so there is no text to edit. */
+    picturePages: number;
 }
+
+/** `layout` keeps lines, shapes and pictures in place; `flow` rebuilds editable paragraphs and tables. */
+export type ConversionMode = 'layout' | 'flow';
 
 export type ConversionStatus = 'loading' | 'ready' | 'processing' | 'completed' | 'error';
 

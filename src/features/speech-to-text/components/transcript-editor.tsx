@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Copy, DownloadSimple, Trash, Check } from '@phosphor-icons/react/dist/ssr';
 import { toast } from "sonner";
-import { toSrt } from "../lib/srt";
+import { toSrt, toVtt } from "../lib/subtitles";
 import type { TranscriptChunk } from "../types";
 
 interface TranscriptEditorProps {
@@ -38,7 +38,7 @@ export function TranscriptEditor({
         }
     };
 
-    const download = (content: string, extension: "txt" | "srt") => {
+    const download = (content: string, extension: "txt" | "srt" | "vtt") => {
         const url = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
         const a = document.createElement("a");
         a.href = url;
@@ -80,6 +80,12 @@ export function TranscriptEditor({
                         <Button variant="outline" onClick={() => download(toSrt(chunks), "srt")}>
                             <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
                             SRT
+                        </Button>
+                    )}
+                    {chunks.length > 0 && (
+                        <Button variant="outline" onClick={() => download(toVtt(chunks), "vtt")}>
+                            <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
+                            VTT
                         </Button>
                     )}
                     <Button

@@ -93,6 +93,7 @@ export default function SpeechToTextClient() {
                                 <WhisperPanel
                                     phase={whisper.phase}
                                     progress={whisper.progress}
+                                    transcribeProgress={whisper.transcribeProgress}
                                     device={whisper.device}
                                     isPreloading={whisper.isPreloading}
                                     onStartRecording={whisper.startRecording}

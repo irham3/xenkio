@@ -1,7 +1,8 @@
-import type { WhisperRequest, WhisperResponse } from '../types';
-import { WHISPER_MODEL } from '../constants';
+import type { TranscriptChunk, WhisperRequest, WhisperResponse } from '../types';
+import { WHISPER_MODEL, WHISPER_SAMPLE_RATE } from '../constants';
+import { segmentBounds } from './segments';
 
-type Transcribe = (audio: Float32Array, language: string) => Promise<{ text: string; chunks: { start: number; end: number; text: string }[] }>;
+type Transcribe = (audio: Float32Array, language: string) => Promise<{ text: string; chunks: TranscriptChunk[] }>;
 
 let transcriber: Promise<Transcribe> | null = null;
 
@@ -44,22 +45,32 @@ async function load(): Promise<Transcribe> {
     post({ type: 'ready', device: gpu ? 'webgpu' : 'wasm' });
 
     return async (audio, language) => {
-        const output = await asr(audio, {
-            language,
-            task: 'transcribe',
-            chunk_length_s: 30,
-            stride_length_s: 5,
-            return_timestamps: true,
-        });
-        const result = Array.isArray(output) ? output[0] : output;
-        return {
-            text: result.text.trim(),
-            chunks: (result.chunks ?? []).map(chunk => ({
-                start: chunk.timestamp[0],
-                end: chunk.timestamp[1] ?? chunk.timestamp[0],
-                text: chunk.text.trim(),
-            })),
-        };
+        // One minute at a time, so the page can show progress and a long file never sits in one inference.
+        const bounds = segmentBounds(audio, WHISPER_SAMPLE_RATE);
+        const total = bounds.length - 1;
+        const texts: string[] = [];
+        const chunks: TranscriptChunk[] = [];
+        for (let i = 0; i < total; i++) {
+            post({ type: 'transcribing', done: i, total });
+            const offset = bounds[i] / WHISPER_SAMPLE_RATE;
+            const output = await asr(audio.subarray(bounds[i], bounds[i + 1]), {
+                language,
+                task: 'transcribe',
+                chunk_length_s: 30,
+                stride_length_s: 5,
+                return_timestamps: true,
+            });
+            const result = Array.isArray(output) ? output[0] : output;
+            texts.push(result.text.trim());
+            for (const chunk of result.chunks ?? []) {
+                chunks.push({
+                    start: offset + chunk.timestamp[0],
+                    end: offset + (chunk.timestamp[1] ?? chunk.timestamp[0]),
+                    text: chunk.text.trim(),
+                });
+            }
+        }
+        return { text: texts.filter(Boolean).join(' '), chunks };
     };
 }
 

@@ -9,6 +9,7 @@ import type { WhisperPhase } from "../hooks/use-whisper";
 interface WhisperPanelProps {
     phase: WhisperPhase;
     progress: number;
+    transcribeProgress: number;
     device: 'webgpu' | 'wasm' | null;
     isPreloading: boolean;
     onStartRecording: () => void;
@@ -24,7 +25,7 @@ const PHASE_LABEL: Record<WhisperPhase, string> = {
     transcribing: 'Transcribing on your device…',
 };
 
-export function WhisperPanel({ phase, progress, device, isPreloading, onStartRecording, onStopRecording, onFile }: WhisperPanelProps) {
+export function WhisperPanel({ phase, progress, transcribeProgress, device, isPreloading, onStartRecording, onStopRecording, onFile }: WhisperPanelProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const busy = phase !== 'idle' && phase !== 'recording';
 
@@ -67,6 +68,7 @@ export function WhisperPanel({ phase, progress, device, isPreloading, onStartRec
                         {PHASE_LABEL[phase]}
                     </p>
                     {phase === 'loading-model' && <Progress value={progress} aria-label="Model download progress" />}
+                    {phase === 'transcribing' && <Progress value={transcribeProgress} aria-label="Transcription progress" />}
                 </div>
             )}
 

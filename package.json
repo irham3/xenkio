@@ -20,7 +20,8 @@
     "build": "next build",
     "postbuild": "node scripts/offline-manifest.mjs",
     "start": "npx serve out",
-    "lint": "eslint"
+    "lint": "eslint",
+    "qa:offline": "node scripts/qa/offline.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -113,6 +114,7 @@
     "@types/uuid": "^10.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.4.6",
+    "playwright-core": "1.65.0",
     "tailwindcss": "^4",
     "typescript": "5.9.3"
   },

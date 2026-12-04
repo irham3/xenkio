@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { FileText, DownloadSimple, SpinnerGap, CheckCircle, WarningCircle, ArrowsClockwise, FileArrowDown } from '@phosphor-icons/react/dist/ssr';
 import { Button } from "@/components/ui/button"
-import { PdfFile, ConversionResult, ConversionStatus } from "../types"
+import { Choice } from "@/components/shared"
+import { PdfFile, ConversionResult, ConversionStatus, ConversionMode } from "../types"
 import { OCR_LANGUAGES, warmOcr } from "../utils/ocr"
 
 interface ConversionPanelProps {
@@ -12,6 +13,8 @@ interface ConversionPanelProps {
     progress: number
     error: string | null
     result: ConversionResult | null
+    mode: ConversionMode
+    onModeChange: (mode: ConversionMode) => void
     onConvert: (ocrLanguages: string | null) => void
     onDownload: () => void
     onReset: () => void
@@ -31,6 +34,8 @@ export function ConversionPanel({
     progress,
     error,
     result,
+    mode,
+    onModeChange,
     onConvert,
     onDownload,
     onReset
@@ -43,7 +48,7 @@ export function ConversionPanel({
 
     const [useOcr, setUseOcr] = useState(false);
     const [ocrLanguage, setOcrLanguage] = useState(OCR_LANGUAGES[0].value);
-    const convert = () => onConvert(useOcr ? ocrLanguage : null);
+    const convert = () => onConvert(mode === 'flow' && useOcr ? ocrLanguage : null);
 
     return (
         <div className="mx-auto w-full max-w-3xl space-y-4">
@@ -93,39 +98,52 @@ export function ConversionPanel({
                             <h3 className="text-lg font-semibold text-ink mb-2">
                                 Ready to convert
                             </h3>
+                            <div className="mb-4 flex justify-center">
+                                <Choice
+                                    legend="Output"
+                                    name="pdf-to-word-mode"
+                                    options={[['layout', 'Exact layout'], ['flow', 'Editable text flow']]}
+                                    value={mode}
+                                    onChange={onModeChange}
+                                />
+                            </div>
                             <p className="text-gray-600 text-sm mb-6">
-                                Colors, heading styles, columns and vector graphics are not recreated
+                                {mode === 'layout'
+                                    ? 'Lines, boxes, colors and pictures stay where they are. Each line of text is its own text box. Works fully offline.'
+                                    : 'Paragraphs and tables you can reflow. Colors, columns and vector graphics are not recreated.'}
                             </p>
-                            
-                            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-3 mb-2">
-                                <div className="relative flex items-center">
-                                    <input 
-                                        type="checkbox" 
-                                        className="size-5 cursor-pointer accent-primary"
-                                        checked={useOcr}
-                                        onChange={(e) => setUseOcr(e.target.checked)}
-                                    />
-                                </div>
-                                <span className="text-sm font-medium text-gray-700 select-none">
-                                    Use OCR for scanned pages (slower)
-                                </span>
-                            </label>
-                            {useOcr && (
-                                <label className="flex flex-wrap items-center justify-center gap-2 text-sm text-gray-600">
-                                    Document language
-                                    <select
-                                        value={ocrLanguage}
-                                        onChange={(e) => {
-                                            setOcrLanguage(e.target.value)
-                                            warmOcr(e.target.value).catch(() => undefined)
-                                        }}
-                                        className="field w-auto text-sm"
-                                    >
-                                        {OCR_LANGUAGES.map((language) => (
-                                            <option key={language.value} value={language.value}>{language.label}</option>
-                                        ))}
-                                    </select>
-                                </label>
+
+                            {mode === 'flow' && (
+                                <>
+                                    <label className="flex min-h-11 cursor-pointer items-center justify-center gap-3 mb-2">
+                                        <input
+                                            type="checkbox"
+                                            className="size-5 cursor-pointer accent-primary"
+                                            checked={useOcr}
+                                            onChange={(e) => setUseOcr(e.target.checked)}
+                                        />
+                                        <span className="text-sm font-medium text-gray-700 select-none">
+                                            Use OCR for scanned pages (slower)
+                                        </span>
+                                    </label>
+                                    {useOcr && (
+                                        <label className="flex flex-wrap items-center justify-center gap-2 text-sm text-gray-600">
+                                            Document language
+                                            <select
+                                                value={ocrLanguage}
+                                                onChange={(e) => {
+                                                    setOcrLanguage(e.target.value)
+                                                    warmOcr(e.target.value).catch(() => undefined)
+                                                }}
+                                                className="field w-auto text-sm"
+                                            >
+                                                {OCR_LANGUAGES.map((language) => (
+                                                    <option key={language.value} value={language.value}>{language.label}</option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                    )}
+                                </>
                             )}
                         </div>
 
@@ -186,6 +204,13 @@ export function ConversionPanel({
                             <p role="alert" className="text-sm text-error-600 mb-6 max-w-md mx-auto">
                                 Pages without selectable text (likely scans): {result.unreadScannedPages}. Their text
                                 is missing from this file. Choose the file again and turn on OCR to include it.
+                            </p>
+                        )}
+
+                        {result.picturePages > 0 && (
+                            <p role="status" className="text-sm text-gray-600 mb-6 max-w-md mx-auto">
+                                Pages that are only a picture (likely scans): {result.picturePages}. They look right but
+                                have no editable text. Use Editable text flow with OCR for those.
                             </p>
                         )}
 

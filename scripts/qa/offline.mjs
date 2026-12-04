@@ -126,7 +126,9 @@ async function speechToText(context, origin) {
     const text = page.getByRole('textbox', { name: 'Transcript' });
     const deadline = Date.now() + 5 * 60_000;
     while (Date.now() < deadline && !(await text.inputValue())) {
-        if (await bar.isVisible()) seen.add(await bar.locator('div').first().getAttribute('style'));
+        // The bar can vanish between the two calls when the last segment finishes.
+        const style = await bar.locator('div').first().getAttribute('style', { timeout: 500 }).catch(() => null);
+        if (style) seen.add(style);
         await page.waitForTimeout(200);
     }
     const transcript = await text.inputValue();

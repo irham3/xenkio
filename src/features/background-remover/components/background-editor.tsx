@@ -1,13 +1,15 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { Eraser, PaintBrush, ArrowCounterClockwise, ArrowClockwise, X, MagnifyingGlassPlus, MagnifyingGlassMinus, Check, Cursor, ImageSquare as PhosphorImage, Palette, PaintBucket, UploadSimple, Plus } from '@phosphor-icons/react/dist/ssr';
+import { Eraser, PaintBrush, ArrowCounterClockwise, ArrowClockwise, X, MagnifyingGlassPlus, MagnifyingGlassMinus, Check, Cursor, ImageSquare as PhosphorImage, Palette, PaintBucket, UploadSimple, Plus, MagicWand } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
+import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { SOLID_COLORS, GRADIENTS, IMAGE_TEMPLATES } from '../constants'
+import { selectSimilar } from '../lib/smart-select'
 
 interface BackgroundEditorProps {
     originalUrl: string
@@ -28,6 +30,10 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
     // Manual Tools
     const [mode, setMode] = useState<'erase' | 'restore'>('erase')
     const [brushSize, setBrushSize] = useState([30])
+    const [tool, setTool] = useState<'brush' | 'smart'>('brush')
+    const [tolerance, setTolerance] = useState([15])
+    const [connected, setConnected] = useState(true)
+    const originalPixelsRef = useRef<ImageData | null>(null)
 
     // Background Tools
     const [bgType, setBgType] = useState<BackgroundType>('transparent')
@@ -79,6 +85,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
             canvas.width = imgResult.naturalWidth
             canvas.height = imgResult.naturalHeight
             setCanvasDims({ width: imgResult.naturalWidth, height: imgResult.naturalHeight })
+            originalPixelsRef.current = null
 
             ctx.drawImage(imgResult, 0, 0)
             setOriginalImage(imgOriginal)
@@ -222,8 +229,48 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
         ctx.restore()
     }
 
+    // One click selects the pixels of a similar colour in the original photo, then erases or restores them.
+    const applySmartSelect = (e: React.MouseEvent | React.TouchEvent) => {
+        const canvas = canvasRef.current
+        const ctx = canvas?.getContext('2d', { willReadFrequently: true })
+        if (!canvas || !ctx || !originalImage) return
+        const { width, height } = canvas
+
+        if (!originalPixelsRef.current) {
+            const scratch = document.createElement('canvas')
+            scratch.width = width
+            scratch.height = height
+            const scratchCtx = scratch.getContext('2d', { willReadFrequently: true })
+            if (!scratchCtx) return
+            scratchCtx.drawImage(originalImage, 0, 0, width, height)
+            originalPixelsRef.current = scratchCtx.getImageData(0, 0, width, height)
+        }
+        const source = originalPixelsRef.current
+
+        const { x, y } = getCanvasPoint(e)
+        const mask = selectSimilar(source.data, width, height, x, y, tolerance[0], connected)
+
+        // The original's colours with the selection as opacity: erasing cuts it out, restoring paints it back.
+        const layer = new ImageData(new Uint8ClampedArray(source.data), width, height)
+        for (let i = 0; i < mask.length; i++) layer.data[i * 4 + 3] = Math.min(mask[i], source.data[i * 4 + 3])
+        const layerCanvas = document.createElement('canvas')
+        layerCanvas.width = width
+        layerCanvas.height = height
+        layerCanvas.getContext('2d')?.putImageData(layer, 0, 0)
+
+        ctx.save()
+        ctx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over'
+        ctx.drawImage(layerCanvas, 0, 0)
+        ctx.restore()
+        pushHistory()
+    }
+
     const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
         if (activeTab !== 'manual') return
+        if (tool === 'smart') {
+            applySmartSelect(e)
+            return
+        }
         setIsDrawing(true)
         draw(e)
     }
@@ -349,7 +396,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
         <div className="fixed inset-0 z-50 bg-ink flex flex-col select-none">
 
             {/* Custom Brush Cursor Overlay */}
-            {showCursor && activeTab === 'manual' && (
+            {showCursor && activeTab === 'manual' && tool === 'brush' && (
                 <div
                     className="pointer-events-none fixed rounded-full border border-white/90 bg-white/20 z-50 -translate-x-1/2 -translate-y-1/2 mix-blend-difference shadow-[0_0_10px_rgba(0,0,0,0.5)]"
                     style={{
@@ -418,7 +465,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                     onWheel={handleWheel}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
-                    style={{ cursor: activeTab === 'manual' ? 'none' : 'default' }}
+                    style={{ cursor: activeTab !== 'manual' ? 'default' : tool === 'smart' ? 'crosshair' : 'none' }}
                 >
                     {/* Checkerboard Level 0 */}
                     <div
@@ -504,21 +551,65 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                     Restore
                                 </Button>
                             </div>
-                            <div className="h-8 w-px bg-white/20" />
-                            <div className="flex items-center gap-4 w-64">
-                                <Cursor weight="duotone" className="w-4 h-4 text-white/80" />
-                                <Slider
-                                    value={brushSize}
-                                    onValueChange={setBrushSize}
-                                    min={10}
-                                    max={300}
-                                    step={10}
-                                    className="flex-1"
-                                />
-                                <div className="w-8 text-right text-xs text-white/90 font-mono">
-                                    {brushSize[0]}px
-                                </div>
+                            <div className="flex bg-white/10 rounded-lg p-1">
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className={cn("h-9 px-4 gap-2 hover:bg-white/20 hover:text-white", tool === 'brush' ? "bg-white/20 text-white shadow-sm" : "text-white/70")}
+                                    onClick={() => setTool('brush')}
+                                >
+                                    <Cursor weight="duotone" className="w-4 h-4" />
+                                    Brush
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className={cn("h-9 px-4 gap-2 hover:bg-white/20 hover:text-white", tool === 'smart' ? "bg-white/20 text-white shadow-sm" : "text-white/70")}
+                                    onClick={() => setTool('smart')}
+                                    title="Click a spot to select everything of a similar colour"
+                                >
+                                    <MagicWand weight="duotone" className="w-4 h-4" />
+                                    Smart select
+                                </Button>
                             </div>
+                            <div className="h-8 w-px bg-white/20" />
+                            {tool === 'brush' ? (
+                                <div className="flex items-center gap-4 w-64">
+                                    <Cursor weight="duotone" className="w-4 h-4 text-white/80" />
+                                    <Slider
+                                        value={brushSize}
+                                        onValueChange={setBrushSize}
+                                        min={10}
+                                        max={300}
+                                        step={10}
+                                        className="flex-1"
+                                    />
+                                    <div className="w-8 text-right text-xs text-white/90 font-mono">
+                                        {brushSize[0]}px
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="flex flex-wrap items-center gap-4">
+                                    <div className="flex items-center gap-3 w-64">
+                                        <span className="text-xs text-white/80">Range</span>
+                                        <Slider
+                                            value={tolerance}
+                                            onValueChange={setTolerance}
+                                            min={1}
+                                            max={80}
+                                            step={1}
+                                            className="flex-1"
+                                        />
+                                        <div className="w-8 text-right text-xs text-white/90 font-mono">
+                                            {tolerance[0]}
+                                        </div>
+                                    </div>
+                                    <label className="flex items-center gap-2 text-xs text-white/80">
+                                        <Switch checked={connected} onCheckedChange={setConnected} />
+                                        Touching area only
+                                    </label>
+                                </div>
+                            )}
                         </>
                     ) : (
                         <div className="w-full max-w-5xl overflow-x-auto pb-2 scrollbar-hide">

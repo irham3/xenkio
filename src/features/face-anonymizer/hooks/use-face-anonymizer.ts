@@ -188,7 +188,7 @@ export function useFaceAnonymizer() {
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (err) {
             const msg = err instanceof Error ? err.message : 'Download failed';
             toast.error('Download failed', { description: msg });

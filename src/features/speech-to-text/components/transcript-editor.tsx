@@ -40,7 +40,7 @@ export function TranscriptEditor({
         a.href = url;
         a.download = `transcript-${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}.${extension}`;
         a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         toast.success("Transcript downloaded");
     };
 

@@ -122,7 +122,7 @@ export function ImageCompressor() {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    URL.revokeObjectURL(url)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   const downloadAllZip = async () => {
@@ -149,7 +149,7 @@ export function ImageCompressor() {
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
       console.error("ZIP failed:", error)
       toast.error("Could not create the ZIP file")

@@ -2,13 +2,12 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Eraser, PaintBrush, ArrowCounterClockwise, ArrowClockwise, X, MagnifyingGlassPlus, MagnifyingGlassMinus, Check, Cursor, ImageSquare as PhosphorImage, Palette, PaintBucket, UploadSimple, Plus, MagicWand } from '@phosphor-icons/react/dist/ssr';
-import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { SOLID_COLORS, GRADIENTS, IMAGE_TEMPLATES } from '../constants'
+import { SOLID_COLORS, GRADIENTS } from '../constants'
 import { selectSimilar } from '../lib/smart-select'
 
 interface BackgroundEditorProps {
@@ -746,18 +745,6 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                             <span className="text-xs">Upload</span>
                                         </label>
 
-                                        {IMAGE_TEMPLATES.map(img => (
-                                            <button
-                                                key={img.id}
-                                                onClick={() => { setBgType('image'); setBgValue(img.url) }}
-                                                className={cn("shrink-0 w-24 h-24 rounded-lg border-2 overflow-hidden relative transition", bgValue === img.url && bgType === 'image' ? "border-white ring-2 ring-white/50" : "border-white/10")}
-                                            >
-                                                <Image src={img.url} alt={img.label} fill sizes="96px" className="object-cover"/>
-                                                <div className="absolute inset-0 flex items-end p-1 z-10">
-                                                    <span className="rounded bg-black/60 px-1 text-xs text-white font-medium">{img.label}</span>
-                                                </div>
-                                            </button>
-                                        ))}
                                     </div>
                                 </TabsContent>
                             </Tabs>

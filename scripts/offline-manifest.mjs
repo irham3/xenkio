@@ -9,5 +9,5 @@ function walk(dir) {
     );
 }
 
-const files = walk('out/_next/static').map((file) => '/' + relative('out', file).split(sep).join('/'));
+const files = [...walk('out/_next/static'), 'out/gif.worker.js'].map((file) => '/' + relative('out', file).split(sep).join('/'));
 writeFileSync('out/offline-manifest.json', JSON.stringify(files));

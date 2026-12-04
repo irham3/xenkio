@@ -60,6 +60,7 @@ export function VoiceSelector({
                         <SelectItem key={voice.voiceURI} value={voice.voiceURI}>
                             {voice.name}
                             {voice.default && " (Default)"}
+                            {!voice.localService && " (needs internet)"}
                         </SelectItem>
                     ))}
                 </SelectContent>

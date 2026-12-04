@@ -128,6 +128,8 @@ export function useVideoCompressor() {
                 probe.dispose()
             }
 
+            if (!Number.isFinite(duration) || duration <= 0) throw new Error('This video could not be read. Try a different file.')
+
             const originalKbps = (file.size * 8) / duration / 1000
             const audioKbps = settings.audioMode === 'compress' ? settings.audioBitrate : 0
             const targetKbps = Math.max(50, Math.round(originalKbps * settings.ratio - audioKbps))

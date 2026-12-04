@@ -1,3 +1,4 @@
+import { whenCachingReady } from '@/lib/service-worker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { WHISPER_SAMPLE_RATE } from '../constants';
@@ -32,8 +33,9 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
     const [phase, setPhase] = useState<WhisperPhase>('idle');
     const [progress, setProgress] = useState(0);
     const [device, setDevice] = useState<'webgpu' | 'wasm' | null>(null);
+    const [isPreloading, setIsPreloading] = useState(true);
 
-    const workerRef = useRef<Worker | null>(null);
+    const workerRef = useRef<Promise<Worker> | null>(null);
     const fileProgressRef = useRef(new Map<string, { loaded: number; total: number }>());
     const recorderRef = useRef<MediaRecorder | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -49,8 +51,9 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
     }, []);
 
     useEffect(() => {
-        const worker = new Worker(new URL('../lib/whisper.worker.ts', import.meta.url), { type: 'module' });
-        worker.onmessage = (event: MessageEvent<WhisperResponse>) => {
+        let worker: Worker | undefined;
+        let disposed = false;
+        const handleMessage = (event: MessageEvent<WhisperResponse>) => {
             const message = event.data;
             switch (message.type) {
                 case 'progress': {
@@ -64,6 +67,7 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
                 }
                 case 'ready':
                     setDevice(message.device);
+                    setIsPreloading(false);
                     setPhase(current => (current === 'loading-model' ? 'transcribing' : current));
                     break;
                 case 'result':
@@ -72,14 +76,25 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
                     else onResultRef.current(message);
                     break;
                 case 'error':
+                    setIsPreloading(false);
                     setPhase('idle');
                     toast.error('Transcription failed', { description: message.error });
                     break;
             }
         };
-        workerRef.current = worker;
+        // The worker starts after the offline cache is active, then downloads the model right away
+        // so it is saved for offline use before the user records or uploads anything.
+        const ready = whenCachingReady().then(() => {
+            worker = new Worker(new URL('../lib/whisper.worker.ts', import.meta.url), { type: 'module' });
+            worker.onmessage = handleMessage;
+            if (disposed) worker.terminate();
+            else worker.postMessage({ type: 'load' } satisfies WhisperRequest);
+            return worker;
+        });
+        workerRef.current = ready;
         return () => {
-            worker.terminate();
+            disposed = true;
+            worker?.terminate();
             recorderRef.current?.stop();
             stopStream();
         };
@@ -97,7 +112,7 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
         }
         setPhase(device ? 'transcribing' : 'loading-model');
         const request: WhisperRequest = { type: 'transcribe', audio, language: language.split('-')[0] };
-        workerRef.current?.postMessage(request, [audio.buffer]);
+        void workerRef.current?.then(worker => worker.postMessage(request, [audio.buffer]));
     }, [device, language]);
 
     const startRecording = useCallback(async () => {
@@ -115,9 +130,6 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
             recorderRef.current = recorder;
             recorder.start();
             setPhase('recording');
-            // Start downloading the model while the user speaks.
-            const load: WhisperRequest = { type: 'load' };
-            workerRef.current?.postMessage(load);
         } catch (error) {
             stopStream();
             const denied = error instanceof DOMException && error.name === 'NotAllowedError';
@@ -131,5 +143,5 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
         recorderRef.current?.stop();
     }, []);
 
-    return { phase, progress, device, startRecording, stopRecording, transcribe };
+    return { phase, progress, device, isPreloading, startRecording, stopRecording, transcribe };
 }

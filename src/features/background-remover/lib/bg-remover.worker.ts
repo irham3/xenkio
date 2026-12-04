@@ -30,6 +30,8 @@ async function supportsWebGpuF16(): Promise<boolean> {
 async function createRemover(modelId: BgModelId): Promise<Remover> {
     const { pipeline, env, RawImage } = await import('@huggingface/transformers');
     env.allowLocalModels = false;
+    // The service worker already saves every download for offline use; a second copy would double the storage.
+    env.useBrowserCache = false;
     // ONNX Runtime logs harmless node-placement warnings as console errors.
     if (env.backends.onnx) env.backends.onnx.logLevel = 'error';
 

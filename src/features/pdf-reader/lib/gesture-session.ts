@@ -1,4 +1,5 @@
 import type { HandDetector } from '@tensorflow-models/hand-pose-detection';
+import { whenCachingReady } from '@/lib/service-worker';
 import { createSwipeTracker } from './swipe-tracker';
 import type { GestureDirection } from '../types';
 
@@ -31,6 +32,21 @@ async function createHandDetector(): Promise<HandDetector> {
         modelType: 'lite',
         maxHands: 1,
     });
+}
+
+let warmed = false;
+
+/** Downloads TensorFlow.js and the hand model without the camera, so gestures also work offline. Rejects on failure. */
+export async function warmHandModel(): Promise<void> {
+    if (warmed) return;
+    warmed = true;
+    try {
+        await whenCachingReady();
+        (await createHandDetector()).dispose();
+    } catch (error) {
+        warmed = false;
+        throw error;
+    }
 }
 
 function describeCameraError(err: unknown): string {

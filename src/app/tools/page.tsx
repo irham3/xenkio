@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CATEGORY_COLORS, ToolIcon } from "@/components/icons/ki";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { OfflinePack } from "@/components/tools/offline-pack";
 import { CategoryNav } from "@/components/tools/category-nav";
 import { CATEGORIES } from "@/data/categories";
 import { TOOLS } from "@/data/tools";
@@ -18,6 +19,7 @@ export default function ToolsPage() {
       <div className="flex flex-col gap-4">
         <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">All {TOOLS.length} tools</h1>
       </div>
+      <OfflinePack />
       <CategoryNav items={CATEGORIES.map((category) => ({ id: category.id, name: category.name, color: CATEGORY_COLORS[category.id] }))} />
       <ScrollReveal className="flex flex-col gap-10">
       {CATEGORIES.map((category) => (

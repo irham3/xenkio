@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import { whenCachingReady } from '@/lib/service-worker';
 import type { BgModelId, ModelStatus, ProcessedImage, WorkerRequest, WorkerResponse } from '../types';
 
 const INITIAL_STATUS: ModelStatus = {
@@ -20,7 +21,7 @@ export function useBackgroundRemover() {
     const [images, setImages] = useState<ProcessedImage[]>([]);
     const [modelStatus, setModelStatus] = useState<ModelStatus>(INITIAL_STATUS);
 
-    const workerRef = useRef<Worker | null>(null);
+    const workerRef = useRef<Promise<Worker> | null>(null);
     const imagesRef = useRef<ProcessedImage[]>([]);
     const modelIdRef = useRef<BgModelId>(INITIAL_STATUS.modelId);
 
@@ -70,18 +71,29 @@ export function useBackgroundRemover() {
     }, [setImageState]);
 
     useEffect(() => {
-        const worker = new Worker(new URL('../lib/bg-remover.worker.ts', import.meta.url), { type: 'module' });
-        worker.onmessage = handleWorkerMessage;
-        worker.onerror = () => {
-            setModelStatus(prev => ({ ...prev, isLoading: false, error: 'The background worker crashed' }));
+        let worker: Worker | undefined;
+        let disposed = false;
+        // The worker starts after the offline cache is active, so its downloads are saved too.
+        workerRef.current = whenCachingReady().then(() => {
+            worker = new Worker(new URL('../lib/bg-remover.worker.ts', import.meta.url), { type: 'module' });
+            worker.onmessage = handleWorkerMessage;
+            worker.onerror = () => {
+                setModelStatus(prev => ({ ...prev, isLoading: false, error: 'The background worker crashed' }));
+            };
+            if (disposed) worker.terminate();
+            return worker;
+        });
+        return () => {
+            disposed = true;
+            worker?.terminate();
         };
-        workerRef.current = worker;
-        return () => worker.terminate();
     }, [handleWorkerMessage]);
 
     useEffect(() => () => imagesRef.current.forEach(revokeUrls), []);
 
-    const send = useCallback((request: WorkerRequest) => workerRef.current?.postMessage(request), []);
+    const send = useCallback((request: WorkerRequest) => {
+        void workerRef.current?.then(worker => worker.postMessage(request));
+    }, []);
 
     const initModel = useCallback(() => {
         if (modelStatus.isReady || modelStatus.isLoading) return;

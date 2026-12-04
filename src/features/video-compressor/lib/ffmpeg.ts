@@ -1,11 +1,11 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { toBlobURL } from '@ffmpeg/util'
+import { whenCachingReady } from '@/lib/service-worker'
 
 export { fetchFile } from '@ffmpeg/util'
 export type { FFmpeg }
 
-// Single-thread core: needs no SharedArrayBuffer, so no COOP/COEP headers. Version matches @ffmpeg/ffmpeg 0.12.15.
-const FFMPEG_VERSION = '0.12.15'
+// Single-thread core: needs no SharedArrayBuffer, so no COOP/COEP headers.
 const CORE_VERSION = '0.12.9'
 const CDNS = ['https://cdn.jsdelivr.net/npm', 'https://unpkg.com']
 const LOAD_TIMEOUT_MS = 60_000
@@ -26,10 +26,10 @@ async function fetchEngine(cdn: string): Promise<EngineURLs> {
         toBlobURL(`${coreBase}/ffmpeg-core.js`, 'text/javascript'),
         toBlobURL(`${coreBase}/ffmpeg-core.wasm`, 'application/wasm'),
     ])
-    // The bundled worker breaks because the bundler rewrites its dynamic import(coreURL),
-    // so the worker is the package's own unbundled ESM file, started from a same-origin blob.
-    const workerSource = `import '${cdn}/@ffmpeg/ffmpeg@${FFMPEG_VERSION}/dist/esm/worker.js'`
-    const classWorkerURL = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))
+    // The bundled worker breaks because the bundler rewrites its dynamic import(coreURL), so the worker
+    // is the package's own unbundled ESM file, copied to /vendor/ffmpeg by scripts/vendor-workers.mjs. It is
+    // served from this site (not a blob) so the service worker can cache it for offline use.
+    const classWorkerURL = `${window.location.origin}/vendor/ffmpeg/worker.js`
     return { coreURL, wasmURL, classWorkerURL }
 }
 
@@ -51,6 +51,7 @@ export function getFFmpeg(): Promise<FFmpeg> {
 
 /** Tries each CDN until one loads; the blob URLs are kept for fresh instances after terminate(). */
 async function loadEngine(): Promise<FFmpeg> {
+    await whenCachingReady()
     if (engineURLs) {
         const cached = engineURLs
         engineURLs = null

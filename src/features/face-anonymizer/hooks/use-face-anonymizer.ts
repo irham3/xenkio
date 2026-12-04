@@ -37,6 +37,14 @@ export function useFaceAnonymizer() {
         if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
     }, []);
 
+    // Fetch the detector when the page opens, so it is cached for offline use before any upload.
+    useEffect(() => {
+        loadFaceDetector().then(
+            () => setStatus((s) => ({ ...s, modelReady: true })),
+            () => undefined, // runDetection retries and reports the error
+        );
+    }, []);
+
     const runDetection = useCallback(async (imgEl: HTMLImageElement) => {
         setStatus((s) => ({ ...s, isDetecting: true, isModelLoading: !s.modelReady, error: null }));
         setFaces([]);

@@ -3,6 +3,9 @@
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Opener-Policy: same-origin
 
+/vendor/*
+  Cross-Origin-Embedder-Policy: require-corp
+
 /*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff

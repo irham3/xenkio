@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { startGestureSession } from '../lib/gesture-session';
+import { startGestureSession, warmHandModel } from '../lib/gesture-session';
 import type { GestureDirection, GesturePhase } from '../types';
 
 const FEEDBACK_MS = 400;
@@ -27,6 +27,10 @@ export function useGestureControl(
     const [lowLightWarning, setLowLightWarning] = useState(false);
     const [gestureDirection, setGestureDirection] = useState<GestureDirection>('none');
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        warmHandModel().catch(() => undefined);
+    }, []);
 
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const onNextRef = useRef(onNext);

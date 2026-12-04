@@ -73,6 +73,12 @@ export function BackgroundRemover() {
         }
     };
 
+    // Download the model as soon as the page opens, so it is ready (and cached for offline use)
+    // before any image is added. Also covers switching to the other model.
+    useEffect(() => {
+        if (!modelStatus.isReady && !modelStatus.isLoading && !modelStatus.error) initModel();
+    }, [modelStatus.isReady, modelStatus.isLoading, modelStatus.error, initModel]);
+
     // Auto-process newly added images
     useEffect(() => {
         const idleImage = images.find(img => img.status === 'idle');
@@ -124,7 +130,9 @@ export function BackgroundRemover() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     {modelPicker}
                     <p className="text-sm text-gray-600">
-                        High detail needs WebGPU
+                        {modelStatus.isReady
+                            ? 'Model downloaded. This tool now works offline.'
+                            : 'High detail needs WebGPU'}
                     </p>
                 </div>
 

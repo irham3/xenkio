@@ -1,4 +1,5 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
+import { whenCachingReady } from '@/lib/service-worker';
 import { decodeYunet, nms, planTiles, rgbaToYunetTensor, YUNET_INPUT_SIZE, type Box } from './yunet';
 
 // YuNet (OpenCV Zoo, MIT): 230 KB, finds small, tilted and partly turned faces that BlazeFace misses.
@@ -17,6 +18,7 @@ let sessionPromise: Promise<{ session: InferenceSession; Tensor: typeof Tensor }
 export function loadFaceDetector() {
     if (!sessionPromise) {
         sessionPromise = (async () => {
+            await whenCachingReady();
             const ort = await import('onnxruntime-web');
             ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ort.env.versions.web}/dist/`;
             const session = await ort.InferenceSession.create(MODEL_URL, { executionProviders: ['wasm'] });

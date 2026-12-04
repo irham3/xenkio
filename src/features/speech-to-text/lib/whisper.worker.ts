@@ -27,6 +27,8 @@ async function hasWebGpu(): Promise<boolean> {
 async function load(): Promise<Transcribe> {
     const { pipeline, env } = await import('@huggingface/transformers');
     env.allowLocalModels = false;
+    // The service worker already saves every download for offline use; a second copy would double the storage.
+    env.useBrowserCache = false;
 
     const gpu = await hasWebGpu();
     const asr = await pipeline('automatic-speech-recognition', WHISPER_MODEL, {

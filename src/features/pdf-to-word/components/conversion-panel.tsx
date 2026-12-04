@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FileText, DownloadSimple, SpinnerGap, CheckCircle, WarningCircle, ArrowsClockwise, FileArrowDown } from '@phosphor-icons/react/dist/ssr';
 import { Button } from "@/components/ui/button"
 import { PdfFile, ConversionResult, ConversionStatus } from "../types"
+import { warmOcr } from "../utils/ocr"
 
 interface ConversionPanelProps {
     file: PdfFile
@@ -128,7 +129,10 @@ export function ConversionPanel({
                                     Document language
                                     <select
                                         value={ocrLanguage}
-                                        onChange={(e) => setOcrLanguage(e.target.value)}
+                                        onChange={(e) => {
+                                            setOcrLanguage(e.target.value)
+                                            warmOcr(e.target.value).catch(() => undefined)
+                                        }}
                                         className="field w-auto text-sm"
                                     >
                                         {OCR_LANGUAGES.map((language) => (

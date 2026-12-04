@@ -47,7 +47,7 @@ export default function VideoCompressorPage() {
                     },
                     {
                         question: "Does it need an internet connection?",
-                        answer: "Yes, to fetch the FFmpeg engine (about 31MB) from jsDelivr or unpkg unless cached. It runs single threaded, so long or high resolution clips take a while.",
+                        answer: "Only the first time. The FFmpeg engine (about 31MB) downloads when you open the tool and is saved in your browser, so after that it works offline. It runs single threaded, so long or high resolution clips take a while.",
                     },
                 ]}
             />

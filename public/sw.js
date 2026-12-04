@@ -1,4 +1,62 @@
-const CACHE_NAME = 'xenkio-cache-v4';
+const CACHE_NAME = 'xenkio-cache-v5';
+// Engines (wasm, workers) and model weights served by third-party hosts. They are saved the first
+// time a tool loads them, so the tool keeps working with no connection. Kept across app updates.
+const ENGINE_CACHE = 'xenkio-engines-v1';
+const ENGINE_HOSTS = [
+    'cdn.jsdelivr.net',
+    'unpkg.com',
+    'huggingface.co',
+    'hf.co',
+    'pypi.org',
+    'files.pythonhosted.org',
+    'tessdata.projectnaptha.com',
+    'tfhub.dev',
+    'www.kaggle.com',
+    'storage.googleapis.com',
+];
+
+const STATIC_DESTINATIONS = ['style', 'script', 'image', 'font', 'worker'];
+
+async function fetchAndStore(event) {
+    const response = await fetch(event.request);
+    if (response.status === 200) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)));
+    }
+    return response;
+}
+
+// A bundled worker's URL ends in #params=... and the one script file serves every worker. The network
+// answer goes through untouched, so each worker keeps its own params. The file is saved without the #.
+// Offline, the saved script is served with its own address swapped for the requested one, because a
+// worker reads its params from that address and a stored response has lost the #.
+async function bundledWorkerResponse(event) {
+    const base = event.request.url.split('#')[0];
+    const cache = await caches.open(CACHE_NAME);
+    try {
+        const response = await fetch(event.request);
+        if (response.status === 200) event.waitUntil(cache.put(base, response.clone()));
+        return response;
+    } catch (error) {
+        const saved = await cache.match(base);
+        if (!saved) throw error;
+        const script = (await saved.text()).replace('new URL(location.href)', 'new URL(' + JSON.stringify(event.request.url) + ')');
+        return new Response(script, { headers: { 'Content-Type': 'text/javascript' } });
+    }
+}
+
+function isEngineHost(hostname) {
+    return ENGINE_HOSTS.some((host) => hostname === host || hostname.endsWith('.' + host));
+}
+
+async function engineResponse(event) {
+    const cache = await caches.open(ENGINE_CACHE);
+    const hit = await cache.match(event.request, { ignoreVary: true });
+    if (hit) return hit;
+    const response = await fetch(event.request);
+    if (response.ok) event.waitUntil(cache.put(event.request, response.clone()));
+    return response;
+}
 const STATIC_ASSETS = [
     '/',
     '/favicon.svg',
@@ -23,7 +81,8 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME) {
+                    // Only old page caches go; model caches (engines, transformers.js) stay.
+                    if (cacheName.startsWith('xenkio-cache-') && cacheName !== CACHE_NAME) {
                         return caches.delete(cacheName);
                     }
                 })
@@ -34,47 +93,43 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    // Third-party requests (speed test, lookups) must reach the network untouched.
-    if (new URL(event.request.url).origin !== self.location.origin) return;
+    const url = new URL(event.request.url);
+    if (url.origin !== self.location.origin) {
+        // Engine and model downloads are cached; other third-party requests (speed test, lookups)
+        // reach the network untouched.
+        if (event.request.method === 'GET' && !event.request.headers.has('range') && isEngineHost(url.hostname)) {
+            event.respondWith(engineResponse(event));
+        }
+        return;
+    }
 
-    // Navigation requests (HTML)
-    if (event.request.mode === 'navigate') {
+    if (event.request.method !== 'GET' || event.request.headers.has('range')) return;
+
+    if (event.request.destination === 'worker' && event.request.url.includes('#')) {
+        event.respondWith(bundledWorkerResponse(event));
+        return;
+    }
+
+    // Static assets (Cache First, then Network).
+    if (STATIC_DESTINATIONS.includes(event.request.destination)) {
         event.respondWith(
-            fetch(event.request)
-                .catch(() => {
-                    return caches.match(event.request)
-                        .then((response) => {
-                            if (response) return response;
-                            return caches.match('/'); // Fallback to home/offline
-                        });
-                })
+            caches
+                .match(event.request, { ignoreSearch: event.request.destination === 'worker' })
+                .then((response) => response || fetchAndStore(event))
         );
         return;
     }
 
-    // Static assets (Cache First, then Network). Workers are left out: every bundled worker
-    // shares one URL that differs only after the #, which the cache ignores.
-    if (
-        event.request.destination === 'style' ||
-        event.request.destination === 'script' ||
-        event.request.destination === 'image'
-    ) {
-        event.respondWith(
-            caches.match(event.request).then((response) => {
-                return response || fetch(event.request).then((networkResponse) => {
-                    if (!networkResponse.ok) return networkResponse;
-                    return caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, networkResponse.clone());
-                        return networkResponse;
-                    });
-                });
-            })
-        );
-        return;
-    }
-
-    // Default: Network First
+    // Pages and data (Network First): fresh when online, the last visited copy when not.
     event.respondWith(
-        fetch(event.request).catch(() => caches.match(event.request))
+        fetchAndStore(event).catch(async () => {
+            const cached = await caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' });
+            if (cached) return cached;
+            if (event.request.mode === 'navigate') {
+                const home = await caches.match('/'); // Fallback to home/offline
+                if (home) return home;
+            }
+            return Response.error();
+        })
     );
 });

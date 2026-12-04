@@ -108,7 +108,7 @@ export function usePdfToWord() {
         a.href = url
         a.download = result.fileName
         a.click()
-        setTimeout(() => URL.revokeObjectURL(url), 0)
+        setTimeout(() => URL.revokeObjectURL(url), 30_000)
     }, [result])
 
     const reset = useCallback(() => {

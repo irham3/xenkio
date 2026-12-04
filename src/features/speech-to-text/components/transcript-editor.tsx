@@ -9,20 +9,16 @@ import type { TranscriptChunk } from "../types";
 
 interface TranscriptEditorProps {
     transcript: string;
-    interimTranscript: string;
     onChange: (value: string) => void;
     onClear: () => void;
-    isListening: boolean;
     /** Timestamped segments from on-device transcription, enables subtitle export. */
     chunks?: TranscriptChunk[];
 }
 
 export function TranscriptEditor({
     transcript,
-    interimTranscript,
     onChange,
     onClear,
-    isListening,
     chunks = [],
 }: TranscriptEditorProps) {
     const [copied, setCopied] = useState(false);
@@ -108,13 +104,6 @@ export function TranscriptEditor({
                     aria-label="Transcript"
                     className="field min-h-[20rem] flex-1 resize-none text-base leading-relaxed"
                 />
-                {isListening && interimTranscript && (
-                    <div className="absolute bottom-4 left-4 right-4 pointer-events-none">
-                        <span className="rounded bg-washi-deep px-2 py-1 text-gray-600">
-                            {interimTranscript}
-                        </span>
-                    </div>
-                )}
             </div>
             <div className="text-right text-xs text-gray-600">
                 {transcript.length} characters | {transcript.split(/\s+/).filter(Boolean).length} words

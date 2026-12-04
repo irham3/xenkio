@@ -42,7 +42,7 @@ export default function SpeechToTextPage() {
                 questions={[
                     {
                         question: "Is my audio uploaded?",
-                        answer: "Not in On-device mode, which first downloads a model of about 80 MB. Live dictation sends audio to your browser's speech service: Google in Chrome, Apple in Safari.",
+                        answer: "Not in On-device mode, which first downloads a model: about 250 MB for the default Accurate setting, or about 80 MB for Fast. Live dictation sends audio to your browser's speech service: Google in Chrome, Apple in Safari.",
                     },
                     {
                         question: "How do I get subtitles?",

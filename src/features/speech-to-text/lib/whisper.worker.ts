@@ -1,10 +1,10 @@
 import type { TranscriptChunk, WhisperRequest, WhisperResponse } from '../types';
-import { WHISPER_MODEL, WHISPER_SAMPLE_RATE } from '../constants';
+import { WHISPER_MODELS, WHISPER_SAMPLE_RATE, type WhisperModelId } from '../constants';
 import { segmentBounds } from './segments';
 
 type Transcribe = (audio: Float32Array, language: string) => Promise<{ text: string; chunks: TranscriptChunk[] }>;
 
-let transcriber: Promise<Transcribe> | null = null;
+const transcribers = new Map<WhisperModelId, Promise<Transcribe>>();
 
 function post(message: WhisperResponse) {
     self.postMessage(message);
@@ -25,14 +25,14 @@ async function hasWebGpu(): Promise<boolean> {
     }
 }
 
-async function load(): Promise<Transcribe> {
+async function load(model: WhisperModelId): Promise<Transcribe> {
     const { pipeline, env } = await import('@huggingface/transformers');
     env.allowLocalModels = false;
     // The service worker already saves every download for offline use; a second copy would double the storage.
     env.useBrowserCache = false;
 
     const gpu = await hasWebGpu();
-    const asr = await pipeline('automatic-speech-recognition', WHISPER_MODEL, {
+    const asr = await pipeline('automatic-speech-recognition', WHISPER_MODELS[model].repo, {
         device: gpu ? 'webgpu' : 'wasm',
         // fp32 encoder + 4-bit decoder is the recommended WebGPU mix; 8-bit is fastest on CPU.
         dtype: gpu ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8',
@@ -74,10 +74,12 @@ async function load(): Promise<Transcribe> {
     };
 }
 
-function getTranscriber(): Promise<Transcribe> {
+function getTranscriber(model: WhisperModelId): Promise<Transcribe> {
+    let transcriber = transcribers.get(model);
     if (!transcriber) {
-        transcriber = load();
-        transcriber.catch(() => { transcriber = null; });
+        transcriber = load(model);
+        transcribers.set(model, transcriber);
+        transcriber.catch(() => transcribers.delete(model));
     }
     return transcriber;
 }
@@ -85,7 +87,7 @@ function getTranscriber(): Promise<Transcribe> {
 self.addEventListener('message', async (event: MessageEvent<WhisperRequest>) => {
     const request = event.data;
     try {
-        const transcribe = await getTranscriber();
+        const transcribe = await getTranscriber(request.model);
         if (request.type === 'transcribe') {
             post({ type: 'result', ...(await transcribe(request.audio, request.language)) });
         }

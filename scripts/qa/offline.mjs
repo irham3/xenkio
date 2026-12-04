@@ -5,7 +5,7 @@
 //   npm run qa:offline -- --all   also every tool page, offline
 //
 // Needs a Chromium that playwright-core can find (npx playwright-core install chromium), or set
-// QA_CHROMIUM to a browser binary. The first online visit downloads the Whisper model (about 80 MB)
+// QA_CHROMIUM to a browser binary. The first online visit downloads the Whisper model (about 250 MB)
 // into a throwaway profile, so a run takes a few minutes and needs a connection for that part only.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -152,6 +152,27 @@ async function speechToText(context, origin) {
     await context.setOffline(false);
 }
 
+/** The lighter Fast model is a choice the page remembers; it must download on selection and work offline. */
+async function speechToTextFast(context, origin) {
+    const page = await context.newPage();
+    await page.goto(`${origin}/tools/speech-to-text`);
+    await page.getByText(MODEL_READY).waitFor({ timeout: MODEL_TIMEOUT });
+    await page.getByRole('radio', { name: /Fast/ }).check();
+    await page.getByText(MODEL_READY).waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => undefined);
+    await page.getByText(MODEL_READY).waitFor({ timeout: MODEL_TIMEOUT }).then(
+        () => check('online: choosing Fast downloads its model', true),
+        () => check('online: choosing Fast downloads its model', false, 'model never became ready'),
+    );
+    await context.setOffline(true);
+    await page.reload().catch(() => undefined);
+    await page.getByText(MODEL_READY).waitFor({ timeout: 2 * 60_000 }).then(
+        async () => check('offline: the Fast choice is remembered and loads offline', await page.getByRole('radio', { name: /Fast/ }).isChecked()),
+        () => check('offline: the Fast choice is remembered and loads offline', false, 'model did not load without a connection'),
+    );
+    await page.close();
+    await context.setOffline(false);
+}
+
 async function everyTool(context, origin) {
     const paths = await toolPaths();
     const page = await context.newPage();
@@ -249,6 +270,7 @@ const browser = await chromium.launch({ executablePath: process.env.QA_CHROMIUM 
 try {
     const context = await browser.newContext();
     await speechToText(context, origin);
+    await speechToTextFast(context, origin);
     if (runAll) await everyTool(context, origin);
     if (runAll) {
         for (const tool of ENGINE_TOOLS) await engineTool(browser, origin, tool);

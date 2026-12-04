@@ -1,7 +1,7 @@
 import { whenCachingReady } from '@/lib/service-worker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { WHISPER_SAMPLE_RATE } from '../constants';
+import { WHISPER_SAMPLE_RATE, type WhisperModelId } from '../constants';
 import type { TranscriptChunk, WhisperRequest, WhisperResponse } from '../types';
 
 export type WhisperPhase = 'idle' | 'loading-model' | 'recording' | 'decoding' | 'transcribing';
@@ -29,7 +29,8 @@ async function decodeToMono16k(blob: Blob): Promise<Float32Array> {
 }
 
 /** On-device speech recognition with Whisper running in a Web Worker. Audio never leaves the tab. */
-export function useWhisper(language: string, onResult: (result: WhisperResult) => void) {
+/** `model` is null until the saved choice is known, so the wrong model is never downloaded first. */
+export function useWhisper(language: string, model: WhisperModelId | null, onResult: (result: WhisperResult) => void) {
     const [phase, setPhase] = useState<WhisperPhase>('idle');
     const [progress, setProgress] = useState(0);
     const [transcribeProgress, setTranscribeProgress] = useState(0);
@@ -52,6 +53,8 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
     }, []);
 
     useEffect(() => {
+        if (!model) return;
+        const downloads = fileProgressRef.current;
         let worker: Worker | undefined;
         let disposed = false;
         const handleMessage = (event: MessageEvent<WhisperResponse>) => {
@@ -92,19 +95,25 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
             worker = new Worker(new URL('../lib/whisper.worker.ts', import.meta.url), { type: 'module' });
             worker.onmessage = handleMessage;
             if (disposed) worker.terminate();
-            else worker.postMessage({ type: 'load' } satisfies WhisperRequest);
+            else worker.postMessage({ type: 'load', model } satisfies WhisperRequest);
             return worker;
         });
         workerRef.current = ready;
         return () => {
+            // Back to "downloading" for whichever model is chosen next.
+            downloads.clear();
+            setProgress(0);
+            setDevice(null);
+            setIsPreloading(true);
             disposed = true;
             worker?.terminate();
             recorderRef.current?.stop();
             stopStream();
         };
-    }, [stopStream]);
+    }, [model, stopStream]);
 
     const transcribe = useCallback(async (blob: Blob) => {
+        if (!model) return;
         setPhase('decoding');
         setTranscribeProgress(0);
         let audio: Float32Array;
@@ -118,9 +127,9 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
             return;
         }
         setPhase(device ? 'transcribing' : 'loading-model');
-        const request: WhisperRequest = { type: 'transcribe', audio, language: language.split('-')[0] };
+        const request: WhisperRequest = { type: 'transcribe', model, audio, language: language.split('-')[0] };
         void workerRef.current?.then(worker => worker.postMessage(request, [audio.buffer]));
-    }, [device, language]);
+    }, [device, language, model]);
 
     const startRecording = useCallback(async () => {
         try {

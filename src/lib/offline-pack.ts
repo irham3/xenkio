@@ -57,6 +57,15 @@ export const PACK_ITEMS: PackItem[] = [
         run: () => import('@/features/pdf-to-word/utils/ocr').then((m) => m.warmOcr('ind+eng')),
     },
     {
+        id: 'ocr-languages',
+        label: 'Text recognition (OCR) for the other document languages',
+        tools: 'PDF to Word',
+        run: () =>
+            import('@/features/pdf-to-word/utils/ocr').then(async (m) => {
+                for (const { value } of m.OCR_LANGUAGES) await m.warmOcr(value);
+            }),
+    },
+    {
         id: 'hand-tracking',
         label: 'Hand tracking model',
         tools: 'PDF Reader gestures',

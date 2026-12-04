@@ -10,10 +10,12 @@ import { ConversionOptions, ImageFile } from "@/features/image-converter/types"
 import { ImageUploader } from "@/features/image-converter/components/image-uploader"
 import { ImageGrid } from "@/features/image-converter/components/image-grid"
 import { ImageSettings } from "@/features/image-converter/components/image-settings"
+import { useLeaveGuard } from "@/lib/leave-guard"
 
 export function ImageConverterClient() {
     const [images, setImages] = useState<ImageFile[]>([])
     const [isProcessing, setIsProcessing] = useState(false)
+    useLeaveGuard(isProcessing)
     const [options, setOptions] = useState<ConversionOptions>({
         targetFormat: "jpeg",
         quality: 0.9,

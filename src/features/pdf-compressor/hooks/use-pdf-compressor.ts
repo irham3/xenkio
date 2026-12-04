@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useLeaveGuard } from '@/lib/leave-guard';
 import { toast } from 'sonner';
 import { EncryptedFileError } from '@/features/merge-pdf/lib/pdf-utils';
 import { compressPdf } from '../lib/pdf-compressor-logic';
@@ -32,6 +33,8 @@ export function usePDFCompressor() {
         setProgress(null);
         setResult(null);
     }, []);
+
+    useLeaveGuard(progress !== null, cancel);
 
     const selectFile = useCallback((next: File | null) => {
         cancel();

@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useLeaveGuard } from '@/lib/leave-guard';
 import {
     CompareResult,
     CompareStatus,
@@ -23,6 +24,7 @@ export function usePdfCompare() {
     const [error, setError] = useState<string | null>(null);
     const [progress, setProgress] = useState(0);
     const runRef = useRef<AbortController | null>(null);
+    useLeaveGuard(status === 'comparing', () => runRef.current?.abort());
     const isMountedRef = useRef(true);
 
     useEffect(() => {

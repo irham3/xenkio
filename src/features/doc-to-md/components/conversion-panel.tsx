@@ -11,6 +11,7 @@ import { markdownToSafeHtml } from "../lib/safe-html"
 import JSZip from "jszip"
 import { cn } from "@/lib/utils"
 import { EmptyState } from "@/components/shared"
+import { useLeaveGuard } from "@/lib/leave-guard"
 
 interface ConversionPanelProps {
     files: DocFileState[]
@@ -55,6 +56,7 @@ function MarkdownResult({ markdown, onChange }: { markdown: string; onChange: (v
 export function ConversionPanel({ files, setFiles, engineStatus, engineError, convertFile, onReset, onAddFiles }: ConversionPanelProps) {
     const [activeFileId, setActiveFileId] = useState<string>(files[0]?.id || "")
     const [isConvertingAll, setIsConvertingAll] = useState(false)
+    useLeaveGuard(isConvertingAll || files.some((file) => file.status === 'converting'))
     // After a failed load, converting again retries the download.
     const isReady = engineStatus !== 'loading'
 

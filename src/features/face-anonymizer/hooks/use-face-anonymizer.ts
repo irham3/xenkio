@@ -12,6 +12,7 @@ import {
     MAX_DISPLAY_WIDTH,
     MAX_DISPLAY_HEIGHT,
 } from '../constants';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export function useFaceAnonymizer() {
     const [imageFile, setImageFile] = useState<File | null>(null);
@@ -28,6 +29,7 @@ export function useFaceAnonymizer() {
         modelReady: false,
         error: null,
     });
+    useLeaveGuard(status.isDetecting);
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const imageElRef = useRef<HTMLImageElement | null>(null);

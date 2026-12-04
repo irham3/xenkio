@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { ConversionOptions, ConversionResult, ConversionStatus } from '../types';
 import { convertPdfToImages } from '../lib/pdf-image-converter';
 import { toast } from 'sonner';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export function usePdfToImage() {
     const [status, setStatus] = useState<ConversionStatus>('idle');
@@ -9,6 +10,7 @@ export function usePdfToImage() {
     const [result, setResult] = useState<ConversionResult | null>(null);
     const [error, setError] = useState<string | null>(null);
     const runRef = useRef<AbortController | null>(null);
+    useLeaveGuard(status === 'processing', () => runRef.current?.abort());
 
     // Cancels the running conversion when the tool is closed.
     useEffect(() => () => runRef.current?.abort(), []);

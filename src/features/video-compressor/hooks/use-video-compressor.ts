@@ -12,6 +12,7 @@ import {
     getFirstEncodableVideoCodec,
     type ConversionAudioOptions,
 } from 'mediabunny'
+import { useLeaveGuard } from '@/lib/leave-guard'
 import { CompressionSettings, CompressionResult } from '../types'
 
 class CancelledError extends Error {
@@ -49,6 +50,7 @@ export function useVideoCompressor() {
 
     // Stop a running encode when the user leaves the page
     useEffect(() => cancel, [cancel])
+    useLeaveGuard(isCompressing, cancel)
 
     /** One WebCodecs transcode pass (hardware accelerated where the device has it). */
     const encode = async (file: File, { targetKbps, resolution, audioMode, audioBitrate }: EncodeOptions): Promise<Blob> => {

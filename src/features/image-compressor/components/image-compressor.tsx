@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
+import { useLeaveGuard } from "@/lib/leave-guard"
 
 interface CompressedImage {
   id: string
@@ -25,6 +26,7 @@ export function ImageCompressor() {
   const [quality, setQuality] = useState(0.8)
   const [maxWidth, setMaxWidth] = useState(1920)
   const [isCompressingAll, setIsCompressingAll] = useState(false)
+  useLeaveGuard(isCompressingAll)
 
   const imagesRef = useRef(images)
   useEffect(() => {

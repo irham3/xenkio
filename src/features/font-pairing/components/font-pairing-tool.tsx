@@ -4,7 +4,8 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { FONT_PAIRS, FONT_PAIR_CATEGORIES, PREVIEW_TEXT } from '../constants';
-import { bodyStack, buildGoogleFontsUrl, getCSSSnippet, headingStack, headingWeight } from '../lib/utils';
+import { previewFamily } from '../fonts';
+import { getCSSSnippet, headingWeight, previewBodyStack, previewHeadingStack } from '../lib/utils';
 import { FontPair, FontPairCategory, PreviewLayout } from '../types';
 import { Copy, Check, Shuffle, TextT, Layout, FileText, Columns } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
@@ -17,9 +18,7 @@ import {
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 
-const ALL_FONTS = FONT_PAIRS.flatMap(p => [p.heading, p.body]);
-
-const headingStyle = (pair: FontPair) => ({ fontFamily: headingStack(pair), fontWeight: headingWeight(pair.heading) });
+const headingStyle = (pair: FontPair) => ({ fontFamily: previewHeadingStack(pair), fontWeight: headingWeight(pair.heading) });
 
 const LAYOUT_OPTIONS: { value: PreviewLayout; label: string; icon: React.ReactNode }[] = [
     { value: 'card', label: 'Card', icon: <Layout className="w-3.5 h-3.5"  weight="duotone"/> },
@@ -33,21 +32,12 @@ export function FontPairingTool() {
     const [previewLayout, setPreviewLayout] = useState<PreviewLayout>('card');
     const [fontSize, setFontSize] = useState(32);
     const [copiedId, setCopiedId] = useState<string | null>(null);
-    const [fontsFailed, setFontsFailed] = useState(false);
 
-    // Load all Google Fonts
+    // Fetch every face once while online, so the service worker has it for offline use.
     useEffect(() => {
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = buildGoogleFontsUrl(ALL_FONTS);
-        link.onload = () => setFontsFailed(false);
-        link.onerror = () => setFontsFailed(true);
-        document.head.appendChild(link);
-        return () => {
-            link.onload = null;
-            link.onerror = null;
-            link.remove();
-        };
+        for (const font of new Set(FONT_PAIRS.flatMap((p) => [p.heading, p.body]))) {
+            void document.fonts.load(`16px ${previewFamily(font)}`).catch(() => undefined);
+        }
     }, []);
 
     const filteredPairs = useMemo(() => {
@@ -148,7 +138,7 @@ export function FontPairingTool() {
                         <div className="max-w-xl mx-auto w-full space-y-6">
                             <div className="space-y-2">
                                 <span className="text-xs font-semibold text-primary"
-                                    style={{ fontFamily: bodyStack(selectedPair) }}>
+                                    style={{ fontFamily: previewBodyStack(selectedPair) }}>
                                     {selectedPair.name}
                                 </span>
                                 <h2
@@ -164,7 +154,7 @@ export function FontPairingTool() {
                             <p
                                 className="text-gray-600 leading-relaxed"
                                 style={{
-                                    fontFamily: bodyStack(selectedPair),
+                                    fontFamily: previewBodyStack(selectedPair),
                                     fontSize: `${Math.max(14, fontSize * 0.45)}px`,
                                 }}
                             >
@@ -180,7 +170,7 @@ export function FontPairingTool() {
                                         {selectedPair.heading}
                                     </p>
                                     <p className="text-xs text-gray-600"
-                                        style={{ fontFamily: bodyStack(selectedPair) }}>
+                                        style={{ fontFamily: previewBodyStack(selectedPair) }}>
                                         paired with {selectedPair.body}
                                     </p>
                                 </div>
@@ -192,7 +182,7 @@ export function FontPairingTool() {
                         <div className="max-w-2xl mx-auto w-full space-y-6">
                             <div className="space-y-4">
                                 <span className="text-xs font-semibold text-primary"
-                                    style={{ fontFamily: bodyStack(selectedPair) }}>
+                                    style={{ fontFamily: previewBodyStack(selectedPair) }}>
                                     Article preview
                                 </span>
                                 <h2
@@ -207,7 +197,7 @@ export function FontPairingTool() {
                                 <p
                                     className="text-gray-600 font-medium"
                                     style={{
-                                        fontFamily: bodyStack(selectedPair),
+                                        fontFamily: previewBodyStack(selectedPair),
                                         fontSize: `${Math.max(14, fontSize * 0.45)}px`,
                                     }}
                                 >
@@ -218,7 +208,7 @@ export function FontPairingTool() {
                             <p
                                 className="text-gray-600 leading-relaxed"
                                 style={{
-                                    fontFamily: bodyStack(selectedPair),
+                                    fontFamily: previewBodyStack(selectedPair),
                                     fontSize: `${Math.max(14, fontSize * 0.42)}px`,
                                     lineHeight: '1.8',
                                 }}
@@ -237,7 +227,7 @@ export function FontPairingTool() {
                             <p
                                 className="text-gray-600 leading-relaxed"
                                 style={{
-                                    fontFamily: bodyStack(selectedPair),
+                                    fontFamily: previewBodyStack(selectedPair),
                                     fontSize: `${Math.max(14, fontSize * 0.42)}px`,
                                     lineHeight: '1.8',
                                 }}
@@ -250,7 +240,7 @@ export function FontPairingTool() {
                     {previewLayout === 'hero' && (
                         <div className="text-center max-w-3xl mx-auto w-full space-y-6">
                             <span className="text-xs font-semibold text-primary"
-                                style={{ fontFamily: bodyStack(selectedPair) }}>
+                                style={{ fontFamily: previewBodyStack(selectedPair) }}>
                                 Hero preview
                             </span>
                             <h2
@@ -265,7 +255,7 @@ export function FontPairingTool() {
                             <p
                                 className="text-gray-600 max-w-lg mx-auto leading-relaxed"
                                 style={{
-                                    fontFamily: bodyStack(selectedPair),
+                                    fontFamily: previewBodyStack(selectedPair),
                                     fontSize: `${Math.max(14, fontSize * 0.5)}px`,
                                 }}
                             >
@@ -274,13 +264,13 @@ export function FontPairingTool() {
                             <div className="flex items-center justify-center gap-3 pt-2">
                                 <div
                                     className="px-6 py-3 bg-ink text-white rounded-xl font-semibold text-sm"
-                                    style={{ fontFamily: bodyStack(selectedPair) }}
+                                    style={{ fontFamily: previewBodyStack(selectedPair) }}
                                 >
                                     Get started
                                 </div>
                                 <div
                                     className="px-6 py-3 border border-gray-200 text-gray-700 rounded-xl font-semibold text-sm"
-                                    style={{ fontFamily: bodyStack(selectedPair) }}
+                                    style={{ fontFamily: previewBodyStack(selectedPair) }}
                                 >
                                     Learn more
                                 </div>
@@ -290,13 +280,8 @@ export function FontPairingTool() {
                 </div>
 
                 <p className="text-xs text-gray-600 text-center">
-                    Previews and the copied CSS load fonts from Google Fonts, so Google receives your IP address
+                    Previews use fonts bundled with this site and work offline. The copied CSS imports from Google Fonts
                 </p>
-                {fontsFailed && (
-                    <p role="alert" className="text-xs text-error-600 text-center">
-                        Google Fonts could not be loaded, so previews use fallback fonts. Check your connection or content blocker.
-                    </p>
-                )}
 
                 {/* Font Info Bar */}
                 <div className="flex items-center justify-center gap-2 py-2">
@@ -355,7 +340,7 @@ export function FontPairingTool() {
                                 </p>
                                 <p
                                     className="text-gray-600 text-xs truncate"
-                                    style={{ fontFamily: bodyStack(pair) }}
+                                    style={{ fontFamily: previewBodyStack(pair) }}
                                 >
                                     {pair.body}
                                 </p>

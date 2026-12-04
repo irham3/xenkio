@@ -6,6 +6,8 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // Override default ignores of eslint-config-next.
+  // E2E flows are plain default-exported async functions run by scripts/qa/e2e.mjs.
+  { files: ["scripts/qa/e2e/*.mjs"], rules: { "import/no-anonymous-default-export": "off" } },
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",

@@ -109,7 +109,7 @@ export async function downloadCrop(
     anchor.download = fileName;
     anchor.href = url;
     anchor.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**

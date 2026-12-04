@@ -22,6 +22,7 @@
     "start": "npx serve out",
     "lint": "eslint",
     "qa:offline": "node scripts/qa/offline.mjs",
+    "test": "vitest run",
     "test:e2e": "node scripts/qa/e2e.mjs"
   },
   "dependencies": {
@@ -118,7 +119,8 @@
     "eslint-config-next": "16.4.6",
     "playwright-core": "1.65.0",
     "tailwindcss": "^4",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@types/react": "19.3.1",

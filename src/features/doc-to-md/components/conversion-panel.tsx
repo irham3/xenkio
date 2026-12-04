@@ -31,7 +31,7 @@ function downloadBlob(blob: Blob, fileName: string) {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 function MarkdownResult({ markdown, onChange }: { markdown: string; onChange: (value: string) => void }) {

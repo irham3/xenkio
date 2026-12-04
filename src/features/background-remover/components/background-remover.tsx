@@ -132,7 +132,11 @@ export function BackgroundRemover() {
                     <p className="text-sm text-gray-600">
                         {modelStatus.isReady
                             ? 'Model downloaded. This tool now works offline.'
-                            : 'High detail needs WebGPU'}
+                            : modelStatus.error
+                              ? 'The model did not download. Connect to the internet and reload this page once.'
+                              : modelStatus.isLoading
+                                ? `Downloading the model so this tool works offline… ${Math.round(modelStatus.progress)}%`
+                                : 'High detail needs WebGPU'}
                     </p>
                 </div>
 

@@ -13,6 +13,7 @@ import { ImageGrid } from "@/features/image-to-pdf/components/image-grid"
 import { ImageSettings } from "@/features/image-to-pdf/components/image-settings"
 import { createPdfFromImages } from "@/features/image-to-pdf/lib/convert"
 import { downloadBlob, pdfBlob } from "@/features/merge-pdf/lib/pdf-utils"
+import { useLeaveGuard } from "@/lib/leave-guard"
 
 const DEFAULT_OPTIONS: ConversionOptions = {
   pageMode: "original",
@@ -62,6 +63,7 @@ async function convertAndDownload(images: ImageFile[], options: ConversionOption
 export function ImageToPdfClient() {
   const [images, setImages] = useState<ImageFile[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
+  useLeaveGuard(isProcessing)
   const [pendingLoads, setPendingLoads] = useState(0)
   const [options, setOptions] = useState<ConversionOptions>(DEFAULT_OPTIONS)
   // Bumped on reset and unmount so images still decoding are discarded.

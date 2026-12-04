@@ -8,6 +8,7 @@ import {
     MAX_ARCHIVE_BYTES,
     readArchive,
 } from '../lib/zip-utils';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 const EMPTY_STATE: ZipExtractorState = {
     files: [],
@@ -38,6 +39,7 @@ export function useZipExtractor() {
     // Bumped whenever the current archive is dropped, so stale async work stops.
     const sessionRef = useRef(0);
     const busyRef = useRef(false);
+    useLeaveGuard(state.isExtracting, () => { sessionRef.current++; });
 
     useEffect(() => () => { sessionRef.current++; }, []);
 

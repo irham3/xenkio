@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { useLeaveGuard } from '@/lib/leave-guard'
 import { CompressionSettings, CompressionResult } from '../types'
 import { fetchFile, FFmpeg, runFFmpeg, deleteFiles } from '../lib/ffmpeg'
 import { useFFmpegEngine } from './use-ffmpeg-engine'
@@ -86,6 +87,7 @@ export function useVideoCompressor() {
 
     // Stop a running encode when the user leaves the page
     useEffect(() => cancel, [cancel])
+    useLeaveGuard(isCompressing, cancel)
 
     /**
      * Run a single FFmpeg encode pass and return the output blob.

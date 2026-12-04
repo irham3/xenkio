@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { WHISPER_SAMPLE_RATE } from '../constants';
 import type { TranscriptChunk, WhisperRequest, WhisperResponse } from '../types';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export type WhisperPhase = 'idle' | 'loading-model' | 'recording' | 'decoding' | 'transcribing';
 
@@ -35,6 +36,7 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
     const [transcribeProgress, setTranscribeProgress] = useState(0);
     const [device, setDevice] = useState<'webgpu' | 'wasm' | null>(null);
     const [isPreloading, setIsPreloading] = useState(true);
+    useLeaveGuard(phase !== 'idle');
 
     const workerRef = useRef<Promise<Worker> | null>(null);
     const fileProgressRef = useRef(new Map<string, { loaded: number; total: number }>());

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { CarouselConfig, CarouselImage, INSTAGRAM_SIZES } from '../types';
 import { recalculateLayout, generateCarouselDownloads, MAX_SLIDES } from '../lib/carousel-utils';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export type LayerDirection = 'front' | 'back';
 
@@ -28,6 +29,7 @@ export function useCarouselGenerator() {
   });
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  useLeaveGuard(isExporting);
 
   // Revoke every image blob URL when the tool unmounts
   const imagesRef = useRef<CarouselImage[]>([]);

@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 import type { PdfFile, ConversionResult, ConversionStatus } from '../types'
 import { loadEngine } from '../utils/engine'
 import { scanPdf } from '../utils/ocr'
+import { useLeaveGuard } from '@/lib/leave-guard'
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const INPUT_PATH = '/tmp/input.pdf'
@@ -21,6 +22,7 @@ export function usePdfToWord() {
     const [jobError, setJobError] = useState<string | null>(null)
     const [result, setResult] = useState<ConversionResult | null>(null)
     const abortRef = useRef<AbortController | null>(null)
+    useLeaveGuard(job === 'processing', () => abortRef.current?.abort())
 
     useEffect(() => {
         let mounted = true

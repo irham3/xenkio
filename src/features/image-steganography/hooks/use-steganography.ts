@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { encodeMessage, decodeMessage, getCapacity } from '../lib/steganography-utils';
 import { toast } from 'sonner';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export type SteganographyMode = 'encode' | 'decode';
 
@@ -24,6 +25,7 @@ export function useSteganography() {
     const [outputImageUrl, setOutputImage] = useObjectUrl();
     const [decodedMessage, setDecodedMessage] = useState<string | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
+    useLeaveGuard(isProcessing);
     const [capacity, setCapacity] = useState<number | null>(null);
 
     const handleFileSelect = (file: File) => {

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { whenCachingReady } from '@/lib/service-worker';
 import type { BgModelId, ModelStatus, ProcessedImage, WorkerRequest, WorkerResponse } from '../types';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 const INITIAL_STATUS: ModelStatus = {
     modelId: 'standard',
@@ -24,6 +25,7 @@ export function useBackgroundRemover() {
     const workerRef = useRef<Promise<Worker> | null>(null);
     const imagesRef = useRef<ProcessedImage[]>([]);
     const modelIdRef = useRef<BgModelId>(INITIAL_STATUS.modelId);
+    useLeaveGuard(images.some((image) => image.status === 'processing'));
 
     useEffect(() => {
         imagesRef.current = images;

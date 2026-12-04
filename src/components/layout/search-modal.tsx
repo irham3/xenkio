@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MagnifyingGlass, X, ArrowRight } from '@phosphor-icons/react/dist/ssr';
-import { useRouter } from 'next/navigation';
+import { useGuardedPush } from '@/lib/leave-guard';
 import { TOOLS } from '@/data/tools';
 import { cn } from '@/lib/utils';
 import { ToolIcon } from '@/components/icons/ki';
@@ -28,7 +28,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
     const [query, setQuery] = useState('');
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [fuse, setFuse] = useState<Fuse<typeof TOOLS[0]> | null>(null);
-    const router = useRouter();
+    const push = useGuardedPush();
     const inputRef = useRef<HTMLInputElement>(null);
 
     // Initial setup: Focus and Body Scroll Lock
@@ -90,9 +90,9 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
 
     const handleSelect = useCallback((tool: typeof TOOLS[0]) => {
         if (tool.isComingSoon) return;
-        router.push(tool.href);
+        push(tool.href);
         onClose();
-    }, [router, onClose]);
+    }, [push, onClose]);
 
     // Keyboard navigation
     useEffect(() => {

@@ -1,8 +1,19 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import {
+    ALL_FORMATS,
+    BlobSource,
+    BufferTarget,
+    Conversion,
+    ConversionCanceledError,
+    Input,
+    Mp4OutputFormat,
+    Output,
+    getFirstEncodableAudioCodec,
+    getFirstEncodableVideoCodec,
+    type ConversionAudioOptions,
+} from 'mediabunny'
 import { useLeaveGuard } from '@/lib/leave-guard'
 import { CompressionSettings, CompressionResult } from '../types'
-import { fetchFile, FFmpeg, runFFmpeg, deleteFiles } from '../lib/ffmpeg'
-import { useFFmpegEngine } from './use-ffmpeg-engine'
 
 class CancelledError extends Error {
     constructor() {
@@ -14,144 +25,83 @@ export function isCancelledError(err: unknown): boolean {
     return err instanceof CancelledError
 }
 
-/**
- * Get video duration using the HTML5 Video element.
- */
-function getVideoDuration(file: File): Promise<number> {
-    return new Promise((resolve, reject) => {
-        const video = document.createElement('video')
-        video.preload = 'metadata'
-        const url = URL.createObjectURL(file)
+const UNSUPPORTED = 'This browser cannot compress video. Use a recent Chrome, Edge, Safari or Firefox.'
 
-        const cleanup = () => {
-            window.clearTimeout(timeoutId)
-            video.removeAttribute('src')
-            video.load()
-            URL.revokeObjectURL(url)
-        }
+/** libx264-style encoders need even dimensions. */
+const even = (n: number) => Math.max(2, Math.round(n / 2) * 2)
 
-        const timeoutId = window.setTimeout(() => {
-            cleanup()
-            reject(new Error('Timeout loading video metadata'))
-        }, 10000)
-
-        video.onloadedmetadata = () => {
-            const duration = video.duration
-            cleanup()
-            if (!duration || !isFinite(duration) || duration <= 0) {
-                reject(new Error('Could not determine video duration'))
-            } else {
-                resolve(duration)
-            }
-        }
-
-        video.onerror = () => {
-            cleanup()
-            reject(new Error('Could not load video metadata'))
-        }
-
-        video.src = url
-    })
-}
-
-/** Scale filter that never upscales and always yields even dimensions (required by libx264 + yuv420p). */
-function scaleFilter(resolution: string): string {
-    if (resolution === 'original') return 'scale=trunc(iw/2)*2:trunc(ih/2)*2'
-    return `scale=-2:trunc(min(${resolution}\\,ih)/2)*2`
+interface EncodeOptions {
+    targetKbps: number
+    resolution: string
+    audioMode: CompressionSettings['audioMode']
+    audioBitrate: number
 }
 
 export function useVideoCompressor() {
-    const { loaded, isLoading, error, downloadProgress, ffmpegRef, restart } = useFFmpegEngine()
-    const cancelRef = useRef<(() => void) | null>(null)
+    const conversionRef = useRef<Conversion | null>(null)
+    const cancelledRef = useRef(false)
     const [progress, setProgress] = useState(0)
     const [isCompressing, setIsCompressing] = useState(false)
 
-    /** Run one ffmpeg command; rejects with CancelledError if cancel() is called meanwhile. */
-    const runCommand = (ffmpeg: FFmpeg, args: string[]): Promise<void> =>
-        new Promise<void>((resolve, reject) => {
-            cancelRef.current = () => reject(new CancelledError())
-            runFFmpeg(ffmpeg, args, ratio => {
-                setProgress(Math.round(Math.max(0, Math.min(1, ratio)) * 100))
-            }).then(resolve, reject)
-        }).finally(() => {
-            cancelRef.current = null
-        })
-
     const cancel = useCallback(() => {
-        const abort = cancelRef.current
-        const ffmpeg = ffmpegRef.current
-        if (!abort || !ffmpeg) return
-        abort()
-        restart()
-    }, [ffmpegRef, restart])
+        cancelledRef.current = true
+        void conversionRef.current?.cancel()
+    }, [])
 
     // Stop a running encode when the user leaves the page
     useEffect(() => cancel, [cancel])
     useLeaveGuard(isCompressing, cancel)
 
-    /**
-     * Run a single FFmpeg encode pass and return the output blob.
-     * Returns null if encoding fails or produces empty output.
-     */
-    const runEncode = async (
-        ffmpeg: FFmpeg,
-        file: File,
-        targetKbps: number,
-        resolution: string,
-        audioMode: 'copy' | 'compress' | 'remove',
-        audioBitrate: number,
-    ): Promise<Blob | null> => {
-        // Only a plain extension from the user's file name reaches the ffmpeg FS path
-        const ext = file.name.match(/\.[a-z0-9]{1,5}$/i)?.[0] ?? '.mp4'
-        const ts = Date.now()
-        const inputFileName = `in_${ts}${ext}`
-        const outputFileName = `out_${ts}.mp4`
-
+    /** One WebCodecs transcode pass (hardware accelerated where the device has it). */
+    const encode = async (file: File, { targetKbps, resolution, audioMode, audioBitrate }: EncodeOptions): Promise<Blob> => {
+        const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS })
         try {
-            await ffmpeg.writeFile(inputFileName, await fetchFile(file))
+            const track = await input.getPrimaryVideoTrack()
+            if (!track) throw new Error('This file has no video track.')
+            if (cancelledRef.current) throw new CancelledError()
 
-            const args = ['-i', inputFileName, '-c:v', 'libx264', '-preset', 'fast']
+            // Never upscale; keep the aspect ratio
+            const sourceHeight = track.displayHeight
+            const height = resolution === 'original' ? sourceHeight : Math.min(Number(resolution), sourceHeight)
+            const width = even((track.displayWidth * height) / sourceHeight)
+            const evenHeight = even(height)
 
-            if (targetKbps > 0) {
-                args.push('-b:v', `${targetKbps}k`)
-                args.push('-maxrate', `${Math.round(targetKbps * 1.5)}k`)
-                args.push('-bufsize', `${Math.round(targetKbps * 2)}k`)
-            } else {
-                args.push('-crf', '40')
-            }
+            const codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width, height: evenHeight })
+            if (!codec) throw new Error(UNSUPPORTED)
 
-            args.push('-vf', scaleFilter(resolution), '-pix_fmt', 'yuv420p')
-
+            let audio: ConversionAudioOptions = {}
             if (audioMode === 'remove') {
-                args.push('-an')
-            } else if (audioMode === 'copy') {
-                args.push('-c:a', 'copy')
-            } else {
-                args.push('-c:a', 'aac', '-b:a', `${audioBitrate}k`)
+                audio = { discard: true }
+            } else if (audioMode === 'compress') {
+                const audioCodec = await getFirstEncodableAudioCodec(['aac', 'opus'])
+                audio = { codec: audioCodec ?? undefined, bitrate: audioBitrate * 1000, forceTranscode: true }
             }
 
-            args.push('-movflags', '+faststart', '-threads', '1', '-y', outputFileName)
+            const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() })
+            const conversion = await Conversion.init({
+                input,
+                output,
+                video: { codec, width, height: evenHeight, fit: 'fill', bitrate: targetKbps * 1000, forceTranscode: true },
+                audio,
+            })
+            if (!conversion.isValid) throw new Error('This video format is not supported. Try an MP4, MOV or WebM file.')
+            conversionRef.current = conversion
+            conversion.onProgress = ratio => setProgress(Math.round(Math.max(0, Math.min(1, ratio)) * 100))
 
-            await runCommand(ffmpeg, args)
-
-            let data: Uint8Array
             try {
-                const out = await ffmpeg.readFile(outputFileName)
-                if (!(out instanceof Uint8Array)) return null
-                data = out
-            } catch {
-                return null
+                await conversion.execute()
+            } catch (err) {
+                if (err instanceof ConversionCanceledError) throw new CancelledError()
+                throw err
+            } finally {
+                conversionRef.current = null
             }
 
-            if (data.length < 1000) return null
-
-            return new Blob([new Uint8Array(data)], { type: 'video/mp4' })
-        } catch (err) {
-            if (isCancelledError(err)) throw err
-            console.error('[VideoCompressor] Encode failed:', err)
-            return null
+            const buffer = output.target.buffer
+            if (!buffer || buffer.byteLength < 1000) throw new Error('Compression produced an empty file.')
+            return new Blob([buffer], { type: 'video/mp4' })
         } finally {
-            await deleteFiles(ffmpeg, [inputFileName, outputFileName])
+            input.dispose()
         }
     }
 
@@ -160,46 +110,35 @@ export function useVideoCompressor() {
         file: File,
         settings: CompressionSettings
     ): Promise<CompressionResult> => {
-        const ffmpeg = ffmpegRef.current
-        if (!loaded || !ffmpeg) throw new Error('Video engine is not ready yet.')
+        if (typeof VideoEncoder === 'undefined') throw new Error(UNSUPPORTED)
 
+        cancelledRef.current = false
         setIsCompressing(true)
         setProgress(0)
         const startTime = Date.now()
 
         try {
+            const probe = new Input({ source: new BlobSource(file), formats: ALL_FORMATS })
             let duration: number
             try {
-                duration = await getVideoDuration(file)
+                duration = await probe.computeDuration()
             } catch {
-                // Unknown duration: assume 60s so the bitrate target stays conservative
-                duration = 60
+                throw new Error('This video could not be read. Try a different file.')
+            } finally {
+                probe.dispose()
             }
 
             const originalKbps = (file.size * 8) / duration / 1000
-            const targetAudioKbps = settings.audioMode === 'compress' ? settings.audioBitrate : 0
-            const targetKbps = Math.max(50, Math.round((originalKbps * settings.ratio) - targetAudioKbps))
+            const audioKbps = settings.audioMode === 'compress' ? settings.audioBitrate : 0
+            const targetKbps = Math.max(50, Math.round(originalKbps * settings.ratio - audioKbps))
+            const options = { resolution: settings.resolution, audioMode: settings.audioMode, audioBitrate: settings.audioBitrate }
 
-            let { audioMode, audioBitrate } = settings
-            let blob = await runEncode(ffmpeg, file, targetKbps, settings.resolution, audioMode, audioBitrate)
+            let blob = await encode(file, { ...options, targetKbps })
 
-            // Audio stream may not fit in MP4 when copied; retry with AAC
-            if (!blob && audioMode === 'copy') {
-                audioMode = 'compress'
-                audioBitrate = 96
-                setProgress(0)
-                blob = await runEncode(ffmpeg, file, targetKbps, settings.resolution, audioMode, audioBitrate)
-            }
-
-            if (!blob) {
-                throw new Error('Compression failed. The video format may not be supported, try a different file.')
-            }
-
-            // Still not smaller: retry at a lower bitrate, keeping the chosen resolution and audio
+            // Already efficient source: one more pass at a much lower bitrate
             if (blob.size >= file.size) {
                 setProgress(0)
-                blob = await runEncode(ffmpeg, file, Math.round(targetKbps * 0.4), settings.resolution, audioMode, audioBitrate)
-                if (!blob) throw new Error('Compression failed on retry.')
+                blob = await encode(file, { ...options, targetKbps: Math.max(50, Math.round(targetKbps * 0.4)) })
             }
 
             return {
@@ -214,14 +153,5 @@ export function useVideoCompressor() {
         }
     }
 
-    return {
-        loaded,
-        isLoading,
-        isCompressing,
-        progress,
-        error,
-        compressVideo,
-        cancel,
-        downloadProgress,
-    }
+    return { isCompressing, progress, compressVideo, cancel }
 }

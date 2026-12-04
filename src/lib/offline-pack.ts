@@ -43,7 +43,7 @@ export const PACK_ITEMS: PackItem[] = [
     {
         id: 'video-engine',
         label: 'Video engine (FFmpeg)',
-        tools: 'Video Compressor, Video to GIF',
+        tools: 'Video to GIF',
         run: () =>
             import('@/features/video-compressor/lib/ffmpeg').then(async (m) => {
                 await m.getFFmpeg();

@@ -39,7 +39,7 @@ export default function VideoCompressorPage() {
             <VideoCompressorClient />
             <ToolGuide
                 title="What does the Video Compressor do?"
-                summary="Video Compressor re-encodes an MP4, WebM, MOV, MKV or AVI file up to 500MB into an H.264 MP4 in your browser with FFmpeg, without uploading the video."
+                summary="Video Compressor re-encodes an MP4, WebM, MOV, MKV or AVI file up to 500MB into an MP4 in your browser using your device's video encoder, without uploading the video."
                 questions={[
                     {
                         question: "Will the output always be smaller?",
@@ -47,7 +47,7 @@ export default function VideoCompressorPage() {
                     },
                     {
                         question: "Does it need an internet connection?",
-                        answer: "Only the first time. The FFmpeg engine (about 31MB) downloads when you open the tool and is saved in your browser, so after that it works offline. It runs single threaded, so long or high resolution clips take a while.",
+                        answer: "No. Nothing is downloaded: the tool uses the video encoder built into your browser (WebCodecs), so it works offline and uses your GPU where available. It needs a recent Chrome, Edge, Safari or Firefox.",
                     },
                 ]}
             />

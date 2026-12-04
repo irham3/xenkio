@@ -53,7 +53,7 @@ export default function FontPairingPage() {
                 questions={[
                     {
                         question: 'Does the tool contact Google?',
-                        answer: 'Yes. Previews load from fonts.googleapis.com and fonts.gstatic.com, so Google receives your IP address. The copied CSS imports from Google too; self-host the fonts to avoid that.',
+                        answer: 'Not for previews. They use fonts bundled with this site, so they work offline once the page has loaded. The CSS you copy imports from fonts.googleapis.com; self-host the fonts in your project to avoid that.',
                     },
                     {
                         question: 'Can I preview my own text or fonts?',

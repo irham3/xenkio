@@ -17,6 +17,10 @@ import {
     sha256Hex,
 } from '../lib/peer-utils';
 
+const BROKER_OPEN_TIMEOUT_MS = 15_000;
+const BROKER_UNREACHABLE = 'Could not reach the PeerJS broker. Peer-to-peer sharing needs an internet connection and cannot work offline.';
+const NETWORK_ERRORS = new Set(['network', 'server-error', 'socket-error', 'socket-closed']);
+
 /** STUN only. The TURN hosts in the PeerJS defaults no longer resolve. */
 const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }];
 const CONNECT_TIMEOUT_MS = 20_000;
@@ -285,6 +289,10 @@ export function useP2PShare() {
             setError(message);
             setStatus('error');
         };
+        // The PeerJS broker needs the internet; without it the socket can stay half-open.
+        const openTimer = setTimeout(() => {
+            if (!opened && !disposed) fail(BROKER_UNREACHABLE);
+        }, BROKER_OPEN_TIMEOUT_MS);
 
         import('peerjs')
             .then(({ default: Peer }) => {
@@ -296,6 +304,7 @@ export function useP2PShare() {
 
                 peer.on('open', (id) => {
                     reconnects = 0;
+                    clearTimeout(openTimer);
                     setPeerId(id);
                     if (!opened) setStatus('ready');
                     else setError(null);
@@ -326,7 +335,7 @@ export function useP2PShare() {
                         }
                         setSession({ customId: null });
                     } else if (!opened) {
-                        fail(`Could not start sharing: ${err.message}`);
+                        fail(NETWORK_ERRORS.has(err.type) ? BROKER_UNREACHABLE : `Could not start sharing: ${err.message}`);
                     } else {
                         setError(err.message);
                     }
@@ -351,6 +360,7 @@ export function useP2PShare() {
 
         return () => {
             disposed = true;
+            clearTimeout(openTimer);
             clearTimeout(reconnectTimer);
             clearTimeout(connectTimerRef.current);
             connRef.current = null;

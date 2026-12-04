@@ -1,5 +1,6 @@
 import { GOOGLE_FONTS_CSS_BASE } from '../constants';
 import type { FontPair } from '../types';
+import { previewFamily } from '../fonts';
 
 // Weights each family publishes on Google Fonts; unlisted families have all four.
 const DEFAULT_WEIGHTS = [400, 500, 600, 700];
@@ -22,14 +23,21 @@ export function buildGoogleFontsUrl(fonts: string[]): string {
     return `${GOOGLE_FONTS_CSS_BASE}?${families.join('&')}&display=swap`;
 }
 
+const headingFallback = (pair: FontPair) =>
+    pair.category.startsWith('serif') ? 'serif' : pair.category === 'mono-sans' ? 'monospace' : 'sans-serif';
+const bodyFallback = (pair: FontPair) => (pair.category === 'serif-serif' ? 'serif' : 'sans-serif');
+
 export function headingStack(pair: FontPair): string {
-    const fallback = pair.category.startsWith('serif') ? 'serif' : pair.category === 'mono-sans' ? 'monospace' : 'sans-serif';
-    return `'${pair.heading}', ${fallback}`;
+    return `'${pair.heading}', ${headingFallback(pair)}`;
 }
 
 export function bodyStack(pair: FontPair): string {
-    return `'${pair.body}', ${pair.category === 'serif-serif' ? 'serif' : 'sans-serif'}`;
+    return `'${pair.body}', ${bodyFallback(pair)}`;
 }
+
+/** Stacks for the on-page preview, which uses the self-hosted copies of the fonts. */
+export const previewHeadingStack = (pair: FontPair) => `${previewFamily(pair.heading)}, ${headingFallback(pair)}`;
+export const previewBodyStack = (pair: FontPair) => `${previewFamily(pair.body)}, ${bodyFallback(pair)}`;
 
 export function getCSSSnippet(pair: FontPair): string {
     return `/* ${pair.name} */

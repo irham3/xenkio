@@ -26,6 +26,25 @@ async function fetchAndStore(event) {
     return response;
 }
 
+// A bundled worker's URL ends in #params=... and the one script file serves every worker. The network
+// answer goes through untouched, so each worker keeps its own params. The file is saved without the #.
+// Offline, the saved script is served with its own address swapped for the requested one, because a
+// worker reads its params from that address and a stored response has lost the #.
+async function bundledWorkerResponse(event) {
+    const base = event.request.url.split('#')[0];
+    const cache = await caches.open(CACHE_NAME);
+    try {
+        const response = await fetch(event.request);
+        if (response.status === 200) event.waitUntil(cache.put(base, response.clone()));
+        return response;
+    } catch (error) {
+        const saved = await cache.match(base);
+        if (!saved) throw error;
+        const script = (await saved.text()).replace('new URL(location.href)', 'new URL(' + JSON.stringify(event.request.url) + ')');
+        return new Response(script, { headers: { 'Content-Type': 'text/javascript' } });
+    }
+}
+
 function isEngineHost(hostname) {
     return ENGINE_HOSTS.some((host) => hostname === host || hostname.endsWith('.' + host));
 }
@@ -86,11 +105,17 @@ self.addEventListener('fetch', (event) => {
 
     if (event.request.method !== 'GET' || event.request.headers.has('range')) return;
 
-    // Static assets (Cache First, then Network). Workers are safe to cache: every bundled worker
-    // starts from the same script and only the part after the # tells it which chunks to load.
+    if (event.request.destination === 'worker' && event.request.url.includes('#')) {
+        event.respondWith(bundledWorkerResponse(event));
+        return;
+    }
+
+    // Static assets (Cache First, then Network).
     if (STATIC_DESTINATIONS.includes(event.request.destination)) {
         event.respondWith(
-            caches.match(event.request).then((response) => response || fetchAndStore(event))
+            caches
+                .match(event.request, { ignoreSearch: event.request.destination === 'worker' })
+                .then((response) => response || fetchAndStore(event))
         );
         return;
     }

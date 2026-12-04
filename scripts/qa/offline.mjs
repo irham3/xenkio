@@ -195,7 +195,6 @@ async function everyTool(context, origin) {
 // Tools whose engine or model must be fetched when the page opens, with no click, so it is saved for offline use.
 const ENGINE_TOOLS = [
     ['/tools/face-anonymizer', 'Face Anonymizer'],
-    ['/tools/video-compressor', 'Video Compressor'],
     ['/tools/video-to-gif', 'Video to GIF'],
     ['/tools/pdf-to-word', 'PDF to Word'],
     ['/tools/doc-to-md', 'Document to Markdown'],

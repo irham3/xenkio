@@ -133,7 +133,7 @@ export function BackgroundRemover() {
                         {modelStatus.isReady
                             ? 'Model downloaded. This tool now works offline.'
                             : modelStatus.error
-                              ? 'The model did not download. Connect to the internet and reload this page once.'
+                              ? `The model did not load: ${modelStatus.error}. If you are offline, connect once and reload this page.`
                               : modelStatus.isLoading
                                 ? `Downloading the model so this tool works offline… ${Math.round(modelStatus.progress)}%`
                                 : 'High detail needs WebGPU'}

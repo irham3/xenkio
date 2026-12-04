@@ -96,8 +96,13 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) {
         // Engine and model downloads are cached; other third-party requests (speed test, lookups)
-        // reach the network untouched.
-        if (event.request.method === 'GET' && !event.request.headers.has('range') && isEngineHost(url.hostname)) {
+        // reach the network untouched. A request that asks for no caching (the status checker on a
+        // user's URL) must see the live answer, so it is never served from or saved to the cache.
+        const cacheable =
+            event.request.method === 'GET' &&
+            !event.request.headers.has('range') &&
+            event.request.cache !== 'no-store';
+        if (cacheable && isEngineHost(url.hostname)) {
             event.respondWith(engineResponse(event));
         }
         return;

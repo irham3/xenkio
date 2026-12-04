@@ -32,6 +32,7 @@ async function decodeToMono16k(blob: Blob): Promise<Float32Array> {
 export function useWhisper(language: string, onResult: (result: WhisperResult) => void) {
     const [phase, setPhase] = useState<WhisperPhase>('idle');
     const [progress, setProgress] = useState(0);
+    const [transcribeProgress, setTranscribeProgress] = useState(0);
     const [device, setDevice] = useState<'webgpu' | 'wasm' | null>(null);
     const [isPreloading, setIsPreloading] = useState(true);
 
@@ -65,6 +66,9 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
                     setProgress(total > 0 ? Math.round((loaded / total) * 100) : 0);
                     break;
                 }
+                case 'transcribing':
+                    setTranscribeProgress(Math.round((message.done / message.total) * 100));
+                    break;
                 case 'ready':
                     setDevice(message.device);
                     setIsPreloading(false);
@@ -102,12 +106,15 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
 
     const transcribe = useCallback(async (blob: Blob) => {
         setPhase('decoding');
+        setTranscribeProgress(0);
         let audio: Float32Array;
         try {
             audio = await decodeToMono16k(blob);
         } catch {
             setPhase('idle');
-            toast.error('This file has no audio track the browser can decode');
+            toast.error('Could not read audio from this file', {
+                description: 'It may have no audio track, use a format this browser cannot play, or be too large to open in one tab.',
+            });
             return;
         }
         setPhase(device ? 'transcribing' : 'loading-model');
@@ -143,5 +150,5 @@ export function useWhisper(language: string, onResult: (result: WhisperResult) =
         recorderRef.current?.stop();
     }, []);
 
-    return { phase, progress, device, isPreloading, startRecording, stopRecording, transcribe };
+    return { phase, progress, transcribeProgress, device, isPreloading, startRecording, stopRecording, transcribe };
 }

@@ -1,10 +1,8 @@
 // Regex Tester works offline and survives catastrophic backtracking (the worker is stopped).
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/regex-tester`);
-    // The matching worker is only saved once it has run, so run it once while online.
-    await page.getByPlaceholder('Enter regex pattern...').fill('x');
-    await page.getByText('Results').first().waitFor();
-    await page.waitForTimeout(1500);
+    // Only open the page online: the matching worker must already be saved, so the first use works offline.
+    await page.waitForTimeout(6000);
     await context.setOffline(true);
     await page.reload();
 

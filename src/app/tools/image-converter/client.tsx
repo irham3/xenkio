@@ -10,10 +10,12 @@ import { ConversionOptions, ImageFile } from "@/features/image-converter/types"
 import { ImageUploader } from "@/features/image-converter/components/image-uploader"
 import { ImageGrid } from "@/features/image-converter/components/image-grid"
 import { ImageSettings } from "@/features/image-converter/components/image-settings"
+import { useLeaveGuard } from "@/lib/leave-guard"
 
 export function ImageConverterClient() {
     const [images, setImages] = useState<ImageFile[]>([])
     const [isProcessing, setIsProcessing] = useState(false)
+    useLeaveGuard(isProcessing)
     const [options, setOptions] = useState<ConversionOptions>({
         targetFormat: "jpeg",
         quality: 0.9,
@@ -182,6 +184,12 @@ export function ImageConverterClient() {
         // SVGs without intrinsic size report 0; fall back to a sensible raster size
         canvas.width = img.naturalWidth || 1024;
         canvas.height = img.naturalHeight || 1024;
+        // Tracing runs on the main thread and its cost grows with pixels; 2 MP gives the same vector shapes.
+        const traceShrink = options.targetFormat === "svg" ? Math.min(1, Math.sqrt(2_000_000 / (canvas.width * canvas.height))) : 1;
+        if (traceShrink < 1) {
+            canvas.width = Math.max(1, Math.round(canvas.width * traceShrink));
+            canvas.height = Math.max(1, Math.round(canvas.height * traceShrink));
+        }
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Could not get canvas context");
 
@@ -233,7 +241,7 @@ export function ImageConverterClient() {
                     colorquantcycles: 6, // More cycles = better color convergence, fewer stray colors
 
                     // SVG rendering
-                    scale: 1,
+                    scale: 1 / traceShrink,
                     roundcoords: 2,
                     viewbox: true,
                     desc: false,
@@ -263,7 +271,7 @@ export function ImageConverterClient() {
                 document.body.appendChild(link)
                 link.click()
                 document.body.removeChild(link)
-                URL.revokeObjectURL(url)
+                setTimeout(() => URL.revokeObjectURL(url), 1000)
             } else {
                 // Batch conversion
                 const zip = new JSZip()

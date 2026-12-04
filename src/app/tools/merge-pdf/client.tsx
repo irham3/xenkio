@@ -31,11 +31,13 @@ import { SortablePdfCard } from "@/features/merge-pdf/components/sortable-pdf-ca
 import { MergeSettings } from "@/features/merge-pdf/components/merge-settings"
 import { mergePdfFiles } from "@/features/merge-pdf/lib/merge"
 import { describeLoadError, downloadBlob, formatSize, loadPdfDocument, pdfBlob } from "@/features/merge-pdf/lib/pdf-utils"
+import { useLeaveGuard } from "@/lib/leave-guard"
 
 
 export function MergePdfClient() {
   const [pdfFiles, setPdfFiles] = useState<PdfFile[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
+  useLeaveGuard(isProcessing)
   const [pageMode, setPageMode] = useState<PageSizeMode>("default")
   const [standardSize, setStandardSize] = useState<StandardPageSize>("A4")
   const [error, setError] = useState<string | null>(null)

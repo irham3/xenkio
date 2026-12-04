@@ -5,6 +5,7 @@ import { boxAt, downloadPdf, embedPlacements, usePdfFile } from '../placement';
 import { DEFAULT_SIGNATURE_BOUNDS } from '../constants';
 import type { SignatureImage } from '../lib/signature-image';
 import type { PDFSignature, SignMode } from '../types';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export function useSignPdf() {
     const { pdf, error, isLoading, load, close } = usePdfFile();
@@ -13,6 +14,7 @@ export function useSignPdf() {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [pageIndex, setPageIndex] = useState(0);
     const [isSaving, setIsSaving] = useState(false);
+    useLeaveGuard(isSaving);
 
     const clear = useCallback(() => {
         setSignatures([]);

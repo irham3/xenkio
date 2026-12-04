@@ -5,6 +5,7 @@ import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
 import { FaviconFile, FaviconSettings, FaviconResult } from '../types';
 import { FAVICON_SIZES, ICO_SIZES, processIcon, createIco } from '../lib/icon-utils';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 function buildHeadSnippet(files: FaviconFile[], hasManifest: boolean): string {
     const names = new Set(files.map((f) => f.name));
@@ -21,6 +22,7 @@ export function useFaviconGenerator() {
     const [file, setFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
+    useLeaveGuard(isProcessing);
     const [result, setResult] = useState<FaviconResult | null>(null);
     const [settings, setSettingsState] = useState<FaviconSettings>({
         borderRadius: 0,

@@ -3,6 +3,7 @@ import { getPdfjs } from '@/lib/pdf-worker';
 import { loadPdfDocument } from '@/features/merge-pdf/lib/pdf-utils';
 import { splitDocument } from '../lib/split';
 import { PdfFile, PdfPreview, SplitOptions, SplitPart } from '../types';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 async function loadPreview(data: ArrayBuffer): Promise<PdfPreview | undefined> {
     const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
@@ -18,6 +19,7 @@ async function loadPreview(data: ArrayBuffer): Promise<PdfPreview | undefined> {
 
 export function useSplitPdf() {
     const [isProcessing, setIsProcessing] = useState(false);
+    useLeaveGuard(isProcessing);
     const [progress, setProgress] = useState(0);
 
     const loadPdf = useCallback(async (file: File): Promise<PdfFile> => {

@@ -762,7 +762,7 @@ export default function ImageAnnotator() {
             link.download = `${fileName}-annotated.png`;
             link.href = url;
             link.click();
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
             toast.success('Annotated image downloaded');
         }, 'image/png');
     }, [renderCanvas, annotations, previewAnnotation, selectedAnnotationId, fileName]);

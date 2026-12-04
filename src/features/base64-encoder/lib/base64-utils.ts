@@ -12,13 +12,15 @@ export function encodeBytes(bytes: Uint8Array, urlSafe: boolean): string {
 
 /** Accepts standard and URL-safe Base64, with or without padding, line breaks or a data: prefix. */
 export function decodeBase64(input: string) {
-  const mimeType = /^\s*data:([^;,]*)[^,]*;base64,/i.exec(input);
+  // One bounded scan up to the first comma; a single regex with nested "[^,]*" backtracks cubically.
+  const header = /^\s*data:([^,]*),/i.exec(input);
+  const mimeType = header && /;base64$/i.test(header[1]) ? header : null;
   const body = (mimeType ? input.slice(mimeType[0].length) : input)
     .replace(/\s+/g, '')
     .replace(/-/g, '+')
     .replace(/_/g, '/');
   const bytes = Uint8Array.from(atob(body), (char) => char.charCodeAt(0));
-  return { bytes, mimeType: mimeType?.[1] || 'application/octet-stream' };
+  return { bytes, mimeType: mimeType?.[1].split(';')[0] || 'application/octet-stream' };
 }
 
 export function processBase64({ mode, input, urlSafe }: Base64Options): Base64Result {

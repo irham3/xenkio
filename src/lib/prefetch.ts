@@ -34,6 +34,13 @@ export function huggingFaceUrls(repo: string, files: string[], revision = 'main'
     return files.map((file) => `https://huggingface.co/${repo}/resolve/${revision}/${file}`);
 }
 
+/** The ONNX runtime (script and wasm) transformers.js loads from jsdelivr; without it a saved model cannot start offline. */
+export async function prefetchTransformersRuntime(): Promise<void> {
+    const { env } = await import('@huggingface/transformers');
+    const base = `https://cdn.jsdelivr.net/npm/@huggingface/transformers@${env.version}/dist/`;
+    await prefetchFiles(['ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'].map((file) => base + file));
+}
+
 const PARALLEL_DOWNLOADS = 6;
 
 async function download(url: string): Promise<void> {

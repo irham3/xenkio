@@ -5,6 +5,7 @@ import { boxAt, downloadPdf, embedPlacements, keepOnPage, usePdfFile } from '../
 import { STAMP_UNITS_PER_POINT } from '../constants';
 import { stampToPng } from '../lib/stamp-renderer';
 import type { PDFStamp, StampTemplate } from '../types';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 /** Today in the user's time zone as yyyy-mm-dd (toISOString would give the UTC date). */
 function today() {
@@ -20,6 +21,7 @@ export function useStampPdf() {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [pageIndex, setPageIndex] = useState(0);
     const [isSaving, setIsSaving] = useState(false);
+    useLeaveGuard(isSaving);
 
     const clear = useCallback(() => {
         setStamps([]);

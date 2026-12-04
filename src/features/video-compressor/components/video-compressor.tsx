@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { UploadSimple, DownloadSimple, FileVideo, Sliders, WarningCircle, CheckCircle, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, DownloadSimple, FileVideo, Sliders, CheckCircle, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -37,7 +37,7 @@ function formatTime(ms: number): string {
 }
 
 export function VideoCompressor() {
-    const { loaded, isLoading, isCompressing, progress, error: hookError, compressVideo, cancel, downloadProgress } = useVideoCompressor()
+    const { isCompressing, progress, compressVideo, cancel } = useVideoCompressor()
     const [file, setFile] = useState<VideoFileState | null>(null)
     const [result, setResult] = useState<CompressionResult | null>(null)
     const [settings, setSettings] = useState<CompressionSettings>(DEFAULT_SETTINGS)
@@ -77,7 +77,7 @@ export function VideoCompressor() {
     })
 
     const handleCompress = async () => {
-        if (!file || !loaded) return
+        if (!file) return
         try {
             const res = await compressVideo(file.file, settings)
             setResult(res)
@@ -135,50 +135,8 @@ export function VideoCompressor() {
 
     return (
         <div className="w-full space-y-6">
-            {/* Engine Loading State */}
-            {isLoading && downloadProgress && (
-                <div className="panel p-8 space-y-5">
-                    <div className="flex items-center gap-3">
-                        <ArrowsClockwise className="w-5 h-5 text-primary-600 animate-spin"  weight="duotone"/>
-                        <div>
-                            <p className="font-semibold text-ink">Downloading video engine</p>
-                            <p className="text-sm text-gray-600">
-                                {downloadProgress.label}
-                            </p>
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <Progress value={downloadProgress.overallPercent} className="h-2" />
-                        <div className="flex justify-between text-xs text-gray-500">
-                            <span>First time only (~31MB)</span>
-                            <span>{Math.round(downloadProgress.overallPercent)}%</span>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {hookError && !isLoading && (
-                <div className="bg-error-50 border border-error-500/40 rounded-2xl p-6 flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                        <WarningCircle className="w-5 h-5 text-error-600 shrink-0 mt-0.5"  weight="duotone"/>
-                        <div>
-                            <p className="font-medium text-error-600">Video engine unavailable</p>
-                            <p className="text-sm text-error-600 mt-1">{hookError}</p>
-                        </div>
-                    </div>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => window.location.reload()}
-                        className="bg-white hover:bg-error-50 text-error-600 border-error-500/40 hover:border-error-500"
-                    >
-                        Reload page
-                    </Button>
-                </div>
-            )}
-
             {/* Dropzone */}
-            {loaded && !file && !hookError && (
+            {!file && (
                 <div
                     {...getRootProps()}
                     className={cn(
@@ -252,7 +210,7 @@ export function VideoCompressor() {
                         ) : (
                             <Button
                                 onClick={handleCompress}
-                                disabled={!loaded || isCompressing}
+                                disabled={isCompressing}
                                 size="lg"
                                 className="w-full"
                             >

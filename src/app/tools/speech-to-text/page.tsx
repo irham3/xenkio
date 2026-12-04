@@ -4,7 +4,7 @@ import { ToolGuide } from '@/components/tools/tool-guide';
 
 export const metadata: Metadata = {
     title: "Free Speech to Text Converter",
-    description: "Transcribe recordings, audio or video with Whisper in your browser, or use live dictation in 20 languages. Copy the text or export TXT, SRT and VTT.",
+    description: "Transcribe recordings, audio or video with Whisper in your browser, in 20 languages, with no upload. Copy the text or export TXT, SRT and VTT.",
 };
 
 const jsonLd = {
@@ -22,7 +22,6 @@ const jsonLd = {
     "featureList": [
         "On-device transcription with Whisper",
         "Microphone recording and audio or video files",
-        "Optional live dictation",
         "20 languages",
         "TXT, SRT and VTT export",
     ]
@@ -42,11 +41,11 @@ export default function SpeechToTextPage() {
                 questions={[
                     {
                         question: "Is my audio uploaded?",
-                        answer: "Not in On-device mode, which first downloads a model: about 250 MB for the default Accurate setting, or about 80 MB for Fast. Live dictation sends audio to your browser's speech service: Google in Chrome, Apple in Safari.",
+                        answer: "No. The tool downloads a model when the page opens, about 250 MB for the default Accurate setting or about 80 MB for Fast, then transcribes in your browser and works offline. Nothing is sent anywhere.",
                     },
                     {
                         question: "How do I get subtitles?",
-                        answer: "In On-device mode, transcribe a file or recording into an empty transcript, then press SRT or VTT. For video, the browser must be able to decode the audio track.",
+                        answer: "Transcribe a file or recording into an empty transcript, then press SRT or VTT. For video, the browser must be able to decode the audio track.",
                     },
                 ]}
             />

@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import { HashOptions, HashResult } from '../types';
 import { generateHash } from '../lib/hash-utils';
 import { DEFAULT_OPTIONS } from '../constants';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export function useHashGenerator() {
   const [options, setOptions] = useState<HashOptions>({
@@ -17,6 +18,7 @@ export function useHashGenerator() {
 
   const [result, setResult] = useState<HashResult | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  useLeaveGuard(isGenerating);
 
   // Ref to track if the current generation request is still valid (avoid race conditions)
   const currentReqId = useRef(0);

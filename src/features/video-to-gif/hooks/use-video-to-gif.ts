@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { useLeaveGuard } from '@/lib/leave-guard'
 import { fetchFile, FFmpeg, runFFmpeg, deleteFiles } from '@/features/video-compressor/lib/ffmpeg'
 import { useFFmpegEngine } from '@/features/video-compressor/hooks/use-ffmpeg-engine'
 
@@ -72,6 +73,7 @@ export function useVideoToGif() {
 
     // Stop a running conversion when the user leaves the page
     useEffect(() => cancel, [cancel])
+    useLeaveGuard(isConverting, cancel)
 
     /**
      * Two-pass palette GIF encode. `sourceDuration` is the full video length, used to

@@ -12,7 +12,8 @@ export function parseTimestamp(input: string): { ms: number; unit: DetectedUnit 
   const value = Number(trimmed);
   const size = Math.abs(value);
   // Seconds up to about the year 3000; each finer unit is three digits longer.
-  if (size <= 32503680000) return { ms: Math.floor(value * 1000), unit: 'seconds' };
+  // toFixed drops float noise such as 1.001 * 1000 = 1000.9999999999999 before truncating to a whole ms.
+  if (size <= 32503680000) return { ms: Math.floor(Number((value * 1000).toFixed(6))), unit: 'seconds' };
   if (size < 1e14) return { ms: Math.floor(value), unit: 'milliseconds' };
   if (size < 1e17) return { ms: Math.floor(value / 1e3), unit: 'microseconds' };
   return { ms: Math.floor(value / 1e6), unit: 'nanoseconds' };

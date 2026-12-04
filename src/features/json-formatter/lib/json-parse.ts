@@ -26,7 +26,8 @@ export class JsonSyntaxError extends Error {
 // Recursion limit: deeper documents would overflow the call stack.
 const MAX_DEPTH = 1000;
 const WHITESPACE = /[ \t\n\r]*/y;
-const STRING = /"[^"\\\x00-\x1f]*(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})[^"\\\x00-\x1f]*)*"/y;
+const PLAIN_RUN = /[^"\\\x00-\x1f]*/y;
+const ESCAPE = /\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})/y;
 const NUMBER = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
 const LITERAL = /true|false|null/y;
 
@@ -55,8 +56,25 @@ export function parseJson(source: string): JsonNode {
         return source[position] ?? '';
     };
 
+    // Scanned in a loop: one regex with a repeated group overflows the stack on strings with millions of escapes.
+    const scanString = (): string | null => {
+        if (source[position] !== '"') return null;
+        let end = position + 1;
+        for (;;) {
+            PLAIN_RUN.lastIndex = end;
+            end = PLAIN_RUN.exec(source) ? PLAIN_RUN.lastIndex : end;
+            if (source[end] === '"') break;
+            ESCAPE.lastIndex = end;
+            if (source[end] !== '\\' || !ESCAPE.test(source)) return null;
+            end = ESCAPE.lastIndex;
+        }
+        const text = source.slice(position, end + 1);
+        position = end + 1;
+        return text;
+    };
+
     const readString = (expected: string): string =>
-        read(STRING) ?? fail(source[position] === '"' ? 'a valid, terminated string' : expected);
+        scanString() ?? fail(source[position] === '"' ? 'a valid, terminated string' : expected);
 
     const parseValue = (depth: number): JsonNode => {
         const char = peek();

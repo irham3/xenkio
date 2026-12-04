@@ -11,7 +11,9 @@ function mapLines(text: string, change: (line: string) => string): string {
   return text.split('\n').map(change).join('\n');
 }
 
-export function applyReversal(text: string, mode: ReversalMode): string {
+export function applyReversal(input: string, mode: ReversalMode): string {
+  // A stray \r would otherwise move to the front of its reversed line.
+  const text = input.replace(/\r\n?/g, '\n');
   switch (mode) {
     case 'characters':
       return reverseString(text);

@@ -14,6 +14,7 @@ import { PdfPermissions, SecurityAction } from '../types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 const PERMISSION_LABELS: { key: keyof PdfPermissions; label: string }[] = [
     { key: 'printing', label: 'Allow printing' },
@@ -33,6 +34,7 @@ export function ProtectUnlockForm() {
     const [file, setFile] = useState<File | null>(null);
     const [action, setAction] = useState<SecurityAction>('protect');
     const [isProcessing, setIsProcessing] = useState(false);
+    useLeaveGuard(isProcessing);
     const [result, setResult] = useState<{ url: string; name: string } | null>(null);
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);

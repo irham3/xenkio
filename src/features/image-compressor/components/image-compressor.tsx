@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
+import { useLeaveGuard } from "@/lib/leave-guard"
 
 interface CompressedImage {
   id: string
@@ -25,6 +26,7 @@ export function ImageCompressor() {
   const [quality, setQuality] = useState(0.8)
   const [maxWidth, setMaxWidth] = useState(1920)
   const [isCompressingAll, setIsCompressingAll] = useState(false)
+  useLeaveGuard(isCompressingAll)
 
   const imagesRef = useRef(images)
   useEffect(() => {
@@ -120,7 +122,7 @@ export function ImageCompressor() {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    URL.revokeObjectURL(url)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   const downloadAllZip = async () => {
@@ -147,7 +149,7 @@ export function ImageCompressor() {
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
       console.error("ZIP failed:", error)
       toast.error("Could not create the ZIP file")

@@ -34,6 +34,9 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
     const [tolerance, setTolerance] = useState([15])
     const [connected, setConnected] = useState(true)
     const originalPixelsRef = useRef<ImageData | null>(null)
+    const seedRef = useRef<{ x: number, y: number } | null>(null)
+    const [selection, setSelection] = useState<Uint8Array | null>(null)
+    const overlayRef = useRef<HTMLCanvasElement>(null)
 
     // Background Tools
     const [bgType, setBgType] = useState<BackgroundType>('transparent')
@@ -86,6 +89,8 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
             canvas.height = imgResult.naturalHeight
             setCanvasDims({ width: imgResult.naturalWidth, height: imgResult.naturalHeight })
             originalPixelsRef.current = null
+            seedRef.current = null
+            setSelection(null)
 
             ctx.drawImage(imgResult, 0, 0)
             setOriginalImage(imgOriginal)
@@ -107,6 +112,24 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
             }
         })
     }, [originalUrl, resultUrl])
+
+    // Paint the selection over the photo so it can be adjusted before it is applied.
+    useEffect(() => {
+        const overlay = overlayRef.current
+        const ctx = overlay?.getContext('2d')
+        if (!overlay || !ctx) return
+        ctx.clearRect(0, 0, overlay.width, overlay.height)
+        if (!selection) return
+        const paint = ctx.createImageData(overlay.width, overlay.height)
+        for (let i = 0; i < selection.length; i++) {
+            if (!selection[i]) continue
+            paint.data[i * 4] = 249
+            paint.data[i * 4 + 1] = 115
+            paint.data[i * 4 + 2] = 22
+            paint.data[i * 4 + 3] = selection[i] === 255 ? 150 : 75
+        }
+        ctx.putImageData(paint, 0, 0)
+    }, [selection, canvasDims])
 
     // Load Background Image if selected
     useEffect(() => {
@@ -229,46 +252,65 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
         ctx.restore()
     }
 
-    // One click selects the pixels of a similar colour in the original photo, then erases or restores them.
-    const applySmartSelect = (e: React.MouseEvent | React.TouchEvent) => {
+    const getOriginalPixels = () => {
         const canvas = canvasRef.current
-        const ctx = canvas?.getContext('2d', { willReadFrequently: true })
-        if (!canvas || !ctx || !originalImage) return
-        const { width, height } = canvas
-
+        if (!canvas || !originalImage) return null
         if (!originalPixelsRef.current) {
             const scratch = document.createElement('canvas')
-            scratch.width = width
-            scratch.height = height
+            scratch.width = canvas.width
+            scratch.height = canvas.height
             const scratchCtx = scratch.getContext('2d', { willReadFrequently: true })
-            if (!scratchCtx) return
-            scratchCtx.drawImage(originalImage, 0, 0, width, height)
-            originalPixelsRef.current = scratchCtx.getImageData(0, 0, width, height)
+            if (!scratchCtx) return null
+            scratchCtx.drawImage(originalImage, 0, 0, canvas.width, canvas.height)
+            originalPixelsRef.current = scratchCtx.getImageData(0, 0, canvas.width, canvas.height)
         }
-        const source = originalPixelsRef.current
+        return originalPixelsRef.current
+    }
 
-        const { x, y } = getCanvasPoint(e)
-        const mask = selectSimilar(source.data, width, height, x, y, tolerance[0], connected)
+    // A click picks the spot; the range and the touching switch then reshape the selection before it is applied.
+    const updateSelection = (point: { x: number, y: number }, range: number, touching: boolean) => {
+        const source = getOriginalPixels()
+        if (!source) return
+        seedRef.current = point
+        setSelection(selectSimilar(source.data, source.width, source.height, point.x, point.y, range, touching))
+    }
+
+    const refreshSelection = (range: number, touching: boolean) => {
+        if (seedRef.current) updateSelection(seedRef.current, range, touching)
+    }
+
+    const clearSelection = () => {
+        seedRef.current = null
+        setSelection(null)
+    }
+
+    // Erases or restores the selected area, depending on the mode.
+    const applySelection = () => {
+        const canvas = canvasRef.current
+        const ctx = canvas?.getContext('2d', { willReadFrequently: true })
+        const source = getOriginalPixels()
+        if (!canvas || !ctx || !source || !selection) return
 
         // The original's colours with the selection as opacity: erasing cuts it out, restoring paints it back.
-        const layer = new ImageData(new Uint8ClampedArray(source.data), width, height)
-        for (let i = 0; i < mask.length; i++) layer.data[i * 4 + 3] = Math.min(mask[i], source.data[i * 4 + 3])
+        const layer = new ImageData(new Uint8ClampedArray(source.data), source.width, source.height)
+        for (let i = 0; i < selection.length; i++) layer.data[i * 4 + 3] = Math.min(selection[i], source.data[i * 4 + 3])
         const layerCanvas = document.createElement('canvas')
-        layerCanvas.width = width
-        layerCanvas.height = height
+        layerCanvas.width = source.width
+        layerCanvas.height = source.height
         layerCanvas.getContext('2d')?.putImageData(layer, 0, 0)
 
         ctx.save()
         ctx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over'
         ctx.drawImage(layerCanvas, 0, 0)
         ctx.restore()
+        clearSelection()
         pushHistory()
     }
 
     const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
         if (activeTab !== 'manual') return
         if (tool === 'smart') {
-            applySmartSelect(e)
+            updateSelection(getCanvasPoint(e), tolerance[0], connected)
             return
         }
         setIsDrawing(true)
@@ -507,6 +549,14 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                 imageRendering: 'auto'
                             }}
                         />
+
+                        {/* 3. Selection preview, drawn on top and never part of the saved image */}
+                        <canvas
+                            ref={overlayRef}
+                            width={canvasDims?.width ?? 300}
+                            height={canvasDims?.height ?? 150}
+                            className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+                        />
                     </div>
                 </div>
             </div>
@@ -515,7 +565,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
             <div className="h-auto shrink-0 bg-black/80 border-t border-white/10 flex flex-col relative z-40">
 
                 {/* Main Controls Row */}
-                <div className="flex flex-wrap items-center justify-center gap-4 p-4 sm:gap-8">
+                <div className={cn("flex flex-wrap items-center justify-center gap-4 p-4 sm:gap-8", activeTab === 'manual' && tool === 'smart' && "sm:pl-36")}>
                     {/* Scale Info */}
                     <div className="flex items-center sm:absolute sm:left-4 sm:bottom-4 gap-2 bg-white/10 rounded-full px-3 py-1">
                         <Button size="icon" variant="ghost" className="h-6 w-6 text-white/80 hover:text-white rounded-full" onClick={handleZoomOut}>
@@ -556,7 +606,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                     size="sm"
                                     variant="ghost"
                                     className={cn("h-9 px-4 gap-2 hover:bg-white/20 hover:text-white", tool === 'brush' ? "bg-white/20 text-white shadow-sm" : "text-white/70")}
-                                    onClick={() => setTool('brush')}
+                                    onClick={() => { setTool('brush'); clearSelection() }}
                                 >
                                     <Cursor weight="duotone" className="w-4 h-4" />
                                     Brush
@@ -594,7 +644,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                         <span className="text-xs text-white/80">Range</span>
                                         <Slider
                                             value={tolerance}
-                                            onValueChange={setTolerance}
+                                            onValueChange={(value) => { setTolerance(value); refreshSelection(value[0], connected) }}
                                             min={1}
                                             max={80}
                                             step={1}
@@ -605,9 +655,27 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                                         </div>
                                     </div>
                                     <label className="flex items-center gap-2 text-xs text-white/80">
-                                        <Switch checked={connected} onCheckedChange={setConnected} />
+                                        <Switch checked={connected} onCheckedChange={(value) => { setConnected(value); refreshSelection(tolerance[0], value) }} />
                                         Touching area only
                                     </label>
+                                    <Button
+                                        size="sm"
+                                        className="h-9 gap-2 bg-primary hover:bg-primary-700 text-white border-0"
+                                        onClick={applySelection}
+                                        disabled={!selection}
+                                    >
+                                        {mode === 'erase' ? 'Erase selection' : 'Restore selection'}
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        className="h-9 text-white/80 hover:bg-white/20 hover:text-white"
+                                        onClick={clearSelection}
+                                        disabled={!selection}
+                                    >
+                                        Clear
+                                    </Button>
+                                    {!selection && <span className="text-xs text-white/60">Click the image to select an area</span>}
                                 </div>
                             )}
                         </>

@@ -7,12 +7,44 @@ interface ItemBase {
     box: PlacedBox;
 }
 
+export type FontFamily = 'sans' | 'serif' | 'mono';
+
+/** The area of the page an edit hides, in view-space points. */
+export interface Cover {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    fill: string;
+}
+
 export interface TextItem extends ItemBase {
     kind: 'text';
     text: string;
     /** PDF points. */
     size: number;
     color: string;
+    family: FontFamily;
+    bold: boolean;
+    italic: boolean;
+    /** Set when this replaces text that was already on the page; removing the item brings the original back. */
+    cover?: Cover;
+    /** Which run of the page this replaces, so it is not offered for editing twice. */
+    source?: string;
+}
+
+/** A line of text already on the page, found by pdf.js. All numbers are view-space points. */
+export interface TextRun {
+    id: string;
+    text: string;
+    /** Left edge and baseline. */
+    x: number;
+    baseline: number;
+    width: number;
+    size: number;
+    family: FontFamily;
+    bold: boolean;
+    italic: boolean;
 }
 
 export interface ShapeItem extends ItemBase {

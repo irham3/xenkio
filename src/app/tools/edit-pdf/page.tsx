@@ -28,8 +28,9 @@ export default function EditPdfPage() {
             <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-10 [&>*]:max-w-2xl">
                 <h2 className="text-xl font-semibold tracking-tight text-ink">What it can and cannot change</h2>
                 <p className="text-sm leading-relaxed text-gray-600">
-                    You add new text, images and shapes on top of a page. The text already in the PDF stays as it is, and
-                    so does text inside a scanned image.
+                    You can add new text, images and shapes on top of a page, and change a line of text that is already
+                    there. A changed line is drawn over the old one, so the old text stays in the file. Text inside a
+                    scanned image cannot be changed.
                 </p>
                 <p className="text-sm leading-relaxed text-gray-600">
                     A box placed over something hides it from view only. Do not use it to remove private details.

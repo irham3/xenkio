@@ -1,16 +1,19 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
 import { boxAt, downloadPdf, keepOnPage, usePdfFile, type PageInfo } from '@/features/sign-pdf/placement';
 import { imageFileToSignature } from '@/features/sign-pdf/lib/signature-image';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { SHAPE_PRESETS, type EditItem, type ShapePreset, type TextItem } from '../types';
+import { SHAPE_PRESETS, type EditItem, type ShapePreset, type TextItem, type TextRun } from '../types';
 import { exportEdited } from '../lib/export';
-import { MAX_SIZE, MIN_SIZE, measureText } from '../lib/text';
+import { MAX_SIZE, MIN_SIZE, measureText, BASELINE } from '../lib/text';
+import { extractRuns } from '../lib/runs';
+import { sampleColors } from '../lib/sample';
 
 const DEFAULT_TEXT = 'Text';
 const DEFAULT_SIZE = 14;
 const IMAGE_WIDTH = 160;
+const PLAIN = { family: 'sans', bold: false, italic: false } as const;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
@@ -21,9 +24,32 @@ export function useEditPdf() {
     const [order, setOrder] = useState<number[]>([]);
     const [pageIndex, setPageIndex] = useState(0);
     const [isSaving, setIsSaving] = useState(false);
+    const [textMode, setTextMode] = useState(false);
+    const [runs, setRuns] = useState<Record<number, TextRun[]>>({});
     useLeaveGuard(isSaving);
 
+    // Text is read once per page, the first time the page is open in text mode.
+    useEffect(() => {
+        if (!pdf || !textMode || runs[pageIndex]) return;
+        let cancelled = false;
+        pdf.doc
+            .getPage(pageIndex + 1)
+            .then((page) => extractRuns(page, pageIndex))
+            .then((found) => {
+                if (!cancelled) setRuns((all) => ({ ...all, [pageIndex]: found }));
+            })
+            .catch((cause: unknown) => {
+                console.error(cause);
+                if (!cancelled) toast.error('The text on this page could not be read.');
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [pdf, textMode, pageIndex, runs]);
+
     const clear = useCallback(() => {
+        setRuns({});
+        setTextMode(false);
         setItems([]);
         setSelectedId(null);
         setOrder([]);
@@ -65,7 +91,8 @@ export function useEditPdf() {
             text: DEFAULT_TEXT,
             size: DEFAULT_SIZE,
             color: '#000000',
-            box: centre(pdf.pages[pageIndex], measureText(DEFAULT_TEXT, DEFAULT_SIZE)),
+            ...PLAIN,
+            box: centre(pdf.pages[pageIndex], measureText(DEFAULT_TEXT, DEFAULT_SIZE, PLAIN)),
         });
     }, [pdf, pageIndex, add, centre]);
 
@@ -106,16 +133,44 @@ export function useEditPdf() {
 
     /** Changing the text or size re-measures the box, keeping its top-left corner on the page. */
     const updateText = useCallback(
-        (item: TextItem, patch: Partial<Pick<TextItem, 'text' | 'size' | 'color'>>) => {
+        (item: TextItem, patch: Partial<Pick<TextItem, 'text' | 'size' | 'color' | 'family' | 'bold' | 'italic'>>) => {
             if (!pdf) return;
             const next = { ...item, ...patch, size: clamp(patch.size ?? item.size, MIN_SIZE, MAX_SIZE) };
-            const { width, height } = measureText(next.text, next.size);
+            const { width, height } = measureText(next.text, next.size, next);
             updateItem(item.id, {
                 ...next,
                 box: keepOnPage(pdf.pages[item.pageIndex], { ...item.box, width, height }),
             });
         },
         [pdf, updateItem],
+    );
+
+    /** Hides a line of the page and puts the same text in its place, ready to change. */
+    const editRun = useCallback(
+        (run: TextRun) => {
+            if (!pdf) return;
+            const page = pdf.pages[pageIndex];
+            const area = { x: run.x, y: run.baseline - run.size * 0.82, width: run.width, height: run.size * 1.05 };
+            const canvas = document.querySelector<HTMLCanvasElement>(`canvas[aria-label="Page ${pageIndex + 1}"]`);
+            const { background, ink } = canvas
+                ? sampleColors(canvas, page, area)
+                : { background: '#ffffff', ink: '#000000' };
+            const style = { family: run.family, bold: run.bold, italic: run.italic };
+            const { width, height } = measureText(run.text, run.size, style);
+            add({
+                id: uuidv4(),
+                kind: 'text',
+                pageIndex,
+                text: run.text,
+                size: run.size,
+                color: ink,
+                ...style,
+                cover: { ...area, fill: background },
+                source: run.id,
+                box: { x: run.x, y: run.baseline - BASELINE * run.size, width, height, rotation: 0 },
+            });
+        },
+        [pdf, pageIndex, add],
     );
 
     const removeItem = useCallback((id: string) => {
@@ -168,6 +223,10 @@ export function useEditPdf() {
         selectedId,
         pageOrder,
         pageIndex,
+        textMode,
+        runs: runs[pageIndex],
+        setTextMode,
+        editRun,
         openFile,
         reset,
         addText,

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { BoxOverlay, PageStage, keepOnPage, type LoadedPdf, type PlacedBox } from '@/features/sign-pdf/placement';
-import type { EditItem, TextItem } from '../types';
-import { FONT_STACK, LINE_HEIGHT, MAX_SIZE, MIN_SIZE } from '../lib/text';
+import type { EditItem, TextItem, TextRun } from '../types';
+import { FONT_STACKS, LINE_HEIGHT, MAX_SIZE, MIN_SIZE } from '../lib/text';
 
 const MIN_BOX = { width: 8, height: 8 };
 
@@ -11,6 +11,10 @@ interface PdfViewerProps {
     order: number[];
     items: EditItem[];
     selectedId: string | null;
+    /** Lines already on this page; shown as buttons while text mode is on. */
+    runs?: TextRun[];
+    textMode: boolean;
+    onEditRun: (run: TextRun) => void;
     onPageChange: (index: number) => void;
     onUpdate: (id: string, patch: Partial<EditItem>) => void;
     onUpdateText: (item: TextItem, patch: Partial<Pick<TextItem, 'size'>>) => void;
@@ -26,6 +30,9 @@ export function PdfViewer({
     order,
     items,
     selectedId,
+    runs,
+    textMode,
+    onEditRun,
     onPageChange,
     onUpdate,
     onUpdateText,
@@ -33,6 +40,7 @@ export function PdfViewer({
     onSelect,
 }: PdfViewerProps) {
     const page = pdf.pages[pageIndex];
+    const onPage = items.filter((item) => item.pageIndex === pageIndex);
 
     /** Dragging moves a box; resizing a text box changes its font size instead of stretching it. */
     const change = (item: EditItem, box: PlacedBox) => {
@@ -57,9 +65,41 @@ export function PdfViewer({
                     if (e.target === e.currentTarget) onSelect(null);
                 }}
             >
-                {items
-                    .filter((item) => item.pageIndex === pageIndex)
-                    .map((item) => (
+                {onPage.map((item) =>
+                    item.kind === 'text' && item.cover ? (
+                        <div
+                            key={`cover-${item.id}`}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute"
+                            style={{
+                                left: `${(item.cover.x / page.width) * 100}%`,
+                                top: `${(item.cover.y / page.height) * 100}%`,
+                                width: `${(item.cover.width / page.width) * 100}%`,
+                                height: `${(item.cover.height / page.height) * 100}%`,
+                                backgroundColor: item.cover.fill,
+                            }}
+                        />
+                    ) : null,
+                )}
+                {textMode &&
+                    runs
+                        ?.filter((run) => !items.some((item) => item.kind === 'text' && item.source === run.id))
+                        .map((run) => (
+                            <button
+                                key={run.id}
+                                type="button"
+                                aria-label={`Edit text: ${run.text}`}
+                                className="absolute cursor-text rounded-sm outline-1 outline-primary/40 hover:bg-primary/10 hover:outline focus-visible:outline-2"
+                                style={{
+                                    left: `${(run.x / page.width) * 100}%`,
+                                    top: `${((run.baseline - run.size * 0.82) / page.height) * 100}%`,
+                                    width: `${(run.width / page.width) * 100}%`,
+                                    height: `${((run.size * 1.05) / page.height) * 100}%`,
+                                }}
+                                onClick={() => onEditRun(run)}
+                            />
+                        ))}
+                {onPage.map((item) => (
                         <BoxOverlay
                             key={item.id}
                             page={page}
@@ -78,7 +118,9 @@ export function PdfViewer({
                                     className="pointer-events-none h-full w-full whitespace-pre"
                                     style={{
                                         color: item.color,
-                                        fontFamily: FONT_STACK,
+                                        fontFamily: FONT_STACKS[item.family],
+                                        fontWeight: item.bold ? 700 : 400,
+                                        fontStyle: item.italic ? 'italic' : 'normal',
                                         fontSize: `${(item.size / page.width) * 100}cqw`,
                                         lineHeight: LINE_HEIGHT,
                                     }}
@@ -104,7 +146,7 @@ export function PdfViewer({
                                 />
                             )}
                         </BoxOverlay>
-                    ))}
+                ))}
             </div>
         </PageStage>
     );

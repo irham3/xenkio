@@ -13,6 +13,9 @@ import {
     Square,
     HighlighterCircle,
     WarningCircle,
+    CursorText,
+    TextB,
+    TextItalic,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,8 +24,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { useEditPdf } from '../hooks/use-edit-pdf';
 import { PdfViewer } from './pdf-viewer';
-import { SHAPE_PRESETS, TEXT_COLORS, type ShapePreset } from '../types';
+import { SHAPE_PRESETS, TEXT_COLORS, type FontFamily, type ShapePreset } from '../types';
 import { MAX_SIZE, MIN_SIZE } from '../lib/text';
+
+const FAMILIES: { value: FontFamily; label: string }[] = [
+    { value: 'sans', label: 'Sans' },
+    { value: 'serif', label: 'Serif' },
+    { value: 'mono', label: 'Mono' },
+];
 
 const SHAPE_ICONS: Record<ShapePreset, typeof Square> = {
     highlight: HighlighterCircle,
@@ -86,6 +95,9 @@ export function EditPdfTool() {
                     order={pageOrder}
                     items={items}
                     selectedId={selectedId}
+                    runs={editor.runs}
+                    textMode={editor.textMode}
+                    onEditRun={editor.editRun}
                     onPageChange={editor.setPageIndex}
                     onUpdate={editor.updateItem}
                     onUpdateText={editor.updateText}
@@ -105,6 +117,26 @@ export function EditPdfTool() {
                         Reset
                     </Button>
                 </div>
+
+                <section className="space-y-2">
+                    <Button
+                        type="button"
+                        variant={editor.textMode ? 'default' : 'outline'}
+                        className="w-full"
+                        aria-pressed={editor.textMode}
+                        onClick={() => editor.setTextMode(!editor.textMode)}
+                    >
+                        <CursorText className="mr-2 h-4 w-4" weight="duotone" />
+                        {editor.textMode ? 'Click a line to edit it' : 'Edit existing text'}
+                    </Button>
+                    {editor.textMode && (
+                        <p className="text-xs leading-relaxed text-gray-600">
+                            The changed line is drawn over the old one, so the old text stays in the file and can still be
+                            found by search. Font and colour are matched by eye, and lines that are rotated cannot be
+                            edited.
+                        </p>
+                    )}
+                </section>
 
                 <section className="space-y-3">
                     <h3 className="text-sm font-medium text-gray-700">Add to page {pageOrder.indexOf(pageIndex) + 1}</h3>
@@ -172,7 +204,48 @@ export function EditPdfTool() {
                                 }}
                             />
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            {FAMILIES.map(({ value, label }) => (
+                                <Button
+                                    key={value}
+                                    type="button"
+                                    size="sm"
+                                    variant={selected.family === value ? 'default' : 'outline'}
+                                    aria-pressed={selected.family === value}
+                                    onClick={() => editor.updateText(selected, { family: value })}
+                                >
+                                    {label}
+                                </Button>
+                            ))}
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant={selected.bold ? 'default' : 'outline'}
+                                aria-label="Bold"
+                                aria-pressed={selected.bold}
+                                onClick={() => editor.updateText(selected, { bold: !selected.bold })}
+                            >
+                                <TextB className="h-4 w-4" weight="duotone" />
+                            </Button>
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant={selected.italic ? 'default' : 'outline'}
+                                aria-label="Italic"
+                                aria-pressed={selected.italic}
+                                onClick={() => editor.updateText(selected, { italic: !selected.italic })}
+                            >
+                                <TextItalic className="h-4 w-4" weight="duotone" />
+                            </Button>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <input
+                                type="color"
+                                aria-label="Custom text color"
+                                value={selected.color}
+                                onChange={(e) => editor.updateText(selected, { color: e.target.value })}
+                                className="size-11 cursor-pointer rounded-full border-0 bg-transparent p-0"
+                            />
                             {TEXT_COLORS.map((value) => (
                                 <button
                                     key={value}

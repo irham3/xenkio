@@ -1,0 +1,42 @@
+import type { PlacedBox } from '@/features/sign-pdf/placement';
+
+interface ItemBase {
+    id: string;
+    /** Index in the original file, so reordering pages never moves an edit. */
+    pageIndex: number;
+    box: PlacedBox;
+}
+
+export interface TextItem extends ItemBase {
+    kind: 'text';
+    text: string;
+    /** PDF points. */
+    size: number;
+    color: string;
+}
+
+export interface ShapeItem extends ItemBase {
+    kind: 'shape';
+    fill: string;
+    /** Multiply keeps the text under a highlight readable. */
+    multiply: boolean;
+}
+
+export interface ImageItem extends ItemBase {
+    kind: 'image';
+    dataUrl: string;
+    imageWidth: number;
+    imageHeight: number;
+}
+
+export type EditItem = TextItem | ShapeItem | ImageItem;
+
+export const SHAPE_PRESETS = {
+    highlight: { label: 'Highlight', fill: '#fde047', multiply: true, width: 160, height: 16 },
+    cover: { label: 'White box', fill: '#ffffff', multiply: false, width: 120, height: 24 },
+    black: { label: 'Black box', fill: '#000000', multiply: false, width: 120, height: 24 },
+} as const;
+
+export type ShapePreset = keyof typeof SHAPE_PRESETS;
+
+export const TEXT_COLORS = ['#000000', '#1d4ed8', '#dc2626', '#15803d'] as const;

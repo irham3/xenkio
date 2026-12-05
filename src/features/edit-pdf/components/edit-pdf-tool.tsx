@@ -2,8 +2,10 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
 import {
+    ArrowClockwise,
     ArrowDown,
     ArrowUp,
+    PencilSimpleLine,
     DownloadSimple,
     Image as ImageIcon,
     Plus,
@@ -24,7 +26,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { useEditPdf } from '../hooks/use-edit-pdf';
 import { PdfViewer } from './pdf-viewer';
-import { SHAPE_PRESETS, TEXT_COLORS, type FontFamily, type ShapePreset } from '../types';
+import { PEN_WIDTHS, SHAPE_PRESETS, TEXT_COLORS, type FontFamily, type ShapePreset } from '../types';
 import { MAX_SIZE, MIN_SIZE } from '../lib/text';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
 
@@ -94,11 +96,18 @@ export function EditPdfTool() {
                 <PdfViewer
                     pdf={pdf}
                     pageIndex={pageIndex}
+                    page={editor.pages[pageIndex]}
+                    rotation={editor.rotations[pageIndex] ?? 0}
                     order={pageOrder}
                     items={items}
                     selectedId={selectedId}
                     runs={editor.runs}
                     textMode={editor.textMode}
+                    pen={
+                        editor.drawMode
+                            ? { color: editor.penColor, width: editor.penWidth, onStroke: editor.addInk }
+                            : undefined
+                    }
                     onEditRun={editor.editRun}
                     onPageChange={editor.setPageIndex}
                     onUpdate={editor.updateItem}
@@ -126,7 +135,10 @@ export function EditPdfTool() {
                         variant={editor.textMode ? 'default' : 'outline'}
                         className="w-full"
                         aria-pressed={editor.textMode}
-                        onClick={() => editor.setTextMode(!editor.textMode)}
+                        onClick={() => {
+                            editor.setTextMode(!editor.textMode);
+                            editor.setDrawMode(false);
+                        }}
                     >
                         <CursorText className="mr-2 h-4 w-4" weight="duotone" />
                         {editor.textMode ? 'Click a line to edit it' : 'Edit existing text'}
@@ -171,6 +183,68 @@ export function EditPdfTool() {
                                           : 'Find text in pictures'}
                                 </Button>
                             </div>
+                        </div>
+                    )}
+                </section>
+
+                <section className="space-y-3">
+                    <Button
+                        type="button"
+                        variant={editor.drawMode ? 'default' : 'outline'}
+                        className="w-full"
+                        aria-pressed={editor.drawMode}
+                        onClick={() => {
+                            editor.setDrawMode(!editor.drawMode);
+                            editor.setTextMode(false);
+                        }}
+                    >
+                        <PencilSimpleLine className="mr-2 h-4 w-4" weight="duotone" />
+                        {editor.drawMode ? 'Drag on the page to draw' : 'Draw'}
+                    </Button>
+                    {editor.drawMode && (
+                        <div className="space-y-2">
+                            <div className="flex flex-wrap gap-2">
+                                {PEN_WIDTHS.map(({ label, value }) => (
+                                    <Button
+                                        key={label}
+                                        type="button"
+                                        size="sm"
+                                        variant={editor.penWidth === value ? 'default' : 'outline'}
+                                        aria-pressed={editor.penWidth === value}
+                                        onClick={() => editor.setPenWidth(value)}
+                                    >
+                                        {label}
+                                    </Button>
+                                ))}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                    type="color"
+                                    aria-label="Custom pen color"
+                                    value={editor.penColor}
+                                    onChange={(e) => editor.setPenColor(e.target.value)}
+                                    className="size-11 cursor-pointer rounded-full border-0 bg-transparent p-0"
+                                />
+                                {TEXT_COLORS.map((value) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        aria-label={`Pen color ${value}`}
+                                        aria-pressed={editor.penColor === value}
+                                        onClick={() => editor.setPenColor(value)}
+                                        className={cn(
+                                            'size-11 rounded-full border-2 border-white transition-shadow',
+                                            editor.penColor === value
+                                                ? 'ring-2 ring-primary ring-offset-1'
+                                                : 'ring-1 ring-gray-300',
+                                        )}
+                                        style={{ backgroundColor: value }}
+                                    />
+                                ))}
+                            </div>
+                            <p className="text-xs leading-relaxed text-gray-600">
+                                Each stroke becomes its own item. Turn Draw off to move, resize or delete it.
+                            </p>
                         </div>
                     )}
                 </section>
@@ -331,7 +405,19 @@ export function EditPdfTool() {
                                     {source !== position && (
                                         <span className="ml-2 text-xs text-gray-600">was {source + 1}</span>
                                     )}
+                                    {(editor.rotations[source] ?? 0) > 0 && (
+                                        <span className="ml-2 text-xs text-gray-600">{editor.rotations[source]}°</span>
+                                    )}
                                 </button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-11"
+                                    aria-label={`Rotate page ${position + 1} clockwise`}
+                                    onClick={() => editor.rotatePage(source)}
+                                >
+                                    <ArrowClockwise className="h-4 w-4" weight="duotone" />
+                                </Button>
                                 <Button
                                     variant="ghost"
                                     size="icon"

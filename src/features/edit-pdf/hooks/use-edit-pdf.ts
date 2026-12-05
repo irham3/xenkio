@@ -4,7 +4,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { boxAt, downloadPdf, keepOnPage, usePdfFile, type PageInfo } from '@/features/sign-pdf/placement';
 import { imageFileToSignature } from '@/features/sign-pdf/lib/signature-image';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { SHAPE_PRESETS, type EditItem, type ShapePreset, type TextItem, type TextRun } from '../types';
+import { PEN_WIDTHS, SHAPE_PRESETS, type EditItem, type ShapePreset, type TextItem, type TextRun } from '../types';
+import { rotateItem, rotatedInfo } from '../lib/rotate';
 import { exportEdited } from '../lib/export';
 import { MAX_SIZE, MIN_SIZE, measureText, BASELINE } from '../lib/text';
 import { extractRuns, runArea } from '../lib/runs';
@@ -29,6 +30,11 @@ export function useEditPdf() {
     const [runs, setRuns] = useState<Record<number, TextRun[]>>({});
     const [isScanning, setIsScanning] = useState(false);
     const [scanned, setScanned] = useState<number[]>([]);
+    /** Extra clockwise degrees per original page. */
+    const [rotations, setRotations] = useState<Record<number, number>>({});
+    const [drawMode, setDrawMode] = useState(false);
+    const [penColor, setPenColor] = useState('#000000');
+    const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS[1].value);
     useLeaveGuard(isSaving || isScanning);
 
     // Text is read once per page, the first time the page is open in text mode.
@@ -37,7 +43,7 @@ export function useEditPdf() {
         let cancelled = false;
         pdf.doc
             .getPage(pageIndex + 1)
-            .then((page) => extractRuns(page, pageIndex))
+            .then((page) => extractRuns(page, pageIndex, rotations[pageIndex] ?? 0))
             .then((found) => {
                 if (!cancelled) setRuns((all) => ({ ...all, [pageIndex]: found }));
             })
@@ -48,12 +54,14 @@ export function useEditPdf() {
         return () => {
             cancelled = true;
         };
-    }, [pdf, textMode, pageIndex, runs]);
+    }, [pdf, textMode, pageIndex, runs, rotations]);
 
     const clear = useCallback(() => {
         setRuns({});
         setScanned([]);
+        setRotations({});
         setTextMode(false);
+        setDrawMode(false);
         setItems([]);
         setSelectedId(null);
         setOrder([]);
@@ -65,6 +73,12 @@ export function useEditPdf() {
     const pageOrder = useMemo(
         () => (pdf && order.length > 0 ? order : (pdf?.pages.map((_, i) => i) ?? [])),
         [pdf, order],
+    );
+
+    /** The pages as shown, with any turns applied. */
+    const pages = useMemo(
+        () => pdf?.pages.map((info, i) => rotatedInfo(info, rotations[i] ?? 0)) ?? [],
+        [pdf, rotations],
     );
 
     const reset = useCallback(() => {
@@ -96,9 +110,9 @@ export function useEditPdf() {
             size: DEFAULT_SIZE,
             color: '#000000',
             ...PLAIN,
-            box: centre(pdf.pages[pageIndex], measureText(DEFAULT_TEXT, DEFAULT_SIZE, PLAIN)),
+            box: centre(pages[pageIndex], measureText(DEFAULT_TEXT, DEFAULT_SIZE, PLAIN)),
         });
-    }, [pdf, pageIndex, add, centre]);
+    }, [pdf, pages, pageIndex, add, centre]);
 
     const addShape = useCallback(
         (preset: ShapePreset) => {
@@ -110,10 +124,10 @@ export function useEditPdf() {
                 pageIndex,
                 fill,
                 multiply,
-                box: centre(pdf.pages[pageIndex], { width, height }),
+                box: centre(pages[pageIndex], { width, height }),
             });
         },
-        [pdf, pageIndex, add, centre],
+        [pdf, pages, pageIndex, add, centre],
     );
 
     const addImage = useCallback(
@@ -128,14 +142,14 @@ export function useEditPdf() {
                     kind: 'image',
                     pageIndex,
                     ...image,
-                    box: centre(pdf.pages[pageIndex], { width: IMAGE_WIDTH, height: IMAGE_WIDTH / aspect }),
+                    box: centre(pages[pageIndex], { width: IMAGE_WIDTH, height: IMAGE_WIDTH / aspect }),
                 });
             } catch (cause) {
                 console.error(cause);
                 toast.error('This image could not be read.');
             }
         },
-        [pdf, pageIndex, add, centre],
+        [pdf, pages, pageIndex, add, centre],
     );
 
     const updateItem = useCallback((id: string, patch: Partial<EditItem>) => {
@@ -150,10 +164,10 @@ export function useEditPdf() {
             const { width, height } = measureText(next.text, next.size, next);
             updateItem(item.id, {
                 ...next,
-                box: keepOnPage(pdf.pages[item.pageIndex], { ...item.box, width, height }),
+                box: keepOnPage(pages[item.pageIndex], { ...item.box, width, height }),
             });
         },
-        [pdf, updateItem],
+        [pdf, pages, updateItem],
     );
 
     /** Reads the current page as a picture to find text that is part of an image. */
@@ -163,7 +177,13 @@ export function useEditPdf() {
             setIsScanning(true);
             try {
                 const page = await pdf.doc.getPage(pageIndex + 1);
-                const found = await extractImageRuns(page, pageIndex, languages, runs[pageIndex]);
+                const found = await extractImageRuns(
+                    page,
+                    pageIndex,
+                    languages,
+                    runs[pageIndex],
+                    rotations[pageIndex] ?? 0,
+                );
                 setRuns((all) => ({ ...all, [pageIndex]: [...(all[pageIndex] ?? []), ...found] }));
                 setScanned((done) => [...done, pageIndex]);
                 if (found.length === 0) toast.info('No more text was found on this page.');
@@ -174,14 +194,14 @@ export function useEditPdf() {
                 setIsScanning(false);
             }
         },
-        [pdf, pageIndex, runs],
+        [pdf, pageIndex, runs, rotations],
     );
 
     /** Hides a line of the page and puts the same text in its place, ready to change. */
     const editRun = useCallback(
         (run: TextRun) => {
             if (!pdf) return;
-            const page = pdf.pages[pageIndex];
+            const page = pages[pageIndex];
             const area = runArea(run);
             const canvas = document.querySelector<HTMLCanvasElement>(`canvas[aria-label="Page ${pageIndex + 1}"]`);
             const { background, ink } = canvas
@@ -202,7 +222,50 @@ export function useEditPdf() {
                 box: { x: run.x, y: run.baseline - BASELINE * run.size, width, height, rotation: 0 },
             });
         },
-        [pdf, pageIndex, add],
+        [pdf, pages, pageIndex, add],
+    );
+
+    /** Turns a page a quarter clockwise; its edits turn with it and its text lines are read again. */
+    const rotatePage = useCallback(
+        (source: number) => {
+            const height = pages[source].height;
+            setRotations((all) => ({ ...all, [source]: ((all[source] ?? 0) + 90) % 360 }));
+            setItems((all) => all.map((item) => (item.pageIndex === source ? rotateItem(item, height) : item)));
+            setRuns((all) => Object.fromEntries(Object.entries(all).filter(([key]) => Number(key) !== source)));
+            setScanned((done) => done.filter((index) => index !== source));
+            setSelectedId(null);
+        },
+        [pages],
+    );
+
+    /** Keeps a finished stroke as an item whose box wraps it, so it can be moved and resized. */
+    const addInk = useCallback(
+        (stroke: [number, number][]) => {
+            const xs = stroke.map(([x]) => x);
+            const ys = stroke.map(([, y]) => y);
+            const pad = penWidth / 2;
+            const left = Math.min(...xs) - pad;
+            const top = Math.min(...ys) - pad;
+            const width = Math.max(...xs) + pad - left;
+            const height = Math.max(...ys) + pad - top;
+            // A tap is two equal points, so the round cap still draws a dot.
+            const points = (stroke.length === 1 ? [stroke[0], stroke[0]] : stroke).map(([x, y]): [number, number] => [
+                x - left,
+                y - top,
+            ]);
+            add({
+                id: uuidv4(),
+                kind: 'ink',
+                pageIndex,
+                points,
+                width: penWidth,
+                color: penColor,
+                w0: width,
+                h0: height,
+                box: { x: left, y: top, width, height, rotation: 0 },
+            });
+        },
+        [pageIndex, penWidth, penColor, add],
     );
 
     const removeItem = useCallback((id: string) => {
@@ -237,14 +300,14 @@ export function useEditPdf() {
         if (!pdf) return;
         setIsSaving(true);
         try {
-            downloadPdf(await exportEdited(pdf, items, pageOrder), `edited_${pdf.file.name}`);
+            downloadPdf(await exportEdited(pdf, items, pageOrder, rotations), `edited_${pdf.file.name}`);
         } catch (cause) {
             console.error(cause);
             toast.error('Failed to save the PDF.');
         } finally {
             setIsSaving(false);
         }
-    }, [pdf, items, pageOrder]);
+    }, [pdf, items, pageOrder, rotations]);
 
     return {
         pdf,
@@ -257,6 +320,16 @@ export function useEditPdf() {
         pageIndex,
         textMode,
         runs: runs[pageIndex],
+        pages,
+        rotations,
+        drawMode,
+        penColor,
+        penWidth,
+        setDrawMode,
+        setPenColor,
+        setPenWidth,
+        rotatePage,
+        addInk,
         isScanning,
         scanned: scanned.includes(pageIndex),
         scanImages,

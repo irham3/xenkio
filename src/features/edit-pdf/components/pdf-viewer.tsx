@@ -9,6 +9,7 @@ import {
 } from '@/features/sign-pdf/placement';
 import type { EditItem, TextItem, TextRun } from '../types';
 import { runArea } from '../lib/runs';
+import { DrawLayer } from './draw-layer';
 import { FONT_STACKS, LINE_HEIGHT, MAX_SIZE, MIN_SIZE } from '../lib/text';
 
 const MIN_BOX = { width: 8, height: 8 };
@@ -16,12 +17,18 @@ const MIN_BOX = { width: 8, height: 8 };
 interface PdfViewerProps {
     pdf: LoadedPdf;
     pageIndex: number;
+    /** The page as displayed, with any turn applied. */
+    page: PageInfo;
+    /** Extra clockwise degrees on this page. */
+    rotation: number;
     order: number[];
     items: EditItem[];
     selectedId: string | null;
     /** Lines already on this page; shown as buttons while text mode is on. */
     runs?: TextRun[];
     textMode: boolean;
+    /** Present while the pen is on. */
+    pen?: { color: string; width: number; onStroke: (stroke: [number, number][]) => void };
     onEditRun: (run: TextRun) => void;
     onPageChange: (index: number) => void;
     onUpdate: (id: string, patch: Partial<EditItem>) => void;
@@ -37,16 +44,19 @@ const areaStyle = (page: PageInfo, a: { x: number; y: number; width: number; hei
     height: `${(a.height / page.height) * 100}%`,
 });
 
-const LABELS = { text: 'Text', shape: 'Shape', image: 'Image' } as const;
+const LABELS = { text: 'Text', shape: 'Shape', image: 'Image', ink: 'Drawing' } as const;
 
 export function PdfViewer({
     pdf,
     pageIndex,
+    page,
+    rotation,
     order,
     items,
     selectedId,
     runs,
     textMode,
+    pen,
     onEditRun,
     onPageChange,
     onUpdate,
@@ -54,7 +64,6 @@ export function PdfViewer({
     onRemove,
     onSelect,
 }: PdfViewerProps) {
-    const page = pdf.pages[pageIndex];
     const onPage = items.filter((item) => item.pageIndex === pageIndex);
 
     /** Dragging moves a box; resizing a text box changes its font size instead of stretching it. */
@@ -70,6 +79,8 @@ export function PdfViewer({
             pdf={pdf}
             pageIndex={pageIndex}
             order={order}
+            pageInfo={page}
+            rotation={rotation}
             onPageChange={onPageChange}
             onDeselect={() => onSelect(null)}
         >
@@ -149,6 +160,23 @@ export function PdfViewer({
                                 }}
                             />
                         )}
+                        {item.kind === 'ink' && (
+                            <svg
+                                viewBox={`0 0 ${item.w0} ${item.h0}`}
+                                preserveAspectRatio="none"
+                                aria-hidden="true"
+                                className="pointer-events-none h-full w-full overflow-visible"
+                            >
+                                <polyline
+                                    points={item.points.map((p) => p.join(',')).join(' ')}
+                                    fill="none"
+                                    stroke={item.color}
+                                    strokeWidth={item.width}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                        )}
                         {item.kind === 'image' && (
                             <Image
                                 src={item.dataUrl}
@@ -162,6 +190,7 @@ export function PdfViewer({
                         )}
                     </BoxOverlay>
                 ))}
+                {pen && <DrawLayer page={page} {...pen} />}
             </div>
         </PageStage>
     );

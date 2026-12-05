@@ -2,14 +2,16 @@ import {
     PDFDocument,
     StandardFonts,
     BlendMode,
+    LineCapStyle,
     degrees,
     rgb,
     type PDFFont,
     type PDFImage,
     type PDFPage,
 } from 'pdf-lib';
-import { boxToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
-import type { EditItem, FontFamily, TextItem } from '../types';
+import { boxToPdf, pointToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
+import type { EditItem, FontFamily, InkItem, TextItem } from '../types';
+import { rotatedInfo } from './rotate';
 import { BASELINE, LINE_HEIGHT, renderTextImage } from './text';
 
 function color(hex: string) {
@@ -50,24 +52,62 @@ function canEncode(font: PDFFont, text: string) {
     }
 }
 
+/** Turns a point given in a box's own frame (from its centre) into view space. */
+function inBox(box: TextItem['box'], dx: number, dy: number) {
+    const radians = (box.rotation * Math.PI) / 180;
+    return {
+        x: box.x + box.width / 2 + dx * Math.cos(radians) - dy * Math.sin(radians),
+        y: box.y + box.height / 2 + dx * Math.sin(radians) + dy * Math.cos(radians),
+    };
+}
+
 function drawText(page: PDFPage, info: PageInfo, font: PDFFont, item: TextItem) {
+    const { box, size } = item;
     item.text.split('\n').forEach((line, i) => {
         if (!line) return;
         // A box that ends on the baseline: its bottom-left corner is where the line starts.
+        const height = BASELINE * size;
+        const centre = inBox(box, 0, i * LINE_HEIGHT * size + height / 2 - box.height / 2);
         const { rotate, x, y } = boxToPdf(info, {
-            ...item.box,
-            y: item.box.y + i * LINE_HEIGHT * item.size,
-            height: BASELINE * item.size,
+            x: centre.x - box.width / 2,
+            y: centre.y - height / 2,
+            width: box.width,
+            height,
+            rotation: box.rotation,
         });
-        page.drawText(line, { x, y, size: item.size, font, color: color(item.color), rotate: degrees(rotate) });
+        page.drawText(line, { x, y, size, font, color: color(item.color), rotate: degrees(rotate) });
     });
+}
+
+/** A stroke is drawn as short round-capped segments, which keeps its shape at any scale. */
+function drawInk(page: PDFPage, info: PageInfo, item: InkItem) {
+    const { box, points } = item;
+    const toUser = ([px, py]: [number, number]) => {
+        const view = inBox(box, (px / item.w0 - 0.5) * box.width, (py / item.h0 - 0.5) * box.height);
+        return pointToPdf(info, view.x, view.y);
+    };
+    const thickness = item.width * (box.width / item.w0);
+    for (let i = 1; i < points.length; i++) {
+        page.drawLine({
+            start: toUser(points[i - 1]),
+            end: toUser(points[i]),
+            thickness,
+            color: color(item.color),
+            lineCap: LineCapStyle.Round,
+        });
+    }
 }
 
 /**
  * Draws every edit onto its original page, then drops and reorders pages in place so
  * form fields and the rest of the file survive. `order` lists the original page indexes to keep.
  */
-export async function exportEdited(pdf: LoadedPdf, items: EditItem[], order: number[]): Promise<Uint8Array> {
+export async function exportEdited(
+    pdf: LoadedPdf,
+    items: EditItem[],
+    order: number[],
+    rotations: Record<number, number>,
+): Promise<Uint8Array> {
     const output = await PDFDocument.load(await pdf.file.arrayBuffer());
     const pages = output.getPages();
     const fonts = new Map<StandardFonts, Promise<PDFFont>>();
@@ -84,18 +124,19 @@ export async function exportEdited(pdf: LoadedPdf, items: EditItem[], order: num
         return image;
     };
 
+    const infoOf = (index: number) => rotatedInfo(pdf.pages[index], rotations[index] ?? 0);
     const kept = items.filter((item) => order.includes(item.pageIndex));
 
     // Covers go first so they never hide anything added on top of them.
     for (const item of kept) {
         if (item.kind !== 'text' || !item.cover) continue;
-        const { rotate, ...rect } = boxToPdf(pdf.pages[item.pageIndex], { ...item.cover, rotation: 0 });
+        const { rotate, ...rect } = boxToPdf(infoOf(item.pageIndex), { ...item.cover, rotation: 0 });
         pages[item.pageIndex].drawRectangle({ ...rect, rotate: degrees(rotate), color: color(item.cover.fill) });
     }
 
     for (const item of kept) {
         const page = pages[item.pageIndex];
-        const info = pdf.pages[item.pageIndex];
+        const info = infoOf(item.pageIndex);
 
         if (item.kind === 'text') {
             const font = await fontFor(item);
@@ -113,10 +154,17 @@ export async function exportEdited(pdf: LoadedPdf, items: EditItem[], order: num
                 color: color(item.fill),
                 blendMode: item.multiply ? BlendMode.Multiply : undefined,
             });
+        } else if (item.kind === 'ink') {
+            drawInk(page, info, item);
         } else {
             const { rotate, ...rect } = boxToPdf(info, item.box);
             page.drawImage(await embed(item.dataUrl), { ...rect, rotate: degrees(rotate) });
         }
+    }
+
+    for (const [index, extra] of Object.entries(rotations)) {
+        const page = pages[Number(index)];
+        if (extra && page) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
     }
 
     if (order.length !== pages.length || order.some((source, i) => source !== i)) {

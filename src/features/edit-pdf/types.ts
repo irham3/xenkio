@@ -63,7 +63,24 @@ export interface ImageItem extends ItemBase {
     imageHeight: number;
 }
 
-export type EditItem = TextItem | ShapeItem | ImageItem;
+/** One freehand stroke. Points are relative to the item's box when it was drawn (w0 x h0). */
+export interface InkItem extends ItemBase {
+    kind: 'ink';
+    points: [number, number][];
+    /** Pen width in points at the drawn size. */
+    width: number;
+    color: string;
+    w0: number;
+    h0: number;
+}
+
+export type EditItem = TextItem | ShapeItem | ImageItem | InkItem;
+
+export const PEN_WIDTHS = [
+    { label: 'Thin', value: 1.5 },
+    { label: 'Medium', value: 3 },
+    { label: 'Thick', value: 6 },
+] as const;
 
 export const SHAPE_PRESETS = {
     highlight: { label: 'Highlight', fill: '#fde047', multiply: true, width: 160, height: 16 },

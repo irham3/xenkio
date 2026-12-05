@@ -88,7 +88,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '163',
         title: 'Edit PDF',
-        description: 'Add text, images and highlights to a PDF, then reorder or delete pages.',
+        description: 'Add or edit text, draw, highlight, and rotate, reorder or delete pages of a PDF.',
         icon: 'FilePlus',
         href: '/tools/edit-pdf',
         slug: 'edit-pdf',

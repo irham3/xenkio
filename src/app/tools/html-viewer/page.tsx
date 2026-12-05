@@ -5,8 +5,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'HTML Viewer & Live Code Editor',
-    description:
-        'Paste HTML, CSS, and JavaScript code and see the live rendered result instantly.',
+    description: 'Paste HTML, CSS, and JavaScript code and see the live rendered result instantly.',
     keywords: [
         'html viewer',
         'html preview',

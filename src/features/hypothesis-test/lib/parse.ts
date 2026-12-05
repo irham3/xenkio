@@ -16,9 +16,7 @@ export function splitCells(text: string): string[][] {
         .split(/\r\n|\r|\n/)
         .filter((line) => line.trim() !== '')
         .map((line) => {
-            const cells = isTable
-                ? line.split(/[\t;]/).map((c) => c.trim())
-                : line.trim().split(/\s*,\s*|\s+/);
+            const cells = isTable ? line.split(/[\t;]/).map((c) => c.trim()) : line.trim().split(/\s*,\s*|\s+/);
             while (cells.length > 0 && cells[cells.length - 1] === '') cells.pop();
             return cells;
         })
@@ -27,17 +25,14 @@ export function splitCells(text: string): string[][] {
     if (isTable) {
         const withComma = rows.flat().filter((c) => DECIMAL_COMMA.test(c));
         if (withComma.length > 0 && withComma.every((c) => THOUSANDS.test(c))) {
-            throw new Error(
-                `"${withComma[0]}" is ambiguous. Use . for decimals and remove thousands separators.`,
-            );
+            throw new Error(`"${withComma[0]}" is ambiguous. Use . for decimals and remove thousands separators.`);
         }
         rows = rows.map((r) => r.map((c) => (DECIMAL_COMMA.test(c) ? c.replace(',', '.') : c)));
     }
 
     const [header, ...body] = rows;
     // Labels start with a letter; a half-typed number such as "-" is not a header.
-    const hasHeader =
-        body.length > 0 && header.every((c) => c === '' || (/^\p{L}/u.test(c) && !isNumeric(c)));
+    const hasHeader = body.length > 0 && header.every((c) => c === '' || (/^\p{L}/u.test(c) && !isNumeric(c)));
     return hasHeader ? body : rows;
 }
 

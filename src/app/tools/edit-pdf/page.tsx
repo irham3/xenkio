@@ -5,7 +5,14 @@ export const metadata: Metadata = {
     title: 'Edit PDF | Free Online PDF Editor',
     description:
         'Add text, images and highlights to a PDF, cover parts of a page, and reorder or delete pages. Runs in your browser, nothing is uploaded.',
-    keywords: ['edit pdf', 'pdf editor', 'add text to pdf', 'highlight pdf', 'reorder pdf pages', 'free online pdf editor'],
+    keywords: [
+        'edit pdf',
+        'pdf editor',
+        'add text to pdf',
+        'highlight pdf',
+        'reorder pdf pages',
+        'free online pdf editor',
+    ],
 };
 
 export default function EditPdfPage() {

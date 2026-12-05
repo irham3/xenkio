@@ -1,7 +1,15 @@
 import {
-    CONSTANT, LINEAR, LOGARITHMIC, UNKNOWN,
-    describe, isConstant, maxGrowth, multiply, poly,
-    type Complexity, type Growth,
+    CONSTANT,
+    LINEAR,
+    LOGARITHMIC,
+    UNKNOWN,
+    describe,
+    isConstant,
+    maxGrowth,
+    multiply,
+    poly,
+    type Complexity,
+    type Growth,
 } from './growth';
 import { readSource, type Source } from './source';
 
@@ -23,20 +31,92 @@ export interface ComplexityResult {
 const MAX_CODE_LENGTH = 20_000;
 
 const KEYWORDS = new Set([
-    'if', 'elif', 'else', 'for', 'while', 'do', 'switch', 'case', 'catch', 'return', 'function', 'def', 'class',
-    'new', 'await', 'async', 'in', 'of', 'with', 'and', 'or', 'not', 'let', 'const', 'var', 'int', 'true', 'false',
-    'null', 'None', 'True', 'False', 'typeof', 'to', 'range', 'len',
+    'if',
+    'elif',
+    'else',
+    'for',
+    'while',
+    'do',
+    'switch',
+    'case',
+    'catch',
+    'return',
+    'function',
+    'def',
+    'class',
+    'new',
+    'await',
+    'async',
+    'in',
+    'of',
+    'with',
+    'and',
+    'or',
+    'not',
+    'let',
+    'const',
+    'var',
+    'int',
+    'true',
+    'false',
+    'null',
+    'None',
+    'True',
+    'False',
+    'typeof',
+    'to',
+    'range',
+    'len',
 ]);
 // A name followed by "(...) {" is not a definition after any of these.
 const NOT_BEFORE_DEFINITION = new Set([
-    '.', 'if', 'elif', 'else', 'while', 'for', 'in', 'of', 'return', 'new', 'await', 'with', 'and', 'or', 'not',
-    'class', '=', '(', ',', '!', '&&', '||', '+', '-', '/', '%', '?',
+    '.',
+    'if',
+    'elif',
+    'else',
+    'while',
+    'for',
+    'in',
+    'of',
+    'return',
+    'new',
+    'await',
+    'with',
+    'and',
+    'or',
+    'not',
+    'class',
+    '=',
+    '(',
+    ',',
+    '!',
+    '&&',
+    '||',
+    '+',
+    '-',
+    '/',
+    '%',
+    '?',
 ]);
 const CALLBACK_LOOPS = new Set(['forEach', 'map', 'filter', 'reduce', 'some', 'every', 'find', 'findIndex', 'flatMap']);
 const COLLECTING_LOOPS = new Set(['map', 'filter', 'flatMap', 'from']);
 const LINEAR_METHODS = new Set([
-    'indexOf', 'lastIndexOf', 'includes', 'join', 'slice', 'splice', 'concat', 'reverse', 'flat', 'shift', 'unshift',
-    'split', 'index', 'count', 'extend', 'remove',
+    'indexOf',
+    'lastIndexOf',
+    'includes',
+    'join',
+    'slice',
+    'splice',
+    'concat',
+    'reverse',
+    'flat',
+    'shift',
+    'unshift',
+    'split',
+    'index',
+    'count',
+    'extend',
+    'remove',
 ]);
 const COPYING_METHODS = new Set(['slice', 'concat', 'split', 'flat']);
 const PYTHON_LINEAR_FUNCTIONS = new Set(['sum', 'max', 'min', 'list', 'set', 'reversed']);
@@ -175,9 +255,13 @@ class Analyzer {
         const all = { from: 0, to: this.source.tokens.length };
         for (const { target, value } of this.assignments(all)) {
             const words = this.words(value);
-            if (/^(?:\{ \}|\[ \]|dict \( \)|new (?:Map|Object) \( \))$/.test(words.join(' '))) this.containers.add(target);
-            const at = words.findIndex((word, i) =>
-                ((word === '/' || word === '//') && Number(words[i + 1]) >= 2) || (word === '>>' && words[i + 1] === '1'));
+            if (/^(?:\{ \}|\[ \]|dict \( \)|new (?:Map|Object) \( \))$/.test(words.join(' ')))
+                this.containers.add(target);
+            const at = words.findIndex(
+                (word, i) =>
+                    ((word === '/' || word === '//') && Number(words[i + 1]) >= 2) ||
+                    (word === '>>' && words[i + 1] === '1'),
+            );
             if (at >= 0) {
                 this.midpoints.add(target);
                 if (words[at] !== '>>') this.divisor = Number(words[at + 1]);
@@ -207,9 +291,14 @@ class Analyzer {
         while (i < limit) {
             const text = this.text(i);
             if ([';', ',', ')', ']', '}'].includes(text)) break;
-            if (i > from && this.source.tokens[i].line !== this.source.tokens[i - 1].line
-                && !/^[+\-*/%&|?:=]/.test(text) && !/^[+\-*/%&|?:=]/.test(this.text(i - 1))) break;
-            i = (text === '(' || text === '[' || text === '{') ? this.close(i) + 1 : i + 1;
+            if (
+                i > from &&
+                this.source.tokens[i].line !== this.source.tokens[i - 1].line &&
+                !/^[+\-*/%&|?:=]/.test(text) &&
+                !/^[+\-*/%&|?:=]/.test(this.text(i - 1))
+            )
+                break;
+            i = text === '(' || text === '[' || text === '{' ? this.close(i) + 1 : i + 1;
         }
         return i;
     }
@@ -263,8 +352,7 @@ class Analyzer {
         } else {
             // Python, Go, Rust and pseudocode: the header runs up to the block.
             let end = index + 1;
-            while (end < this.source.tokens.length && this.text(end) !== '{'
-                && (this.source.tokens[end].line === line)) {
+            while (end < this.source.tokens.length && this.text(end) !== '{' && this.source.tokens[end].line === line) {
                 end = this.text(end) === '(' || this.text(end) === '[' ? this.close(end) + 1 : end + 1;
             }
             header = { from: index + 1, to: end };
@@ -298,7 +386,9 @@ class Analyzer {
         }
 
         if (loop.keyword === 'for') {
-            const inAt = words.findIndex((word) => word === 'in' || word === 'of' || word === ':' || word === 'to' || word === ':=');
+            const inAt = words.findIndex(
+                (word) => word === 'in' || word === 'of' || word === ':' || word === 'to' || word === ':=',
+            );
             if (inAt >= 0) {
                 const variables = words.slice(0, inAt).filter((word) => isName(word) && !KEYWORDS.has(word));
                 return { count: this.rangeSize(words.slice(inAt + 1)), variables };
@@ -312,7 +402,11 @@ class Analyzer {
     private rangeSize(words: string[]): Growth {
         if (words.includes('sqrt') || words.join('').includes('**0.5')) return poly(0.5);
         if (words[0] === 'range' || words[0] === 'xrange') {
-            const args = words.slice(2, words.lastIndexOf(')')).join(' ').split(',').map((arg) => arg.trim());
+            const args = words
+                .slice(2, words.lastIndexOf(')'))
+                .join(' ')
+                .split(',')
+                .map((arg) => arg.trim());
             if (args.every((arg) => /^-? ?\d+$/.test(arg))) return CONSTANT;
             if (args.length === 3 && !/^-? ?\d+$/.test(args[2])) return UNKNOWN;
         }
@@ -322,8 +416,9 @@ class Analyzer {
     /** Looks at how the variables in a loop condition change on each pass. */
     private progress(condition: Range, steps: Range): Growth {
         const test = this.words(condition);
-        const watched = new Set(test.filter((word, i) =>
-            isName(word) && !KEYWORDS.has(word) && test[i - 1] !== '.' && test[i + 1] !== '('));
+        const watched = new Set(
+            test.filter((word, i) => isName(word) && !KEYWORDS.has(word) && test[i - 1] !== '.' && test[i + 1] !== '('),
+        );
         let linear = false;
         let logarithmic = false;
 
@@ -338,7 +433,8 @@ class Analyzer {
                 linear = true;
             } else if (['*=', '/=', '//=', '>>=', '>>>=', '<<=', '%='].includes(operator)) logarithmic = true;
             else if (words.some((word) => this.midpoints.has(word))) logarithmic = true;
-            else if (words.some((word, i) => word === '.' && /^(?:next|left|right|parent)$/.test(words[i + 1]))) linear = true;
+            else if (words.some((word, i) => word === '.' && /^(?:next|left|right|parent)$/.test(words[i + 1])))
+                linear = true;
             else if (refersToItself || words.includes('%')) {
                 const scales = words.some((word) => ['*', '/', '//', '>>', '<<', '%'].includes(word));
                 const shifts = words.some((word) => word === '+' || word === '-');
@@ -349,8 +445,8 @@ class Analyzer {
         }
 
         const body = this.words(steps);
-        const calls = (methods: RegExp) => body.some((word, i) =>
-            watched.has(word) && body[i + 1] === '.' && methods.test(body[i + 2] ?? ''));
+        const calls = (methods: RegExp) =>
+            body.some((word, i) => watched.has(word) && body[i + 1] === '.' && methods.test(body[i + 2] ?? ''));
         if (calls(/^(?:pop|shift|popleft|poll|remove)$/)) {
             // A container that is also refilled (BFS, DFS) depends on the data, not just n.
             if (calls(/^(?:push|append|unshift|add|offer|appendleft|extend)$/)) return UNKNOWN;
@@ -378,7 +474,11 @@ class Analyzer {
             const nested = this.functionStarts.get(i);
             if (nested && nested !== context.owner) {
                 i = Math.max(i + 1, nested.body.to + (this.text(nested.body.to) === '}' ? 1 : 0));
-            } else if ((text === 'for' || text === 'while' || text === 'do') && this.text(i - 1) !== '.' && !context.inComprehension) {
+            } else if (
+                (text === 'for' || text === 'while' || text === 'do') &&
+                this.text(i - 1) !== '.' &&
+                !context.inComprehension
+            ) {
                 const loop = this.readLoop(i);
                 const { count, variables } = this.iterations(loop);
                 if (count.kind === 'unknown') {
@@ -395,7 +495,7 @@ class Analyzer {
                 const count = poly(this.comprehensionLoops(i));
                 const inner = this.scan(
                     { from: i + 1, to: this.close(i) },
-                    { ...this.enter(context, count, []), inComprehension: true }
+                    { ...this.enter(context, count, []), inComprehension: true },
                 );
                 add(multiply(count, inner.time), text === '[' ? multiply(count, inner.space) : inner.space);
                 this.notes.add(`Line ${this.source.tokens[i].line}: comprehension counted as a loop.`);
@@ -403,8 +503,12 @@ class Analyzer {
             } else if (isName(text) && this.text(i + 1) === '(') {
                 i = this.call(i, context, add);
             } else {
-                if (text === ']' && this.text(i + 1) === '=' && context.depth > 0
-                    && this.containers.has(this.text((this.source.partner.get(i) ?? 0) - 1))) {
+                if (
+                    text === ']' &&
+                    this.text(i + 1) === '=' &&
+                    context.depth > 0 &&
+                    this.containers.has(this.text((this.source.partner.get(i) ?? 0) - 1))
+                ) {
                     add(CONSTANT, context.repeat);
                 }
                 this.allocation(i, add);
@@ -460,10 +564,7 @@ class Analyzer {
             }
         } else if ((isMethod && CALLBACK_LOOPS.has(name)) || (name === 'from' && receiver === 'Array')) {
             const inner = this.scan(args, this.enter(context, LINEAR, []));
-            add(
-                multiply(LINEAR, inner.time),
-                COLLECTING_LOOPS.has(name) ? multiply(LINEAR, inner.space) : inner.space
-            );
+            add(multiply(LINEAR, inner.time), COLLECTING_LOOPS.has(name) ? multiply(LINEAR, inner.space) : inner.space);
             this.notes.add(`.${name}() visits every element: O(n).`);
             return args.to + 1;
         } else if (name === 'sort' || name === 'sorted') {
@@ -472,8 +573,13 @@ class Analyzer {
         } else if (isMethod && LINEAR_METHODS.has(name)) {
             add(LINEAR, COPYING_METHODS.has(name) ? LINEAR : CONSTANT);
             this.notes.add(`.${name}() counted as O(n).`);
-        } else if (!isMethod && this.source.indented && PYTHON_LINEAR_FUNCTIONS.has(name)
-            && args.from < args.to && !this.words(args).includes(',')) {
+        } else if (
+            !isMethod &&
+            this.source.indented &&
+            PYTHON_LINEAR_FUNCTIONS.has(name) &&
+            args.from < args.to &&
+            !this.words(args).includes(',')
+        ) {
             add(LINEAR, ['list', 'set', 'reversed'].includes(name) ? LINEAR : CONSTANT);
             this.notes.add(`${name}() over a collection counted as O(n).`);
         } else if (!isMethod && /^(?:merge|partition)$/i.test(name)) {
@@ -481,8 +587,12 @@ class Analyzer {
             this.notes.add(`${name}() is not shown; assumed O(n).`);
         } else if (isMethod && GROWING_METHODS.has(name) && context.depth > 0) {
             add(CONSTANT, context.repeat);
-        } else if (!isMethod && !KEYWORDS.has(name) && !/^(?:Array|print|abs|str|float|String|Number|Math|Set|Map)$/.test(name)
-            && !/Array$/.test(name)) {
+        } else if (
+            !isMethod &&
+            !KEYWORDS.has(name) &&
+            !/^(?:Array|print|abs|str|float|String|Number|Math|Set|Map)$/.test(name) &&
+            !/Array$/.test(name)
+        ) {
             this.notes.add(`${name}() is not shown; assumed O(1).`);
         }
         return index + 1;
@@ -507,7 +617,11 @@ class Analyzer {
             size = 1;
         } else if (text === '...' && this.text(index - 1) !== '(') {
             size = 1;
-        } else if (text === '[' && this.source.indented && (isName(this.text(index - 1)) || this.text(index - 1) === ']')) {
+        } else if (
+            text === '[' &&
+            this.source.indented &&
+            (isName(this.text(index - 1)) || this.text(index - 1) === ']')
+        ) {
             size = this.words({ from: index + 1, to: this.close(index) }).includes(':') ? 1 : 0;
         }
 
@@ -527,7 +641,12 @@ class Analyzer {
         this.active.add(definition.name);
         const calls: RecursiveCall[] = [];
         const work = this.scan(definition.body, {
-            owner: definition, depth: 0, repeat: CONSTANT, loopVariables: new Set(), calls, inComprehension: false,
+            owner: definition,
+            depth: 0,
+            repeat: CONSTANT,
+            loopVariables: new Set(),
+            calls,
+            inComprehension: false,
         });
         const cost = calls.length > 0 ? this.recursionCost(definition, calls, work) : work;
         this.active.delete(definition.name);
@@ -540,8 +659,9 @@ class Analyzer {
         const { name, body } = definition;
         const words = this.words(body);
         const decorators = this.words({ from: Math.max(0, definition.start - 8), to: definition.start });
-        const memoized = words.some((word) => /memo|cache|^dp$/i.test(word))
-            || decorators.some((word) => word === 'lru_cache' || word === 'cache');
+        const memoized =
+            words.some((word) => /memo|cache|^dp$/i.test(word)) ||
+            decorators.some((word) => word === 'lru_cache' || word === 'cache');
         const unknown = (reason: string): Cost => {
             this.notes.add(`${name}() is recursive, but ${reason}.`);
             return { time: UNKNOWN, space: UNKNOWN };
@@ -549,9 +669,14 @@ class Analyzer {
 
         if (calls.some((call) => call.inLoop)) {
             if (memoized || words.some((word) => /visited|seen/i.test(word))) {
-                return unknown('calls itself in a loop with memoisation or a visited set; the cost depends on the data');
+                return unknown(
+                    'calls itself in a loop with memoisation or a visited set; the cost depends on the data',
+                );
             }
-            return this.backtrackingCost(definition, calls, work) ?? unknown('calls itself in a loop in a pattern this tool does not recognise');
+            return (
+                this.backtrackingCost(definition, calls, work) ??
+                unknown('calls itself in a loop in a pattern this tool does not recognise')
+            );
         }
 
         // Calls in different return statements or else branches do not both run.
@@ -577,7 +702,9 @@ class Analyzer {
         if (kinds.size !== 1 || kind === 'unknown') return unknown('it is unclear how the input shrinks');
 
         if (kind === 'traversal') {
-            this.notes.add(`${name}() visits each linked node once; stack space assumes the worst-case (unbalanced) shape.`);
+            this.notes.add(
+                `${name}() visits each linked node once; stack space assumes the worst-case (unbalanced) shape.`,
+            );
             return { time: multiply(LINEAR, work.time), space: maxGrowth(LINEAR, work.space) };
         }
         if (kind === 'modulo') {
@@ -610,11 +737,15 @@ class Analyzer {
 
     private shrinkKind(args: Range): 'traversal' | 'modulo' | 'divide' | 'subtract' | 'unknown' {
         const words = this.words(args);
-        if (words.some((word, i) => word === '.' && /^(?:left|right|next|children)$/.test(words[i + 1]))) return 'traversal';
+        if (words.some((word, i) => word === '.' && /^(?:left|right|next|children)$/.test(words[i + 1])))
+            return 'traversal';
         if (words.includes('%')) return 'modulo';
-        const halved = words.some((word, i) =>
-            this.midpoints.has(word) || this.halves.has(word)
-            || ((word === '/' || word === '//' || word === '>>') && isNumber(words[i + 1])));
+        const halved = words.some(
+            (word, i) =>
+                this.midpoints.has(word) ||
+                this.halves.has(word) ||
+                ((word === '/' || word === '//' || word === '>>') && isNumber(words[i + 1])),
+        );
         if (halved) return 'divide';
         const stepped = words.some((word, i) => (word === '-' || word === '+') && isNumber(words[i + 1]));
         return stepped || words.includes('slice') || words.includes(':') ? 'subtract' : 'unknown';
@@ -626,10 +757,13 @@ class Analyzer {
             const words = this.words(call.args);
             const cuts = words.filter((word) => word === 'slice' || word === ':').length;
             const removesChoice = cuts >= 2 || words.includes('filter') || words.includes('splice');
-            const movesPastChoice = words.some((word, i) =>
-                call.loopVariables.has(word) && words[i + 1] === '+' && words[i + 2] === '1');
-            const oneLess = words.some((word, i) => (word === '-' || word === '+') && words[i + 1] === '1')
-                || cuts === 1 || body.includes('used');
+            const movesPastChoice = words.some(
+                (word, i) => call.loopVariables.has(word) && words[i + 1] === '+' && words[i + 2] === '1',
+            );
+            const oneLess =
+                words.some((word, i) => (word === '-' || word === '+') && words[i + 1] === '1') ||
+                cuts === 1 ||
+                body.includes('used');
 
             if (!removesChoice && movesPastChoice) {
                 this.notes.add(`${definition.name}() only continues after the chosen item (subsets): O(2ⁿ).`);
@@ -646,7 +780,12 @@ class Analyzer {
 
     run(): Cost {
         const context: Context = {
-            owner: null, depth: 0, repeat: CONSTANT, loopVariables: new Set(), calls: [], inComprehension: false,
+            owner: null,
+            depth: 0,
+            repeat: CONSTANT,
+            loopVariables: new Set(),
+            calls: [],
+            inComprehension: false,
         };
         const total = this.scan({ from: 0, to: this.source.tokens.length }, context);
         for (const definition of this.functions.values()) {

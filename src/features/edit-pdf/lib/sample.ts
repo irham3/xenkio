@@ -32,7 +32,7 @@ export function sampleColors(
     // The page colour is the most common colour on the rim of the area.
     const rim = Math.max(1, Math.round(pad * scale));
     const counts = new Map<number, number>();
-    const rows = (bottom - top);
+    const rows = bottom - top;
     for (let y = 0; y < rows; y++) {
         for (let x = 0; x < width; x++) {
             if (x >= rim && x < width - rim && y >= rim && y < rows - rim) continue;

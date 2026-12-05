@@ -34,7 +34,6 @@ export function HashGenerate() {
     return (
         <div className="panel overflow-hidden">
             <div className="grid lg:grid-cols-5 gap-0">
-
                 {/* LEFT PANEL: Inputs & Options */}
                 <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
                     <div className="space-y-5">
@@ -64,7 +63,7 @@ export function HashGenerate() {
                                 <select
                                     value={options.algorithm}
                                     onChange={(e) => {
-                                        const algorithm = HASH_ALGORITHMS.find(a => a.id === e.target.value);
+                                        const algorithm = HASH_ALGORITHMS.find((a) => a.id === e.target.value);
                                         if (algorithm) updateOption('algorithm', algorithm.id);
                                     }}
                                     className="field w-full appearance-none text-sm pr-10 cursor-pointer"
@@ -75,13 +74,15 @@ export function HashGenerate() {
                                         </option>
                                     ))}
                                 </select>
-                                <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"  weight="duotone"/>
+                                <CaretDown
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
+                                    weight="duotone"
+                                />
                             </div>
                         </div>
 
                         {/* Dynamic Options based on Algorithm */}
                         <div className="pt-4 border-t border-gray-100 space-y-4">
-
                             {/* BCRYPT OPTIONS */}
                             {options.algorithm === 'BCRYPT' && (
                                 <div className="space-y-3 animate-in slide-in-from-top-2 fade-in duration-300">
@@ -103,8 +104,12 @@ export function HashGenerate() {
                                         />
                                         <div className="flex justify-between mt-1 text-[12px] text-gray-400">
                                             <span>4 (fast)</span>
-                                            <span className={(options.cost ?? 10) > 12 ? "text-amber-500 font-medium" : ""}>
-                                                {options.cost && options.cost > 14 ? "Very slow" : "12 (standard)"}
+                                            <span
+                                                className={
+                                                    (options.cost ?? 10) > 12 ? 'text-amber-500 font-medium' : ''
+                                                }
+                                            >
+                                                {options.cost && options.cost > 14 ? 'Very slow' : '12 (standard)'}
                                             </span>
                                             <span>{LIMITS.bcryptCost[1]} (max)</span>
                                         </div>
@@ -139,14 +144,21 @@ export function HashGenerate() {
                             {/* SALT INPUT (Hidden for Bcrypt) */}
                             {options.algorithm !== 'BCRYPT' && (
                                 <div className="space-y-2 animate-in slide-in-from-top-2 fade-in duration-300">
-                                    <Label htmlFor="salt" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                                    <Label
+                                        htmlFor="salt"
+                                        className="text-sm font-medium text-gray-700 flex items-center gap-2"
+                                    >
                                         Salt <span className="text-gray-400 font-normal text-xs">(optional)</span>
                                     </Label>
                                     <Input
                                         id="salt"
                                         value={options.salt}
                                         onChange={(e) => updateOption('salt', e.target.value)}
-                                        placeholder={options.algorithm === 'ARGON2' ? "At least 8 bytes, random if empty..." : "Added before the text..."}
+                                        placeholder={
+                                            options.algorithm === 'ARGON2'
+                                                ? 'At least 8 bytes, random if empty...'
+                                                : 'Added before the text...'
+                                        }
                                         className="bg-gray-50 focus:bg-white"
                                     />
                                 </div>
@@ -177,7 +189,7 @@ export function HashGenerate() {
                                 className="px-3 border-gray-200 hover:bg-gray-100"
                                 title="Reset"
                             >
-                                <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
+                                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
                             </Button>
                         </div>
                     </div>
@@ -196,16 +208,18 @@ export function HashGenerate() {
                         </div>
 
                         <div className="flex-1 relative group">
-                            <div className={cn(
-                                "w-full min-h-30 p-5 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300",
-                                isGenerating
-                                    ? "bg-white border-primary-200 text-gray-400"
-                                    : result?.error
-                                        ? "bg-error-50 border-red-200 text-error-600"
-                                        : result?.hash
-                                            ? "bg-white border-gray-200 text-gray-700 shadow-sm"
-                                            : "bg-white/50 border-dashed border-gray-200 text-gray-400"
-                            )}>
+                            <div
+                                className={cn(
+                                    'w-full min-h-30 p-5 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300',
+                                    isGenerating
+                                        ? 'bg-white border-primary-200 text-gray-400'
+                                        : result?.error
+                                          ? 'bg-error-50 border-red-200 text-error-600'
+                                          : result?.hash
+                                            ? 'bg-white border-gray-200 text-gray-700 shadow-sm'
+                                            : 'bg-white/50 border-dashed border-gray-200 text-gray-400',
+                                )}
+                            >
                                 {isGenerating ? (
                                     <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
                                         <span className="relative flex h-3 w-3">
@@ -234,11 +248,15 @@ export function HashGenerate() {
                                         variant="outline"
                                         onClick={handleCopy}
                                         className={cn(
-                                            "h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-colors",
-                                            copied && "text-success-600 border-success-500 bg-success-50"
+                                            'h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-colors',
+                                            copied && 'text-success-600 border-success-500 bg-success-50',
                                         )}
                                     >
-                                        {copied ? <Check className="w-3.5 h-3.5"  weight="duotone"/> : <Copy className="w-3.5 h-3.5"  weight="duotone"/>}
+                                        {copied ? (
+                                            <Check className="w-3.5 h-3.5" weight="duotone" />
+                                        ) : (
+                                            <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                        )}
                                         {copied ? 'Copied' : 'Copy'}
                                     </Button>
                                 </div>

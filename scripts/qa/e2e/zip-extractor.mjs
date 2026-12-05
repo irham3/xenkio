@@ -9,7 +9,10 @@ export default async function flow({ page, context, origin, check }) {
     await page.reload();
 
     const zip = await makeZip({ 'notes/Résumé ünïcode.txt': 'héllo wörld', 'plain.txt': 'plain' });
-    await page.locator('input[type=file]').first().setInputFiles(upload('archive.zip', zip, 'application/zip'));
+    await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles(upload('archive.zip', zip, 'application/zip'));
     const [download] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('button', { name: /^Download .*ünïcode/ }).click(),

@@ -21,9 +21,12 @@ export function usePDFCompressor() {
     const jobRef = useRef<AbortController | null>(null);
 
     // Frees the result Blob once it is replaced, cleared, or the page is left.
-    useEffect(() => () => {
-        if (result?.url) URL.revokeObjectURL(result.url);
-    }, [result]);
+    useEffect(
+        () => () => {
+            if (result?.url) URL.revokeObjectURL(result.url);
+        },
+        [result],
+    );
 
     useEffect(() => () => jobRef.current?.abort(), []);
 
@@ -36,14 +39,17 @@ export function usePDFCompressor() {
 
     useLeaveGuard(progress !== null, cancel);
 
-    const selectFile = useCallback((next: File | null) => {
-        cancel();
-        setFile(next);
-    }, [cancel]);
+    const selectFile = useCallback(
+        (next: File | null) => {
+            cancel();
+            setFile(next);
+        },
+        [cancel],
+    );
 
     // A result belongs to the settings that produced it.
     const updateSettings = useCallback((updates: Partial<CompressionSettings>) => {
-        setSettings(prev => ({ ...prev, ...updates }));
+        setSettings((prev) => ({ ...prev, ...updates }));
         setResult(null);
     }, []);
 
@@ -83,6 +89,6 @@ export function usePDFCompressor() {
         updateSettings,
         progress,
         result,
-        compress
+        compress,
     };
 }

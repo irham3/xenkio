@@ -1,4 +1,3 @@
-
 import { ResizeConfig, ImageFormat } from '../types';
 
 const FORMATS: { value: ImageFormat; label: string }[] = [
@@ -73,9 +72,9 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     aria-pressed={config.maintainAspectRatio}
                 >
                     {config.maintainAspectRatio ? (
-                        <Lock className="w-3 h-3 mr-1 text-primary-500"  weight="duotone"/>
+                        <Lock className="w-3 h-3 mr-1 text-primary-500" weight="duotone" />
                     ) : (
-                        <LockOpen className="w-3 h-3 mr-1 text-gray-500"  weight="duotone"/>
+                        <LockOpen className="w-3 h-3 mr-1 text-gray-500" weight="duotone" />
                     )}
                     {config.maintainAspectRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'}
                 </Button>
@@ -83,7 +82,9 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
 
             <div className="space-y-3 pt-4 border-t border-gray-200">
                 <div className="flex justify-between items-center">
-                    <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-600">Quick resize</Label>
+                    <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-600">
+                        Quick resize
+                    </Label>
                     <span className="text-xs font-semibold font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md min-w-12 text-center">
                         {percentage}%
                     </span>
@@ -103,9 +104,7 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     disabled={disabled || !baseWidth || !config.maintainAspectRatio}
                 />
                 {!config.maintainAspectRatio && (
-                    <p className="text-xs text-gray-600 mt-1">
-                        Lock aspect ratio to use quick resize
-                    </p>
+                    <p className="text-xs text-gray-600 mt-1">Lock aspect ratio to use quick resize</p>
                 )}
                 <div className="flex justify-between text-xs text-gray-600 px-1">
                     <span>1%</span>
@@ -127,7 +126,9 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     disabled={disabled}
                 >
                     {FORMATS.map((f) => (
-                        <option key={f.value} value={f.value}>{f.label}</option>
+                        <option key={f.value} value={f.value}>
+                            {f.label}
+                        </option>
                     ))}
                 </select>
             </div>

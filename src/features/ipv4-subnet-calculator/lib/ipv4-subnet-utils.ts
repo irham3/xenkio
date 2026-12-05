@@ -167,11 +167,7 @@ export function getAddressType(value: number): string {
         return 'IETF protocol assignments';
     }
 
-    if (
-        isInCidr(value, '192.0.2.0', 24) ||
-        isInCidr(value, '198.51.100.0', 24) ||
-        isInCidr(value, '203.0.113.0', 24)
-    ) {
+    if (isInCidr(value, '192.0.2.0', 24) || isInCidr(value, '198.51.100.0', 24) || isInCidr(value, '203.0.113.0', 24)) {
         return 'Documentation range';
     }
 
@@ -204,21 +200,10 @@ export function calculateIpv4Subnet(address: string, prefix: number): Ipv4Subnet
     const subnetMaskNumber = prefix === 0 ? 0 : MAX_IPV4 - (2 ** (32 - prefix) - 1);
     const wildcardNumber = MAX_IPV4 - subnetMaskNumber;
 
-    const usableHosts =
-        prefix === 32
-            ? 1
-            : prefix === 31
-              ? 2
-              : Math.max(0, totalAddresses - 2);
+    const usableHosts = prefix === 32 ? 1 : prefix === 31 ? 2 : Math.max(0, totalAddresses - 2);
 
-    const firstHostNumber =
-        prefix >= 31
-            ? networkNumber
-            : networkNumber + 1;
-    const lastHostNumber =
-        prefix >= 31
-            ? broadcastNumber
-            : broadcastNumber - 1;
+    const firstHostNumber = prefix >= 31 ? networkNumber : networkNumber + 1;
+    const lastHostNumber = prefix >= 31 ? broadcastNumber : broadcastNumber - 1;
 
     const usableNote =
         prefix === 32

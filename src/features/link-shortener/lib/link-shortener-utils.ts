@@ -26,12 +26,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isShortenedLink(value: unknown): value is ShortenedLink {
-    return isRecord(value)
-        && typeof value.id === 'string'
-        && typeof value.originalUrl === 'string'
-        && typeof value.shortUrl === 'string'
-        && value.shortUrl.startsWith(SHORT_URL_PREFIX)
-        && typeof value.createdAt === 'number';
+    return (
+        isRecord(value) &&
+        typeof value.id === 'string' &&
+        typeof value.originalUrl === 'string' &&
+        typeof value.shortUrl === 'string' &&
+        value.shortUrl.startsWith(SHORT_URL_PREFIX) &&
+        typeof value.createdAt === 'number'
+    );
 }
 
 export function parseHistory(raw: string | null): ShortenedLink[] {

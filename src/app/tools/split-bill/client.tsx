@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 const SimpleSplitCalculator = dynamic(
-    () => import('@/features/split-bill/components/simple-split-calculator').then(mod => mod.SimpleSplitCalculator),
-    { ssr: false }
+    () => import('@/features/split-bill/components/simple-split-calculator').then((mod) => mod.SimpleSplitCalculator),
+    { ssr: false },
 );
 
 const SplitBillCalculator = dynamic(
-    () => import('@/features/split-bill/components/split-bill-calculator').then(mod => mod.SplitBillCalculator),
+    () => import('@/features/split-bill/components/split-bill-calculator').then((mod) => mod.SplitBillCalculator),
     {
         ssr: false,
         loading: () => (
@@ -16,8 +16,8 @@ const SplitBillCalculator = dynamic(
                 <span className="mb-6 h-10 w-10 rounded-full border-4 border-primary-100 border-t-primary animate-spin"></span>
                 <p className="text-sm text-gray-600">Loading calculator...</p>
             </div>
-        )
-    }
+        ),
+    },
 );
 
 export default function SplitBillClient() {

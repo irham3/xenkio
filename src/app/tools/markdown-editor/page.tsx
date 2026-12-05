@@ -1,5 +1,3 @@
-
-
 import { Metadata } from 'next';
 import { MarkdownEditorClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
@@ -7,8 +5,18 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Markdown Editor Online Free - Live Preview & Export',
-    description: 'Edit and preview Markdown with live rendering. GitHub Flavored Markdown support, export to HTML or MD. Free online markdown editor with split view.',
-    keywords: ['markdown editor', 'markdown preview', 'markdown to html', 'gfm', 'github flavored markdown', 'online markdown', 'markdown converter', 'free markdown editor'],
+    description:
+        'Edit and preview Markdown with live rendering. GitHub Flavored Markdown support, export to HTML or MD. Free online markdown editor with split view.',
+    keywords: [
+        'markdown editor',
+        'markdown preview',
+        'markdown to html',
+        'gfm',
+        'github flavored markdown',
+        'online markdown',
+        'markdown converter',
+        'free markdown editor',
+    ],
 };
 
 export default function MarkdownEditorPage() {
@@ -18,13 +26,13 @@ export default function MarkdownEditorPage() {
             name="Markdown Editor"
             category="UtilitiesApplication"
             features={[
-                "Live markdown preview",
-                "GitHub Flavored Markdown support",
-                "Export to HTML and Markdown",
-                "Split view editing",
-                "Word and character count",
-                "Sanitised HTML preview and export",
-                "Draft autosaved in your browser"
+                'Live markdown preview',
+                'GitHub Flavored Markdown support',
+                'Export to HTML and Markdown',
+                'Split view editing',
+                'Word and character count',
+                'Sanitised HTML preview and export',
+                'Draft autosaved in your browser',
             ]}
             tool={<MarkdownEditorClient />}
         >

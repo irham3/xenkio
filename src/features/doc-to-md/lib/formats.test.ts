@@ -15,6 +15,10 @@ describe('doc-to-md formats', () => {
     });
 
     it('keeps output names unique, ignoring case', () => {
-        expect(markdownFileNames(['report.pdf', 'Report.docx', 'notes'])).toEqual(['report.md', 'Report (2).md', 'notes.md']);
+        expect(markdownFileNames(['report.pdf', 'Report.docx', 'notes'])).toEqual([
+            'report.md',
+            'Report (2).md',
+            'notes.md',
+        ]);
     });
 });

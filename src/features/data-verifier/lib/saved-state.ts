@@ -1,7 +1,8 @@
 import type { AuditEntry, ColumnMapping, DataSource, Project, SavedState, SourceInput } from '../types';
 import { isArrayOf, isRecord, isString } from './storage';
 
-const isStringRecord = (value: unknown): value is Record<string, string> => isRecord(value) && Object.values(value).every(isString);
+const isStringRecord = (value: unknown): value is Record<string, string> =>
+    isRecord(value) && Object.values(value).every(isString);
 
 const isSourceInput = (value: unknown): value is SourceInput =>
     isRecord(value) && isString(value.id) && isString(value.name) && isString(value.content);

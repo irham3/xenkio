@@ -9,13 +9,13 @@ export interface EventItem {
 }
 
 export interface ScheduleEvent extends EventItem {
-    startTime: string;        // HH:mm — planned
-    endTime: string;          // HH:mm — planned
-    actualStartTime: string;  // HH:mm — adjusted for delays
-    actualEndTime: string;    // HH:mm — adjusted for delays
+    startTime: string; // HH:mm — planned
+    endTime: string; // HH:mm — planned
+    actualStartTime: string; // HH:mm — adjusted for delays
+    actualEndTime: string; // HH:mm — adjusted for delays
     status: EventStatus;
     elapsedSeconds: number;
-    delayMinutes: number;     // cumulative delay from original schedule (positive = late)
+    delayMinutes: number; // cumulative delay from original schedule (positive = late)
 }
 
 export interface TimekeeperConfig {

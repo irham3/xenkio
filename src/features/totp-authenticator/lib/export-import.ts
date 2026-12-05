@@ -4,9 +4,7 @@ import { getSecretError, isTotpAlgorithm, isTotpDigits, isTotpPeriod, normalizeS
 function buildUri(account: TotpAccount): string {
     const name = encodeURIComponent(account.name);
     // A leading ":" keeps a colon inside the name from being read as the issuer separator.
-    const label = account.issuer || account.name.includes(':')
-        ? `${encodeURIComponent(account.issuer)}:${name}`
-        : name;
+    const label = account.issuer || account.name.includes(':') ? `${encodeURIComponent(account.issuer)}:${name}` : name;
     // encodeURIComponent, not URLSearchParams: authenticator apps read "+" literally.
     const params = [
         ['secret', account.secret],
@@ -32,7 +30,9 @@ export function exportAccountsToText(accounts: TotpAccount[]): string {
 export function parseOtpauthUri(uri: string): AccountForm {
     const trimmed = uri.trim();
     if (/^otpauth-migration:/i.test(trimmed)) {
-        throw new Error('Google Authenticator transfer codes are not supported. Use the setup QR code from each service.');
+        throw new Error(
+            'Google Authenticator transfer codes are not supported. Use the setup QR code from each service.',
+        );
     }
     const match = /^otpauth:\/\/([^/?#]+)\/([^?#]*)(?:\?([^#]*))?/i.exec(trimmed);
     if (!match) throw new Error('Not a valid otpauth:// URI');

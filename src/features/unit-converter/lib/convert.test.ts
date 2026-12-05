@@ -42,8 +42,17 @@ describe('unit converter', () => {
     });
 
     it.each<[string, number | null]>([
-        ['1,500.5', 1500.5], ['1,5', 1.5], ['0,500', 0.5], ['-.5', -0.5], ['2e3', 2000],
-        ['-', null], ['1e', null], ['', null], ['0x10', null], ['Infinity', null], ['1e999', null],
+        ['1,500.5', 1500.5],
+        ['1,5', 1.5],
+        ['0,500', 0.5],
+        ['-.5', -0.5],
+        ['2e3', 2000],
+        ['-', null],
+        ['1e', null],
+        ['', null],
+        ['0x10', null],
+        ['Infinity', null],
+        ['1e999', null],
     ])('parses "%s"', (text, expected) => {
         expect(parseInputValue(text)).toBe(expected);
     });

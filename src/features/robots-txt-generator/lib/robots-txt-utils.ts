@@ -52,7 +52,10 @@ function toSitemapUrl(value: string): string {
 
 export function configToRobotsTxt(config: RobotsTxtConfig): string {
     // Rules that name the same user-agent are merged: some crawlers only read the first group.
-    const groups = new Map<string, { userAgent: string; disallow: Set<string>; allow: Set<string>; crawlDelay?: number }>();
+    const groups = new Map<
+        string,
+        { userAgent: string; disallow: Set<string>; allow: Set<string>; crawlDelay?: number }
+    >();
 
     for (const rule of config.rules) {
         const userAgent = toUserAgent(rule.userAgent);
@@ -183,12 +186,14 @@ export const PRESETS: RobotPreset[] = [
         label: 'Allow all',
         description: 'Every crawler, whole site',
         config: {
-            rules: [{
-                id: 'preset-allow-all',
-                userAgent: '*',
-                allow: ['/'],
-                disallow: [],
-            }],
+            rules: [
+                {
+                    id: 'preset-allow-all',
+                    userAgent: '*',
+                    allow: ['/'],
+                    disallow: [],
+                },
+            ],
             sitemaps: [],
         },
     },
@@ -196,12 +201,14 @@ export const PRESETS: RobotPreset[] = [
         label: 'Block all',
         description: 'No crawling of any page',
         config: {
-            rules: [{
-                id: 'preset-block-all',
-                userAgent: '*',
-                allow: [],
-                disallow: ['/'],
-            }],
+            rules: [
+                {
+                    id: 'preset-block-all',
+                    userAgent: '*',
+                    allow: [],
+                    disallow: ['/'],
+                },
+            ],
             sitemaps: [],
         },
     },
@@ -230,12 +237,14 @@ export const PRESETS: RobotPreset[] = [
         label: 'WordPress default',
         description: 'Hides wp-admin except admin-ajax',
         config: {
-            rules: [{
-                id: 'preset-wp',
-                userAgent: '*',
-                allow: ['/wp-admin/admin-ajax.php'],
-                disallow: ['/wp-admin/'],
-            }],
+            rules: [
+                {
+                    id: 'preset-wp',
+                    userAgent: '*',
+                    allow: ['/wp-admin/admin-ajax.php'],
+                    disallow: ['/wp-admin/'],
+                },
+            ],
             sitemaps: [],
         },
     },
@@ -243,12 +252,14 @@ export const PRESETS: RobotPreset[] = [
         label: 'E-commerce',
         description: 'Blocks cart, checkout and account paths',
         config: {
-            rules: [{
-                id: 'preset-ecommerce',
-                userAgent: '*',
-                allow: ['/'],
-                disallow: ['/cart/', '/checkout/', '/account/', '/admin/', '/search', '/api/'],
-            }],
+            rules: [
+                {
+                    id: 'preset-ecommerce',
+                    userAgent: '*',
+                    allow: ['/'],
+                    disallow: ['/cart/', '/checkout/', '/account/', '/admin/', '/search', '/api/'],
+                },
+            ],
             sitemaps: [],
         },
     },

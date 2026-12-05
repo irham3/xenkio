@@ -30,7 +30,7 @@ export function ImageEditor({
     imgRef,
     isCropping,
     setIsCropping,
-    previewUrl
+    previewUrl,
 }: ImageEditorProps) {
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop: (accepted) => {
@@ -62,7 +62,9 @@ export function ImageEditor({
                 className={`dropzone flex min-h-80 cursor-pointer flex-col items-center justify-center p-8 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
             >
                 <UploadSimple className="mb-4 h-8 w-8 text-primary" weight="duotone" />
-                <p className="text-lg font-semibold text-ink mb-1">{isDragActive ? 'Drop the image here' : 'Upload or drop an image'}</p>
+                <p className="text-lg font-semibold text-ink mb-1">
+                    {isDragActive ? 'Drop the image here' : 'Upload or drop an image'}
+                </p>
                 <p className="text-sm text-gray-600 mb-4">JPG, PNG or WebP</p>
                 <Button variant="outline" className="pointer-events-none">
                     Select file
@@ -82,12 +84,12 @@ export function ImageEditor({
                     onClick={onClear}
                     className="h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
                 >
-                    <X className="w-4 h-4 mr-2"  weight="duotone"/>
+                    <X className="w-4 h-4 mr-2" weight="duotone" />
                     Clear
                 </Button>
 
                 <Button
-                    variant={isCropping ? "default" : "outline"}
+                    variant={isCropping ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => {
                         if (!isCropping && !crop) {
@@ -120,7 +122,13 @@ export function ImageEditor({
                             height={imageState.originalHeight}
                             unoptimized
                             loading="eager"
-                            style={{ width: 'auto', height: 'auto', maxHeight: '600px', maxWidth: '100%', objectFit: 'contain' }}
+                            style={{
+                                width: 'auto',
+                                height: 'auto',
+                                maxHeight: '600px',
+                                maxWidth: '100%',
+                                objectFit: 'contain',
+                            }}
                         />
                     </ReactCrop>
                 ) : (

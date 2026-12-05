@@ -23,7 +23,9 @@ let leaving = false;
 const emit = () => listeners.forEach((listener) => listener());
 const subscribe = (listener: () => void) => {
     listeners.add(listener);
-    return () => { listeners.delete(listener); };
+    return () => {
+        listeners.delete(listener);
+    };
 };
 
 /**
@@ -32,7 +34,9 @@ const subscribe = (listener: () => void) => {
  */
 export function useLeaveGuard(working: boolean, onCancel?: () => void) {
     const cancelRef = useRef(onCancel);
-    useEffect(() => { cancelRef.current = onCancel; });
+    useEffect(() => {
+        cancelRef.current = onCancel;
+    });
 
     useEffect(() => {
         if (!working) return;
@@ -47,8 +51,18 @@ export function useLeaveGuard(working: boolean, onCancel?: () => void) {
     }, [working]);
 }
 
-export const useIsBusy = () => useSyncExternalStore(subscribe, () => busy.size > 0, () => false);
-export const usePendingLeave = () => useSyncExternalStore(subscribe, () => pending, () => null);
+export const useIsBusy = () =>
+    useSyncExternalStore(
+        subscribe,
+        () => busy.size > 0,
+        () => false,
+    );
+export const usePendingLeave = () =>
+    useSyncExternalStore(
+        subscribe,
+        () => pending,
+        () => null,
+    );
 
 /** Runs `go` right away, or after the user confirms when a tool is still working. */
 export function requestLeave(go: (guarded: boolean) => void, stay?: () => void) {

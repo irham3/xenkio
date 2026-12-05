@@ -32,7 +32,7 @@ export function PeopleManager({ people, onAddPerson, onRemovePerson }: PeopleMan
     return (
         <div className="panel p-5 space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-50">
-                <Users className="w-5 h-5 text-gray-600"  weight="duotone"/>
+                <Users className="w-5 h-5 text-gray-600" weight="duotone" />
                 <h3 className="font-semibold text-ink">People sharing</h3>
                 <span className="ml-auto text-xs font-semibold bg-primary-50 text-primary-600 px-2.5 py-1 rounded-full">
                     {people.length}
@@ -63,7 +63,7 @@ export function PeopleManager({ people, onAddPerson, onRemovePerson }: PeopleMan
             {people.length > 0 ? (
                 <div className="flex flex-wrap gap-2 pt-2">
                     <AnimatePresence>
-                        {people.map(person => (
+                        {people.map((person) => (
                             <motion.div
                                 key={person.id}
                                 initial={{ opacity: 0, scale: 0.9 }}
@@ -72,7 +72,12 @@ export function PeopleManager({ people, onAddPerson, onRemovePerson }: PeopleMan
                                 transition={{ duration: 0.2 }}
                                 className="flex items-center gap-2 bg-white border border-gray-200 rounded-full pl-1.5 pr-3 py-1.5 shadow-sm"
                             >
-                                <div className={cn("w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white", person.avatarColor)}>
+                                <div
+                                    className={cn(
+                                        'w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white',
+                                        person.avatarColor,
+                                    )}
+                                >
                                     {person.name.substring(0, 2).toUpperCase()}
                                 </div>
                                 <span className="text-sm font-medium text-gray-700 max-w-[100px] truncate">

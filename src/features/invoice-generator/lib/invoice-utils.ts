@@ -15,7 +15,7 @@ export function currencyDecimals(currency: string): number {
 }
 
 export function currencySymbol(currency: string): string {
-    return CURRENCY_OPTIONS.find(c => c.value === currency)?.symbol ?? currency;
+    return CURRENCY_OPTIONS.find((c) => c.value === currency)?.symbol ?? currency;
 }
 
 // toPrecision removes binary float noise so that 1.005 rounds up to 1.01.
@@ -33,14 +33,11 @@ export function calculateItemTotal(item: InvoiceItem, currency: string): number 
     return roundMoney(item.quantity * item.unitPrice, currency);
 }
 
-export function calculateTotals(
-    items: InvoiceItem[],
-    settings: InvoiceData['settings']
-): InvoiceTotals {
+export function calculateTotals(items: InvoiceItem[], settings: InvoiceData['settings']): InvoiceTotals {
     const { currency } = settings;
     const subtotal = roundMoney(
         items.reduce((sum, item) => sum + calculateItemTotal(item, currency), 0),
-        currency
+        currency,
     );
 
     const discount = settings.discountEnabled

@@ -12,7 +12,11 @@ const flow = async ({ page, context, origin, check }) => {
     const chunks = [];
     for await (const chunk of stream) chunks.push(chunk);
     const bytes = Buffer.concat(chunks);
-    check('downloaded file starts with %PDF', bytes.subarray(0, 4).toString('latin1') === '%PDF', `${bytes.length} bytes`);
+    check(
+        'downloaded file starts with %PDF',
+        bytes.subarray(0, 4).toString('latin1') === '%PDF',
+        `${bytes.length} bytes`,
+    );
     check('file name ends with .pdf', download.suggestedFilename().endsWith('.pdf'), download.suggestedFilename());
 };
 

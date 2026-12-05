@@ -13,12 +13,7 @@ export function DetailRow({ icon, label, value, color = 'text-gray-600' }: Detai
     return (
         <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
             <div className="flex items-center gap-3">
-                <div
-                    className={cn(
-                        'w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center',
-                        color
-                    )}
-                >
+                <div className={cn('w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center', color)}>
                     {icon}
                 </div>
                 <span className="text-sm text-gray-600">{label}</span>

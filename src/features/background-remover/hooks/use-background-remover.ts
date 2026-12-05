@@ -32,45 +32,54 @@ export function useBackgroundRemover() {
     }, [images]);
 
     const setImageState = useCallback((id: string, patch: Partial<ProcessedImage>) => {
-        setImages(prev => prev.map(img => (img.id === id ? { ...img, ...patch } : img)));
+        setImages((prev) => prev.map((img) => (img.id === id ? { ...img, ...patch } : img)));
     }, []);
 
-    const handleWorkerMessage = useCallback((event: MessageEvent<WorkerResponse>) => {
-        const message = event.data;
-        switch (message.type) {
-            case 'progress':
-                setModelStatus(prev => ({ ...prev, isLoading: true, progress: message.progress }));
-                break;
-            case 'device':
-                setModelStatus(prev => ({ ...prev, device: message.device }));
-                break;
-            case 'ready':
-                if (message.modelId !== modelIdRef.current) break;
-                setModelStatus(prev => ({ ...prev, isLoading: false, isReady: true, progress: 100, error: null }));
-                break;
-            case 'init-error':
-                setModelStatus(prev => ({ ...prev, isLoading: false, isReady: false, error: message.error }));
-                toast.error('Could not load the AI model', { description: message.error });
-                break;
-            case 'complete': {
-                const image = imagesRef.current.find(img => img.id === message.id);
-                // The image was removed while it was being processed.
-                if (!image) break;
-                if (image.resultUrl) URL.revokeObjectURL(image.resultUrl);
-                setImageState(message.id, {
-                    status: 'done',
-                    resultBlob: message.result,
-                    resultUrl: URL.createObjectURL(message.result),
-                    error: undefined,
-                });
-                break;
+    const handleWorkerMessage = useCallback(
+        (event: MessageEvent<WorkerResponse>) => {
+            const message = event.data;
+            switch (message.type) {
+                case 'progress':
+                    setModelStatus((prev) => ({ ...prev, isLoading: true, progress: message.progress }));
+                    break;
+                case 'device':
+                    setModelStatus((prev) => ({ ...prev, device: message.device }));
+                    break;
+                case 'ready':
+                    if (message.modelId !== modelIdRef.current) break;
+                    setModelStatus((prev) => ({
+                        ...prev,
+                        isLoading: false,
+                        isReady: true,
+                        progress: 100,
+                        error: null,
+                    }));
+                    break;
+                case 'init-error':
+                    setModelStatus((prev) => ({ ...prev, isLoading: false, isReady: false, error: message.error }));
+                    toast.error('Could not load the AI model', { description: message.error });
+                    break;
+                case 'complete': {
+                    const image = imagesRef.current.find((img) => img.id === message.id);
+                    // The image was removed while it was being processed.
+                    if (!image) break;
+                    if (image.resultUrl) URL.revokeObjectURL(image.resultUrl);
+                    setImageState(message.id, {
+                        status: 'done',
+                        resultBlob: message.result,
+                        resultUrl: URL.createObjectURL(message.result),
+                        error: undefined,
+                    });
+                    break;
+                }
+                case 'process-error':
+                    setImageState(message.id, { status: 'error', error: message.error });
+                    toast.error('Background removal failed', { description: message.error });
+                    break;
             }
-            case 'process-error':
-                setImageState(message.id, { status: 'error', error: message.error });
-                toast.error('Background removal failed', { description: message.error });
-                break;
-        }
-    }, [setImageState]);
+        },
+        [setImageState],
+    );
 
     useEffect(() => {
         let worker: Worker | undefined;
@@ -80,7 +89,7 @@ export function useBackgroundRemover() {
             worker = new Worker(new URL('../lib/bg-remover.worker.ts', import.meta.url), { type: 'module' });
             worker.onmessage = handleWorkerMessage;
             worker.onerror = () => {
-                setModelStatus(prev => ({ ...prev, isLoading: false, error: 'The background worker crashed' }));
+                setModelStatus((prev) => ({ ...prev, isLoading: false, error: 'The background worker crashed' }));
             };
             if (disposed) worker.terminate();
             return worker;
@@ -94,12 +103,12 @@ export function useBackgroundRemover() {
     useEffect(() => () => imagesRef.current.forEach(revokeUrls), []);
 
     const send = useCallback((request: WorkerRequest) => {
-        void workerRef.current?.then(worker => worker.postMessage(request));
+        void workerRef.current?.then((worker) => worker.postMessage(request));
     }, []);
 
     const initModel = useCallback(() => {
         if (modelStatus.isReady || modelStatus.isLoading) return;
-        setModelStatus(prev => ({ ...prev, isLoading: true, progress: 0, error: null }));
+        setModelStatus((prev) => ({ ...prev, isLoading: true, progress: 0, error: null }));
         send({ type: 'init', modelId: modelIdRef.current });
     }, [modelStatus.isReady, modelStatus.isLoading, send]);
 
@@ -110,7 +119,7 @@ export function useBackgroundRemover() {
     }, []);
 
     const addImages = useCallback((files: File[]) => {
-        const newImages: ProcessedImage[] = files.map(file => ({
+        const newImages: ProcessedImage[] = files.map((file) => ({
             id: crypto.randomUUID(),
             originalFile: file,
             originalUrl: URL.createObjectURL(file),
@@ -118,20 +127,23 @@ export function useBackgroundRemover() {
             resultBlob: null,
             status: 'idle',
         }));
-        setImages(prev => [...prev, ...newImages]);
+        setImages((prev) => [...prev, ...newImages]);
     }, []);
 
-    const processImage = useCallback((imageId: string) => {
-        const image = imagesRef.current.find(img => img.id === imageId);
-        if (!image) return;
-        setImageState(imageId, { status: 'processing', error: undefined });
-        send({ type: 'process', id: image.id, image: image.originalFile, modelId: modelIdRef.current });
-    }, [send, setImageState]);
+    const processImage = useCallback(
+        (imageId: string) => {
+            const image = imagesRef.current.find((img) => img.id === imageId);
+            if (!image) return;
+            setImageState(imageId, { status: 'processing', error: undefined });
+            send({ type: 'process', id: image.id, image: image.originalFile, modelId: modelIdRef.current });
+        },
+        [send, setImageState],
+    );
 
     const removeImage = useCallback((imageId: string) => {
-        const removed = imagesRef.current.find(img => img.id === imageId);
+        const removed = imagesRef.current.find((img) => img.id === imageId);
         if (removed) revokeUrls(removed);
-        setImages(prev => prev.filter(img => img.id !== imageId));
+        setImages((prev) => prev.filter((img) => img.id !== imageId));
     }, []);
 
     const reset = useCallback(() => {
@@ -147,11 +159,14 @@ export function useBackgroundRemover() {
         link.click();
     }, []);
 
-    const updateImageResult = useCallback((id: string, resultBlob: Blob) => {
-        const image = imagesRef.current.find(img => img.id === id);
-        if (image?.resultUrl) URL.revokeObjectURL(image.resultUrl);
-        setImageState(id, { resultBlob, resultUrl: URL.createObjectURL(resultBlob) });
-    }, [setImageState]);
+    const updateImageResult = useCallback(
+        (id: string, resultBlob: Blob) => {
+            const image = imagesRef.current.find((img) => img.id === id);
+            if (image?.resultUrl) URL.revokeObjectURL(image.resultUrl);
+            setImageState(id, { resultBlob, resultUrl: URL.createObjectURL(resultBlob) });
+        },
+        [setImageState],
+    );
 
     return {
         images,

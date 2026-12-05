@@ -14,9 +14,7 @@ export default function RunningTextClient() {
                 <div className="overflow-hidden rounded-[1.25rem] bg-ink">
                     <RunningTextDisplay config={config} playback={playback} />
                 </div>
-                <p className="text-sm text-gray-600 text-center">
-                    Space pauses, F toggles fullscreen, Esc exits
-                </p>
+                <p className="text-sm text-gray-600 text-center">Space pauses, F toggles fullscreen, Esc exits</p>
             </div>
 
             {/* Controls */}

@@ -3,7 +3,15 @@
 import { useCallback, useState, type PointerEvent } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
-import { UploadSimple, DownloadSimple, ArrowCounterClockwise, Eye, EyeSlash, CircleNotch, UserFocus } from '@phosphor-icons/react/dist/ssr';
+import {
+    UploadSimple,
+    DownloadSimple,
+    ArrowCounterClockwise,
+    Eye,
+    EyeSlash,
+    CircleNotch,
+    UserFocus,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
@@ -103,7 +111,7 @@ export function FaceAnonymizer() {
             <div className="w-full max-w-3xl mx-auto space-y-6">
                 {status.isModelLoading && (
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
-                        <CircleNotch className="w-4 h-4 animate-spin text-primary-500"  weight="duotone"/>
+                        <CircleNotch className="w-4 h-4 animate-spin text-primary-500" weight="duotone" />
                         <span>Loading face detection model…</span>
                     </div>
                 )}
@@ -124,12 +132,8 @@ export function FaceAnonymizer() {
                             </p>
                             <p className="text-sm text-gray-600">JPG, PNG or WebP, up to 15 MB</p>
                         </div>
-                        <Button
-                            size="lg"
-                            className="cursor-pointer"
-                            type="button"
-                        >
-                            <UploadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
+                        <Button size="lg" className="cursor-pointer" type="button">
+                            <UploadSimple className="w-4 h-4 mr-2" weight="duotone" />
                             Choose image
                         </Button>
                     </div>
@@ -153,7 +157,7 @@ export function FaceAnonymizer() {
                 <div className="flex items-center gap-3">
                     {status.isDetecting ? (
                         <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">
-                            <CircleNotch className="w-3 h-3 animate-spin"  weight="duotone"/>
+                            <CircleNotch className="w-3 h-3 animate-spin" weight="duotone" />
                             Detecting…
                         </span>
                     ) : faces.length > 0 ? (
@@ -167,7 +171,7 @@ export function FaceAnonymizer() {
                     )}
                 </div>
                 <Button variant="ghost" size="sm" className="text-gray-600" onClick={reset}>
-                    <ArrowCounterClockwise className="w-4 h-4 mr-1.5"  weight="duotone"/>
+                    <ArrowCounterClockwise className="w-4 h-4 mr-1.5" weight="duotone" />
                     New image
                 </Button>
             </div>
@@ -186,7 +190,7 @@ export function FaceAnonymizer() {
                     <div className="p-4 flex items-center justify-center bg-washi min-h-75">
                         {status.isDetecting && faces.length === 0 ? (
                             <div className="flex flex-col items-center gap-3 text-gray-600">
-                                <CircleNotch className="w-8 h-8 animate-spin text-primary-400"  weight="duotone"/>
+                                <CircleNotch className="w-8 h-8 animate-spin text-primary-400" weight="duotone" />
                                 <span className="text-sm">Detecting faces…</span>
                             </div>
                         ) : (
@@ -233,9 +237,7 @@ export function FaceAnonymizer() {
                                             tabIndex={applyTo === 'selected' ? 0 : -1}
                                             aria-pressed={applyTo === 'selected' ? face.selected : undefined}
                                             aria-label={`Face ${idx + 1}`}
-                                            onClick={() =>
-                                                applyTo === 'selected' && toggleFaceSelection(face.id)
-                                            }
+                                            onClick={() => applyTo === 'selected' && toggleFaceSelection(face.id)}
                                             className={cn(
                                                 'absolute border-2 rounded-sm transition group',
                                                 applyTo === 'selected'
@@ -257,9 +259,7 @@ export function FaceAnonymizer() {
                                             <span
                                                 className={cn(
                                                     'absolute -top-5 left-0 text-xs font-semibold px-1 rounded leading-none py-0.5',
-                                                    isActive
-                                                        ? 'bg-primary-500 text-white'
-                                                        : 'bg-gray-400 text-white',
+                                                    isActive ? 'bg-primary-500 text-white' : 'bg-gray-400 text-white',
                                                 )}
                                             >
                                                 {idx + 1}
@@ -267,9 +267,15 @@ export function FaceAnonymizer() {
                                             {applyTo === 'selected' && (
                                                 <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                                     {face.selected ? (
-                                                        <EyeSlash className="w-4 h-4 text-primary-600 drop-shadow-sm"  weight="duotone"/>
+                                                        <EyeSlash
+                                                            className="w-4 h-4 text-primary-600 drop-shadow-sm"
+                                                            weight="duotone"
+                                                        />
                                                     ) : (
-                                                        <Eye className="w-4 h-4 text-gray-600 drop-shadow-sm"  weight="duotone"/>
+                                                        <Eye
+                                                            className="w-4 h-4 text-gray-600 drop-shadow-sm"
+                                                            weight="duotone"
+                                                        />
                                                     )}
                                                 </span>
                                             )}
@@ -354,7 +360,9 @@ export function FaceAnonymizer() {
                                 >
                                     Select all
                                 </button>
-                                <span aria-hidden="true" className="text-gray-300">|</span>
+                                <span aria-hidden="true" className="text-gray-300">
+                                    |
+                                </span>
                                 <button
                                     onClick={deselectAllFaces}
                                     className="min-h-11 text-sm text-gray-600 hover:underline"
@@ -367,19 +375,12 @@ export function FaceAnonymizer() {
 
                     {/* Error */}
                     {status.error && (
-                        <div className="bg-error-50 rounded-xl p-3 text-sm text-error-600">
-                            {status.error}
-                        </div>
+                        <div className="bg-error-50 rounded-xl p-3 text-sm text-error-600">{status.error}</div>
                     )}
 
                     {/* Download */}
-                    <Button
-                        onClick={handleDownload}
-                        disabled={status.isDetecting}
-                        className="w-full"
-                        size="lg"
-                    >
-                        <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
+                    <Button onClick={handleDownload} disabled={status.isDetecting} className="w-full" size="lg">
+                        <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
                         Download PNG
                     </Button>
                     <p className="text-xs text-gray-600 text-center">Saved at full original resolution</p>

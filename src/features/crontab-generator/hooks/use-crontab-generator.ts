@@ -2,11 +2,7 @@
 
 import { useState, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { CronConfig, CronFieldType, CronField } from '../types';
-import {
-    getDefaultConfig,
-    configToExpression,
-    expressionToConfig,
-} from '../lib/cron-utils';
+import { getDefaultConfig, configToExpression, expressionToConfig } from '../lib/cron-utils';
 import { describeCron, nextExecutions as findNextExecutions, parseCron } from '../lib/cron-parser';
 
 export type CrontabMode = 'generator' | 'parser';
@@ -20,7 +16,11 @@ export function useCrontabGenerator() {
 
     const [isUtc, setIsUtc] = useState(false);
     // Run times depend on the visitor's clock, so they are left out of the static render.
-    const isClient = useSyncExternalStore(subscribeNever, () => true, () => false);
+    const isClient = useSyncExternalStore(
+        subscribeNever,
+        () => true,
+        () => false,
+    );
 
     const generatedExpression = useMemo(() => configToExpression(config), [config]);
     const currentExpression = mode === 'generator' ? generatedExpression : parserInput;
@@ -38,7 +38,7 @@ export function useCrontabGenerator() {
     }, [currentExpression]);
 
     const updateField = useCallback((fieldType: CronFieldType, field: CronField) => {
-        setConfig(prev => ({ ...prev, [fieldType]: field }));
+        setConfig((prev) => ({ ...prev, [fieldType]: field }));
     }, []);
 
     const applyPreset = useCallback((expression: string) => {

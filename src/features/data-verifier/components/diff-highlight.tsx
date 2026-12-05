@@ -1,7 +1,7 @@
 'use client';
 
 // Component for highlighting character differences
-export const DiffHighlight = ({ sVal, tVal }: { sVal: string, tVal: string }) => {
+export const DiffHighlight = ({ sVal, tVal }: { sVal: string; tVal: string }) => {
     if (!sVal || !tVal || sVal === tVal) return <span>{tVal}</span>;
 
     // Smart and simple diff using common prefix/suffix
@@ -24,7 +24,9 @@ export const DiffHighlight = ({ sVal, tVal }: { sVal: string, tVal: string }) =>
     return (
         <span className="inline-flex flex-wrap">
             <span>{prefix}</span>
-            {middle && <span className="bg-error-500/30 text-red-900 border-b-2 border-error-500 rounded-sm">{middle}</span>}
+            {middle && (
+                <span className="bg-error-500/30 text-red-900 border-b-2 border-error-500 rounded-sm">{middle}</span>
+            )}
             <span>{suffix}</span>
         </span>
     );

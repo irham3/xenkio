@@ -50,8 +50,14 @@ export function useTestForm({ state, setField, reset }: UseTestFormArgs) {
                 ];
             case 'paired':
                 return testType === 'paired-t'
-                    ? [{ label: 'Before', placeholder: 'value' }, { label: 'After', placeholder: 'value' }]
-                    : [{ label: 'X', placeholder: 'value' }, { label: 'Y', placeholder: 'value' }];
+                    ? [
+                          { label: 'Before', placeholder: 'value' },
+                          { label: 'After', placeholder: 'value' },
+                      ]
+                    : [
+                          { label: 'X', placeholder: 'value' },
+                          { label: 'Y', placeholder: 'value' },
+                      ];
             case 'observed-expected':
                 return [
                     { label: 'Observed (O)', placeholder: 'freq' },
@@ -73,19 +79,21 @@ export function useTestForm({ state, setField, reset }: UseTestFormArgs) {
     // ── Get/set form data for the current input category ──
     const currentFormData = useMemo(() => {
         switch (inputCategory) {
-            case 'single': return formData1;
+            case 'single':
+                return formData1;
             case 'dual': {
                 // Merge dual columns into a unified 2-col grid
                 const maxLen = Math.max(formData1.length, formData2.length, 1);
-                return Array.from({ length: maxLen }, (_, i) => [
-                    formData1[i]?.[0] ?? '',
-                    formData2[i]?.[0] ?? '',
-                ]);
+                return Array.from({ length: maxLen }, (_, i) => [formData1[i]?.[0] ?? '', formData2[i]?.[0] ?? '']);
             }
-            case 'paired': return formPaired;
-            case 'observed-expected': return formObsExp;
-            case 'contingency': return formContingency;
-            case 'anova': return formAnova;
+            case 'paired':
+                return formPaired;
+            case 'observed-expected':
+                return formObsExp;
+            case 'contingency':
+                return formContingency;
+            case 'anova':
+                return formAnova;
         }
     }, [inputCategory, formData1, formData2, formPaired, formObsExp, formContingency, formAnova]);
 
@@ -118,8 +126,7 @@ export function useTestForm({ state, setField, reset }: UseTestFormArgs) {
                     setFormObsExp(newData);
                     const filled = newData.filter((r) => r.some((v) => v.trim() !== ''));
                     // Comma-joined so that a gap stays visible to the parser.
-                    const list = (col: number) =>
-                        filled.map((r) => r[col].replace(',', '.')).join(',');
+                    const list = (col: number) => filled.map((r) => r[col].replace(',', '.')).join(',');
                     setField('observedInput', list(0));
                     setField('expectedInput', list(1));
                     break;
@@ -152,7 +159,12 @@ export function useTestForm({ state, setField, reset }: UseTestFormArgs) {
         (newMode: InputMode) => {
             if (newMode === 'form') {
                 // Every grid is rebuilt, so no test can run on text its form does not show
-                const column = (cells: string[]) => toGrid(cells.map((v) => [v]), 1, 5);
+                const column = (cells: string[]) =>
+                    toGrid(
+                        cells.map((v) => [v]),
+                        1,
+                        5,
+                    );
                 const table = (text: string, minRows: number) => {
                     const rows = readCells(text);
                     const cols = Math.max(...rows.map((r) => r.length), rows.length ? 2 : 3);
@@ -177,10 +189,10 @@ export function useTestForm({ state, setField, reset }: UseTestFormArgs) {
 
                 const observed = readCells(state.observedInput).flat();
                 const expected = readCells(state.expectedInput).flat();
-                const frequencies = Array.from(
-                    { length: Math.max(observed.length, expected.length) },
-                    (_, i) => [observed[i] ?? '', expected[i] ?? ''],
-                );
+                const frequencies = Array.from({ length: Math.max(observed.length, expected.length) }, (_, i) => [
+                    observed[i] ?? '',
+                    expected[i] ?? '',
+                ]);
                 setFormObsExp(toGrid(frequencies, 2, 4));
 
                 setFormContingency(table(state.contingencyInput, 2));

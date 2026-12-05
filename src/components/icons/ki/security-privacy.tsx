@@ -69,9 +69,7 @@ export const securityGlyphs: Record<string, Glyph> = {
         <>
             <Ring x={24} y={24} r={17} w={4} o={0.35} />
             <Line d="M24 7A17 17 0 1 1 7 24" w={4} />
-            {[17, 24, 31].flatMap((x) =>
-                [20, 29].map((y) => <Dot key={`${x}-${y}`} x={x} y={y} r={2.8} />),
-            )}
+            {[17, 24, 31].flatMap((x) => [20, 29].map((y) => <Dot key={`${x}-${y}`} x={x} y={y} r={2.8} />))}
         </>
     ),
     'checksum-checker': (k) => (

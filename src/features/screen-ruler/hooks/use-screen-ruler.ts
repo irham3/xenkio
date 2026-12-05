@@ -2,7 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent, PointerEvent } from 'react';
 import { toast } from 'sonner';
 import { MEASUREMENT_COLORS, ZOOM_MIN, distanceBetween, formatPixels, parseDistance } from '../lib/measurement';
-import type { CalibrationReference, CalibrationUnit, ImageInfo, Measurement, MeasurementMode, Point } from '../lib/measurement';
+import type {
+    CalibrationReference,
+    CalibrationUnit,
+    ImageInfo,
+    Measurement,
+    MeasurementMode,
+    Point,
+} from '../lib/measurement';
 import { useExportImage } from './use-export-image';
 import { useRenderedItems } from './use-rendered-items';
 import type { Draft } from './use-rendered-items';
@@ -26,9 +33,7 @@ export function useScreenRuler() {
     const [unit, setUnit] = useState<CalibrationUnit>('cm');
 
     const distance = parseDistance(knownDistance);
-    const unitPerPixel = calibrationReference && distance !== null
-        ? distance / calibrationReference.pixels
-        : null;
+    const unitPerPixel = calibrationReference && distance !== null ? distance / calibrationReference.pixels : null;
 
     const displayWidth = imageInfo ? imageInfo.width * zoom : 0;
     const displayHeight = imageInfo ? imageInfo.height * zoom : 0;
@@ -56,37 +61,41 @@ export function useScreenRuler() {
         image.src = source;
     }, []);
 
-    const loadFile = useCallback((file: File) => {
-        if (!file.type.startsWith('image/')) {
-            toast.error('Please choose an image file');
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === 'string') {
-                loadImageSource(reader.result, file.name);
+    const loadFile = useCallback(
+        (file: File) => {
+            if (!file.type.startsWith('image/')) {
+                toast.error('Please choose an image file');
+                return;
             }
-        };
-        reader.onerror = () => toast.error('Unable to read that image');
-        reader.readAsDataURL(file);
-    }, [loadImageSource]);
 
-    const handleFileChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-            loadFile(file);
-        }
-        event.target.value = '';
-    }, [loadFile]);
+            const reader = new FileReader();
+            reader.onload = () => {
+                if (typeof reader.result === 'string') {
+                    loadImageSource(reader.result, file.name);
+                }
+            };
+            reader.onerror = () => toast.error('Unable to read that image');
+            reader.readAsDataURL(file);
+        },
+        [loadImageSource],
+    );
+
+    const handleFileChange = useCallback(
+        (event: ChangeEvent<HTMLInputElement>) => {
+            const file = event.target.files?.[0];
+            if (file) {
+                loadFile(file);
+            }
+            event.target.value = '';
+        },
+        [loadFile],
+    );
 
     const { isCapturing, captureScreen } = useScreenCapture(loadImageSource);
 
     useEffect(() => {
         const handlePaste = (event: ClipboardEvent) => {
-            const file = Array.from(event.clipboardData?.files ?? []).find((item) =>
-                item.type.startsWith('image/'),
-            );
+            const file = Array.from(event.clipboardData?.files ?? []).find((item) => item.type.startsWith('image/'));
 
             if (file) {
                 event.preventDefault();
@@ -99,42 +108,51 @@ export function useScreenRuler() {
         return () => window.removeEventListener('paste', handlePaste);
     }, [loadFile]);
 
-    const getPointFromEvent = useCallback((event: PointerEvent<HTMLDivElement>): Point | null => {
-        if (!stageRef.current || !imageInfo) return null;
+    const getPointFromEvent = useCallback(
+        (event: PointerEvent<HTMLDivElement>): Point | null => {
+            if (!stageRef.current || !imageInfo) return null;
 
-        const rect = stageRef.current.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / zoom;
-        const y = (event.clientY - rect.top) / zoom;
+            const rect = stageRef.current.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / zoom;
+            const y = (event.clientY - rect.top) / zoom;
 
-        return {
-            x: Math.max(0, Math.min(imageInfo.width, x)),
-            y: Math.max(0, Math.min(imageInfo.height, y)),
-        };
-    }, [imageInfo, zoom]);
+            return {
+                x: Math.max(0, Math.min(imageInfo.width, x)),
+                y: Math.max(0, Math.min(imageInfo.height, y)),
+            };
+        },
+        [imageInfo, zoom],
+    );
 
-    const handlePointerDown = useCallback((event: PointerEvent<HTMLDivElement>) => {
-        if (event.button !== 0 || !event.isPrimary) return;
-        const point = getPointFromEvent(event);
-        if (!point) return;
+    const handlePointerDown = useCallback(
+        (event: PointerEvent<HTMLDivElement>) => {
+            if (event.button !== 0 || !event.isPrimary) return;
+            const point = getPointFromEvent(event);
+            if (!point) return;
 
-        event.currentTarget.setPointerCapture(event.pointerId);
-        const color = MEASUREMENT_COLORS[measurements.length % MEASUREMENT_COLORS.length];
-        setDraft({
-            shape: mode,
-            start: point,
-            end: point,
-            color: mode === 'calibrate' ? '#F97316' : color,
-        });
-    }, [getPointFromEvent, measurements.length, mode]);
+            event.currentTarget.setPointerCapture(event.pointerId);
+            const color = MEASUREMENT_COLORS[measurements.length % MEASUREMENT_COLORS.length];
+            setDraft({
+                shape: mode,
+                start: point,
+                end: point,
+                color: mode === 'calibrate' ? '#F97316' : color,
+            });
+        },
+        [getPointFromEvent, measurements.length, mode],
+    );
 
-    const handlePointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
-        if (!event.isPrimary) return;
-        const point = getPointFromEvent(event);
-        setCursorPoint(point);
+    const handlePointerMove = useCallback(
+        (event: PointerEvent<HTMLDivElement>) => {
+            if (!event.isPrimary) return;
+            const point = getPointFromEvent(event);
+            setCursorPoint(point);
 
-        if (!point) return;
-        setDraft((current) => current ? { ...current, end: point } : null);
-    }, [getPointFromEvent]);
+            if (!point) return;
+            setDraft((current) => (current ? { ...current, end: point } : null));
+        },
+        [getPointFromEvent],
+    );
 
     const handlePointerLeave = useCallback(() => {
         if (!draft) {
@@ -142,26 +160,29 @@ export function useScreenRuler() {
         }
     }, [draft]);
 
-    const handlePointerUp = useCallback((event: PointerEvent<HTMLDivElement>) => {
-        if (!event.isPrimary || !draft) return;
-        setDraft(null);
+    const handlePointerUp = useCallback(
+        (event: PointerEvent<HTMLDivElement>) => {
+            if (!event.isPrimary || !draft) return;
+            setDraft(null);
 
-        const { shape, start, color } = draft;
-        const end = getPointFromEvent(event) ?? draft.end;
-        const pixels = distanceBetween(start, end);
-        if (pixels < 3) return;
+            const { shape, start, color } = draft;
+            const end = getPointFromEvent(event) ?? draft.end;
+            const pixels = distanceBetween(start, end);
+            if (pixels < 3) return;
 
-        if (shape === 'calibrate') {
-            setCalibrationReference({ start, end, pixels });
-            toast.success(`Calibration reference set to ${formatPixels(pixels)}`);
-            return;
-        }
+            if (shape === 'calibrate') {
+                setCalibrationReference({ start, end, pixels });
+                toast.success(`Calibration reference set to ${formatPixels(pixels)}`);
+                return;
+            }
 
-        setMeasurements((items) => [
-            ...items,
-            { id: (items[items.length - 1]?.id ?? 0) + 1, shape, start, end, color },
-        ]);
-    }, [draft, getPointFromEvent]);
+            setMeasurements((items) => [
+                ...items,
+                { id: (items[items.length - 1]?.id ?? 0) + 1, shape, start, end, color },
+            ]);
+        },
+        [draft, getPointFromEvent],
+    );
 
     const handlePointerCancel = useCallback(() => {
         setDraft(null);
@@ -186,7 +207,14 @@ export function useScreenRuler() {
     }, []);
 
     const exportImage = useExportImage(imageRef, imageInfo, measurements, unitPerPixel, unit);
-    const renderedItems = useRenderedItems(measurements, calibrationReference, draft, knownDistance, unit, unitPerPixel);
+    const renderedItems = useRenderedItems(
+        measurements,
+        calibrationReference,
+        draft,
+        knownDistance,
+        unit,
+        unitPerPixel,
+    );
 
     const handleDrop = (event: DragEvent) => {
         // Without this the browser opens the dropped file and the workspace is lost.

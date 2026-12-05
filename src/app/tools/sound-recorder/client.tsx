@@ -1,9 +1,9 @@
-'use client'
+'use client';
 
-import dynamic from 'next/dynamic'
+import dynamic from 'next/dynamic';
 
 const SoundRecorder = dynamic(
-    () => import("@/features/sound-recorder/components/sound-recorder").then(mod => mod.SoundRecorder),
+    () => import('@/features/sound-recorder/components/sound-recorder').then((mod) => mod.SoundRecorder),
     {
         ssr: false,
         loading: () => (
@@ -12,9 +12,9 @@ const SoundRecorder = dynamic(
                 <p className="text-gray-600">Loading sound recorder...</p>
             </div>
         ),
-    }
-)
+    },
+);
 
 export function SoundRecorderClient() {
-    return <SoundRecorder />
+    return <SoundRecorder />;
 }

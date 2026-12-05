@@ -1,4 +1,3 @@
-
 import React, { useRef, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -28,7 +27,8 @@ function tokenizeJson(input: string): JsonToken[] {
     // Group 5: Whitespace (spaces, tabs, newlines)
     // Sticky lookahead: slicing the rest of the input per string would be quadratic.
     const colonAhead = /\s*:/y;
-    const regex = /("(?:[^\\"]|\\.)*")|(\b(?:true|false|null)\b)|(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)|([\[\]{},:])|(\s+)/g;
+    const regex =
+        /("(?:[^\\"]|\\.)*")|(\b(?:true|false|null)\b)|(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)|([\[\]{},:])|(\s+)/g;
 
     let lastIndex = 0;
     let match;
@@ -40,7 +40,7 @@ function tokenizeJson(input: string): JsonToken[] {
                 text: input.slice(lastIndex, match.index),
                 type: 'error',
                 start: lastIndex,
-                end: match.index
+                end: match.index,
             });
         }
 
@@ -68,7 +68,7 @@ function tokenizeJson(input: string): JsonToken[] {
             text: fullMatch,
             type,
             start: startIndex,
-            end: endIndex
+            end: endIndex,
         });
 
         lastIndex = regex.lastIndex;
@@ -80,7 +80,7 @@ function tokenizeJson(input: string): JsonToken[] {
             text: input.slice(lastIndex),
             type: 'error',
             start: lastIndex,
-            end: input.length
+            end: input.length,
         });
     }
 
@@ -96,7 +96,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
     errorPosition,
     placeholder,
     className,
-    readOnly
+    readOnly,
 }) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const preRef = useRef<HTMLPreElement>(null);
@@ -161,7 +161,8 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
                     key={index}
                     className={cn(
                         className,
-                        isErrorContext && "wavy-underline decoration-red-500 decoration-wavy underline underline-offset-4 bg-red-50/50 rounded-sm"
+                        isErrorContext &&
+                            'wavy-underline decoration-red-500 decoration-wavy underline underline-offset-4 bg-red-50/50 rounded-sm',
                     )}
                 >
                     {token.text}
@@ -171,18 +172,16 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
     }, [value, errorPosition, highlighted]);
 
     // Apply exact styling to match overlay perfect
-    const sharedStyles = "absolute inset-0 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words border-0 outline-none w-full h-full text-left";
+    const sharedStyles =
+        'absolute inset-0 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words border-0 outline-none w-full h-full text-left';
 
     return (
-        <div className={cn("relative w-full h-full bg-white rounded-md overflow-hidden", className)}>
+        <div className={cn('relative w-full h-full bg-white rounded-md overflow-hidden', className)}>
             {/* Syntax Highlighting Layer (Bottom) */}
             <pre
                 ref={preRef}
                 aria-hidden="true"
-                className={cn(
-                    sharedStyles,
-                    "pointer-events-none z-0 select-none bg-transparent m-0 overflow-hidden"
-                )}
+                className={cn(sharedStyles, 'pointer-events-none z-0 select-none bg-transparent m-0 overflow-hidden')}
                 style={{ tabSize: 4 }}
             >
                 {highlightContent}
@@ -201,9 +200,9 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
                 placeholder={placeholder}
                 className={cn(
                     sharedStyles,
-                    "z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-primary-500/20",
-                    highlighted ? "text-transparent selection:text-transparent" : "text-ink",
-                    "focus:ring-0 focus:outline-none focus:border-0"
+                    'z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-primary-500/20',
+                    highlighted ? 'text-transparent selection:text-transparent' : 'text-ink',
+                    'focus:ring-0 focus:outline-none focus:border-0',
                 )}
                 style={{ tabSize: 4 }}
             />

@@ -53,7 +53,8 @@ export function restoreState(saved: unknown, fallback: HtmlViewerState): HtmlVie
         activeFileId: typeof activeFileId === 'string' ? activeFileId : fallback.activeFileId,
         files: Array.isArray(files) && files.length > 0 && files.every(isCodeFile) ? files : fallback.files,
         singleFileContent: typeof singleFileContent === 'string' ? singleFileContent : fallback.singleFileContent,
-        previewLayout: previewLayout === 'horizontal' || previewLayout === 'vertical' ? previewLayout : fallback.previewLayout,
+        previewLayout:
+            previewLayout === 'horizontal' || previewLayout === 'vertical' ? previewLayout : fallback.previewLayout,
         autoRefresh: typeof autoRefresh === 'boolean' ? autoRefresh : fallback.autoRefresh,
     };
 }

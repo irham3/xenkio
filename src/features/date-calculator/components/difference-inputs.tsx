@@ -45,10 +45,7 @@ export function DifferenceInputs({
                 {/* Start Date */}
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <Label
-                            htmlFor="start-date"
-                            className="text-sm font-semibold text-ink"
-                        >
+                        <Label htmlFor="start-date" className="text-sm font-semibold text-ink">
                             Start date
                         </Label>
                         <button
@@ -72,17 +69,14 @@ export function DifferenceInputs({
                 {/* Arrow Separator */}
                 <div className="flex items-center justify-center py-1">
                     <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                        <ArrowRight className="w-4 h-4 text-gray-400"  weight="duotone"/>
+                        <ArrowRight className="w-4 h-4 text-gray-400" weight="duotone" />
                     </div>
                 </div>
 
                 {/* End Date */}
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <Label
-                            htmlFor="end-date"
-                            className="text-sm font-semibold text-ink"
-                        >
+                        <Label htmlFor="end-date" className="text-sm font-semibold text-ink">
                             End date
                         </Label>
                         <button
@@ -121,15 +115,10 @@ export function DifferenceInputs({
 
                 {/* Quick Presets */}
                 <div className="pt-4 border-t border-gray-100">
-                    <p className="text-xs font-medium text-gray-600 mb-2">
-                        Quick presets
-                    </p>
+                    <p className="text-xs font-medium text-gray-600 mb-2">Quick presets</p>
                     <div className="flex flex-wrap gap-2">
                         {presets.map((preset) => {
-                            const active =
-                                preset.start !== '' &&
-                                startDateStr === preset.start &&
-                                endDateStr === today;
+                            const active = preset.start !== '' && startDateStr === preset.start && endDateStr === today;
                             return (
                                 <button
                                     key={preset.label}
@@ -143,7 +132,7 @@ export function DifferenceInputs({
                                         'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
                                         active
                                             ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                            : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                                            : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100',
                                     )}
                                 >
                                     {preset.label}

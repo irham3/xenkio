@@ -1,4 +1,14 @@
-import { CheckCircle, XCircle, Clock, ShieldWarning, SealCheck, Calendar, ListChecks, NotePencil, Money } from '@phosphor-icons/react/dist/ssr';
+import {
+    CheckCircle,
+    XCircle,
+    Clock,
+    ShieldWarning,
+    SealCheck,
+    Calendar,
+    ListChecks,
+    NotePencil,
+    Money,
+} from '@phosphor-icons/react/dist/ssr';
 import { StampTemplate } from './types';
 
 /** Template sizes and font sizes are written in layout units; this many make one PDF point. */

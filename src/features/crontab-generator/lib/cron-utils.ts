@@ -97,7 +97,10 @@ function parseFieldToken(token: string, meta: CronFieldMeta): CronField {
     }
 
     if (token.includes(',') || /^\d+$/.test(token)) {
-        const values = token.split(',').map(v => parseInt(v.trim(), 10)).filter(v => !isNaN(v));
+        const values = token
+            .split(',')
+            .map((v) => parseInt(v.trim(), 10))
+            .filter((v) => !isNaN(v));
         if (values.length > 0) {
             return { type: 'specific', values };
         }

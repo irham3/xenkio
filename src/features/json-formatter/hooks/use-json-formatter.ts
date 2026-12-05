@@ -1,4 +1,3 @@
-
 import { useState, useCallback, useMemo } from 'react';
 import { JsonFormatterOptions, JsonFormatterResult, JsonFormatterStats } from '../types';
 import { formatJson, minifyJson } from '../lib/json-utils';
@@ -16,7 +15,7 @@ export function useJsonFormatter() {
     const [validationError, setValidationError] = useState<string | null>(null);
 
     const updateOption = useCallback(<K extends keyof JsonFormatterOptions>(key: K, value: JsonFormatterOptions[K]) => {
-        setOptions(prev => ({ ...prev, [key]: value }));
+        setOptions((prev) => ({ ...prev, [key]: value }));
         if (key === 'json') {
             setValidationError(null); // Clear error on text change
             if (typeof value === 'string' && !value.trim()) setResult(null);
@@ -31,19 +30,14 @@ export function useJsonFormatter() {
         setValidationError(null);
 
         try {
-            const formatted = formatJson(
-                options.json,
-                options.indentType,
-                options.indentSize,
-                options.sortKeys
-            );
+            const formatted = formatJson(options.json, options.indentType, options.indentSize, options.sortKeys);
 
             const endTime = performance.now();
 
             setResult({
                 formatted,
                 isValid: true,
-                executionTime: endTime - startTime
+                executionTime: endTime - startTime,
             });
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : String(error);
@@ -51,7 +45,7 @@ export function useJsonFormatter() {
             setResult({
                 formatted: '',
                 isValid: false,
-                error: message
+                error: message,
             });
         } finally {
             setIsFormatting(false);
@@ -71,7 +65,7 @@ export function useJsonFormatter() {
             setResult({
                 formatted: minified,
                 isValid: true,
-                executionTime: endTime - startTime
+                executionTime: endTime - startTime,
             });
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : String(error);
@@ -79,7 +73,7 @@ export function useJsonFormatter() {
             setResult({
                 formatted: '',
                 isValid: false,
-                error: message
+                error: message,
             });
         } finally {
             setIsFormatting(false);
@@ -98,7 +92,7 @@ export function useJsonFormatter() {
     }, []);
 
     const loadSample = useCallback((sample: string) => {
-        setOptions(prev => ({ ...prev, json: sample }));
+        setOptions((prev) => ({ ...prev, json: sample }));
     }, []);
 
     const formatted = result?.formatted;

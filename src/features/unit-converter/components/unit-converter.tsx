@@ -2,7 +2,25 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowsLeftRight, Copy, Check, ClockCounterClockwise, Trash, CaretDown, Ruler, Scales, Thermometer, Drop, Square, Gauge, ArrowDown, Lightning, BatteryFull, HardDrive, Clock } from '@phosphor-icons/react/dist/ssr';
+import {
+    ArrowsLeftRight,
+    Copy,
+    Check,
+    ClockCounterClockwise,
+    Trash,
+    CaretDown,
+    Ruler,
+    Scales,
+    Thermometer,
+    Drop,
+    Square,
+    Gauge,
+    ArrowDown,
+    Lightning,
+    BatteryFull,
+    HardDrive,
+    Clock,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -41,17 +59,15 @@ function CopyButton({ text, field, copiedField, onCopy }: CopyButtonProps) {
             onClick={() => onCopy(text, field)}
             className={cn(
                 'p-1.5 rounded-lg transition-colors duration-200 hover:bg-gray-100',
-                copiedField === field
-                    ? 'text-success-600 bg-success-50'
-                    : 'text-gray-400 hover:text-gray-600'
+                copiedField === field ? 'text-success-600 bg-success-50' : 'text-gray-400 hover:text-gray-600',
             )}
             title="Copy"
             aria-label={`Copy ${field} value`}
         >
             {copiedField === field ? (
-                <Check className="w-3.5 h-3.5"  weight="duotone"/>
+                <Check className="w-3.5 h-3.5" weight="duotone" />
             ) : (
-                <Copy className="w-3.5 h-3.5"  weight="duotone"/>
+                <Copy className="w-3.5 h-3.5" weight="duotone" />
             )}
         </button>
     );
@@ -93,9 +109,7 @@ export function UnitConverter() {
         <div className="w-full space-y-6">
             {/* Category Selector */}
             <div className="panel p-4">
-                <Label className="text-sm font-semibold text-ink mb-3 block">
-                    Select category
-                </Label>
+                <Label className="text-sm font-semibold text-ink mb-3 block">Select category</Label>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                     {UNIT_CATEGORIES.map((cat) => {
                         const Icon = getCategoryIcon(cat.id);
@@ -110,13 +124,11 @@ export function UnitConverter() {
                                     'flex flex-col items-center gap-1.5 p-2 rounded-xl transition-colors duration-200 border',
                                     isActive
                                         ? 'border-primary-200 bg-primary-50 text-primary-700'
-                                        : 'border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-600'
+                                        : 'border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-600',
                                 )}
                             >
-                                <Icon className="w-5 h-5"/>
-                                <span className="text-xs font-medium text-center leading-tight">
-                                    {cat.name}
-                                </span>
+                                <Icon className="w-5 h-5" />
+                                <span className="text-xs font-medium text-center leading-tight">{cat.name}</span>
                             </button>
                         );
                     })}
@@ -139,18 +151,14 @@ export function UnitConverter() {
                             >
                                 {/* From Unit */}
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-ink">
-                                        From
-                                    </Label>
+                                    <Label className="text-sm font-semibold text-ink">From</Label>
                                     <div className="space-y-2">
                                         <div className="relative">
                                             <Input
                                                 type="text"
                                                 inputMode="decimal"
                                                 value={inputValue}
-                                                onChange={(e) =>
-                                                    setInputValue(e.target.value)
-                                                }
+                                                onChange={(e) => setInputValue(e.target.value)}
                                                 placeholder="Enter value"
                                                 aria-label="Value to convert"
                                                 onBlur={addToHistory}
@@ -167,21 +175,19 @@ export function UnitConverter() {
                                             <select
                                                 aria-label="From unit"
                                                 value={fromUnit}
-                                                onChange={(e) =>
-                                                    setFromUnit(e.target.value)
-                                                }
+                                                onChange={(e) => setFromUnit(e.target.value)}
                                                 className="field w-full appearance-none text-sm pr-10 cursor-pointer"
                                             >
                                                 {availableUnits.map((unit) => (
-                                                    <option
-                                                        key={unit.id}
-                                                        value={unit.id}
-                                                    >
+                                                    <option key={unit.id} value={unit.id}>
                                                         {unit.name} ({unit.symbol})
                                                     </option>
                                                 ))}
                                             </select>
-                                            <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"  weight="duotone"/>
+                                            <CaretDown
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
+                                                weight="duotone"
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -195,22 +201,18 @@ export function UnitConverter() {
                                         aria-label="Swap units"
                                         className="h-10 w-10 rounded-full border-gray-200 hover:bg-gray-50 hover:border-gray-300"
                                     >
-                                        <ArrowsLeftRight className="w-4 h-4 text-gray-600"  weight="duotone"/>
+                                        <ArrowsLeftRight className="w-4 h-4 text-gray-600" weight="duotone" />
                                     </Button>
                                 </div>
 
                                 {/* To Unit */}
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-ink">
-                                        To
-                                    </Label>
+                                    <Label className="text-sm font-semibold text-ink">To</Label>
                                     <div className="relative">
                                         <select
                                             aria-label="To unit"
                                             value={toUnit}
-                                            onChange={(e) =>
-                                                setToUnit(e.target.value)
-                                            }
+                                            onChange={(e) => setToUnit(e.target.value)}
                                             className="field w-full appearance-none text-sm pr-10 cursor-pointer"
                                         >
                                             {availableUnits.map((unit) => (
@@ -219,15 +221,16 @@ export function UnitConverter() {
                                                 </option>
                                             ))}
                                         </select>
-                                        <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"  weight="duotone"/>
+                                        <CaretDown
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
+                                            weight="duotone"
+                                        />
                                     </div>
                                 </div>
 
                                 {/* Quick Presets */}
                                 <div className="pt-4 border-t border-gray-100">
-                                    <Label className="text-xs font-medium text-gray-600 mb-2 block">
-                                        Quick values
-                                    </Label>
+                                    <Label className="text-xs font-medium text-gray-600 mb-2 block">Quick values</Label>
                                     <div className="flex flex-wrap gap-2">
                                         {['1', '10', '100', '1000'].map((val) => (
                                             <button
@@ -237,7 +240,7 @@ export function UnitConverter() {
                                                     'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
                                                     inputValue === val
                                                         ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                                                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100',
                                                 )}
                                             >
                                                 {val}
@@ -256,7 +259,10 @@ export function UnitConverter() {
                     </div>
 
                     {/* Right Panel: Result */}
-                    <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col" style={{ minHeight: '300px' }}>
+                    <div
+                        className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col"
+                        style={{ minHeight: '300px' }}
+                    >
                         <AnimatePresence mode="wait">
                             {!result ? (
                                 <motion.div
@@ -281,9 +287,7 @@ export function UnitConverter() {
                                     className="h-full"
                                 >
                                     <div className="space-y-4">
-                                        <h3 className="text-sm font-semibold text-ink">
-                                            Conversion result
-                                        </h3>
+                                        <h3 className="text-sm font-semibold text-ink">Conversion result</h3>
 
                                         {/* Main Result Display */}
                                         <div className="p-6 panel">
@@ -306,26 +310,23 @@ export function UnitConverter() {
                                                 <Button
                                                     onClick={() => {
                                                         addToHistory();
-                                                        onCopy(
-                                                            result.formatted.replaceAll(',', ''),
-                                                            'result'
-                                                        );
+                                                        onCopy(result.formatted.replaceAll(',', ''), 'result');
                                                     }}
                                                     className={cn(
                                                         'gap-2',
                                                         copiedField === 'result' &&
-                                                            'bg-success-600 hover:bg-success-700'
+                                                            'bg-success-600 hover:bg-success-700',
                                                     )}
                                                     variant="outline"
                                                 >
                                                     {copiedField === 'result' ? (
                                                         <>
-                                                            <Check className="w-4 h-4"  weight="duotone"/>
+                                                            <Check className="w-4 h-4" weight="duotone" />
                                                             Copied
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <Copy className="w-4 h-4"  weight="duotone"/>
+                                                            <Copy className="w-4 h-4" weight="duotone" />
                                                             Copy result
                                                         </>
                                                     )}
@@ -348,8 +349,7 @@ export function UnitConverter() {
                                                     />
                                                 </div>
                                                 <p className="text-sm text-ink">
-                                                    {inputValue}{' '}
-                                                    {getUnitSymbol(fromUnit)}
+                                                    {inputValue} {getUnitSymbol(fromUnit)}
                                                 </p>
                                             </div>
 
@@ -366,8 +366,7 @@ export function UnitConverter() {
                                                     />
                                                 </div>
                                                 <p className="text-sm text-ink">
-                                                    {result.formatted}{' '}
-                                                    {getUnitSymbol(toUnit)}
+                                                    {result.formatted} {getUnitSymbol(toUnit)}
                                                 </p>
                                             </div>
 
@@ -412,7 +411,7 @@ export function UnitConverter() {
                                     'text-left p-3 rounded-xl border transition-colors',
                                     unit.id === toUnit
                                         ? 'bg-primary-50 border-primary-200'
-                                        : 'bg-gray-50 border-gray-100 hover:bg-gray-100'
+                                        : 'bg-gray-50 border-gray-100 hover:bg-gray-100',
                                 )}
                             >
                                 <span className="block text-xs text-gray-600">{unit.name}</span>
@@ -433,20 +432,16 @@ export function UnitConverter() {
                         className="w-full flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition-colors"
                     >
                         <div className="flex items-center gap-2">
-                            <ClockCounterClockwise className="w-4 h-4 text-gray-600"  weight="duotone"/>
-                            <span className="text-sm font-semibold text-ink">
-                                Recent conversions
-                            </span>
+                            <ClockCounterClockwise className="w-4 h-4 text-gray-600" weight="duotone" />
+                            <span className="text-sm font-semibold text-ink">Recent conversions</span>
                             <span className="text-xs text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
                                 {history.length}
                             </span>
                         </div>
                         <CaretDown
-                            className={cn(
-                                'w-4 h-4 text-gray-600 transition-transform',
-                                showHistory && 'rotate-180'
-                            )}
-                         weight="duotone"/>
+                            className={cn('w-4 h-4 text-gray-600 transition-transform', showHistory && 'rotate-180')}
+                            weight="duotone"
+                        />
                     </button>
 
                     <AnimatePresence>
@@ -466,26 +461,21 @@ export function UnitConverter() {
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-xs font-medium text-gray-600 border border-gray-200">
-                                                    {item.category
-                                                        .slice(0, 2)
-                                                        .toUpperCase()}
+                                                    {item.category.slice(0, 2).toUpperCase()}
                                                 </div>
                                                 <div>
                                                     <p className="text-sm font-medium text-ink">
                                                         {item.fromValue}{' '}
-                                                        {getUnitById(item.category, item.fromUnit)?.symbol}{' '}
-                                                        →{' '}
+                                                        {getUnitById(item.category, item.fromUnit)?.symbol} →{' '}
                                                         {formatResult(item.toValue).formatted}{' '}
                                                         {getUnitById(item.category, item.toUnit)?.symbol}
                                                     </p>
                                                     <p className="text-xs text-gray-600">
-                                                        {new Date(
-                                                            item.timestamp
-                                                        ).toLocaleTimeString()}
+                                                        {new Date(item.timestamp).toLocaleTimeString()}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <ArrowsLeftRight className="w-4 h-4 text-gray-400"  weight="duotone"/>
+                                            <ArrowsLeftRight className="w-4 h-4 text-gray-400" weight="duotone" />
                                         </button>
                                     ))}
 
@@ -495,7 +485,7 @@ export function UnitConverter() {
                                         onClick={clearHistory}
                                         className="w-full text-gray-600 hover:text-error-600 hover:bg-error-50"
                                     >
-                                        <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
+                                        <Trash className="w-4 h-4 mr-2" weight="duotone" />
                                         Clear history
                                     </Button>
                                 </div>

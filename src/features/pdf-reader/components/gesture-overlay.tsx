@@ -47,15 +47,16 @@ export function GestureOverlay({
 
                     {/* Hand Detection Overlay on Camera */}
                     <div className="absolute top-2 left-2 right-2 flex items-center justify-between">
-                        <div className={`
+                        <div
+                            className={`
                             flex items-center gap-1.5 px-2 py-1 rounded-xl text-xs font-semibold 
-                            ${isHandDetected
-                                ? 'bg-primary text-white'
-                                : 'bg-black/50 text-white/70'
-                            }
+                            ${isHandDetected ? 'bg-primary text-white' : 'bg-black/50 text-white/70'}
                              transition-colors duration-300
-                        `}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${isHandDetected ? 'bg-white' : 'bg-white/40'}`} />
+                        `}
+                        >
+                            <span
+                                className={`w-1.5 h-1.5 rounded-full ${isHandDetected ? 'bg-white' : 'bg-white/40'}`}
+                            />
                             {isHandDetected ? 'Detected' : 'No hand'}
                         </div>
 
@@ -66,7 +67,7 @@ export function GestureOverlay({
                                 className="p-2 rounded-full bg-black/50 text-white/70 hover:bg-black/70 hover:text-white transition-colors"
                                 aria-label="Hide camera"
                             >
-                                <EyeSlash className="w-3 h-3"  weight="duotone"/>
+                                <EyeSlash className="w-3 h-3" weight="duotone" />
                             </button>
                         )}
                     </div>
@@ -96,21 +97,28 @@ export function GestureOverlay({
                     {isModelLoading ? (
                         <>
                             <div className="w-5 h-5 rounded-xl bg-amber-50 flex items-center justify-center animate-spin">
-                                <WifiHigh className="w-3 h-3 text-amber-600"  weight="duotone"/>
+                                <WifiHigh className="w-3 h-3 text-amber-600" weight="duotone" />
                             </div>
                             <span className="text-xs font-semibold text-amber-800">Loading hand model...</span>
                         </>
                     ) : (
                         <>
                             <div className="relative">
-                                <div className={`w-5 h-5 rounded-xl flex items-center justify-center transition-colors duration-300 ${isHandDetected ? 'bg-primary-100' : 'bg-gray-100'}`}>
-                                    <VideoCamera className={`w-3 h-3 transition-colors ${isHandDetected ? 'text-primary' : 'text-gray-500'}`}  weight="duotone"/>
+                                <div
+                                    className={`w-5 h-5 rounded-xl flex items-center justify-center transition-colors duration-300 ${isHandDetected ? 'bg-primary-100' : 'bg-gray-100'}`}
+                                >
+                                    <VideoCamera
+                                        className={`w-3 h-3 transition-colors ${isHandDetected ? 'text-primary' : 'text-gray-500'}`}
+                                        weight="duotone"
+                                    />
                                 </div>
                                 {isHandDetected && (
                                     <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-primary border-2 border-white" />
                                 )}
                             </div>
-                            <span className={`text-xs font-semibold transition-colors ${isHandDetected ? 'text-primary-900' : 'text-gray-600'}`}>
+                            <span
+                                className={`text-xs font-semibold transition-colors ${isHandDetected ? 'text-primary-900' : 'text-gray-600'}`}
+                            >
                                 {isHandDetected ? 'Hand detected' : 'Gesture ready'}
                             </span>
 
@@ -119,15 +127,20 @@ export function GestureOverlay({
                                 onClick={() => setShowCamera(!showCamera)}
                                 className={`
                                     ml-1 flex size-11 items-center justify-center rounded-full transition-colors
-                                    ${showCamera
-                                        ? 'bg-ink text-white hover:bg-primary-900'
-                                        : 'bg-washi-deep text-gray-700 hover:text-ink'
+                                    ${
+                                        showCamera
+                                            ? 'bg-ink text-white hover:bg-primary-900'
+                                            : 'bg-washi-deep text-gray-700 hover:text-ink'
                                     }
                                 `}
                                 aria-label={showCamera ? 'Hide camera preview' : 'Show camera preview'}
                                 title={showCamera ? 'Hide camera' : 'Show camera'}
                             >
-                                {showCamera ? <Eye className="w-3 h-3"  weight="duotone"/> : <EyeSlash className="w-3 h-3"  weight="duotone"/>}
+                                {showCamera ? (
+                                    <Eye className="w-3 h-3" weight="duotone" />
+                                ) : (
+                                    <EyeSlash className="w-3 h-3" weight="duotone" />
+                                )}
                             </button>
                         </>
                     )}
@@ -146,9 +159,9 @@ export function GestureOverlay({
                         >
                             <div className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center mb-2">
                                 {gestureDirection === 'next' ? (
-                                    <CaretRight className="w-10 h-10 animate-bounce-x"  weight="duotone"/>
+                                    <CaretRight className="w-10 h-10 animate-bounce-x" weight="duotone" />
                                 ) : (
-                                    <CaretLeft className="w-10 h-10 animate-bounce-x-reverse"  weight="duotone"/>
+                                    <CaretLeft className="w-10 h-10 animate-bounce-x-reverse" weight="duotone" />
                                 )}
                             </div>
                             <span className="text-2xl font-semibold tracking-tight">

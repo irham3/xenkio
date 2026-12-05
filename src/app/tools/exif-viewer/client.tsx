@@ -1,7 +1,7 @@
-"use client"
+'use client';
 
-import { ExifViewer } from "@/features/exif-viewer/components/exif-viewer"
+import { ExifViewer } from '@/features/exif-viewer/components/exif-viewer';
 
 export function ExifViewerClient() {
-  return <ExifViewer />
+    return <ExifViewer />;
 }

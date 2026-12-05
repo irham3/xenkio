@@ -36,6 +36,4 @@ export interface OperationDef {
 }
 
 export type MatrixResult =
-    | { type: 'matrix'; matrix: Matrix }
-    | { type: 'scalar'; scalar: Rational }
-    | { type: 'error'; error: string };
+    { type: 'matrix'; matrix: Matrix } | { type: 'scalar'; scalar: Rational } | { type: 'error'; error: string };

@@ -13,7 +13,8 @@ interface DataInputPanelProps {
 }
 
 export function DataInputPanel({ state, setField, form }: DataInputPanelProps) {
-    const { inputMode, inputCategory, formColumns, currentFormData, handleFormChangeWithColumns, handleModeSwitch } = form;
+    const { inputMode, inputCategory, formColumns, currentFormData, handleFormChangeWithColumns, handleModeSwitch } =
+        form;
 
     return (
         <div className="panel p-5 space-y-4">

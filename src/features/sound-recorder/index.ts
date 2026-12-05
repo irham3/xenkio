@@ -1,1 +1,1 @@
-export { SoundRecorder } from './components/sound-recorder'
+export { SoundRecorder } from './components/sound-recorder';

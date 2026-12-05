@@ -5,7 +5,16 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, type FileRejection } from 'react-dropzone';
 import { toast } from 'sonner';
 import { AnimatePresence, motion } from 'motion/react';
-import { UploadSimple, X, DownloadSimple, Stack, CheckCircle, Pencil, Trash, Plus } from '@phosphor-icons/react/dist/ssr';
+import {
+    UploadSimple,
+    X,
+    DownloadSimple,
+    Stack,
+    CheckCircle,
+    Pencil,
+    Trash,
+    Plus,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
@@ -25,18 +34,21 @@ export function BackgroundRemover() {
         removeImage,
         downloadResult,
         updateImageResult,
-        reset
+        reset,
     } = useBackgroundRemover();
 
     const [activeImageId, setActiveImageId] = useState<string | null>(null);
     const [editingImageId, setEditingImageId] = useState<string | null>(null);
     const pendingIdRef = useRef<string | null>(null);
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-        if (acceptedFiles.length > 0) {
-            addImages(acceptedFiles);
-        }
-    }, [addImages]);
+    const onDrop = useCallback(
+        (acceptedFiles: File[]) => {
+            if (acceptedFiles.length > 0) {
+                addImages(acceptedFiles);
+            }
+        },
+        [addImages],
+    );
 
     const onDropRejected = useCallback((rejections: FileRejection[]) => {
         rejections.forEach(({ file, errors }) => {
@@ -52,7 +64,7 @@ export function BackgroundRemover() {
         noClick: hasImages,
         noKeyboard: hasImages,
         accept: {
-            'image/*': ['.png', '.jpg', '.jpeg', '.webp']
+            'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
         },
         maxSize: 10 * 1024 * 1024, // 10MB limit
     });
@@ -92,7 +104,7 @@ export function BackgroundRemover() {
 
     // Auto-process newly added images
     useEffect(() => {
-        const idleImage = images.find(img => img.status === 'idle');
+        const idleImage = images.find((img) => img.status === 'idle');
         if (idleImage && !modelStatus.error) {
             if (modelStatus.isReady) {
                 processImage(idleImage.id);
@@ -102,7 +114,6 @@ export function BackgroundRemover() {
         }
     }, [images, modelStatus.isReady, modelStatus.isLoading, modelStatus.error, initModel, processImage]);
 
-
     useEffect(() => {
         if (modelStatus.isReady && pendingIdRef.current) {
             processImage(pendingIdRef.current);
@@ -110,11 +121,11 @@ export function BackgroundRemover() {
         }
     }, [modelStatus.isReady, processImage]);
 
-    const activeImage = images.find(img => img.id === activeImageId) || images[images.length - 1];
+    const activeImage = images.find((img) => img.id === activeImageId) || images[images.length - 1];
 
     const modelPicker = (
         <div role="radiogroup" aria-label="AI model" className="inline-flex shrink-0 rounded-full bg-washi-deep p-1">
-            {BG_MODEL_IDS.map(id => (
+            {BG_MODEL_IDS.map((id) => (
                 <button
                     key={id}
                     type="button"
@@ -123,8 +134,8 @@ export function BackgroundRemover() {
                     disabled={modelStatus.isLoading}
                     onClick={() => selectModel(id)}
                     className={cn(
-                        "min-h-9 rounded-full px-4 text-sm font-medium transition-colors disabled:opacity-50",
-                        modelStatus.modelId === id ? "bg-ink text-white" : "text-gray-700 hover:text-ink"
+                        'min-h-9 rounded-full px-4 text-sm font-medium transition-colors disabled:opacity-50',
+                        modelStatus.modelId === id ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
                     )}
                 >
                     {BG_MODELS[id].label}
@@ -154,8 +165,8 @@ export function BackgroundRemover() {
                 <div
                     {...getRootProps()}
                     className={cn(
-                        "dropzone cursor-pointer p-8 sm:p-12",
-                        isDragActive && "border-primary bg-primary-50"
+                        'dropzone cursor-pointer p-8 sm:p-12',
+                        isDragActive && 'border-primary bg-primary-50',
                     )}
                 >
                     <input {...getInputProps()} />
@@ -163,11 +174,9 @@ export function BackgroundRemover() {
                         <UploadSimple weight="duotone" className="h-8 w-8 text-primary" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
-                                {isDragActive ? "Drop image here" : "Select an image"}
+                                {isDragActive ? 'Drop image here' : 'Select an image'}
                             </p>
-                            <p className="text-gray-600">
-                                JPG, PNG or WebP up to 10MB
-                            </p>
+                            <p className="text-gray-600">JPG, PNG or WebP up to 10MB</p>
                         </div>
                         <Button size="lg" className="mt-4 pointer-events-none">
                             <Plus weight="duotone" className="w-4 h-4 mr-2" />
@@ -183,7 +192,10 @@ export function BackgroundRemover() {
     return (
         <div
             {...getRootProps({
-                className: cn("w-full space-y-6 rounded-xl", isDragActive && "outline-2 outline-dashed outline-primary-500 outline-offset-4"),
+                className: cn(
+                    'w-full space-y-6 rounded-xl',
+                    isDragActive && 'outline-2 outline-dashed outline-primary-500 outline-offset-4',
+                ),
             })}
         >
             <input {...getInputProps()} />
@@ -200,7 +212,11 @@ export function BackgroundRemover() {
                         <Plus weight="duotone" className="w-4 h-4 mr-2" />
                         Add image
                     </Button>
-                    <Button variant="ghost" className="text-error-600 hover:bg-error-50 hover:text-error-600" onClick={reset}>
+                    <Button
+                        variant="ghost"
+                        className="text-error-600 hover:bg-error-50 hover:text-error-600"
+                        onClick={reset}
+                    >
                         <Trash weight="duotone" className="w-4 h-4 mr-2" />
                         Clear all
                     </Button>
@@ -210,9 +226,7 @@ export function BackgroundRemover() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:h-[calc(100vh-200px)] lg:min-h-150">
                 {/* Thumbnails Sidebar */}
                 <div className="panel lg:col-span-3 max-h-64 overflow-hidden flex flex-col lg:max-h-none lg:h-full">
-                    <div className="p-4 border-b border-gray-200 font-medium text-sm text-gray-600">
-                        Images
-                    </div>
+                    <div className="p-4 border-b border-gray-200 font-medium text-sm text-gray-600">Images</div>
                     <div className="flex-1 overflow-y-auto p-3 space-y-2 scrollbar-thin">
                         <AnimatePresence>
                             {images.map((img) => (
@@ -233,10 +247,10 @@ export function BackgroundRemover() {
                                         }
                                     }}
                                     className={cn(
-                                        "group flex items-center gap-3 p-2 rounded-lg cursor-pointer transition border",
+                                        'group flex items-center gap-3 p-2 rounded-lg cursor-pointer transition border',
                                         activeImage?.id === img.id
-                                            ? "bg-primary-50 border-primary-500 ring-1 ring-primary-500"
-                                            : "hover:bg-gray-50 border-transparent hover:border-gray-200"
+                                            ? 'bg-primary-50 border-primary-500 ring-1 ring-primary-500'
+                                            : 'hover:bg-gray-50 border-transparent hover:border-gray-200',
                                     )}
                                 >
                                     <div className="w-12 h-12 shrink-0 rounded-md overflow-hidden bg-gray-100 relative border border-gray-200">
@@ -245,7 +259,8 @@ export function BackgroundRemover() {
                                             alt=""
                                             fill
                                             className="object-cover"
-                                            unoptimized/>
+                                            unoptimized
+                                        />
                                         {img.status === 'done' && (
                                             <div className="absolute right-0 bottom-0 bg-success-600 text-white p-0.5 rounded-tl-md">
                                                 <CheckCircle weight="duotone" className="w-3 h-3" />
@@ -253,11 +268,18 @@ export function BackgroundRemover() {
                                         )}
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <p className={cn("text-xs font-medium truncate", activeImage?.id === img.id ? "text-primary-900" : "text-gray-700")}>
+                                        <p
+                                            className={cn(
+                                                'text-xs font-medium truncate',
+                                                activeImage?.id === img.id ? 'text-primary-900' : 'text-gray-700',
+                                            )}
+                                        >
                                             {img.originalFile.name}
                                         </p>
                                         <div className="text-xs text-gray-600 mt-0.5 flex items-center gap-1">
-                                            {img.status === 'processing' && <span className="text-primary-600">Processing...</span>}
+                                            {img.status === 'processing' && (
+                                                <span className="text-primary-600">Processing...</span>
+                                            )}
                                             {img.status === 'done' && <span className="text-success-700">Ready</span>}
                                             {img.status === 'error' && <span className="text-error-600">Failed</span>}
                                             {img.status === 'idle' && <span>Waiting…</span>}
@@ -268,7 +290,10 @@ export function BackgroundRemover() {
                                         size="icon"
                                         aria-label={`Remove ${img.originalFile.name}`}
                                         className="h-6 w-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-gray-500 hover:text-error-600"
-                                        onClick={(e) => { e.stopPropagation(); removeImage(img.id); }}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            removeImage(img.id);
+                                        }}
                                     >
                                         <X weight="duotone" className="w-3 h-3" />
                                     </Button>
@@ -295,23 +320,19 @@ export function BackgroundRemover() {
                                                 variant="outline"
                                                 size="sm"
                                                 onClick={() => setEditingImageId(activeImage.id)}
-                                                                                            >
+                                            >
                                                 <Pencil weight="duotone" className="w-4 h-4 mr-2" />
                                                 Edit
                                             </Button>
-                                            <Button
-                                                size="sm"
-                                                onClick={() => downloadResult(activeImage)}
-                                                                                            >
+                                            <Button size="sm" onClick={() => downloadResult(activeImage)}>
                                                 <DownloadSimple weight="duotone" className="w-4 h-4 mr-2" />
                                                 Download
                                             </Button>
                                         </div>
                                     )}
-                                    {(activeImage.status === 'error' || (activeImage.status === 'idle' && !modelStatus.isLoading)) && (
-                                        <Button
-                                            onClick={() => handleProcess(activeImage.id)}
-                                                                                    >
+                                    {(activeImage.status === 'error' ||
+                                        (activeImage.status === 'idle' && !modelStatus.isLoading)) && (
+                                        <Button onClick={() => handleProcess(activeImage.id)}>
                                             {activeImage.status === 'error' ? 'Try again' : 'Remove background'}
                                         </Button>
                                     )}
@@ -327,7 +348,7 @@ export function BackgroundRemover() {
                                         style={{
                                             backgroundImage: `linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)`,
                                             backgroundSize: '20px 20px',
-                                            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px'
+                                            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
                                         }}
                                     />
 
@@ -346,7 +367,8 @@ export function BackgroundRemover() {
                                                 alt={activeImage.originalFile.name}
                                                 fill
                                                 className="object-contain"
-                                                unoptimized/>
+                                                unoptimized
+                                            />
                                             {activeImage.status === 'processing' && (
                                                 <div className="absolute inset-0 bg-white/60 flex flex-col items-center justify-center z-20">
                                                     <div className="flex flex-col items-center panel p-6">
@@ -369,20 +391,21 @@ export function BackgroundRemover() {
             </div>
 
             {/* Render Editor Modal if active */}
-            {editingImageId && (() => {
-                const img = images.find(i => i.id === editingImageId);
-                if (img && img.resultUrl) {
-                    return (
-                        <BackgroundEditor
-                            originalUrl={img.originalUrl}
-                            resultUrl={img.resultUrl}
-                            onSave={handleSaveEdit}
-                            onCancel={() => setEditingImageId(null)}
-                        />
-                    );
-                }
-                return null;
-            })()}
+            {editingImageId &&
+                (() => {
+                    const img = images.find((i) => i.id === editingImageId);
+                    if (img && img.resultUrl) {
+                        return (
+                            <BackgroundEditor
+                                originalUrl={img.originalUrl}
+                                resultUrl={img.resultUrl}
+                                onSave={handleSaveEdit}
+                                onCancel={() => setEditingImageId(null)}
+                            />
+                        );
+                    }
+                    return null;
+                })()}
 
             {/* Global Loader Indicator */}
             <AnimatePresence>
@@ -403,7 +426,8 @@ export function BackgroundRemover() {
                         <div>
                             <p className="font-semibold text-ink text-sm">Loading AI model</p>
                             <p className="text-xs text-gray-600 mt-0.5">
-                                {BG_MODELS[modelStatus.modelId].label} model, {BG_MODELS[modelStatus.modelId].size}. Downloads once, then cached
+                                {BG_MODELS[modelStatus.modelId].label} model, {BG_MODELS[modelStatus.modelId].size}.
+                                Downloads once, then cached
                             </p>
                         </div>
                     </motion.div>

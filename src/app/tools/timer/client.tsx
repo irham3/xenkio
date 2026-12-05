@@ -1,14 +1,7 @@
 'use client';
 
-
 import { useRef } from 'react';
-import {
-    useTimer,
-    TimerDisplay,
-    TimerControls,
-    TimerSettings,
-    TimerPresets
-} from '@/features/timer';
+import { useTimer, TimerDisplay, TimerControls, TimerSettings, TimerPresets } from '@/features/timer';
 import { formatClock, secondsLeft } from '@/features/timer/lib/countdown';
 import { useShortcuts } from '@/features/timer/lib/shortcuts';
 import { useDocumentTitle } from '@/features/timer/lib/use-document-title';
@@ -18,16 +11,7 @@ import { ArrowsIn, ArrowsOut, Bell, BellSlash } from '@phosphor-icons/react/dist
 import { cn } from '@/lib/utils';
 
 export function TimerClient() {
-    const {
-        config,
-        status,
-        remainingMs,
-        totalMs,
-        start,
-        pause,
-        reset,
-        updateConfig
-    } = useTimer();
+    const { config, status, remainingMs, totalMs, start, pause, reset, updateConfig } = useTimer();
 
     const displayRef = useRef<HTMLDivElement>(null);
     const { isFullscreen, isPseudo, toggle: toggleFullscreen } = useFullscreen(displayRef);
@@ -37,7 +21,7 @@ export function TimerClient() {
 
     useWakeLock(isRunning);
     useDocumentTitle(
-        status === 'idle' ? null : `${formatClock(secondsLeft(remainingMs))} - ${config.label || 'Timer'}`
+        status === 'idle' ? null : `${formatClock(secondsLeft(remainingMs))} - ${config.label || 'Timer'}`,
     );
     useShortcuts({
         ' ': () => {
@@ -55,7 +39,9 @@ export function TimerClient() {
                 <div className="panel p-6">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-lg font-semibold flex items-center gap-2">
-                            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">1</span>
+                            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">
+                                1
+                            </span>
                             Configure
                         </h2>
                         <button
@@ -64,9 +50,13 @@ export function TimerClient() {
                             aria-label="Alarm sound"
                             onClick={() => updateConfig({ soundEnabled: !config.soundEnabled })}
                             className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-washi-deep hover:text-ink"
-                            title={config.soundEnabled ? "Disable alarm" : "Enable alarm"}
+                            title={config.soundEnabled ? 'Disable alarm' : 'Enable alarm'}
                         >
-                            {config.soundEnabled ? <Bell className="w-5 h-5"  weight="duotone"/> : <BellSlash className="w-5 h-5"  weight="duotone"/>}
+                            {config.soundEnabled ? (
+                                <Bell className="w-5 h-5" weight="duotone" />
+                            ) : (
+                                <BellSlash className="w-5 h-5" weight="duotone" />
+                            )}
                         </button>
                     </div>
 
@@ -75,7 +65,9 @@ export function TimerClient() {
 
                 <div className="panel p-6">
                     <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">2</span>
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">
+                            2
+                        </span>
                         Quick presets
                     </h2>
                     <TimerPresets
@@ -94,14 +86,11 @@ export function TimerClient() {
                 <div
                     ref={displayRef}
                     className={cn(
-                        "bg-white p-8 overflow-hidden",
-                        isFullscreen
-                            ? "flex flex-col justify-center overflow-y-auto"
-                            : "panel relative",
-                        isPseudo && "fixed inset-0 z-[100]"
+                        'bg-white p-8 overflow-hidden',
+                        isFullscreen ? 'flex flex-col justify-center overflow-y-auto' : 'panel relative',
+                        isPseudo && 'fixed inset-0 z-[100]',
                     )}
                 >
-
                     <button
                         type="button"
                         onClick={toggleFullscreen}
@@ -109,9 +98,11 @@ export function TimerClient() {
                         title={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
                         aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     >
-                        {isFullscreen
-                            ? <ArrowsIn className="w-5 h-5" weight="duotone" />
-                            : <ArrowsOut className="w-5 h-5" weight="duotone" />}
+                        {isFullscreen ? (
+                            <ArrowsIn className="w-5 h-5" weight="duotone" />
+                        ) : (
+                            <ArrowsOut className="w-5 h-5" weight="duotone" />
+                        )}
                     </button>
 
                     <div className="relative z-10">

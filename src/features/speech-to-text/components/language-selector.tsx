@@ -1,13 +1,7 @@
-"use client";
+'use client';
 
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-import { SUPPORTED_LANGUAGES } from "../constants";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SUPPORTED_LANGUAGES } from '../constants';
 
 interface LanguageSelectorProps {
     value: string;
@@ -15,18 +9,15 @@ interface LanguageSelectorProps {
     disabled?: boolean;
 }
 
-export function LanguageSelector({
-    value,
-    onChange,
-    disabled,
-}: LanguageSelectorProps) {
+export function LanguageSelector({ value, onChange, disabled }: LanguageSelectorProps) {
     return (
         <div className="w-full">
-            <label className="mb-1.5 block text-sm font-medium text-ink">
-                Spoken language
-            </label>
+            <label className="mb-1.5 block text-sm font-medium text-ink">Spoken language</label>
             <Select value={value} onValueChange={onChange} disabled={disabled}>
-                <SelectTrigger className="h-11 rounded-xl border-gray-300 bg-white text-ink" aria-label="Spoken language">
+                <SelectTrigger
+                    className="h-11 rounded-xl border-gray-300 bg-white text-ink"
+                    aria-label="Spoken language"
+                >
                     <SelectValue placeholder="Select language" />
                 </SelectTrigger>
                 <SelectContent className="z-[100] min-w-[200px] border bg-white text-ink shadow-medium">

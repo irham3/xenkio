@@ -1,12 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import {
-    CompareResult,
-    CompareStatus,
-    PageDiffResult,
-    PdfInfo,
-    RenderedPage,
-} from '../types';
+import { CompareResult, CompareStatus, PageDiffResult, PdfInfo, RenderedPage } from '../types';
 import { loadPdfInfo, renderPdfPage } from '../lib/pdf-renderer';
 import { comparePages } from '../lib/pixel-diff';
 import { toast } from 'sonner';
@@ -36,42 +30,48 @@ export function usePdfCompare() {
     }, []);
 
     // Each pdf.js document is freed when it is replaced, cleared or the tool closes.
-    useEffect(() => () => { void pdfA?.destroy(); }, [pdfA]);
-    useEffect(() => () => { void pdfB?.destroy(); }, [pdfB]);
+    useEffect(
+        () => () => {
+            void pdfA?.destroy();
+        },
+        [pdfA],
+    );
+    useEffect(
+        () => () => {
+            void pdfB?.destroy();
+        },
+        [pdfB],
+    );
 
     useEffect(() => {
         if (!result) return;
         return () => revokeDiffs(result.pages);
     }, [result]);
 
-    const loadPdf = useCallback(
-        async (file: File, side: 'a' | 'b') => {
-            setError(null);
-            setStatus(side === 'a' ? 'loading-a' : 'loading-b');
-            try {
-                const info = await loadPdfInfo(file);
-                if (!isMountedRef.current) {
-                    await info.destroy();
-                    return;
-                }
-                if (side === 'a') {
-                    setPdfA(info);
-                } else {
-                    setPdfB(info);
-                }
-                setStatus('ready');
-                setResult(null);
-                setCurrentPage(1);
-            } catch (err) {
-                const msg =
-                    err instanceof Error ? err.message : 'Failed to load PDF';
-                setError(msg);
-                setStatus('error');
-                toast.error(`Failed to load PDF: ${msg}`);
+    const loadPdf = useCallback(async (file: File, side: 'a' | 'b') => {
+        setError(null);
+        setStatus(side === 'a' ? 'loading-a' : 'loading-b');
+        try {
+            const info = await loadPdfInfo(file);
+            if (!isMountedRef.current) {
+                await info.destroy();
+                return;
             }
-        },
-        []
-    );
+            if (side === 'a') {
+                setPdfA(info);
+            } else {
+                setPdfB(info);
+            }
+            setStatus('ready');
+            setResult(null);
+            setCurrentPage(1);
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Failed to load PDF';
+            setError(msg);
+            setStatus('error');
+            toast.error(`Failed to load PDF: ${msg}`);
+        }
+    }, []);
 
     const clearPdf = useCallback((side: 'a' | 'b') => {
         if (side === 'a') {
@@ -121,8 +121,7 @@ export function usePdfCompare() {
             revokeDiffs(pages);
             if (run.signal.aborted) return;
             console.error(err);
-            const msg =
-                err instanceof Error ? err.message : 'Comparison failed';
+            const msg = err instanceof Error ? err.message : 'Comparison failed';
             setError(msg);
             setStatus('error');
             toast.error(`Comparison failed: ${msg}`);
@@ -135,7 +134,7 @@ export function usePdfCompare() {
             if (!info) return null;
             return renderPdfPage(info, pageNumber, DEFAULT_SCALE, signal);
         },
-        [pdfA, pdfB]
+        [pdfA, pdfB],
     );
 
     const reset = useCallback(() => {

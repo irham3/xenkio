@@ -8,18 +8,8 @@ import { JsonInputPanel } from '@/features/json-formatter/components/json-input-
 import { JsonOutputPanel } from '@/features/json-formatter/components/json-output-panel';
 
 export default function JsonFormatterClient() {
-    const {
-        options,
-        result,
-        stats,
-        isFormatting,
-        validationError,
-        updateOption,
-        format,
-        minify,
-        reset,
-        loadSample,
-    } = useJsonFormatter();
+    const { options, result, stats, isFormatting, validationError, updateOption, format, minify, reset, loadSample } =
+        useJsonFormatter();
 
     const [activeTab, setActiveTab] = useState<'format' | 'minify' | 'graph' | 'typescript'>('format');
 
@@ -55,49 +45,45 @@ export default function JsonFormatterClient() {
         <div className="w-full">
             {/* Tab Switcher */}
             <div className="grid grid-cols-2 gap-1 p-1 bg-washi-deep rounded-3xl mb-6 w-full sm:flex sm:rounded-full">
-                <button aria-pressed={activeTab === 'format'}
+                <button
+                    aria-pressed={activeTab === 'format'}
                     onClick={() => setActiveTab('format')}
                     className={cn(
-                        "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer",
-                        activeTab === 'format'
-                            ? "bg-ink text-white"
-                            : "text-gray-700 hover:bg-white"
+                        'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
+                        activeTab === 'format' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
                     )}
                 >
-                    <BracketsCurly className="w-4 h-4"  weight="duotone"/>
+                    <BracketsCurly className="w-4 h-4" weight="duotone" />
                     Format & beautify
                 </button>
-                <button aria-pressed={activeTab === 'minify'}
+                <button
+                    aria-pressed={activeTab === 'minify'}
                     onClick={() => setActiveTab('minify')}
                     className={cn(
-                        "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer",
-                        activeTab === 'minify'
-                            ? "bg-ink text-white"
-                            : "text-gray-700 hover:bg-white"
+                        'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
+                        activeTab === 'minify' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
                     )}
                 >
                     <CornersIn className="w-4 h-4" />
                     Minify / compact
                 </button>
-                <button aria-pressed={activeTab === 'graph'}
+                <button
+                    aria-pressed={activeTab === 'graph'}
                     onClick={() => setActiveTab('graph')}
                     className={cn(
-                        "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer",
-                        activeTab === 'graph'
-                            ? "bg-ink text-white"
-                            : "text-gray-700 hover:bg-white"
+                        'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
+                        activeTab === 'graph' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
                     )}
                 >
-                    <Graph className="w-4 h-4"  weight="duotone"/>
+                    <Graph className="w-4 h-4" weight="duotone" />
                     Tree view
                 </button>
-                <button aria-pressed={activeTab === 'typescript'}
+                <button
+                    aria-pressed={activeTab === 'typescript'}
                     onClick={() => setActiveTab('typescript')}
                     className={cn(
-                        "flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer",
-                        activeTab === 'typescript'
-                            ? "bg-ink text-white"
-                            : "text-gray-700 hover:bg-white"
+                        'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
+                        activeTab === 'typescript' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />

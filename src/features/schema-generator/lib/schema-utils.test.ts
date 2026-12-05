@@ -3,13 +3,20 @@ import { configToSchema, configToScriptTag, getDefaultConfig } from './schema-ut
 
 describe('schema generator', () => {
     it('builds an FAQPage with only complete items', () => {
-        const config = { ...getDefaultConfig(), schemaType: 'faq' as const, faqs: [
-            { id: '1', question: ' Why? ', answer: 'Because.' }, { id: '2', question: 'Half', answer: '' },
-        ] };
+        const config = {
+            ...getDefaultConfig(),
+            schemaType: 'faq' as const,
+            faqs: [
+                { id: '1', question: ' Why? ', answer: 'Because.' },
+                { id: '2', question: 'Half', answer: '' },
+            ],
+        };
         expect(configToSchema(config)).toEqual({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [{ '@type': 'Question', name: 'Why?', acceptedAnswer: { '@type': 'Answer', text: 'Because.' } }],
+            mainEntity: [
+                { '@type': 'Question', name: 'Why?', acceptedAnswer: { '@type': 'Answer', text: 'Because.' } },
+            ],
         });
     });
     it('omits relative URLs and escapes </script> in the tag', () => {
@@ -23,7 +30,9 @@ describe('schema generator', () => {
     });
     it('only adds a SearchAction when the template has the placeholder', () => {
         const base = { ...getDefaultConfig(), schemaType: 'website' as const, name: 'S', url: 'https://e.com' };
-        expect(configToSchema({ ...base, searchUrl: 'https://e.com/?q={search_term_string}' }).potentialAction).toBeDefined();
+        expect(
+            configToSchema({ ...base, searchUrl: 'https://e.com/?q={search_term_string}' }).potentialAction,
+        ).toBeDefined();
         expect(configToSchema({ ...base, searchUrl: 'https://e.com/?q=x' }).potentialAction).toBeUndefined();
     });
 });

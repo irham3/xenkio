@@ -19,29 +19,30 @@ import {
     XCircle,
 } from '@phosphor-icons/react/dist/ssr';
 
-const TABS: { id: YamlValidatorMode; label: string; icon: React.ReactNode; inputLabel: string; outputLabel: string }[] = [
-    {
-        id: 'validate',
-        label: 'Validate & format',
-        icon: <CheckCircle className="w-4 h-4" />,
-        inputLabel: 'Input YAML',
-        outputLabel: 'Formatted YAML',
-    },
-    {
-        id: 'yaml-to-json',
-        label: 'YAML → JSON',
-        icon: <ArrowsLeftRight className="w-4 h-4" />,
-        inputLabel: 'Input YAML',
-        outputLabel: 'Output JSON',
-    },
-    {
-        id: 'json-to-yaml',
-        label: 'JSON → YAML',
-        icon: <BracketsCurly className="w-4 h-4" />,
-        inputLabel: 'Input JSON',
-        outputLabel: 'Output YAML',
-    },
-];
+const TABS: { id: YamlValidatorMode; label: string; icon: React.ReactNode; inputLabel: string; outputLabel: string }[] =
+    [
+        {
+            id: 'validate',
+            label: 'Validate & format',
+            icon: <CheckCircle className="w-4 h-4" />,
+            inputLabel: 'Input YAML',
+            outputLabel: 'Formatted YAML',
+        },
+        {
+            id: 'yaml-to-json',
+            label: 'YAML → JSON',
+            icon: <ArrowsLeftRight className="w-4 h-4" />,
+            inputLabel: 'Input YAML',
+            outputLabel: 'Output JSON',
+        },
+        {
+            id: 'json-to-yaml',
+            label: 'JSON → YAML',
+            icon: <BracketsCurly className="w-4 h-4" />,
+            inputLabel: 'Input JSON',
+            outputLabel: 'Output YAML',
+        },
+    ];
 
 export function YamlValidatorTool() {
     const { state, result, setInput, setMode, process, reset, loadSample } = useYamlValidator();
@@ -116,9 +117,7 @@ export function YamlValidatorTool() {
                         onClick={() => setMode(tab.id)}
                         className={cn(
                             'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                            state.mode === tab.id
-                                ? 'bg-ink text-white'
-                                : 'text-gray-700 hover:bg-white'
+                            state.mode === tab.id ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
                         )}
                     >
                         {tab.icon}
@@ -136,9 +135,7 @@ export function YamlValidatorTool() {
                         <div className="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-b border-gray-100">
                             <div className="flex items-center gap-2">
                                 <FileCode className="w-3.5 h-3.5 text-gray-400" />
-                                <span className="text-xs font-semibold text-gray-500 ">
-                                    {activeTab.inputLabel}
-                                </span>
+                                <span className="text-xs font-semibold text-gray-500 ">{activeTab.inputLabel}</span>
                             </div>
                             <div className="flex items-center gap-1">
                                 {validationBadge()}
@@ -167,9 +164,7 @@ export function YamlValidatorTool() {
                             value={state.input}
                             onChange={(e) => setInput(e.target.value)}
                             placeholder={
-                                state.mode === 'json-to-yaml'
-                                    ? 'Paste your JSON here...'
-                                    : 'Paste your YAML here...'
+                                state.mode === 'json-to-yaml' ? 'Paste your JSON here...' : 'Paste your YAML here...'
                             }
                             className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-ink bg-transparent"
                             spellCheck={false}
@@ -177,7 +172,10 @@ export function YamlValidatorTool() {
 
                         {/* Error overlay */}
                         {result && !result.isValid && result.error && (
-                            <div role="alert" className="absolute bottom-3 left-3 right-3 bg-error-50 border border-error-500/40 rounded-xl p-3 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+                            <div
+                                role="alert"
+                                className="absolute bottom-3 left-3 right-3 bg-error-50 border border-error-500/40 rounded-xl p-3 shadow-sm animate-in fade-in slide-in-from-bottom-2"
+                            >
                                 <div className="flex items-start gap-2">
                                     <WarningCircle className="w-4 h-4 text-error-600 shrink-0 mt-0.5" />
                                     <div className="min-w-0">
@@ -187,7 +185,9 @@ export function YamlValidatorTool() {
                                                 : 'Parse error'}
                                         </p>
                                         <p className="text-xs text-error-600 mt-0.5 leading-relaxed break-words">
-                                            {result.error.message.replace(/^YAMLException:\s*/, '').replace(/\n[\s\S]*/g, '')}
+                                            {result.error.message
+                                                .replace(/^YAMLException:\s*/, '')
+                                                .replace(/\n[\s\S]*/g, '')}
                                         </p>
                                     </div>
                                 </div>
@@ -200,9 +200,7 @@ export function YamlValidatorTool() {
                         <div className="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
                             <div className="flex items-center gap-2">
                                 <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary pointer-events-none" />
-                                <span className="text-xs font-semibold text-gray-400 ">
-                                    {activeTab.outputLabel}
-                                </span>
+                                <span className="text-xs font-semibold text-gray-400 ">{activeTab.outputLabel}</span>
                                 {result?.executionTime !== undefined && (
                                     <span className="text-xs text-gray-600 font-mono">
                                         {result.executionTime.toFixed(1)}ms
@@ -235,7 +233,10 @@ export function YamlValidatorTool() {
                             </div>
                         </div>
                         {result?.warnings && result.warnings.length > 0 && (
-                            <ul role="status" className="px-4 py-2 space-y-1 border-b border-gray-700 text-xs text-amber-300">
+                            <ul
+                                role="status"
+                                className="px-4 py-2 space-y-1 border-b border-gray-700 text-xs text-amber-300"
+                            >
                                 {result.warnings.map((warning) => (
                                     <li key={warning}>{warning}</li>
                                 ))}

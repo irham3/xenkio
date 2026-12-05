@@ -23,20 +23,14 @@ export function StatCard({ label, value, sublabel, icon, color, bgColor }: StatC
             animate={{ opacity: 1, y: 0 }}
             className={cn(
                 'relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4',
-                'transition-shadow duration-200 hover:shadow-soft'
+                'transition-shadow duration-200 hover:shadow-soft',
             )}
         >
             <div className="flex items-start justify-between">
                 <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-600">
-                        {label}
-                    </p>
-                    <p className="text-2xl font-semibold text-ink tracking-tight">
-                        {value}
-                    </p>
-                    {sublabel && (
-                        <p className="text-xs text-gray-600">{sublabel}</p>
-                    )}
+                    <p className="text-xs font-medium text-gray-600">{label}</p>
+                    <p className="text-2xl font-semibold text-ink tracking-tight">{value}</p>
+                    {sublabel && <p className="text-xs text-gray-600">{sublabel}</p>}
                 </div>
                 <div className={cn('p-2 rounded-lg', bgColor)}>
                     <div className={color}>{icon}</div>

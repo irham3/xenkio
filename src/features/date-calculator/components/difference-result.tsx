@@ -36,12 +36,11 @@ export function DifferenceResult({ dateDifference, isReversed }: DifferenceResul
                     >
                         {dateDifference && (
                             <div className="space-y-4">
-                                <h3 className="text-sm font-semibold text-ink">
-                                    Date difference
-                                </h3>
+                                <h3 className="text-sm font-semibold text-ink">Date difference</h3>
                                 {isReversed && (
                                     <p className="text-xs text-gray-600">
-                                        The end date is before the start date, so this is the time from the end date to the start date.
+                                        The end date is before the start date, so this is the time from the end date to
+                                        the start date.
                                     </p>
                                 )}
 
@@ -56,10 +55,7 @@ export function DifferenceResult({ dateDifference, isReversed }: DifferenceResul
                                                             {dateDifference.years}
                                                         </p>
                                                         <p className="text-sm text-gray-600 font-medium">
-                                                            {dateDifference.years ===
-                                                            1
-                                                                ? 'Year'
-                                                                : 'Years'}
+                                                            {dateDifference.years === 1 ? 'Year' : 'Years'}
                                                         </p>
                                                     </div>
                                                     <span className="text-2xl text-gray-300 font-light self-start mt-2">
@@ -67,18 +63,14 @@ export function DifferenceResult({ dateDifference, isReversed }: DifferenceResul
                                                     </span>
                                                 </>
                                             )}
-                                            {(dateDifference.years > 0 ||
-                                                dateDifference.months > 0) && (
+                                            {(dateDifference.years > 0 || dateDifference.months > 0) && (
                                                 <>
                                                     <div className="text-center">
                                                         <p className="text-4xl md:text-5xl font-semibold text-ink tracking-tight">
                                                             {dateDifference.months}
                                                         </p>
                                                         <p className="text-sm text-gray-600 font-medium">
-                                                            {dateDifference.months ===
-                                                            1
-                                                                ? 'Month'
-                                                                : 'Months'}
+                                                            {dateDifference.months === 1 ? 'Month' : 'Months'}
                                                         </p>
                                                     </div>
                                                     <span className="text-2xl text-gray-300 font-light self-start mt-2">
@@ -91,9 +83,7 @@ export function DifferenceResult({ dateDifference, isReversed }: DifferenceResul
                                                     {dateDifference.days}
                                                 </p>
                                                 <p className="text-sm text-gray-600 font-medium">
-                                                    {dateDifference.days === 1
-                                                        ? 'Day'
-                                                        : 'Days'}
+                                                    {dateDifference.days === 1 ? 'Day' : 'Days'}
                                                 </p>
                                             </div>
                                         </div>
@@ -104,24 +94,16 @@ export function DifferenceResult({ dateDifference, isReversed }: DifferenceResul
                                 <div className="p-3 bg-white rounded-lg border border-gray-200">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
-                                            <Calendar className="w-4 h-4 text-primary-600"  weight="duotone"/>
+                                            <Calendar className="w-4 h-4 text-primary-600" weight="duotone" />
                                         </div>
                                         <div className="flex-1">
-                                            <p className="text-xs text-gray-600">
-                                                Total
-                                            </p>
+                                            <p className="text-xs text-gray-600">Total</p>
                                             <p className="text-sm font-semibold text-ink">
-                                                {formatNumber(
-                                                    dateDifference.totalDays
-                                                )}{' '}
-                                                days
+                                                {formatNumber(dateDifference.totalDays)} days
                                             </p>
                                         </div>
                                         <p className="text-xs text-gray-600">
-                                            {formatNumber(
-                                                dateDifference.totalWeeks
-                                            )}{' '}
-                                            weeks
+                                            {formatNumber(dateDifference.totalWeeks)} weeks
                                         </p>
                                     </div>
                                 </div>

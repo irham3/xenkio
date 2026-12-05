@@ -1,4 +1,4 @@
-import type { Icon } from "@phosphor-icons/react";
+import type { Icon } from '@phosphor-icons/react';
 import type { PlacedBox } from '../sign-pdf/placement/geometry';
 
 export type StampType = 'approval' | 'date' | 'notes' | 'checklist' | 'cost';
@@ -47,7 +47,6 @@ export interface PDFStamp extends PlacedBox {
     fontSize: number;
 }
 
-
 export interface StampTemplate {
     id: string;
     name: string;
@@ -55,4 +54,3 @@ export interface StampTemplate {
     icon: Icon;
     defaultConfig: Partial<PDFStamp>;
 }
-

@@ -26,7 +26,9 @@ async function readDocx(file: File): Promise<ArrayBuffer> {
     const [first, second] = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
     // D0 CF is the old binary Office container, used by .doc and by encrypted .docx.
     if (first === 0xd0 && second === 0xcf) {
-        throw new Error('This is an old .doc file or a password-protected document. Save it as an unprotected .docx and try again.');
+        throw new Error(
+            'This is an old .doc file or a password-protected document. Save it as an unprotected .docx and try again.',
+        );
     }
     // DOCX files are ZIP archives and start with "PK".
     if (first !== 0x50 || second !== 0x4b) {
@@ -126,12 +128,9 @@ function unbreakableBoxes(section: HTMLElement): Box[] {
 export async function sectionsToPdf(
     sections: HTMLElement[],
     signal: AbortSignal,
-    onProgress: (fraction: number) => void
+    onProgress: (fraction: number) => void,
 ): Promise<Blob> {
-    const [{ jsPDF }, { default: html2canvas }] = await Promise.all([
-        import('jspdf'),
-        import('html2canvas'),
-    ]);
+    const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
     let pdf: InstanceType<typeof jsPDF> | null = null;
     const probeStyle = addStyle(document, PROBE_CSS);
 
@@ -144,7 +143,7 @@ export async function sectionsToPdf(
                 height - paddingBottom,
                 pageHeight - paddingBottom,
                 pageHeight - paddingTop - paddingBottom,
-                unbreakableBoxes(section)
+                unbreakableBoxes(section),
             );
             const starts = [0, ...breaks];
 
@@ -197,7 +196,7 @@ export function printSections({ frame, sections }: RenderedDocx): void {
     });
     addStyle(
         doc,
-        `${rules.join('')}@media print{.docx-wrapper{display:block!important}section.docx{overflow:visible!important;-webkit-box-decoration-break:clone;box-decoration-break:clone;print-color-adjust:exact;-webkit-print-color-adjust:exact}}`
+        `${rules.join('')}@media print{.docx-wrapper{display:block!important}section.docx{overflow:visible!important;-webkit-box-decoration-break:clone;box-decoration-break:clone;print-color-adjust:exact;-webkit-print-color-adjust:exact}}`,
     );
 
     view.focus();

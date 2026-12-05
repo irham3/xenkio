@@ -20,14 +20,7 @@ interface JsonOutputPanelProps {
     onDownload: () => void;
 }
 
-export function JsonOutputPanel({
-    options,
-    result,
-    stats,
-    isFormatting,
-    activeTab,
-    onDownload
-}: JsonOutputPanelProps) {
+export function JsonOutputPanel({ options, result, stats, isFormatting, activeTab, onDownload }: JsonOutputPanelProps) {
     const tree = useMemo(() => {
         if (activeTab !== 'graph' || !options.json.trim()) return null;
         try {
@@ -39,7 +32,7 @@ export function JsonOutputPanel({
 
     const typeScript = useMemo(
         () => (activeTab === 'typescript' && options.json.trim() ? jsonToTypeScript(options.json) : ''),
-        [activeTab, options.json]
+        [activeTab, options.json],
     );
 
     return (
@@ -63,21 +56,25 @@ export function JsonOutputPanel({
             </div>
 
             <div className="flex-1 relative min-h-[400px]">
-                <div className={cn(
-                    "w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition duration-300",
-                    result?.isValid && result?.formatted
-                        ? "bg-white border-gray-200 text-ink"
-                        : "bg-gray-100/50 border-dashed border-gray-300 text-gray-400 flex flex-col items-center justify-center gap-4"
-                )}>
+                <div
+                    className={cn(
+                        'w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition duration-300',
+                        result?.isValid && result?.formatted
+                            ? 'bg-white border-gray-200 text-ink'
+                            : 'bg-gray-100/50 border-dashed border-gray-300 text-gray-400 flex flex-col items-center justify-center gap-4',
+                    )}
+                >
                     {isFormatting ? (
                         <div className="flex flex-col items-center justify-center h-full gap-3">
                             <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />
                         </div>
                     ) : result?.isValid && result?.formatted ? (
                         <div className="w-full whitespace-pre-wrap break-all">
-                            {result.formatted.length <= HIGHLIGHT_LIMIT
-                                ? <JsonHighlighter json={result.formatted} />
-                                : result.formatted}
+                            {result.formatted.length <= HIGHLIGHT_LIMIT ? (
+                                <JsonHighlighter json={result.formatted} />
+                            ) : (
+                                result.formatted
+                            )}
                         </div>
                     ) : (
                         <EmptyState>Output appears here</EmptyState>
@@ -97,7 +94,9 @@ export function JsonOutputPanel({
                 {activeTab === 'typescript' && (
                     <div className="absolute inset-0 bg-white z-20 flex flex-col rounded-xl border border-gray-200">
                         <div className="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-gray-500 ">Generated TypeScript interfaces</span>
+                            <span className="text-xs font-semibold text-gray-500 ">
+                                Generated TypeScript interfaces
+                            </span>
                             <CopyButton
                                 value={typeScript}
                                 size="sm"
@@ -120,7 +119,7 @@ export function JsonOutputPanel({
                             onClick={onDownload}
                             className="h-9 bg-white/90 border-gray-200 font-semibold hover:bg-white cursor-pointer"
                         >
-                            <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
                             Save
                         </Button>
                         <CopyButton
@@ -141,14 +140,18 @@ export function JsonOutputPanel({
                     </div>
                     <div className="text-center border-x border-gray-100">
                         <p className="text-xs text-gray-400 font-semibold mb-1">New size</p>
-                        <p className="text-sm font-semibold text-gray-700">{stats.formattedSize.toLocaleString()} bytes</p>
+                        <p className="text-sm font-semibold text-gray-700">
+                            {stats.formattedSize.toLocaleString()} bytes
+                        </p>
                     </div>
                     <div className="text-center">
                         <p className="text-xs text-gray-400 font-semibold mb-1">Diff</p>
-                        <p className={cn(
-                            "text-sm font-semibold",
-                            stats.formattedSize > stats.originalSize ? "text-amber-600" : "text-success-600"
-                        )}>
+                        <p
+                            className={cn(
+                                'text-sm font-semibold',
+                                stats.formattedSize > stats.originalSize ? 'text-amber-600' : 'text-success-600',
+                            )}
+                        >
                             {stats.formattedSize > stats.originalSize ? '+' : ''}
                             {((stats.formattedSize / stats.originalSize - 1) * 100).toFixed(1)}%
                         </p>

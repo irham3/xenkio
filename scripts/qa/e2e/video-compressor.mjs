@@ -14,7 +14,10 @@ const MAX_LAG = 400; // 67 ms: AAC encoder delay is about 21-44 ms
 const ffmpeg = (...args) => run('ffmpeg', ['-v', 'error', '-y', ...args], { maxBuffer: 1 << 28, encoding: 'buffer' });
 const probe = async (file, entries) =>
     JSON.parse((await run('ffprobe', ['-v', 'error', '-show_entries', entries, '-of', 'json', file])).stdout);
-const pcm = async (file) => new Int16Array((await ffmpeg('-i', file, '-vn', '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-')).stdout.buffer.slice(0));
+const pcm = async (file) =>
+    new Int16Array(
+        (await ffmpeg('-i', file, '-vn', '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-')).stdout.buffer.slice(0),
+    );
 const meanVolume = async (file) => {
     const { stderr } = await run('ffmpeg', ['-nostats', '-i', file, '-vn', '-af', 'volumedetect', '-f', 'null', '-']);
     return Number(/mean_volume: (-?[\d.]+) dB/.exec(stderr)[1]);
@@ -24,7 +27,9 @@ const meanVolume = async (file) => {
 function correlation(a, b) {
     let best = 0;
     for (let lag = -MAX_LAG; lag <= MAX_LAG; lag++) {
-        let ab = 0, aa = 0, bb = 0;
+        let ab = 0,
+            aa = 0,
+            bb = 0;
         const from = Math.max(0, -lag);
         const to = Math.min(a.length, b.length - lag);
         for (let i = from; i < to; i++) {
@@ -42,9 +47,25 @@ const videoCompressorFlow = async ({ page, context, origin, check, fixture }) =>
     try {
         const source = join(dir, 'speech-clip.mp4');
         await ffmpeg(
-            '-f', 'lavfi', '-i', 'mandelbrot=s=1280x720:r=30',
-            '-stream_loop', '2', '-i', fixture('speech-en.wav'),
-            '-t', '14', '-c:v', 'libx264', '-b:v', '5M', '-c:a', 'aac', '-b:a', '128k', source,
+            '-f',
+            'lavfi',
+            '-i',
+            'mandelbrot=s=1280x720:r=30',
+            '-stream_loop',
+            '2',
+            '-i',
+            fixture('speech-en.wav'),
+            '-t',
+            '14',
+            '-c:v',
+            'libx264',
+            '-b:v',
+            '5M',
+            '-c:a',
+            'aac',
+            '-b:a',
+            '128k',
+            source,
         );
         const input = await readFile(source);
 
@@ -53,7 +74,10 @@ const videoCompressorFlow = async ({ page, context, origin, check, fixture }) =>
         await context.setOffline(true);
         await page.reload();
 
-        await page.locator('input[type=file]').first().setInputFiles({ name: 'speech-clip.mp4', mimeType: 'video/mp4', buffer: input });
+        await page
+            .locator('input[type=file]')
+            .first()
+            .setInputFiles({ name: 'speech-clip.mp4', mimeType: 'video/mp4', buffer: input });
         await page.getByRole('button', { name: /^Compress to/ }).click();
         const download = page.getByRole('button', { name: /^Download/ });
         await download.waitFor({ timeout: 120000 });
@@ -69,7 +93,11 @@ const videoCompressorFlow = async ({ page, context, origin, check, fixture }) =>
         const video = streams.find((s) => s.codec_type === 'video');
         check('output keeps an audio track', Boolean(audio), audio?.codec_name);
         if (!audio || !video) return;
-        check('audio and video last the same', Math.abs(audio.duration - video.duration) < 0.1, `${audio.duration}s vs ${video.duration}s`);
+        check(
+            'audio and video last the same',
+            Math.abs(audio.duration - video.duration) < 0.1,
+            `${audio.duration}s vs ${video.duration}s`,
+        );
 
         const [before, after] = [await meanVolume(source), await meanVolume(output)];
         check('speech level is unchanged', Math.abs(before - after) < 1.5, `${before} dB -> ${after} dB`);

@@ -36,12 +36,7 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
         <form action={formAction} className="space-y-5">
             {/* Honeypot field - Keep it hidden from humans */}
             <div className="absolute opacity-0 -z-50 pointer-events-none h-0 w-0 overflow-hidden">
-                <Input
-                    name="hp_field"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    placeholder="Should be empty"
-                />
+                <Input name="hp_field" tabIndex={-1} autoComplete="off" placeholder="Should be empty" />
             </div>
 
             <div className="space-y-2">
@@ -57,13 +52,17 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
                     className="rounded-xl"
                 />
                 {state.errors?.email && (
-                    <p className="text-xs font-medium text-destructive mt-1 animate-in slide-in-from-top-1">{state.errors.email[0]}</p>
+                    <p className="text-xs font-medium text-destructive mt-1 animate-in slide-in-from-top-1">
+                        {state.errors.email[0]}
+                    </p>
                 )}
             </div>
 
             <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                    <Label htmlFor="feedback" className="text-sm font-medium text-foreground/80">Your feedback</Label>
+                    <Label htmlFor="feedback" className="text-sm font-medium text-foreground/80">
+                        Your feedback
+                    </Label>
                     <span className="text-xs text-gray-600">Max 2000 characters</span>
                 </div>
                 <Textarea
@@ -76,16 +75,14 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
                     maxLength={2000}
                 />
                 {state.errors?.feedback && (
-                    <p className="text-xs font-medium text-destructive mt-1 animate-in slide-in-from-top-1">{state.errors.feedback[0]}</p>
+                    <p className="text-xs font-medium text-destructive mt-1 animate-in slide-in-from-top-1">
+                        {state.errors.feedback[0]}
+                    </p>
                 )}
             </div>
 
             <div className="flex justify-end pt-2 w-full">
-                <Button
-                    type="submit"
-                    disabled={isPending}
-                    className="w-full"
-                >
+                <Button type="submit" disabled={isPending} className="w-full">
                     {isPending ? (
                         <>
                             <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />

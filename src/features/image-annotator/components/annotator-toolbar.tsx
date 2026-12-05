@@ -1,5 +1,10 @@
 import React from 'react';
-import { ArrowCounterClockwise, ArrowClockwise, MagnifyingGlassPlus, MagnifyingGlassMinus } from '@phosphor-icons/react/dist/ssr';
+import {
+    ArrowCounterClockwise,
+    ArrowClockwise,
+    MagnifyingGlassPlus,
+    MagnifyingGlassMinus,
+} from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import type { AnnotationTool } from '../types';
 import { TOOLS } from '../constants';
@@ -15,7 +20,16 @@ interface AnnotatorToolbarProps {
     onZoomOut: () => void;
 }
 
-export function AnnotatorToolbar({ activeTool, onSelectTool, onUndo, onRedo, canUndo, canRedo, onZoomIn, onZoomOut }: AnnotatorToolbarProps) {
+export function AnnotatorToolbar({
+    activeTool,
+    onSelectTool,
+    onUndo,
+    onRedo,
+    canUndo,
+    canRedo,
+    onZoomIn,
+    onZoomOut,
+}: AnnotatorToolbarProps) {
     return (
         <div className="flex lg:flex-col gap-2 flex-wrap lg:flex-nowrap">
             {TOOLS.map((t) => (
@@ -48,7 +62,7 @@ export function AnnotatorToolbar({ activeTool, onSelectTool, onUndo, onRedo, can
                 disabled={!canUndo}
                 className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
             >
-                <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
+                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
             </button>
 
             {/* Redo */}
@@ -60,7 +74,7 @@ export function AnnotatorToolbar({ activeTool, onSelectTool, onUndo, onRedo, can
                 disabled={!canRedo}
                 className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
             >
-                <ArrowClockwise className="w-4 h-4"  weight="duotone"/>
+                <ArrowClockwise className="w-4 h-4" weight="duotone" />
             </button>
 
             {/* Zoom In */}
@@ -71,7 +85,7 @@ export function AnnotatorToolbar({ activeTool, onSelectTool, onUndo, onRedo, can
                 onClick={onZoomIn}
                 className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
             >
-                <MagnifyingGlassPlus className="w-4 h-4"  weight="duotone"/>
+                <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
             </button>
 
             {/* Zoom Out */}
@@ -82,7 +96,7 @@ export function AnnotatorToolbar({ activeTool, onSelectTool, onUndo, onRedo, can
                 onClick={onZoomOut}
                 className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
             >
-                <MagnifyingGlassMinus className="w-4 h-4"  weight="duotone"/>
+                <MagnifyingGlassMinus className="w-4 h-4" weight="duotone" />
             </button>
         </div>
     );

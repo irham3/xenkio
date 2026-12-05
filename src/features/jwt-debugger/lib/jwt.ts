@@ -40,20 +40,27 @@ async function loadKey(algorithm: string, { key, isBase64Secret }: KeyInput, pur
         if (text.startsWith('-----BEGIN') || /"kty"\s*:\s*"(RSA|EC|OKP)"/.test(text)) {
             throw new Error(`The token uses ${algorithm}, which needs a shared secret, not a public or private key.`);
         }
-        return isBase64Secret ? base64url.decode(text.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''))
+        return isBase64Secret
+            ? base64url.decode(text.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''))
             : new TextEncoder().encode(key);
     }
     if (text.startsWith('{')) return importJWK(JSON.parse(text), algorithm);
     if (purpose === 'sign') {
-        if (!text.includes('BEGIN PRIVATE KEY')) throw new Error('Signing needs a PKCS#8 private key (PEM) or a private JWK.');
+        if (!text.includes('BEGIN PRIVATE KEY'))
+            throw new Error('Signing needs a PKCS#8 private key (PEM) or a private JWK.');
         return importPKCS8(text, algorithm);
     }
     if (text.includes('BEGIN CERTIFICATE')) return importX509(text, algorithm);
-    if (!text.includes('BEGIN PUBLIC KEY')) throw new Error('Verification needs a public key (PEM), certificate or public JWK.');
+    if (!text.includes('BEGIN PUBLIC KEY'))
+        throw new Error('Verification needs a public key (PEM), certificate or public JWK.');
     return importSPKI(text, algorithm);
 }
 
-export const normalizeToken = (token: string) => token.trim().replace(/^Bearer\s+/i, '').replace(/\s+/g, '');
+export const normalizeToken = (token: string) =>
+    token
+        .trim()
+        .replace(/^Bearer\s+/i, '')
+        .replace(/\s+/g, '');
 
 export const decodeToken = (token: string) => ({
     header: decodeProtectedHeader(token),
@@ -92,7 +99,5 @@ export function describeTiming(
     if (typeof claims.nbf === 'number' && claims.nbf > now) {
         return { isActive: false, message: `Not valid before ${formatDate(claims.nbf)}` };
     }
-    return typeof claims.exp === 'number'
-        ? { isActive: true, message: `Expires on ${formatDate(claims.exp)}` }
-        : null;
+    return typeof claims.exp === 'number' ? { isActive: true, message: `Expires on ${formatDate(claims.exp)}` } : null;
 }

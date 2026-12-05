@@ -1,4 +1,3 @@
-
 export type UUIDVersion = 'v1' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7';
 
 export interface UUIDConfig {
@@ -7,7 +6,7 @@ export interface UUIDConfig {
     uppercase: boolean;
     hyphens: boolean;
     namespace?: string; // For v5
-    name?: string;      // For v5
+    name?: string; // For v5
 }
 
 export interface UUIDItem {

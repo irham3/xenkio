@@ -14,7 +14,9 @@ export function WifiQrCodeClient() {
             <div className="min-w-0 space-y-6 lg:col-span-7">
                 <div className="panel p-5 sm:p-6">
                     <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-ink text-white text-sm">1</span>
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-ink text-white text-sm">
+                            1
+                        </span>
                         WiFi details
                     </h2>
                     <WifiForm wifi={config.wifi} onChange={updateWifi} />
@@ -22,7 +24,9 @@ export function WifiQrCodeClient() {
 
                 <div className="panel p-5 sm:p-6">
                     <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-ink text-white text-sm">2</span>
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-ink text-white text-sm">
+                            2
+                        </span>
                         Customization
                     </h2>
                     <WifiQrCustomizer config={config} onChange={updateConfig} />

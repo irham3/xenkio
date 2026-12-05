@@ -11,7 +11,13 @@ export const STORAGE_KEY = 'xenkio_instant_visualizer_v2';
 
 export const LEGACY_KEYS = ['visualizer-raw-data', 'visualizer-charts', 'visualizer-analysis'];
 
-export const EMPTY_STATE: VisualizerState = { text: '', isOpen: false, numberFormat: 'auto', overrides: {}, charts: [] };
+export const EMPTY_STATE: VisualizerState = {
+    text: '',
+    isOpen: false,
+    numberFormat: 'auto',
+    overrides: {},
+    charts: [],
+};
 
 // ─── Constants ────────────────────────────────────
 export const AGG_LABELS: Record<AggregationType, string> = {

@@ -1,5 +1,3 @@
-
-
 import { Metadata } from 'next';
 import { ProtectUnlockClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
@@ -7,8 +5,17 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Protect & Unlock PDF',
-    description: 'Secure your PDF with passwords or remove restrictions instantly. Free online tool to protect and unlock PDF documents. Fast, private, and secure.',
-    keywords: ['protect pdf', 'unlock pdf', 'encrypt pdf', 'decrypt pdf', 'pdf security', 'password protect pdf', 'remove pdf password'],
+    description:
+        'Secure your PDF with passwords or remove restrictions instantly. Free online tool to protect and unlock PDF documents. Fast, private, and secure.',
+    keywords: [
+        'protect pdf',
+        'unlock pdf',
+        'encrypt pdf',
+        'decrypt pdf',
+        'pdf security',
+        'password protect pdf',
+        'remove pdf password',
+    ],
 };
 
 export default function ProtectUnlockPage() {
@@ -17,16 +24,14 @@ export default function ProtectUnlockPage() {
             slug="protect-unlock-pdf"
             name="Protect & Unlock PDF"
             category="UtilitiesApplication"
-            features={[
-                "Encrypt PDF",
-                "Remove PDF Password",
-                "Secure client-side processing"
-            ]}
+            features={['Encrypt PDF', 'Remove PDF Password', 'Secure client-side processing']}
             tool={<ProtectUnlockClient />}
         >
             <ToolGuide
                 title={'What does Protect & Unlock PDF do?'}
-                summary={'Protect & Unlock PDF encrypts one PDF with AES-128 and your chosen password, or saves an unprotected copy of an encrypted PDF whose password you know, in your browser.'}
+                summary={
+                    'Protect & Unlock PDF encrypts one PDF with AES-128 and your chosen password, or saves an unprotected copy of an encrypted PDF whose password you know, in your browser.'
+                }
                 questions={[
                     {
                         question: 'Can it unlock a PDF if I forgot the password?',

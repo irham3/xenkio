@@ -92,32 +92,31 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
             {/* Visual Preview Area */}
             <div className="w-full flex items-center justify-center bg-washi rounded-xl p-4 sm:p-8 min-h-75 overflow-hidden relative">
                 {error && (
-                    <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-washi text-error-600 p-4 text-center">
-                        <WarningCircle className="w-8 h-8 mb-2"  weight="duotone"/>
+                    <div
+                        role="alert"
+                        className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-washi text-error-600 p-4 text-center"
+                    >
+                        <WarningCircle className="w-8 h-8 mb-2" weight="duotone" />
                         <p className="font-medium text-lg">Invalid data</p>
                         <p className="text-sm">{error}</p>
                     </div>
                 )}
-                <svg ref={svgRef} className="max-w-full h-auto" role="img" aria-label={`${config.format} barcode for ${value}`} />
+                <svg
+                    ref={svgRef}
+                    className="max-w-full h-auto"
+                    role="img"
+                    aria-label={`${config.format} barcode for ${value}`}
+                />
             </div>
 
             {/* Action Buttons */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-                <Button
-                    variant="outline"
-                    className="w-full gap-2"
-                    onClick={downloadSvg}
-                    disabled={!!error}
-                >
-                    <FileCode className="w-4 h-4"  weight="duotone"/>
+                <Button variant="outline" className="w-full gap-2" onClick={downloadSvg} disabled={!!error}>
+                    <FileCode className="w-4 h-4" weight="duotone" />
                     Download SVG
                 </Button>
-                <Button
-                    className="w-full gap-2"
-                    onClick={downloadPng}
-                    disabled={!!error}
-                >
-                    <DownloadSimple className="w-4 h-4"  weight="duotone"/>
+                <Button className="w-full gap-2" onClick={downloadPng} disabled={!!error}>
+                    <DownloadSimple className="w-4 h-4" weight="duotone" />
                     Download PNG
                 </Button>
             </div>

@@ -4,16 +4,78 @@
 const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
 
 const ALLOWED_TAGS = new Set([
-    'a', 'abbr', 'b', 'blockquote', 'br', 'caption', 'cite', 'code', 'dd', 'del', 'details', 'div', 'dl', 'dt',
-    'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'input', 'ins', 'kbd',
-    'li', 'mark', 'ol', 'p', 'pre', 'q', 's', 'small', 'span', 'strong', 'sub', 'summary', 'sup', 'table',
-    'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul',
+    'a',
+    'abbr',
+    'b',
+    'blockquote',
+    'br',
+    'caption',
+    'cite',
+    'code',
+    'dd',
+    'del',
+    'details',
+    'div',
+    'dl',
+    'dt',
+    'em',
+    'figcaption',
+    'figure',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'hr',
+    'i',
+    'img',
+    'input',
+    'ins',
+    'kbd',
+    'li',
+    'mark',
+    'ol',
+    'p',
+    'pre',
+    'q',
+    's',
+    'small',
+    'span',
+    'strong',
+    'sub',
+    'summary',
+    'sup',
+    'table',
+    'tbody',
+    'td',
+    'tfoot',
+    'th',
+    'thead',
+    'tr',
+    'u',
+    'ul',
 ]);
 
 // Removed together with their content. Any other unknown tag is unwrapped.
 const DROPPED_TAGS = new Set([
-    'applet', 'embed', 'frame', 'frameset', 'iframe', 'noembed', 'noframes', 'noscript', 'object', 'plaintext',
-    'script', 'select', 'style', 'template', 'textarea', 'title', 'xmp',
+    'applet',
+    'embed',
+    'frame',
+    'frameset',
+    'iframe',
+    'noembed',
+    'noframes',
+    'noscript',
+    'object',
+    'plaintext',
+    'script',
+    'select',
+    'style',
+    'template',
+    'textarea',
+    'title',
+    'xmp',
 ]);
 
 const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
@@ -31,7 +93,9 @@ const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
 
 export function isSafeUrl(url: string, usage: 'link' | 'image'): boolean {
     // Browsers ignore control characters and whitespace inside a scheme.
-    const compact = Array.from(url).filter((char) => char > ' ').join('');
+    const compact = Array.from(url)
+        .filter((char) => char > ' ')
+        .join('');
     const scheme = /^([^/?#]*?):/.exec(compact)?.[1]?.toLowerCase();
     if (scheme === undefined || scheme === 'http' || scheme === 'https') return true;
     if (usage === 'link') return scheme === 'mailto' || scheme === 'tel';

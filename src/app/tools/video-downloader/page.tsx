@@ -1,15 +1,15 @@
-import { Metadata } from "next"
-import { ToolGuide } from "@/components/tools/tool-guide"
-import { VideoDownloaderClient } from "./client"
+import { Metadata } from 'next';
+import { ToolGuide } from '@/components/tools/tool-guide';
+import { VideoDownloaderClient } from './client';
 import { ToolJsonLd } from '@/components/tools/tool-page';
 
 const description =
-    "Paste a YouTube, Instagram or TikTok link and get the yt-dlp command that saves it as video or MP3 on your own computer."
+    'Paste a YouTube, Instagram or TikTok link and get the yt-dlp command that saves it as video or MP3 on your own computer.';
 
 export const metadata: Metadata = {
-    title: "Video Downloader Command Builder",
+    title: 'Video Downloader Command Builder',
     description,
-}
+};
 
 export default function VideoDownloaderPage() {
     return (
@@ -17,13 +17,13 @@ export default function VideoDownloaderPage() {
             <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <ToolJsonLd
                     slug="video-downloader"
-                    name={"Video Downloader Command Builder"}
+                    name={'Video Downloader Command Builder'}
                     category="UtilitiesApplication"
                     description={description}
                     features={[
-                        "yt-dlp commands for YouTube, Instagram and TikTok links",
-                        "Video up to 1080p or MP3 audio",
-                        "macOS, Linux and Windows",
+                        'yt-dlp commands for YouTube, Instagram and TikTok links',
+                        'Video up to 1080p or MP3 audio',
+                        'macOS, Linux and Windows',
                     ]}
                 />
                 <VideoDownloaderClient />
@@ -33,23 +33,23 @@ export default function VideoDownloaderPage() {
                 summary="Video Downloader builds a command for yt-dlp, a free program that saves videos from YouTube, Instagram and TikTok. Your links never leave this page, and the download runs on your own computer."
                 questions={[
                     {
-                        question: "Why does it give me a command instead of a file?",
-                        answer: "These sites do not let a web page fetch their videos, and Xenkio has no server. A program on your own computer can, so the tool writes the command for it.",
+                        question: 'Why does it give me a command instead of a file?',
+                        answer: 'These sites do not let a web page fetch their videos, and Xenkio has no server. A program on your own computer can, so the tool writes the command for it.',
                     },
                     {
-                        question: "What do I need to install?",
-                        answer: "yt-dlp downloads the video and ffmpeg joins the picture and sound or converts to MP3. The page shows the install command for your system.",
+                        question: 'What do I need to install?',
+                        answer: 'yt-dlp downloads the video and ffmpeg joins the picture and sound or converts to MP3. The page shows the install command for your system.',
                     },
                     {
-                        question: "Why does Instagram say login required?",
-                        answer: "Many Instagram posts only load for a signed-in user. Tick the login option and yt-dlp reads the session from the browser you pick. Keep that browser signed in to Instagram.",
+                        question: 'Why does Instagram say login required?',
+                        answer: 'Many Instagram posts only load for a signed-in user. Tick the login option and yt-dlp reads the session from the browser you pick. Keep that browser signed in to Instagram.',
                     },
                     {
-                        question: "Is it allowed?",
+                        question: 'Is it allowed?',
                         answer: "Only download videos you made or have permission to keep. The terms of YouTube, Instagram and TikTok restrict downloads, and the video's owner holds the copyright.",
                     },
                 ]}
             />
         </>
-    )
+    );
 }

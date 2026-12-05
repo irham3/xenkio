@@ -2,12 +2,7 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import { RobotRule, RobotsTxtConfig } from '../types';
-import {
-    getDefaultConfig,
-    createDefaultRule,
-    configToRobotsTxt,
-    generateId,
-} from '../lib/robots-txt-utils';
+import { getDefaultConfig, createDefaultRule, configToRobotsTxt, generateId } from '../lib/robots-txt-utils';
 
 export function useRobotsTxtGenerator() {
     const [config, setConfig] = useState<RobotsTxtConfig>(getDefaultConfig());
@@ -16,75 +11,67 @@ export function useRobotsTxtGenerator() {
 
     const addRule = useCallback(() => {
         const newRule = createDefaultRule();
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
             rules: [...prev.rules, newRule],
         }));
     }, []);
 
     const removeRule = useCallback((ruleId: string) => {
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
-            rules: prev.rules.filter(r => r.id !== ruleId),
+            rules: prev.rules.filter((r) => r.id !== ruleId),
         }));
     }, []);
 
     const updateRule = useCallback((ruleId: string, updates: Partial<RobotRule>) => {
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
-            rules: prev.rules.map(r =>
-                r.id === ruleId ? { ...r, ...updates } : r
-            ),
+            rules: prev.rules.map((r) => (r.id === ruleId ? { ...r, ...updates } : r)),
         }));
     }, []);
 
     const addPathToRule = useCallback((ruleId: string, type: 'allow' | 'disallow') => {
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
-            rules: prev.rules.map(r =>
-                r.id === ruleId ? { ...r, [type]: [...r[type], ''] } : r
-            ),
+            rules: prev.rules.map((r) => (r.id === ruleId ? { ...r, [type]: [...r[type], ''] } : r)),
         }));
     }, []);
 
     const updatePathInRule = useCallback((ruleId: string, type: 'allow' | 'disallow', index: number, value: string) => {
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
-            rules: prev.rules.map(r =>
-                r.id === ruleId
-                    ? { ...r, [type]: r[type].map((p, i) => i === index ? value : p) }
-                    : r
+            rules: prev.rules.map((r) =>
+                r.id === ruleId ? { ...r, [type]: r[type].map((p, i) => (i === index ? value : p)) } : r,
             ),
         }));
     }, []);
 
     const removePathFromRule = useCallback((ruleId: string, type: 'allow' | 'disallow', index: number) => {
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
-            rules: prev.rules.map(r =>
-                r.id === ruleId
-                    ? { ...r, [type]: r[type].filter((_, i) => i !== index) }
-                    : r
+            rules: prev.rules.map((r) =>
+                r.id === ruleId ? { ...r, [type]: r[type].filter((_, i) => i !== index) } : r,
             ),
         }));
     }, []);
 
     const addSitemap = useCallback(() => {
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
             sitemaps: [...prev.sitemaps, ''],
         }));
     }, []);
 
     const updateSitemap = useCallback((index: number, value: string) => {
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
-            sitemaps: prev.sitemaps.map((s, i) => i === index ? value : s),
+            sitemaps: prev.sitemaps.map((s, i) => (i === index ? value : s)),
         }));
     }, []);
 
     const removeSitemap = useCallback((index: number) => {
-        setConfig(prev => ({
+        setConfig((prev) => ({
             ...prev,
             sitemaps: prev.sitemaps.filter((_, i) => i !== index),
         }));
@@ -92,8 +79,8 @@ export function useRobotsTxtGenerator() {
 
     const applyPreset = useCallback((presetConfig: RobotsTxtConfig) => {
         // Presets only define rules; the user's sitemap URLs are kept.
-        setConfig(prev => ({
-            rules: presetConfig.rules.map(r => ({ ...r, id: generateId() })),
+        setConfig((prev) => ({
+            rules: presetConfig.rules.map((r) => ({ ...r, id: generateId() })),
             sitemaps: prev.sitemaps,
         }));
     }, []);

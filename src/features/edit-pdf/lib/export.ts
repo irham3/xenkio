@@ -1,4 +1,13 @@
-import { PDFDocument, StandardFonts, BlendMode, degrees, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import {
+    PDFDocument,
+    StandardFonts,
+    BlendMode,
+    degrees,
+    rgb,
+    type PDFFont,
+    type PDFImage,
+    type PDFPage,
+} from 'pdf-lib';
 import { boxToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
 import type { EditItem, FontFamily, TextItem } from '../types';
 import { BASELINE, LINE_HEIGHT, renderTextImage } from './text';
@@ -9,9 +18,24 @@ function color(hex: string) {
 }
 
 const STANDARD_FONTS: Record<FontFamily, [StandardFonts, StandardFonts, StandardFonts, StandardFonts]> = {
-    sans: [StandardFonts.Helvetica, StandardFonts.HelveticaBold, StandardFonts.HelveticaOblique, StandardFonts.HelveticaBoldOblique],
-    serif: [StandardFonts.TimesRoman, StandardFonts.TimesRomanBold, StandardFonts.TimesRomanItalic, StandardFonts.TimesRomanBoldItalic],
-    mono: [StandardFonts.Courier, StandardFonts.CourierBold, StandardFonts.CourierOblique, StandardFonts.CourierBoldOblique],
+    sans: [
+        StandardFonts.Helvetica,
+        StandardFonts.HelveticaBold,
+        StandardFonts.HelveticaOblique,
+        StandardFonts.HelveticaBoldOblique,
+    ],
+    serif: [
+        StandardFonts.TimesRoman,
+        StandardFonts.TimesRomanBold,
+        StandardFonts.TimesRomanItalic,
+        StandardFonts.TimesRomanBoldItalic,
+    ],
+    mono: [
+        StandardFonts.Courier,
+        StandardFonts.CourierBold,
+        StandardFonts.CourierOblique,
+        StandardFonts.CourierBoldOblique,
+    ],
 };
 
 const standardFont = ({ family, bold, italic }: Pick<TextItem, 'family' | 'bold' | 'italic'>) =>

@@ -7,7 +7,9 @@ export default async ({ page, context, origin, check }) => {
     await context.setOffline(true);
     await page.reload();
     const secret = 'rahasia ñ 🌏';
-    await page.locator('#steg-upload').setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: makePng(120, 120) });
+    await page
+        .locator('#steg-upload')
+        .setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: makePng(120, 120) });
     await page.getByPlaceholder('Message to hide').fill(secret);
     await page.getByRole('button', { name: 'Hide message in image' }).click();
     const [download] = await Promise.all([
@@ -20,5 +22,15 @@ export default async ({ page, context, origin, check }) => {
     await page.getByRole('tab', { name: 'Reveal message' }).click();
     await page.locator('#steg-upload').setInputFiles({ name: 'hidden.png', mimeType: 'image/png', buffer });
     await page.getByRole('button', { name: 'Reveal hidden message' }).click();
-    check('reveals the same message', await page.getByText(secret).first().waitFor({ timeout: 10_000 }).then(() => true, () => false));
+    check(
+        'reveals the same message',
+        await page
+            .getByText(secret)
+            .first()
+            .waitFor({ timeout: 10_000 })
+            .then(
+                () => true,
+                () => false,
+            ),
+    );
 };

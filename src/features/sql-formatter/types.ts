@@ -1,4 +1,3 @@
-
 export type SqlLanguage =
     | 'sql'
     | 'bigquery'

@@ -26,7 +26,7 @@ function hslToHex(h: number, s: number, l: number): string {
  * Locked colors keep their position.
  */
 export function generatePalette(count: number = 5, existingPalette: Color[] = [], hMode: string = 'random'): Color[] {
-    const anchor = existingPalette.find(c => c.locked);
+    const anchor = existingPalette.find((c) => c.locked);
     let baseHsl = { h: Math.random() * 360, s: 40 + Math.random() * 40, l: 30 + Math.random() * 40 };
     if (anchor) {
         const { r, g, b } = hexToRgb(anchor.hex);
@@ -77,8 +77,8 @@ export function resizePalette(palette: Color[], count: number, harmony: string):
  */
 export function parseHexList(text: string): string[] {
     return (text.match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])/gi) ?? [])
-        .map(match => normalizeHex(match))
-        .filter(hex => hex !== null)
+        .map((match) => normalizeHex(match))
+        .filter((hex) => hex !== null)
         .slice(0, MAX_COLORS);
 }
 

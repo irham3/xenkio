@@ -3,10 +3,25 @@ import type { CarouselConfig, CarouselImage } from '../types';
 import { MAX_SLIDES, recalculateLayout } from './carousel-utils';
 
 const image = (id: string, width: number, height: number, order: number): CarouselImage => ({
-    id, file: {} as File, url: '', width, height, x: 0, y: 0, scale: 1, baseScale: 1, rotation: 0, order,
+    id,
+    file: {} as File,
+    url: '',
+    width,
+    height,
+    x: 0,
+    y: 0,
+    scale: 1,
+    baseScale: 1,
+    rotation: 0,
+    order,
 });
 const config = (layout: CarouselConfig['layout'], images: CarouselImage[]): CarouselConfig => ({
-    size: '1080x1080', layout, backgroundColor: '#fff', images, slideCount: 1, gap: 40,
+    size: '1080x1080',
+    layout,
+    backgroundColor: '#fff',
+    images,
+    slideCount: 1,
+    gap: 40,
 });
 
 describe('recalculateLayout', () => {

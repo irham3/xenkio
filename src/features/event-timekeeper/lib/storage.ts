@@ -27,7 +27,12 @@ function parseConfig(raw: unknown): TimekeeperConfig {
         autoAdvance: readBoolean(raw.autoAdvance, DEFAULT_CONFIG.autoAdvance),
         soundEnabled: readBoolean(raw.soundEnabled, DEFAULT_CONFIG.soundEnabled),
         warningThresholdMinutes: readNumber(raw.warningThresholdMinutes, DEFAULT_CONFIG.warningThresholdMinutes, 1, 30),
-        criticalThresholdMinutes: readNumber(raw.criticalThresholdMinutes, DEFAULT_CONFIG.criticalThresholdMinutes, 1, 10),
+        criticalThresholdMinutes: readNumber(
+            raw.criticalThresholdMinutes,
+            DEFAULT_CONFIG.criticalThresholdMinutes,
+            1,
+            10,
+        ),
     };
 }
 

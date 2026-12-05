@@ -64,7 +64,7 @@ function overlaps(a: Box, b: Box, iouThreshold: number): boolean {
 export function nms(boxes: Box[], iouThreshold: number): Box[] {
     const kept: Box[] = [];
     for (const box of [...boxes].sort((a, b) => b.score - a.score)) {
-        if (!kept.some(k => overlaps(k, box, iouThreshold))) kept.push(box);
+        if (!kept.some((k) => overlaps(k, box, iouThreshold))) kept.push(box);
     }
     return kept;
 }
@@ -102,7 +102,11 @@ export function planTiles(width: number, height: number): Tile[] {
     const step = tileSize * 0.75;
     for (let y = 0; y < height; y += step) {
         for (let x = 0; x < width; x += step) {
-            tiles.push({ x: Math.min(x, Math.max(0, width - tileSize)), y: Math.min(y, Math.max(0, height - tileSize)), size: tileSize });
+            tiles.push({
+                x: Math.min(x, Math.max(0, width - tileSize)),
+                y: Math.min(y, Math.max(0, height - tileSize)),
+                size: tileSize,
+            });
             if (x + tileSize >= width) break;
         }
         if (y + tileSize >= height) break;

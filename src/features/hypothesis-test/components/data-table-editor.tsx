@@ -76,10 +76,7 @@ export function DataTableEditor({
         const height = Math.max(numRows, row + pasted.length);
         onChange(
             Array.from({ length: height }, (_, i) =>
-                Array.from(
-                    { length: width },
-                    (_, j) => pasted[i - row]?.[j - col] ?? data[i]?.[j] ?? '',
-                ),
+                Array.from({ length: width }, (_, j) => pasted[i - row]?.[j - col] ?? data[i]?.[j] ?? ''),
             ),
         );
         return true;
@@ -120,11 +117,7 @@ export function DataTableEditor({
     };
 
     // ── Keyboard navigation ──
-    const handleKeyDown = (
-        e: React.KeyboardEvent<HTMLInputElement>,
-        row: number,
-        col: number,
-    ) => {
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, row: number, col: number) => {
         if (e.key === 'Enter' || e.key === 'ArrowDown') {
             e.preventDefault();
             if (row === numRows - 1) addRow();
@@ -133,7 +126,10 @@ export function DataTableEditor({
             e.preventDefault();
             focusCell(row - 1, col);
         } else if (
-            e.key === 'Tab' && !e.shiftKey && col === numCols - 1 && row === numRows - 1 &&
+            e.key === 'Tab' &&
+            !e.shiftKey &&
+            col === numCols - 1 &&
+            row === numRows - 1 &&
             data[row].some((v) => v !== '')
         ) {
             // Auto-add row when tabbing past a filled last row; an empty one lets focus leave
@@ -168,7 +164,7 @@ export function DataTableEditor({
                                                 title={`Remove ${col.label}`}
                                                 aria-label={`Remove ${col.label}`}
                                             >
-                                                <X className="w-3 h-3"  weight="duotone"/>
+                                                <X className="w-3 h-3" weight="duotone" />
                                             </button>
                                         )}
                                     </div>
@@ -181,10 +177,7 @@ export function DataTableEditor({
                     {/* Body */}
                     <tbody>
                         {data.map((row, ri) => (
-                            <tr
-                                key={ri}
-                                className="group hover:bg-primary-50/30 transition-colors"
-                            >
+                            <tr key={ri} className="group hover:bg-primary-50/30 transition-colors">
                                 {/* Row number */}
                                 <td className="px-2 py-1 text-xs text-gray-400 text-center font-mono border-b border-gray-100">
                                     {ri + 1}
@@ -192,30 +185,21 @@ export function DataTableEditor({
 
                                 {/* Cells */}
                                 {row.map((cell, ci) => (
-                                    <td
-                                        key={ci}
-                                        className="px-1 py-1 border-b border-gray-100"
-                                    >
+                                    <td key={ci} className="px-1 py-1 border-b border-gray-100">
                                         <Input
                                             data-cell={`${ri}-${ci}`}
                                             type="text"
                                             inputMode="decimal"
                                             value={cell}
-                                            onChange={(e) =>
-                                                updateCell(ri, ci, e.target.value)
-                                            }
-                                            onKeyDown={(e) =>
-                                                handleKeyDown(e, ri, ci)
-                                            }
+                                            onChange={(e) => updateCell(ri, ci, e.target.value)}
+                                            onKeyDown={(e) => handleKeyDown(e, ri, ci)}
                                             onPaste={(e) => {
                                                 if (pasteCells(ri, ci, e.clipboardData.getData('text'))) {
                                                     e.preventDefault();
                                                 }
                                             }}
                                             aria-label={`${columns[ci]?.label} row ${ri + 1}`}
-                                            placeholder={
-                                                columns[ci]?.placeholder ?? '0'
-                                            }
+                                            placeholder={columns[ci]?.placeholder ?? '0'}
                                             className={`h-8 text-sm font-mono text-center px-2 ${cellClass(cell)} transition-colors`}
                                         />
                                     </td>
@@ -230,7 +214,7 @@ export function DataTableEditor({
                                         title="Remove row"
                                         aria-label={`Remove row ${ri + 1}`}
                                     >
-                                        <Trash className="w-3.5 h-3.5"  weight="duotone"/>
+                                        <Trash className="w-3.5 h-3.5" weight="duotone" />
                                     </button>
                                 </td>
                             </tr>
@@ -248,7 +232,7 @@ export function DataTableEditor({
                     onClick={addRow}
                     className="h-7 text-xs gap-1 text-gray-600"
                 >
-                    <Plus className="w-3 h-3"  weight="duotone"/>
+                    <Plus className="w-3 h-3" weight="duotone" />
                     Add row
                 </Button>
                 {allowAddColumns && (
@@ -261,7 +245,7 @@ export function DataTableEditor({
                         }}
                         className="h-7 text-xs gap-1 text-gray-600"
                     >
-                        <Plus className="w-3 h-3"  weight="duotone"/>
+                        <Plus className="w-3 h-3" weight="duotone" />
                         Add column
                     </Button>
                 )}

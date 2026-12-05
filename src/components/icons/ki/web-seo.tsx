@@ -31,7 +31,14 @@ export const webSeoGlyphs: Record<string, Glyph> = {
     ),
     'my-ip-address': (k) => (
         <>
-            <path d="M11 37C5 39 11 43 24 43S43 39 37 37" fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={3} strokeLinecap="round" />
+            <path
+                d="M11 37C5 39 11 43 24 43S43 39 37 37"
+                fill="none"
+                stroke="#fff"
+                strokeOpacity={0.5}
+                strokeWidth={3}
+                strokeLinecap="round"
+            />
             <Shape d="M24 38C16 29 11 24 11 18A13 13 0 0 1 37 18C37 24 32 29 24 38Z" />
             <Dot x={24} y={18} r={5} c={k} />
         </>

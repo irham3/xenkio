@@ -3,7 +3,13 @@ import { MAX_ANALYZED_CODE_POINTS, analyzeText, getDisplayChar } from './unicode
 
 describe('analyzeText', () => {
     it('finds blocks', () => {
-        expect(analyzeText('Aạក⠀😀').chars.map((c) => c.block)).toEqual(['Basic Latin', 'Latin Extended Additional', 'Khmer', 'Braille Patterns', 'Emoticons']);
+        expect(analyzeText('Aạក⠀😀').chars.map((c) => c.block)).toEqual([
+            'Basic Latin',
+            'Latin Extended Additional',
+            'Khmer',
+            'Braille Patterns',
+            'Emoticons',
+        ]);
     });
     it('does not flag ordinary whitespace but flags invisible characters and lone surrogates', () => {
         expect(analyzeText('a b\r\n\t').stats.specialCount).toBe(0);

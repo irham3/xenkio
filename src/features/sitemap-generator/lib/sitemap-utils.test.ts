@@ -16,7 +16,10 @@ describe('buildSitemap', () => {
         expect(warnings.join()).toContain('2 duplicate');
     });
     it('rejects non-http schemes', () => {
-        const { count, warnings } = buildSitemap({ baseUrl: 'https://e.com', urls: entries('javascript:alert(1)', 'ftp://e.com/x') });
+        const { count, warnings } = buildSitemap({
+            baseUrl: 'https://e.com',
+            urls: entries('javascript:alert(1)', 'ftp://e.com/x'),
+        });
         expect(count).toBe(0);
         expect(warnings.join()).toContain('2 entry');
     });

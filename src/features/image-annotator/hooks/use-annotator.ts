@@ -13,7 +13,8 @@ export function useAnnotator() {
     const [imageEl, setImageEl] = useState<HTMLImageElement | null>(null);
 
     // ── annotation state ─────────────────────────────────────────────────────
-    const { annotations, setAnnotations, pushHistory, undo, redo, resetHistory, canUndo, canRedo } = useAnnotationHistory();
+    const { annotations, setAnnotations, pushHistory, undo, redo, resetHistory, canUndo, canRedo } =
+        useAnnotationHistory();
 
     // ── tool settings ────────────────────────────────────────────────────────
     const [activeTool, setActiveTool] = useState<AnnotationTool>('arrow');
@@ -75,33 +76,35 @@ export function useAnnotator() {
         renderCanvas(annotations, previewAnnotation, selectedAnnotationId);
     }, [annotations, previewAnnotation, selectedAnnotationId, renderCanvas]);
 
-
     // Revoke the object URL when the image is replaced or on unmount
     useEffect(() => {
         if (!imageSrc) return;
         return () => URL.revokeObjectURL(imageSrc);
     }, [imageSrc]);
 
-    const loadImage = useCallback((src: string) => {
-        const img = new Image();
-        img.onerror = () => {
-            toast.error('Could not load this image.');
-            setImageSrc(null);
-        };
-        img.onload = () => {
-            setImageEl(img);
-            const canvas = canvasRef.current;
-            if (!canvas) return;
-            canvas.width = img.naturalWidth;
-            canvas.height = img.naturalHeight;
-            resetHistory();
-            setPreviewAnnotation(null);
-            setSelectedAnnotationId(null);
-            setTextInput(null);
-            setZoom(1);
-        };
-        img.src = src;
-    }, [resetHistory]);
+    const loadImage = useCallback(
+        (src: string) => {
+            const img = new Image();
+            img.onerror = () => {
+                toast.error('Could not load this image.');
+                setImageSrc(null);
+            };
+            img.onload = () => {
+                setImageEl(img);
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                resetHistory();
+                setPreviewAnnotation(null);
+                setSelectedAnnotationId(null);
+                setTextInput(null);
+                setZoom(1);
+            };
+            img.src = src;
+        },
+        [resetHistory],
+    );
 
     const handleFile = useCallback(
         (file: File) => {
@@ -152,8 +155,7 @@ export function useAnnotator() {
             }
             if (e.key === 'Delete' || e.key === 'Backspace') {
                 if (activeTool === 'select' && selectedAnnotationId) {
-
-                    const newAnns = annotations.filter(a => a.id !== selectedAnnotationId);
+                    const newAnns = annotations.filter((a) => a.id !== selectedAnnotationId);
                     pushHistory(newAnns);
                     setSelectedAnnotationId(null);
                 }
@@ -188,15 +190,18 @@ export function useAnnotator() {
     }, []);
 
     // Position inside the zoomed wrapper (its CSS pixels are scaled by `zoom`)
-    const getScreenPoint = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
-        const canvas = e.currentTarget;
-        const rect = canvas.getBoundingClientRect();
-        return {
-            screenX: (e.clientX - rect.left) / zoom,
-            screenY: (e.clientY - rect.top) / zoom,
-            scale: rect.width / zoom / canvas.width,
-        };
-    }, [zoom]);
+    const getScreenPoint = useCallback(
+        (e: React.PointerEvent<HTMLCanvasElement>) => {
+            const canvas = e.currentTarget;
+            const rect = canvas.getBoundingClientRect();
+            return {
+                screenX: (e.clientX - rect.left) / zoom,
+                screenY: (e.clientY - rect.top) / zoom,
+                scale: rect.width / zoom / canvas.width,
+            };
+        },
+        [zoom],
+    );
 
     // ─────────────────────────────────────────────────────────────────────────
     // Annotation ID
@@ -204,178 +209,259 @@ export function useAnnotator() {
 
     const nextId = useCallback(() => crypto.randomUUID(), []);
 
-    const handlePointerDown = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
-        if (activeTool === 'select') {
+    const handlePointerDown = useCallback(
+        (e: React.PointerEvent<HTMLCanvasElement>) => {
+            if (activeTool === 'select') {
+                const pt = getCanvasPoint(e);
+                let hitId: string | null = null;
+                for (let i = annotations.length - 1; i >= 0; i--) {
+                    if (hitTest(pt, annotations[i])) {
+                        hitId = annotations[i].id;
+                        break;
+                    }
+                }
+                setSelectedAnnotationId(hitId);
+                if (hitId) {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    isDrawing.current = true;
+                    drawStart.current = pt;
+                    draggedAnnotationInitial.current = annotations.find((a) => a.id === hitId) ?? null;
+                }
+                return;
+            }
+
+            if (activeTool === 'text') {
+                const pt = getCanvasPoint(e);
+                setTextInput({ canvasX: pt.x, canvasY: pt.y, ...getScreenPoint(e) });
+                return;
+            }
+            e.currentTarget.setPointerCapture(e.pointerId);
+            isDrawing.current = true;
             const pt = getCanvasPoint(e);
-            let hitId: string | null = null;
-            for (let i = annotations.length - 1; i >= 0; i--) {
-                if (hitTest(pt, annotations[i])) {
-                    hitId = annotations[i].id;
+            drawStart.current = pt;
+            if (activeTool === 'freehand') {
+                currentFreehand.current = [pt];
+            }
+        },
+        [activeTool, getCanvasPoint, getScreenPoint, annotations],
+    );
+
+    const handlePointerMove = useCallback(
+        (e: React.PointerEvent<HTMLCanvasElement>) => {
+            if (!isDrawing.current) return;
+            const pt = getCanvasPoint(e);
+            const start = drawStart.current;
+
+            if (activeTool === 'select') {
+                if (selectedAnnotationId && draggedAnnotationInitial.current) {
+                    const dx = pt.x - start.x;
+                    const dy = pt.y - start.y;
+                    const initial = draggedAnnotationInitial.current;
+
+                    const shiftPoint = (p: Point) => ({ x: p.x + dx, y: p.y + dy });
+                    let moved: Annotation;
+                    switch (initial.type) {
+                        case 'arrow':
+                        case 'line':
+                        case 'rectangle':
+                        case 'sensor':
+                            moved = { ...initial, start: shiftPoint(initial.start), end: shiftPoint(initial.end) };
+                            break;
+                        case 'ellipse':
+                            moved = { ...initial, center: shiftPoint(initial.center) };
+                            break;
+                        case 'freehand':
+                            moved = { ...initial, points: initial.points.map(shiftPoint) };
+                            break;
+                        case 'text':
+                            moved = { ...initial, position: shiftPoint(initial.position) };
+                            break;
+                    }
+
+                    setAnnotations((prev) => prev.map((a) => (a.id === selectedAnnotationId ? moved : a)));
+                }
+                return;
+            }
+
+            let preview: Annotation | null = null;
+
+            switch (activeTool) {
+                case 'arrow':
+                    preview = { id: '__preview__', type: 'arrow', color: activeColor, strokeWidth, start, end: pt };
+                    break;
+                case 'rectangle':
+                    preview = {
+                        id: '__preview__',
+                        type: 'rectangle',
+                        color: activeColor,
+                        strokeWidth,
+                        start,
+                        end: pt,
+                        fill: fillShape,
+                        fillOpacity,
+                    };
+                    break;
+                case 'ellipse': {
+                    const cx = (start.x + pt.x) / 2;
+                    const cy = (start.y + pt.y) / 2;
+                    preview = {
+                        id: '__preview__',
+                        type: 'ellipse',
+                        color: activeColor,
+                        strokeWidth,
+                        center: { x: cx, y: cy },
+                        radiusX: Math.abs(pt.x - start.x) / 2,
+                        radiusY: Math.abs(pt.y - start.y) / 2,
+                        fill: fillShape,
+                        fillOpacity,
+                    };
                     break;
                 }
-            }
-            setSelectedAnnotationId(hitId);
-            if (hitId) {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                isDrawing.current = true;
-                drawStart.current = pt;
-                draggedAnnotationInitial.current = annotations.find((a) => a.id === hitId) ?? null;
-            }
-            return;
-        }
-
-        if (activeTool === 'text') {
-            const pt = getCanvasPoint(e);
-            setTextInput({ canvasX: pt.x, canvasY: pt.y, ...getScreenPoint(e) });
-            return;
-        }
-        e.currentTarget.setPointerCapture(e.pointerId);
-        isDrawing.current = true;
-        const pt = getCanvasPoint(e);
-        drawStart.current = pt;
-        if (activeTool === 'freehand') {
-            currentFreehand.current = [pt];
-        }
-    }, [activeTool, getCanvasPoint, getScreenPoint, annotations]);
-
-    const handlePointerMove = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
-        if (!isDrawing.current) return;
-        const pt = getCanvasPoint(e);
-        const start = drawStart.current;
-
-        if (activeTool === 'select') {
-            if (selectedAnnotationId && draggedAnnotationInitial.current) {
-                const dx = pt.x - start.x;
-                const dy = pt.y - start.y;
-                const initial = draggedAnnotationInitial.current;
-                
-                const shiftPoint = (p: Point) => ({ x: p.x + dx, y: p.y + dy });
-                let moved: Annotation;
-                switch (initial.type) {
-                    case 'arrow':
-                    case 'line':
-                    case 'rectangle':
-                    case 'sensor':
-                        moved = { ...initial, start: shiftPoint(initial.start), end: shiftPoint(initial.end) };
-                        break;
-                    case 'ellipse':
-                        moved = { ...initial, center: shiftPoint(initial.center) };
-                        break;
-                    case 'freehand':
-                        moved = { ...initial, points: initial.points.map(shiftPoint) };
-                        break;
-                    case 'text':
-                        moved = { ...initial, position: shiftPoint(initial.position) };
-                        break;
+                case 'line':
+                    preview = { id: '__preview__', type: 'line', color: activeColor, strokeWidth, start, end: pt };
+                    break;
+                case 'freehand': {
+                    currentFreehand.current.push(pt);
+                    preview = {
+                        id: '__preview__',
+                        type: 'freehand',
+                        color: activeColor,
+                        strokeWidth,
+                        points: [...currentFreehand.current],
+                    };
+                    break;
                 }
-                
-                setAnnotations(prev => prev.map(a => a.id === selectedAnnotationId ? moved : a));
+                case 'sensor':
+                    preview = { id: '__preview__', type: 'sensor', color: activeColor, strokeWidth, start, end: pt };
+                    break;
+                default:
+                    break;
             }
-            return;
-        }
+            setPreviewAnnotation(preview);
+        },
+        [
+            activeTool,
+            activeColor,
+            strokeWidth,
+            fillShape,
+            fillOpacity,
+            getCanvasPoint,
+            selectedAnnotationId,
+            setAnnotations,
+        ],
+    );
 
-        let preview: Annotation | null = null;
+    const handlePointerUp = useCallback(
+        (e: React.PointerEvent<HTMLCanvasElement>) => {
+            if (!isDrawing.current) return;
+            e.currentTarget.releasePointerCapture(e.pointerId);
+            isDrawing.current = false;
+            const pt = getCanvasPoint(e);
+            const start = drawStart.current;
+            setPreviewAnnotation(null);
 
-        switch (activeTool) {
-            case 'arrow':
-                preview = { id: '__preview__', type: 'arrow', color: activeColor, strokeWidth, start, end: pt };
-                break;
-            case 'rectangle':
-                preview = { id: '__preview__', type: 'rectangle', color: activeColor, strokeWidth, start, end: pt, fill: fillShape, fillOpacity };
-                break;
-            case 'ellipse': {
-                const cx = (start.x + pt.x) / 2;
-                const cy = (start.y + pt.y) / 2;
-                preview = { id: '__preview__', type: 'ellipse', color: activeColor, strokeWidth, center: { x: cx, y: cy }, radiusX: Math.abs(pt.x - start.x) / 2, radiusY: Math.abs(pt.y - start.y) / 2, fill: fillShape, fillOpacity };
-                break;
+            if (activeTool === 'select') {
+                if (
+                    draggedAnnotationInitial.current &&
+                    (Math.abs(pt.x - start.x) > 1 || Math.abs(pt.y - start.y) > 1)
+                ) {
+                    pushHistory(annotations);
+                }
+                draggedAnnotationInitial.current = null;
+                return;
             }
-            case 'line':
-                preview = { id: '__preview__', type: 'line', color: activeColor, strokeWidth, start, end: pt };
-                break;
-            case 'freehand': {
-                currentFreehand.current.push(pt);
-                preview = { id: '__preview__', type: 'freehand', color: activeColor, strokeWidth, points: [...currentFreehand.current] };
-                break;
-            }
-            case 'sensor':
-                preview = { id: '__preview__', type: 'sensor', color: activeColor, strokeWidth, start, end: pt };
-                break;
-            default:
-                break;
-        }
-        setPreviewAnnotation(preview);
-    }, [activeTool, activeColor, strokeWidth, fillShape, fillOpacity, getCanvasPoint, selectedAnnotationId, setAnnotations]);
 
-    const handlePointerUp = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
-        if (!isDrawing.current) return;
-        e.currentTarget.releasePointerCapture(e.pointerId);
-        isDrawing.current = false;
-        const pt = getCanvasPoint(e);
-        const start = drawStart.current;
-        setPreviewAnnotation(null);
+            let newAnn: Annotation | null = null;
 
-        if (activeTool === 'select') {
-            if (draggedAnnotationInitial.current && (Math.abs(pt.x - start.x) > 1 || Math.abs(pt.y - start.y) > 1)) {
-                pushHistory(annotations);
+            switch (activeTool) {
+                case 'arrow': {
+                    const dx = pt.x - start.x;
+                    const dy = pt.y - start.y;
+                    if (Math.hypot(dx, dy) < 5) break;
+                    newAnn = { id: nextId(), type: 'arrow', color: activeColor, strokeWidth, start, end: pt };
+                    break;
+                }
+                case 'rectangle': {
+                    const w = Math.abs(pt.x - start.x);
+                    const h = Math.abs(pt.y - start.y);
+                    if (w < 4 || h < 4) break;
+                    newAnn = {
+                        id: nextId(),
+                        type: 'rectangle',
+                        color: activeColor,
+                        strokeWidth,
+                        start,
+                        end: pt,
+                        fill: fillShape,
+                        fillOpacity,
+                    };
+                    break;
+                }
+                case 'ellipse': {
+                    const rx = Math.abs(pt.x - start.x) / 2;
+                    const ry = Math.abs(pt.y - start.y) / 2;
+                    if (rx < 4 || ry < 4) break;
+                    const cx = (start.x + pt.x) / 2;
+                    const cy = (start.y + pt.y) / 2;
+                    newAnn = {
+                        id: nextId(),
+                        type: 'ellipse',
+                        color: activeColor,
+                        strokeWidth,
+                        center: { x: cx, y: cy },
+                        radiusX: rx,
+                        radiusY: ry,
+                        fill: fillShape,
+                        fillOpacity,
+                    };
+                    break;
+                }
+                case 'line': {
+                    const dx = pt.x - start.x;
+                    const dy = pt.y - start.y;
+                    if (Math.hypot(dx, dy) < 5) break;
+                    newAnn = { id: nextId(), type: 'line', color: activeColor, strokeWidth, start, end: pt };
+                    break;
+                }
+                case 'freehand': {
+                    if (currentFreehand.current.length < 2) break;
+                    newAnn = {
+                        id: nextId(),
+                        type: 'freehand',
+                        color: activeColor,
+                        strokeWidth,
+                        points: [...currentFreehand.current],
+                    };
+                    currentFreehand.current = [];
+                    break;
+                }
+                case 'sensor': {
+                    const w = Math.abs(pt.x - start.x);
+                    const h = Math.abs(pt.y - start.y);
+                    if (w < 4 || h < 4) break;
+                    newAnn = { id: nextId(), type: 'sensor', color: activeColor, strokeWidth, start, end: pt };
+                    break;
+                }
+                default:
+                    break;
             }
-            draggedAnnotationInitial.current = null;
-            return;
-        }
 
-        let newAnn: Annotation | null = null;
-
-        switch (activeTool) {
-            case 'arrow': {
-                const dx = pt.x - start.x;
-                const dy = pt.y - start.y;
-                if (Math.hypot(dx, dy) < 5) break;
-                newAnn = { id: nextId(), type: 'arrow', color: activeColor, strokeWidth, start, end: pt };
-                break;
+            if (newAnn) {
+                pushHistory([...annotations, newAnn]);
             }
-            case 'rectangle': {
-                const w = Math.abs(pt.x - start.x);
-                const h = Math.abs(pt.y - start.y);
-                if (w < 4 || h < 4) break;
-                newAnn = { id: nextId(), type: 'rectangle', color: activeColor, strokeWidth, start, end: pt, fill: fillShape, fillOpacity };
-                break;
-            }
-            case 'ellipse': {
-                const rx = Math.abs(pt.x - start.x) / 2;
-                const ry = Math.abs(pt.y - start.y) / 2;
-                if (rx < 4 || ry < 4) break;
-                const cx = (start.x + pt.x) / 2;
-                const cy = (start.y + pt.y) / 2;
-                newAnn = { id: nextId(), type: 'ellipse', color: activeColor, strokeWidth, center: { x: cx, y: cy }, radiusX: rx, radiusY: ry, fill: fillShape, fillOpacity };
-                break;
-            }
-            case 'line': {
-                const dx = pt.x - start.x;
-                const dy = pt.y - start.y;
-                if (Math.hypot(dx, dy) < 5) break;
-                newAnn = { id: nextId(), type: 'line', color: activeColor, strokeWidth, start, end: pt };
-                break;
-            }
-            case 'freehand': {
-                if (currentFreehand.current.length < 2) break;
-                newAnn = { id: nextId(), type: 'freehand', color: activeColor, strokeWidth, points: [...currentFreehand.current] };
-                currentFreehand.current = [];
-                break;
-            }
-            case 'sensor': {
-                const w = Math.abs(pt.x - start.x);
-                const h = Math.abs(pt.y - start.y);
-                if (w < 4 || h < 4) break;
-                newAnn = { id: nextId(), type: 'sensor', color: activeColor, strokeWidth, start, end: pt };
-                break;
-            }
-            default:
-                break;
-        }
-
-        if (newAnn) {
-            pushHistory([...annotations, newAnn]);
-        }
-    }, [activeTool, activeColor, strokeWidth, fillShape, fillOpacity, getCanvasPoint, nextId, pushHistory, annotations]);
+        },
+        [
+            activeTool,
+            activeColor,
+            strokeWidth,
+            fillShape,
+            fillOpacity,
+            getCanvasPoint,
+            nextId,
+            pushHistory,
+            annotations,
+        ],
+    );
 
     const handlePointerCancel = useCallback(() => {
         isDrawing.current = false;
@@ -390,21 +476,24 @@ export function useAnnotator() {
     }, [setAnnotations]);
 
     // Text submission
-    const handleTextSubmit = useCallback((text: string) => {
-        if (!textInput) return;
-        const ann: TextAnnotation = {
-            id: nextId(),
-            type: 'text',
-            color: activeColor,
-            strokeWidth,
-            position: { x: textInput.canvasX, y: textInput.canvasY + fontSize },
-            text,
-            fontSize,
-            fontFamily: 'sans-serif',
-        };
-        pushHistory([...annotations, ann]);
-        setTextInput(null);
-    }, [textInput, activeColor, strokeWidth, fontSize, nextId, pushHistory, annotations]);
+    const handleTextSubmit = useCallback(
+        (text: string) => {
+            if (!textInput) return;
+            const ann: TextAnnotation = {
+                id: nextId(),
+                type: 'text',
+                color: activeColor,
+                strokeWidth,
+                position: { x: textInput.canvasX, y: textInput.canvasY + fontSize },
+                text,
+                fontSize,
+                fontFamily: 'sans-serif',
+            };
+            pushHistory([...annotations, ann]);
+            setTextInput(null);
+        },
+        [textInput, activeColor, strokeWidth, fontSize, nextId, pushHistory, annotations],
+    );
 
     // ─────────────────────────────────────────────────────────────────────────
     // Clear all

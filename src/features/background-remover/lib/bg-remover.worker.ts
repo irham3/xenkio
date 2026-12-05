@@ -77,10 +77,12 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
     if (request.type === 'init') {
         getRemover(request.modelId)
             .then(() => post({ type: 'ready', modelId: request.modelId }))
-            .catch((error: unknown) => post({
-                type: 'init-error',
-                error: error instanceof Error ? error.message : 'Failed to load model',
-            }));
+            .catch((error: unknown) =>
+                post({
+                    type: 'init-error',
+                    error: error instanceof Error ? error.message : 'Failed to load model',
+                }),
+            );
         return;
     }
 

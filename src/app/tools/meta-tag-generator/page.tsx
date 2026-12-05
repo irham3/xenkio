@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Meta Tag Generator',
-    description: 'Generate HTML meta tags, Open Graph tags and Twitter/X Card tags in one place, with Google, Facebook and X previews. Free and runs in your browser.',
+    description:
+        'Generate HTML meta tags, Open Graph tags and Twitter/X Card tags in one place, with Google, Facebook and X previews. Free and runs in your browser.',
     keywords: [
         'meta tag generator',
         'seo meta tags',
@@ -41,7 +42,9 @@ export default function MetaTagGeneratorPage() {
         >
             <ToolGuide
                 title={'What does the Meta Tag Generator produce?'}
-                summary={'Meta Tag Generator turns a title, description, URLs and image details into HTML head tags, including canonical, Open Graph and Twitter/X tags, with previews, built in your browser.'}
+                summary={
+                    'Meta Tag Generator turns a title, description, URLs and image details into HTML head tags, including canonical, Open Graph and Twitter/X tags, with previews, built in your browser.'
+                }
                 questions={[
                     {
                         question: 'Why is my image URL missing from the output?',

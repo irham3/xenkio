@@ -93,12 +93,9 @@ export async function renderToBlob(
     applyAnonymization(ctx, image, faces, mode, intensity, image.naturalWidth, image.naturalHeight);
 
     return new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-            (blob) => {
-                if (blob) resolve(blob);
-                else reject(new Error('Failed to create blob'));
-            },
-            'image/png',
-        );
+        canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Failed to create blob'));
+        }, 'image/png');
     });
 }

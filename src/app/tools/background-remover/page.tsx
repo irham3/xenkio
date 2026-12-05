@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'AI Background Remover',
-    description: 'Remove image backgrounds with an AI model that runs on your device. JPG, PNG and WebP up to 10 MB, transparent PNG output, no signup.',
+    description:
+        'Remove image backgrounds with an AI model that runs on your device. JPG, PNG and WebP up to 10 MB, transparent PNG output, no signup.',
 };
 
 export default function BackgroundRemoverPage() {
@@ -16,11 +17,11 @@ export default function BackgroundRemoverPage() {
             category="MultimediaApplication"
             description="Remove image backgrounds with an AI model that runs on your device. Free background remover for JPG, PNG and WebP images."
             features={[
-                "Standard and high detail AI models",
-                "Manual erase and restore editing",
-                "Support for JPG, PNG, WebP",
-                "Images processed on your device",
-                "Download as transparent PNG"
+                'Standard and high detail AI models',
+                'Manual erase and restore editing',
+                'Support for JPG, PNG, WebP',
+                'Images processed on your device',
+                'Download as transparent PNG',
             ]}
             tool={<BackgroundRemover />}
         >

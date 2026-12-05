@@ -229,10 +229,7 @@ export const UNIT_CATEGORIES: UnitCategoryData[] = [
     },
 ];
 
-export const CATEGORY_ICONS: Record<
-    string,
-    { icon: string }
-> = {
+export const CATEGORY_ICONS: Record<string, { icon: string }> = {
     length: { icon: 'Ruler' },
     weight: { icon: 'Weight' },
     temperature: { icon: 'Thermometer' },

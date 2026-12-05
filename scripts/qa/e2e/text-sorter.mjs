@@ -11,7 +11,11 @@ export default async ({ page, context, origin, check }) => {
 
     await input.fill('banana\ncherry\napple');
     await sort.click();
-    check('sorted', (await output.inputValue()).trim() === 'apple\nbanana\ncherry', JSON.stringify(await output.inputValue()));
+    check(
+        'sorted',
+        (await output.inputValue()).trim() === 'apple\nbanana\ncherry',
+        JSON.stringify(await output.inputValue()),
+    );
 
     const rows = Array.from({ length: 100_000 }, (_, i) => `line ${(i * 7919) % 100_003}`);
     await input.evaluate((el, value) => {
@@ -20,7 +24,11 @@ export default async ({ page, context, origin, check }) => {
     }, rows.join('\n'));
     const started = Date.now();
     await sort.click();
-    await page.waitForFunction(() => document.querySelector('textarea[aria-label="Sorted output"]')?.value.startsWith('line 0\n'), null, { timeout: 30_000 });
+    await page.waitForFunction(
+        () => document.querySelector('textarea[aria-label="Sorted output"]')?.value.startsWith('line 0\n'),
+        null,
+        { timeout: 30_000 },
+    );
     const sorted = (await output.inputValue()).trim().split('\n');
     check('100k lines sorted', sorted.length === 100_000 && sorted[1] === 'line 1', `${Date.now() - started} ms`);
 };

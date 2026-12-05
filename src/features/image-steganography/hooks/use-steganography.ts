@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { encodeMessage, decodeMessage, getCapacity } from '../lib/steganography-utils';
 import { toast } from 'sonner';
@@ -103,6 +102,6 @@ export function useSteganography() {
         capacity,
         handleFileSelect,
         handleProcess,
-        reset
+        reset,
     };
 }

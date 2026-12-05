@@ -1,9 +1,9 @@
-"use client"
+'use client';
 
-import Image from "next/image"
-import { cn } from "@/lib/utils"
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
 import { Trash } from '@phosphor-icons/react/dist/ssr';
-import { ImageFile } from "../types"
+import { ImageFile } from '../types';
 import {
     DndContext,
     closestCenter,
@@ -22,7 +22,7 @@ import {
     useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 
 interface ImageGridProps {
     images: ImageFile[];
@@ -37,14 +37,7 @@ interface SortableImageItemProps {
 }
 
 function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging
-    } = useSortable({ id: image.id });
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: image.id });
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -60,10 +53,10 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             {...attributes}
             {...listeners}
             className={cn(
-                "relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition-colors group select-none overflow-hidden",
+                'relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition-colors group select-none overflow-hidden',
                 isDragging
-                    ? "border-primary ring-2 ring-primary-200 shadow-lift"
-                    : "border-gray-200 hover:border-primary-300"
+                    ? 'border-primary ring-2 ring-primary-200 shadow-lift'
+                    : 'border-gray-200 hover:border-primary-300',
             )}
         >
             {/* Page Number Badge */}
@@ -87,7 +80,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
                     // Otherwise the card's keyboard drag sensor swallows Enter and Space.
                     onKeyDown={(e) => e.stopPropagation()}
                 >
-                    <Trash className="w-3 h-3"  weight="duotone"/>
+                    <Trash className="w-3 h-3" weight="duotone" />
                 </Button>
             </div>
 
@@ -107,9 +100,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
 
             {/* Image Info Overlay on Hover */}
             <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                <p className="text-xs truncate px-1 text-center font-medium">
-                    {image.name}
-                </p>
+                <p className="text-xs truncate px-1 text-center font-medium">{image.name}</p>
             </div>
         </div>
     );
@@ -128,15 +119,15 @@ export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
         }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
-        })
+        }),
     );
 
     function handleDragEnd(event: DragEndEvent) {
         const { active, over } = event;
 
         if (over && active.id !== over.id) {
-            const oldIndex = images.findIndex(img => img.id === active.id);
-            const newIndex = images.findIndex(img => img.id === over.id);
+            const oldIndex = images.findIndex((img) => img.id === active.id);
+            const newIndex = images.findIndex((img) => img.id === over.id);
 
             if (oldIndex !== -1 && newIndex !== -1) {
                 onReorder(arrayMove(images, oldIndex, newIndex));
@@ -145,26 +136,14 @@ export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
     }
 
     // Pass image IDs to SortableContext
-    const itemIds = images.map(img => img.id);
+    const itemIds = images.map((img) => img.id);
 
     return (
-        <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-        >
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4 max-h-[70vh] overflow-y-auto panel min-h-[300px]">
-                <SortableContext
-                    items={itemIds}
-                    strategy={rectSortingStrategy}
-                >
+                <SortableContext items={itemIds} strategy={rectSortingStrategy}>
                     {images.map((image, index) => (
-                        <SortableImageItem
-                            key={image.id}
-                            image={image}
-                            index={index}
-                            onRemove={onRemove}
-                        />
+                        <SortableImageItem key={image.id} image={image} index={index} onRemove={onRemove} />
                     ))}
                 </SortableContext>
             </div>

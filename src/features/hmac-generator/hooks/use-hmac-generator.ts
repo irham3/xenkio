@@ -48,6 +48,6 @@ export function useHmacGenerator() {
         isSecretVisible,
         toggleSecretVisibility,
         result,
-        reset
+        reset,
     };
 }

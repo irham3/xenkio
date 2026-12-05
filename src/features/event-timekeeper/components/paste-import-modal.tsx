@@ -2,13 +2,7 @@
 
 import { EventItem } from '../types';
 import { parseCSV } from '../utils/import-export';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ClipboardText } from '@phosphor-icons/react/dist/ssr';
@@ -38,7 +32,7 @@ export function PasteImportModal({ isOpen, onClose, onImport }: PasteImportModal
             <DialogContent className="sm:max-w-150">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <ClipboardText className="w-5 h-5 text-primary-500"  weight="duotone"/>
+                        <ClipboardText className="w-5 h-5 text-primary-500" weight="duotone" />
                         Paste schedule
                     </DialogTitle>
                 </DialogHeader>

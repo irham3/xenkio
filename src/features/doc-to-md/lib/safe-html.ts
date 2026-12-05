@@ -1,9 +1,40 @@
 import { marked } from 'marked';
 
 const ALLOWED_TAGS = new Set([
-    'a', 'b', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i',
-    'img', 'li', 'ol', 'p', 'pre', 's', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead',
-    'tr', 'u', 'ul',
+    'a',
+    'b',
+    'blockquote',
+    'br',
+    'code',
+    'del',
+    'div',
+    'em',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'hr',
+    'i',
+    'img',
+    'li',
+    'ol',
+    'p',
+    'pre',
+    's',
+    'span',
+    'strong',
+    'sub',
+    'sup',
+    'table',
+    'tbody',
+    'td',
+    'th',
+    'thead',
+    'tr',
+    'u',
+    'ul',
 ]);
 
 /** Elements whose content must disappear with them. */
@@ -51,10 +82,7 @@ function copySafe(source: Node, target: Node, doc: Document): void {
  * that markup hidden in a converted file cannot run scripts or load anything.
  */
 export function markdownToSafeHtml(markdown: string): string {
-    const parsed = new DOMParser().parseFromString(
-        marked.parse(markdown, { async: false, gfm: true }),
-        'text/html'
-    );
+    const parsed = new DOMParser().parseFromString(marked.parse(markdown, { async: false, gfm: true }), 'text/html');
     const clean = document.implementation.createHTMLDocument('');
     copySafe(parsed.body, clean.body, clean);
     return clean.body.innerHTML;

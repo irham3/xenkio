@@ -1,9 +1,9 @@
-"use client"
+'use client';
 
-import { cn } from "@/lib/utils"
+import { cn } from '@/lib/utils';
 import { Check } from '@phosphor-icons/react/dist/ssr';
-import { PdfPageThumbnail } from "./pdf-page-thumbnail"
-import { PdfFile } from "../types"
+import { PdfPageThumbnail } from './pdf-page-thumbnail';
+import { PdfFile } from '../types';
 import {
     DndContext,
     closestCenter,
@@ -41,14 +41,7 @@ interface SortablePageItemProps {
 }
 
 function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: SortablePageItemProps) {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging
-    } = useSortable({ id: pageNum });
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: pageNum });
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -67,10 +60,8 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
                 onToggle(pageNum);
             }}
             className={cn(
-                "relative aspect-3/4 rounded-xl border-2 cursor-move transition-colors group select-none",
-                isSelected
-                    ? "border-primary ring-2 ring-primary-200"
-                    : "border-transparent hover:border-primary-300"
+                'relative aspect-3/4 rounded-xl border-2 cursor-move transition-colors group select-none',
+                isSelected ? 'border-primary ring-2 ring-primary-200' : 'border-transparent hover:border-primary-300',
             )}
         >
             {/* Page Number Badge */}
@@ -91,24 +82,19 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
                     // Otherwise the card's keyboard drag sensor swallows Enter and Space.
                     onKeyDown={(e) => e.stopPropagation()}
                     className={cn(
-                        "absolute top-2 right-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors cursor-pointer",
+                        'absolute top-2 right-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors cursor-pointer',
                         isSelected
-                            ? "bg-primary border-primary text-white"
-                            : "bg-white/80 border-gray-300 text-transparent group-hover:border-primary-400"
+                            ? 'bg-primary border-primary text-white'
+                            : 'bg-white/80 border-gray-300 text-transparent group-hover:border-primary-400',
                     )}
                 >
                     <Check className="w-3.5 h-3.5" weight="bold" />
                 </button>
             )}
 
-            <PdfPageThumbnail
-                pdfDocument={pdf.preview?.document}
-                pageNumber={pageNum}
-            />
+            <PdfPageThumbnail pdfDocument={pdf.preview?.document} pageNumber={pageNum} />
 
-            {isSelected && (
-                <div className="absolute inset-0 bg-primary/10 rounded-xl pointer-events-none" />
-            )}
+            {isSelected && <div className="absolute inset-0 bg-primary/10 rounded-xl pointer-events-none" />}
         </div>
     );
 }
@@ -126,7 +112,7 @@ export function PdfPageGrid({ pdf, selectedPages, selectable, pageOrder, onToggl
         }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
-        })
+        }),
     );
 
     function handleDragEnd(event: DragEndEvent) {
@@ -142,16 +128,9 @@ export function PdfPageGrid({ pdf, selectedPages, selectable, pageOrder, onToggl
     const selected = new Set(selectedPages);
 
     return (
-        <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-        >
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4 max-h-[60vh] overflow-y-auto bg-gray-50 rounded-xl border border-gray-200">
-                <SortableContext
-                    items={pageOrder}
-                    strategy={rectSortingStrategy}
-                >
+                <SortableContext items={pageOrder} strategy={rectSortingStrategy}>
                     {pageOrder.map((pageNum) => (
                         <SortablePageItem
                             key={pageNum}

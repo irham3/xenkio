@@ -43,7 +43,8 @@ async function readSpreadsheet(buffer: ArrayBuffer): Promise<ImportedSheet[]> {
         const firstColumn = cells.reduce((min, cell) => Math.min(min, cell.c), Infinity);
         const width = cells.reduce((max, cell) => Math.max(max, cell.c), 0) - firstColumn + 1;
         const rowNumbers = Array.from(new Set(cells.map((cell) => cell.r))).sort((a, b) => a - b);
-        if (width * rowNumbers.length > MAX_SHEET_CELLS) throw new Error('This sheet is too large to open in the browser.');
+        if (width * rowNumbers.length > MAX_SHEET_CELLS)
+            throw new Error('This sheet is too large to open in the browser.');
 
         const rowIndex = new Map(rowNumbers.map((row, index) => [row, index]));
         const matrix = rowNumbers.map(() => Array<string>(width).fill(''));
@@ -54,7 +55,9 @@ async function readSpreadsheet(buffer: ArrayBuffer): Promise<ImportedSheet[]> {
         return serializeRows(matrix, '\t');
     };
 
-    return workbook.SheetNames.map((name) => ({ name, text: toDelimitedText(workbook.Sheets[name]) })).filter((sheet) => sheet.text);
+    return workbook.SheetNames.map((name) => ({ name, text: toDelimitedText(workbook.Sheets[name]) })).filter(
+        (sheet) => sheet.text,
+    );
 }
 
 export async function readTableFile(file: File): Promise<ImportedFile> {

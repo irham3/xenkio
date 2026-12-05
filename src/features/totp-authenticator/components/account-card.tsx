@@ -37,7 +37,7 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
                 <span
                     className={cn(
                         'font-mono text-3xl font-semibold select-all transition-colors',
-                        isUrgent ? 'text-error-600' : 'text-ink'
+                        isUrgent ? 'text-error-600' : 'text-ink',
                     )}
                 >
                     {code.slice(0, split)} {code.slice(split)}
@@ -56,10 +56,12 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
 
             <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                    <span className={cn(
-                        'text-xs font-semibold tabular-nums',
-                        isUrgent ? 'text-error-600' : 'text-gray-600'
-                    )}>
+                    <span
+                        className={cn(
+                            'text-xs font-semibold tabular-nums',
+                            isUrgent ? 'text-error-600' : 'text-gray-600',
+                        )}
+                    >
                         {codeEntry ? `${remaining}s` : 'Unavailable'}
                     </span>
                     <button
@@ -76,7 +78,7 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
                     <div
                         className={cn(
                             'h-full rounded-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none',
-                            isUrgent ? 'bg-error-500' : 'bg-primary-500'
+                            isUrgent ? 'bg-error-500' : 'bg-primary-500',
                         )}
                         style={{ width: codeEntry ? `${(remaining / account.period) * 100}%` : 0 }}
                     />

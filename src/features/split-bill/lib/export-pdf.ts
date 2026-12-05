@@ -47,7 +47,7 @@ export async function exportReceiptPdf(rows: ReceiptRow[], filename: string): Pr
             0,
             0,
             pdf.internal.pageSize.getWidth(),
-            pdf.internal.pageSize.getHeight()
+            pdf.internal.pageSize.getHeight(),
         );
     };
 

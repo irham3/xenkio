@@ -10,7 +10,7 @@ export function useResultView(results: VerificationRow[]) {
     const [page, setPage] = useState(1);
 
     const displayedResults = useMemo(() => {
-        return results.filter(r => resultsMatchFilter(r, searchTerm, filter));
+        return results.filter((r) => resultsMatchFilter(r, searchTerm, filter));
     }, [results, filter, searchTerm]);
 
     const totalPages = Math.max(1, Math.ceil(displayedResults.length / ROWS_PER_PAGE));
@@ -18,7 +18,16 @@ export function useResultView(results: VerificationRow[]) {
     const paginatedResults = displayedResults.slice((currentPage - 1) * ROWS_PER_PAGE, currentPage * ROWS_PER_PAGE);
 
     return {
-        filter, setFilter, searchTerm, setSearchTerm, activeTab, setActiveTab, setPage,
-        displayedResults, totalPages, currentPage, paginatedResults
+        filter,
+        setFilter,
+        searchTerm,
+        setSearchTerm,
+        activeTab,
+        setActiveTab,
+        setPage,
+        displayedResults,
+        totalPages,
+        currentPage,
+        paginatedResults,
     };
 }

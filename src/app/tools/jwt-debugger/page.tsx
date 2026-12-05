@@ -4,7 +4,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'JWT Debugger: Decode, Verify and Sign Tokens',
-    description: 'A professional tool to decode, verify, and sign JSON Web Tokens (JWT). Supports HS256 algorithm and signature verification. 100% client-side.',
+    description:
+        'A professional tool to decode, verify, and sign JSON Web Tokens (JWT). Supports HS256 algorithm and signature verification. 100% client-side.',
     keywords: ['jwt debugger', 'jwt verifier', 'jwt sign', 'decode jwt', 'json web token', 'hs256'],
 };
 
@@ -16,12 +17,12 @@ export default function JwtDebuggerPage() {
             category="DeveloperApplication"
             description="Professional tool to encode (sign), decode, and verify JSON Web Tokens. Verifies signatures with a shared secret, public key or JWK."
             features={[
-                "JWT Signature Verification",
-                "JWT Encoding/Signing",
-                "JWT Decoding",
-                "HS, RS, PS, ES and EdDSA algorithms",
-                "Formatted JSON Output",
-                "Secure Client-Side Processing"
+                'JWT Signature Verification',
+                'JWT Encoding/Signing',
+                'JWT Decoding',
+                'HS, RS, PS, ES and EdDSA algorithms',
+                'Formatted JSON Output',
+                'Secure Client-Side Processing',
             ]}
             tool={<JwtDebuggerClient />}
         >

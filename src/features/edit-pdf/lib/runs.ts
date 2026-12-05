@@ -18,7 +18,8 @@ function fontInfo(page: PDFPageProxy, fontName: string, generic: string | undefi
         /courier|mono|consolas/i.test(name) || generic === 'monospace'
             ? 'mono'
             : !/sans|arial|helvet/i.test(name) &&
-                (/times|serif|georgia|garamond|minion|palatino|cambria|roman/i.test(name) || (!name && generic === 'serif'))
+                (/times|serif|georgia|garamond|minion|palatino|cambria|roman/i.test(name) ||
+                    (!name && generic === 'serif'))
               ? 'serif'
               : 'sans';
     return {

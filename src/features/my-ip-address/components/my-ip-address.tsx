@@ -1,7 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { Copy, Check, ArrowsClockwise, MapPin, Globe, Clock, Buildings, ShareNetwork, Warning } from '@phosphor-icons/react/dist/ssr';
+import {
+    Copy,
+    Check,
+    ArrowsClockwise,
+    MapPin,
+    Globe,
+    Clock,
+    Buildings,
+    ShareNetwork,
+    Warning,
+} from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -27,9 +37,7 @@ export function MyIpAddress() {
     const country = getCountryName(state.info?.country);
     const coords = formatCoords(state.info?.loc);
 
-    const location = [state.info?.city, state.info?.region, country]
-        .filter(Boolean)
-        .join(', ');
+    const location = [state.info?.city, state.info?.region, country].filter(Boolean).join(', ');
 
     const isLoading = state.status === 'loading';
     const isError = state.status === 'error';
@@ -41,19 +49,20 @@ export function MyIpAddress() {
                 <div className="p-6 md:p-8">
                     <div className="flex flex-col items-center text-center space-y-4">
                         <div className="flex items-center gap-2 text-sm font-medium text-gray-600">
-                            <ShareNetwork className="w-4 h-4 text-primary"  weight="duotone"/>
+                            <ShareNetwork className="w-4 h-4 text-primary" weight="duotone" />
                             Your public IP address
                         </div>
 
                         {state.status === 'idle' ? (
                             <div className="flex flex-col items-center gap-4 py-4">
                                 <p className="text-sm text-gray-600 max-w-lg">
-                                    Your browser will contact <strong>ipinfo.io</strong> (backup: <strong>ipwho.is</strong>),{' '}
-                                    <strong>api.ipify.org</strong> and <strong>api6.ipify.org</strong>. Each of them sees
-                                    your IP address and basic browser details.
+                                    Your browser will contact <strong>ipinfo.io</strong> (backup:{' '}
+                                    <strong>ipwho.is</strong>), <strong>api.ipify.org</strong> and{' '}
+                                    <strong>api6.ipify.org</strong>. Each of them sees your IP address and basic browser
+                                    details.
                                 </p>
                                 <Button onClick={lookup} className="gap-2 bg-ink hover:bg-primary-900 text-white">
-                                    <Globe className="w-4 h-4"  weight="duotone"/>
+                                    <Globe className="w-4 h-4" weight="duotone" />
                                     Show my IP address
                                 </Button>
                             </div>
@@ -64,7 +73,7 @@ export function MyIpAddress() {
                             </div>
                         ) : isError ? (
                             <div role="alert" className="flex flex-col items-center gap-3 py-4 text-gray-600">
-                                <Warning className="w-10 h-10 text-error-400"  weight="duotone"/>
+                                <Warning className="w-10 h-10 text-error-400" weight="duotone" />
                                 <p className="text-sm font-medium text-error-600">Could not detect your IP address</p>
                                 <p className="text-xs text-gray-600 max-w-sm">{state.error}</p>
                                 <Button
@@ -72,7 +81,7 @@ export function MyIpAddress() {
                                     variant="outline"
                                     className="gap-2 mt-2 border-gray-200 hover:bg-gray-50"
                                 >
-                                    <ArrowsClockwise className="w-3.5 h-3.5"  weight="duotone"/>
+                                    <ArrowsClockwise className="w-3.5 h-3.5" weight="duotone" />
                                     Try again
                                 </Button>
                             </div>
@@ -86,7 +95,7 @@ export function MyIpAddress() {
 
                                 {location && (
                                     <p className="text-sm text-gray-600 flex items-center gap-1.5">
-                                        <MapPin className="w-3.5 h-3.5 text-primary shrink-0"  weight="duotone"/>
+                                        <MapPin className="w-3.5 h-3.5 text-primary shrink-0" weight="duotone" />
                                         {location}
                                     </p>
                                 )}
@@ -105,17 +114,17 @@ export function MyIpAddress() {
                                             'gap-2 transition-colors',
                                             copied
                                                 ? 'bg-success-500 hover:bg-success-600 text-white border-success-500'
-                                                : 'bg-ink hover:bg-primary-900 text-white'
+                                                : 'bg-ink hover:bg-primary-900 text-white',
                                         )}
                                     >
                                         {copied ? (
                                             <>
-                                                <Check className="w-4 h-4"  weight="duotone"/>
+                                                <Check className="w-4 h-4" weight="duotone" />
                                                 Copied
                                             </>
                                         ) : (
                                             <>
-                                                <Copy className="w-4 h-4"  weight="duotone"/>
+                                                <Copy className="w-4 h-4" weight="duotone" />
                                                 Copy IP
                                             </>
                                         )}
@@ -126,7 +135,7 @@ export function MyIpAddress() {
                                         variant="outline"
                                         className="gap-2 border-gray-200 hover:bg-gray-50"
                                     >
-                                        <ArrowsClockwise className="w-4 h-4"  weight="duotone"/>
+                                        <ArrowsClockwise className="w-4 h-4" weight="duotone" />
                                         Refresh
                                     </Button>
                                 </div>
@@ -142,7 +151,7 @@ export function MyIpAddress() {
                     {/* Location */}
                     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <MapPin className="w-3.5 h-3.5 text-primary"  weight="duotone"/>
+                            <MapPin className="w-3.5 h-3.5 text-primary" weight="duotone" />
                             Location
                         </div>
                         <p className="font-semibold text-ink text-sm leading-snug">
@@ -155,29 +164,23 @@ export function MyIpAddress() {
                                 {state.info.postal && ` · ${state.info.postal}`}
                             </p>
                         )}
-                        {coords && (
-                            <p className="text-xs text-gray-600 font-mono">{coords}</p>
-                        )}
+                        {coords && <p className="text-xs text-gray-600 font-mono">{coords}</p>}
                     </div>
 
                     {/* ISP / Organization */}
                     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <Buildings className="w-3.5 h-3.5 text-primary"  weight="duotone"/>
+                            <Buildings className="w-3.5 h-3.5 text-primary" weight="duotone" />
                             ISP / organization
                         </div>
-                        <p className="font-semibold text-ink text-sm leading-snug">
-                            {isp || state.info.org || '—'}
-                        </p>
-                        {asn && (
-                            <p className="text-xs text-gray-600 font-mono">{asn}</p>
-                        )}
+                        <p className="font-semibold text-ink text-sm leading-snug">{isp || state.info.org || '—'}</p>
+                        {asn && <p className="text-xs text-gray-600 font-mono">{asn}</p>}
                     </div>
 
                     {/* Hostname */}
                     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <Globe className="w-3.5 h-3.5 text-primary"  weight="duotone"/>
+                            <Globe className="w-3.5 h-3.5 text-primary" weight="duotone" />
                             Hostname
                         </div>
                         <p className="font-semibold text-ink text-sm leading-snug break-all">
@@ -188,12 +191,10 @@ export function MyIpAddress() {
                     {/* Timezone */}
                     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <Clock className="w-3.5 h-3.5 text-primary"  weight="duotone"/>
+                            <Clock className="w-3.5 h-3.5 text-primary" weight="duotone" />
                             Timezone
                         </div>
-                        <p className="font-semibold text-ink text-sm leading-snug">
-                            {state.info.timezone || '—'}
-                        </p>
+                        <p className="font-semibold text-ink text-sm leading-snug">{state.info.timezone || '—'}</p>
                     </div>
                 </div>
             )}
@@ -201,10 +202,16 @@ export function MyIpAddress() {
             {state.status === 'success' && state.info && (
                 <p className="text-xs text-gray-600 text-center">
                     Details from{' '}
-                    <a href={`https://${state.info.source}`} target="_blank" rel="noopener noreferrer" className="underline">
+                    <a
+                        href={`https://${state.info.source}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline"
+                    >
                         {state.info.source}
                     </a>
-                    . Location is an estimate based on your IP address and can be wrong, especially behind a VPN or mobile network.
+                    . Location is an estimate based on your IP address and can be wrong, especially behind a VPN or
+                    mobile network.
                 </p>
             )}
 

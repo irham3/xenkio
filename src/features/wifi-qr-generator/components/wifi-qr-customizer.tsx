@@ -18,7 +18,9 @@ export function WifiQrCustomizer({ config, onChange }: WifiQrCustomizerProps) {
                 <h3 className="text-sm font-semibold text-ink">Colors</h3>
                 <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <Label htmlFor="wifi-fgColor" className="text-xs">Foreground</Label>
+                        <Label htmlFor="wifi-fgColor" className="text-xs">
+                            Foreground
+                        </Label>
                         <div className="flex gap-2">
                             <input
                                 id="wifi-fgColor"
@@ -37,7 +39,9 @@ export function WifiQrCustomizer({ config, onChange }: WifiQrCustomizerProps) {
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="wifi-bgColor" className="text-xs">Background</Label>
+                        <Label htmlFor="wifi-bgColor" className="text-xs">
+                            Background
+                        </Label>
                         <div className="flex gap-2">
                             <input
                                 id="wifi-bgColor"
@@ -75,9 +79,7 @@ export function WifiQrCustomizer({ config, onChange }: WifiQrCustomizerProps) {
                     <option value="Q">Quartile (25%)</option>
                     <option value="H">High (30%)</option>
                 </select>
-                <p className="text-xs text-gray-600">
-                    Higher levels survive more damage
-                </p>
+                <p className="text-xs text-gray-600">Higher levels survive more damage</p>
             </div>
         </div>
     );

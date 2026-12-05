@@ -1,4 +1,3 @@
-
 import React, { useRef, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -13,13 +12,7 @@ interface CsvViewerProps {
 // Above this size the text is shown unstyled so large files do not freeze the page.
 const HIGHLIGHT_LIMIT = 50_000;
 
-export function CsvViewer({
-    value,
-    delimiter,
-    className,
-    readOnly = true,
-    placeholder
-}: CsvViewerProps) {
+export function CsvViewer({ value, delimiter, className, readOnly = true, placeholder }: CsvViewerProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const preRef = useRef<HTMLDivElement>(null);
 
@@ -61,7 +54,8 @@ export function CsvViewer({
             }
             if (current || line.endsWith(delimiter)) {
                 parts.push({ text: current, type: isHeader ? 'header' : 'value' });
-            } if (parts.length === 0 && line === '') {
+            }
+            if (parts.length === 0 && line === '') {
                 // Empty line
                 parts.push({ text: '\n', type: 'delimiter' });
             }
@@ -72,9 +66,9 @@ export function CsvViewer({
                         <span
                             key={j}
                             className={cn(
-                                part.type === 'header' && "font-semibold text-ink",
-                                part.type === 'value' && "text-gray-600",
-                                part.type === 'delimiter' && "text-gray-300 bg-gray-50" // no padding: it must align with the textarea
+                                part.type === 'header' && 'font-semibold text-ink',
+                                part.type === 'value' && 'text-gray-600',
+                                part.type === 'delimiter' && 'text-gray-300 bg-gray-50', // no padding: it must align with the textarea
                             )}
                         >
                             {part.text}
@@ -85,18 +79,16 @@ export function CsvViewer({
         });
     }, [value, delimiter, highlighted]);
 
-    const sharedStyles = "absolute inset-0 p-4 font-mono text-sm leading-relaxed whitespace-pre border-0 outline-none w-full h-full text-left overflow-auto";
+    const sharedStyles =
+        'absolute inset-0 p-4 font-mono text-sm leading-relaxed whitespace-pre border-0 outline-none w-full h-full text-left overflow-auto';
 
     return (
-        <div className={cn("relative w-full h-full bg-white rounded-md overflow-hidden group", className)}>
+        <div className={cn('relative w-full h-full bg-white rounded-md overflow-hidden group', className)}>
             {/* Syntax Highlighting Layer (Bottom) */}
             <div
                 ref={preRef}
                 aria-hidden="true"
-                className={cn(
-                    sharedStyles,
-                    "pointer-events-none z-0 select-none bg-transparent m-0 overflow-auto"
-                )}
+                className={cn(sharedStyles, 'pointer-events-none z-0 select-none bg-transparent m-0 overflow-auto')}
                 style={{ tabSize: 4 }}
             >
                 {highlightContent}
@@ -108,16 +100,16 @@ export function CsvViewer({
             <textarea
                 ref={textareaRef}
                 value={value}
-                onChange={() => { }}
+                onChange={() => {}}
                 onScroll={handleScroll}
                 readOnly={readOnly}
                 spellCheck={false}
                 placeholder={placeholder}
                 className={cn(
                     sharedStyles,
-                    "z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-primary-500/20",
-                    highlighted ? "text-transparent selection:text-transparent" : "text-gray-600",
-                    "focus:ring-0 focus:outline-none focus:border-0"
+                    'z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-primary-500/20',
+                    highlighted ? 'text-transparent selection:text-transparent' : 'text-gray-600',
+                    'focus:ring-0 focus:outline-none focus:border-0',
                 )}
                 style={{ tabSize: 4 }}
             />

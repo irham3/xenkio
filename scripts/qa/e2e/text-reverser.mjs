@@ -20,6 +20,10 @@ export default async ({ page, context, origin, check }) => {
     }, big);
     const started = Date.now();
     await reverse.click();
-    await page.waitForFunction((n) => document.querySelector('textarea[aria-label="Output"]')?.value.length === n, big.length, { timeout: 20_000 });
+    await page.waitForFunction(
+        (n) => document.querySelector('textarea[aria-label="Output"]')?.value.length === n,
+        big.length,
+        { timeout: 20_000 },
+    );
     check('1 MB reversed', true, `${Date.now() - started} ms`);
 };

@@ -17,8 +17,12 @@ describe('svg optimizer helpers', () => {
     });
 
     it('adds the namespace to the preview and survives a lone surrogate', () => {
-        expect(decodeURIComponent(toPreviewUrl('<svg width="1"/>') ?? '')).toContain('xmlns="http://www.w3.org/2000/svg"');
-        expect(toPreviewUrl('<svg xmlns="http://www.w3.org/2000/svg"/>')).not.toContain('xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns');
+        expect(decodeURIComponent(toPreviewUrl('<svg width="1"/>') ?? '')).toContain(
+            'xmlns="http://www.w3.org/2000/svg"',
+        );
+        expect(toPreviewUrl('<svg xmlns="http://www.w3.org/2000/svg"/>')).not.toContain(
+            'xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns',
+        );
         expect(toPreviewUrl('<svg>\ud800</svg>')).toBeNull();
     });
 });

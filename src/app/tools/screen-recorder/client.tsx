@@ -1,9 +1,9 @@
-"use client"
+'use client';
 
-import dynamic from 'next/dynamic'
+import dynamic from 'next/dynamic';
 
 const ScreenRecorder = dynamic(
-    () => import("@/features/screen-recorder/components/screen-recorder").then(mod => mod.ScreenRecorder),
+    () => import('@/features/screen-recorder/components/screen-recorder').then((mod) => mod.ScreenRecorder),
     {
         ssr: false,
         loading: () => (
@@ -12,9 +12,9 @@ const ScreenRecorder = dynamic(
                 <p className="text-gray-600">Loading screen recorder...</p>
             </div>
         ),
-    }
-)
+    },
+);
 
 export function ScreenRecorderClient() {
-    return <ScreenRecorder />
+    return <ScreenRecorder />;
 }

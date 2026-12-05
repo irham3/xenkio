@@ -30,7 +30,7 @@ export function JsonInputPanel({
     onFormat,
     onMinify,
     onReset,
-    onLoadSample
+    onLoadSample,
 }: JsonInputPanelProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const highlightRef = useRef<HTMLDivElement>(null);
@@ -44,7 +44,8 @@ export function JsonInputPanel({
         }
     };
 
-    const sharedClass = "w-full min-h-[350px] p-4 text-[13px] font-mono leading-relaxed bg-transparent border-0 outline-none resize-none whitespace-pre-wrap break-all";
+    const sharedClass =
+        'w-full min-h-[350px] p-4 text-[13px] font-mono leading-relaxed bg-transparent border-0 outline-none resize-none whitespace-pre-wrap break-all';
 
     return (
         <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
@@ -61,14 +62,21 @@ export function JsonInputPanel({
                             Load sample data
                         </button>
                     </div>
-                    <div className={cn(
-                        "relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition",
-                        validationError ? "border-red-200 focus-within:border-error-500 focus-within:ring-error-500/10" : "border-gray-200"
-                    )}>
+                    <div
+                        className={cn(
+                            'relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition',
+                            validationError
+                                ? 'border-red-200 focus-within:border-error-500 focus-within:ring-error-500/10'
+                                : 'border-gray-200',
+                        )}
+                    >
                         {/* Highlight Layer (Visual) */}
                         <div
                             ref={highlightRef}
-                            className={cn(sharedClass, "absolute inset-0 z-20 text-transparent overflow-hidden pointer-events-none select-none")}
+                            className={cn(
+                                sharedClass,
+                                'absolute inset-0 z-20 text-transparent overflow-hidden pointer-events-none select-none',
+                            )}
                             aria-hidden="true"
                         >
                             {highlighted && <JsonHighlighter json={options.json} />}
@@ -85,10 +93,10 @@ export function JsonInputPanel({
                             spellCheck={false}
                             className={cn(
                                 sharedClass,
-                                "absolute inset-0 z-10 caret-gray-900 focus:ring-0",
+                                'absolute inset-0 z-10 caret-gray-900 focus:ring-0',
                                 highlighted
-                                    ? "text-transparent placeholder:text-gray-400"
-                                    : "text-ink placeholder:text-gray-400"
+                                    ? 'text-transparent placeholder:text-gray-400'
+                                    : 'text-ink placeholder:text-gray-400',
                             )}
                         />
                     </div>
@@ -101,7 +109,7 @@ export function JsonInputPanel({
                                 exit={{ opacity: 0, y: -10 }}
                                 className="flex items-start gap-2.5 p-3 bg-error-50 rounded-xl border border-red-100"
                             >
-                                <WarningCircle className="w-4 h-4 text-error-500 shrink-0 mt-0.5"  weight="duotone"/>
+                                <WarningCircle className="w-4 h-4 text-error-500 shrink-0 mt-0.5" weight="duotone" />
                                 <p className="text-xs text-error-600 leading-normal font-medium">{validationError}</p>
                             </motion.div>
                         )}
@@ -122,10 +130,15 @@ export function JsonInputPanel({
                                     className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                 >
                                     {INDENT_TYPES.map((type) => (
-                                        <option key={type.id} value={type.id}>{type.label}</option>
+                                        <option key={type.id} value={type.id}>
+                                            {type.label}
+                                        </option>
                                     ))}
                                 </select>
-                                <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
+                                <CaretDown
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                    weight="duotone"
+                                />
                             </div>
                         </div>
                         <div className="space-y-2">
@@ -140,10 +153,15 @@ export function JsonInputPanel({
                                     className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                 >
                                     {INDENT_SIZES.map((size) => (
-                                        <option key={size.id} value={size.id}>{size.label}</option>
+                                        <option key={size.id} value={size.id}>
+                                            {size.label}
+                                        </option>
                                     ))}
                                 </select>
-                                <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
+                                <CaretDown
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                    weight="duotone"
+                                />
                             </div>
                         </div>
                     </div>
@@ -153,7 +171,9 @@ export function JsonInputPanel({
                     <div className="flex items-center gap-3">
                         <SortDescending className="w-5 h-5 text-gray-400" />
                         <div>
-                            <Label htmlFor="sort-keys" className="text-sm font-semibold text-ink cursor-pointer">Sort alphabetically</Label>
+                            <Label htmlFor="sort-keys" className="text-sm font-semibold text-ink cursor-pointer">
+                                Sort alphabetically
+                            </Label>
                         </div>
                     </div>
                     <button
@@ -162,14 +182,14 @@ export function JsonInputPanel({
                         aria-checked={options.sortKeys}
                         onClick={() => updateOption('sortKeys', !options.sortKeys)}
                         className={cn(
-                            "relative inline-flex h-6 w-11 shrink-0 items-center after:absolute after:-inset-y-2.5 after:inset-x-0 rounded-full transition-colors cursor-pointer",
-                            options.sortKeys ? "bg-primary-600" : "bg-gray-300"
+                            'relative inline-flex h-6 w-11 shrink-0 items-center after:absolute after:-inset-y-2.5 after:inset-x-0 rounded-full transition-colors cursor-pointer',
+                            options.sortKeys ? 'bg-primary-600' : 'bg-gray-300',
                         )}
                     >
                         <span
                             className={cn(
-                                "inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-sm",
-                                options.sortKeys ? "translate-x-6" : "translate-x-1"
+                                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-sm',
+                                options.sortKeys ? 'translate-x-6' : 'translate-x-1',
                             )}
                         />
                     </button>

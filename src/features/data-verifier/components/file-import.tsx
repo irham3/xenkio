@@ -31,7 +31,13 @@ export function useFileImport(onImport: (text: string, isTabular: boolean) => vo
     return { sheets, sheetName, importFile, selectSheet };
 }
 
-export function FileImport({ controller, className }: { controller: ReturnType<typeof useFileImport>; className?: string }) {
+export function FileImport({
+    controller,
+    className,
+}: {
+    controller: ReturnType<typeof useFileImport>;
+    className?: string;
+}) {
     const inputRef = useRef<HTMLInputElement>(null);
     const { sheets, sheetName, importFile, selectSheet } = controller;
 
@@ -46,7 +52,9 @@ export function FileImport({ controller, className }: { controller: ReturnType<t
                         className="field max-w-40 py-1 text-xs"
                     >
                         {sheets.map((sheet) => (
-                            <option key={sheet.name} value={sheet.name}>{sheet.name}</option>
+                            <option key={sheet.name} value={sheet.name}>
+                                {sheet.name}
+                            </option>
                         ))}
                     </select>
                 </label>

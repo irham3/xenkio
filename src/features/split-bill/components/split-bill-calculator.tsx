@@ -25,14 +25,14 @@ export function SplitBillCalculator() {
         removeItem,
         toggleItemPerson,
         toggleAllPeopleForItem,
-        updateGlobalSettings
+        updateGlobalSettings,
     } = useSplitBill();
 
     const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
     const paymentInfo = {
         method: state.paymentMethod,
         accountName: state.paymentAccountName,
-        accountNumber: state.paymentAccountNumber
+        accountNumber: state.paymentAccountNumber,
     };
     const receiptRows = () => buildReceiptRows(summary, state.currency, paymentInfo, new Date());
     const discountCapped = toMinor(state.discountAmount, state.currency.decimals) > summary.subtotal;
@@ -71,34 +71,42 @@ export function SplitBillCalculator() {
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start w-full max-w-[1400px] mx-auto min-h-[calc(100vh-140px)]">
                 {/* Left Column: Input (People & Items & Settings) */}
                 <div className="xl:col-span-8 space-y-6">
-
                     {/* Unified Top Banner / Settings */}
                     <div className="panel p-5">
                         <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-50">
-                            <Sliders className="w-5 h-5 text-gray-600"  weight="duotone"/>
+                            <Sliders className="w-5 h-5 text-gray-600" weight="duotone" />
                             <h3 className="font-semibold text-ink">Global settings</h3>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                             <div>
-                                <label htmlFor="bill-currency" className="text-xs font-semibold text-gray-600 mb-1.5 block">Currency</label>
+                                <label
+                                    htmlFor="bill-currency"
+                                    className="text-xs font-semibold text-gray-600 mb-1.5 block"
+                                >
+                                    Currency
+                                </label>
                                 <select
                                     id="bill-currency"
                                     className="field w-full h-10 px-3 text-sm font-medium cursor-pointer"
                                     value={state.currency.code}
                                     onChange={(e) => {
-                                        const curr = POPULAR_CURRENCIES.find(c => c.code === e.target.value);
+                                        const curr = POPULAR_CURRENCIES.find((c) => c.code === e.target.value);
                                         if (curr) updateGlobalSettings({ currency: curr });
                                     }}
                                 >
-                                    {POPULAR_CURRENCIES.map(curr => (
-                                        <option key={curr.code} value={curr.code}>{curr.code} ({curr.symbol}) - {curr.name}</option>
+                                    {POPULAR_CURRENCIES.map((curr) => (
+                                        <option key={curr.code} value={curr.code}>
+                                            {curr.code} ({curr.symbol}) - {curr.name}
+                                        </option>
                                     ))}
                                 </select>
                             </div>
 
                             <div>
-                                <label htmlFor="bill-tax" className="text-xs font-semibold text-gray-600 mb-1.5 block">Tax %</label>
+                                <label htmlFor="bill-tax" className="text-xs font-semibold text-gray-600 mb-1.5 block">
+                                    Tax %
+                                </label>
                                 <div className="relative">
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                                         <Percent className="w-4 h-4" />
@@ -115,7 +123,12 @@ export function SplitBillCalculator() {
                             </div>
 
                             <div>
-                                <label htmlFor="bill-service" className="text-xs font-semibold text-gray-600 mb-1.5 block">Service charge %</label>
+                                <label
+                                    htmlFor="bill-service"
+                                    className="text-xs font-semibold text-gray-600 mb-1.5 block"
+                                >
+                                    Service charge %
+                                </label>
                                 <div className="relative">
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                                         <Percent className="w-4 h-4" />
@@ -125,14 +138,21 @@ export function SplitBillCalculator() {
                                         value={state.serviceChargePercentage}
                                         max={MAX_PERCENT}
                                         placeholder="0"
-                                        onValueChange={(serviceChargePercentage) => updateGlobalSettings({ serviceChargePercentage })}
+                                        onValueChange={(serviceChargePercentage) =>
+                                            updateGlobalSettings({ serviceChargePercentage })
+                                        }
                                         className="field w-full h-10 px-3 pr-8 text-sm font-medium"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label htmlFor="bill-discount" className="text-xs font-semibold text-gray-600 mb-1.5 block">Global discount</label>
+                                <label
+                                    htmlFor="bill-discount"
+                                    className="text-xs font-semibold text-gray-600 mb-1.5 block"
+                                >
+                                    Global discount
+                                </label>
                                 <div className="relative">
                                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">
                                         {state.currency.symbol}
@@ -154,7 +174,8 @@ export function SplitBillCalculator() {
                         </p>
                         {discountCapped && (
                             <p role="alert" className="mt-1 text-xs font-medium text-error-600">
-                                The discount is larger than the subtotal, so only {formatMoney(summary.discountTotal, state.currency)} is applied.
+                                The discount is larger than the subtotal, so only{' '}
+                                {formatMoney(summary.discountTotal, state.currency)} is applied.
                             </p>
                         )}
 
@@ -166,7 +187,10 @@ export function SplitBillCalculator() {
                             </h4>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-method" className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
+                                    <label
+                                        htmlFor="pay-method"
+                                        className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
+                                    >
                                         <CreditCard className="w-3 h-3 text-gray-400" />
                                         Bank / method
                                     </label>
@@ -179,8 +203,11 @@ export function SplitBillCalculator() {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-name" className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
-                                        <User className="w-3 h-3 text-gray-400"  weight="duotone"/>
+                                    <label
+                                        htmlFor="pay-name"
+                                        className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
+                                    >
+                                        <User className="w-3 h-3 text-gray-400" weight="duotone" />
                                         Account name
                                     </label>
                                     <input
@@ -192,7 +219,10 @@ export function SplitBillCalculator() {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label htmlFor="pay-number" className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
+                                    <label
+                                        htmlFor="pay-number"
+                                        className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
+                                    >
                                         <Hash className="w-3 h-3 text-gray-400" />
                                         Account number
                                     </label>
@@ -208,11 +238,7 @@ export function SplitBillCalculator() {
                         </div>
                     </div>
 
-                    <PeopleManager
-                        people={state.people}
-                        onAddPerson={addPerson}
-                        onRemovePerson={removePerson}
-                    />
+                    <PeopleManager people={state.people} onAddPerson={addPerson} onRemovePerson={removePerson} />
 
                     <ItemManager
                         people={state.people}
@@ -238,7 +264,6 @@ export function SplitBillCalculator() {
                     />
                 </div>
             </div>
-
         </TooltipProvider>
     );
 }

@@ -18,10 +18,7 @@ interface UseGestureControlReturn {
     stopGesture: () => void;
 }
 
-export function useGestureControl(
-    onNext: () => void,
-    onPrev: () => void
-): UseGestureControlReturn {
+export function useGestureControl(onNext: () => void, onPrev: () => void): UseGestureControlReturn {
     const [phase, setPhase] = useState<GesturePhase>('off');
     const [isHandDetected, setIsHandDetected] = useState(false);
     const [lowLightWarning, setLowLightWarning] = useState(false);

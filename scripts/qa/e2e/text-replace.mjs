@@ -21,7 +21,11 @@ export default async ({ page, context, origin, check }) => {
     await page.locator('#replace-text').fill('$&');
     await replace.click();
     await page.waitForFunction(() => document.querySelector('#replace-output')?.value.length > 0);
-    check('plain mode is literal', (await output.inputValue()) === '$& $1 axb(c)', JSON.stringify(await output.inputValue()));
+    check(
+        'plain mode is literal',
+        (await output.inputValue()) === '$& $1 axb(c)',
+        JSON.stringify(await output.inputValue()),
+    );
 
     const big = 'foo bar baz\n'.repeat(90_000);
     // fill() types a 1 MB string so slowly in Chromium (quadratic) that it times out on any textarea; set the value directly.
@@ -32,7 +36,9 @@ export default async ({ page, context, origin, check }) => {
     await page.locator('#search-text').fill('bar');
     await page.locator('#replace-text').fill('qux');
     await replace.click();
-    await page.waitForFunction(() => document.querySelector('#replace-output')?.value.includes('foo qux baz'), null, { timeout: 20_000 });
+    await page.waitForFunction(() => document.querySelector('#replace-output')?.value.includes('foo qux baz'), null, {
+        timeout: 20_000,
+    });
     check('1 MB replaced', (await output.inputValue()).length === big.length);
 
     await page.getByRole('button', { name: 'Use regex' }).click();

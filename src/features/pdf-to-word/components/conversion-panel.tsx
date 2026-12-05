@@ -1,23 +1,31 @@
-"use client"
+'use client';
 
 import { useState } from 'react';
-import { FileText, DownloadSimple, SpinnerGap, CheckCircle, WarningCircle, ArrowsClockwise, FileArrowDown } from '@phosphor-icons/react/dist/ssr';
-import { Button } from "@/components/ui/button"
-import { Choice } from "@/components/shared"
-import { PdfFile, ConversionResult, ConversionStatus, ConversionMode } from "../types"
-import { OCR_LANGUAGES, warmOcr } from "../utils/ocr"
+import {
+    FileText,
+    DownloadSimple,
+    SpinnerGap,
+    CheckCircle,
+    WarningCircle,
+    ArrowsClockwise,
+    FileArrowDown,
+} from '@phosphor-icons/react/dist/ssr';
+import { Button } from '@/components/ui/button';
+import { Choice } from '@/components/shared';
+import { PdfFile, ConversionResult, ConversionStatus, ConversionMode } from '../types';
+import { OCR_LANGUAGES, warmOcr } from '../utils/ocr';
 
 interface ConversionPanelProps {
-    file: PdfFile
-    status: ConversionStatus
-    progress: number
-    error: string | null
-    result: ConversionResult | null
-    mode: ConversionMode
-    onModeChange: (mode: ConversionMode) => void
-    onConvert: (ocrLanguages: string | null) => void
-    onDownload: () => void
-    onReset: () => void
+    file: PdfFile;
+    status: ConversionStatus;
+    progress: number;
+    error: string | null;
+    result: ConversionResult | null;
+    mode: ConversionMode;
+    onModeChange: (mode: ConversionMode) => void;
+    onConvert: (ocrLanguages: string | null) => void;
+    onDownload: () => void;
+    onReset: () => void;
 }
 
 function formatFileSize(bytes: number): string {
@@ -38,7 +46,7 @@ export function ConversionPanel({
     onModeChange,
     onConvert,
     onDownload,
-    onReset
+    onReset,
 }: ConversionPanelProps) {
     const isReady = status === 'ready';
     const isInitializing = status === 'loading';
@@ -56,11 +64,9 @@ export function ConversionPanel({
             <div className="panel p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                        <FileText className="size-8 shrink-0 text-primary" weight="duotone"/>
+                        <FileText className="size-8 shrink-0 text-primary" weight="duotone" />
                         <div className="min-w-0">
-                            <h2 className="max-w-xs truncate text-lg font-semibold text-ink">
-                                {file.name}
-                            </h2>
+                            <h2 className="max-w-xs truncate text-lg font-semibold text-ink">{file.name}</h2>
                             <p className="font-mono text-sm text-gray-600">
                                 {formatFileSize(file.size)} / {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'}
                             </p>
@@ -68,10 +74,7 @@ export function ConversionPanel({
                     </div>
 
                     {!isProcessing && (
-                        <Button
-                            variant="ghost"
-                            onClick={onReset}
-                        >
+                        <Button variant="ghost" onClick={onReset}>
                             Change file
                         </Button>
                     )}
@@ -83,26 +86,23 @@ export function ConversionPanel({
                 {isInitializing && (
                     <div className="text-center py-8" role="status">
                         <SpinnerGap className="mx-auto mb-4 size-10 animate-spin text-primary" />
-                        <h3 className="text-lg font-semibold text-ink mb-2">
-                            Loading converter...
-                        </h3>
-                        <p className="text-gray-600 text-sm">
-                            Downloading the Python runtime and PDF libraries
-                        </p>
+                        <h3 className="text-lg font-semibold text-ink mb-2">Loading converter...</h3>
+                        <p className="text-gray-600 text-sm">Downloading the Python runtime and PDF libraries</p>
                     </div>
                 )}
 
                 {isReady && (
                     <div className="text-center">
                         <div className="max-w-md mx-auto mb-8">
-                            <h3 className="text-lg font-semibold text-ink mb-2">
-                                Ready to convert
-                            </h3>
+                            <h3 className="text-lg font-semibold text-ink mb-2">Ready to convert</h3>
                             <div className="mb-4 flex justify-center">
                                 <Choice
                                     legend="Output"
                                     name="pdf-to-word-mode"
-                                    options={[['layout', 'Exact layout'], ['flow', 'Editable text flow']]}
+                                    options={[
+                                        ['layout', 'Exact layout'],
+                                        ['flow', 'Editable text flow'],
+                                    ]}
                                     value={mode}
                                     onChange={onModeChange}
                                 />
@@ -132,13 +132,15 @@ export function ConversionPanel({
                                             <select
                                                 value={ocrLanguage}
                                                 onChange={(e) => {
-                                                    setOcrLanguage(e.target.value)
-                                                    warmOcr(e.target.value).catch(() => undefined)
+                                                    setOcrLanguage(e.target.value);
+                                                    warmOcr(e.target.value).catch(() => undefined);
                                                 }}
                                                 className="field w-auto text-sm"
                                             >
                                                 {OCR_LANGUAGES.map((language) => (
-                                                    <option key={language.value} value={language.value}>{language.label}</option>
+                                                    <option key={language.value} value={language.value}>
+                                                        {language.label}
+                                                    </option>
                                                 ))}
                                             </select>
                                         </label>
@@ -147,10 +149,7 @@ export function ConversionPanel({
                             )}
                         </div>
 
-                        <Button
-                            size="lg"
-                            onClick={convert}
-                        >
+                        <Button size="lg" onClick={convert}>
                             <FileArrowDown className="w-5 h-5 mr-3" />
                             Convert to Word
                         </Button>
@@ -180,9 +179,7 @@ export function ConversionPanel({
                             </div>
                         </div>
 
-                        <h3 className="text-lg font-semibold text-ink mb-2">
-                            Converting your PDF...
-                        </h3>
+                        <h3 className="text-lg font-semibold text-ink mb-2">Converting your PDF...</h3>
                         <p className="text-gray-600 text-sm flex items-center justify-center gap-2">
                             <SpinnerGap className="w-4 h-4 animate-spin" />
                             The page may pause briefly
@@ -192,18 +189,16 @@ export function ConversionPanel({
 
                 {isCompleted && result && (
                     <div className="text-center py-4">
-                        <CheckCircle className="mx-auto mb-4 size-12 text-success-600" weight="duotone"/>
+                        <CheckCircle className="mx-auto mb-4 size-12 text-success-600" weight="duotone" />
 
-                        <h3 className="text-lg font-semibold text-ink mb-2">
-                            Conversion complete
-                        </h3>
+                        <h3 className="text-lg font-semibold text-ink mb-2">Conversion complete</h3>
                         <p className="text-gray-600 text-sm mb-6">
                             Converted {result.pageCount} {result.pageCount === 1 ? 'page' : 'pages'}.
                         </p>
                         {result.unreadScannedPages > 0 && (
                             <p role="alert" className="text-sm text-error-600 mb-6 max-w-md mx-auto">
-                                Pages without selectable text (likely scans): {result.unreadScannedPages}. Their text
-                                is missing from this file. Choose the file again and turn on OCR to include it.
+                                Pages without selectable text (likely scans): {result.unreadScannedPages}. Their text is
+                                missing from this file. Choose the file again and turn on OCR to include it.
                             </p>
                         )}
 
@@ -215,20 +210,12 @@ export function ConversionPanel({
                         )}
 
                         <div className="flex flex-wrap items-center justify-center gap-3">
-                            <Button
-                                size="lg"
-                                onClick={onDownload}
-                                className="px-8"
-                            >
-                                <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <Button size="lg" onClick={onDownload} className="px-8">
+                                <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
                                 Download Word file
                             </Button>
-                            <Button
-                                variant="outline"
-                                size="lg"
-                                onClick={onReset}
-                            >
-                                <ArrowsClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <Button variant="outline" size="lg" onClick={onReset}>
+                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="duotone" />
                                 Convert another
                             </Button>
                         </div>
@@ -237,28 +224,19 @@ export function ConversionPanel({
 
                 {isError && (
                     <div className="text-center py-4" role="alert">
-                        <WarningCircle className="mx-auto mb-4 size-12 text-error-600" weight="duotone"/>
+                        <WarningCircle className="mx-auto mb-4 size-12 text-error-600" weight="duotone" />
 
-                        <h3 className="text-lg font-semibold text-ink mb-2">
-                            Conversion failed
-                        </h3>
+                        <h3 className="text-lg font-semibold text-ink mb-2">Conversion failed</h3>
                         <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
-                            {error || "Something went wrong. Try again or use another PDF."}
+                            {error || 'Something went wrong. Try again or use another PDF.'}
                         </p>
 
                         <div className="flex flex-wrap items-center justify-center gap-3">
-                            <Button
-                                size="lg"
-                                onClick={convert}
-                            >
-                                <ArrowsClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <Button size="lg" onClick={convert}>
+                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="duotone" />
                                 Try again
                             </Button>
-                            <Button
-                                variant="outline"
-                                size="lg"
-                                onClick={onReset}
-                            >
+                            <Button variant="outline" size="lg" onClick={onReset}>
                                 Choose different file
                             </Button>
                         </div>

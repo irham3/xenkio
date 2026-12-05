@@ -15,10 +15,14 @@ const createNode = (val: number): TreeNode => ({ id: `node-${++lastId}`, val, le
 
 /** Parses a LeetCode style array such as "[1,2,3,null,5]". Throws with a readable message. */
 export function parseArrayInput(input: string): (number | null)[] {
-    const cleaned = input.trim().replace(/^\[|\]$/g, '').trim().replace(/,$/, '');
+    const cleaned = input
+        .trim()
+        .replace(/^\[|\]$/g, '')
+        .trim()
+        .replace(/,$/, '');
     if (!cleaned) return [];
 
-    const values = cleaned.split(',').map(s => {
+    const values = cleaned.split(',').map((s) => {
         const token = s.trim();
         if (token === '' || token.toLowerCase() === 'null') return null;
         const num = Number(token);
@@ -26,7 +30,7 @@ export function parseArrayInput(input: string): (number | null)[] {
         return num;
     });
 
-    if (values.filter(v => v !== null).length > MAX_NODES) {
+    if (values.filter((v) => v !== null).length > MAX_NODES) {
         throw new Error(`Trees are limited to ${MAX_NODES} nodes.`);
     }
     return values;
@@ -48,7 +52,7 @@ export function buildTreeFromArray(arr: (number | null)[]): TreeNode | null {
         }
     }
 
-    const orphan = (root ? rest.slice(i) : rest).find(v => v !== null);
+    const orphan = (root ? rest.slice(i) : rest).find((v) => v !== null);
     if (orphan !== undefined) throw new Error(`${orphan} has no parent: its position is under a null node.`);
 
     return root;
@@ -102,12 +106,12 @@ export function generateRandomTree(mode: 'array' | 'bst'): TreeNode {
     if (mode === 'bst') {
         const values = new Set([root.val]);
         while (values.size < size) values.add(randomValue());
-        values.forEach(val => insertBST(root, val));
+        values.forEach((val) => insertBST(root, val));
         return root;
     }
 
     // Attach nodes to random free child slots, at most four levels deep.
-    const slotsUnder = (parent: TreeNode, depth: number) => SIDES.map(side => ({ parent, side, depth }));
+    const slotsUnder = (parent: TreeNode, depth: number) => SIDES.map((side) => ({ parent, side, depth }));
     const slots = slotsUnder(root, 1);
     for (let count = 1; count < size; count++) {
         const [slot] = slots.splice(Math.floor(Math.random() * slots.length), 1);
@@ -160,7 +164,7 @@ export function generateLevelOrderSteps(root: TreeNode | null): TraversalStep[] 
 
     const step = (count: number, currentId: string | null): TraversalStep => {
         const visited = nodes.slice(0, count);
-        return { visitedIds: visited.map(n => n.id), currentId, outputVals: visited.map(n => n.val) };
+        return { visitedIds: visited.map((n) => n.id), currentId, outputVals: visited.map((n) => n.val) };
     };
 
     return [...nodes.map((node, i) => step(i + 1, node.id)), step(nodes.length, null)];
@@ -185,7 +189,10 @@ export function generateBSTSearchSteps(root: TreeNode | null, targetVal: number)
     return steps;
 }
 
-export function generateBSTInsertSteps(root: TreeNode | null, targetVal: number): { steps: TraversalStep[], newRoot: TreeNode } {
+export function generateBSTInsertSteps(
+    root: TreeNode | null,
+    targetVal: number,
+): { steps: TraversalStep[]; newRoot: TreeNode } {
     const cloneNode = (node: TreeNode | null): TreeNode | null =>
         node && { ...node, left: cloneNode(node.left), right: cloneNode(node.right) };
 
@@ -199,10 +206,13 @@ export function generateBSTInsertSteps(root: TreeNode | null, targetVal: number)
         return { steps: [...path, { ...last, description: `${targetVal} is already in the tree` }], newRoot };
     }
 
-    const inserted = levelOrderNodes(newRoot).find(n => n.val === targetVal);
+    const inserted = levelOrderNodes(newRoot).find((n) => n.val === targetVal);
     const visitedIds = inserted ? [...last.visitedIds, inserted.id] : last.visitedIds;
     const done: TraversalStep = {
-        visitedIds, currentId: inserted?.id ?? null, outputVals: [targetVal], description: `Inserted ${targetVal}`,
+        visitedIds,
+        currentId: inserted?.id ?? null,
+        outputVals: [targetVal],
+        description: `Inserted ${targetVal}`,
     };
 
     return { steps: [...path, done], newRoot };

@@ -2,11 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { SpeedTestState } from '../types';
-import {
-    measurePingStats,
-    measureDownloadSpeed,
-    measureUploadSpeed,
-} from '../lib/speed-utils';
+import { measurePingStats, measureDownloadSpeed, measureUploadSpeed } from '../lib/speed-utils';
 
 const INITIAL_STATE: SpeedTestState = {
     phase: 'idle',
@@ -31,21 +27,18 @@ export function useSpeedTest() {
 
         try {
             // Phase 1: Ping
-            const { ping, jitter } = await measurePingStats(
-                controller.signal,
-                (done, total, latestMs) => {
-                    if (controller.signal.aborted) return;
-                    setState(prev => ({
-                        ...prev,
-                        progress: Math.round((done / total) * 100),
-                        liveValue: Math.round(latestMs),
-                    }));
-                },
-            );
+            const { ping, jitter } = await measurePingStats(controller.signal, (done, total, latestMs) => {
+                if (controller.signal.aborted) return;
+                setState((prev) => ({
+                    ...prev,
+                    progress: Math.round((done / total) * 100),
+                    liveValue: Math.round(latestMs),
+                }));
+            });
 
             if (controller.signal.aborted) return;
 
-            setState(prev => ({
+            setState((prev) => ({
                 ...prev,
                 result: { ...prev.result, ping, jitter },
                 phase: 'download',
@@ -56,7 +49,7 @@ export function useSpeedTest() {
             // Phase 2: Download
             const download = await measureDownloadSpeed(controller.signal, (pct, mbps) => {
                 if (controller.signal.aborted) return;
-                setState(prev => ({
+                setState((prev) => ({
                     ...prev,
                     progress: Math.round(pct),
                     liveValue: Math.round(mbps * 10) / 10,
@@ -65,7 +58,7 @@ export function useSpeedTest() {
 
             if (controller.signal.aborted) return;
 
-            setState(prev => ({
+            setState((prev) => ({
                 ...prev,
                 result: { ...prev.result, download },
                 phase: 'upload',
@@ -76,7 +69,7 @@ export function useSpeedTest() {
             // Phase 3: Upload
             const upload = await measureUploadSpeed(controller.signal, (pct, mbps) => {
                 if (controller.signal.aborted) return;
-                setState(prev => ({
+                setState((prev) => ({
                     ...prev,
                     progress: Math.round(pct),
                     liveValue: Math.round(mbps * 10) / 10,
@@ -85,7 +78,7 @@ export function useSpeedTest() {
 
             if (controller.signal.aborted) return;
 
-            setState(prev => ({
+            setState((prev) => ({
                 ...prev,
                 result: { ...prev.result, upload },
                 phase: 'complete',
@@ -94,7 +87,7 @@ export function useSpeedTest() {
             }));
         } catch (err) {
             if (!controller.signal.aborted) {
-                setState(prev => ({
+                setState((prev) => ({
                     ...prev,
                     phase: 'error',
                     error: getSpeedTestErrorMessage(err),
@@ -125,7 +118,5 @@ function getSpeedTestErrorMessage(err: unknown): string {
         return 'speed.cloudflare.com did not answer in time. Check your connection and try again.';
     }
 
-    return err instanceof Error
-        ? err.message
-        : 'Speed test failed. Please check your connection and try again.';
+    return err instanceof Error ? err.message : 'Speed test failed. Please check your connection and try again.';
 }

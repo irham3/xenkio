@@ -22,7 +22,9 @@ export function PasteInput({ state, setField }: PasteInputProps) {
             <div>
                 <Label className="text-sm font-medium text-gray-700">Contingency table</Label>
                 <Textarea
-                    placeholder={'Paste from Excel (rows = category A, columns = category B)\nExample 2x3:\n10\t20\t30\n15\t25\t10'}
+                    placeholder={
+                        'Paste from Excel (rows = category A, columns = category B)\nExample 2x3:\n10\t20\t30\n15\t25\t10'
+                    }
                     value={state.contingencyInput}
                     onChange={(e) => setField('contingencyInput', e.target.value)}
                     className="mt-1.5 font-mono text-sm min-h-[100px] resize-y"
@@ -64,7 +66,9 @@ export function PasteInput({ state, setField }: PasteInputProps) {
             <div>
                 <Label className="text-sm font-medium text-gray-700">Data (each column = one group)</Label>
                 <Textarea
-                    placeholder={'Paste from Excel, each column = one group (tab-separated)\nExample 3 groups:\n12\t15\t10\n14\t18\t11\n13\t16\t9'}
+                    placeholder={
+                        'Paste from Excel, each column = one group (tab-separated)\nExample 3 groups:\n12\t15\t10\n14\t18\t11\n13\t16\t9'
+                    }
                     value={state.anovaInput}
                     onChange={(e) => setField('anovaInput', e.target.value)}
                     className="mt-1.5 font-mono text-sm min-h-[120px] resize-y"
@@ -81,7 +85,11 @@ export function PasteInput({ state, setField }: PasteInputProps) {
         <>
             <div>
                 <Label htmlFor="data-first" className="text-sm font-medium text-gray-700">
-                    {isPairedOrCorr ? 'Data (2 columns: before & after / X & Y)' : needsGroup2 ? 'Group 1 data' : 'Sample data'}
+                    {isPairedOrCorr
+                        ? 'Data (2 columns: before & after / X & Y)'
+                        : needsGroup2
+                          ? 'Group 1 data'
+                          : 'Sample data'}
                 </Label>
                 <Textarea
                     id="data-first"
@@ -92,7 +100,7 @@ export function PasteInput({ state, setField }: PasteInputProps) {
                     rows={5}
                 />
                 <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-                    <Info className="w-3 h-3"  weight="duotone"/>
+                    <Info className="w-3 h-3" weight="duotone" />
                     {isPairedOrCorr
                         ? 'Paste 2 columns, or one list here and one below'
                         : 'Use . for decimals; a decimal comma works in tab or semicolon separated data'}

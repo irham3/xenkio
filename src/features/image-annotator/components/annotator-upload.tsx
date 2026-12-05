@@ -15,10 +15,7 @@ export function AnnotatorUpload({ rootProps, inputProps, isDragActive }: Annotat
         <div className="w-full max-w-3xl mx-auto">
             <div
                 {...rootProps}
-                className={cn(
-                    'dropzone cursor-pointer p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
+                className={cn('dropzone cursor-pointer p-8 sm:p-16', isDragActive && 'border-primary bg-primary-50')}
             >
                 <input {...inputProps} aria-label="Upload image" />
                 <div className="flex flex-col items-center justify-center gap-4 text-center">
@@ -29,12 +26,14 @@ export function AnnotatorUpload({ rootProps, inputProps, isDragActive }: Annotat
                         </p>
                         <p className="text-gray-600 text-sm">
                             Any image file. Press{' '}
-                            <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 border border-gray-200 rounded font-mono">Ctrl+V</kbd>{' '}
+                            <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 border border-gray-200 rounded font-mono">
+                                Ctrl+V
+                            </kbd>{' '}
                             to paste
                         </p>
                     </div>
                     <Button size="lg" className="pointer-events-none">
-                        <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
+                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
                         Select image
                     </Button>
                 </div>

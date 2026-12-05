@@ -1,7 +1,18 @@
 'use client';
 
 import { useId } from 'react';
-import { Code, DownloadSimple, Globe, Info, Question, Newspaper, Plus, ArrowCounterClockwise, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
+import {
+    Code,
+    DownloadSimple,
+    Globe,
+    Info,
+    Question,
+    Newspaper,
+    Plus,
+    ArrowCounterClockwise,
+    Trash,
+    Warning,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
@@ -50,17 +61,8 @@ function Field({ label, value, onChange, placeholder, type = 'text', multiline =
 }
 
 export function SchemaGenerator() {
-    const {
-        config,
-        output,
-        updateField,
-        setSchemaType,
-        addFaq,
-        removeFaq,
-        updateFaq,
-        resetConfig,
-        downloadFile,
-    } = useSchemaGenerator();
+    const { config, output, updateField, setSchemaType, addFaq, removeFaq, updateFaq, resetConfig, downloadFile } =
+        useSchemaGenerator();
 
     const type = config.schemaType;
     const warnings = getWarnings(config);
@@ -72,9 +74,7 @@ export function SchemaGenerator() {
     return (
         <div className="w-full space-y-8">
             <div className="panel p-6 md:p-8">
-                <h3 className="text-lg font-semibold text-ink mb-4">
-                    Quick presets
-                </h3>
+                <h3 className="text-lg font-semibold text-ink mb-4">Quick presets</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {PRESETS.map((preset) => (
                         <button
@@ -85,9 +85,7 @@ export function SchemaGenerator() {
                             <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
                                 {preset.label}
                             </span>
-                            <span className="text-xs text-gray-600 mt-1 block leading-snug">
-                                {preset.description}
-                            </span>
+                            <span className="text-xs text-gray-600 mt-1 block leading-snug">{preset.description}</span>
                         </button>
                     ))}
                 </div>
@@ -97,7 +95,7 @@ export function SchemaGenerator() {
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
                         <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <Code className="h-5 w-5 text-primary"  weight="duotone"/>
+                            <Code className="h-5 w-5 text-primary" weight="duotone" />
                             Schema type
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -114,10 +112,12 @@ export function SchemaGenerator() {
                                             : 'border-gray-100 hover:border-gray-200',
                                     )}
                                 >
-                                    <span className={cn(
-                                        'text-sm font-semibold block',
-                                        config.schemaType === type.value ? 'text-primary-800' : 'text-ink',
-                                    )}>
+                                    <span
+                                        className={cn(
+                                            'text-sm font-semibold block',
+                                            config.schemaType === type.value ? 'text-primary-800' : 'text-ink',
+                                        )}
+                                    >
                                         {type.label}
                                     </span>
                                     <span className="text-xs text-gray-600 mt-1 block leading-snug">
@@ -131,32 +131,65 @@ export function SchemaGenerator() {
                     {type !== 'faq' && (
                         <div className="panel p-6 md:p-8 space-y-5">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                {type === 'article'
-                                    ? <Newspaper className="h-5 w-5 text-primary" weight="duotone" />
-                                    : <Globe className="h-5 w-5 text-primary" weight="duotone" />}
+                                {type === 'article' ? (
+                                    <Newspaper className="h-5 w-5 text-primary" weight="duotone" />
+                                ) : (
+                                    <Globe className="h-5 w-5 text-primary" weight="duotone" />
+                                )}
                                 Fields
                             </h3>
 
-                            {type === 'article'
-                                ? <Field label="Headline" {...bind('headline')} placeholder="How to Improve Technical SEO" />
-                                : <Field label="Name" {...bind('name')} placeholder="Acme Digital Studio" />}
-                            <Field label="Description" {...bind('description')} multiline placeholder="Describe your page, site or organization" />
+                            {type === 'article' ? (
+                                <Field
+                                    label="Headline"
+                                    {...bind('headline')}
+                                    placeholder="How to Improve Technical SEO"
+                                />
+                            ) : (
+                                <Field label="Name" {...bind('name')} placeholder="Acme Digital Studio" />
+                            )}
+                            <Field
+                                label="Description"
+                                {...bind('description')}
+                                multiline
+                                placeholder="Describe your page, site or organization"
+                            />
                             <Field label="URL" type="url" {...bind('url')} placeholder="https://example.com" />
 
                             {type === 'organization' && (
-                                <Field label="Logo URL" type="url" {...bind('image')} placeholder="https://example.com/logo.png" />
+                                <Field
+                                    label="Logo URL"
+                                    type="url"
+                                    {...bind('image')}
+                                    placeholder="https://example.com/logo.png"
+                                />
                             )}
 
                             {type === 'website' && (
-                                <Field label="Search URL template (optional)" type="url" {...bind('searchUrl')} placeholder="https://example.com/search?q={search_term_string}" />
+                                <Field
+                                    label="Search URL template (optional)"
+                                    type="url"
+                                    {...bind('searchUrl')}
+                                    placeholder="https://example.com/search?q={search_term_string}"
+                                />
                             )}
 
                             {type === 'article' && (
                                 <>
-                                    <Field label="Image URL" type="url" {...bind('image')} placeholder="https://example.com/image.jpg" />
+                                    <Field
+                                        label="Image URL"
+                                        type="url"
+                                        {...bind('image')}
+                                        placeholder="https://example.com/image.jpg"
+                                    />
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <Field label="Author name" {...bind('authorName')} placeholder="Jane Doe" />
-                                        <Field label="Author URL" type="url" {...bind('authorUrl')} placeholder="https://example.com/jane" />
+                                        <Field
+                                            label="Author URL"
+                                            type="url"
+                                            {...bind('authorUrl')}
+                                            placeholder="https://example.com/jane"
+                                        />
                                     </div>
                                     <Field label="Publisher name" {...bind('publisherName')} placeholder="Acme Media" />
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -172,7 +205,7 @@ export function SchemaGenerator() {
                         <div className="panel p-6 md:p-8">
                             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                                 <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                    <Question className="h-5 w-5 text-primary"  weight="duotone"/>
+                                    <Question className="h-5 w-5 text-primary" weight="duotone" />
                                     FAQ items
                                 </h3>
                                 <Button
@@ -180,7 +213,7 @@ export function SchemaGenerator() {
                                     variant="outline"
                                     className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
                                 >
-                                    <Plus className="h-4 w-4 mr-1"  weight="duotone"/>
+                                    <Plus className="h-4 w-4 mr-1" weight="duotone" />
                                     Add FAQ
                                 </Button>
                             </div>
@@ -199,7 +232,7 @@ export function SchemaGenerator() {
                                                     onClick={() => removeFaq(item.id)}
                                                     className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                 >
-                                                    <Trash className="h-3.5 w-3.5"  weight="duotone"/>
+                                                    <Trash className="h-3.5 w-3.5" weight="duotone" />
                                                 </button>
                                             )}
                                         </div>
@@ -227,31 +260,20 @@ export function SchemaGenerator() {
                             <Info className="h-5 w-5 text-primary" weight="duotone" />
                             Google Search
                         </h3>
-                        <p className="text-sm text-gray-600 leading-relaxed">
-                            {GOOGLE_NOTES[type]}
-                        </p>
+                        <p className="text-sm text-gray-600 leading-relaxed">{GOOGLE_NOTES[type]}</p>
                     </div>
                 </div>
 
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8 lg:sticky lg:top-24">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                            <h3 className="text-lg font-semibold text-ink">
-                                Generated JSON-LD
-                            </h3>
+                            <h3 className="text-lg font-semibold text-ink">Generated JSON-LD</h3>
                             <div className="flex items-center gap-2">
-                                <Button
-                                    onClick={resetConfig}
-                                    variant="outline"
-                                >
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1"  weight="duotone"/>
+                                <Button onClick={resetConfig} variant="outline">
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
                                     Reset
                                 </Button>
-                                <CopyButton
-                                    value={output}
-                                    label="Copy"
-                                    className="min-h-11 rounded-full"
-                                />
+                                <CopyButton value={output} label="Copy" className="min-h-11 rounded-full" />
                             </div>
                         </div>
 
@@ -266,7 +288,10 @@ export function SchemaGenerator() {
                         </div>
 
                         {warnings.length > 0 && (
-                            <ul aria-live="polite" className="mt-4 space-y-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                            <ul
+                                aria-live="polite"
+                                className="mt-4 space-y-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed"
+                            >
                                 {warnings.map((warning) => (
                                     <li key={warning} className="flex items-start gap-2">
                                         <Warning className="h-4 w-4 shrink-0" weight="duotone" />
@@ -283,12 +308,13 @@ export function SchemaGenerator() {
                                 'bg-ink hover:bg-primary-900 text-white transition-colors',
                             )}
                         >
-                            <DownloadSimple className="h-5 w-5 mr-2"  weight="duotone"/>
+                            <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />
                             Download schema-markup.html
                         </Button>
 
                         <p className="text-xs text-gray-600 mt-3 leading-relaxed">
-                            Paste into your page, then test it with the Schema Markup Validator or Google Rich Results Test
+                            Paste into your page, then test it with the Schema Markup Validator or Google Rich Results
+                            Test
                         </p>
                     </div>
                 </div>

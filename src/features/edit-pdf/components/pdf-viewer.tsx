@@ -100,52 +100,55 @@ export function PdfViewer({
                             />
                         ))}
                 {onPage.map((item) => (
-                        <BoxOverlay
-                            key={item.id}
-                            page={page}
-                            box={item.box}
-                            label={LABELS[item.kind]}
-                            selected={selectedId === item.id}
-                            minSize={MIN_BOX}
-                            keepAspect={item.kind !== 'shape'}
-                            onChange={(box) => change(item, box)}
-                            onSelect={() => onSelect(item.id)}
-                            onDeselect={() => onSelect(null)}
-                            onRemove={() => onRemove(item.id)}
-                        >
-                            {item.kind === 'text' && (
-                                <div
-                                    className="pointer-events-none h-full w-full whitespace-pre"
-                                    style={{
-                                        color: item.color,
-                                        fontFamily: FONT_STACKS[item.family],
-                                        fontWeight: item.bold ? 700 : 400,
-                                        fontStyle: item.italic ? 'italic' : 'normal',
-                                        fontSize: `${(item.size / page.width) * 100}cqw`,
-                                        lineHeight: LINE_HEIGHT,
-                                    }}
-                                >
-                                    {item.text}
-                                </div>
-                            )}
-                            {item.kind === 'shape' && (
-                                <div
-                                    className="pointer-events-none h-full w-full"
-                                    style={{ backgroundColor: item.fill, mixBlendMode: item.multiply ? 'multiply' : undefined }}
-                                />
-                            )}
-                            {item.kind === 'image' && (
-                                <Image
-                                    src={item.dataUrl}
-                                    alt=""
-                                    width={item.imageWidth}
-                                    height={item.imageHeight}
-                                    unoptimized
-                                    draggable={false}
-                                    className="pointer-events-none h-full w-full"
-                                />
-                            )}
-                        </BoxOverlay>
+                    <BoxOverlay
+                        key={item.id}
+                        page={page}
+                        box={item.box}
+                        label={LABELS[item.kind]}
+                        selected={selectedId === item.id}
+                        minSize={MIN_BOX}
+                        keepAspect={item.kind !== 'shape'}
+                        onChange={(box) => change(item, box)}
+                        onSelect={() => onSelect(item.id)}
+                        onDeselect={() => onSelect(null)}
+                        onRemove={() => onRemove(item.id)}
+                    >
+                        {item.kind === 'text' && (
+                            <div
+                                className="pointer-events-none h-full w-full whitespace-pre"
+                                style={{
+                                    color: item.color,
+                                    fontFamily: FONT_STACKS[item.family],
+                                    fontWeight: item.bold ? 700 : 400,
+                                    fontStyle: item.italic ? 'italic' : 'normal',
+                                    fontSize: `${(item.size / page.width) * 100}cqw`,
+                                    lineHeight: LINE_HEIGHT,
+                                }}
+                            >
+                                {item.text}
+                            </div>
+                        )}
+                        {item.kind === 'shape' && (
+                            <div
+                                className="pointer-events-none h-full w-full"
+                                style={{
+                                    backgroundColor: item.fill,
+                                    mixBlendMode: item.multiply ? 'multiply' : undefined,
+                                }}
+                            />
+                        )}
+                        {item.kind === 'image' && (
+                            <Image
+                                src={item.dataUrl}
+                                alt=""
+                                width={item.imageWidth}
+                                height={item.imageHeight}
+                                unoptimized
+                                draggable={false}
+                                className="pointer-events-none h-full w-full"
+                            />
+                        )}
+                    </BoxOverlay>
                 ))}
             </div>
         </PageStage>

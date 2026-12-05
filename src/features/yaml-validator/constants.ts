@@ -1,4 +1,3 @@
-
 export const SAMPLE_YAML = `# Xenkio Tool Configuration
 name: xenkio
 version: 1.0.0

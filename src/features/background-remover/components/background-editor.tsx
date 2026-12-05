@@ -1,38 +1,68 @@
-'use client'
+'use client';
 
-import { cn } from '@/lib/utils'
-import { useBackgroundEditor } from '../hooks/use-background-editor'
-import { EditorHeader } from './editor-header'
-import { ZoomControl } from './zoom-control'
-import { ManualControls } from './manual-controls'
-import { BackgroundPanel } from './background-panel'
+import { cn } from '@/lib/utils';
+import { useBackgroundEditor } from '../hooks/use-background-editor';
+import { EditorHeader } from './editor-header';
+import { ZoomControl } from './zoom-control';
+import { ManualControls } from './manual-controls';
+import { BackgroundPanel } from './background-panel';
 
 interface BackgroundEditorProps {
-    originalUrl: string
-    resultUrl: string
-    onSave: (blob: Blob) => void
-    onCancel: () => void
+    originalUrl: string;
+    resultUrl: string;
+    onSave: (blob: Blob) => void;
+    onCancel: () => void;
 }
 
 export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: BackgroundEditorProps) {
     const {
-        canvasRef, containerRef, overlayRef,
-        activeTab, setActiveTab,
-        mode, setMode, tool, setTool,
-        brushSize, setBrushSize, tolerance, setTolerance, connected, setConnected,
-        selection, refreshSelection, clearSelection, applySelection,
-        bgType, bgValue, selectBackground, handleBgUpload, bgStyle,
-        zoom, handleZoomIn, handleZoomOut, handleWheel,
-        canvasDims, scaleFactor,
-        cursorPos, showCursor,
-        startDrawing, stopDrawing, draw, handleMouseMove, handleMouseEnter, handleMouseLeave,
-        undo, redo, canUndo, canRedo,
+        canvasRef,
+        containerRef,
+        overlayRef,
+        activeTab,
+        setActiveTab,
+        mode,
+        setMode,
+        tool,
+        setTool,
+        brushSize,
+        setBrushSize,
+        tolerance,
+        setTolerance,
+        connected,
+        setConnected,
+        selection,
+        refreshSelection,
+        clearSelection,
+        applySelection,
+        bgType,
+        bgValue,
+        selectBackground,
+        handleBgUpload,
+        bgStyle,
+        zoom,
+        handleZoomIn,
+        handleZoomOut,
+        handleWheel,
+        canvasDims,
+        scaleFactor,
+        cursorPos,
+        showCursor,
+        startDrawing,
+        stopDrawing,
+        draw,
+        handleMouseMove,
+        handleMouseEnter,
+        handleMouseLeave,
+        undo,
+        redo,
+        canUndo,
+        canRedo,
         handleSave,
-    } = useBackgroundEditor({ originalUrl, resultUrl, onSave })
+    } = useBackgroundEditor({ originalUrl, resultUrl, onSave });
 
     return (
         <div className="fixed inset-0 z-50 bg-ink flex flex-col select-none">
-
             {/* Custom Brush Cursor Overlay */}
             {showCursor && activeTab === 'manual' && tool === 'brush' && (
                 <div
@@ -59,7 +89,6 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
 
             {/* Main Workspace */}
             <div className="flex-1 flex overflow-hidden">
-
                 {/* Canvas Container */}
                 <div
                     ref={containerRef}
@@ -75,7 +104,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                         style={{
                             backgroundImage: `linear-gradient(45deg, #808080 25%, transparent 25%), linear-gradient(-45deg, #808080 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #808080 75%), linear-gradient(-45deg, transparent 75%, #808080 75%)`,
                             backgroundSize: '20px 20px',
-                            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px'
+                            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
                         }}
                     />
 
@@ -88,10 +117,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                         }}
                     >
                         {/* 1. Dynamic Background Layer */}
-                        <div
-                            className="absolute inset-0 z-0 bg-contain bg-center bg-no-repeat"
-                            style={bgStyle}
-                        />
+                        <div className="absolute inset-0 z-0 bg-contain bg-center bg-no-repeat" style={bgStyle} />
 
                         {/* 2. Main Editing Canvas (Foreground) */}
                         <canvas
@@ -106,7 +132,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                             onTouchEnd={stopDrawing}
                             className="absolute inset-0 z-10 w-full h-full touch-none"
                             style={{
-                                imageRendering: 'auto'
+                                imageRendering: 'auto',
                             }}
                         />
 
@@ -123,9 +149,13 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
 
             {/* Bottom Controls */}
             <div className="h-auto shrink-0 bg-black/80 border-t border-white/10 flex flex-col relative z-40">
-
                 {/* Main Controls Row */}
-                <div className={cn("flex flex-wrap items-center justify-center gap-4 p-4 sm:gap-8", activeTab === 'manual' && tool === 'smart' && "sm:pl-36")}>
+                <div
+                    className={cn(
+                        'flex flex-wrap items-center justify-center gap-4 p-4 sm:gap-8',
+                        activeTab === 'manual' && tool === 'smart' && 'sm:pl-36',
+                    )}
+                >
                     <ZoomControl zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} />
 
                     {activeTab === 'manual' ? (
@@ -146,10 +176,15 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                             onClearSelection={clearSelection}
                         />
                     ) : (
-                        <BackgroundPanel bgType={bgType} bgValue={bgValue} onSelect={selectBackground} onUpload={handleBgUpload} />
+                        <BackgroundPanel
+                            bgType={bgType}
+                            bgValue={bgValue}
+                            onSelect={selectBackground}
+                            onUpload={handleBgUpload}
+                        />
                     )}
                 </div>
             </div>
         </div>
-    )
+    );
 }

@@ -17,9 +17,19 @@ const outDir = join(root, 'out');
 const flowDir = join(root, 'scripts/qa/e2e');
 const filter = process.argv[2];
 const MIME = {
-    '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-    '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json',
-    '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.mjs': 'text/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json',
+    '.svg': 'image/svg+xml',
+    '.wasm': 'application/wasm',
+    '.txt': 'text/plain',
+    '.webmanifest': 'application/manifest+json',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.ico': 'image/x-icon',
+    '.woff2': 'font/woff2',
 };
 
 async function find(pathname) {
@@ -51,7 +61,8 @@ const browser = await chromium.launch({ executablePath: process.env.QA_CHROMIUM 
 let passed = 0;
 let failed = 0;
 const check = (name, ok, detail = '') => {
-    if (ok) passed++; else failed++;
+    if (ok) passed++;
+    else failed++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`);
 };
 const fixture = (name) => join(root, 'scripts/qa/fixtures', name);

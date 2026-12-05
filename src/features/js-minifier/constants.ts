@@ -1,14 +1,14 @@
 import { IndentSize, JsMinifierOptions } from './types';
 
 export const INDENT_SIZES: { id: IndentSize; label: string }[] = [
-  { id: 2, label: '2' },
-  { id: 4, label: '4' },
-  { id: 8, label: '8' },
+    { id: 2, label: '2' },
+    { id: 4, label: '4' },
+    { id: 8, label: '8' },
 ];
 
 export const DEFAULT_OPTIONS: JsMinifierOptions = {
-  js: '',
-  indentSize: 2,
+    js: '',
+    indentSize: 2,
 };
 
 export const SAMPLE_JS = `/**

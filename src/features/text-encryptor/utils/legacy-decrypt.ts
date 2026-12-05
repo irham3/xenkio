@@ -18,9 +18,8 @@ const CRYPTOJS_CIPHERS = {
     RC4Drop: { cipher: CryptoJS.RC4Drop, key: 32, iv: 0 },
 };
 
-const toWords = (bytes: Uint8Array) => CryptoJS.enc.Hex.parse(
-    Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(''),
-);
+const toWords = (bytes: Uint8Array) =>
+    CryptoJS.enc.Hex.parse(Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(''));
 
 export const decryptLegacy = async (
     message: string,

@@ -3,7 +3,13 @@ import { sortText, type SortOptions } from './sort-utils';
 
 const sort = (input: string, overrides: Partial<SortOptions> = {}) =>
     sortText(input, {
-        mode: 'alpha-asc', delimiter: 'line', caseSensitive: false, removeDuplicates: false, trimItems: true, removeEmpty: true, ...overrides,
+        mode: 'alpha-asc',
+        delimiter: 'line',
+        caseSensitive: false,
+        removeDuplicates: false,
+        trimItems: true,
+        removeEmpty: true,
+        ...overrides,
     }).output;
 
 describe('sortText', () => {
@@ -29,6 +35,15 @@ describe('sortText', () => {
         expect(sort('b a  c', { delimiter: 'space', mode: 'alpha-desc' })).toBe('c b a');
     });
     it('returns nothing for empty input', () => {
-        expect(sortText('', { mode: 'alpha-asc', delimiter: 'line', caseSensitive: false, removeDuplicates: false, trimItems: true, removeEmpty: true }).count).toBe(0);
+        expect(
+            sortText('', {
+                mode: 'alpha-asc',
+                delimiter: 'line',
+                caseSensitive: false,
+                removeDuplicates: false,
+                trimItems: true,
+                removeEmpty: true,
+            }).count,
+        ).toBe(0);
     });
 });

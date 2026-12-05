@@ -17,7 +17,7 @@ export function usePdfToImage() {
 
     useEffect(() => {
         if (!result) return;
-        return () => result.images.forEach(image => URL.revokeObjectURL(image.imageUrl));
+        return () => result.images.forEach((image) => URL.revokeObjectURL(image.imageUrl));
     }, [result]);
 
     const convert = useCallback(async (file: File, options: ConversionOptions) => {
@@ -32,14 +32,16 @@ export function usePdfToImage() {
         try {
             const converted = await convertPdfToImages(file, options, setProgress, run.signal);
             if (run.signal.aborted) {
-                converted.images.forEach(image => URL.revokeObjectURL(image.imageUrl));
+                converted.images.forEach((image) => URL.revokeObjectURL(image.imageUrl));
                 return;
             }
             setResult(converted);
             setStatus('completed');
             toast.success('PDF converted to images');
             if (converted.reducedPages > 0) {
-                toast.warning(`${converted.reducedPages} oversized ${converted.reducedPages === 1 ? 'page was' : 'pages were'} exported at a lower resolution to stay within browser limits.`);
+                toast.warning(
+                    `${converted.reducedPages} oversized ${converted.reducedPages === 1 ? 'page was' : 'pages were'} exported at a lower resolution to stay within browser limits.`,
+                );
             }
         } catch (err) {
             if (run.signal.aborted) return;
@@ -65,6 +67,6 @@ export function usePdfToImage() {
         status,
         progress,
         result,
-        error
+        error,
     };
 }

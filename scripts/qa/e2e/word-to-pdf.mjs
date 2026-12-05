@@ -9,7 +9,10 @@ export default async function flow({ page, context, origin, check }) {
     await context.setOffline(true);
     await page.reload();
 
-    await page.locator('input[type=file]').first().setInputFiles(upload('letter.docx', await makeDocx(['Dear reader,', 'Ünïcode body text.']), DOCX));
+    await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles(upload('letter.docx', await makeDocx(['Dear reader,', 'Ünïcode body text.']), DOCX));
     await page.getByRole('button', { name: 'Convert to PDF' }).click();
     const [download] = await Promise.all([
         page.waitForEvent('download', { timeout: 60000 }),
@@ -19,5 +22,9 @@ export default async function flow({ page, context, origin, check }) {
     const pdf = await PDFDocument.load(bytes);
     check('result is a PDF with a page', pdf.getPageCount() >= 1, download.suggestedFilename());
     const size = pdf.getPage(0).getSize();
-    check('page is A4-sized', Math.abs(size.width - 595) < 5 && Math.abs(size.height - 842) < 5, `${size.width.toFixed(0)}x${size.height.toFixed(0)}`);
+    check(
+        'page is A4-sized',
+        Math.abs(size.width - 595) < 5 && Math.abs(size.height - 842) < 5,
+        `${size.width.toFixed(0)}x${size.height.toFixed(0)}`,
+    );
 }

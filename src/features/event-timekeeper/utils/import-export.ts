@@ -57,7 +57,9 @@ export function parseDuration(value: string): number | null {
     const text = value.trim().toLowerCase().replace(',', '.');
     let minutes: number | null = null;
     const clock = /^(\d+):([0-5]\d)(?::[0-5]\d)?$/.exec(text);
-    const hours = /^(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?|jam)\s*(?:(\d+)\s*(?:m|min|mins|minutes?|menit)?)?$/.exec(text);
+    const hours = /^(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?|jam)\s*(?:(\d+)\s*(?:m|min|mins|minutes?|menit)?)?$/.exec(
+        text,
+    );
     const plain = /^(\d+(?:\.\d+)?)\s*(?:m|min|mins|minutes?|menit|')?$/.exec(text);
     if (clock) minutes = Number(clock[1]) * 60 + Number(clock[2]);
     else if (hours) minutes = Number(hours[1]) * 60 + Number(hours[2] ?? 0);
@@ -67,7 +69,10 @@ export function parseDuration(value: string): number | null {
 }
 
 function headerColumn(cell: string): Column | undefined {
-    const name = cell.toLowerCase().replace(/\(.*?\)/g, '').trim();
+    const name = cell
+        .toLowerCase()
+        .replace(/\(.*?\)/g, '')
+        .trim();
     return COLUMNS.find((column) => HEADER_ALIASES[column].includes(name));
 }
 
@@ -111,8 +116,7 @@ export function parseCSV(text: string): EventItem[] {
 }
 
 export function eventsToCSV(events: EventItem[]): string {
-    const escape = (value: string) =>
-        `"${(FORMULA_START.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
+    const escape = (value: string) => `"${(FORMULA_START.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
     const header = 'Title,Presenter,Duration (minutes),Notes';
     const rows = events.map((event) =>
         [escape(event.title), escape(event.presenter), event.durationMinutes, escape(event.notes)].join(','),

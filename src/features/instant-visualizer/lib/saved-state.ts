@@ -24,7 +24,8 @@ const isSpec = (value: unknown): value is ChartSpec => {
         isArrayOf(pivot.valueColumns, isString) &&
         ['sum', 'avg', 'count', 'min', 'max'].some((aggregation) => aggregation === pivot.aggregation) &&
         (pivot.filters === undefined || isArrayOf(pivot.filters, isFilter)) &&
-        (pivot.dateGroup === undefined || ['daily', 'weekly', 'monthly', 'yearly'].some((group) => group === pivot.dateGroup))
+        (pivot.dateGroup === undefined ||
+            ['daily', 'weekly', 'monthly', 'yearly'].some((group) => group === pivot.dateGroup))
     );
 };
 

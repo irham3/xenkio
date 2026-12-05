@@ -7,7 +7,8 @@ import { useLeaveGuard } from '@/lib/leave-guard';
 import { SHAPE_PRESETS, type EditItem, type ShapePreset, type TextItem, type TextRun } from '../types';
 import { exportEdited } from '../lib/export';
 import { MAX_SIZE, MIN_SIZE, measureText, BASELINE } from '../lib/text';
-import { extractRuns } from '../lib/runs';
+import { extractRuns, runArea } from '../lib/runs';
+import { extractImageRuns } from '../lib/image-text';
 import { sampleColors } from '../lib/sample';
 
 const DEFAULT_TEXT = 'Text';
@@ -26,7 +27,9 @@ export function useEditPdf() {
     const [isSaving, setIsSaving] = useState(false);
     const [textMode, setTextMode] = useState(false);
     const [runs, setRuns] = useState<Record<number, TextRun[]>>({});
-    useLeaveGuard(isSaving);
+    const [isScanning, setIsScanning] = useState(false);
+    const [scanned, setScanned] = useState<number[]>([]);
+    useLeaveGuard(isSaving || isScanning);
 
     // Text is read once per page, the first time the page is open in text mode.
     useEffect(() => {
@@ -49,6 +52,7 @@ export function useEditPdf() {
 
     const clear = useCallback(() => {
         setRuns({});
+        setScanned([]);
         setTextMode(false);
         setItems([]);
         setSelectedId(null);
@@ -152,12 +156,33 @@ export function useEditPdf() {
         [pdf, updateItem],
     );
 
+    /** Reads the current page as a picture to find text that is part of an image. */
+    const scanImages = useCallback(
+        async (languages: string) => {
+            if (!pdf || !runs[pageIndex]) return;
+            setIsScanning(true);
+            try {
+                const page = await pdf.doc.getPage(pageIndex + 1);
+                const found = await extractImageRuns(page, pageIndex, languages, runs[pageIndex]);
+                setRuns((all) => ({ ...all, [pageIndex]: [...(all[pageIndex] ?? []), ...found] }));
+                setScanned((done) => [...done, pageIndex]);
+                if (found.length === 0) toast.info('No more text was found on this page.');
+            } catch (cause) {
+                console.error(cause);
+                toast.error('Could not read text from the page. Check your connection and try again.');
+            } finally {
+                setIsScanning(false);
+            }
+        },
+        [pdf, pageIndex, runs],
+    );
+
     /** Hides a line of the page and puts the same text in its place, ready to change. */
     const editRun = useCallback(
         (run: TextRun) => {
             if (!pdf) return;
             const page = pdf.pages[pageIndex];
-            const area = { x: run.x, y: run.baseline - run.size * 0.82, width: run.width, height: run.size * 1.05 };
+            const area = runArea(run);
             const canvas = document.querySelector<HTMLCanvasElement>(`canvas[aria-label="Page ${pageIndex + 1}"]`);
             const { background, ink } = canvas
                 ? sampleColors(canvas, page, area)
@@ -232,6 +257,9 @@ export function useEditPdf() {
         pageIndex,
         textMode,
         runs: runs[pageIndex],
+        isScanning,
+        scanned: scanned.includes(pageIndex),
+        scanImages,
         setTextMode,
         editRun,
         openFile,

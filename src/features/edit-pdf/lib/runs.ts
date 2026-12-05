@@ -87,3 +87,8 @@ export async function extractRuns(page: PDFPageProxy, pageIndex: number): Promis
         italic: line.italic,
     }));
 }
+
+/** The part of the page a run covers, from its own box when it was read from a picture. */
+export function runArea(run: TextRun) {
+    return run.area ?? { x: run.x, y: run.baseline - run.size * 0.82, width: run.width, height: run.size * 1.05 };
+}

@@ -22,6 +22,7 @@ See [Run it locally](README.md#run-it-locally).
 - TypeScript without `any`, `@ts-ignore` or new `eslint-disable` comments.
 - File names in kebab-case.
 - Run `npm run format` before you commit. CI runs `npm run format:check` and fails on unformatted files (config in `.prettierrc.json`).
+- To keep `git blame` useful after the mass format, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once (GitHub reads the file already).
 - Process input in the browser. If a tool has to contact an outside service, say so on the tool page before the user submits, and add it to [What uses the network](README.md#what-uses-the-network).
 - Follow [docs/design/tool-pages.md](docs/design/tool-pages.md) for anything visible.
 - Add a dependency only when the platform and existing packages cannot do the job. Check that its license is compatible with AGPL-3.0.

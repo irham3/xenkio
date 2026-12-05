@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useDeferredValue, useMemo } from "react"
 import { Button } from "@/components/ui/button"
-import { CheckCircle2, Download, RefreshCw, AlertCircle, Loader2, Copy, FileText, Archive, Play, Clock, Plus, Trash2 } from "lucide-react"
+import { CheckCircle, DownloadSimple, ArrowsClockwise, WarningCircle, CircleNotch, Copy, FileText, Archive, Play, Clock, Plus, Trash } from "@phosphor-icons/react"
 import { DocFileState, EngineStatus } from "../types"
 import { toast } from "sonner"
 import { MarkdownPreview } from "@/features/markdown-editor/components/markdown-preview"
@@ -155,7 +155,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                     </span>
                     {!isReady && (
                         <span role="status" className="text-xs text-gray-600 flex items-center">
-                            <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
+                            <CircleNotch className="w-3 h-3 mr-1.5 animate-spin" />
                             Loading environment...
                         </span>
                     )}
@@ -171,14 +171,14 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                     {pendingFiles > 0 && (
                         <Button size="sm" onClick={handleConvertAll} disabled={!isReady || isConvertingAll} className="shrink-0">
                             {isConvertingAll ? (
-                                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
+                                <><CircleNotch className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
                             ) : (
                                 <><Play className="w-4 h-4 mr-2" /> Convert all</>
                             )}
                         </Button>
                     )}
                     <Button variant="ghost" size="sm" onClick={onReset} className="text-gray-600 hover:text-error-600 hover:bg-error-50 shrink-0" disabled={isConvertingAll}>
-                        <RefreshCw className="w-4 h-4 mr-2" />
+                        <ArrowsClockwise className="w-4 h-4 mr-2" />
                         Start over
                     </Button>
                 </div>
@@ -186,7 +186,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
 
             {engineError && (
                 <div role="alert" className="p-3 bg-error-50 border-b border-red-100 text-red-800 text-sm flex items-center shrink-0">
-                    <AlertCircle className="w-4 h-4 mr-2 shrink-0" />
+                    <WarningCircle className="w-4 h-4 mr-2 shrink-0" />
                     <span>{engineError}</span>
                 </div>
             )}
@@ -223,9 +223,9 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                         >
                             <div className="mt-0.5 shrink-0">
                                 {f.status === 'pending' && <Clock className="w-4 h-4 text-gray-500" />}
-                                {f.status === 'converting' && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
-                                {f.status === 'success' && <CheckCircle2 className="w-4 h-4 text-success-500" />}
-                                {f.status === 'error' && <AlertCircle className="w-4 h-4 text-error-500" />}
+                                {f.status === 'converting' && <CircleNotch className="w-4 h-4 text-primary animate-spin" />}
+                                {f.status === 'success' && <CheckCircle className="w-4 h-4 text-success-500" />}
+                                {f.status === 'error' && <WarningCircle className="w-4 h-4 text-error-500" />}
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p className={cn(
@@ -247,7 +247,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                     title="Remove file"
                                     aria-label={`Remove ${f.name}`}
                                 >
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <Trash className="h-3.5 w-3.5" />
                                 </Button>
                             </div>
                         </div>
@@ -264,7 +264,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 
                                 <div className="flex items-center gap-2 shrink-0">
                                     <Button variant="ghost" size="icon" onClick={() => handleRemoveFile(activeFile.id)} className="size-11 text-gray-500 hover:text-error-500 hover:bg-error-50" title="Remove file" aria-label="Remove file">
-                                        <Trash2 className="w-4 h-4" />
+                                        <Trash className="w-4 h-4" />
                                     </Button>
                                     <div className="w-px h-4 bg-gray-200 mx-1"></div>
 
@@ -275,7 +275,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                                 Copy
                                             </Button>
                                             <Button variant="outline" size="sm" onClick={handleDownloadSingle} aria-label="Download Markdown">
-                                                <Download className="w-3.5 h-3.5 sm:mr-1.5" />
+                                                <DownloadSimple className="w-3.5 h-3.5 sm:mr-1.5" />
                                                 <span className="hidden sm:inline">Download</span>
                                             </Button>
                                         </>
@@ -300,14 +300,14 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 
                                 {activeFile.status === 'converting' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
-                                        <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+                                        <CircleNotch className="w-8 h-8 animate-spin text-primary mb-4" />
                                         <p>Converting document...</p>
                                     </div>
                                 )}
                                 
                                 {activeFile.status === 'error' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                                        <AlertCircle className="mb-4 size-10 text-error-600" />
+                                        <WarningCircle className="mb-4 size-10 text-error-600" />
                                         <h3 className="mb-2 text-lg font-semibold text-ink">Conversion failed</h3>
                                         <p role="alert" className="text-error-600 max-w-md">{activeFile.error}</p>
                                     </div>

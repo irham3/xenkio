@@ -26,6 +26,16 @@
 # misc
 .DS_Store
 *.pem
+.idea/
+.claude/
+
+# local scratch: agent plans and throwaway prototypes
+/docs/superpowers/
+/prototypes/
+
+# test output
+/test-results/
+/playwright-report/
 
 # debug
 npm-debug.log*

@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { CATEGORY_TINTS, ToolIcon } from '@/components/icons/ki';
 import { toolSlug, toolsBySlug } from '@/lib/tool-slug';
 
-const MOST_USED = toolsBySlug([
+// Hand-picked, not measured.
+const STARTER_TOOLS = toolsBySlug([
     'merge-pdf',
     'background-remover',
     'json-formatter',
@@ -55,14 +56,14 @@ const TABS = [
 
 export function MostUsed() {
     const [tab, setTab] = useState('all');
-    const shown = MOST_USED.filter((tool) => tab === 'all' || tool.categoryId === tab).slice(0, 8);
+    const shown = STARTER_TOOLS.filter((tool) => tab === 'all' || tool.categoryId === tab).slice(0, 8);
 
     return (
         <section aria-labelledby="most-used" className="relative z-10 mx-auto -mt-24 w-full max-w-[74rem] px-4 sm:px-8">
             <div className="flex flex-col gap-5 rounded-[1.875rem] bg-white p-4 shadow-lift sm:p-6">
                 <div className="flex flex-wrap items-center gap-1.5">
                     <h2 id="most-used" className="mr-auto px-2 text-2xl font-semibold tracking-tight text-ink">
-                        Used the most
+                        Start here
                     </h2>
                     {TABS.map((item) => (
                         <button

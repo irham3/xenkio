@@ -40,6 +40,7 @@ import { useForms } from './use-forms';
 import { MAX_SIZE, MIN_SIZE, measureText, BASELINE, customFace } from '../lib/text';
 import { extractRuns, runArea } from '../lib/runs';
 import { extractImageRuns } from '../lib/image-text';
+import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
 import { sampleColors } from '../lib/sample';
 import { bounds, cloneItems } from '../lib/clipboard';
 import { commit, createHistory, redo, undo, type History } from '../lib/history';
@@ -116,9 +117,10 @@ export function useEditPdf() {
     const extrasRef = useRef<LoadedPdf[]>([]);
     const [isSaving, setIsSaving] = useState(false);
     const [eraseOriginal, setEraseOriginal] = useState(false);
-    const [textMode, setTextMode] = useState(false);
+    const [textMode, setTextMode] = useState(true);
     const [runState, setRunState] = useState<Record<number, RunState>>({});
     const [isScanning, setIsScanning] = useState(false);
+    const autoScanned = useRef(new Set<number>());
     const [drawMode, setDrawMode] = useState(false);
     const [markup, setMarkup] = useState<MarkupKind | null>(null);
     const [cropMode, setCropMode] = useState(false);
@@ -202,7 +204,8 @@ export function useEditPdf() {
         extrasRef.current = [];
         setExtras([]);
         setRunState({});
-        setTextMode(false);
+        autoScanned.current.clear();
+        setTextMode(true);
         setDrawMode(false);
         setMarkup(null);
         setCropMode(false);
@@ -641,6 +644,14 @@ export function useEditPdf() {
         },
         [currentRef, current, sources, pageKey, turn],
     );
+
+    // A page with no text layer is a scan: read it once without waiting for a click.
+    useEffect(() => {
+        if (!textMode || !current || current.scanned || current.list.length > 0 || isScanning) return;
+        if (autoScanned.current.has(pageKey)) return;
+        autoScanned.current.add(pageKey);
+        void scanImages(OCR_LANGUAGES[0].value);
+    }, [textMode, current, isScanning, pageKey, scanImages]);
 
     /** Hides a line of the page and puts the same text in its place, ready to type over. */
     const editRun = useCallback(

@@ -5,13 +5,46 @@ import { useDropzone, type FileRejection } from 'react-dropzone';
 import imageCompression from 'browser-image-compression';
 import { motion, AnimatePresence } from 'motion/react';
 import Image from 'next/image';
-import { UploadSimple, X, DownloadSimple, Sliders, ArrowsClockwise, Archive } from '@phosphor-icons/react/dist/ssr';
+import {
+    UploadSimple,
+    X,
+    DownloadSimple,
+    Sliders,
+    ArrowsClockwise,
+    Archive,
+    ArrowsLeftRight,
+} from '@phosphor-icons/react/dist/ssr';
 import JSZip from 'jszip';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
+import { CompareSlider } from '@/features/background-remover/components/compare-slider';
+import { findQualityForTarget } from '../lib/target-size';
+import { runPool } from '../lib/pool';
+
+const CONCURRENT_JOBS = 2;
+type OutputChoice = 'same' | 'image/jpeg' | 'image/webp' | 'image/avif';
+const EXTENSIONS: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/avif': 'avif',
+};
+
+// The worker's default is cdn.jsdelivr.net. The URL must be absolute: the worker starts from a blob.
+const encoderUrl = () =>
+    new URL(
+        new URL('browser-image-compression/dist/browser-image-compression.js', import.meta.url).href,
+        window.location.href,
+    ).href;
+
+const downloadName = (image: { originalFile: File; compressedFile: File | null }) => {
+    const base = image.originalFile.name.replace(/\.[^/.]+$/, '');
+    const ext = EXTENSIONS[image.compressedFile?.type ?? ''] ?? image.originalFile.name.split('.').pop();
+    return `compressed-${base}.${ext}`;
+};
 
 interface CompressedImage {
     id: string;
@@ -19,12 +52,19 @@ interface CompressedImage {
     compressedFile: File | null;
     status: 'idle' | 'compressing' | 'done' | 'error';
     originalPreview: string;
+    compressedPreview?: string;
+    /** Set when a target size could not be reached. */
+    note?: string;
 }
 
 export function ImageCompressor() {
     const [images, setImages] = useState<CompressedImage[]>([]);
     const [quality, setQuality] = useState(0.8);
     const [maxWidth, setMaxWidth] = useState(1920);
+    const [outputChoice, setOutputChoice] = useState<OutputChoice>('same');
+    const [targetKb, setTargetKb] = useState('');
+    const [avifSupported, setAvifSupported] = useState(false);
+    const [comparingId, setComparingId] = useState<string | null>(null);
     const [isCompressingAll, setIsCompressingAll] = useState(false);
     useLeaveGuard(isCompressingAll);
 
@@ -60,33 +100,61 @@ export function ImageCompressor() {
     // Revoke previews only on unmount; removal revokes its own preview.
     useEffect(() => {
         return () => {
-            imagesRef.current.forEach((img) => URL.revokeObjectURL(img.originalPreview));
+            imagesRef.current.forEach((img) => {
+                URL.revokeObjectURL(img.originalPreview);
+                if (img.compressedPreview) URL.revokeObjectURL(img.compressedPreview);
+            });
         };
     }, []);
 
+    // Browsers that cannot encode AVIF hand back a PNG instead, so only offer it when it works.
+    useEffect(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        canvas.toBlob((blob) => setAvifSupported(blob?.type === 'image/avif'), 'image/avif');
+    }, []);
+
     const compressImage = async (image: CompressedImage) => {
-        // No maxSizeMB: a size cap would silently override the chosen quality.
-        const options = {
-            maxWidthOrHeight: maxWidth,
-            useWebWorker: true,
-            // The worker's default is cdn.jsdelivr.net. The URL must be absolute: the worker starts from a blob.
-            libURL: new URL(
-                new URL('browser-image-compression/dist/browser-image-compression.js', import.meta.url).href,
-                window.location.href,
-            ).href,
-            initialQuality: quality,
-            fileType: image.originalFile.type,
-        };
+        const type = outputChoice === 'same' ? image.originalFile.type : outputChoice;
+        const encode = (quality: number) =>
+            // No maxSizeMB: a size cap would silently override the chosen quality. A target size is searched below.
+            imageCompression(image.originalFile, {
+                maxWidthOrHeight: maxWidth,
+                useWebWorker: true,
+                libURL: encoderUrl(),
+                initialQuality: quality,
+                fileType: type,
+            });
+        const targetBytes = Number(targetKb) * 1024;
 
         try {
             setImages((prev) => prev.map((img) => (img.id === image.id ? { ...img, status: 'compressing' } : img)));
 
-            const result = await imageCompression(image.originalFile, options);
-            // Never hand back a bigger file than the user started with.
-            const compressedFile = result.size < image.originalFile.size ? result : image.originalFile;
+            let result: File;
+            let note: string | undefined;
+            if (targetBytes > 0 && type !== 'image/png') {
+                const tries = new Map<number, File>();
+                const outcome = await findQualityForTarget(async (quality) => {
+                    const file = await encode(quality);
+                    tries.set(quality, file);
+                    return file.size;
+                }, targetBytes);
+                result = tries.get(outcome.quality) ?? (await encode(outcome.quality));
+                if (!outcome.reached) note = `Smallest we could reach: ${formatSize(result.size)}`;
+            } else {
+                result = await encode(quality);
+            }
+            // Never hand back a bigger file than the user started with, unless they asked for another format.
+            const keepOriginal = type === image.originalFile.type && result.size >= image.originalFile.size;
+            const compressedFile = keepOriginal ? image.originalFile : result;
+            const compressedPreview = keepOriginal ? undefined : URL.createObjectURL(compressedFile);
 
             setImages((prev) =>
-                prev.map((img) => (img.id === image.id ? { ...img, status: 'done', compressedFile } : img)),
+                prev.map((img) => {
+                    if (img.id !== image.id) return img;
+                    if (img.compressedPreview) URL.revokeObjectURL(img.compressedPreview);
+                    return { ...img, status: 'done', compressedFile, compressedPreview, note };
+                }),
             );
         } catch (error) {
             console.error('Compression failed:', error);
@@ -97,13 +165,16 @@ export function ImageCompressor() {
 
     const handleCompressAll = async () => {
         setIsCompressingAll(true);
-        await Promise.all(images.map((img) => compressImage(img)));
+        await runPool(images, CONCURRENT_JOBS, compressImage);
         setIsCompressingAll(false);
     };
 
     const removeImage = (id: string) => {
         const target = images.find((img) => img.id === id);
-        if (target) URL.revokeObjectURL(target.originalPreview);
+        if (target) {
+            URL.revokeObjectURL(target.originalPreview);
+            if (target.compressedPreview) URL.revokeObjectURL(target.compressedPreview);
+        }
         setImages((prev) => prev.filter((img) => img.id !== id));
     };
 
@@ -112,7 +183,7 @@ export function ImageCompressor() {
         const url = URL.createObjectURL(image.compressedFile);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `compressed-${image.originalFile.name}`;
+        link.download = downloadName(image);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -126,9 +197,9 @@ export function ImageCompressor() {
 
         images.forEach((img) => {
             if (!img.compressedFile || !folder) return;
-            let name = `compressed-${img.originalFile.name}`;
+            let name = downloadName(img);
             for (let n = 1; used.has(name); n++) {
-                name = `compressed-${n}-${img.originalFile.name}`;
+                name = `${n}-${downloadName(img)}`;
             }
             used.add(name);
             folder.file(name, img.compressedFile);
@@ -157,6 +228,8 @@ export function ImageCompressor() {
         const i = Math.floor(Math.log(bytes) / Math.log(k));
         return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
     };
+
+    const targetActive = Number(targetKb) > 0;
 
     return (
         <div className="w-full" {...getRootProps()}>
@@ -206,7 +279,7 @@ export function ImageCompressor() {
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, scale: 0.95 }}
-                                        className="group relative panel p-4 flex flex-col sm:flex-row items-center gap-4 overflow-hidden"
+                                        className="group relative panel p-4 flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 overflow-hidden"
                                     >
                                         {/* Preview */}
                                         <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
@@ -247,6 +320,7 @@ export function ImageCompressor() {
                                                 {img.status === 'compressing' && (
                                                     <span className="text-primary-500 text-xs">Compressing...</span>
                                                 )}
+                                                {img.note && <span className="text-xs text-gray-600">{img.note}</span>}
                                             </div>
                                         </div>
 
@@ -259,6 +333,20 @@ export function ImageCompressor() {
                                                     onClick={() => compressImage(img)}
                                                 >
                                                     {img.status === 'error' ? 'Retry' : 'Compress'}
+                                                </Button>
+                                            )}
+
+                                            {img.compressedPreview && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    aria-pressed={comparingId === img.id}
+                                                    onClick={() =>
+                                                        setComparingId(comparingId === img.id ? null : img.id)
+                                                    }
+                                                >
+                                                    <ArrowsLeftRight className="mr-1 h-4 w-4" weight="duotone" />
+                                                    Compare
                                                 </Button>
                                             )}
 
@@ -286,6 +374,15 @@ export function ImageCompressor() {
                                                 <X className="w-4 h-4" weight="duotone" />
                                             </Button>
                                         </div>
+
+                                        {comparingId === img.id && img.compressedPreview && (
+                                            <div className="relative order-last h-64 w-full overflow-hidden rounded-xl border border-gray-200 sm:basis-full">
+                                                <CompareSlider
+                                                    original={img.originalPreview}
+                                                    modified={img.compressedPreview}
+                                                />
+                                            </div>
+                                        )}
                                     </motion.div>
                                 ))}
                             </div>
@@ -317,11 +414,14 @@ export function ImageCompressor() {
                                         max="1"
                                         step="0.05"
                                         value={quality}
+                                        disabled={targetActive}
                                         onChange={(e) => setQuality(parseFloat(e.target.value))}
                                         className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                                     />
                                     <p className="text-xs text-gray-500">
-                                        Lower quality gives smaller files; PNG reduces colours
+                                        {targetActive
+                                            ? 'Off while a target size is set'
+                                            : 'Lower quality gives smaller files; PNG reduces colours'}
                                     </p>
                                 </div>
 
@@ -347,6 +447,53 @@ export function ImageCompressor() {
                                     </p>
                                 </div>
                             </div>
+
+                            <div className="space-y-3">
+                                <Label htmlFor="compress-output" className="text-gray-700">
+                                    Output format
+                                </Label>
+                                <select
+                                    id="compress-output"
+                                    value={outputChoice}
+                                    onChange={(e) => setOutputChoice(e.target.value as OutputChoice)}
+                                    className="h-11 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
+                                >
+                                    <option value="same">Same as input</option>
+                                    <option value="image/jpeg">JPEG</option>
+                                    <option value="image/webp">WebP</option>
+                                    {avifSupported && <option value="image/avif">AVIF</option>}
+                                </select>
+                                {outputChoice === 'image/jpeg' &&
+                                    images.some((i) => i.originalFile.type !== 'image/jpeg') && (
+                                        <p className="text-xs text-gray-500">
+                                            JPEG has no transparency: see-through areas of PNG and WebP files turn
+                                            black. Choose WebP to keep them.
+                                        </p>
+                                    )}
+                            </div>
+
+                            <details className="group/adv space-y-3">
+                                <summary className="cursor-pointer text-sm font-medium text-gray-700">Advanced</summary>
+                                <div className="space-y-2 pt-3">
+                                    <Label htmlFor="compress-target" className="text-gray-700">
+                                        Target size (KB)
+                                    </Label>
+                                    <input
+                                        id="compress-target"
+                                        type="number"
+                                        inputMode="numeric"
+                                        min="1"
+                                        placeholder="Off"
+                                        value={targetKb}
+                                        onChange={(e) => setTargetKb(e.target.value)}
+                                        className="h-11 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
+                                    />
+                                    <p className="text-xs text-gray-500">
+                                        Finds the best quality that fits each file under this size. Not available for
+                                        PNG output, which is lossless.
+                                    </p>
+                                </div>
+                            </details>
 
                             <div className="pt-6 border-t border-gray-200 space-y-3">
                                 <Button

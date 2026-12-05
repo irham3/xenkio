@@ -18,7 +18,9 @@ export default function ImageCompressorPage() {
             description="Compress JPG, PNG and WebP images in your browser with quality and size controls, then download them individually or as a ZIP."
             features={[
                 'Compress JPG/PNG/WebP',
-                'Adjustable quality and maximum side length',
+                'Adjustable quality, maximum side length and output format',
+                'Optional target file size',
+                'Before and after comparison',
                 'Batch processing',
                 'Images processed in the browser',
             ]}
@@ -26,15 +28,19 @@ export default function ImageCompressorPage() {
         >
             <ToolGuide
                 title="How does the Image Compressor shrink files?"
-                summary="Image Compressor re-encodes JPG, PNG or WebP images in your browser at your chosen quality and maximum side length, returning files in the same format, singly or as a ZIP."
+                summary="Image Compressor re-encodes JPG, PNG or WebP images in your browser at your chosen quality, maximum side length and output format (JPEG, WebP, or AVIF where your browser supports it), singly or as a ZIP."
                 questions={[
                     {
                         question: 'Will compression lower the image quality?',
                         answer: 'It can. Quality runs 10 to 100 percent, default 80. JPG and WebP are lossy, PNG colors may be reduced, and sides over the maximum (default 1920 px) are scaled down.',
                     },
                     {
+                        question: 'How does the target size work?',
+                        answer: 'Open Advanced and enter a size in KB. For each file the tool tries up to seven qualities and keeps the highest one that fits. If even the lowest quality is too big, it keeps that result and shows the size it reached. It does not apply to PNG output, which is lossless.',
+                    },
+                    {
                         question: 'Why does a file say Already optimal?',
-                        answer: 'The re-encoded version was not smaller, so you download your original, with dimensions and quality unchanged even if you set a smaller maximum size.',
+                        answer: 'The re-encoded version was not smaller and you kept the same format, so you download your original, with dimensions and quality unchanged even if you set a smaller maximum size.',
                     },
                 ]}
             />

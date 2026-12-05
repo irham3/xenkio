@@ -17,6 +17,9 @@
 # appended to the immutable one below. Pages and __next.*.txt payloads keep the default
 # (max-age=0, must-revalidate), so a deploy is picked up on the next visit.
 
+/sw.js
+  Cache-Control: no-cache
+
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 

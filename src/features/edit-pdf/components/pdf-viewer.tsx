@@ -8,13 +8,14 @@ import {
     type PageInfo,
     type PlacedBox,
 } from '@/features/sign-pdf/placement';
-import type { EditItem, PageRef, TextItem, TextRun } from '../types';
+import type { EditItem, FigureItem, PageRef, TextItem, TextRun } from '../types';
 import { runArea } from '../lib/runs';
+import { arrowHead } from '../lib/figure';
 import { DrawLayer } from './draw-layer';
 import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, decorationOf, fontStack } from '../lib/text';
 
 const MIN_BOX = { width: 8, height: 8 };
-const LABELS = { text: 'Text', shape: 'Shape', image: 'Image', ink: 'Drawing' } as const;
+const LABELS = { text: 'Text', shape: 'Shape', image: 'Image', ink: 'Drawing', figure: 'Shape' } as const;
 
 export interface MenuTarget {
     /** The item under the pointer, if any. */
@@ -192,7 +193,7 @@ export function PdfViewer(props: PdfViewerProps) {
                         label={LABELS[item.kind]}
                         selected={selectedIds.includes(item.id)}
                         minSize={MIN_BOX}
-                        keepAspect={item.kind !== 'shape'}
+                        keepAspect={item.kind === 'text' || item.kind === 'image'}
                         onChange={(box) => change(item, box)}
                         onSelect={(additive) => {
                             if (additive) props.onToggle(item.id);
@@ -242,6 +243,7 @@ export function PdfViewer(props: PdfViewerProps) {
                                 />
                             </svg>
                         )}
+                        {item.kind === 'figure' && <FigureBody item={item} />}
                         {item.kind === 'image' && (
                             <Image
                                 src={item.dataUrl}
@@ -325,5 +327,35 @@ function TextBody({
                 if (e.key === 'Escape') onEnd();
             }}
         />
+    );
+}
+
+const FIGURE_PAD = 8;
+
+/** The outline as drawn. The box is padded so a thick stroke or an arrowhead is not clipped. */
+function FigureBody({ item }: { item: FigureItem }) {
+    const { width: w, height: h } = item.box;
+    const [x1, y1, x2, y2] = item.flip ? [0, h, w, 0] : [0, 0, w, h];
+    const head = arrowHead(x1, y1, x2, y2, item.width);
+    return (
+        <svg
+            viewBox={`${-FIGURE_PAD} ${-FIGURE_PAD} ${w + FIGURE_PAD * 2} ${h + FIGURE_PAD * 2}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute overflow-visible"
+            style={{
+                left: `${(-FIGURE_PAD / w) * 100}%`,
+                top: `${(-FIGURE_PAD / h) * 100}%`,
+                width: `${((w + FIGURE_PAD * 2) / w) * 100}%`,
+                height: `${((h + FIGURE_PAD * 2) / h) * 100}%`,
+            }}
+        >
+            <g fill="none" stroke={item.color} strokeWidth={item.width} strokeLinecap="round" strokeLinejoin="round">
+                {item.figure === 'rect' && <rect x={0} y={0} width={w} height={h} />}
+                {item.figure === 'ellipse' && <ellipse cx={w / 2} cy={h / 2} rx={w / 2} ry={h / 2} />}
+                {(item.figure === 'line' || item.figure === 'arrow') && <line x1={x1} y1={y1} x2={x2} y2={y2} />}
+                {item.figure === 'arrow' && <polyline points={head.map((p) => p.join(',')).join(' ')} />}
+            </g>
+        </svg>
     );
 }

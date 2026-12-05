@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
 import type { useEditPdf } from '../hooks/use-edit-pdf';
-import { PEN_WIDTHS, STANDARD_FONTS, TEXT_COLORS, type TextItem } from '../types';
+import { FIGURES, PEN_WIDTHS, STANDARD_FONTS, TEXT_COLORS, type TextItem } from '../types';
 import { MAX_SIZE, MIN_SIZE, isCustom } from '../lib/text';
 import { canListSystemFonts } from '../hooks/use-edit-pdf';
 import { InfoDialog } from './info-dialog';
@@ -406,6 +406,41 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                         <p className="text-sm text-gray-600">
                             Hides on screen only. The text underneath stays in the file.
                         </p>
+                    )}
+                </section>
+            )}
+
+            {!editor.drawMode && only?.kind === 'figure' && (
+                <section className="space-y-2">
+                    <h3 className="text-sm font-medium text-gray-700">{FIGURES[only.figure].label}</h3>
+                    <Swatches
+                        value={only.color}
+                        label="Line"
+                        onPick={(color) => editor.updateItem(only.id, { color }, `color:${only.id}`)}
+                    />
+                    <div className="flex gap-1.5">
+                        {PEN_WIDTHS.map(({ label, value }) => (
+                            <Button
+                                key={label}
+                                type="button"
+                                size="sm"
+                                variant={only.width === value ? 'default' : 'outline'}
+                                aria-pressed={only.width === value}
+                                onClick={() => editor.updateItem(only.id, { width: value }, `width:${only.id}`)}
+                            >
+                                {label}
+                            </Button>
+                        ))}
+                    </div>
+                    {(only.figure === 'line' || only.figure === 'arrow') && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => editor.updateItem(only.id, { flip: !only.flip })}
+                        >
+                            Flip direction
+                        </Button>
                     )}
                 </section>
             )}

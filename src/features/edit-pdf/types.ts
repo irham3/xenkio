@@ -98,7 +98,18 @@ export interface InkItem extends ItemBase {
     h0: number;
 }
 
-export type EditItem = TextItem | ShapeItem | ImageItem | InkItem;
+/** An outlined rectangle or ellipse, or a line or arrow from the top-left to the bottom-right corner of its box. */
+export interface FigureItem extends ItemBase {
+    kind: 'figure';
+    figure: 'rect' | 'ellipse' | 'line' | 'arrow';
+    color: string;
+    /** Stroke width in points. */
+    width: number;
+    /** Draws a line or arrow from the bottom-left to the top-right corner instead. */
+    flip?: boolean;
+}
+
+export type EditItem = TextItem | ShapeItem | ImageItem | InkItem | FigureItem;
 
 export const PEN_WIDTHS = [
     { label: 'Thin', value: 1.5 },
@@ -111,6 +122,15 @@ export const SHAPE_PRESETS = {
     cover: { label: 'White box', fill: '#ffffff', multiply: false, width: 120, height: 24 },
     black: { label: 'Black box', fill: '#000000', multiply: false, width: 120, height: 24 },
 } as const;
+
+export const FIGURES = {
+    rect: { label: 'Rectangle', width: 120, height: 70 },
+    ellipse: { label: 'Ellipse', width: 120, height: 70 },
+    line: { label: 'Line', width: 120, height: 40 },
+    arrow: { label: 'Arrow', width: 120, height: 40 },
+} as const;
+
+export type FigureKind = keyof typeof FIGURES;
 
 export type ShapePreset = keyof typeof SHAPE_PRESETS;
 

@@ -522,6 +522,10 @@ html.dark .theme-fixed.bg-gray-800 {
 /* Theme switch: the new theme is revealed by a circle that theme.ts grows from the toggle.
    The header joins the page snapshot so it is revealed with everything else. */
 html.theme-switching .site-header { view-transition-name: none; }
+/* Colour transitions would start after the circle has passed and fade elements in late. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after { transition: none !important; }
 html.theme-switching::view-transition-old(root),
 html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.theme-switching::view-transition-new(root) { z-index: 2; }

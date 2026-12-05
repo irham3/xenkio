@@ -1,6 +1,6 @@
 // Decrypt-only support for messages made by earlier versions of this tool. These formats
 // carry no authentication tag and are never used to encrypt anymore.
-import CryptoJS from 'crypto-js';
+import type CryptoJSModule from 'crypto-js';
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { base64ToBytes, derivePbkdf2 } from './aes-gcm';
 import type { LegacyAlgorithm } from './legacy-algorithms';
@@ -8,19 +8,20 @@ import type { LegacyAlgorithm } from './legacy-algorithms';
 const ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 
+type CryptoJsCipherKey = 'AES' | 'TripleDES' | 'DES' | 'Rabbit' | 'RC4' | 'RC4Drop';
+
 // Key and IV sizes in bytes, as the old encryptor derived them.
-const CRYPTOJS_CIPHERS = {
-    AES: { cipher: CryptoJS.AES, key: 32, iv: 16 },
-    TripleDES: { cipher: CryptoJS.TripleDES, key: 24, iv: 8 },
-    DES: { cipher: CryptoJS.DES, key: 8, iv: 8 },
-    Rabbit: { cipher: CryptoJS.Rabbit, key: 32, iv: 8 },
-    RC4: { cipher: CryptoJS.RC4, key: 32, iv: 0 },
-    RC4Drop: { cipher: CryptoJS.RC4Drop, key: 32, iv: 0 },
+const CRYPTOJS_SPEC: Record<CryptoJsCipherKey, { key: number; iv: number }> = {
+    AES: { key: 32, iv: 16 },
+    TripleDES: { key: 24, iv: 8 },
+    DES: { key: 8, iv: 8 },
+    Rabbit: { key: 32, iv: 8 },
+    RC4: { key: 32, iv: 0 },
+    RC4Drop: { key: 32, iv: 0 },
 };
 
-const toWords = (bytes: Uint8Array) => CryptoJS.enc.Hex.parse(
-    Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(''),
-);
+const toWords = (CryptoJS: typeof CryptoJSModule, bytes: Uint8Array) =>
+    CryptoJS.enc.Hex.parse(Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(''));
 
 export const decryptLegacy = async (
     message: string,
@@ -39,15 +40,16 @@ export const decryptLegacy = async (
         return new TextDecoder().decode(cipher.decrypt(packed.slice(SALT_BYTES + 12)));
     }
 
-    const spec = CRYPTOJS_CIPHERS[algorithm];
+    const { default: CryptoJS } = await import('crypto-js');
+    const spec = CRYPTOJS_SPEC[algorithm];
     const derived = await derivePbkdf2(passphrase, salt, ITERATIONS, spec.key + spec.iv);
     const options = {
-        iv: spec.iv > 0 ? toWords(derived.slice(spec.key)) : undefined,
+        iv: spec.iv > 0 ? toWords(CryptoJS, derived.slice(spec.key)) : undefined,
         drop,
     };
-    const decrypted = spec.cipher.decrypt(
-        CryptoJS.lib.CipherParams.create({ ciphertext: toWords(packed.slice(SALT_BYTES)) }),
-        toWords(derived.slice(0, spec.key)),
+    const decrypted = CryptoJS[algorithm].decrypt(
+        CryptoJS.lib.CipherParams.create({ ciphertext: toWords(CryptoJS, packed.slice(SALT_BYTES)) }),
+        toWords(CryptoJS, derived.slice(0, spec.key)),
         options,
     );
     const text = decrypted.toString(CryptoJS.enc.Utf8);

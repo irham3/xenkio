@@ -2,6 +2,8 @@ import fontkit from '@pdf-lib/fontkit';
 import {
     PDFDocument,
     PDFHexString,
+    PDFName,
+    PDFString,
     StandardFonts,
     BlendMode,
     LineCapStyle,
@@ -13,7 +15,7 @@ import {
 } from 'pdf-lib';
 import { boxToPdf, pointToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
 import type { PDFPageProxy } from 'pdfjs-dist';
-import type { Crop, EditItem, FigureItem, FontFamily, InkItem, NoteItem, PageRef, TextItem } from '../types';
+import type { Crop, EditItem, FigureItem, FontFamily, InkItem, LinkItem, NoteItem, PageRef, TextItem } from '../types';
 import { arrowHead } from './figure';
 import { withoutCoveredItems } from './redact';
 import { fillForm, type FormValue } from './forms';
@@ -159,6 +161,33 @@ function drawNote(doc: PDFDocument, page: PDFPage, info: PageInfo, item: NoteIte
         F: 4,
     });
     page.node.addAnnot(doc.context.register(note));
+}
+
+/** A clickable area. Nothing is drawn: the area is what readers make clickable. */
+function addLink(doc: PDFDocument, page: PDFPage, info: PageInfo, item: LinkItem, target: PDFPage | undefined) {
+    const corners = [
+        pointToPdf(info, item.box.x, item.box.y),
+        pointToPdf(info, item.box.x + item.box.width, item.box.y + item.box.height),
+    ];
+    const rect = [
+        Math.min(...corners.map((c) => c.x)),
+        Math.min(...corners.map((c) => c.y)),
+        Math.max(...corners.map((c) => c.x)),
+        Math.max(...corners.map((c) => c.y)),
+    ];
+    const action =
+        item.target.type === 'url'
+            ? doc.context.obj({ Type: 'Action', S: 'URI', URI: PDFString.of(item.target.url) })
+            : target && doc.context.obj([target.ref, PDFName.of('Fit')]);
+    if (!action) return;
+    const link = doc.context.obj({
+        Type: 'Annot',
+        Subtype: 'Link',
+        Rect: rect,
+        Border: [0, 0, 0],
+        ...(item.target.type === 'url' ? { A: action } : { Dest: action }),
+    });
+    page.node.addAnnot(doc.context.register(link));
 }
 
 function drawFigure(page: PDFPage, info: PageInfo, item: FigureItem) {
@@ -373,6 +402,14 @@ export async function exportEdited(
             drawInk(page, info, item);
         } else if (item.kind === 'figure') {
             drawFigure(page, info, item);
+        } else if (item.kind === 'link') {
+            addLink(
+                output,
+                page,
+                info,
+                item,
+                item.target.type === 'page' ? pageOf.get(item.target.key)?.page : undefined,
+            );
         } else if (item.kind === 'note') {
             drawNote(output, page, info, item);
         } else {

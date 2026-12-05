@@ -127,12 +127,18 @@ export interface NoteItem extends ItemBase {
     text: string;
 }
 
+/** A clickable area: it opens a web address, an email, or another page of the document. */
+export interface LinkItem extends ItemBase {
+    kind: 'link';
+    target: { type: 'url'; url: string } | { type: 'page'; key: number };
+}
+
 export const NOTE_SIZE = 22;
 
 /** Which kind of mark a click on a line of text adds. */
 export type MarkupKind = 'highlight' | 'underline' | 'strikeout';
 
-export type EditItem = TextItem | ShapeItem | ImageItem | InkItem | FigureItem | NoteItem;
+export type EditItem = TextItem | ShapeItem | ImageItem | InkItem | FigureItem | NoteItem | LinkItem;
 
 export const PEN_WIDTHS = [
     { label: 'Thin', value: 1.5 },

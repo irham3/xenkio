@@ -12,7 +12,8 @@ import {
     type PageInfo,
     type PlacedBox,
 } from '@/features/sign-pdf/placement';
-import { imageFileToSignature } from '@/features/sign-pdf/lib/signature-image';
+import { imageFileToSignature, type SignatureImage } from '@/features/sign-pdf/lib/signature-image';
+import { processPdfSecurity } from '@/features/protect-unlock-pdf/lib/pdf-security';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import {
     PEN_WIDTHS,
@@ -76,6 +77,18 @@ interface SystemFont {
 const MAX_FONT_BYTES = 15 * 1024 * 1024;
 const FONT_FILE = /\.(ttf|otf|woff2?)$/i;
 
+/** The saved file with a password to open it. Everything else stays allowed. */
+async function protectBytes(bytes: Uint8Array, password: string) {
+    const file = new File([new Uint8Array(bytes)], 'edited.pdf', { type: 'application/pdf' });
+    const blob = await processPdfSecurity(file, {
+        action: 'protect',
+        password,
+        ownerPassword: '',
+        permissions: { printing: true, modifying: true, copying: true, annotating: true },
+    });
+    return new Uint8Array(await blob.arrayBuffer());
+}
+
 /** Tells the user what went wrong and gives back the null a failed step returns. */
 const fail = (message: string): null => {
     toast.error(message);
@@ -110,6 +123,7 @@ export function useEditPdf() {
     const [markup, setMarkup] = useState<MarkupKind | null>(null);
     const [cropMode, setCropMode] = useState(false);
     const [stamps, setStamps] = useState<Stamps>(NO_STAMPS);
+    const [password, setPassword] = useState('');
     const [penColor, setPenColor] = useState('#000000');
     const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS[1].value);
     const [customFonts, setCustomFonts] = useState<CustomFont[]>([]);
@@ -193,6 +207,7 @@ export function useEditPdf() {
         setMarkup(null);
         setCropMode(false);
         setStamps(NO_STAMPS);
+        setPassword('');
         resetForms();
         resetFind();
         setHistory(createHistory(EMPTY));
@@ -375,6 +390,34 @@ export function useEditPdf() {
             ),
         }));
     }, [doc.crops, pageKey, refs, pages, edit]);
+
+    /** A signature the user made in the dialog, placed like a picture. */
+    const addSignature = useCallback(
+        (image: SignatureImage) => {
+            if (!pdf) return;
+            const aspect = image.imageWidth / image.imageHeight;
+            add({
+                id: uuidv4(),
+                kind: 'image',
+                pageIndex: pageKey,
+                ...image,
+                box: centre({ width: IMAGE_WIDTH, height: IMAGE_WIDTH / aspect }),
+            });
+        },
+        [pdf, pageKey, add, centre],
+    );
+
+    /** A clickable area, ready for an address. */
+    const addLink = useCallback(() => {
+        if (!pdf) return;
+        add({
+            id: uuidv4(),
+            kind: 'link',
+            pageIndex: pageKey,
+            target: { type: 'url', url: '' },
+            box: centre({ width: 120, height: 24 }),
+        });
+    }, [pdf, pageKey, add, centre]);
 
     const addImage = useCallback(
         async (file: File) => {
@@ -743,26 +786,37 @@ export function useEditPdf() {
             toast.warning('Some form text has characters a PDF form cannot hold. Those fields stay as they were.');
         setIsSaving(true);
         try {
-            downloadPdf(
-                await exportEdited(
-                    sources,
-                    [...items, ...stampItems(refs, pages, stamps)],
-                    refs,
-                    rotations,
-                    Object.fromEntries(customFonts.map((font) => [font.id, font.data])),
-                    eraseOriginal,
-                    forms.values,
-                    doc.crops,
-                ),
-                `edited_${pdf.file.name}`,
+            const bytes = await exportEdited(
+                sources,
+                [...items, ...stampItems(refs, pages, stamps)],
+                refs,
+                rotations,
+                Object.fromEntries(customFonts.map((font) => [font.id, font.data])),
+                eraseOriginal,
+                forms.values,
+                doc.crops,
             );
+            downloadPdf(password ? await protectBytes(bytes, password) : bytes, `edited_${pdf.file.name}`);
         } catch (cause) {
             console.error(cause);
-            toast.error('Failed to save the PDF.');
+            toast.error(password && cause instanceof Error ? cause.message : 'Failed to save the PDF.');
         } finally {
             setIsSaving(false);
         }
-    }, [pdf, sources, items, refs, pages, rotations, customFonts, eraseOriginal, forms.values, doc.crops, stamps]);
+    }, [
+        pdf,
+        sources,
+        items,
+        refs,
+        pages,
+        rotations,
+        customFonts,
+        eraseOriginal,
+        forms.values,
+        doc.crops,
+        stamps,
+        password,
+    ]);
 
     // ---- fonts ----
     /** Registers font bytes with the browser, so they can be measured and shown, and keeps them for saving. */
@@ -898,6 +952,10 @@ export function useEditPdf() {
         addShape,
         addFigure,
         addNote,
+        addSignature,
+        addLink,
+        password,
+        setPassword,
         addRedaction,
         redactMatches,
         crop: doc.crops[pageKey],

@@ -15,6 +15,8 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
 import type { useEditPdf } from '../hooks/use-edit-pdf';
+import { cleanUrl } from '../lib/links';
+import type { LinkItem } from '../types';
 import { FIGURES, PEN_WIDTHS, STANDARD_FONTS, TEXT_COLORS, type TextItem } from '../types';
 import { MAX_SIZE, MIN_SIZE, isCustom } from '../lib/text';
 import { canListSystemFonts } from '../hooks/use-edit-pdf';
@@ -451,6 +453,8 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                 </section>
             )}
 
+            {!editor.drawMode && only?.kind === 'link' && <LinkProps key={only.id} item={only} editor={editor} />}
+
             {!editor.drawMode && only?.kind === 'note' && (
                 <section className="space-y-2">
                     <h3 className="text-sm font-medium text-gray-700">Comment</h3>
@@ -534,5 +538,73 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                 </p>
             )}
         </div>
+    );
+}
+
+/** Where a link goes: a web or email address, or one of the pages of this document. */
+function LinkProps({ item, editor }: { item: LinkItem; editor: Editor }) {
+    const { target } = item;
+    const [draft, setDraft] = useState(target.type === 'url' ? target.url : '');
+    const bad = target.type === 'url' && draft.trim() !== '' && cleanUrl(draft) === null;
+    const position = target.type === 'page' ? editor.refs.findIndex((ref) => ref.key === target.key) : -1;
+    const set = (next: LinkItem['target']) => editor.updateItem(item.id, { target: next }, `link:${item.id}`);
+    return (
+        <section className="space-y-2">
+            <h3 className="text-sm font-medium text-gray-700">Link</h3>
+            <div className="grid grid-cols-2 gap-1.5">
+                <Button
+                    type="button"
+                    size="sm"
+                    variant={target.type === 'url' ? 'default' : 'outline'}
+                    onClick={() => set({ type: 'url', url: cleanUrl(draft) ?? '' })}
+                >
+                    Web address
+                </Button>
+                <Button
+                    type="button"
+                    size="sm"
+                    variant={target.type === 'page' ? 'default' : 'outline'}
+                    onClick={() => set({ type: 'page', key: editor.pageKey })}
+                >
+                    A page
+                </Button>
+            </div>
+            {target.type === 'url' ? (
+                <>
+                    <input
+                        aria-label="Web or email address"
+                        aria-invalid={bad}
+                        placeholder="example.com or name@example.com"
+                        value={draft}
+                        className="h-10 w-full rounded-full border border-gray-300 bg-white px-4 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                        onChange={(e) => {
+                            setDraft(e.target.value);
+                            set({ type: 'url', url: cleanUrl(e.target.value) ?? '' });
+                        }}
+                    />
+                    {bad && <p className="text-sm text-error-600">Only web and email addresses can be linked.</p>}
+                </>
+            ) : (
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                    Go to page
+                    <input
+                        type="number"
+                        min={1}
+                        max={editor.refs.length}
+                        aria-label="Page to go to"
+                        value={position + 1 || ''}
+                        className="h-10 w-20 rounded-full border border-gray-300 bg-white px-3 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                        onChange={(e) => {
+                            const ref = editor.refs[Math.round(Number(e.target.value)) - 1];
+                            if (ref) set({ type: 'page', key: ref.key });
+                        }}
+                    />
+                    <span>of {editor.refs.length}</span>
+                </label>
+            )}
+            <p className="text-sm text-gray-600">
+                The area is clickable in the saved file. It is not drawn on the page.
+            </p>
+        </section>
     );
 }

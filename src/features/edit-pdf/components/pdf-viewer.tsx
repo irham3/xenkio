@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
-import { ChatCircleText } from '@phosphor-icons/react/dist/ssr';
+import { ChatCircleText, LinkSimple } from '@phosphor-icons/react/dist/ssr';
 import {
     BoxOverlay,
     PageCanvas,
@@ -20,7 +20,15 @@ import type { FindMatch } from '../lib/search';
 import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, decorationOf, fontStack } from '../lib/text';
 
 const MIN_BOX = { width: 8, height: 8 };
-const LABELS = { text: 'Text', shape: 'Shape', image: 'Image', ink: 'Drawing', figure: 'Shape', note: 'Note' } as const;
+const LABELS = {
+    text: 'Text',
+    shape: 'Shape',
+    image: 'Image',
+    ink: 'Drawing',
+    figure: 'Shape',
+    note: 'Note',
+    link: 'Link',
+} as const;
 
 export interface MenuTarget {
     /** The item under the pointer, if any. */
@@ -271,6 +279,11 @@ export function PdfViewer(props: PdfViewerProps) {
                             </svg>
                         )}
                         {item.kind === 'figure' && <FigureBody item={item} />}
+                        {item.kind === 'link' && (
+                            <div className="pointer-events-none flex h-full w-full items-center justify-center rounded-sm border border-dashed border-primary bg-primary/10 text-primary">
+                                <LinkSimple className="size-4" weight="bold" />
+                            </div>
+                        )}
                         {item.kind === 'note' && (
                             <div className="pointer-events-none flex h-full w-full items-center justify-center rounded-sm border border-amber-700 bg-amber-300 text-amber-900">
                                 <ChatCircleText className="size-4/5" weight="fill" />

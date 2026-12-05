@@ -1,0 +1,37 @@
+const SHORTCUTS: [string, string][] = [
+    ['Ctrl/Cmd + Z, Shift + Z', 'Undo, redo'],
+    ['Ctrl/Cmd + C, X, V', 'Copy, cut, paste (a picture on the clipboard works too)'],
+    ['Ctrl/Cmd + D', 'Duplicate'],
+    ['Ctrl/Cmd + A', 'Select everything on the page'],
+    ['Shift-click or drag a box', 'Select several'],
+    ['Delete', 'Remove the selection'],
+    ['Arrow keys', 'Nudge (hold Shift for bigger steps)'],
+    ['Double-click text, or Enter', 'Edit it in place'],
+    ['Double-click the page', 'Add text there'],
+    ['Right-click', 'More actions'],
+    ['PageUp, PageDown, Home, End', 'Change page'],
+    ['Ctrl/Cmd + + , - , 0', 'Zoom'],
+];
+
+export function Help() {
+    return (
+        <>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+                {SHORTCUTS.map(([keys, what]) => (
+                    <div key={keys} className="contents">
+                        <dt className="font-mono text-xs text-gray-600">{keys}</dt>
+                        <dd>{what}</dd>
+                    </div>
+                ))}
+            </dl>
+            <p>
+                <strong className="font-medium text-ink">Changing existing text</strong> draws your new line over the
+                old one. The old text stays in the file and can still be found by search.
+            </p>
+            <p>
+                <strong className="font-medium text-ink">Boxes</strong> hide what is under them on screen only. Do not
+                use them to remove private details.
+            </p>
+        </>
+    );
+}

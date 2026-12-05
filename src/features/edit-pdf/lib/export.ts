@@ -10,8 +10,8 @@ import {
     type PDFPage,
 } from 'pdf-lib';
 import { boxToPdf, pointToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
-import type { EditItem, FontFamily, InkItem, TextItem } from '../types';
-import { rotatedInfo } from './rotate';
+import type { EditItem, FontFamily, InkItem, PageRef, TextItem } from '../types';
+import { pageInfoOf, rotatedInfo } from './rotate';
 import { BASELINE, LINE_HEIGHT, renderTextImage } from './text';
 
 function color(hex: string) {
@@ -99,17 +99,39 @@ function drawInk(page: PDFPage, info: PageInfo, item: InkItem) {
 }
 
 /**
- * Draws every edit onto its original page, then drops and reorders pages in place so
- * form fields and the rest of the file survive. `order` lists the original page indexes to keep.
+ * Draws every edit onto its page, then builds the page list in order. Pages of the open file are
+ * reused in place so form fields survive; blank pages, repeats and pages of other files are added.
  */
 export async function exportEdited(
-    pdf: LoadedPdf,
+    sources: LoadedPdf[],
     items: EditItem[],
-    order: number[],
+    refs: PageRef[],
     rotations: Record<number, number>,
 ): Promise<Uint8Array> {
-    const output = await PDFDocument.load(await pdf.file.arrayBuffer());
-    const pages = output.getPages();
+    const output = await PDFDocument.load(await sources[0].file.arrayBuffer());
+    const original = output.getPages();
+    const loaded = new Map<number, Promise<PDFDocument>>();
+    const sourceDoc = (source: number) => {
+        const doc = loaded.get(source) ?? sources[source].file.arrayBuffer().then((bytes) => PDFDocument.load(bytes));
+        loaded.set(source, doc);
+        return doc;
+    };
+
+    const used = new Set<number>();
+    const pages: PDFPage[] = [];
+    for (const ref of refs) {
+        if (ref.blank) {
+            pages.push(output.addPage([ref.blank.width, ref.blank.height]));
+        } else if (ref.source === 0 && !used.has(ref.index)) {
+            used.add(ref.index);
+            pages.push(original[ref.index]);
+        } else {
+            const [copy] = await output.copyPages(await sourceDoc(ref.source), [ref.index]);
+            pages.push(copy);
+        }
+    }
+    const pageOf = new Map(refs.map((ref, i) => [ref.key, { page: pages[i], ref }]));
+
     const fonts = new Map<StandardFonts, Promise<PDFFont>>();
     const fontFor = (item: TextItem) => {
         const name = standardFont(item);
@@ -124,18 +146,20 @@ export async function exportEdited(
         return image;
     };
 
-    const infoOf = (index: number) => rotatedInfo(pdf.pages[index], rotations[index] ?? 0);
-    const kept = items.filter((item) => order.includes(item.pageIndex));
+    const infoOf = (key: number) => rotatedInfo(pageInfoOf(sources, pageOf.get(key)!.ref), rotations[key] ?? 0);
+    const kept = items.filter((item) => pageOf.has(item.pageIndex));
 
     // Covers go first so they never hide anything added on top of them.
     for (const item of kept) {
         if (item.kind !== 'text' || !item.cover) continue;
         const { rotate, ...rect } = boxToPdf(infoOf(item.pageIndex), { ...item.cover, rotation: 0 });
-        pages[item.pageIndex].drawRectangle({ ...rect, rotate: degrees(rotate), color: color(item.cover.fill) });
+        pageOf
+            .get(item.pageIndex)!
+            .page.drawRectangle({ ...rect, rotate: degrees(rotate), color: color(item.cover.fill) });
     }
 
     for (const item of kept) {
-        const page = pages[item.pageIndex];
+        const page = pageOf.get(item.pageIndex)!.page;
         const info = infoOf(item.pageIndex);
 
         if (item.kind === 'text') {
@@ -162,14 +186,16 @@ export async function exportEdited(
         }
     }
 
-    for (const [index, extra] of Object.entries(rotations)) {
-        const page = pages[Number(index)];
-        if (extra && page) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
+    for (const { key } of refs) {
+        const extra = rotations[key] ?? 0;
+        const page = pageOf.get(key)!.page;
+        if (extra) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
     }
 
-    if (order.length !== pages.length || order.some((source, i) => source !== i)) {
-        for (let i = pages.length - 1; i >= 0; i--) output.removePage(i);
-        for (const source of order) output.addPage(pages[source]);
+    const untouched = pages.length === original.length && pages.every((page, i) => page === original[i]);
+    if (!untouched) {
+        for (let i = output.getPageCount() - 1; i >= 0; i--) output.removePage(i);
+        for (const page of pages) output.addPage(page);
     }
     return output.save();
 }

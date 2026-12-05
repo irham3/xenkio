@@ -4,7 +4,7 @@ import EditPdfClient from './client';
 export const metadata: Metadata = {
     title: 'Edit PDF | Free Online PDF Editor',
     description:
-        'Add text, images, highlights and freehand drawing to a PDF, change its text, and rotate, reorder or delete pages. Runs in your browser, nothing is uploaded.',
+        'Edit a PDF in your browser: change or add text, images, highlights and drawings, then add, remove, rotate, reorder or merge pages. Nothing is uploaded.',
     keywords: [
         'edit pdf',
         'pdf editor',
@@ -33,6 +33,10 @@ export default function EditPdfPage() {
             'Rotate pages',
             'Reorder pages',
             'Delete pages',
+            'Add blank pages',
+            'Insert pages from another PDF',
+            'Undo and redo',
+            'Full screen editing',
         ],
     };
 

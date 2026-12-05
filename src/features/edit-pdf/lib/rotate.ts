@@ -1,5 +1,5 @@
 import type { PageInfo, PlacedBox } from '@/features/sign-pdf/placement';
-import type { EditItem } from '../types';
+import type { EditItem, PageRef } from '../types';
 
 /**
  * Turning a page a quarter turn clockwise moves view-space point (x, y) to (height - y, x).
@@ -53,4 +53,12 @@ export function rotateItem(item: EditItem, pageHeight: number): EditItem {
         box,
         cover: { ...item.cover, x: centreX - height / 2, y: centreY - width / 2, width: height, height: width },
     };
+}
+
+/** The info of a page as displayed, for placing edits on it. */
+export function pageInfoOf(sources: { pages: PageInfo[] }[], ref: PageRef): PageInfo {
+    if (ref.blank) {
+        return { ...ref.blank, transform: [1, 0, 0, -1, 0, ref.blank.height] };
+    }
+    return sources[ref.source].pages[ref.index];
 }

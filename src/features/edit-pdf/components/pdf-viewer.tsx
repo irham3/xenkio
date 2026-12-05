@@ -1,40 +1,55 @@
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
 import {
     BoxOverlay,
-    PageStage,
+    PageCanvas,
     keepOnPage,
     type LoadedPdf,
     type PageInfo,
     type PlacedBox,
 } from '@/features/sign-pdf/placement';
-import type { EditItem, TextItem, TextRun } from '../types';
+import type { EditItem, PageRef, TextItem, TextRun } from '../types';
 import { runArea } from '../lib/runs';
 import { DrawLayer } from './draw-layer';
 import { FONT_STACKS, LINE_HEIGHT, MAX_SIZE, MIN_SIZE } from '../lib/text';
 
 const MIN_BOX = { width: 8, height: 8 };
+const LABELS = { text: 'Text', shape: 'Shape', image: 'Image', ink: 'Drawing' } as const;
+
+export interface MenuTarget {
+    /** The item under the pointer, if any. */
+    id: string | null;
+    clientX: number;
+    clientY: number;
+    /** The spot on the page, in points. */
+    x: number;
+    y: number;
+}
 
 interface PdfViewerProps {
-    pdf: LoadedPdf;
-    pageIndex: number;
+    source: LoadedPdf;
+    pageRef: PageRef;
     /** The page as displayed, with any turn applied. */
     page: PageInfo;
-    /** Extra clockwise degrees on this page. */
     rotation: number;
-    order: number[];
+    zoom: number;
     items: EditItem[];
-    selectedId: string | null;
-    /** Lines already on this page; shown as buttons while text mode is on. */
+    selectedIds: string[];
+    editingId: string | null;
     runs?: TextRun[];
     textMode: boolean;
-    /** Present while the pen is on. */
     pen?: { color: string; width: number; onStroke: (stroke: [number, number][]) => void };
     onEditRun: (run: TextRun) => void;
-    onPageChange: (index: number) => void;
-    onUpdate: (id: string, patch: Partial<EditItem>) => void;
-    onUpdateText: (item: TextItem, patch: Partial<Pick<TextItem, 'size'>>) => void;
-    onRemove: (id: string) => void;
-    onSelect: (id: string | null) => void;
+    onSelect: (ids: string[], additive?: boolean) => void;
+    onToggle: (id: string) => void;
+    onMove: (ids: string[], dx: number, dy: number) => void;
+    onResize: (id: string, box: PlacedBox) => void;
+    onUpdateText: (item: TextItem, patch: Partial<TextItem>) => void;
+    onRemove: (ids: string[]) => void;
+    onEdit: (id: string) => void;
+    onEndEdit: () => void;
+    onAddTextAt: (point: { x: number; y: number }) => void;
+    onMenu: (target: MenuTarget) => void;
 }
 
 const areaStyle = (page: PageInfo, a: { x: number; y: number; width: number; height: number }) => ({
@@ -44,51 +59,106 @@ const areaStyle = (page: PageInfo, a: { x: number; y: number; width: number; hei
     height: `${(a.height / page.height) * 100}%`,
 });
 
-const LABELS = { text: 'Text', shape: 'Shape', image: 'Image', ink: 'Drawing' } as const;
+interface Marquee {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+    additive: boolean;
+}
 
-export function PdfViewer({
-    pdf,
-    pageIndex,
-    page,
-    rotation,
-    order,
-    items,
-    selectedId,
-    runs,
-    textMode,
-    pen,
-    onEditRun,
-    onPageChange,
-    onUpdate,
-    onUpdateText,
-    onRemove,
-    onSelect,
-}: PdfViewerProps) {
-    const onPage = items.filter((item) => item.pageIndex === pageIndex);
+export function PdfViewer(props: PdfViewerProps) {
+    const { source, pageRef, page, rotation, zoom, items, selectedIds, editingId, runs, textMode, pen } = props;
+    const layer = useRef<HTMLDivElement>(null);
+    const [marquee, setMarquee] = useState<Marquee | null>(null);
+    const onPage = items.filter((item) => item.pageIndex === pageRef.key);
 
-    /** Dragging moves a box; resizing a text box changes its font size instead of stretching it. */
-    const change = (item: EditItem, box: PlacedBox) => {
-        const resized = box.width !== item.box.width || box.height !== item.box.height;
-        if (item.kind !== 'text' || !resized) return onUpdate(item.id, { box: keepOnPage(page, box) });
-        const lines = item.text.split('\n').length;
-        onUpdateText(item, { size: Math.min(MAX_SIZE, Math.max(MIN_SIZE, box.height / (lines * LINE_HEIGHT))) });
+    const pointOf = (e: { clientX: number; clientY: number }) => {
+        const rect = layer.current!.getBoundingClientRect();
+        return {
+            x: ((e.clientX - rect.left) / rect.width) * page.width,
+            y: ((e.clientY - rect.top) / rect.height) * page.height,
+        };
     };
 
+    /** Dragging moves every selected box; resizing a text box changes its font size instead of stretching it. */
+    const change = (item: EditItem, box: PlacedBox) => {
+        const resized = box.width !== item.box.width || box.height !== item.box.height;
+        if (!resized) {
+            const group = selectedIds.includes(item.id) ? selectedIds : [item.id];
+            return props.onMove(group, box.x - item.box.x, box.y - item.box.y);
+        }
+        if (item.kind !== 'text') return props.onResize(item.id, keepOnPage(page, box));
+        const lines = item.text.split('\n').length;
+        props.onUpdateText(item, { size: Math.min(MAX_SIZE, Math.max(MIN_SIZE, box.height / (lines * LINE_HEIGHT))) });
+    };
+
+    const down = (e: PointerEvent<HTMLDivElement>) => {
+        if (e.target !== e.currentTarget || e.button !== 0 || pen) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const { x, y } = pointOf(e);
+        const additive = e.shiftKey || e.metaKey || e.ctrlKey;
+        if (!additive) props.onSelect([]);
+        setMarquee({ x0: x, y0: y, x1: x, y1: y, additive });
+    };
+    const drag = (e: PointerEvent) => {
+        if (marquee) setMarquee({ ...marquee, ...{ x1: pointOf(e).x, y1: pointOf(e).y } });
+    };
+    const up = () => {
+        if (!marquee) return;
+        const left = Math.min(marquee.x0, marquee.x1);
+        const right = Math.max(marquee.x0, marquee.x1);
+        const top = Math.min(marquee.y0, marquee.y1);
+        const bottom = Math.max(marquee.y0, marquee.y1);
+        const hit = onPage.filter(
+            ({ box }) => box.x < right && box.x + box.width > left && box.y < bottom && box.y + box.height > top,
+        );
+        props.onSelect(
+            hit.map((item) => item.id),
+            marquee.additive,
+        );
+        setMarquee(null);
+    };
+
+    // Keyboard focus follows the page, so shortcuts work right after a click on empty space.
+    useEffect(() => {
+        layer.current?.focus({ preventScroll: true });
+    }, [pageRef.key]);
+
     return (
-        <PageStage
-            pdf={pdf}
-            pageIndex={pageIndex}
-            order={order}
-            pageInfo={page}
-            rotation={rotation}
-            onPageChange={onPageChange}
-            onDeselect={() => onSelect(null)}
+        <div
+            data-page-stage
+            className="relative mx-auto bg-white shadow-medium"
+            style={{
+                width: `${zoom * 100}%`,
+                maxWidth: page.width * 1.5 * zoom,
+                aspectRatio: `${page.width} / ${page.height}`,
+            }}
         >
+            {!pageRef.blank && (
+                <PageCanvas
+                    key={pageRef.key}
+                    doc={source.doc}
+                    pageIndex={pageRef.index}
+                    rotation={rotation}
+                    className="absolute inset-0"
+                />
+            )}
             {/* Containing block for cqw units: text scales with the page at any zoom. */}
             <div
-                className="absolute inset-0 [container-type:inline-size]"
-                onPointerDown={(e) => {
-                    if (e.target === e.currentTarget) onSelect(null);
+                ref={layer}
+                tabIndex={-1}
+                className="absolute inset-0 outline-none [container-type:inline-size]"
+                onPointerDown={down}
+                onPointerMove={drag}
+                onPointerUp={up}
+                onPointerCancel={() => setMarquee(null)}
+                onDoubleClick={(e) => {
+                    if (e.target === e.currentTarget && !pen) props.onAddTextAt(pointOf(e));
+                }}
+                onContextMenu={(e) => {
+                    e.preventDefault();
+                    props.onMenu({ id: null, clientX: e.clientX, clientY: e.clientY, ...pointOf(e) });
                 }}
             >
                 {onPage.map((item) =>
@@ -97,13 +167,7 @@ export function PdfViewer({
                             key={`cover-${item.id}`}
                             aria-hidden="true"
                             className="pointer-events-none absolute"
-                            style={{
-                                left: `${(item.cover.x / page.width) * 100}%`,
-                                top: `${(item.cover.y / page.height) * 100}%`,
-                                width: `${(item.cover.width / page.width) * 100}%`,
-                                height: `${(item.cover.height / page.height) * 100}%`,
-                                backgroundColor: item.cover.fill,
-                            }}
+                            style={{ ...areaStyle(page, item.cover), backgroundColor: item.cover.fill }}
                         />
                     ) : null,
                 )}
@@ -116,10 +180,8 @@ export function PdfViewer({
                                 type="button"
                                 aria-label={`Edit text: ${run.text}`}
                                 className="absolute cursor-text rounded-sm outline-1 outline-primary/40 hover:bg-primary/10 hover:outline focus-visible:outline-2"
-                                style={{
-                                    ...areaStyle(page, runArea(run)),
-                                }}
-                                onClick={() => onEditRun(run)}
+                                style={areaStyle(page, runArea(run))}
+                                onClick={() => props.onEditRun(run)}
                             />
                         ))}
                 {onPage.map((item) => (
@@ -128,28 +190,31 @@ export function PdfViewer({
                         page={page}
                         box={item.box}
                         label={LABELS[item.kind]}
-                        selected={selectedId === item.id}
+                        selected={selectedIds.includes(item.id)}
                         minSize={MIN_BOX}
                         keepAspect={item.kind !== 'shape'}
                         onChange={(box) => change(item, box)}
-                        onSelect={() => onSelect(item.id)}
-                        onDeselect={() => onSelect(null)}
-                        onRemove={() => onRemove(item.id)}
+                        onSelect={(additive) => {
+                            if (additive) props.onToggle(item.id);
+                            else if (!selectedIds.includes(item.id)) props.onSelect([item.id]);
+                        }}
+                        onDeselect={() => props.onSelect([])}
+                        onRemove={() => props.onRemove(selectedIds.includes(item.id) ? selectedIds : [item.id])}
+                        onActivate={item.kind === 'text' ? () => props.onEdit(item.id) : undefined}
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            props.onMenu({ id: item.id, clientX: e.clientX, clientY: e.clientY, ...pointOf(e) });
+                        }}
                     >
                         {item.kind === 'text' && (
-                            <div
-                                className="pointer-events-none h-full w-full whitespace-pre"
-                                style={{
-                                    color: item.color,
-                                    fontFamily: FONT_STACKS[item.family],
-                                    fontWeight: item.bold ? 700 : 400,
-                                    fontStyle: item.italic ? 'italic' : 'normal',
-                                    fontSize: `${(item.size / page.width) * 100}cqw`,
-                                    lineHeight: LINE_HEIGHT,
-                                }}
-                            >
-                                {item.text}
-                            </div>
+                            <TextBody
+                                item={item}
+                                page={page}
+                                editing={editingId === item.id}
+                                onChange={(text) => props.onUpdateText(item, { text })}
+                                onEnd={props.onEndEdit}
+                            />
                         )}
                         {item.kind === 'shape' && (
                             <div
@@ -190,8 +255,74 @@ export function PdfViewer({
                         )}
                     </BoxOverlay>
                 ))}
+                {marquee && (
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute border border-primary bg-primary/10"
+                        style={areaStyle(page, {
+                            x: Math.min(marquee.x0, marquee.x1),
+                            y: Math.min(marquee.y0, marquee.y1),
+                            width: Math.abs(marquee.x1 - marquee.x0),
+                            height: Math.abs(marquee.y1 - marquee.y0),
+                        })}
+                    />
+                )}
                 {pen && <DrawLayer page={page} {...pen} />}
             </div>
-        </PageStage>
+        </div>
+    );
+}
+
+/** The text as drawn, or a field to type in while it is being edited. */
+function TextBody({
+    item,
+    page,
+    editing,
+    onChange,
+    onEnd,
+}: {
+    item: TextItem;
+    page: PageInfo;
+    editing: boolean;
+    onChange: (text: string) => void;
+    onEnd: () => void;
+}) {
+    const style = {
+        color: item.color,
+        fontFamily: FONT_STACKS[item.family],
+        fontWeight: item.bold ? 700 : 400,
+        fontStyle: item.italic ? 'italic' : 'normal',
+        fontSize: `${(item.size / page.width) * 100}cqw`,
+        lineHeight: LINE_HEIGHT,
+    } as const;
+
+    if (!editing) {
+        return (
+            <div className="pointer-events-none h-full w-full whitespace-pre" style={style}>
+                {item.text}
+            </div>
+        );
+    }
+    return (
+        <textarea
+            data-inline-text
+            autoFocus
+            wrap="off"
+            aria-label="Text"
+            value={item.text}
+            className="m-0 block h-full w-full cursor-text resize-none overflow-hidden whitespace-pre border-0 bg-transparent p-0 outline-none"
+            style={style}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={onEnd}
+            onPointerDown={(e) => e.stopPropagation()}
+            onDoubleClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+                const mod = e.metaKey || e.ctrlKey;
+                // Undo and redo belong to the document, not the field, so they bubble up.
+                if (!(mod && ['z', 'y'].includes(e.key.toLowerCase()))) e.stopPropagation();
+                if (e.key === 'Escape') onEnd();
+            }}
+        />
     );
 }

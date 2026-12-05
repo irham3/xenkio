@@ -21,6 +21,8 @@ import {
     type FontFamily,
     type PageRef,
     type ShapePreset,
+    type FigureKind,
+    FIGURES,
     type TextItem,
     type TextRun,
 } from '../types';
@@ -237,6 +239,23 @@ export function useEditPdf() {
             if (!pdf) return;
             const { fill, multiply, width, height } = SHAPE_PRESETS[preset];
             add({ id: uuidv4(), kind: 'shape', pageIndex: pageKey, fill, multiply, box: centre({ width, height }) });
+        },
+        [pdf, pageKey, add, centre],
+    );
+
+    const addFigure = useCallback(
+        (figure: FigureKind) => {
+            if (!pdf) return;
+            const { width, height } = FIGURES[figure];
+            add({
+                id: uuidv4(),
+                kind: 'figure',
+                pageIndex: pageKey,
+                figure,
+                color: '#dc2626',
+                width: 3,
+                box: centre({ width, height }),
+            });
         },
         [pdf, pageKey, add, centre],
     );
@@ -745,6 +764,7 @@ export function useEditPdf() {
         reset,
         addText,
         addShape,
+        addFigure,
         addImage,
         addInk,
         updateItem,

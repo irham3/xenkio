@@ -12,7 +12,8 @@ import {
 } from 'pdf-lib';
 import { boxToPdf, pointToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
 import type { PDFPageProxy } from 'pdfjs-dist';
-import type { EditItem, FontFamily, InkItem, PageRef, TextItem } from '../types';
+import type { EditItem, FigureItem, FontFamily, InkItem, PageRef, TextItem } from '../types';
+import { arrowHead } from './figure';
 import { pageInfoOf, rotatedInfo } from './rotate';
 import { BASELINE, LINE_HEIGHT, isCustom, renderTextImage } from './text';
 
@@ -116,6 +117,44 @@ function drawInk(page: PDFPage, info: PageInfo, item: InkItem) {
             color: color(item.color),
             lineCap: LineCapStyle.Round,
         });
+    }
+}
+
+function drawFigure(page: PDFPage, info: PageInfo, item: FigureItem) {
+    const { box } = item;
+    const stroke = { thickness: item.width, color: color(item.color), lineCap: LineCapStyle.Round };
+    const toUser = (dx: number, dy: number) => {
+        const view = inBox(box, dx, dy);
+        return pointToPdf(info, view.x, view.y);
+    };
+    if (item.figure === 'rect' || item.figure === 'ellipse') {
+        const { rotate, ...rect } = boxToPdf(info, box);
+        const common = { rotate: degrees(rotate), borderColor: color(item.color), borderWidth: item.width };
+        if (item.figure === 'rect') page.drawRectangle({ ...rect, ...common });
+        else
+            page.drawEllipse({
+                x: rect.x + rect.width / 2,
+                y: rect.y + rect.height / 2,
+                xScale: rect.width / 2,
+                yScale: rect.height / 2,
+                ...common,
+            });
+        return;
+    }
+    const sy = item.flip ? 1 : -1;
+    const start = toUser(-box.width / 2, (sy * box.height) / 2);
+    const end = toUser(box.width / 2, (-sy * box.height) / 2);
+    page.drawLine({ start, end, ...stroke });
+    if (item.figure === 'arrow') {
+        const [a, tip, b] = arrowHead(
+            -box.width / 2,
+            (sy * box.height) / 2,
+            box.width / 2,
+            (-sy * box.height) / 2,
+            item.width,
+        );
+        page.drawLine({ start: toUser(...a), end: toUser(...tip), ...stroke });
+        page.drawLine({ start: toUser(...b), end: toUser(...tip), ...stroke });
     }
 }
 
@@ -268,6 +307,8 @@ export async function exportEdited(
             });
         } else if (item.kind === 'ink') {
             drawInk(page, info, item);
+        } else if (item.kind === 'figure') {
+            drawFigure(page, info, item);
         } else {
             const { rotate, ...rect } = boxToPdf(info, item.box);
             page.drawImage(await embed(item.dataUrl), { ...rect, rotate: degrees(rotate) });

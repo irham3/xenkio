@@ -1,6 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
     ArrowClockwise,
+    ArrowUpRight,
+    Circle,
+    LineSegment,
+    Rectangle,
     ArrowCounterClockwise,
     ArrowArcLeft,
     ArrowArcRight,
@@ -150,6 +154,18 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
             </Tool>
             <Tool label="Black box" onClick={() => editor.addShape('black')}>
                 <Square className={icon} weight="fill" />
+            </Tool>
+            <Tool label="Rectangle outline" onClick={() => editor.addFigure('rect')}>
+                <Rectangle className={icon} weight="regular" />
+            </Tool>
+            <Tool label="Ellipse outline" onClick={() => editor.addFigure('ellipse')}>
+                <Circle className={icon} weight="regular" />
+            </Tool>
+            <Tool label="Line" onClick={() => editor.addFigure('line')}>
+                <LineSegment className={icon} weight="regular" />
+            </Tool>
+            <Tool label="Arrow" onClick={() => editor.addFigure('arrow')}>
+                <ArrowUpRight className={icon} weight="regular" />
             </Tool>
             <Tool
                 label="Draw"

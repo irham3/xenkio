@@ -30,3 +30,5 @@ export type WorkerResponse =
     | { type: 'init-error'; error: string }
     | { type: 'complete'; id: string; result: Blob }
     | { type: 'process-error'; id: string; error: string };
+
+export type BackgroundType = 'transparent' | 'color' | 'gradient' | 'image'

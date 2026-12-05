@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Event Timekeeper',
-    description: 'Professional event schedule manager with real-time countdown, presenter focus mode, drag-and-drop reordering, and Excel/CSV import. Keep your events on track.',
+    description:
+        'Professional event schedule manager with real-time countdown, presenter focus mode, drag-and-drop reordering, and Excel/CSV import. Keep your events on track.',
 };
 
 export default function EventTimekeeperPage() {
@@ -15,13 +16,13 @@ export default function EventTimekeeperPage() {
             name="Event Timekeeper"
             category="UtilitiesApplication"
             features={[
-                "Event schedule management",
-                "Real-time countdown timer",
-                "Presenter focus mode",
-                "Drag-and-drop reordering",
-                "Excel and CSV import",
-                "Visual time alerts",
-                "Auto-advance sessions",
+                'Event schedule management',
+                'Real-time countdown timer',
+                'Presenter focus mode',
+                'Drag-and-drop reordering',
+                'Excel and CSV import',
+                'Visual time alerts',
+                'Auto-advance sessions',
             ]}
             tool={<EventTimekeeperClient />}
         >

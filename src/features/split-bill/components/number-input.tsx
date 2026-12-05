@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
-interface NumberInputProps
-    extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'min' | 'max'> {
+interface NumberInputProps extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    'value' | 'onChange' | 'min' | 'max'
+> {
     value: number;
     onValueChange: (value: number) => void;
     max: number;

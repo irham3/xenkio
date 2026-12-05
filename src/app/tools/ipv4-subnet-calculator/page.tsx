@@ -39,9 +39,7 @@ export default function Ipv4SubnetCalculatorPage() {
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="space-y-4">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">
-                            How IPv4 subnetting works
-                        </h2>
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">How IPv4 subnetting works</h2>
                         <p className="max-w-2xl text-sm leading-relaxed text-gray-600">
                             The CIDR prefix says how many of the 32 bits identify the network. A /24 prefix equals the
                             mask 255.255.255.0 and leaves 8 host bits. In most subnets the first and last addresses are

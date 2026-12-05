@@ -135,7 +135,9 @@ function SizeSelect({ label, value, onChange }: { label: string; value: number; 
                 className="border border-gray-200 rounded px-1 py-0.5 text-xs bg-white cursor-pointer"
             >
                 {SIZE_OPTIONS.map((s) => (
-                    <option key={s} value={s}>{s}</option>
+                    <option key={s} value={s}>
+                        {s}
+                    </option>
                 ))}
             </select>
         </label>
@@ -178,7 +180,7 @@ function MatrixGrid({
                         aria-label={`Fill ${label} with random numbers`}
                         className="p-1.5 rounded text-gray-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
                     >
-                        <Shuffle className="w-3.5 h-3.5"  weight="duotone"/>
+                        <Shuffle className="w-3.5 h-3.5" weight="duotone" />
                     </button>
                     <button
                         onClick={onClear}
@@ -186,16 +188,13 @@ function MatrixGrid({
                         aria-label={`Clear ${label}`}
                         className="p-1.5 rounded text-gray-400 hover:text-error-600 hover:bg-error-50 transition-colors"
                     >
-                        <Trash className="w-3.5 h-3.5"  weight="duotone"/>
+                        <Trash className="w-3.5 h-3.5" weight="duotone" />
                     </button>
                 </div>
             </div>
 
             <div className="overflow-x-auto p-1">
-                <div
-                    className="inline-grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-                >
+                <div className="inline-grid gap-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
                     {cells.map((row, r) =>
                         row.map((text, c) => {
                             const invalid = parseEntry(text) === null;
@@ -215,11 +214,11 @@ function MatrixGrid({
                                         'text-center text-sm font-mono border border-gray-200 rounded-md bg-white',
                                         'focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400',
                                         'transition-colors hover:border-gray-300 aria-invalid:border-red-400 aria-invalid:bg-error-50',
-                                        cols <= 3 ? 'w-14 h-10' : cols === 4 ? 'w-12 h-10' : 'w-11 h-9'
+                                        cols <= 3 ? 'w-14 h-10' : cols === 4 ? 'w-12 h-10' : 'w-11 h-9',
                                     )}
                                 />
                             );
-                        })
+                        }),
                     )}
                 </div>
             </div>
@@ -235,10 +234,7 @@ function ResultMatrix({ matrix, asFraction }: { matrix: Matrix; asFraction: bool
     const cols = matrix[0]?.length ?? 0;
     return (
         <div className="overflow-x-auto">
-            <div
-                className="inline-grid gap-1"
-                style={{ gridTemplateColumns: `repeat(${cols}, auto)` }}
-            >
+            <div className="inline-grid gap-1" style={{ gridTemplateColumns: `repeat(${cols}, auto)` }}>
                 {matrix.map((row, r) =>
                     row.map((val, c) => (
                         <div
@@ -247,7 +243,7 @@ function ResultMatrix({ matrix, asFraction }: { matrix: Matrix; asFraction: bool
                         >
                             {formatNum(val, asFraction)}
                         </div>
-                    ))
+                    )),
                 )}
             </div>
         </div>
@@ -285,15 +281,13 @@ export function MatrixCalculator() {
         const text =
             result.type === 'scalar'
                 ? formatNum(result.scalar, asFraction)
-                : result.matrix
-                      .map((row) => row.map((v) => formatNum(v, asFraction)).join('\t'))
-                      .join('\n');
+                : result.matrix.map((row) => row.map((v) => formatNum(v, asFraction)).join('\t')).join('\n');
         navigator.clipboard.writeText(text).then(
             () => {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
             },
-            () => toast.error('Could not copy to the clipboard')
+            () => toast.error('Could not copy to the clipboard'),
         );
     };
 
@@ -301,9 +295,7 @@ export function MatrixCalculator() {
         <div className="space-y-8">
             {/* Operation Selector */}
             <div>
-                <p className="text-xs text-gray-400 mb-3 font-semibold">
-                    Operation
-                </p>
+                <p className="text-xs text-gray-400 mb-3 font-semibold">Operation</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                     {OPERATIONS.map((op) => (
                         <button
@@ -313,13 +305,15 @@ export function MatrixCalculator() {
                                 'flex flex-col items-center gap-1.5 px-3 py-3 rounded-xl border text-center transition-colors text-xs',
                                 operation === op.id
                                     ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
-                                    : 'border-gray-200 bg-white text-gray-600 hover:border-primary-200 hover:bg-primary-50/50'
+                                    : 'border-gray-200 bg-white text-gray-600 hover:border-primary-200 hover:bg-primary-50/50',
                             )}
                         >
-                            <span className={cn(
-                                'text-lg font-semibold font-mono leading-none',
-                                operation === op.id ? 'text-primary-600' : 'text-gray-600'
-                            )}>
+                            <span
+                                className={cn(
+                                    'text-lg font-semibold font-mono leading-none',
+                                    operation === op.id ? 'text-primary-600' : 'text-gray-600',
+                                )}
+                            >
                                 {op.symbol}
                             </span>
                             <span className="font-medium leading-tight">{op.label}</span>
@@ -350,7 +344,9 @@ export function MatrixCalculator() {
                     </p>
                     {currentOp.requiresSquare && (
                         <div className="mt-3">
-                            <label htmlFor="matrix-square-size" className="text-xs text-gray-600 block mb-1">Size (square)</label>
+                            <label htmlFor="matrix-square-size" className="text-xs text-gray-600 block mb-1">
+                                Size (square)
+                            </label>
                             <select
                                 id="matrix-square-size"
                                 value={sizeA.rows}
@@ -361,7 +357,9 @@ export function MatrixCalculator() {
                                 className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white cursor-pointer"
                             >
                                 {SIZE_OPTIONS.map((s) => (
-                                    <option key={s} value={s}>{s} × {s}</option>
+                                    <option key={s} value={s}>
+                                        {s} × {s}
+                                    </option>
                                 ))}
                             </select>
                         </div>
@@ -370,7 +368,9 @@ export function MatrixCalculator() {
                     {/* Scalar Input */}
                     {currentOp.hasScalarInput && (
                         <div className="mt-4 space-y-1">
-                            <label htmlFor="matrix-scalar" className="text-xs text-gray-600 block">Scalar value (k)</label>
+                            <label htmlFor="matrix-scalar" className="text-xs text-gray-600 block">
+                                Scalar value (k)
+                            </label>
                             <input
                                 id="matrix-scalar"
                                 type="text"
@@ -384,7 +384,9 @@ export function MatrixCalculator() {
                     {/* Power Input */}
                     {currentOp.hasPowerInput && (
                         <div className="mt-4 space-y-1">
-                            <label htmlFor="matrix-power" className="text-xs text-gray-600 block">Power value (n)</label>
+                            <label htmlFor="matrix-power" className="text-xs text-gray-600 block">
+                                Power value (n)
+                            </label>
                             <input
                                 id="matrix-power"
                                 type="number"
@@ -395,7 +397,9 @@ export function MatrixCalculator() {
                                 onChange={(e) => setPower(e.target.value)}
                                 className="field px-3 text-sm w-28"
                             />
-                            <p className="text-xs text-gray-500">Whole number from -{MAX_POWER} to {MAX_POWER}, negatives use the inverse</p>
+                            <p className="text-xs text-gray-500">
+                                Whole number from -{MAX_POWER} to {MAX_POWER}, negatives use the inverse
+                            </p>
                         </div>
                     )}
                 </div>
@@ -440,11 +444,7 @@ export function MatrixCalculator() {
 
             {/* Calculate Button */}
             <div className="flex justify-center">
-                <Button
-                    onClick={calculate}
-                    size="lg"
-                    className="px-10 text-base font-semibold"
-                >
+                <Button onClick={calculate} size="lg" className="px-10 text-base font-semibold">
                     Calculate {currentOp.symbol}
                 </Button>
             </div>
@@ -455,33 +455,36 @@ export function MatrixCalculator() {
                     <div className="flex items-center justify-between">
                         <h3 className="font-semibold text-ink">Result</h3>
                         {result.type !== 'error' && (
-                          <div className="flex items-center gap-3">
-                            <label className="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={asFraction}
-                                    onChange={(e) => setAsFraction(e.target.checked)}
-                                />
-                                Exact fractions
-                            </label>
-                            <button
-                                onClick={copyResult}
-                                className="flex items-center gap-1.5 text-xs text-gray-600 hover:text-primary-600 transition-colors"
-                            >
-                                {copied ? (
-                                    <Check className="w-3.5 h-3.5 text-success-600"  weight="duotone"/>
-                                ) : (
-                                    <Copy className="w-3.5 h-3.5"  weight="duotone"/>
-                                )}
-                                {copied ? 'Copied' : 'Copy'}
-                            </button>
-                          </div>
+                            <div className="flex items-center gap-3">
+                                <label className="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={asFraction}
+                                        onChange={(e) => setAsFraction(e.target.checked)}
+                                    />
+                                    Exact fractions
+                                </label>
+                                <button
+                                    onClick={copyResult}
+                                    className="flex items-center gap-1.5 text-xs text-gray-600 hover:text-primary-600 transition-colors"
+                                >
+                                    {copied ? (
+                                        <Check className="w-3.5 h-3.5 text-success-600" weight="duotone" />
+                                    ) : (
+                                        <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                    )}
+                                    {copied ? 'Copied' : 'Copy'}
+                                </button>
+                            </div>
                         )}
                     </div>
 
                     {result.type === 'error' ? (
-                        <div role="alert" className="flex items-start gap-2 text-error-600 bg-error-50 border border-red-100 rounded-xl px-4 py-3 text-sm">
-                            <WarningCircle className="w-4 h-4 mt-0.5 shrink-0"  weight="duotone"/>
+                        <div
+                            role="alert"
+                            className="flex items-start gap-2 text-error-600 bg-error-50 border border-red-100 rounded-xl px-4 py-3 text-sm"
+                        >
+                            <WarningCircle className="w-4 h-4 mt-0.5 shrink-0" weight="duotone" />
                             <span>{result.error}</span>
                         </div>
                     ) : result.type === 'scalar' ? (

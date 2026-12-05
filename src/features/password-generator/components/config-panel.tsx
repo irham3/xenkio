@@ -14,7 +14,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-500"  weight="duotone"/>
+                    <Sliders className="h-5 w-5 text-primary-500" weight="duotone" />
                     Customize
                 </h3>
 
@@ -22,22 +22,18 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                     <button
                         onClick={() => updateConfig({ type: 'random' })}
                         className={cn(
-                            "px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 cursor-pointer",
-                            config.type === 'random'
-                                ? "bg-ink text-white"
-                                : "text-gray-600 hover:text-gray-700"
+                            'px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 cursor-pointer',
+                            config.type === 'random' ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
-                        <Lock className="h-4 w-4"  weight="duotone"/>
+                        <Lock className="h-4 w-4" weight="duotone" />
                         Random
                     </button>
                     <button
                         onClick={() => updateConfig({ type: 'memorable' })}
                         className={cn(
-                            "px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 cursor-pointer",
-                            config.type === 'memorable'
-                                ? "bg-ink text-white"
-                                : "text-gray-600 hover:text-gray-700"
+                            'px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 cursor-pointer',
+                            config.type === 'memorable' ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
                         <Brain className="h-4 w-4" />
@@ -52,7 +48,9 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
                                 <label className="text-sm font-medium text-gray-700">Length</label>
-                                <span className="text-sm font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">{config.length} characters</span>
+                                <span className="text-sm font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">
+                                    {config.length} characters
+                                </span>
                             </div>
                             <input
                                 type="range"
@@ -70,25 +68,35 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
 
                         <div className="grid grid-cols-2 gap-4">
                             {[
-                                { id: 'includeUppercase', label: 'ABC', sub: 'Uppercase', state: config.includeUppercase },
-                                { id: 'includeLowercase', label: 'abc', sub: 'Lowercase', state: config.includeLowercase },
+                                {
+                                    id: 'includeUppercase',
+                                    label: 'ABC',
+                                    sub: 'Uppercase',
+                                    state: config.includeUppercase,
+                                },
+                                {
+                                    id: 'includeLowercase',
+                                    label: 'abc',
+                                    sub: 'Lowercase',
+                                    state: config.includeLowercase,
+                                },
                                 { id: 'includeNumbers', label: '123', sub: 'Numbers', state: config.includeNumbers },
                                 { id: 'includeSymbols', label: '#$&', sub: 'Symbols', state: config.includeSymbols },
                             ].map((option, _, options) => (
                                 <label
                                     key={option.id}
                                     className={cn(
-                                        "relative flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-colors duration-200 cursor-pointer text-center h-24",
+                                        'relative flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-colors duration-200 cursor-pointer text-center h-24',
                                         option.state
-                                            ? "border-primary-500 bg-primary-50 text-primary-700 shadow-sm"
-                                            : "border-gray-200 hover:border-gray-300 bg-white text-gray-600"
+                                            ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
+                                            : 'border-gray-200 hover:border-gray-300 bg-white text-gray-600',
                                     )}
                                 >
                                     <input
                                         type="checkbox"
                                         checked={option.state}
                                         // The last selected character set cannot be turned off.
-                                        disabled={option.state && options.filter(o => o.state).length === 1}
+                                        disabled={option.state && options.filter((o) => o.state).length === 1}
                                         onChange={(e) => updateConfig({ [option.id]: e.target.checked })}
                                         className="absolute top-3 right-3 w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500 transition-colors"
                                     />
@@ -100,14 +108,18 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
 
                         <div className="pt-2 border-t border-gray-100">
                             <label className="flex items-center gap-3 py-4 cursor-pointer group">
-                                <div className={cn(
-                                    "w-10 h-6 flex items-center bg-gray-300 rounded-full p-1 duration-300 ease-in-out",
-                                    config.excludeAmbiguous ? "bg-primary-500" : "bg-gray-300"
-                                )}>
-                                    <div className={cn(
-                                        "bg-white w-4 h-4 rounded-full transform duration-300 ease-in-out",
-                                        config.excludeAmbiguous ? "translate-x-4" : ""
-                                    )}></div>
+                                <div
+                                    className={cn(
+                                        'w-10 h-6 flex items-center bg-gray-300 rounded-full p-1 duration-300 ease-in-out',
+                                        config.excludeAmbiguous ? 'bg-primary-500' : 'bg-gray-300',
+                                    )}
+                                >
+                                    <div
+                                        className={cn(
+                                            'bg-white w-4 h-4 rounded-full transform duration-300 ease-in-out',
+                                            config.excludeAmbiguous ? 'translate-x-4' : '',
+                                        )}
+                                    ></div>
                                 </div>
                                 <input
                                     type="checkbox"
@@ -116,7 +128,9 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                     onChange={(e) => updateConfig({ excludeAmbiguous: e.target.checked })}
                                 />
                                 <div className="flex flex-col">
-                                    <span className="text-sm font-medium text-ink group-hover:text-primary-700 transition-colors">Exclude ambiguous characters</span>
+                                    <span className="text-sm font-medium text-ink group-hover:text-primary-700 transition-colors">
+                                        Exclude ambiguous characters
+                                    </span>
                                     <span className="text-xs text-gray-600">No I, l, 1, O, o, 0, |</span>
                                 </div>
                             </label>
@@ -127,7 +141,9 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
                                 <label className="text-sm font-medium text-gray-700">Word count</label>
-                                <span className="text-sm font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">{config.wordCount} words</span>
+                                <span className="text-sm font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">
+                                    {config.wordCount} words
+                                </span>
                             </div>
                             <input
                                 type="range"
@@ -154,10 +170,10 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                                 key={sep}
                                                 onClick={() => updateConfig({ separator: val })}
                                                 className={cn(
-                                                    "flex-1 h-10 rounded-lg border-2 font-mono text-lg flex items-center justify-center transition-colors cursor-pointer",
+                                                    'flex-1 h-10 rounded-lg border-2 font-mono text-lg flex items-center justify-center transition-colors cursor-pointer',
                                                     config.separator === val
-                                                        ? "border-primary-500 bg-primary-50 text-primary-700"
-                                                        : "border-gray-200 hover:border-gray-300 text-gray-600"
+                                                        ? 'border-primary-500 bg-primary-50 text-primary-700'
+                                                        : 'border-gray-200 hover:border-gray-300 text-gray-600',
                                                 )}
                                             >
                                                 {sep === 'Space' ? '␣' : sep}
@@ -171,10 +187,10 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                 <label className="text-sm font-medium text-gray-700 block">Style</label>
                                 <label
                                     className={cn(
-                                        "flex items-center gap-3 p-3 rounded-xl border-2 transition-colors cursor-pointer h-10",
+                                        'flex items-center gap-3 p-3 rounded-xl border-2 transition-colors cursor-pointer h-10',
                                         config.capitalize
-                                            ? "border-primary-500 bg-primary-50 text-primary-700"
-                                            : "border-gray-200 hover:border-gray-300 bg-white text-gray-600"
+                                            ? 'border-primary-500 bg-primary-50 text-primary-700'
+                                            : 'border-gray-200 hover:border-gray-300 bg-white text-gray-600',
                                     )}
                                 >
                                     <input

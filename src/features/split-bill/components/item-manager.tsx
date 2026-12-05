@@ -26,7 +26,7 @@ export function ItemManager({
     onUpdateItem,
     onRemoveItem,
     onTogglePerson,
-    onToggleAllPeople
+    onToggleAllPeople,
 }: ItemManagerProps) {
     const [newItem, setNewItem] = useState({ name: '', price: '', quantity: 1 });
 
@@ -45,7 +45,7 @@ export function ItemManager({
             name: newItem.name.trim(),
             price: newPrice,
             quantity: newItem.quantity,
-            splitAmong: people.map(p => p.id) // Default split among all people currently added
+            splitAmong: people.map((p) => p.id), // Default split among all people currently added
         });
 
         setNewItem({ name: '', price: '', quantity: 1 });
@@ -79,14 +79,16 @@ export function ItemManager({
             <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
                 <div className="flex flex-col sm:flex-row gap-3">
                     <div className="flex-1">
-                        <label htmlFor="new-item-name" className="text-xs font-semibold text-gray-600 mb-1 block">Item name</label>
+                        <label htmlFor="new-item-name" className="text-xs font-semibold text-gray-600 mb-1 block">
+                            Item name
+                        </label>
                         <input
                             id="new-item-name"
                             type="text"
                             maxLength={80}
                             placeholder="e.g., Pizza Margarita"
                             value={newItem.name}
-                            onChange={e => setNewItem({ ...newItem, name: e.target.value })}
+                            onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
                             onKeyDown={handleKeyDown}
                             className="field w-full h-10 px-3 text-sm"
                         />
@@ -94,7 +96,9 @@ export function ItemManager({
 
                     <div className="w-full sm:w-1/3 flex gap-2">
                         <div className="w-16">
-                            <label htmlFor="new-item-qty" className="text-xs font-semibold text-gray-600 mb-1 block">Qty</label>
+                            <label htmlFor="new-item-qty" className="text-xs font-semibold text-gray-600 mb-1 block">
+                                Qty
+                            </label>
                             <input
                                 id="new-item-qty"
                                 type="number"
@@ -102,15 +106,27 @@ export function ItemManager({
                                 max={MAX_QUANTITY}
                                 placeholder="1"
                                 value={newItem.quantity === 0 ? '' : newItem.quantity}
-                                onChange={e => setNewItem({ ...newItem, quantity: Math.min(Math.max(parseInt(e.target.value, 10) || 0, 0), MAX_QUANTITY) })}
+                                onChange={(e) =>
+                                    setNewItem({
+                                        ...newItem,
+                                        quantity: Math.min(
+                                            Math.max(parseInt(e.target.value, 10) || 0, 0),
+                                            MAX_QUANTITY,
+                                        ),
+                                    })
+                                }
                                 onKeyDown={handleKeyDown}
                                 className="field w-full h-10 px-2 text-center text-sm"
                             />
                         </div>
                         <div className="flex-1">
-                            <label htmlFor="new-item-price" className="text-xs font-semibold text-gray-600 mb-1 block">Price</label>
+                            <label htmlFor="new-item-price" className="text-xs font-semibold text-gray-600 mb-1 block">
+                                Price
+                            </label>
                             <div className="relative">
-                                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">{currency.symbol}</div>
+                                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">
+                                    {currency.symbol}
+                                </div>
                                 <input
                                     id="new-item-price"
                                     type="number"
@@ -119,7 +135,7 @@ export function ItemManager({
                                     step="any"
                                     placeholder="0.00"
                                     value={newItem.price}
-                                    onChange={e => setNewItem({ ...newItem, price: e.target.value })}
+                                    onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
                                     onKeyDown={handleKeyDown}
                                     className="field w-full h-10 pl-10 pr-3 text-sm"
                                 />
@@ -134,13 +150,13 @@ export function ItemManager({
                             aria-label="Add Item"
                             className="w-full sm:w-auto h-10 px-5 rounded-full bg-ink hover:bg-primary-900 text-white shadow-sm"
                         >
-                            <Plus className="w-4 h-4 sm:mr-1.5"  weight="duotone"/>
+                            <Plus className="w-4 h-4 sm:mr-1.5" weight="duotone" />
                             <span className="hidden sm:inline">Add item</span>
                         </Button>
                     </div>
                 </div>
                 <p className="text-xs text-gray-400 mt-2 flex items-center gap-1.5">
-                    <Money className="w-3.5 h-3.5"  weight="duotone"/>
+                    <Money className="w-3.5 h-3.5" weight="duotone" />
                     Unit price, multiplied by quantity
                 </p>
             </div>
@@ -149,7 +165,10 @@ export function ItemManager({
             {items.length > 0 ? (
                 <div className="space-y-4">
                     {items.map((item, index) => (
-                        <div key={item.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:border-gray-300 transition-colors group relative">
+                        <div
+                            key={item.id}
+                            className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:border-gray-300 transition-colors group relative"
+                        >
                             {/* Item Header (Edit Mode inline essentially) */}
                             <div className="p-3 bg-gray-50 border-b border-gray-100 flex flex-wrap sm:flex-nowrap items-center gap-3">
                                 <span className="text-xs font-semibold text-gray-400 w-5 text-center">{index + 1}</span>
@@ -174,7 +193,9 @@ export function ItemManager({
                                     />
                                     <span className="text-gray-400 text-xs font-semibold mx-1">×</span>
                                     <div className="relative flex items-center">
-                                        <span className="text-xs font-medium text-gray-600 absolute left-2 top-1/2 -translate-y-1/2 z-10">{currency.symbol}</span>
+                                        <span className="text-xs font-medium text-gray-600 absolute left-2 top-1/2 -translate-y-1/2 z-10">
+                                            {currency.symbol}
+                                        </span>
                                         <NumberInput
                                             aria-label={`Unit price of item ${index + 1}`}
                                             value={item.price}
@@ -194,7 +215,7 @@ export function ItemManager({
                                         title="Remove item"
                                         aria-label={`Remove item ${index + 1}`}
                                     >
-                                        <Trash className="w-4 h-4"  weight="duotone"/>
+                                        <Trash className="w-4 h-4" weight="duotone" />
                                     </button>
                                 </div>
                             </div>
@@ -203,7 +224,7 @@ export function ItemManager({
                             <div className="p-3 sm:px-4">
                                 <div className="flex items-center justify-between mb-2.5">
                                     <p className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
-                                        <Users className="w-3.5 h-3.5"  weight="duotone"/>
+                                        <Users className="w-3.5 h-3.5" weight="duotone" />
                                         Split among
                                     </p>
 
@@ -233,7 +254,7 @@ export function ItemManager({
                                     </p>
                                 ) : (
                                     <div className="flex flex-wrap gap-2">
-                                        {people.map(person => {
+                                        {people.map((person) => {
                                             const isSelected = item.splitAmong.includes(person.id);
                                             return (
                                                 <button
@@ -242,26 +263,30 @@ export function ItemManager({
                                                     aria-pressed={isSelected}
                                                     onClick={() => onTogglePerson(item.id, person.id)}
                                                     className={cn(
-                                                        "flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border text-sm transition-colors duration-200",
+                                                        'flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border text-sm transition-colors duration-200',
                                                         isSelected
-                                                            ? "bg-primary-50 border-primary-200"
-                                                            : "bg-white border-gray-200 opacity-60 hover:opacity-100 grayscale hover:grayscale-0"
+                                                            ? 'bg-primary-50 border-primary-200'
+                                                            : 'bg-white border-gray-200 opacity-60 hover:opacity-100 grayscale hover:grayscale-0',
                                                     )}
                                                 >
-                                                    <div className={cn(
-                                                        "w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white transition-colors relative",
-                                                        person.avatarColor
-                                                    )}>
+                                                    <div
+                                                        className={cn(
+                                                            'w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white transition-colors relative',
+                                                            person.avatarColor,
+                                                        )}
+                                                    >
                                                         {isSelected ? (
-                                                            <Check className="w-3.5 h-3.5"  weight="duotone"/>
+                                                            <Check className="w-3.5 h-3.5" weight="duotone" />
                                                         ) : (
                                                             person.name.substring(0, 2).toUpperCase()
                                                         )}
                                                     </div>
-                                                    <span className={cn(
-                                                        "font-medium truncate max-w-[80px]",
-                                                        isSelected ? "text-primary-900" : "text-gray-600"
-                                                    )}>
+                                                    <span
+                                                        className={cn(
+                                                            'font-medium truncate max-w-[80px]',
+                                                            isSelected ? 'text-primary-900' : 'text-gray-600',
+                                                        )}
+                                                    >
                                                         {person.name}
                                                     </span>
                                                 </button>

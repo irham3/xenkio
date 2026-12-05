@@ -48,11 +48,7 @@ function BmiGauge({ bmi }: { bmi: number }) {
             <div className="relative h-4 text-xs text-gray-600 font-medium">
                 <span className="absolute left-0">0</span>
                 {[18.5, 25, 30].map((tick) => (
-                    <span
-                        key={tick}
-                        className="absolute -translate-x-1/2"
-                        style={{ left: `${(tick / 40) * 100}%` }}
-                    >
+                    <span key={tick} className="absolute -translate-x-1/2" style={{ left: `${(tick / 40) * 100}%` }}>
                         {tick}
                     </span>
                 ))}
@@ -91,14 +87,12 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
             animate={{ opacity: 1, y: 0 }}
             className={cn(
                 'relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4',
-                'transition-shadow duration-200 hover:shadow-soft'
+                'transition-shadow duration-200 hover:shadow-soft',
             )}
         >
             <div className="flex items-start justify-between">
                 <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-600">
-                        {label}
-                    </p>
+                    <p className="text-xs font-medium text-gray-600">{label}</p>
                     <p className="text-2xl font-semibold text-ink tracking-tight">{value}</p>
                     {sublabel && <p className="text-xs text-gray-600">{sublabel}</p>}
                 </div>
@@ -112,13 +106,7 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
 
 const UNITS: BmiUnit[] = ['metric', 'imperial'];
 
-function UnitToggle({
-    unit,
-    onChange,
-}: {
-    unit: BmiUnit;
-    onChange: (u: BmiUnit) => void;
-}) {
+function UnitToggle({ unit, onChange }: { unit: BmiUnit; onChange: (u: BmiUnit) => void }) {
     return (
         <div className="flex items-center gap-1 bg-washi-deep rounded-full p-1 w-fit [&_button]:min-h-11 [&_button]:rounded-full">
             {UNITS.map((u) => (
@@ -129,9 +117,7 @@ function UnitToggle({
                     onClick={() => onChange(u)}
                     className={cn(
                         'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors capitalize',
-                        unit === u
-                            ? 'bg-ink text-white'
-                            : 'text-gray-600 hover:text-gray-700'
+                        unit === u ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700',
                     )}
                 >
                     {u === 'metric' ? 'Metric (kg / cm)' : 'Imperial (lbs / ft)'}
@@ -295,7 +281,8 @@ export function BmiCalculator() {
                                             Healthy weight for your height
                                         </p>
                                         <p className="text-sm font-semibold text-primary-800">
-                                            {inUnit(healthyWeightRange.min)} – {inUnit(healthyWeightRange.max)} {unitLabel}
+                                            {inUnit(healthyWeightRange.min)} – {inUnit(healthyWeightRange.max)}{' '}
+                                            {unitLabel}
                                         </p>
                                     </div>
                                 </motion.div>
@@ -342,9 +329,7 @@ export function BmiCalculator() {
                                 >
                                     {result && (
                                         <>
-                                            <h3 className="text-sm font-semibold text-ink">
-                                                Your BMI result
-                                            </h3>
+                                            <h3 className="text-sm font-semibold text-ink">Your BMI result</h3>
 
                                             {/* BMI Score */}
                                             <div className="p-6 panel">
@@ -372,9 +357,18 @@ export function BmiCalculator() {
                                             </div>
 
                                             {/* Health Risk */}
-                                            <div className={cn('p-3 rounded-lg border', result.bgColor, 'border-opacity-50')}>
+                                            <div
+                                                className={cn(
+                                                    'p-3 rounded-lg border',
+                                                    result.bgColor,
+                                                    'border-opacity-50',
+                                                )}
+                                            >
                                                 <div className="flex items-start gap-2">
-                                                    <Heart className={cn('w-4 h-4 mt-0.5 shrink-0', result.color)}  weight="duotone"/>
+                                                    <Heart
+                                                        className={cn('w-4 h-4 mt-0.5 shrink-0', result.color)}
+                                                        weight="duotone"
+                                                    />
                                                     <p className="text-xs text-gray-700 leading-relaxed">
                                                         {result.healthRisk}
                                                     </p>
@@ -388,22 +382,28 @@ export function BmiCalculator() {
                                                     animate={{ opacity: 1, y: 0 }}
                                                     className="p-3 bg-white rounded-lg border border-gray-200 flex items-center gap-3"
                                                 >
-                                                    <div className={cn(
-                                                        'p-2 rounded-lg',
-                                                        weightToGoal.direction === 'lose'
-                                                            ? 'bg-amber-50'
-                                                            : 'bg-primary-50'
-                                                    )}>
+                                                    <div
+                                                        className={cn(
+                                                            'p-2 rounded-lg',
+                                                            weightToGoal.direction === 'lose'
+                                                                ? 'bg-amber-50'
+                                                                : 'bg-primary-50',
+                                                        )}
+                                                    >
                                                         {weightToGoal.direction === 'lose' ? (
-                                                            <TrendDown className="w-4 h-4 text-amber-600"  weight="duotone"/>
+                                                            <TrendDown
+                                                                className="w-4 h-4 text-amber-600"
+                                                                weight="duotone"
+                                                            />
                                                         ) : (
-                                                            <TrendUp className="w-4 h-4 text-primary-600"  weight="duotone"/>
+                                                            <TrendUp
+                                                                className="w-4 h-4 text-primary-600"
+                                                                weight="duotone"
+                                                            />
                                                         )}
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs text-gray-600">
-                                                            To reach healthy weight
-                                                        </p>
+                                                        <p className="text-xs text-gray-600">To reach healthy weight</p>
                                                         <p className="text-sm font-semibold text-ink">
                                                             {weightToGoal.direction === 'lose' ? 'Lose' : 'Gain'}{' '}
                                                             {weightToGoal.amount} {weightToGoal.unit}
@@ -427,7 +427,7 @@ export function BmiCalculator() {
                         label="BMI value"
                         value={result.bmi.toFixed(1)}
                         sublabel="kg/m²"
-                        icon={<Pulse className="w-4 h-4"  weight="duotone"/>}
+                        icon={<Pulse className="w-4 h-4" weight="duotone" />}
                         color={result.color}
                         bgColor={result.bgColor}
                     />
@@ -435,7 +435,7 @@ export function BmiCalculator() {
                         label="Category"
                         value={result.label}
                         sublabel={`BMI ${result.range}`}
-                        icon={<Scales className="w-4 h-4"  weight="duotone"/>}
+                        icon={<Scales className="w-4 h-4" weight="duotone" />}
                         color={result.color}
                         bgColor={result.bgColor}
                     />
@@ -454,18 +454,14 @@ export function BmiCalculator() {
                                   ? `${weightToGoal.amount} ${weightToGoal.unit}`
                                   : '—'
                         }
-                        sublabel={
-                            result.category === 'normal'
-                                ? 'You are in range'
-                                : 'to reach healthy BMI'
-                        }
+                        sublabel={result.category === 'normal' ? 'You are in range' : 'to reach healthy BMI'}
                         icon={
                             result.category === 'normal' ? (
-                                <Minus className="w-4 h-4"  weight="duotone"/>
+                                <Minus className="w-4 h-4" weight="duotone" />
                             ) : result.category === 'underweight' ? (
-                                <TrendUp className="w-4 h-4"  weight="duotone"/>
+                                <TrendUp className="w-4 h-4" weight="duotone" />
                             ) : (
-                                <TrendDown className="w-4 h-4"  weight="duotone"/>
+                                <TrendDown className="w-4 h-4" weight="duotone" />
                             )
                         }
                         color={
@@ -488,13 +484,9 @@ export function BmiCalculator() {
 
             {/* BMI Reference Table */}
             {isCalculated && (
-                <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="panel p-5"
-                >
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="panel p-5">
                     <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                        <Pulse className="w-4 h-4 text-primary-500"  weight="duotone"/>
+                        <Pulse className="w-4 h-4 text-primary-500" weight="duotone" />
                         BMI reference chart
                     </h3>
                     <div className="overflow-hidden rounded-lg border border-gray-100">
@@ -540,26 +532,23 @@ export function BmiCalculator() {
                                 aria-current={row.active ? 'true' : undefined}
                                 className={cn(
                                     'flex items-center justify-between px-4 py-2.5 border-b border-gray-100 last:border-0 text-sm transition-colors',
-                                    row.active ? row.bg : 'hover:bg-gray-50/70'
+                                    row.active ? row.bg : 'hover:bg-gray-50/70',
                                 )}
                             >
                                 <div className="flex items-center gap-2">
                                     {row.active && (
-                                        <span aria-hidden="true" className={cn('text-xs font-semibold', row.color)}>▶</span>
+                                        <span aria-hidden="true" className={cn('text-xs font-semibold', row.color)}>
+                                            ▶
+                                        </span>
                                     )}
-                                    <span
-                                        className={cn(
-                                            'font-medium',
-                                            row.active ? row.color : 'text-gray-700'
-                                        )}
-                                    >
+                                    <span className={cn('font-medium', row.active ? row.color : 'text-gray-700')}>
                                         {row.label}
                                     </span>
                                 </div>
                                 <span
                                     className={cn(
                                         'font-semibold tabular-nums',
-                                        row.active ? row.color : 'text-gray-600'
+                                        row.active ? row.color : 'text-gray-600',
                                     )}
                                 >
                                     {row.range}

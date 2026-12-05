@@ -1,6 +1,13 @@
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
-import { archiveErrorMessage, decodeFileName, displayName, downloadNames, extractEntry, readArchive } from './zip-utils';
+import {
+    archiveErrorMessage,
+    decodeFileName,
+    displayName,
+    downloadNames,
+    extractEntry,
+    readArchive,
+} from './zip-utils';
 
 describe('decodeFileName', () => {
     it('reads UTF-8 names and falls back to code page 437', () => {
@@ -15,7 +22,13 @@ describe('names', () => {
     });
 
     it('flattens paths, drops traversal and keeps folders only to tell duplicates apart', () => {
-        expect(downloadNames(['a/x.txt', 'b/X.txt', '../../etc/passwd', 'dir/', ''])).toEqual(['a_x.txt', 'b_X.txt', 'passwd', 'dir', 'file']);
+        expect(downloadNames(['a/x.txt', 'b/X.txt', '../../etc/passwd', 'dir/', ''])).toEqual([
+            'a_x.txt',
+            'b_X.txt',
+            'passwd',
+            'dir',
+            'file',
+        ]);
     });
 });
 

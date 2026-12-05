@@ -41,14 +41,14 @@ export function FocusMode({
     const [wallClock, setWallClock] = useState('');
     const overlayRef = useRef<HTMLDivElement>(null);
     const fullscreen = useFullscreen(overlayRef);
-    const clock = activeEvent
-        ? isOvertime ? `+${formatClock(overtimeSeconds)}` : formatClock(remainingSeconds)
-        : '';
+    const clock = activeEvent ? (isOvertime ? `+${formatClock(overtimeSeconds)}` : formatClock(remainingSeconds)) : '';
 
     useEffect(() => {
         const update = () => {
             const now = new Date();
-            setWallClock(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`);
+            setWallClock(
+                `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`,
+            );
         };
         update();
         const interval = setInterval(update, 1000);
@@ -63,11 +63,13 @@ export function FocusMode({
     };
 
     return (
-        <div ref={overlayRef} onMouseDown={keepFocusOnClick} className="fixed inset-0 z-[100] overflow-y-auto bg-ink flex flex-col items-center justify-center select-none px-4 py-24">
+        <div
+            ref={overlayRef}
+            onMouseDown={keepFocusOnClick}
+            className="fixed inset-0 z-[100] overflow-y-auto bg-ink flex flex-col items-center justify-center select-none px-4 py-24"
+        >
             {/* Wall Clock Top Left */}
-            <div className="absolute top-6 left-6 text-gray-600 font-mono text-xl">
-                {wallClock}
-            </div>
+            <div className="absolute top-6 left-6 text-gray-600 font-mono text-xl">{wallClock}</div>
 
             <div className="absolute top-6 right-6 flex gap-1">
                 {fullscreen.isSupported && (
@@ -78,9 +80,11 @@ export function FocusMode({
                         title="Fullscreen"
                         aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     >
-                        {fullscreen.isFullscreen
-                            ? <ArrowsIn className="w-6 h-6" weight="duotone" />
-                            : <ArrowsOut className="w-6 h-6" weight="duotone" />}
+                        {fullscreen.isFullscreen ? (
+                            <ArrowsIn className="w-6 h-6" weight="duotone" />
+                        ) : (
+                            <ArrowsOut className="w-6 h-6" weight="duotone" />
+                        )}
                     </button>
                 )}
                 <button
@@ -97,11 +101,16 @@ export function FocusMode({
             {/* Delay Info (Subtle) */}
             {activeEvent && activeEvent.delayMinutes !== 0 && (
                 <div className="absolute top-20 left-6">
-                    <span className={cn(
-                        "text-xs font-semibold",
-                        activeEvent.delayMinutes > 0 ? "text-error-500" : "text-success-500"
-                    )}>
-                        Schedule: {activeEvent.delayMinutes > 0 ? `+${activeEvent.delayMinutes}m delay` : `${activeEvent.delayMinutes}m ahead`}
+                    <span
+                        className={cn(
+                            'text-xs font-semibold',
+                            activeEvent.delayMinutes > 0 ? 'text-error-500' : 'text-success-500',
+                        )}
+                    >
+                        Schedule:{' '}
+                        {activeEvent.delayMinutes > 0
+                            ? `+${activeEvent.delayMinutes}m delay`
+                            : `${activeEvent.delayMinutes}m ahead`}
                     </span>
                 </div>
             )}
@@ -122,11 +131,11 @@ export function FocusMode({
                 <div
                     role="timer"
                     className={cn(
-                        "font-mono font-semibold leading-none tracking-tight transition-colors duration-500",
-                        clock.length > 6 ? "text-[min(15vw,12rem)]" : "text-[min(24vw,14rem)]",
+                        'font-mono font-semibold leading-none tracking-tight transition-colors duration-500',
+                        clock.length > 6 ? 'text-[min(15vw,12rem)]' : 'text-[min(24vw,14rem)]',
                         getColor(),
-                        isOvertime && "motion-safe:animate-pulse",
-                        isPaused && "opacity-40"
+                        isOvertime && 'motion-safe:animate-pulse',
+                        isPaused && 'opacity-40',
                     )}
                 >
                     {clock}
@@ -146,9 +155,11 @@ export function FocusMode({
                         aria-label={isPaused ? 'Resume' : 'Pause'}
                         className="p-4 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
                     >
-                        {isPaused
-                            ? <Play className="w-6 h-6 fill-current" weight="duotone" />
-                            : <Pause className="w-6 h-6 fill-current" weight="duotone" />}
+                        {isPaused ? (
+                            <Play className="w-6 h-6 fill-current" weight="duotone" />
+                        ) : (
+                            <Pause className="w-6 h-6 fill-current" weight="duotone" />
+                        )}
                     </button>
                     <button
                         type="button"
@@ -165,7 +176,9 @@ export function FocusMode({
             {nextEvent && (
                 <div className="mt-10 text-center text-gray-500">
                     <p className="text-xs mb-1">Up next</p>
-                    <p className="text-lg text-gray-400">{nextEvent.title} ({nextEvent.durationMinutes}m)</p>
+                    <p className="text-lg text-gray-400">
+                        {nextEvent.title} ({nextEvent.durationMinutes}m)
+                    </p>
                 </div>
             )}
         </div>

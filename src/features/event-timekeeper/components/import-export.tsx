@@ -50,25 +50,28 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
 
-    const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const input = e.target;
-        const file = input.files?.[0];
-        if (!file) return;
-        // Cleared first so the same file can be picked again.
-        input.value = '';
+    const handleFileChange = useCallback(
+        async (e: React.ChangeEvent<HTMLInputElement>) => {
+            const input = e.target;
+            const file = input.files?.[0];
+            if (!file) return;
+            // Cleared first so the same file can be picked again.
+            input.value = '';
 
-        if (file.size > MAX_FILE_BYTES) {
-            toast.error('That file is larger than 5 MB.');
-            return;
-        }
-        try {
-            const events = await readSchedule(file);
-            if (events.length > 0) onImport(events);
-            else toast.error('No sessions found in that file.');
-        } catch {
-            toast.error('Could not read that file. Try saving it as CSV.');
-        }
-    }, [onImport]);
+            if (file.size > MAX_FILE_BYTES) {
+                toast.error('That file is larger than 5 MB.');
+                return;
+            }
+            try {
+                const events = await readSchedule(file);
+                if (events.length > 0) onImport(events);
+                else toast.error('No sessions found in that file.');
+            } catch {
+                toast.error('Could not read that file. Try saving it as CSV.');
+            }
+        },
+        [onImport],
+    );
 
     const handleExport = useCallback(() => {
         const csv = eventsToCSV(items);
@@ -95,14 +98,14 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
                 onClick={() => fileInputRef.current?.click()}
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
             >
-                <UploadSimple className="w-3.5 h-3.5"  weight="duotone"/>
+                <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
                 Import file
             </button>
             <button
                 onClick={() => setIsPasteModalOpen(true)}
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
             >
-                <UploadSimple className="w-3.5 h-3.5"  weight="duotone"/>
+                <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
                 Paste
             </button>
             <button
@@ -110,11 +113,11 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
                 title="Export as CSV"
             >
-                <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
+                <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
                 Export
             </button>
             <div className="flex items-center gap-1 text-xs text-gray-600">
-                <FileXls className="w-3 h-3"  weight="duotone"/>
+                <FileXls className="w-3 h-3" weight="duotone" />
                 CSV, Excel, JSON
             </div>
 

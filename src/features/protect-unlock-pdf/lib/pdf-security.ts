@@ -12,17 +12,27 @@ function toBlob(bytes: Uint8Array) {
 
 function randomPassword() {
     const bytes = crypto.getRandomValues(new Uint8Array(16));
-    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-const INFO_KEYS = ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate', 'Custom'];
+const INFO_KEYS = [
+    'Title',
+    'Author',
+    'Subject',
+    'Keywords',
+    'Creator',
+    'Producer',
+    'CreationDate',
+    'ModDate',
+    'Custom',
+];
 
 /** Metadata, bookmarks and, page by page, text, drawing operations and annotations. */
 async function describeContent(doc: PDFDocumentProxy) {
     const { info } = await doc.getMetadata();
     const outline = await doc.getOutline();
     const content = [
-        JSON.stringify(INFO_KEYS.map(key => Reflect.get(info, key))),
+        JSON.stringify(INFO_KEYS.map((key) => Reflect.get(info, key))),
         JSON.stringify(outline, ['title', 'url', 'unsafeUrl', 'items']),
     ];
     // One page at a time, released afterwards, so memory stays flat on long documents.
@@ -31,11 +41,13 @@ async function describeContent(doc: PDFDocumentProxy) {
         const { items } = await page.getTextContent();
         const { fnArray } = await page.getOperatorList();
         const annotations = await page.getAnnotations();
-        content.push(JSON.stringify([
-            items.map(item => ('str' in item ? item.str : '')),
-            fnArray.length,
-            annotations.map(a => [a.subtype, a.url, a.unsafeUrl, a.contentsObj?.str, a.fieldValue]),
-        ]));
+        content.push(
+            JSON.stringify([
+                items.map((item) => ('str' in item ? item.str : '')),
+                fnArray.length,
+                annotations.map((a) => [a.subtype, a.url, a.unsafeUrl, a.contentsObj?.str, a.fieldValue]),
+            ]),
+        );
         page.cleanup();
     }
     return content;
@@ -55,7 +67,11 @@ async function inspect(bytes: Uint8Array, password?: string) {
         };
     } catch (error) {
         if (error instanceof Error && error.name === 'PasswordException') {
-            throw new Error(password ? 'Incorrect password. Please try again.' : 'This PDF needs a password to open. Enter it above.');
+            throw new Error(
+                password
+                    ? 'Incorrect password. Please try again.'
+                    : 'This PDF needs a password to open. Enter it above.',
+            );
         }
         console.error(error);
         throw new Error(DAMAGED);
@@ -78,7 +94,10 @@ async function unlock(bytes: Uint8Array, password: string) {
         const output = await doc.save();
         // Never hand back a file that lost pages or content during decryption.
         const result = await inspect(output);
-        if (result.content.length !== source.content.length || result.content.some((part, index) => part !== source.content[index])) {
+        if (
+            result.content.length !== source.content.length ||
+            result.content.some((part, index) => part !== source.content[index])
+        ) {
             throw new Error('Decrypted output does not match the original.');
         }
         return toBlob(output);
@@ -102,12 +121,16 @@ async function protect(bytes: Uint8Array, options: SecurityOptions) {
     }
 
     // The library writes these outside object streams, where their strings stay readable.
-    const leaksPlaintext = doc.context.enumerateIndirectObjects().some(
-        ([ref, object]) =>
-            !(object instanceof PDFStream) && (ref.generationNumber !== 0 || object instanceof PDFInvalidObject),
-    );
+    const leaksPlaintext = doc.context
+        .enumerateIndirectObjects()
+        .some(
+            ([ref, object]) =>
+                !(object instanceof PDFStream) && (ref.generationNumber !== 0 || object instanceof PDFInvalidObject),
+        );
     if (leaksPlaintext) {
-        throw new Error('This PDF has a structure that cannot be fully encrypted. Re-save it with "Print to PDF" and try again.');
+        throw new Error(
+            'This PDF has a structure that cannot be fully encrypted. Re-save it with "Print to PDF" and try again.',
+        );
     }
 
     // The library picks the cipher from the header version; anything below 1.6 falls back to RC4.

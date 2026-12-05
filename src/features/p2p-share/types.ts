@@ -1,12 +1,5 @@
 export type ConnectionStatus =
-    | 'off'
-    | 'starting'
-    | 'ready'
-    | 'incoming'
-    | 'connecting'
-    | 'awaiting'
-    | 'connected'
-    | 'error';
+    'off' | 'starting' | 'ready' | 'incoming' | 'connecting' | 'awaiting' | 'connected' | 'error';
 
 /** Control messages, sent as JSON strings. File bytes travel as separate binary messages. */
 export type PeerMessage =

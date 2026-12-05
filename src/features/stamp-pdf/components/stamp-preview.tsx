@@ -9,5 +9,11 @@ export function StampPreview({ stamp }: { stamp: PDFStamp }) {
         if (canvasRef.current) drawStamp(canvasRef.current, stamp);
     }, [stamp]);
 
-    return <canvas ref={canvasRef} className="pointer-events-none block h-full w-full" style={{ opacity: stamp.opacity }} />;
+    return (
+        <canvas
+            ref={canvasRef}
+            className="pointer-events-none block h-full w-full"
+            style={{ opacity: stamp.opacity }}
+        />
+    );
 }

@@ -3,7 +3,18 @@
 import { useState, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { motion, AnimatePresence } from 'motion/react';
-import { Lock, LockOpen, UploadSimple, File as FileIcon, X, Eye, EyeSlash, ShieldCheck, FileText, CheckCircle } from '@phosphor-icons/react/dist/ssr';
+import {
+    Lock,
+    LockOpen,
+    UploadSimple,
+    File as FileIcon,
+    X,
+    Eye,
+    EyeSlash,
+    ShieldCheck,
+    FileText,
+    CheckCircle,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -54,9 +65,8 @@ export function ProtectUnlockForm() {
         return () => URL.revokeObjectURL(result.url);
     }, [result]);
 
-    const passwordProblem = action === 'protect'
-        ? getPasswordProblem(password) ?? getPasswordProblem(ownerPassword)
-        : null;
+    const passwordProblem =
+        action === 'protect' ? (getPasswordProblem(password) ?? getPasswordProblem(ownerPassword)) : null;
     const canSubmit = !isProcessing && !passwordProblem && (action === 'unlock' || password.length > 0);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -84,7 +94,7 @@ export function ProtectUnlockForm() {
     };
 
     const togglePermission = (key: keyof PdfPermissions, checked: boolean) => {
-        setPermissions(current => ({ ...current, [key]: checked }));
+        setPermissions((current) => ({ ...current, [key]: checked }));
         setResult(null);
     };
 
@@ -120,41 +130,42 @@ export function ProtectUnlockForm() {
                             onClick={() => changeAction(mode)}
                             className="flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold text-gray-700 transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                         >
-                            {mode === 'protect' ? <Lock className="size-4" weight="duotone"/> : <LockOpen className="size-4" weight="duotone"/>}
+                            {mode === 'protect' ? (
+                                <Lock className="size-4" weight="duotone" />
+                            ) : (
+                                <LockOpen className="size-4" weight="duotone" />
+                            )}
                             {mode === 'protect' ? 'Protect' : 'Unlock'}
                         </button>
                     ))}
                 </div>
                 <p className="text-sm text-gray-600">
-                    {action === 'protect'
-                        ? 'Encrypts with AES-128'
-                        : 'Saves a copy without protection or restrictions'}
+                    {action === 'protect' ? 'Encrypts with AES-128' : 'Saves a copy without protection or restrictions'}
                 </p>
             </div>
 
             <AnimatePresence mode="wait">
                 {!file ? (
-                    <motion.div
-                        key="upload"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                    >
+                    <motion.div key="upload" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                         <div
                             {...getRootProps()}
                             className={cn(
-                                "dropzone flex cursor-pointer flex-col items-center gap-4 px-6 py-12 text-center",
-                                isDragActive && "border-primary bg-primary-50"
+                                'dropzone flex cursor-pointer flex-col items-center gap-4 px-6 py-12 text-center',
+                                isDragActive && 'border-primary bg-primary-50',
                             )}
                         >
                             <input {...getInputProps()} />
-                            {action === 'protect' ? <ShieldCheck className="size-10 text-primary" weight="duotone"/> : <FileText className="size-10 text-primary" weight="duotone"/>}
+                            {action === 'protect' ? (
+                                <ShieldCheck className="size-10 text-primary" weight="duotone" />
+                            ) : (
+                                <FileText className="size-10 text-primary" weight="duotone" />
+                            )}
                             <div className="space-y-1">
                                 <h2 className="text-lg font-semibold text-ink">Drop your PDF here</h2>
                                 <p className="text-gray-600">One PDF file, or click to browse</p>
                             </div>
                             <Button size="lg">
-                                <UploadSimple className="mr-2 size-5" weight="duotone"/>
+                                <UploadSimple className="mr-2 size-5" weight="duotone" />
                                 Select PDF file
                             </Button>
                         </div>
@@ -169,7 +180,7 @@ export function ProtectUnlockForm() {
                     >
                         <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-4">
                             <div className="flex min-w-0 items-center gap-3">
-                                <FileIcon className="size-8 shrink-0 text-primary" weight="duotone"/>
+                                <FileIcon className="size-8 shrink-0 text-primary" weight="duotone" />
                                 <div className="min-w-0">
                                     <p className="truncate font-semibold text-ink">{file.name}</p>
                                     <p className="font-mono text-xs text-gray-600">PDF, {formatSize(file.size)}</p>
@@ -183,124 +194,159 @@ export function ProtectUnlockForm() {
                                 onClick={handleRemoveFile}
                                 className="shrink-0 text-gray-600 hover:bg-error-50 hover:text-error-600"
                             >
-                                <X className="size-5" weight="duotone"/>
+                                <X className="size-5" weight="duotone" />
                             </Button>
                         </div>
 
-                                    <form onSubmit={handleSubmit} className="max-w-md">
-                                    <fieldset disabled={isProcessing} className="space-y-6">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="password">
-                                                {action === 'protect' ? 'Set password' : 'Enter PDF password'}
-                                            </Label>
-                                            <div className="relative">
-                                                <Input
-                                                    id="password"
-                                                    type={showPassword ? "text" : "password"}
-                                                    value={password}
-                                                    onChange={(e) => { setPassword(e.target.value); setResult(null); }}
-                                                    autoComplete={action === 'protect' ? 'new-password' : 'current-password'}
-                                                    aria-invalid={passwordProblem !== null}
-                                                    aria-describedby="password-help"
-                                                    placeholder={action === 'protect' ? "Enter a strong password" : "Leave empty if the file opens without one"}
-                                                    className="pr-11"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setShowPassword(!showPassword)}
-                                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                                    className="absolute right-0 top-0 flex size-11 items-center justify-center text-gray-600 hover:text-ink"
-                                                >
-                                                    {showPassword ? <EyeSlash className="w-4 h-4"  weight="duotone"/> : <Eye className="w-4 h-4"  weight="duotone"/>}
-                                                </button>
+                        <form onSubmit={handleSubmit} className="max-w-md">
+                            <fieldset disabled={isProcessing} className="space-y-6">
+                                <div className="space-y-2">
+                                    <Label htmlFor="password">
+                                        {action === 'protect' ? 'Set password' : 'Enter PDF password'}
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="password"
+                                            type={showPassword ? 'text' : 'password'}
+                                            value={password}
+                                            onChange={(e) => {
+                                                setPassword(e.target.value);
+                                                setResult(null);
+                                            }}
+                                            autoComplete={action === 'protect' ? 'new-password' : 'current-password'}
+                                            aria-invalid={passwordProblem !== null}
+                                            aria-describedby="password-help"
+                                            placeholder={
+                                                action === 'protect'
+                                                    ? 'Enter a strong password'
+                                                    : 'Leave empty if the file opens without one'
+                                            }
+                                            className="pr-11"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                            className="absolute right-0 top-0 flex size-11 items-center justify-center text-gray-600 hover:text-ink"
+                                        >
+                                            {showPassword ? (
+                                                <EyeSlash className="w-4 h-4" weight="duotone" />
+                                            ) : (
+                                                <Eye className="w-4 h-4" weight="duotone" />
+                                            )}
+                                        </button>
+                                    </div>
+                                    <p
+                                        id="password-help"
+                                        aria-live="polite"
+                                        className={cn('text-xs', passwordProblem ? 'text-error-600' : 'text-gray-600')}
+                                    >
+                                        {passwordProblem ??
+                                            (action === 'protect'
+                                                ? 'Up to 32 characters. A lost password cannot be recovered'
+                                                : '')}
+                                    </p>
+                                </div>
+
+                                {action === 'protect' && (
+                                    <div className="space-y-2">
+                                        <Label htmlFor="ownerPassword" className="text-xs text-gray-600">
+                                            Owner password (optional)
+                                        </Label>
+                                        <Input
+                                            id="ownerPassword"
+                                            type="password"
+                                            value={ownerPassword}
+                                            onChange={(e) => {
+                                                setOwnerPassword(e.target.value);
+                                                setResult(null);
+                                            }}
+                                            autoComplete="new-password"
+                                            placeholder="A random one is used if empty"
+                                            className="text-sm"
+                                        />
+                                    </div>
+                                )}
+
+                                {action === 'protect' && (
+                                    <div className="space-y-4">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center space-x-2">
+                                                <ShieldCheck className="size-5 text-primary" weight="duotone" />
+                                                <Label htmlFor="advanced" className="text-base font-semibold text-ink">
+                                                    Advanced options
+                                                </Label>
                                             </div>
-                                            <p id="password-help" aria-live="polite" className={cn("text-xs", passwordProblem ? "text-error-600" : "text-gray-600")}>
-                                                {passwordProblem ?? (action === 'protect' ? 'Up to 32 characters. A lost password cannot be recovered' : '')}
-                                            </p>
+                                            <Switch
+                                                id="advanced"
+                                                checked={advancedOptions}
+                                                onCheckedChange={setAdvancedOptions}
+                                            />
                                         </div>
 
-                                        {action === 'protect' && (
-                                            <div className="space-y-2">
-                                                <Label htmlFor="ownerPassword" className="text-xs text-gray-600">Owner password (optional)</Label>
-                                                <Input
-                                                    id="ownerPassword"
-                                                    type="password"
-                                                    value={ownerPassword}
-                                                    onChange={(e) => { setOwnerPassword(e.target.value); setResult(null); }}
-                                                    autoComplete="new-password"
-                                                    placeholder="A random one is used if empty"
-                                                    className="text-sm"
-                                                />
-                                            </div>
-                                        )}
-
-                                        {action === 'protect' && (
-                                            <div className="space-y-4">
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center space-x-2">
-                                                        <ShieldCheck className="size-5 text-primary"  weight="duotone"/>
-                                                        <Label htmlFor="advanced" className="text-base font-semibold text-ink">Advanced options</Label>
-                                                    </div>
-                                                    <Switch
-                                                        id="advanced"
-                                                        checked={advancedOptions}
-                                                        onCheckedChange={setAdvancedOptions}
-                                                    />
-                                                </div>
-
-                                                <AnimatePresence>
-                                                    {advancedOptions && (
-                                                        <motion.div
-                                                            initial={{ height: 0, opacity: 0 }}
-                                                            animate={{ height: "auto", opacity: 1 }}
-                                                            exit={{ height: 0, opacity: 0 }}
-                                                            className="space-y-4 overflow-hidden pt-2"
-                                                        >
-                                                            <div className="space-y-2">
-                                                                <Label>Permissions</Label>
-                                                                <div className="grid gap-x-3 sm:grid-cols-2">
-                                                                    {PERMISSION_LABELS.map(({ key, label }) => (
-                                                                        <div key={key} className="flex min-h-11 items-center space-x-2">
-                                                                            <Checkbox
-                                                                                id={`perm-${key}`}
-                                                                                checked={permissions[key]}
-                                                                                onCheckedChange={(c: boolean | 'indeterminate') => togglePermission(key, c === true)}
-                                                                            />
-                                                                            <Label htmlFor={`perm-${key}`} className="font-normal cursor-pointer">{label}</Label>
-                                                                        </div>
-                                                                    ))}
+                                        <AnimatePresence>
+                                            {advancedOptions && (
+                                                <motion.div
+                                                    initial={{ height: 0, opacity: 0 }}
+                                                    animate={{ height: 'auto', opacity: 1 }}
+                                                    exit={{ height: 0, opacity: 0 }}
+                                                    className="space-y-4 overflow-hidden pt-2"
+                                                >
+                                                    <div className="space-y-2">
+                                                        <Label>Permissions</Label>
+                                                        <div className="grid gap-x-3 sm:grid-cols-2">
+                                                            {PERMISSION_LABELS.map(({ key, label }) => (
+                                                                <div
+                                                                    key={key}
+                                                                    className="flex min-h-11 items-center space-x-2"
+                                                                >
+                                                                    <Checkbox
+                                                                        id={`perm-${key}`}
+                                                                        checked={permissions[key]}
+                                                                        onCheckedChange={(
+                                                                            c: boolean | 'indeterminate',
+                                                                        ) => togglePermission(key, c === true)}
+                                                                    />
+                                                                    <Label
+                                                                        htmlFor={`perm-${key}`}
+                                                                        className="font-normal cursor-pointer"
+                                                                    >
+                                                                        {label}
+                                                                    </Label>
                                                                 </div>
-                                                            </div>
-                                                        </motion.div>
-                                                    )}
-                                                </AnimatePresence>
-                                            </div>
-                                        )}
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
+                                )}
 
-                                        <Button
-                                            type="submit"
-                                            className="w-full h-12 text-base"
-                                            disabled={!canSubmit}
-                                        >
-                                            {isProcessing ? 'Processing...' : (action === 'protect' ? 'Protect PDF' : 'Unlock PDF')}
+                                <Button type="submit" className="w-full h-12 text-base" disabled={!canSubmit}>
+                                    {isProcessing
+                                        ? 'Processing...'
+                                        : action === 'protect'
+                                          ? 'Protect PDF'
+                                          : 'Unlock PDF'}
+                                </Button>
+
+                                {result && (
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        className="pt-4"
+                                    >
+                                        <Button asChild variant="outline" className="h-12 w-full text-base">
+                                            <a href={result.url} download={result.name}>
+                                                <CheckCircle className="w-5 h-5 mr-2" weight="duotone" />
+                                                Download {action === 'protect' ? 'protected' : 'unlocked'} PDF
+                                            </a>
                                         </Button>
-
-                                        {result && (
-                                            <motion.div
-                                                initial={{ opacity: 0, scale: 0.95 }}
-                                                animate={{ opacity: 1, scale: 1 }}
-                                                className="pt-4"
-                                            >
-                                                <Button asChild variant="outline" className="h-12 w-full text-base">
-                                                    <a href={result.url} download={result.name}>
-                                                        <CheckCircle className="w-5 h-5 mr-2"  weight="duotone"/>
-                                                        Download {action === 'protect' ? 'protected' : 'unlocked'} PDF
-                                                    </a>
-                                                </Button>
-                                            </motion.div>
-                                        )}
-                                    </fieldset>
-                                    </form>
+                                    </motion.div>
+                                )}
+                            </fieldset>
+                        </form>
                     </motion.div>
                 )}
             </AnimatePresence>

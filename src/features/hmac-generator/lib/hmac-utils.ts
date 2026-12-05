@@ -20,8 +20,7 @@ function decodeKey(secret: string, encoding: KeyEncoding): Uint8Array {
         if (compact.length % 2 !== 0 || /[^0-9a-f]/i.test(compact)) {
             throw new Error('The key is not valid hex.');
         }
-        return Uint8Array.from({ length: compact.length / 2 }, (_, i) =>
-            parseInt(compact.slice(i * 2, i * 2 + 2), 16));
+        return Uint8Array.from({ length: compact.length / 2 }, (_, i) => parseInt(compact.slice(i * 2, i * 2 + 2), 16));
     }
 
     try {
@@ -34,9 +33,7 @@ function decodeKey(secret: string, encoding: KeyEncoding): Uint8Array {
 const encodeSignature = (bytes: Uint8Array, format: OutputFormat): string => {
     if (format === 'Hex') return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
     const base64 = btoa(String.fromCharCode(...bytes));
-    return format === 'Base64'
-        ? base64
-        : base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return format === 'Base64' ? base64 : base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 
 export async function generateHmac(

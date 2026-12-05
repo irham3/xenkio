@@ -78,8 +78,8 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
                         aria-pressed={selectedFont === font.family}
                         aria-label={`${font.name} style`}
                         className={cn(
-                            "min-h-14 break-words rounded-xl border bg-white p-4 text-center text-xl transition-colors hover:bg-washi-deep",
-                            selectedFont === font.family ? "border-primary ring-1 ring-primary" : "border-gray-200"
+                            'min-h-14 break-words rounded-xl border bg-white p-4 text-center text-xl transition-colors hover:bg-washi-deep',
+                            selectedFont === font.family ? 'border-primary ring-1 ring-primary' : 'border-gray-200',
                         )}
                         style={{ fontFamily: font.family, color: color }}
                     >
@@ -88,12 +88,8 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
                 ))}
             </div>
 
-            <Button
-                type="submit"
-                disabled={!text.trim()}
-                className="h-11 w-full text-base"
-            >
-                <Check className="w-4 h-4 mr-2"  weight="duotone"/>
+            <Button type="submit" disabled={!text.trim()} className="h-11 w-full text-base">
+                <Check className="w-4 h-4 mr-2" weight="duotone" />
                 Use text signature
             </Button>
         </form>

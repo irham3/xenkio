@@ -1,4 +1,3 @@
-
 import { useState, useCallback, useMemo } from 'react';
 import type { SqlFormatterOptions, SqlFormatterResult, SqlFormatterStats } from '../types';
 import { formatSql } from '../lib/sql-utils';
@@ -18,7 +17,7 @@ export function useSqlFormatter() {
     const [validationError, setValidationError] = useState<string | null>(null);
 
     const updateOption = useCallback(<K extends keyof SqlFormatterOptions>(key: K, value: SqlFormatterOptions[K]) => {
-        setOptions(prev => ({ ...prev, [key]: value }));
+        setOptions((prev) => ({ ...prev, [key]: value }));
         if (key === 'sql') {
             setValidationError(null);
             if (typeof value === 'string' && !value.trim()) setResult(null);
@@ -39,7 +38,7 @@ export function useSqlFormatter() {
                 options.tabWidth,
                 options.useTabs,
                 options.keywordCase,
-                options.indentStyle
+                options.indentStyle,
             );
 
             const endTime = performance.now();
@@ -76,7 +75,7 @@ export function useSqlFormatter() {
     }, []);
 
     const loadSample = useCallback((sample: string) => {
-        setOptions(prev => ({ ...prev, sql: sample }));
+        setOptions((prev) => ({ ...prev, sql: sample }));
     }, []);
 
     const formatted = result?.formatted;

@@ -1,4 +1,3 @@
-
 import { Metadata } from 'next';
 import { SteganographyClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
@@ -6,8 +5,15 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Image Steganography - Hide Text in Images Secretly',
-    description: 'Hide text inside an image with LSB steganography and read it back from the PNG. Runs in your browser. The message is hidden, not encrypted.',
-    keywords: ['image steganography', 'hide text in image', 'lsb steganography', 'secret message image', 'image encoder decoder'],
+    description:
+        'Hide text inside an image with LSB steganography and read it back from the PNG. Runs in your browser. The message is hidden, not encrypted.',
+    keywords: [
+        'image steganography',
+        'hide text in image',
+        'lsb steganography',
+        'secret message image',
+        'image encoder decoder',
+    ],
 };
 
 export default function SteganographyPage() {
@@ -17,10 +23,10 @@ export default function SteganographyPage() {
             name="Image Steganography"
             category="SecurityApplication"
             features={[
-                "Hide text in PNG, JPG or WebP images up to 5 MB",
-                "lsb algorithm (Least Significant Bit)",
-                "Client-side processing",
-                "Lossless PNG output"
+                'Hide text in PNG, JPG or WebP images up to 5 MB',
+                'lsb algorithm (Least Significant Bit)',
+                'Client-side processing',
+                'Lossless PNG output',
             ]}
             tool={<SteganographyClient />}
         >

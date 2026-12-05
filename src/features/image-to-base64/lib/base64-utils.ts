@@ -1,4 +1,3 @@
-
 /**
  * Converts a File object to a Base64 string (Data URL).
  */

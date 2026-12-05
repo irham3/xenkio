@@ -60,13 +60,14 @@ export function parseMessage(raw: string): PeerMessage | null {
     if (t === 'result') return typeof data.ok === 'boolean' ? { t, id, ok: data.ok } : null;
     if (t === 'offer') {
         const { name, size, sha256 } = data;
-        const valid = typeof name === 'string'
-            && typeof size === 'number'
-            && Number.isInteger(size)
-            && size >= 0
-            && size <= MAX_FILE_BYTES
-            && typeof sha256 === 'string'
-            && /^[0-9a-f]{64}$/.test(sha256);
+        const valid =
+            typeof name === 'string' &&
+            typeof size === 'number' &&
+            Number.isInteger(size) &&
+            size >= 0 &&
+            size <= MAX_FILE_BYTES &&
+            typeof sha256 === 'string' &&
+            /^[0-9a-f]{64}$/.test(sha256);
         return valid ? { t, id, name: sanitizeFileName(name), size, sha256 } : null;
     }
     return null;

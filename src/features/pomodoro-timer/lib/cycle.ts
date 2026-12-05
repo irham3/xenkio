@@ -59,10 +59,7 @@ export function catchUp(
         }
         const autoStart = next === 'pomodoro' ? settings.autoStartPomodoros : settings.autoStartBreaks;
         const idle = selectMode({ ...current, completed, day }, next);
-        current =
-            autoStart && !isStale
-                ? { ...idle, status: 'running', endAt: endAt + fullMs(next, settings) }
-                : idle;
+        current = autoStart && !isStale ? { ...idle, status: 'running', endAt: endAt + fullMs(next, settings) } : idle;
     }
 
     return { session: current, finished };

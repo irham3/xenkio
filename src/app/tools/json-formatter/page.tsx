@@ -4,8 +4,18 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'JSON Formatter & Validator',
-    description: 'Format, beautify, and validate JSON data instantly. Free online tool with syntax validation, custom indentation, and key sorting. 100% client-side.',
-    keywords: ['json formatter', 'json beautifier', 'json validator', 'format json online', 'beautify json', 'json minifier', 'json prettifier', 'validate json'],
+    description:
+        'Format, beautify, and validate JSON data instantly. Free online tool with syntax validation, custom indentation, and key sorting. 100% client-side.',
+    keywords: [
+        'json formatter',
+        'json beautifier',
+        'json validator',
+        'format json online',
+        'beautify json',
+        'json minifier',
+        'json prettifier',
+        'validate json',
+    ],
 };
 
 export default function JsonFormatterPage() {
@@ -15,13 +25,7 @@ export default function JsonFormatterPage() {
             name="JSON Formatter"
             category="DeveloperApplication"
             description="Format, beautify, and validate JSON data instantly. Free online tool with customizable indentation."
-            features={[
-                "Beautify JSON",
-                "Minify JSON",
-                "Validate JSON",
-                "Sort JSON keys",
-                "Custom indentation"
-            ]}
+            features={['Beautify JSON', 'Minify JSON', 'Validate JSON', 'Sort JSON keys', 'Custom indentation']}
             tool={<JsonFormatterClient />}
         >
             {/* Educational Content */}

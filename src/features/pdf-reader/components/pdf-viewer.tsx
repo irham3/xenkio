@@ -38,7 +38,7 @@ export function PdfViewer({ pdfDoc, currentPage, zoom, isFullscreen }: PdfViewer
             const viewport = page.getViewport({ scale: zoom * fit });
             const ratio = Math.min(
                 window.devicePixelRatio || 1,
-                Math.sqrt(MAX_CANVAS_PIXELS / (viewport.width * viewport.height))
+                Math.sqrt(MAX_CANVAS_PIXELS / (viewport.width * viewport.height)),
             );
 
             target.width = Math.floor(viewport.width * ratio);
@@ -69,7 +69,7 @@ export function PdfViewer({ pdfDoc, currentPage, zoom, isFullscreen }: PdfViewer
             className="h-full overflow-auto bg-washi-deep"
             style={{
                 height: isFullscreen ? '100%' : 'calc(100vh - 280px)',
-                minHeight: isFullscreen ? 'auto' : '500px'
+                minHeight: isFullscreen ? 'auto' : '500px',
             }}
         >
             {hasFailed && (

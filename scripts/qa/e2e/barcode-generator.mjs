@@ -10,5 +10,9 @@ export default async ({ page, context, origin, check }) => {
         page.getByRole('button', { name: 'Download PNG' }).click(),
     ]);
     const bytes = Buffer.concat(await (await download.createReadStream()).toArray());
-    check('downloads a PNG barcode', bytes.subarray(1, 4).toString() === 'PNG' && download.suggestedFilename().endsWith('.png'), download.suggestedFilename());
+    check(
+        'downloads a PNG barcode',
+        bytes.subarray(1, 4).toString() === 'PNG' && download.suggestedFilename().endsWith('.png'),
+        download.suggestedFilename(),
+    );
 };

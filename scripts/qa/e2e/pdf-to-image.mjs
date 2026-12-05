@@ -8,7 +8,10 @@ export default async function flow({ page, context, origin, check }) {
     await context.setOffline(true);
     await page.reload();
 
-    await page.locator('input[type=file]').first().setInputFiles(upload('three.pdf', await makePdf(3), 'application/pdf'));
+    await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles(upload('three.pdf', await makePdf(3), 'application/pdf'));
     await page.getByRole('button', { name: 'png', exact: true }).click();
     await page.getByRole('button', { name: 'Convert PDF' }).click();
     const [download] = await Promise.all([
@@ -17,7 +20,11 @@ export default async function flow({ page, context, origin, check }) {
     ]);
     const zip = await JSZip.loadAsync(await readFile(await download.path()));
     const names = Object.keys(zip.files).sort();
-    check('ZIP holds one image per page', names.length === 3 && names.every((name) => name.endsWith('.png')), names.join(', '));
+    check(
+        'ZIP holds one image per page',
+        names.length === 3 && names.every((name) => name.endsWith('.png')),
+        names.join(', '),
+    );
     const header = await zip.files[names[0]].async('uint8array');
     check('image is a real PNG', header[0] === 0x89 && header[1] === 0x50 && header.length > 200);
 }

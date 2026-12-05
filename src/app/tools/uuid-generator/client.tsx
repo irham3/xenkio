@@ -11,19 +11,11 @@ export default function UUIDGeneratorClient() {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-10">
             <div className="lg:col-span-2 space-y-8">
-                <GeneratorSettings
-                    config={config}
-                    updateConfig={updateConfig}
-                    onGenerate={generate}
-                    uuids={uuids}
-                />
+                <GeneratorSettings config={config} updateConfig={updateConfig} onGenerate={generate} uuids={uuids} />
                 <GeneratedList uuids={uuids} />
             </div>
 
-            <HistorySidebar
-                history={history}
-                onClear={clearHistory}
-            />
+            <HistorySidebar history={history} onClear={clearHistory} />
         </div>
     );
 }

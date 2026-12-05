@@ -37,7 +37,9 @@ export default function P2PSharePage() {
         >
             <ToolGuide
                 title={'How does P2P Local Data Transfer work?'}
-                summary={'P2P Local Data Transfer sends text and files between two browsers over encrypted WebRTC, paired by a Peer ID. A public PeerJS broker and Google STUN server only help connect.'}
+                summary={
+                    'P2P Local Data Transfer sends text and files between two browsers over encrypted WebRTC, paired by a Peer ID. A public PeerJS broker and Google STUN server only help connect.'
+                }
                 questions={[
                     {
                         question: 'What are the limits?',

@@ -15,10 +15,15 @@ export interface Source {
 const LITERALS = /"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/;
 const BRACE_COMMENTS = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|^[ \t]*#[^\n]*/;
 const INDENT_COMMENTS = /#[^\n]*/;
-const TOKEN = /[\p{L}_$][\p{L}\p{M}\p{N}_$]*|\d+(?:\.\d+)?|\.\.\.|>>>=|>>>|<<=|>>=|\*\*=|\/\/=|=>|->|:=|\+\+|--|\+=|-=|\*=|\/=|%=|===|!==|==|!=|<=|>=|&&|\|\||>>|<<|\/\/|\*\*|\S/gu;
+const TOKEN =
+    /[\p{L}_$][\p{L}\p{M}\p{N}_$]*|\d+(?:\.\d+)?|\.\.\.|>>>=|>>>|<<=|>>=|\*\*=|\/\/=|=>|->|:=|\+\+|--|\+=|-=|\*=|\/=|%=|===|!==|==|!=|<=|>=|&&|\|\||>>|<<|\/\/|\*\*|\S/gu;
 const BLOCK_OPENER = /^(?:async\s+)?(?:for|while|if|elif|else|def|class|with|try|except|finally)\b/;
 // A Map, because identifiers such as "constructor" exist on every plain object.
-const OPENERS = new Map([[')', '('], [']', '['], ['}', '{']]);
+const OPENERS = new Map([
+    [')', '('],
+    [']', '['],
+    ['}', '{'],
+]);
 
 function stripNoise(code: string, comments: RegExp): string {
     // One pass, so a quote inside a comment (or the reverse) cannot confuse the other.

@@ -27,11 +27,11 @@ export default function ImageAnnotatorPage() {
             category="MultimediaApplication"
             description="Add arrows, shapes, text, freehand drawing and pixelated censor boxes to an image in the browser."
             features={[
-              'Arrow, rectangle, ellipse, line, text and freehand tools',
-              'Pixelate censor tool',
-              'Paste images from the clipboard',
-              'Undo and redo',
-              'PNG download',
+                'Arrow, rectangle, ellipse, line, text and freehand tools',
+                'Pixelate censor tool',
+                'Paste images from the clipboard',
+                'Undo and redo',
+                'PNG download',
             ]}
             tool={<ImageAnnotator />}
         >

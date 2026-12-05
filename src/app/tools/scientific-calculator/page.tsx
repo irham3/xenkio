@@ -48,8 +48,13 @@ export default function ScientificCalculatorPage() {
                     <div className="grid md:grid-cols-2 gap-12">
                         <div className="space-y-3 text-sm leading-relaxed text-gray-600">
                             <h2 className="text-xl font-semibold text-ink">Order of operations</h2>
-                            <p>Powers come before the minus sign (-2^2 = -4) and are read right to left (2^3^2 = 512).</p>
-                            <p>Multiplication, including implied forms such as 2π or 2(3), and division are read left to right.</p>
+                            <p>
+                                Powers come before the minus sign (-2^2 = -4) and are read right to left (2^3^2 = 512).
+                            </p>
+                            <p>
+                                Multiplication, including implied forms such as 2π or 2(3), and division are read left
+                                to right.
+                            </p>
                             <p>Percent applies to the running value, so 200+10% = 220.</p>
                         </div>
                         <div className="space-y-3 text-sm text-gray-600">
@@ -62,8 +67,15 @@ export default function ScientificCalculatorPage() {
                                     { key: 'Backspace', desc: 'Delete last character' },
                                     { key: 'Esc / C', desc: 'Clear all' },
                                 ].map((s) => (
-                                    <div key={s.key} className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0">
-                                        <dt><code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">{s.key}</code></dt>
+                                    <div
+                                        key={s.key}
+                                        className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0"
+                                    >
+                                        <dt>
+                                            <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">
+                                                {s.key}
+                                            </code>
+                                        </dt>
                                         <dd>{s.desc}</dd>
                                     </div>
                                 ))}

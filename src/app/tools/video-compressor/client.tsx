@@ -1,10 +1,10 @@
-"use client"
+'use client';
 
-import dynamic from 'next/dynamic'
+import dynamic from 'next/dynamic';
 
 // Dynamic import with SSR disabled | WebCodecs only works in browser
 const VideoCompressor = dynamic(
-    () => import("@/features/video-compressor/components/video-compressor").then(mod => mod.VideoCompressor),
+    () => import('@/features/video-compressor/components/video-compressor').then((mod) => mod.VideoCompressor),
     {
         ssr: false,
         loading: () => (
@@ -13,13 +13,13 @@ const VideoCompressor = dynamic(
                 <p className="text-gray-600">Loading video compressor...</p>
             </div>
         ),
-    }
-)
+    },
+);
 
 export function VideoCompressorClient() {
     return (
         <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             <VideoCompressor />
         </div>
-    )
+    );
 }

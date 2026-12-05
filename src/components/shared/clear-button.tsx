@@ -19,21 +19,21 @@ export function ClearButton({
     variant = 'ghost',
     size = 'sm',
     className,
-    disabled = false
+    disabled = false,
 }: ClearButtonProps) {
     return (
         <Button
             variant={variant}
             size={size === 'icon' ? 'icon' : 'sm'}
             className={cn(
-                "gap-2 cursor-pointer",
-                variant === 'ghost' && "text-red-500 hover:text-red-600 hover:bg-red-50",
-                className
+                'gap-2 cursor-pointer',
+                variant === 'ghost' && 'text-red-500 hover:text-red-600 hover:bg-red-50',
+                className,
             )}
             onClick={onClick}
             disabled={disabled}
         >
-            <Trash className={cn("h-4 w-4", size === 'sm' && "h-3 w-3")}  weight="duotone"/>
+            <Trash className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="duotone" />
             {size !== 'icon' && label}
         </Button>
     );

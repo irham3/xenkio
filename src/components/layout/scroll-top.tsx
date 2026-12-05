@@ -29,7 +29,16 @@ export function ScrollTop() {
                     className="fixed bottom-5 right-5 z-40 flex size-14 items-center justify-center rounded-full bg-white text-ink shadow-lift print:hidden"
                 >
                     <svg viewBox="0 0 56 56" aria-hidden="true" className="absolute inset-0 -rotate-90">
-                        <motion.circle cx="28" cy="28" r="26" fill="none" strokeWidth="3" strokeLinecap="round" className="stroke-primary" style={{ pathLength: progress }} />
+                        <motion.circle
+                            cx="28"
+                            cy="28"
+                            r="26"
+                            fill="none"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            className="stroke-primary"
+                            style={{ pathLength: progress }}
+                        />
                     </svg>
                     <ArrowUp weight="bold" className="size-5" />
                 </motion.button>

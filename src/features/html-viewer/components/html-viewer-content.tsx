@@ -1,7 +1,24 @@
 'use client';
 
 import { useState, useRef, useCallback, useEffect, type ChangeEvent, type KeyboardEvent } from 'react';
-import { Code, Eye, ArrowsClockwise, Plus, X, Pencil, Columns, Rows, ArrowCounterClockwise, CaretDown, FileCode, FileText, BracketsCurly, Check, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import {
+    Code,
+    Eye,
+    ArrowsClockwise,
+    Plus,
+    X,
+    Pencil,
+    Columns,
+    Rows,
+    ArrowCounterClockwise,
+    CaretDown,
+    FileCode,
+    FileText,
+    BracketsCurly,
+    Check,
+    DownloadSimple,
+    UploadSimple,
+} from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useHtmlViewer } from '../hooks/use-html-viewer';
@@ -37,9 +54,9 @@ const FILE_TYPE_LABELS: Record<FileType, string> = {
 };
 
 function FileTypeIcon({ type, className }: { type: FileType; className?: string }) {
-    if (type === 'html') return <FileCode className={className}  weight="duotone"/>;
-    if (type === 'css') return <FileText className={className}  weight="duotone"/>;
-    return <BracketsCurly className={className}  weight="duotone"/>;
+    if (type === 'html') return <FileCode className={className} weight="duotone" />;
+    if (type === 'css') return <FileText className={className} weight="duotone" />;
+    return <BracketsCurly className={className} weight="duotone" />;
 }
 
 export function HtmlViewerContent() {
@@ -198,8 +215,7 @@ export function HtmlViewerContent() {
     };
 
     const isHorizontal = state.previewLayout === 'horizontal';
-    const editorValue =
-        state.viewMode === 'single' ? state.singleFileContent : (activeFile?.content ?? '');
+    const editorValue = state.viewMode === 'single' ? state.singleFileContent : (activeFile?.content ?? '');
 
     return (
         <div className="w-full">
@@ -218,7 +234,7 @@ export function HtmlViewerContent() {
                                         : 'text-gray-700 hover:text-ink hover:bg-gray-100',
                                 )}
                             >
-                                <Code className="w-3.5 h-3.5"  weight="duotone"/>
+                                <Code className="w-3.5 h-3.5" weight="duotone" />
                                 Single file
                             </button>
                             <button
@@ -230,7 +246,7 @@ export function HtmlViewerContent() {
                                         : 'text-gray-700 hover:text-ink hover:bg-gray-100',
                                 )}
                             >
-                                <FileCode className="w-3.5 h-3.5"  weight="duotone"/>
+                                <FileCode className="w-3.5 h-3.5" weight="duotone" />
                                 Multi file
                             </button>
                         </div>
@@ -247,7 +263,7 @@ export function HtmlViewerContent() {
                                         : 'text-gray-700 hover:text-ink hover:bg-gray-100',
                                 )}
                             >
-                                <Columns className="w-3.5 h-3.5"  weight="duotone"/>
+                                <Columns className="w-3.5 h-3.5" weight="duotone" />
                             </button>
                             <button
                                 onClick={() => setPreviewLayout('vertical')}
@@ -259,7 +275,7 @@ export function HtmlViewerContent() {
                                         : 'text-gray-700 hover:text-ink hover:bg-gray-100',
                                 )}
                             >
-                                <Rows className="w-3.5 h-3.5"  weight="duotone"/>
+                                <Rows className="w-3.5 h-3.5" weight="duotone" />
                             </button>
                         </div>
 
@@ -282,7 +298,7 @@ export function HtmlViewerContent() {
                             title="Load a file into the current editor"
                             className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border bg-white text-gray-500 border-gray-200 hover:bg-gray-50 cursor-pointer focus-within:ring-2 focus-within:ring-primary-500/30"
                         >
-                            <UploadSimple className="w-3.5 h-3.5"  weight="duotone"/>
+                            <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
                             Open
                             <input
                                 type="file"
@@ -296,7 +312,7 @@ export function HtmlViewerContent() {
                             title="Download as a single HTML file"
                             className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
                         >
-                            <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
+                            <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
                             Download
                         </button>
 
@@ -311,7 +327,7 @@ export function HtmlViewerContent() {
                                     : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50',
                             )}
                         >
-                            <ArrowsClockwise className="w-3.5 h-3.5"  weight="duotone"/>
+                            <ArrowsClockwise className="w-3.5 h-3.5" weight="duotone" />
                             Refresh
                         </button>
 
@@ -327,21 +343,16 @@ export function HtmlViewerContent() {
                             )}
                         >
                             {showResetConfirm ? (
-                                <Check className="w-4 h-4"  weight="duotone"/>
+                                <Check className="w-4 h-4" weight="duotone" />
                             ) : (
-                                <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
+                                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
                             )}
                         </button>
                     </div>
                 </div>
 
                 {/* ── Main editor + preview area ─────────────────── */}
-                <div
-                    className={cn(
-                        'grid',
-                        isHorizontal ? 'lg:grid-cols-2' : 'grid-cols-1',
-                    )}
-                >
+                <div className={cn('grid', isHorizontal ? 'lg:grid-cols-2' : 'grid-cols-1')}>
                     {/* ── Editor panel ───────────────────────────── */}
                     <div
                         className={cn(
@@ -354,7 +365,7 @@ export function HtmlViewerContent() {
                         {/* Editor header */}
                         <div className="flex items-center justify-between px-4 py-2 bg-ink border-b border-gray-700">
                             <div className="flex items-center gap-1.5">
-                                <Code className="w-3.5 h-3.5 text-gray-400"  weight="duotone"/>
+                                <Code className="w-3.5 h-3.5 text-gray-400" weight="duotone" />
                                 <span className="text-xs font-medium text-gray-400">Editor</span>
                             </div>
                         </div>
@@ -412,7 +423,7 @@ export function HtmlViewerContent() {
                                             className="flex h-7 w-7 items-center justify-center opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100 rounded hover:bg-gray-600 transition text-gray-400 hover:text-gray-200"
                                             title="Rename"
                                         >
-                                            <Pencil className="w-2.5 h-2.5"  weight="duotone"/>
+                                            <Pencil className="w-2.5 h-2.5" weight="duotone" />
                                         </button>
 
                                         {/* Delete icon (only when more than 1 file) */}
@@ -425,7 +436,7 @@ export function HtmlViewerContent() {
                                                 className="flex h-7 w-7 items-center justify-center opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100 rounded hover:bg-red-900 hover:text-red-400 transition text-gray-400"
                                                 title="Delete file"
                                             >
-                                                <X className="w-2.5 h-2.5"  weight="duotone"/>
+                                                <X className="w-2.5 h-2.5" weight="duotone" />
                                             </button>
                                         )}
                                     </div>
@@ -438,8 +449,8 @@ export function HtmlViewerContent() {
                                         className="flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 text-xs text-gray-400 hover:text-gray-200 rounded-xl hover:bg-gray-700 transition"
                                         title="Add new file"
                                     >
-                                        <Plus className="w-3.5 h-3.5"  weight="duotone"/>
-                                        <CaretDown className="w-3 h-3"  weight="duotone"/>
+                                        <Plus className="w-3.5 h-3.5" weight="duotone" />
+                                        <CaretDown className="w-3 h-3" weight="duotone" />
                                     </button>
 
                                     {showAddMenu && (
@@ -452,10 +463,7 @@ export function HtmlViewerContent() {
                                                 >
                                                     <FileTypeIcon
                                                         type={type}
-                                                        className={cn(
-                                                            'w-3.5 h-3.5',
-                                                            FILE_TYPE_COLORS[type],
-                                                        )}
+                                                        className={cn('w-3.5 h-3.5', FILE_TYPE_COLORS[type])}
                                                     />
                                                     {FILE_TYPE_LABELS[type]} file
                                                 </button>
@@ -496,19 +504,17 @@ export function HtmlViewerContent() {
                         {/* Preview header */}
                         <div className="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-100">
                             <div className="flex items-center gap-1.5">
-                                <Eye className="w-3.5 h-3.5 text-gray-400"  weight="duotone"/>
+                                <Eye className="w-3.5 h-3.5 text-gray-400" weight="duotone" />
                                 <span className="text-xs font-medium text-gray-500">Preview</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-400">
-                                    {state.autoRefresh ? 'Live' : 'Manual'}
-                                </span>
+                                <span className="text-xs text-gray-400">{state.autoRefresh ? 'Live' : 'Manual'}</span>
                                 <button
                                     onClick={manualRefresh}
                                     className="flex h-11 w-11 items-center justify-center text-gray-500 hover:text-ink rounded-full hover:bg-washi-deep transition"
                                     title="Refresh preview"
                                 >
-                                    <ArrowsClockwise className="w-3.5 h-3.5"  weight="duotone"/>
+                                    <ArrowsClockwise className="w-3.5 h-3.5" weight="duotone" />
                                 </button>
                             </div>
                         </div>
@@ -534,9 +540,7 @@ export function HtmlViewerContent() {
                         inserts 2 spaces, Shift+Tab leaves the editor &nbsp;&middot;&nbsp; Double-click a tab to rename
                     </p>
                     {state.viewMode === 'multi' && (
-                        <p className="text-xs text-gray-400">
-                            CSS and JS files are added to the HTML preview
-                        </p>
+                        <p className="text-xs text-gray-400">CSS and JS files are added to the HTML preview</p>
                     )}
                 </div>
             </div>

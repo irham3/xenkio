@@ -53,7 +53,10 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
     return (
         <div
             ref={containerRef}
-            className={cn("relative w-full h-full overflow-hidden select-none cursor-ew-resize group touch-none", className)}
+            className={cn(
+                'relative w-full h-full overflow-hidden select-none cursor-ew-resize group touch-none',
+                className,
+            )}
             onClick={(e) => handleMove(e.clientX)}
         >
             {/* Modified Image (Background) */}
@@ -66,10 +69,12 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
                     unoptimized
                     style={{
                         backgroundColor: '#e5e7eb', // Fallback gray
-                        backgroundImage: 'linear-gradient(45deg, #f3f4f6 25%, transparent 25%), linear-gradient(-45deg, #f3f4f6 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f3f4f6 75%), linear-gradient(-45deg, transparent 75%, #f3f4f6 75%)',
+                        backgroundImage:
+                            'linear-gradient(45deg, #f3f4f6 25%, transparent 25%), linear-gradient(-45deg, #f3f4f6 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f3f4f6 75%), linear-gradient(-45deg, transparent 75%, #f3f4f6 75%)',
                         backgroundSize: '20px 20px',
-                        backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px'
-                    }}/>
+                        backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+                    }}
+                />
             </div>
 
             {/* Original Image (Clipped) */}
@@ -77,12 +82,7 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
                 className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none"
                 style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
             >
-                <Image
-                    src={original}
-                    alt="Original"
-                    fill
-                    className="object-contain"
-                    unoptimized/>
+                <Image src={original} alt="Original" fill className="object-contain" unoptimized />
             </div>
 
             {/* Slider Handle */}

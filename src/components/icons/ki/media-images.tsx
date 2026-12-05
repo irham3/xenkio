@@ -3,7 +3,15 @@ import { Box, Cross, Dot, Hills, Line, Ring, Shape, type Glyph } from './primiti
 export const mediaImageGlyphs: Record<string, Glyph> = {
     'background-remover': () => (
         <>
-            {[[9, 9], [23, 9], [16, 16], [30, 16], [9, 23], [30, 30], [9, 37]].map(([x, y]) => (
+            {[
+                [9, 9],
+                [23, 9],
+                [16, 16],
+                [30, 16],
+                [9, 23],
+                [30, 30],
+                [9, 37],
+            ].map(([x, y]) => (
                 <Box key={`${x}-${y}`} x={x} y={y} w={7} h={7} o={0.34} />
             ))}
             <Dot x={25} y={20} r={7.5} />
@@ -35,7 +43,11 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
     ),
     'qr-code-generator': (k) => (
         <>
-            {[[9, 9], [26, 9], [9, 26]].map(([x, y]) => (
+            {[
+                [9, 9],
+                [26, 9],
+                [9, 26],
+            ].map(([x, y]) => (
                 <g key={`${x}-${y}`}>
                     <Box x={x} y={y} w={13} h={13} rx={3} />
                     <Box x={x + 4} y={y + 4} w={5} h={5} rx={1} c={k} />
@@ -95,7 +107,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
     'barcode-generator': (k) => (
         <>
             <Box x={6} y={10} w={36} h={28} rx={4} />
-            {[[10, 4], [16, 2], [20, 2], [24, 5], [31, 2], [35, 3]].map(([x, w]) => (
+            {[
+                [10, 4],
+                [16, 2],
+                [20, 2],
+                [24, 5],
+                [31, 2],
+                [35, 3],
+            ].map(([x, w]) => (
                 <Box key={x} x={x} y={15} w={w} h={18} rx={0.4} c={k} />
             ))}
         </>
@@ -109,7 +128,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
     ),
     'qr-code-reader': () => (
         <>
-            {[[14, 12], [25, 12], [14, 29], [25, 29], [31, 33]].map(([x, y]) => (
+            {[
+                [14, 12],
+                [25, 12],
+                [14, 29],
+                [25, 29],
+                [31, 33],
+            ].map(([x, y]) => (
                 <Box key={`${x}-${y}`} x={x} y={y} w={y > 30 ? 3 : 9} h={y > 30 ? 3 : 7} o={0.45} />
             ))}
             <Line d="M7 15V7H15M33 7H41V15M41 33V41H33M15 41H7V33" w={3.4} />
@@ -170,7 +195,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
         <>
             <Dot x={24} y={19} r={14} o={0.35} />
             <Shape d="M8 43C9 34 16 33 24 33S39 34 40 43Z" o={0.35} />
-            {[[14, 10], [28, 10], [21, 17], [14, 24], [28, 24]].map(([x, y]) => (
+            {[
+                [14, 10],
+                [28, 10],
+                [21, 17],
+                [14, 24],
+                [28, 24],
+            ].map(([x, y]) => (
                 <Box key={`${x}-${y}`} x={x} y={y} w={7} h={7} rx={0.5} />
             ))}
         </>

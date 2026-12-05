@@ -1,4 +1,3 @@
-
 import { useState, useMemo } from 'react';
 import { CollisionConfig, IdTypeKey } from '../types';
 import { computeCollisionResult, getIdType } from '../lib/collision-utils';
@@ -19,7 +18,7 @@ export function useCollisionCalculator() {
 
     const result = useMemo(
         () => computeCollisionResult(config.idCount, effectiveBits),
-        [config.idCount, effectiveBits]
+        [config.idCount, effectiveBits],
     );
 
     function updateIdType(idType: IdTypeKey) {

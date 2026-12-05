@@ -16,12 +16,10 @@ export function HistorySidebar({ history, onClear }: HistorySidebarProps) {
             <div className="panel flex flex-col h-[750px] sticky top-8 overflow-hidden">
                 <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-white">
                     <h3 className="font-semibold text-ink flex items-center gap-2">
-                        <ClockCounterClockwise className="h-5 w-5 text-primary-500"  weight="duotone"/>
+                        <ClockCounterClockwise className="h-5 w-5 text-primary-500" weight="duotone" />
                         History
                     </h3>
-                    {history.length > 0 && (
-                        <ClearButton onClick={onClear} size="icon" />
-                    )}
+                    {history.length > 0 && <ClearButton onClick={onClear} size="icon" />}
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-themed bg-gray-50/50">
@@ -41,7 +39,10 @@ export function HistorySidebar({ history, onClear }: HistorySidebarProps) {
                                             {item.version}
                                         </span>
                                         <span className="text-xs text-gray-600 font-semibold">
-                                            {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            {new Date(item.timestamp).toLocaleTimeString([], {
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            })}
                                         </span>
                                     </div>
                                     <div className="font-mono text-xs text-ink break-all leading-relaxed font-semibold">

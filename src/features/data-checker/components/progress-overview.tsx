@@ -43,61 +43,73 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-                <div className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-xl border transition",
-                    stats.valid > 0
-                        ? "bg-success-50/80 border-success-500/30 text-success-700"
-                        : "bg-gray-50 border-gray-100 text-gray-400"
-                )}>
-                    <CheckCircle className="w-4 h-4 shrink-0"  weight="duotone"/>
+                <div
+                    className={cn(
+                        'flex items-center gap-2 px-3 py-2 rounded-xl border transition',
+                        stats.valid > 0
+                            ? 'bg-success-50/80 border-success-500/30 text-success-700'
+                            : 'bg-gray-50 border-gray-100 text-gray-400',
+                    )}
+                >
+                    <CheckCircle className="w-4 h-4 shrink-0" weight="duotone" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Valid</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.valid}</p>
                     </div>
                 </div>
-                <div className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-xl border transition",
-                    stats.invalid > 0
-                        ? "bg-error-50/80 border-error-500/30 text-error-600"
-                        : "bg-gray-50 border-gray-100 text-gray-400"
-                )}>
-                    <XCircle className="w-4 h-4 shrink-0"  weight="duotone"/>
+                <div
+                    className={cn(
+                        'flex items-center gap-2 px-3 py-2 rounded-xl border transition',
+                        stats.invalid > 0
+                            ? 'bg-error-50/80 border-error-500/30 text-error-600'
+                            : 'bg-gray-50 border-gray-100 text-gray-400',
+                    )}
+                >
+                    <XCircle className="w-4 h-4 shrink-0" weight="duotone" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Invalid</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.invalid}</p>
                     </div>
                 </div>
-                <div className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-xl border transition",
-                    stats.unchecked > 0
-                        ? "bg-amber-50/80 border-amber-200/60 text-amber-600"
-                        : "bg-gray-50 border-gray-100 text-gray-400"
-                )}>
-                    <CircleDashed className="w-4 h-4 shrink-0"  weight="duotone"/>
+                <div
+                    className={cn(
+                        'flex items-center gap-2 px-3 py-2 rounded-xl border transition',
+                        stats.unchecked > 0
+                            ? 'bg-amber-50/80 border-amber-200/60 text-amber-600'
+                            : 'bg-gray-50 border-gray-100 text-gray-400',
+                    )}
+                >
+                    <CircleDashed className="w-4 h-4 shrink-0" weight="duotone" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Unchecked</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.unchecked}</p>
                     </div>
                 </div>
-                <div className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-xl border transition",
-                    stats.totalTimeMs > 0
-                        ? "bg-primary-50/80 border-primary-200/60 text-primary-700"
-                        : "bg-gray-50 border-gray-100 text-gray-400"
-                )}>
-                    <Clock className="w-4 h-4 shrink-0"  weight="duotone"/>
+                <div
+                    className={cn(
+                        'flex items-center gap-2 px-3 py-2 rounded-xl border transition',
+                        stats.totalTimeMs > 0
+                            ? 'bg-primary-50/80 border-primary-200/60 text-primary-700'
+                            : 'bg-gray-50 border-gray-100 text-gray-400',
+                    )}
+                >
+                    <Clock className="w-4 h-4 shrink-0" weight="duotone" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Total time</p>
-                        <p className="text-sm font-semibold truncate leading-tight">{formatDuration(stats.totalTimeMs)}</p>
+                        <p className="text-sm font-semibold truncate leading-tight">
+                            {formatDuration(stats.totalTimeMs)}
+                        </p>
                     </div>
                 </div>
-                <div className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-xl border transition",
-                    stats.unchecked > 0 && stats.estimatedTimeRemainingMs > 0
-                        ? "bg-primary-50/80 border-primary-200/60 text-primary-700"
-                        : "bg-gray-50 border-gray-100 text-gray-400"
-                )}>
-                    <Timer className="w-4 h-4 shrink-0"  weight="duotone"/>
+                <div
+                    className={cn(
+                        'flex items-center gap-2 px-3 py-2 rounded-xl border transition',
+                        stats.unchecked > 0 && stats.estimatedTimeRemainingMs > 0
+                            ? 'bg-primary-50/80 border-primary-200/60 text-primary-700'
+                            : 'bg-gray-50 border-gray-100 text-gray-400',
+                    )}
+                >
+                    <Timer className="w-4 h-4 shrink-0" weight="duotone" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Est. remaining</p>
                         <p className="text-sm font-semibold truncate leading-tight">

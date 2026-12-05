@@ -1,27 +1,27 @@
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { ConversionOptions, ImageFormat } from "../types"
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { ConversionOptions, ImageFormat } from '../types';
 import { SpinnerGap, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 
 interface ImageSettingsProps {
-    options: ConversionOptions
-    onOptionsChange: (options: ConversionOptions) => void
-    isProcessing: boolean
-    onConvert: () => void
-    onReset: () => void
-    hasImages: boolean
+    options: ConversionOptions;
+    onOptionsChange: (options: ConversionOptions) => void;
+    isProcessing: boolean;
+    onConvert: () => void;
+    onReset: () => void;
+    hasImages: boolean;
 }
 
 const FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
-    { value: "jpeg", label: "JPG / JPEG" },
-    { value: "png", label: "PNG" },
-    { value: "webp", label: "WebP" },
-    { value: "bmp", label: "BMP" },
-    { value: "ico", label: "ICO" },
-    { value: "svg", label: "SVG (vector trace)" },
-    { value: "gif", label: "GIF" },
-    { value: "tiff", label: "TIFF" },
-]
+    { value: 'jpeg', label: 'JPG / JPEG' },
+    { value: 'png', label: 'PNG' },
+    { value: 'webp', label: 'WebP' },
+    { value: 'bmp', label: 'BMP' },
+    { value: 'ico', label: 'ICO' },
+    { value: 'svg', label: 'SVG (vector trace)' },
+    { value: 'gif', label: 'GIF' },
+    { value: 'tiff', label: 'TIFF' },
+];
 
 export function ImageSettings({
     options,
@@ -29,12 +29,12 @@ export function ImageSettings({
     isProcessing,
     onConvert,
     onReset,
-    hasImages
+    hasImages,
 }: ImageSettingsProps) {
     const handleFormatChange = (value: string) => {
-        const match = FORMAT_OPTIONS.find((f) => f.value === value)
-        if (match) onOptionsChange({ ...options, targetFormat: match.value })
-    }
+        const match = FORMAT_OPTIONS.find((f) => f.value === value);
+        if (match) onOptionsChange({ ...options, targetFormat: match.value });
+    };
 
     return (
         <div className="panel h-fit space-y-6 p-6 lg:sticky lg:top-24">
@@ -52,40 +52,55 @@ export function ImageSettings({
                         className="field appearance-none pr-9"
                     >
                         {FORMAT_OPTIONS.map((f) => (
-                            <option key={f.value} value={f.value}>{f.label}</option>
+                            <option key={f.value} value={f.value}>
+                                {f.label}
+                            </option>
                         ))}
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
                     </div>
                 </div>
             </div>
 
-            {
-                (options.targetFormat === 'jpeg' || options.targetFormat === 'webp' || options.targetFormat === 'gif' || options.targetFormat === 'svg') && (
-                    <div className="space-y-4 pt-2">
-                        <div className="flex justify-between">
-                            <Label htmlFor="convert-quality">{options.targetFormat === 'svg' ? 'Detail level' : 'Quality'}</Label>
-                            <span className="text-xs text-gray-600 font-medium">
-                                {Math.round(options.quality * 100)}%
-                            </span>
-                        </div>
-                        <input
-                            id="convert-quality"
-                            type="range"
-                            min="0.1"
-                            max="1"
-                            step="0.05"
-                            value={options.quality}
-                            onChange={(e) => onOptionsChange({ ...options, quality: parseFloat(e.target.value) })}
-                            className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
-                        />
-                        {options.targetFormat === 'svg' && (
-                            <p className="text-xs text-gray-600">Higher detail uses more colors</p>
-                        )}
+            {(options.targetFormat === 'jpeg' ||
+                options.targetFormat === 'webp' ||
+                options.targetFormat === 'gif' ||
+                options.targetFormat === 'svg') && (
+                <div className="space-y-4 pt-2">
+                    <div className="flex justify-between">
+                        <Label htmlFor="convert-quality">
+                            {options.targetFormat === 'svg' ? 'Detail level' : 'Quality'}
+                        </Label>
+                        <span className="text-xs text-gray-600 font-medium">{Math.round(options.quality * 100)}%</span>
                     </div>
-                )
-            }
+                    <input
+                        id="convert-quality"
+                        type="range"
+                        min="0.1"
+                        max="1"
+                        step="0.05"
+                        value={options.quality}
+                        onChange={(e) => onOptionsChange({ ...options, quality: parseFloat(e.target.value) })}
+                        className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                    />
+                    {options.targetFormat === 'svg' && (
+                        <p className="text-xs text-gray-600">Higher detail uses more colors</p>
+                    )}
+                </div>
+            )}
 
             {(options.targetFormat === 'jpeg' || options.targetFormat === 'bmp' || options.targetFormat === 'gif') && (
                 <p className="text-xs text-gray-600">Transparent areas are filled with white</p>
@@ -95,11 +110,7 @@ export function ImageSettings({
             )}
 
             <div className="pt-4 space-y-3">
-                <Button
-                    className="w-full"
-                    onClick={onConvert}
-                    disabled={!hasImages || isProcessing}
-                >
+                <Button className="w-full" onClick={onConvert} disabled={!hasImages || isProcessing}>
                     {isProcessing ? (
                         <>
                             <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
@@ -107,21 +118,16 @@ export function ImageSettings({
                         </>
                     ) : (
                         <>
-                            <ArrowsClockwise className="mr-2 h-4 w-4"  weight="duotone"/>
+                            <ArrowsClockwise className="mr-2 h-4 w-4" weight="duotone" />
                             Convert images
                         </>
                     )}
                 </Button>
 
-                <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={onReset}
-                    disabled={!hasImages && !isProcessing}
-                >
+                <Button variant="outline" className="w-full" onClick={onReset} disabled={!hasImages && !isProcessing}>
                     Reset all
                 </Button>
             </div>
-        </div >
-    )
+        </div>
+    );
 }

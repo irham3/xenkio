@@ -26,7 +26,7 @@ export function useQrReader() {
                     timestamp: Date.now(),
                     imageUrl: URL.createObjectURL(file),
                     fileName: file.name,
-                    fileSize: file.size
+                    fileSize: file.size,
                 });
             } else {
                 setError('No QR code found in this image. Try a sharper or closer image.');
@@ -50,6 +50,6 @@ export function useQrReader() {
         error,
         scanImage,
         clearResult,
-        setResult
+        setResult,
     };
 }

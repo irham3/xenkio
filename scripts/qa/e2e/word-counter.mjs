@@ -11,7 +11,11 @@ export default async ({ page, context, origin, check }) => {
     await input.fill("Don't stop. 👨‍👩‍👧 café!");
     await page.waitForFunction(() => document.body.innerText.includes('Characters'));
     check('words', (await stat('Words').innerText()) === '3', await stat('Words').innerText());
-    check('graphemes count as one character', (await stat('Characters').innerText()) === '19', await stat('Characters').innerText());
+    check(
+        'graphemes count as one character',
+        (await stat('Characters').innerText()) === '19',
+        await stat('Characters').innerText(),
+    );
 
     const lines = 40_000;
     const big = 'lorem ipsum dolor sit amet\n'.repeat(lines);
@@ -20,7 +24,11 @@ export default async ({ page, context, origin, check }) => {
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, value);
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }, big);
-    await page.waitForFunction((n) => document.querySelector('dt + dd')?.textContent?.replace(/\D/g, '') === String(n), lines * 5, { timeout: 20_000 });
+    await page.waitForFunction(
+        (n) => document.querySelector('dt + dd')?.textContent?.replace(/\D/g, '') === String(n),
+        lines * 5,
+        { timeout: 20_000 },
+    );
     check('1 MB text counted', true, `${Date.now() - started} ms`);
     const responsive = Date.now();
     await page.evaluate(() => 1);

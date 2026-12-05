@@ -1,6 +1,4 @@
-
 'use client';
-
 
 import { useHmacGenerator } from '../hooks/use-hmac-generator';
 import { HmacAlgorithm, KEY_ENCODINGS, matchesSignature, OUTPUT_FORMATS } from '../lib/hmac-utils';
@@ -10,7 +8,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Eye, EyeSlash, ArrowCounterClockwise, Copy, FileCode, KeyReturn, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
+import {
+    Eye,
+    EyeSlash,
+    ArrowCounterClockwise,
+    Copy,
+    FileCode,
+    KeyReturn,
+    ShieldCheck,
+} from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -31,7 +37,7 @@ export function HmacGenerator() {
         isSecretVisible,
         toggleSecretVisibility,
         result,
-        reset
+        reset,
     } = useHmacGenerator();
 
     const handleCopy = async () => {
@@ -44,9 +50,7 @@ export function HmacGenerator() {
         }
     };
 
-    const isMatch = expected.trim() && result.signature
-        ? matchesSignature(result.signature, expected, format)
-        : null;
+    const isMatch = expected.trim() && result.signature ? matchesSignature(result.signature, expected, format) : null;
 
     const ALGORITHMS: { value: HmacAlgorithm; label: string }[] = [
         { value: 'MD5', label: 'MD5 (128-bit)' },
@@ -61,7 +65,6 @@ export function HmacGenerator() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-8 p-6">
-
             {/* Main Container */}
             <div className="panel overflow-hidden">
                 <div className="p-8 space-y-8">
@@ -69,9 +72,14 @@ export function HmacGenerator() {
                     <div className="grid md:grid-cols-2 gap-6">
                         <div className="space-y-3">
                             <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <ShieldCheck size={16} className="text-primary-500"  weight="duotone"/> Algorithm
+                                <ShieldCheck size={16} className="text-primary-500" weight="duotone" /> Algorithm
                             </Label>
-                            <Select value={algorithm} onValueChange={(val) => { if (isDigestAlgorithm(val)) setAlgorithm(val); }}>
+                            <Select
+                                value={algorithm}
+                                onValueChange={(val) => {
+                                    if (isDigestAlgorithm(val)) setAlgorithm(val);
+                                }}
+                            >
                                 <SelectTrigger className="h-12 border-gray-200 bg-gray-50/50 focus:ring-primary-500 text-base">
                                     <SelectValue placeholder="Select algorithm" />
                                 </SelectTrigger>
@@ -103,7 +111,11 @@ export function HmacGenerator() {
                                     aria-label={isSecretVisible ? 'Hide secret key' : 'Show secret key'}
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
                                 >
-                                    {isSecretVisible ? <EyeSlash size={16}  weight="duotone"/> : <Eye size={16}  weight="duotone"/>}
+                                    {isSecretVisible ? (
+                                        <EyeSlash size={16} weight="duotone" />
+                                    ) : (
+                                        <Eye size={16} weight="duotone" />
+                                    )}
                                 </button>
                             </div>
                             <div className="flex items-center gap-2 text-xs text-gray-600">
@@ -116,8 +128,10 @@ export function HmacGenerator() {
                                             aria-pressed={keyEncoding === encoding}
                                             onClick={() => setKeyEncoding(encoding)}
                                             className={cn(
-                                                "px-3 py-1 font-medium rounded-md transition-colors cursor-pointer",
-                                                keyEncoding === encoding ? "bg-ink text-white" : "text-gray-600 hover:text-gray-700"
+                                                'px-3 py-1 font-medium rounded-md transition-colors cursor-pointer',
+                                                keyEncoding === encoding
+                                                    ? 'bg-ink text-white'
+                                                    : 'text-gray-600 hover:text-gray-700',
                                             )}
                                         >
                                             {encoding}
@@ -131,7 +145,7 @@ export function HmacGenerator() {
                     {/* Message Input */}
                     <div className="space-y-3">
                         <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <FileCode size={16} className="text-primary-500"  weight="duotone"/> Message payload
+                            <FileCode size={16} className="text-primary-500" weight="duotone" /> Message payload
                         </Label>
                         <Textarea
                             value={message}
@@ -140,7 +154,6 @@ export function HmacGenerator() {
                             className="min-h-37.5 border-gray-200 bg-gray-50/50 focus:ring-primary-500 font-mono text-sm resize-y"
                         />
                     </div>
-
 
                     {/* Output Section */}
                     <div className="space-y-4 pt-4 border-t border-gray-100">
@@ -154,8 +167,10 @@ export function HmacGenerator() {
                                         aria-pressed={format === option}
                                         onClick={() => setFormat(option)}
                                         className={cn(
-                                            "px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer",
-                                            format === option ? "bg-ink text-white" : "text-gray-600 hover:text-gray-700"
+                                            'px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer',
+                                            format === option
+                                                ? 'bg-ink text-white'
+                                                : 'text-gray-600 hover:text-gray-700',
                                         )}
                                     >
                                         {option}
@@ -165,11 +180,13 @@ export function HmacGenerator() {
                         </div>
 
                         <div className="relative group">
-                            <div className={cn(
-                                "w-full min-h-15 p-4 rounded-xl border border-gray-200 bg-gray-50 font-mono text-sm break-all flex items-center transition-colors duration-300",
-                                result.signature ? "text-ink bg-success-50/30 border-success-100" : "text-gray-400"
-                            )}>
-                                {result.error || result.signature || "Enter a message and key to see the signature"}
+                            <div
+                                className={cn(
+                                    'w-full min-h-15 p-4 rounded-xl border border-gray-200 bg-gray-50 font-mono text-sm break-all flex items-center transition-colors duration-300',
+                                    result.signature ? 'text-ink bg-success-50/30 border-success-100' : 'text-gray-400',
+                                )}
+                            >
+                                {result.error || result.signature || 'Enter a message and key to see the signature'}
                             </div>
 
                             {result.signature && (
@@ -181,7 +198,7 @@ export function HmacGenerator() {
                                         onClick={handleCopy}
                                         title="Copy result"
                                     >
-                                        <Copy size={14}  weight="duotone"/>
+                                        <Copy size={14} weight="duotone" />
                                     </Button>
                                 </div>
                             )}
@@ -201,7 +218,10 @@ export function HmacGenerator() {
                             className="h-11 border-gray-200 bg-gray-50/50 focus:ring-primary-500 font-mono text-sm"
                         />
                         {isMatch !== null && (
-                            <p role="status" className={cn("text-sm font-medium", isMatch ? "text-success-700" : "text-error-600")}>
+                            <p
+                                role="status"
+                                className={cn('text-sm font-medium', isMatch ? 'text-success-700' : 'text-error-600')}
+                            >
                                 {isMatch ? 'Signatures match' : 'Signatures do not match'}
                             </p>
                         )}
@@ -214,7 +234,7 @@ export function HmacGenerator() {
                             onClick={reset}
                             className="text-gray-600 hover:text-error-500 hover:bg-error-50"
                         >
-                            <ArrowCounterClockwise size={16} className="mr-2"  weight="duotone"/> Reset all
+                            <ArrowCounterClockwise size={16} className="mr-2" weight="duotone" /> Reset all
                         </Button>
                     </div>
                 </div>

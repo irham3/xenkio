@@ -3,7 +3,8 @@ import { whenCachingReady } from '@/lib/service-worker';
 import { decodeYunet, nms, planTiles, rgbaToYunetTensor, YUNET_INPUT_SIZE, type Box } from './yunet';
 
 // YuNet (OpenCV Zoo, MIT): 230 KB, finds small, tilted and partly turned faces that BlazeFace misses.
-const MODEL_URL = 'https://huggingface.co/opencv/face_detection_yunet/resolve/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310/face_detection_yunet_2023mar.onnx';
+const MODEL_URL =
+    'https://huggingface.co/opencv/face_detection_yunet/resolve/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310/face_detection_yunet_2023mar.onnx';
 const SCORE_THRESHOLD = 0.6;
 const NMS_THRESHOLD = 0.3;
 
@@ -25,7 +26,9 @@ export function loadFaceDetector() {
             return { session, Tensor: ort.Tensor };
         })();
         // Let a failed download be retried.
-        sessionPromise.catch(() => { sessionPromise = null; });
+        sessionPromise.catch(() => {
+            sessionPromise = null;
+        });
     }
     return sessionPromise;
 }
@@ -65,7 +68,7 @@ export async function detectFaces(image: HTMLImageElement): Promise<RawFace[]> {
         }
     }
 
-    return nms(found, NMS_THRESHOLD).map(box => ({
+    return nms(found, NMS_THRESHOLD).map((box) => ({
         topLeft: [Math.max(0, box.x), Math.max(0, box.y)],
         bottomRight: [Math.min(width, box.x + box.width), Math.min(height, box.y + box.height)],
         probability: box.score,

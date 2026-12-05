@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { Slider } from "@/components/ui/slider";
+import { Slider } from '@/components/ui/slider';
 import {
     DEFAULT_RATE,
     DEFAULT_PITCH,
@@ -10,7 +10,7 @@ import {
     MIN_PITCH,
     MAX_PITCH,
     PITCH_STEP,
-} from "../constants";
+} from '../constants';
 
 interface SpeechSettingsProps {
     rate: number;
@@ -20,13 +20,7 @@ interface SpeechSettingsProps {
     disabled?: boolean;
 }
 
-export function SpeechSettings({
-    rate,
-    pitch,
-    onRateChange,
-    onPitchChange,
-    disabled,
-}: SpeechSettingsProps) {
+export function SpeechSettings({ rate, pitch, onRateChange, onPitchChange, disabled }: SpeechSettingsProps) {
     return (
         <div className="space-y-5">
             <div className="space-y-3">

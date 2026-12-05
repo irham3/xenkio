@@ -6,9 +6,24 @@ import { TemplateProps, Logo, TotalsSidebar, BottomSection } from './shared';
 // ═══════════════════════════════════════════════════════════════════
 // 7. TECH GRADIENT | Gradient banner, monospace number, modern grid
 // ═══════════════════════════════════════════════════════════════════
-export function TechGradient({ company, client, items, settings, invoiceNumber, issueDate, dueDate, notes, totals, c, currency }: TemplateProps) {
+export function TechGradient({
+    company,
+    client,
+    items,
+    settings,
+    invoiceNumber,
+    issueDate,
+    dueDate,
+    notes,
+    totals,
+    c,
+    currency,
+}: TemplateProps) {
     return (
-        <div className="min-h-[600px] text-sm border border-gray-100 rounded-lg overflow-hidden" style={{ backgroundColor: c.background, color: c.text }}>
+        <div
+            className="min-h-[600px] text-sm border border-gray-100 rounded-lg overflow-hidden"
+            style={{ backgroundColor: c.background, color: c.text }}
+        >
             {/* Gradient banner */}
             <div className="p-6 pb-5" style={{ background: `linear-gradient(135deg, ${c.primary}, ${c.accent})` }}>
                 <div className="flex justify-between items-start">
@@ -17,7 +32,9 @@ export function TechGradient({ company, client, items, settings, invoiceNumber, 
                         <div className="text-xl font-semibold text-white">INVOICE</div>
                     </div>
                     <div className="text-right text-white">
-                        <p className="font-mono text-xs bg-white/20 px-2 py-1 rounded-md inline-block">{invoiceNumber || 'INV-00000'}</p>
+                        <p className="font-mono text-xs bg-white/20 px-2 py-1 rounded-md inline-block">
+                            {invoiceNumber || 'INV-00000'}
+                        </p>
                         <p className="font-semibold text-sm mt-2">{company.name || 'Your Company'}</p>
                         {company.address && <p className="text-xs text-white/70">{company.address}</p>}
                         {company.email && <p className="text-xs text-white/70">{company.email}</p>}
@@ -41,9 +58,14 @@ export function TechGradient({ company, client, items, settings, invoiceNumber, 
                     <p className="text-xs opacity-30 mb-1 mt-2">Due date</p>
                     <p className="text-xs font-medium">{formatDisplayDate(dueDate)}</p>
                 </div>
-                <div className="p-4 flex flex-col justify-center items-center" style={{ backgroundColor: `${c.primary}08` }}>
+                <div
+                    className="p-4 flex flex-col justify-center items-center"
+                    style={{ backgroundColor: `${c.primary}08` }}
+                >
                     <p className="text-xs opacity-30 mb-1">Amount due</p>
-                    <p className="text-lg font-semibold" style={{ color: c.primary }}>{formatCurrency(totals.total, currency)}</p>
+                    <p className="text-lg font-semibold" style={{ color: c.primary }}>
+                        {formatCurrency(totals.total, currency)}
+                    </p>
                 </div>
             </div>
 
@@ -62,12 +84,26 @@ export function TechGradient({ company, client, items, settings, invoiceNumber, 
                         </thead>
                         <tbody>
                             {items.map((item, i) => (
-                                <tr key={item.id} style={{ backgroundColor: i % 2 === 0 ? 'transparent' : '#f9fafb', borderBottom: '1px solid #f3f4f6' }}>
-                                    <td className="py-2.5 px-3 text-xs font-mono opacity-40">{String(i + 1).padStart(2, '0')}</td>
-                                    <td className="py-2.5 px-3 text-xs wrap-anywhere">{item.description || 'Item description'}</td>
+                                <tr
+                                    key={item.id}
+                                    style={{
+                                        backgroundColor: i % 2 === 0 ? 'transparent' : '#f9fafb',
+                                        borderBottom: '1px solid #f3f4f6',
+                                    }}
+                                >
+                                    <td className="py-2.5 px-3 text-xs font-mono opacity-40">
+                                        {String(i + 1).padStart(2, '0')}
+                                    </td>
+                                    <td className="py-2.5 px-3 text-xs wrap-anywhere">
+                                        {item.description || 'Item description'}
+                                    </td>
                                     <td className="py-2.5 px-2 text-xs text-center opacity-70">{item.quantity}</td>
-                                    <td className="py-2.5 px-2 text-xs text-right opacity-70">{formatUnitPrice(item.unitPrice, currency)}</td>
-                                    <td className="py-2.5 px-3 text-xs text-right font-semibold">{formatCurrency(calculateItemTotal(item, currency), currency)}</td>
+                                    <td className="py-2.5 px-2 text-xs text-right opacity-70">
+                                        {formatUnitPrice(item.unitPrice, currency)}
+                                    </td>
+                                    <td className="py-2.5 px-3 text-xs text-right font-semibold">
+                                        {formatCurrency(calculateItemTotal(item, currency), currency)}
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

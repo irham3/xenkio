@@ -19,7 +19,7 @@ export function useDnsLookup() {
     useEffect(() => () => abortRef.current?.abort(), []);
 
     const setRecordType = useCallback((recordType: DnsRecordType) => {
-        setState(prev => ({ ...prev, recordType }));
+        setState((prev) => ({ ...prev, recordType }));
     }, []);
 
     const lookup = useCallback(async (input: string, recordType: DnsRecordType) => {
@@ -37,7 +37,7 @@ export function useDnsLookup() {
         } catch (err) {
             if (controller.signal.aborted) return;
             const error = err instanceof Error ? err.message : 'DNS lookup failed. Please try again.';
-            setState(prev => ({ ...prev, records: [], status: 'error', error, recordType }));
+            setState((prev) => ({ ...prev, records: [], status: 'error', error, recordType }));
         }
     }, []);
 

@@ -22,7 +22,8 @@ const MENU = [
     { id: 'developer-tools', label: 'Developer' },
 ];
 const MORE = CATEGORIES.filter((category) => !MENU.some((item) => item.id === category.id));
-const PANEL = 'absolute left-1/2 top-full z-50 mt-3 max-h-[70vh] -translate-x-1/2 overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift';
+const PANEL =
+    'absolute left-1/2 top-full z-50 mt-3 max-h-[70vh] -translate-x-1/2 overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 34 } as const;
 // A panel opens first, then deals its entries out one by one.
@@ -42,7 +43,10 @@ function ToolMenu({ categoryId }: { categoryId: string }) {
             <ul className="grid w-[34rem] grid-cols-2 gap-1">
                 {TOOLS.filter((tool) => tool.categoryId === categoryId).map((tool) => (
                     <motion.li key={tool.id} variants={ENTRY}>
-                        <Link href={tool.href} className="flex items-center gap-3 rounded-xl p-2 text-sm font-medium text-ink hover:bg-primary-50">
+                        <Link
+                            href={tool.href}
+                            className="flex items-center gap-3 rounded-xl p-2 text-sm font-medium text-ink hover:bg-primary-50"
+                        >
                             <ToolIcon slug={toolSlug(tool)} categoryId={categoryId} size={32} />
                             {tool.title}
                         </Link>
@@ -61,7 +65,10 @@ function MoreMenu() {
         <ul className="w-64">
             {MORE.map((category) => (
                 <motion.li key={category.id} variants={ENTRY}>
-                    <Link href={`/tools#${category.id}`} className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-primary-50">
+                    <Link
+                        href={`/tools#${category.id}`}
+                        className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-primary-50"
+                    >
                         {category.name}
                     </Link>
                 </motion.li>
@@ -72,7 +79,14 @@ function MoreMenu() {
 
 /** The highlight slides between items instead of blinking from one to the next. */
 function Highlight() {
-    return <motion.span layoutId="nav-highlight" aria-hidden="true" transition={SPRING} className="absolute inset-0 rounded-full bg-washi-deep" />;
+    return (
+        <motion.span
+            layoutId="nav-highlight"
+            aria-hidden="true"
+            transition={SPRING}
+            className="absolute inset-0 rounded-full bg-washi-deep"
+        />
+    );
 }
 
 function ActiveMark() {
@@ -165,7 +179,10 @@ export function Navbar() {
                                     {highlighted === item.id && <Highlight />}
                                     <span className="relative flex items-center gap-1.5">
                                         {item.label}
-                                        <CaretDown aria-hidden="true" className={`size-3.5 transition-transform duration-300 ${openMenu === item.id ? 'rotate-180' : ''}`} />
+                                        <CaretDown
+                                            aria-hidden="true"
+                                            className={`size-3.5 transition-transform duration-300 ${openMenu === item.id ? 'rotate-180' : ''}`}
+                                        />
                                     </span>
                                     {activeItem === item.id && <ActiveMark />}
                                 </button>
@@ -179,14 +196,20 @@ export function Navbar() {
                                             // Bridges the gap so the pointer can travel into the panel.
                                             className="before:absolute before:-top-3 before:h-3 before:w-full"
                                         >
-                                            <div className={PANEL}>{item.id === 'more' ? <MoreMenu /> : <ToolMenu categoryId={item.id} />}</div>
+                                            <div className={PANEL}>
+                                                {item.id === 'more' ? <MoreMenu /> : <ToolMenu categoryId={item.id} />}
+                                            </div>
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
                             </li>
                         ))}
                         <li className="relative" onMouseEnter={() => setHovered('how')}>
-                            <Link href="/how-it-works" aria-current={pathname === '/how-it-works' ? 'page' : undefined} className="relative flex h-11 items-center rounded-full px-3 text-[0.9375rem] font-medium text-ink">
+                            <Link
+                                href="/how-it-works"
+                                aria-current={pathname === '/how-it-works' ? 'page' : undefined}
+                                className="relative flex h-11 items-center rounded-full px-3 text-[0.9375rem] font-medium text-ink"
+                            >
                                 {highlighted === 'how' && <Highlight />}
                                 <span className="relative">How it works</span>
                                 {pathname === '/how-it-works' && <ActiveMark />}
@@ -196,19 +219,46 @@ export function Navbar() {
                 </nav>
 
                 <div className="flex items-center gap-2 justify-self-end">
-                    <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search tools" className="flex h-11 items-center gap-2 rounded-full bg-washi-deep px-3.5 text-sm text-gray-700 hover:bg-primary-100">
+                    <button
+                        type="button"
+                        onClick={() => setSearchOpen(true)}
+                        aria-label="Search tools"
+                        className="flex h-11 items-center gap-2 rounded-full bg-washi-deep px-3.5 text-sm text-gray-700 hover:bg-primary-100"
+                    >
                         <MagnifyingGlass aria-hidden="true" weight="bold" className="size-4 text-primary" />
                         <kbd className="hidden font-mono text-xs sm:inline">⌘K</kbd>
                     </button>
-                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="Star Xenkio on GitHub" title="Star Xenkio on GitHub" className="hidden size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep sm:flex">
+                    <a
+                        href={REPO_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Star Xenkio on GitHub"
+                        title="Star Xenkio on GitHub"
+                        className="hidden size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep sm:flex"
+                    >
                         <GithubLogo aria-hidden="true" weight="fill" className="size-6" />
                     </a>
-                    <Link href="/tools" className="hidden h-11 items-center whitespace-nowrap rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-primary-900 sm:flex">
+                    <Link
+                        href="/tools"
+                        className="hidden h-11 items-center whitespace-nowrap rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-primary-900 sm:flex"
+                    >
                         All {TOOLS.length} tools
                     </Link>
-                    <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-expanded={mobileOpen} aria-label={mobileOpen ? 'Close menu' : 'Open menu'} className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep xl:hidden">
+                    <button
+                        type="button"
+                        onClick={() => setMobileOpen((open) => !open)}
+                        aria-expanded={mobileOpen}
+                        aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                        className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep xl:hidden"
+                    >
                         <AnimatePresence mode="wait" initial={false}>
-                            <motion.span key={mobileOpen ? 'close' : 'open'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.12 }}>
+                            <motion.span
+                                key={mobileOpen ? 'close' : 'open'}
+                                initial={{ rotate: -90, opacity: 0 }}
+                                animate={{ rotate: 0, opacity: 1 }}
+                                exit={{ rotate: 90, opacity: 0 }}
+                                transition={{ duration: 0.12 }}
+                            >
                                 {mobileOpen ? <X className="size-6" /> : <ListBullets className="size-6" />}
                             </motion.span>
                         </AnimatePresence>
@@ -226,9 +276,20 @@ export function Navbar() {
                             className="absolute inset-x-0 top-full mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift xl:hidden"
                         >
                             <ul className="grid gap-1 sm:grid-cols-2">
-                                {[...CATEGORIES.map((category) => ({ href: `/tools#${category.id}`, label: category.name })), { href: '/how-it-works', label: 'How it works' }, { href: '/tools', label: 'All tools' }].map((link) => (
+                                {[
+                                    ...CATEGORIES.map((category) => ({
+                                        href: `/tools#${category.id}`,
+                                        label: category.name,
+                                    })),
+                                    { href: '/how-it-works', label: 'How it works' },
+                                    { href: '/tools', label: 'All tools' },
+                                ].map((link) => (
                                     <motion.li key={link.href} variants={ENTRY}>
-                                        <Link href={link.href} onClick={() => setMobileOpen(false)} className="flex min-h-12 items-center rounded-xl px-4 font-medium text-ink hover:bg-primary-50">
+                                        <Link
+                                            href={link.href}
+                                            onClick={() => setMobileOpen(false)}
+                                            className="flex min-h-12 items-center rounded-xl px-4 font-medium text-ink hover:bg-primary-50"
+                                        >
                                             {link.label}
                                         </Link>
                                     </motion.li>
@@ -237,7 +298,12 @@ export function Navbar() {
                                     <FeedbackDialog className="flex min-h-12 w-full items-center gap-2 rounded-xl px-4 font-medium text-ink hover:bg-primary-50" />
                                 </motion.li>
                                 <motion.li variants={ENTRY}>
-                                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-2 rounded-xl px-4 font-medium text-ink hover:bg-primary-50">
+                                    <a
+                                        href={REPO_URL}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex min-h-12 items-center gap-2 rounded-xl px-4 font-medium text-ink hover:bg-primary-50"
+                                    >
                                         <GithubLogo aria-hidden="true" weight="fill" className="size-5" />
                                         Star on GitHub
                                     </a>

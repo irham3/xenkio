@@ -1,4 +1,3 @@
-
 'use client';
 
 import { StampPdfTool } from '../../../features/stamp-pdf';

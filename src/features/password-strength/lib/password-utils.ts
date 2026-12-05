@@ -21,19 +21,77 @@ export interface PasswordStrength {
 
 // Ordered roughly by popularity: the position is used as the number of guesses.
 const COMMON_PASSWORDS = [
-    '123456', 'password', '123456789', '12345678', '12345', 'qwerty', '1234567', '111111',
-    '123123', '1234567890', '1234', 'abc123', 'password1', 'iloveyou', 'qwerty123', 'admin',
-    'welcome', 'monkey', 'dragon', 'letmein', 'login', 'princess', 'sunshine', 'master',
-    'football', 'baseball', 'superman', 'batman', 'shadow', 'michael', 'jennifer', 'trustno1',
-    'hello', 'freedom', 'whatever', 'starwars', 'passw0rd', 'charlie', 'donald', 'love',
-    'secret', 'admin123', 'password123', 'qwertyuiop', '1q2w3e4r', '1qaz2wsx', 'zaq12wsx',
-    '000000', '654321', '666666', '121212', 'changeme', 'default', 'root', 'test', 'guest',
+    '123456',
+    'password',
+    '123456789',
+    '12345678',
+    '12345',
+    'qwerty',
+    '1234567',
+    '111111',
+    '123123',
+    '1234567890',
+    '1234',
+    'abc123',
+    'password1',
+    'iloveyou',
+    'qwerty123',
+    'admin',
+    'welcome',
+    'monkey',
+    'dragon',
+    'letmein',
+    'login',
+    'princess',
+    'sunshine',
+    'master',
+    'football',
+    'baseball',
+    'superman',
+    'batman',
+    'shadow',
+    'michael',
+    'jennifer',
+    'trustno1',
+    'hello',
+    'freedom',
+    'whatever',
+    'starwars',
+    'passw0rd',
+    'charlie',
+    'donald',
+    'love',
+    'secret',
+    'admin123',
+    'password123',
+    'qwertyuiop',
+    '1q2w3e4r',
+    '1qaz2wsx',
+    'zaq12wsx',
+    '000000',
+    '654321',
+    '666666',
+    '121212',
+    'changeme',
+    'default',
+    'root',
+    'test',
+    'guest',
 ];
 
 const DICTIONARY = new Set(WORD_LIST);
 const KEYBOARD_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm', '1234567890'];
 const LEET: Record<string, string> = {
-    '@': 'a', '4': 'a', '8': 'b', '3': 'e', '1': 'i', '!': 'i', '0': 'o', '$': 's', '5': 's', '7': 't',
+    '@': 'a',
+    '4': 'a',
+    '8': 'b',
+    '3': 'e',
+    '1': 'i',
+    '!': 'i',
+    '0': 'o',
+    $: 's',
+    '5': 's',
+    '7': 't',
 };
 // Pattern search is quadratic; characters past this point are scored as random.
 const ANALYSIS_LIMIT = 128;
@@ -137,8 +195,9 @@ export function calculatePasswordStrength(password: string): PasswordStrength {
     const hasUpper = /\p{Lu}/u.test(password);
     const hasNumber = /\p{N}/u.test(password);
     const hasSymbol = /[^\p{L}\p{N}]/u.test(password);
-    const isCommon = [password.toLowerCase(), unleet(password.toLowerCase())]
-        .some((candidate) => COMMON_PASSWORDS.includes(candidate));
+    const isCommon = [password.toLowerCase(), unleet(password.toLowerCase())].some((candidate) =>
+        COMMON_PASSWORDS.includes(candidate),
+    );
 
     if (length === 0) {
         return {

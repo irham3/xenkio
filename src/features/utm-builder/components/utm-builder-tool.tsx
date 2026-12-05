@@ -46,24 +46,13 @@ const FIELD_CONFIG: Array<{ key: keyof UTMParams; label: string; placeholder: st
 ];
 
 export function UTMBuilderTool() {
-    const {
-        state,
-        fullUrl,
-        queryString,
-        updateBaseUrl,
-        updateParam,
-        applyPreset,
-        reset,
-        download,
-    } = useUtmBuilder();
+    const { state, fullUrl, queryString, updateBaseUrl, updateParam, applyPreset, reset, download } = useUtmBuilder();
 
     const fieldId = useId();
     const isBaseValid = parseBaseUrl(state.baseUrl) !== null;
     const missingFields = [
         ...(isBaseValid ? [] : ['a valid http(s) base URL']),
-        ...FIELD_CONFIG
-            .filter((field) => field.required && !state.params[field.key].trim())
-            .map((field) => field.key),
+        ...FIELD_CONFIG.filter((field) => field.required && !state.params[field.key].trim()).map((field) => field.key),
     ];
 
     return (
@@ -88,7 +77,7 @@ export function UTMBuilderTool() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="panel p-6 md:p-8 space-y-5 min-w-0">
                     <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                        <Link className="h-5 w-5 text-primary"/>
+                        <Link className="h-5 w-5 text-primary" />
                         UTM configuration
                     </h2>
 
@@ -132,18 +121,11 @@ export function UTMBuilderTool() {
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <h2 className="text-lg font-semibold text-ink">Generated URL</h2>
                             <div className="flex items-center gap-2">
-                                <Button
-                                    onClick={reset}
-                                    variant="outline"
-                                >
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1"  weight="duotone"/>
+                                <Button onClick={reset} variant="outline">
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
                                     Reset
                                 </Button>
-                                <CopyButton
-                                    value={fullUrl}
-                                    label="Copy"
-                                    className="min-h-11 rounded-full"
-                                />
+                                <CopyButton value={fullUrl} label="Copy" className="min-h-11 rounded-full" />
                             </div>
                         </div>
 
@@ -158,10 +140,10 @@ export function UTMBuilderTool() {
                             disabled={!fullUrl}
                             className={cn(
                                 'w-full mt-4 h-11 rounded-xl font-semibold text-sm cursor-pointer',
-                                'bg-ink hover:bg-primary-900 text-white transition-colors'
+                                'bg-ink hover:bg-primary-900 text-white transition-colors',
                             )}
                         >
-                            <DownloadSimple className="h-4 w-4 mr-2"  weight="duotone"/>
+                            <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
                             Download URL (.txt)
                         </Button>
                     </div>
@@ -174,10 +156,10 @@ export function UTMBuilderTool() {
 
                         {missingFields.length > 0 && (
                             <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
-                                <Info className="h-4 w-4 mt-0.5 shrink-0"  weight="duotone"/>
+                                <Info className="h-4 w-4 mt-0.5 shrink-0" weight="duotone" />
                                 <p>
-                                    Still needed: {missingFields.join(', ')}.
-                                    Existing utm_ parameters in the base URL are replaced.
+                                    Still needed: {missingFields.join(', ')}. Existing utm_ parameters in the base URL
+                                    are replaced.
                                 </p>
                             </div>
                         )}

@@ -1,8 +1,4 @@
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface JsonHighlighterProps {
     json: string;
@@ -21,7 +17,11 @@ export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps
 
                 // Even indices are "unmatched" parts -> invalid text
                 if (i % 2 === 0) {
-                    return <span key={i} className="text-red-500 font-bold bg-red-50">{token}</span>;
+                    return (
+                        <span key={i} className="text-red-500 font-bold bg-red-50">
+                            {token}
+                        </span>
+                    );
                 }
 
                 // Odd indices are matched tokens -> apply syntax highlighting
@@ -64,16 +64,44 @@ export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps
                             </Tooltip>
                         );
                     }
-                    return <span key={i} className="text-blue-600 font-semibold">{token}</span>;
+                    return (
+                        <span key={i} className="text-blue-600 font-semibold">
+                            {token}
+                        </span>
+                    );
                 }
 
-                if (token.startsWith('"')) return <span key={i} className="text-green-600 font-medium">{token}</span>;
-                if (/^(?:true|false)$/.test(token)) return <span key={i} className="text-primary-900 font-semibold">{token}</span>;
-                if (/^-?\d+\.?\d*$/.test(token)) return <span key={i} className="text-orange-600 font-medium">{token}</span>;
-                if (token === 'null') return <span key={i} className="text-gray-500">{token}</span>;
+                if (token.startsWith('"'))
+                    return (
+                        <span key={i} className="text-green-600 font-medium">
+                            {token}
+                        </span>
+                    );
+                if (/^(?:true|false)$/.test(token))
+                    return (
+                        <span key={i} className="text-primary-900 font-semibold">
+                            {token}
+                        </span>
+                    );
+                if (/^-?\d+\.?\d*$/.test(token))
+                    return (
+                        <span key={i} className="text-orange-600 font-medium">
+                            {token}
+                        </span>
+                    );
+                if (token === 'null')
+                    return (
+                        <span key={i} className="text-gray-500">
+                            {token}
+                        </span>
+                    );
 
                 // Structural characters
-                return <span key={i} className="text-gray-500">{token}</span>;
+                return (
+                    <span key={i} className="text-gray-500">
+                        {token}
+                    </span>
+                );
             })}
         </>
     );

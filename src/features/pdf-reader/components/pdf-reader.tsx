@@ -101,14 +101,17 @@ export function PdfReader() {
                     className={`dropzone flex cursor-pointer flex-col items-center gap-2 px-6 py-12 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
                 >
                     <input {...getInputProps()} />
-                    <UploadSimple className="mb-2 size-10 text-primary" weight="duotone"/>
+                    <UploadSimple className="mb-2 size-10 text-primary" weight="duotone" />
                     <p className="text-lg font-semibold text-ink">
                         {isDragActive ? 'Drop your PDF here' : 'Drop a PDF file or click to browse'}
                     </p>
                 </div>
 
                 {error && (
-                    <div role="alert" className="mt-4 flex items-center gap-3 p-4 rounded-xl bg-error-50 border border-red-100">
+                    <div
+                        role="alert"
+                        className="mt-4 flex items-center gap-3 p-4 rounded-xl bg-error-50 border border-red-100"
+                    >
                         <span className="text-sm text-red-700">{error}</span>
                     </div>
                 )}
@@ -128,11 +131,9 @@ export function PdfReader() {
     if (isLoading) {
         return (
             <div className="flex flex-col items-center justify-center py-32">
-                <FileText className="mb-3 size-10 animate-pulse text-primary" weight="duotone"/>
+                <FileText className="mb-3 size-10 animate-pulse text-primary" weight="duotone" />
                 <p className="text-sm font-medium text-gray-600">Loading PDF...</p>
-                {file && (
-                    <p className="text-xs text-gray-500 mt-1">{file.name}</p>
-                )}
+                {file && <p className="text-xs text-gray-500 mt-1">{file.name}</p>}
             </div>
         );
     }
@@ -143,23 +144,24 @@ export function PdfReader() {
             {/* Header info - Hide in fullscreen to maximize space */}
             {!isFullscreen && (
                 <div className="panel flex items-center gap-3 py-1.5 pl-4 pr-1.5">
-                    <FileText className="w-4 h-4 text-primary shrink-0"  weight="duotone"/>
-                    <span className="text-sm font-medium text-ink truncate">
-                        {file?.name}
-                    </span>
+                    <FileText className="w-4 h-4 text-primary shrink-0" weight="duotone" />
+                    <span className="text-sm font-medium text-ink truncate">{file?.name}</span>
                     <button
                         onClick={toggleFullscreen}
                         className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-washi-deep hover:text-ink"
                         title="Fullscreen"
                         aria-label="Enter fullscreen"
                     >
-                        <ArrowsOut className="w-4 h-4"  weight="duotone"/>
+                        <ArrowsOut className="w-4 h-4" weight="duotone" />
                     </button>
                 </div>
             )}
 
             {/* PDF Viewer with Page Turn Effect */}
-            <div className={`relative flex-1 min-h-0 overflow-hidden rounded-xl border border-gray-200 bg-washi-deep`} style={{ perspective: '1200px' }}>
+            <div
+                className={`relative flex-1 min-h-0 overflow-hidden rounded-xl border border-gray-200 bg-washi-deep`}
+                style={{ perspective: '1200px' }}
+            >
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                         key={currentPage}
@@ -167,10 +169,10 @@ export function PdfReader() {
                         animate={{ x: 0, rotateY: 0, opacity: 1 }}
                         exit={{ x: '-100%', rotateY: -30, opacity: 0 }}
                         transition={{
-                            type: "spring",
+                            type: 'spring',
                             stiffness: 200,
                             damping: 25,
-                            mass: 0.8
+                            mass: 0.8,
                         }}
                         style={{ transformOrigin: 'left center' }}
                         className="h-full shadow-lift"
@@ -234,9 +236,7 @@ export function PdfReader() {
             />
 
             {/* Gesture Guide Modal (first-time onboarding) */}
-            {showGestureGuide && (
-                <GestureGuide onClose={dismissGuide} />
-            )}
+            {showGestureGuide && <GestureGuide onClose={dismissGuide} />}
         </div>
     );
 }

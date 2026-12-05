@@ -20,9 +20,7 @@ export function MeasurementList({ measurements, unitPerPixel, unit, onRemove, on
                     <Ruler className="w-5 h-5 text-primary" weight="duotone" />
                     <h2 className="font-semibold text-ink">Measurements</h2>
                 </div>
-                <span className="text-xs font-mono text-gray-600">
-                    {measurements.length}
-                </span>
+                <span className="text-xs font-mono text-gray-600">{measurements.length}</span>
             </div>
 
             {measurements.length === 0 ? (
@@ -42,24 +40,16 @@ export function MeasurementList({ measurements, unitPerPixel, unit, onRemove, on
                                 />
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2">
-                                        <p className="text-sm font-semibold text-ink">
-                                            M{measurement.id}
-                                        </p>
-                                        <span className="text-xs text-gray-600">
-                                            {measurement.shape}
-                                        </span>
+                                        <p className="text-sm font-semibold text-ink">M{measurement.id}</p>
+                                        <span className="text-xs text-gray-600">{measurement.shape}</span>
                                     </div>
-                                    <p className="text-sm font-mono text-ink mt-1">
-                                        {details.primary}
-                                    </p>
-                                    <p className="text-xs text-gray-600 mt-0.5">
-                                        {details.secondary}
-                                    </p>
+                                    <p className="text-sm font-mono text-ink mt-1">{details.primary}</p>
+                                    <p className="text-xs text-gray-600 mt-0.5">{details.secondary}</p>
                                 </div>
                                 <button
                                     type="button"
                                     title="Delete measurement"
-                        aria-label="Delete measurement"
+                                    aria-label="Delete measurement"
                                     onClick={() => onRemove(measurement.id)}
                                     className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:text-error-600 hover:bg-error-50 hover:border-error-500/20"
                                 >

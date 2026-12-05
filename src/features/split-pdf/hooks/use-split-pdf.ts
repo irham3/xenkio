@@ -54,6 +54,6 @@ export function useSplitPdf() {
         loadPdf,
         splitPdf,
         isProcessing,
-        progress
+        progress,
     };
 }

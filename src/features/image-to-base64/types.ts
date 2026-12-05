@@ -1,4 +1,3 @@
-
 export interface ImageToBase64Options {
     image?: File;
     includeMimeType: boolean;

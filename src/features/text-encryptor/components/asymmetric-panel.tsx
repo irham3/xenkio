@@ -6,13 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { type KeyType } from '../utils/openpgp-utils';
@@ -45,7 +39,11 @@ export function AsymmetricPanel() {
         setIsAsymLoading(true);
         try {
             const { generateKeyPair } = await import('../utils/openpgp-utils');
-            const keys = await generateKeyPair(asymAlgo, { name: asymName.trim(), email: asymEmail.trim() }, asymPassphrase);
+            const keys = await generateKeyPair(
+                asymAlgo,
+                { name: asymName.trim(), email: asymEmail.trim() },
+                asymPassphrase,
+            );
             setGeneratedKeys({ pub: keys.publicKey, priv: keys.privateKey });
             toast.success('Key pair generated');
         } catch (e) {
@@ -57,14 +55,17 @@ export function AsymmetricPanel() {
 
     const handleAsymProcess = async () => {
         if (!asymInputText.trim()) return toast.error('Enter text to process');
-        if (!asymKeyInput.trim()) return toast.error(asymAction === 'encrypt' ? 'Public key required' : 'Private key required');
+        if (!asymKeyInput.trim())
+            return toast.error(asymAction === 'encrypt' ? 'Public key required' : 'Private key required');
 
         setIsAsymLoading(true);
         try {
             const { encryptWithPublicKey, decryptWithPrivateKey } = await import('../utils/openpgp-utils');
-            setAsymOutputText(asymAction === 'encrypt'
-                ? await encryptWithPublicKey(asymInputText, asymKeyInput.trim())
-                : await decryptWithPrivateKey(asymInputText.trim(), asymKeyInput.trim(), asymPassphrase));
+            setAsymOutputText(
+                asymAction === 'encrypt'
+                    ? await encryptWithPublicKey(asymInputText, asymKeyInput.trim())
+                    : await decryptWithPrivateKey(asymInputText.trim(), asymKeyInput.trim(), asymPassphrase),
+            );
             toast.success(asymAction === 'encrypt' ? 'Encrypted' : 'Decrypted');
         } catch (e) {
             setAsymOutputText('');
@@ -89,8 +90,10 @@ export function AsymmetricPanel() {
                                 setAsymOutputText('');
                             }}
                             className={cn(
-                                "px-6 py-2.5 rounded-lg text-sm font-semibold first-letter:uppercase transition-colors cursor-pointer",
-                                asymAction === action ? "bg-ink text-white" : "text-gray-600 hover:text-ink hover:bg-white"
+                                'px-6 py-2.5 rounded-lg text-sm font-semibold first-letter:uppercase transition-colors cursor-pointer',
+                                asymAction === action
+                                    ? 'bg-ink text-white'
+                                    : 'text-gray-600 hover:text-ink hover:bg-white',
                             )}
                         >
                             {action === 'generate' ? 'Generate keys' : action}
@@ -109,26 +112,49 @@ export function AsymmetricPanel() {
                             <div className="space-y-4">
                                 <div className="space-y-2">
                                     <Label>Full name</Label>
-                                    <Input value={asymName} onChange={e => setAsymName(e.target.value)} className="bg-white border-gray-200" placeholder="e.g. Alice Smith" />
+                                    <Input
+                                        value={asymName}
+                                        onChange={(e) => setAsymName(e.target.value)}
+                                        className="bg-white border-gray-200"
+                                        placeholder="e.g. Alice Smith"
+                                    />
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Email address</Label>
-                                    <Input value={asymEmail} onChange={e => setAsymEmail(e.target.value)} className="bg-white border-gray-200" placeholder="e.g. alice@example.com" />
+                                    <Input
+                                        value={asymEmail}
+                                        onChange={(e) => setAsymEmail(e.target.value)}
+                                        className="bg-white border-gray-200"
+                                        placeholder="e.g. alice@example.com"
+                                    />
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Algorithm</Label>
-                                    <Select value={asymAlgo} onValueChange={(v) => setAsymAlgo(v === 'RSA' ? 'RSA' : 'ECC')}>
-                                        <SelectTrigger className="bg-white border-gray-200"><SelectValue /></SelectTrigger>
+                                    <Select
+                                        value={asymAlgo}
+                                        onValueChange={(v) => setAsymAlgo(v === 'RSA' ? 'RSA' : 'ECC')}
+                                    >
+                                        <SelectTrigger className="bg-white border-gray-200">
+                                            <SelectValue />
+                                        </SelectTrigger>
                                         <SelectContent>
-                                            {KEY_TYPES.map(a => (
-                                                <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>
+                                            {KEY_TYPES.map((a) => (
+                                                <SelectItem key={a.value} value={a.value}>
+                                                    {a.label}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Passphrase (optional)</Label>
-                                    <Input type="password" value={asymPassphrase} onChange={e => setAsymPassphrase(e.target.value)} className="bg-white border-gray-200" placeholder="Protect your private key..." />
+                                    <Input
+                                        type="password"
+                                        value={asymPassphrase}
+                                        onChange={(e) => setAsymPassphrase(e.target.value)}
+                                        className="bg-white border-gray-200"
+                                        placeholder="Protect your private key..."
+                                    />
                                 </div>
 
                                 <Button
@@ -136,7 +162,9 @@ export function AsymmetricPanel() {
                                     disabled={isAsymLoading}
                                     className="w-full h-11 bg-ink hover:bg-primary-900 font-semibold text-white mt-4 cursor-pointer"
                                 >
-                                    {isAsymLoading && <ArrowsClockwise className="w-4 h-4 animate-spin mr-2"  weight="duotone"/>}
+                                    {isAsymLoading && (
+                                        <ArrowsClockwise className="w-4 h-4 animate-spin mr-2" weight="duotone" />
+                                    )}
                                     Generate key pair
                                 </Button>
                             </div>
@@ -146,19 +174,35 @@ export function AsymmetricPanel() {
                     <div className="space-y-6">
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <Label className="flex items-center gap-2"><Lock className="w-3 h-3"  weight="duotone"/> Public key</Label>
+                                <Label className="flex items-center gap-2">
+                                    <Lock className="w-3 h-3" weight="duotone" /> Public key
+                                </Label>
                                 <CopyButton value={generatedKeys?.pub || ''} />
                             </div>
-                            <Textarea readOnly value={generatedKeys?.pub || ''} className="h-[160px] font-mono text-xs bg-gray-50 border-gray-200 text-gray-600 resize-none rounded-xl" placeholder="Generated public key will appear here..." />
-                            <p className="text-xs text-gray-600">Share this with anyone who sends you encrypted messages</p>
+                            <Textarea
+                                readOnly
+                                value={generatedKeys?.pub || ''}
+                                className="h-[160px] font-mono text-xs bg-gray-50 border-gray-200 text-gray-600 resize-none rounded-xl"
+                                placeholder="Generated public key will appear here..."
+                            />
+                            <p className="text-xs text-gray-600">
+                                Share this with anyone who sends you encrypted messages
+                            </p>
                         </div>
 
                         <div className="space-y-4 pt-2 border-t border-gray-100">
                             <div className="flex justify-between items-center">
-                                <Label className="flex items-center gap-2"><Key className="w-3 h-3" /> Private key</Label>
+                                <Label className="flex items-center gap-2">
+                                    <Key className="w-3 h-3" /> Private key
+                                </Label>
                                 <CopyButton value={generatedKeys?.priv || ''} />
                             </div>
-                            <Textarea readOnly value={generatedKeys?.priv || ''} className="h-[160px] font-mono text-xs bg-gray-50 border-gray-200 text-gray-600 resize-none rounded-xl" placeholder="Generated private key will appear here..." />
+                            <Textarea
+                                readOnly
+                                value={generatedKeys?.priv || ''}
+                                className="h-[160px] font-mono text-xs bg-gray-50 border-gray-200 text-gray-600 resize-none rounded-xl"
+                                placeholder="Generated private key will appear here..."
+                            />
                             <p className="text-xs text-error-600 font-medium">Never share your private key</p>
                         </div>
                     </div>
@@ -176,23 +220,35 @@ export function AsymmetricPanel() {
                             </div>
                             <Textarea
                                 value={asymInputText}
-                                onChange={e => setAsymInputText(e.target.value)}
+                                onChange={(e) => setAsymInputText(e.target.value)}
                                 className="min-h-[240px] bg-gray-50/50 border-gray-200 focus:bg-white transition-colors rounded-xl p-4 font-mono text-sm"
-                                placeholder={asymAction === 'encrypt' ? "Enter text you want to encrypt..." : "Paste the PGP message block to decrypt..."}
+                                placeholder={
+                                    asymAction === 'encrypt'
+                                        ? 'Enter text you want to encrypt...'
+                                        : 'Paste the PGP message block to decrypt...'
+                                }
                             />
                         </div>
 
                         <div className="space-y-4">
                             <div className="space-y-3">
                                 <Label className="flex items-center gap-2 font-semibold text-ink">
-                                    {asymAction === 'encrypt' ? <ShieldCheck className="w-4 h-4 text-primary-500"  weight="duotone"/> : <Key className="w-4 h-4 text-primary-500" />}
-                                    {asymAction === 'encrypt' ? "Recipient's public key" : "Your private key"}
+                                    {asymAction === 'encrypt' ? (
+                                        <ShieldCheck className="w-4 h-4 text-primary-500" weight="duotone" />
+                                    ) : (
+                                        <Key className="w-4 h-4 text-primary-500" />
+                                    )}
+                                    {asymAction === 'encrypt' ? "Recipient's public key" : 'Your private key'}
                                 </Label>
                                 <Textarea
                                     value={asymKeyInput}
-                                    onChange={e => setAsymKeyInput(e.target.value)}
+                                    onChange={(e) => setAsymKeyInput(e.target.value)}
                                     className="h-[120px] font-mono text-xs bg-white border-gray-200 resize-none rounded-xl"
-                                    placeholder={asymAction === 'encrypt' ? "-----BEGIN PGP PUBLIC KEY BLOCK-----..." : "-----BEGIN PGP PRIVATE KEY BLOCK-----..."}
+                                    placeholder={
+                                        asymAction === 'encrypt'
+                                            ? '-----BEGIN PGP PUBLIC KEY BLOCK-----...'
+                                            : '-----BEGIN PGP PRIVATE KEY BLOCK-----...'
+                                    }
                                 />
                             </div>
 
@@ -202,7 +258,7 @@ export function AsymmetricPanel() {
                                     <Input
                                         type="password"
                                         value={asymPassphrase}
-                                        onChange={e => setAsymPassphrase(e.target.value)}
+                                        onChange={(e) => setAsymPassphrase(e.target.value)}
                                         className="bg-white border-gray-200"
                                         placeholder="Enter key passphrase if set..."
                                     />
@@ -215,11 +271,18 @@ export function AsymmetricPanel() {
                                 className="w-full h-11 mt-2 font-semibold bg-ink hover:bg-primary-900 text-white cursor-pointer"
                             >
                                 {isAsymLoading ? (
-                                    <span className="flex items-center gap-2"><ArrowsClockwise className="w-4 h-4 animate-spin"  weight="duotone"/> Processing...</span>
+                                    <span className="flex items-center gap-2">
+                                        <ArrowsClockwise className="w-4 h-4 animate-spin" weight="duotone" />{' '}
+                                        Processing...
+                                    </span>
                                 ) : (
                                     <span className="flex items-center gap-2">
-                                        {asymAction === 'encrypt' ? <Lock className="w-4 h-4"  weight="duotone"/> : <LockOpen className="w-4 h-4"  weight="duotone"/>}
-                                        {asymAction === 'encrypt' ? "Encrypt message" : "Decrypt message"}
+                                        {asymAction === 'encrypt' ? (
+                                            <Lock className="w-4 h-4" weight="duotone" />
+                                        ) : (
+                                            <LockOpen className="w-4 h-4" weight="duotone" />
+                                        )}
+                                        {asymAction === 'encrypt' ? 'Encrypt message' : 'Decrypt message'}
                                     </span>
                                 )}
                             </Button>

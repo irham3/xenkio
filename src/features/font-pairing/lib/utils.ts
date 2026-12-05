@@ -18,8 +18,9 @@ export function headingWeight(font: string): number {
 }
 
 export function buildGoogleFontsUrl(fonts: string[]): string {
-    const families = Array.from(new Set(fonts))
-        .map(f => `family=${f.replace(/ /g, '+')}:wght@${weightsOf(f).join(';')}`);
+    const families = Array.from(new Set(fonts)).map(
+        (f) => `family=${f.replace(/ /g, '+')}:wght@${weightsOf(f).join(';')}`,
+    );
     return `${GOOGLE_FONTS_CSS_BASE}?${families.join('&')}&display=swap`;
 }
 

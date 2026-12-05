@@ -11,7 +11,11 @@ import { TOOLS } from '@/data/tools';
 import { toolSlug, toolsBySlug } from '@/lib/tool-slug';
 
 const POPULAR = toolsBySlug(['merge-pdf', 'image-compressor', 'json-formatter', 'password-generator']);
-const fuse = new Fuse(TOOLS, { keys: [{ name: 'title', weight: 3 }, 'description'], threshold: 0.35, ignoreLocation: true });
+const fuse = new Fuse(TOOLS, {
+    keys: [{ name: 'title', weight: 3 }, 'description'],
+    threshold: 0.35,
+    ignoreLocation: true,
+});
 // The four corners of the logo fly in and close around the search box.
 const CORNERS = [
     { position: '-left-4 -top-4', flip: '', x: -1, y: -1 },
@@ -26,7 +30,10 @@ export function HeroSearch() {
     const [query, setQuery] = useState('');
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(0);
-    const results = useMemo(() => (query.trim() ? fuse.search(query.trim(), { limit: 6 }).map((hit) => hit.item) : []), [query]);
+    const results = useMemo(
+        () => (query.trim() ? fuse.search(query.trim(), { limit: 6 }).map((hit) => hit.item) : []),
+        [query],
+    );
     const showList = open && query.trim() !== '';
 
     const go = (href: string) => router.push(href);
@@ -94,7 +101,10 @@ export function HeroSearch() {
                             }}
                             className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-gray-500 sm:text-xl"
                         />
-                        <button type="submit" className="hidden h-13 rounded-2xl bg-ink px-7 font-semibold text-white transition-colors hover:bg-primary-900 sm:block">
+                        <button
+                            type="submit"
+                            className="hidden h-13 rounded-2xl bg-ink px-7 font-semibold text-white transition-colors hover:bg-primary-900 sm:block"
+                        >
                             Search
                         </button>
                     </div>
@@ -111,7 +121,12 @@ export function HeroSearch() {
                                 className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 text-left shadow-lift"
                             >
                                 {results.map((tool, index) => (
-                                    <li key={tool.id} id={`${listId}-${index}`} role="option" aria-selected={index === active}>
+                                    <li
+                                        key={tool.id}
+                                        id={`${listId}-${index}`}
+                                        role="option"
+                                        aria-selected={index === active}
+                                    >
                                         <Link
                                             href={tool.href}
                                             tabIndex={-1}
@@ -121,7 +136,9 @@ export function HeroSearch() {
                                             <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={40} />
                                             <span className="min-w-0">
                                                 <span className="block font-semibold text-ink">{tool.title}</span>
-                                                <span className="block truncate text-sm text-gray-600">{tool.description}</span>
+                                                <span className="block truncate text-sm text-gray-600">
+                                                    {tool.description}
+                                                </span>
                                             </span>
                                         </Link>
                                     </li>
@@ -134,7 +151,10 @@ export function HeroSearch() {
                 <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:justify-center">
                     {POPULAR.map((tool) => (
                         <li key={tool.id}>
-                            <Link href={tool.href} className="flex h-full min-h-11 items-center gap-2 rounded-full bg-washi-deep py-1 pl-1.5 pr-3.5 text-left text-sm font-medium leading-tight text-ink transition-colors hover:bg-primary-100">
+                            <Link
+                                href={tool.href}
+                                className="flex h-full min-h-11 items-center gap-2 rounded-full bg-washi-deep py-1 pl-1.5 pr-3.5 text-left text-sm font-medium leading-tight text-ink transition-colors hover:bg-primary-100"
+                            >
                                 <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={28} />
                                 {tool.title}
                             </Link>

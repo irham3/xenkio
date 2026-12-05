@@ -61,7 +61,8 @@ export function selectSimilar(
             (col < width - 1 && mask[i + 1] === 255) ||
             (i >= width && mask[i - width] === 255) ||
             (i + width < total && mask[i + width] === 255)
-        ) soft[i] = 128;
+        )
+            soft[i] = 128;
     }
     return soft;
 }

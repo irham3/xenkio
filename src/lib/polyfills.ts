@@ -17,26 +17,30 @@ if (typeof (Promise as unknown as Record<string, unknown>).withResolvers === 'un
 }
 
 // 2. ReadableStream async iterator (Chrome 124+)
-if (typeof ReadableStream !== 'undefined' && !(ReadableStream.prototype as unknown as Record<string | symbol, unknown>)[Symbol.asyncIterator]) {
-    (ReadableStream.prototype as unknown as Record<string | symbol, unknown>)[Symbol.asyncIterator] = async function* () {
-        const reader = (this as unknown as ReadableStream<unknown>).getReader();
-        try {
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) return;
-                yield value;
+if (
+    typeof ReadableStream !== 'undefined' &&
+    !(ReadableStream.prototype as unknown as Record<string | symbol, unknown>)[Symbol.asyncIterator]
+) {
+    (ReadableStream.prototype as unknown as Record<string | symbol, unknown>)[Symbol.asyncIterator] =
+        async function* () {
+            const reader = (this as unknown as ReadableStream<unknown>).getReader();
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) return;
+                    yield value;
+                }
+            } finally {
+                reader.releaseLock();
             }
-        } finally {
-            reader.releaseLock();
-        }
-    };
+        };
 }
 
 // 3. Object.groupBy (Chrome 117+)
 if (typeof Object.groupBy === 'undefined') {
     Object.groupBy = function <T, K extends PropertyKey>(
         items: Iterable<T>,
-        callbackfn: (item: T, index: number) => K
+        callbackfn: (item: T, index: number) => K,
     ): Record<K, T[]> {
         const obj = Object.create(null);
         let i = 0;
@@ -66,21 +70,21 @@ if (typeof URL.canParse === 'undefined') {
 
 // 5. Array.prototype.toSorted (Chrome 110+) - Just in case
 if (!Array.prototype.toSorted) {
-    Array.prototype.toSorted = function(compareFn) {
+    Array.prototype.toSorted = function (compareFn) {
         return [...this].sort(compareFn);
     };
 }
 
 // 6. Array.prototype.toReversed (Chrome 110+) - Just in case
 if (!Array.prototype.toReversed) {
-    Array.prototype.toReversed = function() {
+    Array.prototype.toReversed = function () {
         return [...this].reverse();
     };
 }
 
 // 7. Array.prototype.with (Chrome 110+) - Just in case
 if (!Array.prototype.with) {
-    Array.prototype.with = function(index, value) {
+    Array.prototype.with = function (index, value) {
         if (index < 0) index += this.length;
         if (index < 0 || index >= this.length) throw new RangeError('Invalid index');
         const result = [...this];

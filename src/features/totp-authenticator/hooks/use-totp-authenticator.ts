@@ -65,29 +65,40 @@ export function useTotpAuthenticator() {
         return entries;
     }, [accounts, now]);
 
-    const append = useCallback((added: TotpAccount[]): boolean => {
-        setStored((prev: unknown) => [...asList(prev), ...added]);
-        if (added.every((account) => isSaved(account.id))) return true;
-        toast.error('Could not save. Browser storage is full or blocked.');
-        return false;
-    }, [setStored]);
+    const append = useCallback(
+        (added: TotpAccount[]): boolean => {
+            setStored((prev: unknown) => [...asList(prev), ...added]);
+            if (added.every((account) => isSaved(account.id))) return true;
+            toast.error('Could not save. Browser storage is full or blocked.');
+            return false;
+        },
+        [setStored],
+    );
 
-    const addAccount = useCallback((form: AccountForm): boolean => {
-        const saved = append([{
-            ...form,
-            id: crypto.randomUUID(),
-            name: form.name.trim(),
-            issuer: form.issuer.trim(),
-            secret: normalizeSecret(form.secret),
-        }]);
-        if (saved) toast.success('Account added');
-        return saved;
-    }, [append]);
+    const addAccount = useCallback(
+        (form: AccountForm): boolean => {
+            const saved = append([
+                {
+                    ...form,
+                    id: crypto.randomUUID(),
+                    name: form.name.trim(),
+                    issuer: form.issuer.trim(),
+                    secret: normalizeSecret(form.secret),
+                },
+            ]);
+            if (saved) toast.success('Account added');
+            return saved;
+        },
+        [append],
+    );
 
-    const removeAccount = useCallback((id: string) => {
-        setStored((prev: unknown) => asList(prev).filter((item) => !(isTotpAccount(item) && item.id === id)));
-        toast.success('Account removed');
-    }, [setStored]);
+    const removeAccount = useCallback(
+        (id: string) => {
+            setStored((prev: unknown) => asList(prev).filter((item) => !(isTotpAccount(item) && item.id === id)));
+            toast.success('Account removed');
+        },
+        [setStored],
+    );
 
     const clearAll = useCallback(() => {
         clearStored();
@@ -106,39 +117,47 @@ export function useTotpAuthenticator() {
         link.click();
         // Revoking in the same tick cancels the download in some browsers.
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        toast.success('Accounts exported', { description: 'The file holds your secret keys in plain text. Keep it safe.' });
+        toast.success('Accounts exported', {
+            description: 'The file holds your secret keys in plain text. Keep it safe.',
+        });
     }, [accounts]);
 
-    const importFile = useCallback(async (file: File) => {
-        let text: string;
-        try {
-            text = await file.text();
-        } catch {
-            toast.error('Could not read the file');
-            return;
-        }
-        const { accounts: parsed, rejected } = importAccountsFromText(text);
-        const skipped = rejected > 0 ? `${rejected} unsupported or invalid line${rejected > 1 ? 's' : ''} skipped` : undefined;
-        if (parsed.length === 0) {
-            toast.error('No valid accounts found in file', { description: skipped });
-            return;
-        }
-        const seen = new Set(accounts.map(accountKey));
-        const added: TotpAccount[] = [];
-        for (const account of parsed) {
-            const key = accountKey(account);
-            if (seen.has(key)) continue;
-            seen.add(key);
-            added.push({ ...account, id: crypto.randomUUID() });
-        }
-        if (added.length === 0) {
-            toast.info('All accounts already exist', { description: skipped });
-            return;
-        }
-        if (append(added)) {
-            toast.success(`Imported ${added.length} account${added.length > 1 ? 's' : ''}`, { description: skipped });
-        }
-    }, [accounts, append]);
+    const importFile = useCallback(
+        async (file: File) => {
+            let text: string;
+            try {
+                text = await file.text();
+            } catch {
+                toast.error('Could not read the file');
+                return;
+            }
+            const { accounts: parsed, rejected } = importAccountsFromText(text);
+            const skipped =
+                rejected > 0 ? `${rejected} unsupported or invalid line${rejected > 1 ? 's' : ''} skipped` : undefined;
+            if (parsed.length === 0) {
+                toast.error('No valid accounts found in file', { description: skipped });
+                return;
+            }
+            const seen = new Set(accounts.map(accountKey));
+            const added: TotpAccount[] = [];
+            for (const account of parsed) {
+                const key = accountKey(account);
+                if (seen.has(key)) continue;
+                seen.add(key);
+                added.push({ ...account, id: crypto.randomUUID() });
+            }
+            if (added.length === 0) {
+                toast.info('All accounts already exist', { description: skipped });
+                return;
+            }
+            if (append(added)) {
+                toast.success(`Imported ${added.length} account${added.length > 1 ? 's' : ''}`, {
+                    description: skipped,
+                });
+            }
+        },
+        [accounts, append],
+    );
 
     const copyCode = useCallback(async (code: string) => {
         try {

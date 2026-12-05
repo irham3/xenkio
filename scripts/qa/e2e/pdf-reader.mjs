@@ -15,7 +15,10 @@ export default async function flow({ page, context, origin, check }) {
     await context.setOffline(true);
     await page.reload();
 
-    await page.locator('input[type=file]').first().setInputFiles(upload('three.pdf', await makePdf(3), 'application/pdf'));
+    await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles(upload('three.pdf', await makePdf(3), 'application/pdf'));
     await page.getByLabel('Page 1', { exact: true }).waitFor({ timeout: 30000 });
     await page.waitForFunction(() => document.querySelector('main canvas')?.width > 0);
     await page.waitForTimeout(1000);
@@ -23,5 +26,9 @@ export default async function flow({ page, context, origin, check }) {
 
     await page.getByRole('button', { name: 'Next page' }).click();
     await page.getByLabel('Page 2', { exact: true }).waitFor({ timeout: 15000 });
-    check('next page moves to page 2 of 3', (await page.getByLabel('Current page').inputValue()) === '2' && /\b3\b/.test(await page.locator('main').innerText()));
+    check(
+        'next page moves to page 2 of 3',
+        (await page.getByLabel('Current page').inputValue()) === '2' &&
+            /\b3\b/.test(await page.locator('main').innerText()),
+    );
 }

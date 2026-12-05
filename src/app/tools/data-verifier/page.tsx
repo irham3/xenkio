@@ -5,8 +5,17 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Data Verifier: Compare Excel and CSV Data',
-    description: 'Verify and synchronize mismatched data between two sources instantly. Paste Excel or CSV data, find differences, and fix errors row-by-row.',
-    keywords: ['data verifier', 'excel compare', 'csv compare', 'data matching', 'data synchronization', 'find differences in excel', 'data consolidation tool'],
+    description:
+        'Verify and synchronize mismatched data between two sources instantly. Paste Excel or CSV data, find differences, and fix errors row-by-row.',
+    keywords: [
+        'data verifier',
+        'excel compare',
+        'csv compare',
+        'data matching',
+        'data synchronization',
+        'find differences in excel',
+        'data consolidation tool',
+    ],
 };
 
 export default function DataVerifierPage() {
@@ -17,12 +26,12 @@ export default function DataVerifierPage() {
             category="UtilitiesApplication"
             description="Verify and synchronize mismatched data between two sources instantly. Paste Excel or CSV data, find differences, and fix errors row-by-row."
             features={[
-                "Side-by-side data comparison",
-                "Real-time highlighting of mismatched cells",
-                "Missing row detection in both directions",
-                "CSV, TSV and Excel file upload",
-                "One-click data synchronization",
-                "100% Client-side processing (Privacy focused)"
+                'Side-by-side data comparison',
+                'Real-time highlighting of mismatched cells',
+                'Missing row detection in both directions',
+                'CSV, TSV and Excel file upload',
+                'One-click data synchronization',
+                '100% Client-side processing (Privacy focused)',
             ]}
             tool={<DataVerifierContent />}
         >

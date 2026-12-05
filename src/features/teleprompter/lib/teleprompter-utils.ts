@@ -10,7 +10,8 @@ export const FONT_FAMILIES: Record<string, string> = {
  * Common abbreviations that should NOT trigger a sentence split.
  * Pattern: word followed by a dot that is NOT end of sentence.
  */
-const ABBREVIATIONS = /\b(Dr|Mr|Mrs|Ms|Prof|Sr|Jr|vs|etc|i\.e|e\.g|fig|vol|no|pp|ed|rev|approx|dept|est|inc|ltd|corp|avg|max|min|sq|ft|km|cm|mm|kg|lb|oz|mph|rpm)\./gi;
+const ABBREVIATIONS =
+    /\b(Dr|Mr|Mrs|Ms|Prof|Sr|Jr|vs|etc|i\.e|e\.g|fig|vol|no|pp|ed|rev|approx|dept|est|inc|ltd|corp|avg|max|min|sq|ft|km|cm|mm|kg|lb|oz|mph|rpm)\./gi;
 
 // Private-use characters stand in for dots and marks that must not end a sentence, so the
 // user's own ellipses and full-width punctuation come through unchanged.

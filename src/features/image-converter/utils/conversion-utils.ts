@@ -11,7 +11,7 @@ export async function convertToBmp(imageData: ImageData): Promise<Blob> {
     const view = new DataView(buffer);
 
     // Bitmap Header (14 bytes)
-    view.setUint16(0, 0x4D42, true); // 'BM' on disk
+    view.setUint16(0, 0x4d42, true); // 'BM' on disk
     view.setUint32(2, fileSize, true); // File size
     view.setUint32(6, 0, true); // Reserved
     view.setUint32(10, 54, true); // Offset to pixel data
@@ -36,10 +36,10 @@ export async function convertToBmp(imageData: ImageData): Promise<Blob> {
             // Write B, G, R (BMP uses BGR)
             view.setUint8(pos++, data[index + 2]); // B
             view.setUint8(pos++, data[index + 1]); // G
-            view.setUint8(pos++, data[index]);     // R
+            view.setUint8(pos++, data[index]); // R
         }
         // Paddington (row must be multiple of 4 bytes)
-        const padding = rowSize - (width * 3);
+        const padding = rowSize - width * 3;
         pos += padding;
     }
 
@@ -58,7 +58,7 @@ export async function convertToIco(source: HTMLCanvasElement): Promise<Blob> {
     ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
 
     // ICO format can store PNG content directly since Windows Vista
-    const pngBlob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+    const pngBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!pngBlob) throw new Error('Failed to create PNG blob for ICO');
 
     const pngArrayBuffer = await pngBlob.arrayBuffer();
@@ -109,7 +109,7 @@ export async function decodeTiffToPng(file: Blob): Promise<Blob> {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not get canvas context');
     ctx.putImageData(new ImageData(new Uint8ClampedArray(UTIF.toRGBA8(ifds[0])), width, height), 0, 0);
-    const png = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+    const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!png) throw new Error('Failed to decode TIFF');
     return png;
 }
@@ -124,14 +124,14 @@ export async function convertToGif(canvas: HTMLCanvasElement, quality: number = 
     return new Promise((resolve, reject) => {
         try {
             // Map 0.1 - 1.0 (quality) to 30 - 1 (gif.js quality parameter where lower is better)
-            const gifQuality = Math.max(1, Math.min(30, Math.round(31 - (quality * 30))));
+            const gifQuality = Math.max(1, Math.min(30, Math.round(31 - quality * 30)));
 
             const gif = new GIF({
                 workers: 2,
                 quality: gifQuality,
                 workerScript: '/gif.worker.js',
                 width: canvas.width,
-                height: canvas.height
+                height: canvas.height,
             });
 
             gif.addFrame(canvas, { copy: true, delay: 200 });
@@ -176,7 +176,7 @@ export async function convertToSvg(imageData: ImageData, options: Record<string,
                 qcpr: 0,
                 desc: false, // Show description
                 viewbox: true, // Use viewBox
-                ...options
+                ...options,
             };
 
             const svgString = ImageTracer.imagedataToSVG(imageData, tracingOptions);

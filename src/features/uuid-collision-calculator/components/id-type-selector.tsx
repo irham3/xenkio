@@ -14,9 +14,7 @@ interface IdTypeSelectorProps {
 export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange }: IdTypeSelectorProps) {
     return (
         <div className="space-y-4">
-            <p className="text-sm font-semibold text-gray-700 tracking-tight">
-                Identifier type
-            </p>
+            <p className="text-sm font-semibold text-gray-700 tracking-tight">Identifier type</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {ID_TYPES.map((type) => (
                     <button
@@ -28,7 +26,7 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
                             'flex flex-col items-start px-4 py-3 rounded-xl border-2 text-left transition-colors cursor-pointer',
                             value === type.key
                                 ? 'border-primary-500 bg-primary-50/40 text-primary-900'
-                                : 'border-gray-100 bg-gray-50/50 text-gray-600 hover:border-gray-200 hover:text-ink'
+                                : 'border-gray-100 bg-gray-50/50 text-gray-600 hover:border-gray-200 hover:text-ink',
                         )}
                     >
                         <span className="text-sm font-semibold">{type.shortLabel}</span>

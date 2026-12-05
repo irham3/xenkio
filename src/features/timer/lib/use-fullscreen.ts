@@ -14,7 +14,11 @@ const subscribe = (onChange: () => void) => {
 export function useFullscreen(ref: RefObject<HTMLElement | null>) {
     const [isNative, setIsNative] = useState(false);
     const [isPseudo, setIsPseudo] = useState(false);
-    const isSupported = useSyncExternalStore(subscribe, () => Boolean(document.fullscreenEnabled), () => false);
+    const isSupported = useSyncExternalStore(
+        subscribe,
+        () => Boolean(document.fullscreenEnabled),
+        () => false,
+    );
 
     useEffect(
         () =>

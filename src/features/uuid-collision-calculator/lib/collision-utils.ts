@@ -1,4 +1,3 @@
-
 import { IdTypeDefinition, IdTypeKey, CollisionResult, RiskLevel } from '../types';
 
 export const MAX_ID_COUNT = 1e100;

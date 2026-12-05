@@ -25,11 +25,9 @@ export type MatrixName = 'A' | 'B';
 
 // Cells are kept as typed text in a full-size grid, so partial input such as "-" survives
 // and resizing never loses values. The selected size only decides which part is used.
-const emptyGrid = () =>
-    Array.from({ length: MAX_SIZE }, () => Array<string>(MAX_SIZE).fill(''));
+const emptyGrid = () => Array.from({ length: MAX_SIZE }, () => Array<string>(MAX_SIZE).fill(''));
 
-const visible = (grid: string[][], { rows, cols }: MatrixSize) =>
-    grid.slice(0, rows).map((row) => row.slice(0, cols));
+const visible = (grid: string[][], { rows, cols }: MatrixSize) => grid.slice(0, rows).map((row) => row.slice(0, cols));
 
 function toMatrix(cells: string[][], name: MatrixName): Matrix {
     return cells.map((row, i) =>
@@ -39,7 +37,7 @@ function toMatrix(cells: string[][], name: MatrixName): Matrix {
                 throw new Error(`Matrix ${name}, row ${i + 1}, column ${j + 1}: "${text}" is not a number.`);
             }
             return value;
-        })
+        }),
     );
 }
 
@@ -73,16 +71,13 @@ export function useMatrixCalculator() {
         setResult(null);
     }, []);
 
-    const writeCells = useCallback(
-        (name: MatrixName, next: (row: number, col: number, current: string) => string) => {
-            setGrids((prev) => ({
-                ...prev,
-                [name]: prev[name].map((row, i) => row.map((text, j) => next(i, j, text))),
-            }));
-            setResult(null);
-        },
-        []
-    );
+    const writeCells = useCallback((name: MatrixName, next: (row: number, col: number, current: string) => string) => {
+        setGrids((prev) => ({
+            ...prev,
+            [name]: prev[name].map((row, i) => row.map((text, j) => next(i, j, text))),
+        }));
+        setResult(null);
+    }, []);
 
     const updateCell = (name: MatrixName, row: number, col: number, value: string) =>
         writeCells(name, (i, j, current) => (i === row && j === col ? value : current));
@@ -104,8 +99,7 @@ export function useMatrixCalculator() {
         return true;
     };
 
-    const randomize = (name: MatrixName) =>
-        writeCells(name, () => String(Math.floor(Math.random() * 19) - 9));
+    const randomize = (name: MatrixName) => writeCells(name, () => String(Math.floor(Math.random() * 19) - 9));
 
     const clear = (name: MatrixName) => writeCells(name, () => '');
 

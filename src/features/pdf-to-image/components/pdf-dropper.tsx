@@ -17,35 +17,29 @@ export function PdfDropper({ onFileSelect }: PdfDropperProps) {
         onDropRejected: () => toast.error('Please choose a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
         maxFiles: 1,
-        multiple: false
+        multiple: false,
     });
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="w-full"
-        >
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full">
             <div
                 {...getRootProps()}
-                className={cn("dropzone cursor-pointer px-6 py-12", isDragActive && "border-primary bg-primary-50")}
+                className={cn('dropzone cursor-pointer px-6 py-12', isDragActive && 'border-primary bg-primary-50')}
             >
                 <input {...getInputProps()} />
 
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <FileText className="size-10 text-primary" weight="duotone" aria-hidden="true"/>
+                    <FileText className="size-10 text-primary" weight="duotone" aria-hidden="true" />
 
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
-                            {isDragActive ? "Drop your PDF here" : "Select PDF file"}
+                            {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
                         </p>
-                        <p className="text-gray-600">
-                            or drag and drop one PDF here
-                        </p>
+                        <p className="text-gray-600">or drag and drop one PDF here</p>
                     </div>
 
                     <Button size="lg">
-                        <Plus className="w-5 h-5 mr-2"  weight="duotone"/>
+                        <Plus className="w-5 h-5 mr-2" weight="duotone" />
                         Select PDF file
                     </Button>
                 </div>

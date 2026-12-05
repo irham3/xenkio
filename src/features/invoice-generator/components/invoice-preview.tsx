@@ -28,7 +28,9 @@ export function InvoicePreview({ invoiceData, totals, activeColors }: InvoicePre
     // wrap-anywhere keeps long unbroken text inside the invoice.
     return (
         <div className="wrap-anywhere">
-            <Template {...{ company, client, items, settings, invoiceNumber, issueDate, dueDate, notes, totals, c, currency }} />
+            <Template
+                {...{ company, client, items, settings, invoiceNumber, issueDate, dueDate, notes, totals, c, currency }}
+            />
         </div>
     );
 }

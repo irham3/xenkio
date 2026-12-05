@@ -2,7 +2,17 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { UploadSimple, Plus, DownloadSimple, ArrowCounterClockwise, SpinnerGap, Copy, CaretLeft, CaretRight, CaretDown } from '@phosphor-icons/react/dist/ssr';
+import {
+    UploadSimple,
+    Plus,
+    DownloadSimple,
+    ArrowCounterClockwise,
+    SpinnerGap,
+    Copy,
+    CaretLeft,
+    CaretRight,
+    CaretDown,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -25,7 +35,7 @@ export default function CropPdfTool() {
     const isMountedRef = useRef(true);
     const pageDimensions: PageDimensions[] = useMemo(
         () => pdfFile?.pageViews.map(({ width, height }) => ({ width, height })) ?? [],
-        [pdfFile]
+        [pdfFile],
     );
     const [cropRects, setCropRects] = useState<Map<number, CropRect>>(new Map());
     const [cropMode, setCropMode] = useState<CropMode>('all');
@@ -35,13 +45,17 @@ export default function CropPdfTool() {
 
     useEffect(() => {
         isMountedRef.current = true;
-        return () => { isMountedRef.current = false; };
+        return () => {
+            isMountedRef.current = false;
+        };
     }, []);
 
     // Frees the pdf.js document when the file is replaced or the tool is closed.
     useEffect(() => {
         if (!pdfFile) return;
-        return () => { void pdfFile.destroy(); };
+        return () => {
+            void pdfFile.destroy();
+        };
     }, [pdfFile]);
 
     // Observe container size
@@ -62,25 +76,28 @@ export default function CropPdfTool() {
         return () => observer.disconnect();
     }, [pdfFile]);
 
-    const onDrop = useCallback(async (acceptedFiles: File[]) => {
-        const file = acceptedFiles[0];
-        if (!file) return;
+    const onDrop = useCallback(
+        async (acceptedFiles: File[]) => {
+            const file = acceptedFiles[0];
+            if (!file) return;
 
-        setIsLoadingFile(true);
-        try {
-            const loaded = await loadPdf(file);
-            if (!isMountedRef.current) {
-                await loaded.destroy();
-                return;
+            setIsLoadingFile(true);
+            try {
+                const loaded = await loadPdf(file);
+                if (!isMountedRef.current) {
+                    await loaded.destroy();
+                    return;
+                }
+                setPdfFile(loaded);
+                setCurrentPage(1);
+            } catch (err) {
+                toast.error(err instanceof Error ? err.message : 'Failed to load PDF');
+            } finally {
+                setIsLoadingFile(false);
             }
-            setPdfFile(loaded);
-            setCurrentPage(1);
-        } catch (err) {
-            toast.error(err instanceof Error ? err.message : 'Failed to load PDF');
-        } finally {
-            setIsLoadingFile(false);
-        }
-    }, [loadPdf]);
+        },
+        [loadPdf],
+    );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -90,31 +107,34 @@ export default function CropPdfTool() {
         disabled: isLoadingFile,
     });
 
-    const handleCropChange = useCallback((rect: CropRect) => {
-        setCropRects((prev) => {
-            const next = new Map(prev);
-            if (cropMode === 'all') {
-                // Apply proportionally to all pages
-                const currentDims = pageDimensions[currentPage - 1];
-                if (!currentDims) return next;
+    const handleCropChange = useCallback(
+        (rect: CropRect) => {
+            setCropRects((prev) => {
+                const next = new Map(prev);
+                if (cropMode === 'all') {
+                    // Apply proportionally to all pages
+                    const currentDims = pageDimensions[currentPage - 1];
+                    if (!currentDims) return next;
 
-                for (let i = 0; i < pageDimensions.length; i++) {
-                    const dims = pageDimensions[i];
-                    const ratioX = dims.width / currentDims.width;
-                    const ratioY = dims.height / currentDims.height;
-                    next.set(i, {
-                        x: rect.x * ratioX,
-                        y: rect.y * ratioY,
-                        width: rect.width * ratioX,
-                        height: rect.height * ratioY,
-                    });
+                    for (let i = 0; i < pageDimensions.length; i++) {
+                        const dims = pageDimensions[i];
+                        const ratioX = dims.width / currentDims.width;
+                        const ratioY = dims.height / currentDims.height;
+                        next.set(i, {
+                            x: rect.x * ratioX,
+                            y: rect.y * ratioY,
+                            width: rect.width * ratioX,
+                            height: rect.height * ratioY,
+                        });
+                    }
+                } else {
+                    next.set(currentPage - 1, rect);
                 }
-            } else {
-                next.set(currentPage - 1, rect);
-            }
-            return next;
-        });
-    }, [cropMode, currentPage, pageDimensions]);
+                return next;
+            });
+        },
+        [cropMode, currentPage, pageDimensions],
+    );
 
     const handleApplyToAll = useCallback(() => {
         const currentRect = cropRects.get(currentPage - 1);
@@ -168,63 +188,66 @@ export default function CropPdfTool() {
     }, []);
 
     // Apply a preset to all pages (or current page in individual mode)
-    const handlePresetChange = useCallback((presetId: string) => {
-        setSelectedPreset(presetId);
-        const preset = CROP_PRESETS.find((p) => p.id === presetId);
-        if (!preset || !preset.width || !preset.height) {
-            // Free crop: only the selection changes.
-            return;
-        }
-        const { width, height } = preset;
+    const handlePresetChange = useCallback(
+        (presetId: string) => {
+            setSelectedPreset(presetId);
+            const preset = CROP_PRESETS.find((p) => p.id === presetId);
+            if (!preset || !preset.width || !preset.height) {
+                // Free crop: only the selection changes.
+                return;
+            }
+            const { width, height } = preset;
 
-        setCropRects((prev) => {
-            const next = new Map(prev);
-            const isRatio = preset.group === 'ratio';
+            setCropRects((prev) => {
+                const next = new Map(prev);
+                const isRatio = preset.group === 'ratio';
 
-            const applyToPage = (pageIdx: number) => {
-                const dims = pageDimensions[pageIdx];
-                if (!dims) return;
+                const applyToPage = (pageIdx: number) => {
+                    const dims = pageDimensions[pageIdx];
+                    if (!dims) return;
 
-                let cropW: number;
-                let cropH: number;
+                    let cropW: number;
+                    let cropH: number;
 
-                if (isRatio) {
-                    // Fit the aspect ratio as large as possible within the page
-                    const aspect = width / height;
-                    if (dims.width / dims.height > aspect) {
-                        cropH = dims.height * 0.9;
-                        cropW = cropH * aspect;
+                    if (isRatio) {
+                        // Fit the aspect ratio as large as possible within the page
+                        const aspect = width / height;
+                        if (dims.width / dims.height > aspect) {
+                            cropH = dims.height * 0.9;
+                            cropW = cropH * aspect;
+                        } else {
+                            cropW = dims.width * 0.9;
+                            cropH = cropW / aspect;
+                        }
                     } else {
-                        cropW = dims.width * 0.9;
-                        cropH = cropW / aspect;
+                        // Paper size: exact points in the page's orientation, clamped to the page
+                        const isLandscape = dims.width > dims.height;
+                        cropW = Math.min(isLandscape ? height : width, dims.width);
+                        cropH = Math.min(isLandscape ? width : height, dims.height);
+                    }
+
+                    // Center the crop rect on the page
+                    const cropX = Math.max(0, (dims.width - cropW) / 2);
+                    const cropY = Math.max(0, (dims.height - cropH) / 2);
+
+                    next.set(pageIdx, { x: cropX, y: cropY, width: cropW, height: cropH });
+                };
+
+                if (cropMode === 'all') {
+                    for (let i = 0; i < pageDimensions.length; i++) {
+                        applyToPage(i);
                     }
                 } else {
-                    // Paper size: exact points in the page's orientation, clamped to the page
-                    const isLandscape = dims.width > dims.height;
-                    cropW = Math.min(isLandscape ? height : width, dims.width);
-                    cropH = Math.min(isLandscape ? width : height, dims.height);
+                    applyToPage(currentPage - 1);
                 }
 
-                // Center the crop rect on the page
-                const cropX = Math.max(0, (dims.width - cropW) / 2);
-                const cropY = Math.max(0, (dims.height - cropH) / 2);
+                return next;
+            });
 
-                next.set(pageIdx, { x: cropX, y: cropY, width: cropW, height: cropH });
-            };
-
-            if (cropMode === 'all') {
-                for (let i = 0; i < pageDimensions.length; i++) {
-                    applyToPage(i);
-                }
-            } else {
-                applyToPage(currentPage - 1);
-            }
-
-            return next;
-        });
-
-        toast.success(`Preset applied: ${preset.label}`);
-    }, [pageDimensions, cropMode, currentPage]);
+            toast.success(`Preset applied: ${preset.label}`);
+        },
+        [pageDimensions, cropMode, currentPage],
+    );
 
     const handleResetCrop = useCallback(() => {
         setCropRects(new Map());
@@ -244,15 +267,15 @@ export default function CropPdfTool() {
     const renderedHeight = currentDims ? currentDims.height * renderScale : 0;
 
     // Pages without an entry are uncropped: the box covers the page and download leaves them alone.
-    const currentCropRect: CropRect | undefined = cropRects.get(currentPage - 1)
-        ?? (currentDims && { x: 0, y: 0, ...currentDims });
+    const currentCropRect: CropRect | undefined =
+        cropRects.get(currentPage - 1) ?? (currentDims && { x: 0, y: 0, ...currentDims });
 
     // Current crop dimensions for display
     const cropInfo = currentCropRect
         ? {
-            width: Math.round(currentCropRect.width),
-            height: Math.round(currentCropRect.height),
-        }
+              width: Math.round(currentCropRect.width),
+              height: Math.round(currentCropRect.height),
+          }
         : null;
 
     // ========================================================================
@@ -264,18 +287,27 @@ export default function CropPdfTool() {
                 <div className="w-full">
                     <div
                         {...getRootProps()}
-                        className={cn('dropzone cursor-pointer px-6 py-12', isDragActive && 'border-primary bg-primary-50')}
+                        className={cn(
+                            'dropzone cursor-pointer px-6 py-12',
+                            isDragActive && 'border-primary bg-primary-50',
+                        )}
                     >
                         <input {...getInputProps()} />
                         <div className="flex flex-col items-center justify-center text-center gap-4">
-                            <UploadSimple className="size-10 text-primary" weight="duotone"/>
+                            <UploadSimple className="size-10 text-primary" weight="duotone" />
                             <p className="text-lg font-semibold text-ink">
-                                    {isLoadingFile ? 'Opening PDF...' : isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
-                                </p>
-                            <Button size="lg" type="button" disabled={isLoadingFile}>
                                 {isLoadingFile
-                                    ? <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
-                                    : <Plus className="w-4 h-4 mr-2"  weight="duotone"/>}
+                                    ? 'Opening PDF...'
+                                    : isDragActive
+                                      ? 'Drop your PDF here'
+                                      : 'Select PDF file'}
+                            </p>
+                            <Button size="lg" type="button" disabled={isLoadingFile}>
+                                {isLoadingFile ? (
+                                    <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
+                                ) : (
+                                    <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                )}
                                 Select PDF file
                             </Button>
                         </div>
@@ -316,7 +348,9 @@ export default function CropPdfTool() {
                     {/* Paper size preset dropdown */}
                     <div className="relative">
                         <div className="flex items-center gap-1.5">
-                            <label htmlFor="crop-preset-select" className="text-xs text-gray-600 hidden sm:inline">Format:</label>
+                            <label htmlFor="crop-preset-select" className="text-xs text-gray-600 hidden sm:inline">
+                                Format:
+                            </label>
                             <div className="relative">
                                 <select
                                     id="crop-preset-select"
@@ -328,32 +362,36 @@ export default function CropPdfTool() {
                                     <option value="free">Free crop</option>
                                     <optgroup label="Paper sizes">
                                         {CROP_PRESETS.filter((p) => p.group === 'paper').map((p) => (
-                                            <option key={p.id} value={p.id}>{p.label}</option>
+                                            <option key={p.id} value={p.id}>
+                                                {p.label}
+                                            </option>
                                         ))}
                                     </optgroup>
                                     <optgroup label="Aspect ratios">
                                         {CROP_PRESETS.filter((p) => p.group === 'ratio').map((p) => (
-                                            <option key={p.id} value={p.id}>{p.label}</option>
+                                            <option key={p.id} value={p.id}>
+                                                {p.label}
+                                            </option>
                                         ))}
                                     </optgroup>
                                 </select>
-                                <CaretDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500 pointer-events-none"  weight="duotone"/>
+                                <CaretDown
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500 pointer-events-none"
+                                    weight="duotone"
+                                />
                             </div>
                         </div>
                     </div>
 
                     {cropMode === 'individual' && (
-                        <Button
-                            variant="outline"
-                            onClick={handleApplyToAll}
-                        >
-                            <Copy className="w-3.5 h-3.5 mr-1"  weight="duotone"/>
+                        <Button variant="outline" onClick={handleApplyToAll}>
+                            <Copy className="w-3.5 h-3.5 mr-1" weight="duotone" />
                             Apply to all
                         </Button>
                     )}
 
                     <Button variant="outline" onClick={handleResetCrop}>
-                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1"  weight="duotone"/>
+                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1" weight="duotone" />
                         Reset crop
                     </Button>
 
@@ -368,10 +406,7 @@ export default function CropPdfTool() {
                     <Button variant="ghost" onClick={handleReset}>
                         Change file
                     </Button>
-                    <Button
-                        onClick={handleDownload}
-                        disabled={isProcessing || cropRects.size === 0}
-                    >
+                    <Button onClick={handleDownload} disabled={isProcessing || cropRects.size === 0}>
                         {isProcessing ? (
                             <>
                                 <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
@@ -379,7 +414,7 @@ export default function CropPdfTool() {
                             </>
                         ) : (
                             <>
-                                <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
+                                <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
                                 Download cropped PDF
                             </>
                         )}
@@ -388,7 +423,8 @@ export default function CropPdfTool() {
             </div>
 
             <p className="text-xs text-gray-600">
-                Cropping hides everything outside the box. The hidden content stays inside the file, so do not use it to redact sensitive text.
+                Cropping hides everything outside the box. The hidden content stays inside the file, so do not use it to
+                redact sensitive text.
             </p>
 
             {/* Main editor area */}
@@ -455,7 +491,7 @@ export default function CropPdfTool() {
                                 disabled={currentPage <= 1}
                                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             >
-                                <CaretLeft className="w-4 h-4"  weight="duotone"/>
+                                <CaretLeft className="w-4 h-4" weight="duotone" />
                             </Button>
                             <span className="font-mono text-sm text-gray-600">
                                 Page {currentPage} of {pdfFile.pageCount}
@@ -467,7 +503,7 @@ export default function CropPdfTool() {
                                 disabled={currentPage >= pdfFile.pageCount}
                                 onClick={() => setCurrentPage((p) => Math.min(pdfFile.pageCount, p + 1))}
                             >
-                                <CaretRight className="w-4 h-4"  weight="duotone"/>
+                                <CaretRight className="w-4 h-4" weight="duotone" />
                             </Button>
                         </div>
                     )}

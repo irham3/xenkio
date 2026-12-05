@@ -1,4 +1,3 @@
-
 import { format } from 'sql-formatter';
 import type { SqlLanguage, KeywordCase, IndentStyle } from '../types';
 
@@ -11,7 +10,7 @@ export function formatSql(
     tabWidth: number,
     useTabs: boolean,
     keywordCase: KeywordCase,
-    indentStyle: IndentStyle
+    indentStyle: IndentStyle,
 ): string {
     if (sql.length > MAX_SQL_CHARS) {
         throw new Error(`SQL is too large to format here (limit ${MAX_SQL_CHARS.toLocaleString('en-US')} characters).`);

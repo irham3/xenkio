@@ -1,1 +1,1 @@
-export { VideoToGif } from './components/video-to-gif'
+export { VideoToGif } from './components/video-to-gif';

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
         'preorder traversal',
         'postorder traversal',
         'level order traversal',
-        'binary search tree'
+        'binary search tree',
     ],
 };
 
@@ -32,7 +32,7 @@ export default function TreeVisualizerPage() {
                 'Preorder Traversal Animation',
                 'Postorder Traversal Animation',
                 'Breadth-First Search (BFS) Animation',
-                'Export Tree as SVG or PNG'
+                'Export Tree as SVG or PNG',
             ]}
             tool={<TreeVisualizer />}
         >
@@ -41,11 +41,11 @@ export default function TreeVisualizerPage() {
                 summary="Tree Visualizer draws binary trees from a level-order array or binary search tree insertions, animates pre-order, in-order, post-order and level-order traversals, and exports SVG or PNG."
                 questions={[
                     {
-                        question: "What array format does it accept?",
-                        answer: "Comma separated numbers in level order, null for a missing child, brackets optional. Values under a null parent are errors; the maximum is 255 nodes.",
+                        question: 'What array format does it accept?',
+                        answer: 'Comma separated numbers in level order, null for a missing child, brackets optional. Values under a null parent are errors; the maximum is 255 nodes.',
                     },
                     {
-                        question: "How are search tree duplicates treated?",
+                        question: 'How are search tree duplicates treated?',
                         answer: "They are ignored. Switching to search tree mode reinserts the values on screen, which removes duplicates and may change the tree's shape.",
                     },
                 ]}

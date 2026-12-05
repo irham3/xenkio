@@ -15,13 +15,7 @@ import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import {
-    formatDecimal,
-    pairedSide,
-    sanitizeDimension,
-    simplifyRatio,
-    toNumber,
-} from '../lib/aspect-ratio-utils';
+import { formatDecimal, pairedSide, sanitizeDimension, simplifyRatio, toNumber } from '../lib/aspect-ratio-utils';
 
 type ActiveTarget = 'width' | 'height';
 
@@ -63,7 +57,7 @@ function CopyButton({
                 'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 copied
                     ? 'border-success-500/30 bg-success-50 text-success-700'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700'
+                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700',
             )}
         >
             {copied ? (
@@ -99,12 +93,8 @@ function MetricCard({
         <div className="panel p-4">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="text-xs font-semibold text-gray-600">
-                        {label}
-                    </p>
-                    <p className="mt-1 break-words text-2xl font-semibold tracking-tight text-ink">
-                        {value}
-                    </p>
+                    <p className="text-xs font-semibold text-gray-600">{label}</p>
+                    <p className="mt-1 break-words text-2xl font-semibold tracking-tight text-ink">{value}</p>
                     <p className="mt-1 text-xs text-gray-600">{detail}</p>
                 </div>
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
@@ -132,8 +122,13 @@ export function AspectRatioCalculator() {
         const isValid = width > 0 && height > 0;
         const [ratioWidth, ratioHeight] = isValid ? simplifyRatio(width, height) : [0, 0];
         const decimal = isValid ? width / height : 0;
-        const orientation =
-            !isValid ? 'Unknown' : width === height ? 'Square' : width > height ? 'Landscape' : 'Portrait';
+        const orientation = !isValid
+            ? 'Unknown'
+            : width === height
+              ? 'Square'
+              : width > height
+                ? 'Landscape'
+                : 'Portrait';
 
         return {
             width,
@@ -146,18 +141,12 @@ export function AspectRatioCalculator() {
         };
     }, [sourceWidth, sourceHeight]);
 
-    const ratioLabel = source.isValid
-        ? `${source.ratioWidth}:${source.ratioHeight}`
-        : 'Set dimensions';
+    const ratioLabel = source.isValid ? `${source.ratioWidth}:${source.ratioHeight}` : 'Set dimensions';
     const sourceLabel = source.isValid
         ? `${formatCompact(source.width)} x ${formatCompact(source.height)}`
         : 'Invalid dimensions';
-    const cssAspectRatio = source.isValid
-        ? `${source.ratioWidth} / ${source.ratioHeight}`
-        : 'Not set';
-    const paddingFallback = source.isValid
-        ? `${formatDecimal((source.height / source.width) * 100, 3)}%`
-        : 'Not set';
+    const cssAspectRatio = source.isValid ? `${source.ratioWidth} / ${source.ratioHeight}` : 'Not set';
+    const paddingFallback = source.isValid ? `${formatDecimal((source.height / source.width) * 100, 3)}%` : 'Not set';
 
     const target = useMemo(() => {
         const typed = toNumber(activeTarget === 'width' ? targetWidth : targetHeight);
@@ -231,9 +220,7 @@ export function AspectRatioCalculator() {
                     <div className="border-b border-gray-100 p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
                         <div className="space-y-5">
                             <div>
-                                <h2 className="text-sm font-semibold text-ink">
-                                    Source dimensions
-                                </h2>
+                                <h2 className="text-sm font-semibold text-ink">Source dimensions</h2>
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
@@ -297,9 +284,7 @@ export function AspectRatioCalculator() {
                             </div>
 
                             <div className="border-t border-gray-100 pt-5">
-                                <p className="mb-2 block text-xs font-semibold text-gray-600">
-                                    Common presets
-                                </p>
+                                <p className="mb-2 block text-xs font-semibold text-gray-600">Common presets</p>
                                 <div className="grid grid-cols-2 gap-2">
                                     {PRESETS.map((preset) => {
                                         const [presetWidth, presetHeight] = simplifyRatio(preset.width, preset.height);
@@ -316,7 +301,7 @@ export function AspectRatioCalculator() {
                                                     'rounded-xl border p-3 text-left transition-colors',
                                                     isActive
                                                         ? 'border-primary-200 bg-primary-50 text-primary-800'
-                                                        : 'border-gray-100 bg-gray-50/70 text-gray-700 hover:border-gray-200 hover:bg-gray-50'
+                                                        : 'border-gray-100 bg-gray-50/70 text-gray-700 hover:border-gray-200 hover:bg-gray-50',
                                                 )}
                                             >
                                                 <span className="block text-sm font-semibold">{preset.label}</span>
@@ -335,9 +320,7 @@ export function AspectRatioCalculator() {
                         <div className="space-y-5">
                             <div className="flex items-center justify-between gap-4">
                                 <div>
-                                    <h2 className="text-sm font-semibold text-ink">
-                                        Ratio result
-                                    </h2>
+                                    <h2 className="text-sm font-semibold text-ink">Ratio result</h2>
                                     <p className="mt-1 text-xs text-gray-600">
                                         {source.isValid
                                             ? `${source.orientation} format from ${sourceLabel}`
@@ -354,9 +337,7 @@ export function AspectRatioCalculator() {
                             <div className="panel p-5">
                                 <div className="flex flex-col gap-5 md:flex-row md:items-center">
                                     <div className="flex-1 text-center md:text-left">
-                                        <p className="text-xs font-semibold text-gray-600">
-                                            Simplified ratio
-                                        </p>
+                                        <p className="text-xs font-semibold text-gray-600">Simplified ratio</p>
                                         <p className="mt-1 break-all text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
                                             {ratioLabel}
                                         </p>
@@ -375,10 +356,7 @@ export function AspectRatioCalculator() {
                                         >
                                             <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
                                                 {Array.from({ length: 9 }).map((_, index) => (
-                                                    <div
-                                                        key={index}
-                                                        className="border border-primary-100/70"
-                                                    />
+                                                    <div key={index} className="border border-primary-100/70" />
                                                 ))}
                                             </div>
                                             <div className="absolute inset-x-0 bottom-2 text-center text-xs font-semibold text-primary-700">
@@ -431,9 +409,7 @@ export function AspectRatioCalculator() {
                     <div className="border-b border-gray-100 p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
                         <div className="space-y-5">
                             <div>
-                                <h2 className="text-sm font-semibold text-ink">
-                                    Scale dimensions
-                                </h2>
+                                <h2 className="text-sm font-semibold text-ink">Scale dimensions</h2>
                             </div>
 
                             <div className="space-y-4">
@@ -453,7 +429,7 @@ export function AspectRatioCalculator() {
                                             }}
                                             className={cn(
                                                 'h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-white',
-                                                activeTarget === 'width' && 'border-primary-300 bg-white'
+                                                activeTarget === 'width' && 'border-primary-300 bg-white',
                                             )}
                                             placeholder="1280"
                                         />
@@ -479,7 +455,7 @@ export function AspectRatioCalculator() {
                                             }}
                                             className={cn(
                                                 'h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-white',
-                                                activeTarget === 'height' && 'border-primary-300 bg-white'
+                                                activeTarget === 'height' && 'border-primary-300 bg-white',
                                             )}
                                             placeholder="720"
                                         />
@@ -494,16 +470,10 @@ export function AspectRatioCalculator() {
 
                     <div className="bg-gray-50/50 p-5 lg:col-span-3 lg:p-6">
                         <div className="space-y-4">
-                            <h2 className="text-sm font-semibold text-ink">
-                                Resized output
-                            </h2>
+                            <h2 className="text-sm font-semibold text-ink">Resized output</h2>
                             <div className="panel p-6 text-center">
-                                <p className="text-xs font-semibold text-gray-600">
-                                    New dimensions
-                                </p>
-                                <p className="mt-1 text-4xl font-semibold tracking-tight text-ink">
-                                    {target.label}
-                                </p>
+                                <p className="text-xs font-semibold text-gray-600">New dimensions</p>
+                                <p className="mt-1 text-4xl font-semibold tracking-tight text-ink">{target.label}</p>
                                 <p className="mt-2 text-sm text-gray-600">
                                     {target.isValid
                                         ? `${formatDecimal(target.scale, 2)}% of the original width`
@@ -546,16 +516,9 @@ export function AspectRatioCalculator() {
                                         value: ratioLabel,
                                     },
                                 ].map((item) => (
-                                    <div
-                                        key={item.label}
-                                        className="rounded-xl border border-gray-200 bg-white p-4"
-                                    >
-                                        <p className="text-xs font-medium text-gray-600">
-                                            {item.label}
-                                        </p>
-                                        <p className="mt-1 text-sm font-semibold text-ink">
-                                            {item.value}
-                                        </p>
+                                    <div key={item.label} className="rounded-xl border border-gray-200 bg-white p-4">
+                                        <p className="text-xs font-medium text-gray-600">{item.label}</p>
+                                        <p className="mt-1 text-sm font-semibold text-ink">{item.value}</p>
                                     </div>
                                 ))}
                             </div>

@@ -1,13 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { ZipFileEntry, ZipExtractorState, ZipDownloadProgress } from '../types';
-import {
-    archiveErrorMessage,
-    downloadNames,
-    extractEntry,
-    MAX_ARCHIVE_BYTES,
-    readArchive,
-} from '../lib/zip-utils';
+import { archiveErrorMessage, downloadNames, extractEntry, MAX_ARCHIVE_BYTES, readArchive } from '../lib/zip-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
 const EMPTY_STATE: ZipExtractorState = {
@@ -39,9 +33,16 @@ export function useZipExtractor() {
     // Bumped whenever the current archive is dropped, so stale async work stops.
     const sessionRef = useRef(0);
     const busyRef = useRef(false);
-    useLeaveGuard(state.isExtracting, () => { sessionRef.current++; });
+    useLeaveGuard(state.isExtracting, () => {
+        sessionRef.current++;
+    });
 
-    useEffect(() => () => { sessionRef.current++; }, []);
+    useEffect(
+        () => () => {
+            sessionRef.current++;
+        },
+        [],
+    );
 
     const startSession = useCallback(() => {
         busyRef.current = false;
@@ -49,26 +50,29 @@ export function useZipExtractor() {
         return ++sessionRef.current;
     }, []);
 
-    const extractZip = useCallback(async (file: File) => {
-        const session = startSession();
-        const fail = (error: string) => setState({ ...EMPTY_STATE, error });
+    const extractZip = useCallback(
+        async (file: File) => {
+            const session = startSession();
+            const fail = (error: string) => setState({ ...EMPTY_STATE, error });
 
-        if (file.size > MAX_ARCHIVE_BYTES) {
-            fail('This archive is larger than 1 GB, which is too large to open in the browser.');
-            return;
-        }
-        setState({ ...EMPTY_STATE, isExtracting: true, zipName: file.name });
+            if (file.size > MAX_ARCHIVE_BYTES) {
+                fail('This archive is larger than 1 GB, which is too large to open in the browser.');
+                return;
+            }
+            setState({ ...EMPTY_STATE, isExtracting: true, zipName: file.name });
 
-        try {
-            const files = await readArchive(file);
-            if (session !== sessionRef.current) return;
-            if (files.length === 0) fail('This archive is empty.');
-            else setState({ ...EMPTY_STATE, files, zipName: file.name });
-        } catch (error) {
-            console.error('Zip extraction error:', error);
-            if (session === sessionRef.current) fail(archiveErrorMessage(error));
-        }
-    }, [startSession]);
+            try {
+                const files = await readArchive(file);
+                if (session !== sessionRef.current) return;
+                if (files.length === 0) fail('This archive is empty.');
+                else setState({ ...EMPTY_STATE, files, zipName: file.name });
+            } catch (error) {
+                console.error('Zip extraction error:', error);
+                if (session === sessionRef.current) fail(archiveErrorMessage(error));
+            }
+        },
+        [startSession],
+    );
 
     const reset = useCallback(() => {
         startSession();
@@ -79,7 +83,7 @@ export function useZipExtractor() {
         if (busyRef.current) return;
         busyRef.current = true;
         const session = sessionRef.current;
-        const names = downloadNames(entries.map(entry => entry.path));
+        const names = downloadNames(entries.map((entry) => entry.path));
         const failures: string[] = [];
 
         for (const [index, entry] of entries.entries()) {
@@ -94,7 +98,7 @@ export function useZipExtractor() {
                 failures.push(`${names[index]}: ${reason}`);
             }
             if (index < entries.length - 1) {
-                await new Promise(resolve => setTimeout(resolve, DOWNLOAD_GAP_MS));
+                await new Promise((resolve) => setTimeout(resolve, DOWNLOAD_GAP_MS));
                 if (session !== sessionRef.current) return;
             }
         }
@@ -110,6 +114,6 @@ export function useZipExtractor() {
         progress,
         extractZip,
         reset,
-        downloadFiles
+        downloadFiles,
     };
 }

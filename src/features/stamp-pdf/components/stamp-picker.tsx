@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -23,7 +22,7 @@ export function StampPicker({ onSelect }: StampPickerProps) {
                         className={cn(
                             'flex min-h-14 items-center gap-2 rounded-xl border border-gray-200 bg-white p-2.5',
                             'transition-colors hover:border-primary-300 hover:bg-primary-50',
-                            'text-left cursor-pointer group'
+                            'text-left cursor-pointer group',
                         )}
                     >
                         <template.icon className="w-5 h-5 text-gray-500 group-hover:text-primary flex-shrink-0" />

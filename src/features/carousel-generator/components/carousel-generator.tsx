@@ -10,73 +10,75 @@ import { CarouselGeneratorForm } from './carousel-generator-form';
 import { CarouselPreview } from './carousel-preview';
 
 export function CarouselGenerator() {
-  const {
-    config,
-    selectedImageId,
-    setSelectedImageId,
-    isExporting,
-    handleImagesSelected,
-    updateConfig,
-    updateImage,
-    deleteImage,
-    handleLayerChange,
-    handleDownload
-  } = useCarouselGenerator();
+    const {
+        config,
+        selectedImageId,
+        setSelectedImageId,
+        isExporting,
+        handleImagesSelected,
+        updateConfig,
+        updateImage,
+        deleteImage,
+        handleLayerChange,
+        handleDownload,
+    } = useCarouselGenerator();
 
-  const selectedImage = config.images.find(img => img.id === selectedImageId);
+    const selectedImage = config.images.find((img) => img.id === selectedImageId);
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-100px)] min-h-150">
-      {/* Left Sidebar: Controls */}
-      <aside className="lg:col-span-3 flex flex-col gap-6 overflow-y-auto pr-4 scrollbar-hide bg-muted/30 p-4 rounded-2xl border">
-        <div className="space-y-6">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight text-ink">Configuration</h2>
-          </div>
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-100px)] min-h-150">
+            {/* Left Sidebar: Controls */}
+            <aside className="lg:col-span-3 flex flex-col gap-6 overflow-y-auto pr-4 scrollbar-hide bg-muted/30 p-4 rounded-2xl border">
+                <div className="space-y-6">
+                    <div>
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">Configuration</h2>
+                    </div>
 
-          <div className="space-y-2">
-            <Label className="text-xs font-semibold text-gray-600">Images</Label>
-            <CarouselUploader onImagesSelected={handleImagesSelected} />
-          </div>
+                    <div className="space-y-2">
+                        <Label className="text-xs font-semibold text-gray-600">Images</Label>
+                        <CarouselUploader onImagesSelected={handleImagesSelected} />
+                    </div>
 
-          {selectedImage ? (
-            <CarouselImageControls
-              image={selectedImage}
-              onChange={(updates) => updateImage(selectedImage.id, updates)}
-              onDelete={() => deleteImage(selectedImage.id)}
-              onLayerChange={handleLayerChange}
-            />
-          ) : (
-            <CarouselGeneratorForm config={config} onChange={updateConfig} />
-          )}
+                    {selectedImage ? (
+                        <CarouselImageControls
+                            image={selectedImage}
+                            onChange={(updates) => updateImage(selectedImage.id, updates)}
+                            onDelete={() => deleteImage(selectedImage.id)}
+                            onLayerChange={handleLayerChange}
+                        />
+                    ) : (
+                        <CarouselGeneratorForm config={config} onChange={updateConfig} />
+                    )}
 
-          <div className="pt-6 border-t border-border/50">
-            <Button
-              size="lg"
-              className="w-full font-semibold shadow-medium transition h-14 text-lg rounded-xl"
-              onClick={handleDownload}
-              disabled={isExporting || config.images.length === 0}
-            >
-              {isExporting ? <SpinnerGap className="mr-2 h-6 w-6 animate-spin" /> : <DownloadSimple className="mr-2 h-6 w-6"  weight="duotone"/>}
-              Export carousel
-            </Button>
-            <p className="text-[12px] text-center mt-3 text-gray-600 font-medium">
-              Downloads as a ZIP
-            </p>
-          </div>
+                    <div className="pt-6 border-t border-border/50">
+                        <Button
+                            size="lg"
+                            className="w-full font-semibold shadow-medium transition h-14 text-lg rounded-xl"
+                            onClick={handleDownload}
+                            disabled={isExporting || config.images.length === 0}
+                        >
+                            {isExporting ? (
+                                <SpinnerGap className="mr-2 h-6 w-6 animate-spin" />
+                            ) : (
+                                <DownloadSimple className="mr-2 h-6 w-6" weight="duotone" />
+                            )}
+                            Export carousel
+                        </Button>
+                        <p className="text-[12px] text-center mt-3 text-gray-600 font-medium">Downloads as a ZIP</p>
+                    </div>
+                </div>
+            </aside>
+
+            {/* Right/Center: Preview */}
+            <div className="lg:col-span-9 h-full">
+                <CarouselPreview
+                    config={config}
+                    onChange={updateConfig}
+                    selectedImageId={selectedImageId}
+                    onSelectImage={setSelectedImageId}
+                    onDeleteImage={deleteImage}
+                />
+            </div>
         </div>
-      </aside>
-
-      {/* Right/Center: Preview */}
-      <div className="lg:col-span-9 h-full">
-        <CarouselPreview
-          config={config}
-          onChange={updateConfig}
-          selectedImageId={selectedImageId}
-          onSelectImage={setSelectedImageId}
-          onDeleteImage={deleteImage}
-        />
-      </div>
-    </div >
-  );
+    );
 }

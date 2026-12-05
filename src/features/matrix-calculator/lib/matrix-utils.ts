@@ -55,14 +55,11 @@ export function formatNum({ num, den }: Rational, asFraction = false): string {
 
     // Scale to about 20 digits in BigInt so that huge values cannot overflow a double.
     const shift = 20 - (String(abs).length - String(den).length);
-    const scaled =
-        shift >= 0 ? (abs * 10n ** BigInt(shift)) / den : abs / (den * 10n ** BigInt(-shift));
+    const scaled = shift >= 0 ? (abs * 10n ** BigInt(shift)) / den : abs / (den * 10n ** BigInt(-shift));
     const [mantissa, scaledExponent] = Number(scaled).toExponential(9).split('e');
     const exponent = Number(scaledExponent) - shift;
     const text =
-        exponent >= -7 && exponent < 15
-            ? String(Number(`${mantissa}e${exponent}`))
-            : `${Number(mantissa)}e${exponent}`;
+        exponent >= -7 && exponent < 15 ? String(Number(`${mantissa}e${exponent}`)) : `${Number(mantissa)}e${exponent}`;
     return num < 0n ? `-${text}` : text;
 }
 
@@ -73,9 +70,7 @@ function assertSquare(matrix: Matrix) {
 }
 
 export function identityMatrix(size: number): Matrix {
-    return Array.from({ length: size }, (_, i) =>
-        Array.from({ length: size }, (_, j) => (i === j ? ONE : ZERO))
-    );
+    return Array.from({ length: size }, (_, i) => Array.from({ length: size }, (_, j) => (i === j ? ONE : ZERO)));
 }
 
 export function transposeMatrix(matrix: Matrix): Matrix {
@@ -95,14 +90,10 @@ export const subtractMatrices = (a: Matrix, b: Matrix) => combine(a, b, subtract
 export function multiplyMatrices(a: Matrix, b: Matrix): Matrix {
     if (a[0].length !== b.length) {
         throw new Error(
-            `Matrix multiplication: the number of columns in Matrix A (${a[0].length}) must match the number of rows in Matrix B (${b.length}).`
+            `Matrix multiplication: the number of columns in Matrix A (${a[0].length}) must match the number of rows in Matrix B (${b.length}).`,
         );
     }
-    return a.map((row) =>
-        b[0].map((_, j) =>
-            row.reduce((sum, value, k) => add(sum, multiply(value, b[k][j])), ZERO)
-        )
-    );
+    return a.map((row) => b[0].map((_, j) => row.reduce((sum, value, k) => add(sum, multiply(value, b[k][j])), ZERO)));
 }
 
 export function scalarMultiply(scalar: Rational, matrix: Matrix): Matrix {
@@ -137,9 +128,7 @@ function reduce(matrix: Matrix, pivotColumns = matrix[0].length) {
         for (let i = 0; i < reduced.length; i++) {
             const factor = reduced[i][col];
             if (i === rank || factor.num === 0n) continue;
-            reduced[i] = reduced[i].map((value, j) =>
-                subtract(value, multiply(factor, reduced[rank][j]))
-            );
+            reduced[i] = reduced[i].map((value, j) => subtract(value, multiply(factor, reduced[rank][j])));
         }
         rank++;
     }
@@ -176,9 +165,7 @@ export function matrixPower(matrix: Matrix, n: number): Matrix {
     const source = n < 0 ? inverseMatrix(matrix) : matrix;
     // Multiply integers over one common denominator: reducing fractions at every step
     // freezes the page for high powers.
-    const denominator = source
-        .flat()
-        .reduce((lcm, { den }) => (lcm / gcd(lcm, den)) * den, 1n);
+    const denominator = source.flat().reduce((lcm, { den }) => (lcm / gcd(lcm, den)) * den, 1n);
     let base = source.map((row) => row.map(({ num, den }) => num * (denominator / den)));
     let result: bigint[][] = matrix.map((row, i) => row.map((_, j) => (i === j ? 1n : 0n)));
 

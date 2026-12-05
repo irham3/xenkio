@@ -1,5 +1,14 @@
 import React from 'react';
-import { ArrowUpRight, Square, Circle, TextT, Pencil, Minus as LineIcon, Cursor, EyeSlash } from '@phosphor-icons/react/dist/ssr';
+import {
+    ArrowUpRight,
+    Square,
+    Circle,
+    TextT,
+    Pencil,
+    Minus as LineIcon,
+    Cursor,
+    EyeSlash,
+} from '@phosphor-icons/react/dist/ssr';
 import type { AnnotationTool } from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -17,7 +17,7 @@ export function Badge({ className, variant = 'default', ...props }: BadgeProps) 
                     'bg-red-100 text-red-700': variant === 'error',
                     'bg-amber-100 text-amber-700': variant === 'warning',
                 },
-                className
+                className,
             )}
             {...props}
         />

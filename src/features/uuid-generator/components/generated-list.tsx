@@ -29,9 +29,7 @@ export function GeneratedList({ uuids }: GeneratedListProps) {
                                 transition={{ duration: 0.2, delay: idx * 0.05 }}
                                 className="group relative"
                             >
-                                <div
-                                    className="w-full p-6 md:p-10 bg-gray-50/30 rounded-2xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/10 transition-colors group flex flex-col items-center justify-center text-center relative overflow-hidden"
-                                >
+                                <div className="w-full p-6 md:p-10 bg-gray-50/30 rounded-2xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/10 transition-colors group flex flex-col items-center justify-center text-center relative overflow-hidden">
                                     <div className="absolute top-0 left-0 w-1 h-full bg-primary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                                     <span className="font-mono text-xl md:text-3xl font-semibold tracking-tight text-ink break-all select-all leading-tight">
                                         {uuid}

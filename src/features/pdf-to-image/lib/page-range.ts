@@ -9,7 +9,9 @@ export function parsePageRange(input: string, pageCount: number): number[] {
         const first = Number(match?.[1]);
         const last = Number(match?.[2] ?? first);
         if (!match || first < 1 || last < first || last > pageCount) {
-            throw new Error(`"${part.trim()}" is not a valid page selection. This PDF has ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}; use numbers like 1-3, 5.`);
+            throw new Error(
+                `"${part.trim()}" is not a valid page selection. This PDF has ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}; use numbers like 1-3, 5.`,
+            );
         }
         for (let page = first; page <= last; page++) pages.add(page);
     }

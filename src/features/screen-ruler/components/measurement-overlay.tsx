@@ -12,11 +12,7 @@ interface MeasurementOverlayProps {
 
 export function MeasurementOverlay({ items, cursorPoint, zoom, displayWidth, displayHeight }: MeasurementOverlayProps) {
     return (
-        <svg
-            className="absolute inset-0 pointer-events-none"
-            width={displayWidth}
-            height={displayHeight}
-        >
+        <svg className="absolute inset-0 pointer-events-none" width={displayWidth} height={displayHeight}>
             {cursorPoint && (
                 <g opacity="0.35">
                     <line
@@ -47,24 +43,17 @@ export function MeasurementOverlay({ items, cursorPoint, zoom, displayWidth, dis
                     x: item.end.x * zoom,
                     y: item.end.y * zoom,
                 };
-                const labelX = item.shape === 'box'
-                    ? (Math.min(item.start.x, item.end.x) + Math.abs(item.end.x - item.start.x) / 2) * zoom
-                    : (start.x + end.x) / 2;
-                const labelY = item.shape === 'box'
-                    ? Math.min(item.start.y, item.end.y) * zoom
-                    : (start.y + end.y) / 2;
-                const labelWidth = Math.min(
-                    Math.max(70, item.label.length * 7 + 14),
-                    Math.max(70, displayWidth - 12),
-                );
+                const labelX =
+                    item.shape === 'box'
+                        ? (Math.min(item.start.x, item.end.x) + Math.abs(item.end.x - item.start.x) / 2) * zoom
+                        : (start.x + end.x) / 2;
+                const labelY = item.shape === 'box' ? Math.min(item.start.y, item.end.y) * zoom : (start.y + end.y) / 2;
+                const labelWidth = Math.min(Math.max(70, item.label.length * 7 + 14), Math.max(70, displayWidth - 12));
                 const labelLeft = Math.min(
                     Math.max(6, labelX - labelWidth / 2),
                     Math.max(6, displayWidth - labelWidth - 6),
                 );
-                const labelTop = Math.min(
-                    Math.max(6, labelY - 32),
-                    Math.max(6, displayHeight - 30),
-                );
+                const labelTop = Math.min(Math.max(6, labelY - 32), Math.max(6, displayHeight - 30));
 
                 if (item.shape === 'box') {
                     const rect = rectFromPoints(item.start, item.end);
@@ -89,13 +78,7 @@ export function MeasurementOverlay({ items, cursorPoint, zoom, displayWidth, dis
                                 fill="rgba(255,255,255,0.94)"
                                 stroke={item.color}
                             />
-                            <text
-                                x={labelLeft + 7}
-                                y={labelTop + 17}
-                                fill="#111827"
-                                fontSize={12}
-                                fontWeight={600}
-                            >
+                            <text x={labelLeft + 7} y={labelTop + 17} fill="#111827" fontSize={12} fontWeight={600}>
                                 {item.label}
                             </text>
                         </g>
@@ -125,13 +108,7 @@ export function MeasurementOverlay({ items, cursorPoint, zoom, displayWidth, dis
                             fill="rgba(255,255,255,0.94)"
                             stroke={item.color}
                         />
-                        <text
-                            x={labelLeft + 7}
-                            y={labelTop + 17}
-                            fill="#111827"
-                            fontSize={12}
-                            fontWeight={600}
-                        >
+                        <text x={labelLeft + 7} y={labelTop + 17} fill="#111827" fontSize={12} fontWeight={600}>
                             {item.label}
                         </text>
                     </g>

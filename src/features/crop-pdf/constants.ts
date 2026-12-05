@@ -22,7 +22,7 @@ export const CROP_PRESETS: CropPreset[] = [
     { id: 'letter', label: 'US Letter (8.5×11")', width: 612, height: 792, group: 'paper' },
     { id: 'legal', label: 'US Legal (8.5×14")', width: 612, height: 1008, group: 'paper' },
     // JIS
-    { id: 'b5', label: 'B5 (176×250 mm)', width: 498.90, height: 708.66, group: 'paper' },
+    { id: 'b5', label: 'B5 (176×250 mm)', width: 498.9, height: 708.66, group: 'paper' },
     // Common Ratios
     { id: 'square', label: 'Square (1:1)', width: 1, height: 1, group: 'ratio' },
     { id: '16-9', label: 'Widescreen (16:9)', width: 16, height: 9, group: 'ratio' },

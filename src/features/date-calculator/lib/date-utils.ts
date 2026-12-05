@@ -3,15 +3,7 @@ import type { DateDifference, DateAddSubtractResult, DateUnit } from '../types';
 const DAY_MS = 86_400_000;
 export const MAX_AMOUNT = 100_000;
 
-const DAY_NAMES = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-];
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // Calendar dates are held as UTC midnight so daylight saving never shifts a day count.
 function utcDate(year: number, month: number, day: number): Date {
@@ -85,19 +77,12 @@ function countWeekdays(start: Date, end: Date): number {
 }
 
 /** Order-independent. The earlier date is counted; the later one only if `includeEnd`. */
-export function calculateDateDifference(
-    date1: Date,
-    date2: Date,
-    includeEnd = false
-): DateDifference {
+export function calculateDateDifference(date1: Date, date2: Date, includeEnd = false): DateDifference {
     const start = date1 < date2 ? date1 : date2;
     const last = date1 < date2 ? date2 : date1;
     const end = includeEnd ? addDays(last, 1) : last;
 
-    let totalMonths =
-        (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
-        end.getUTCMonth() -
-        start.getUTCMonth();
+    let totalMonths = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth();
     if (addMonths(start, totalMonths) > end) totalMonths -= 1;
 
     const totalDays = daysBetween(start, end);
@@ -121,7 +106,7 @@ export function calculateDateDifference(
 function addWeekdays(date: Date, amount: number): Date {
     const step = amount < 0 ? -1 : 1;
     let result = date;
-    for (let left = Math.abs(amount); left > 0; ) {
+    for (let left = Math.abs(amount); left > 0;) {
         result = addDays(result, step);
         if (!isWeekend(result.getUTCDay())) left--;
     }

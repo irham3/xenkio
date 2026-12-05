@@ -24,7 +24,17 @@ export function Shape({ d, o = 1, c = WHITE }: Paint & { d: string }) {
 }
 
 export function Line({ d, w = 3, o = 1, c = WHITE }: Paint & { d: string; w?: number }) {
-    return <path d={d} fill="none" stroke={c} strokeOpacity={o} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
+    return (
+        <path
+            d={d}
+            fill="none"
+            stroke={c}
+            strokeOpacity={o}
+            strokeWidth={w}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+    );
 }
 
 export function Dot({ x, y, r, o = 1, c = WHITE }: Paint & { x: number; y: number; r: number }) {

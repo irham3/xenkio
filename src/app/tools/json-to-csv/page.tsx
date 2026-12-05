@@ -1,15 +1,21 @@
-
 import { Metadata } from 'next';
 import { JsonToCsvClient } from './client';
 import { JsonToCsvContent } from '@/features/json-to-csv';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolJsonLd } from '@/components/tools/tool-page';
 
-
 export const metadata: Metadata = {
     title: 'JSON to CSV Converter - Free Online Tool',
-    description: 'Convert JSON to CSV format instantly with table preview. Flatten nested objects, pick a delimiter, and process data in your browser.',
-    keywords: ['json to csv', 'json converter', 'csv converter', 'json formatter', 'developer tools', 'json table preview'],
+    description:
+        'Convert JSON to CSV format instantly with table preview. Flatten nested objects, pick a delimiter, and process data in your browser.',
+    keywords: [
+        'json to csv',
+        'json converter',
+        'csv converter',
+        'json formatter',
+        'developer tools',
+        'json table preview',
+    ],
 };
 
 export default function JsonToCsvPage() {
@@ -18,19 +24,18 @@ export default function JsonToCsvPage() {
             <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <ToolJsonLd
                     slug="json-to-csv"
-                    name={"JSON to CSV Converter"}
+                    name={'JSON to CSV Converter'}
                     category="DeveloperApplication"
                     features={[
-                        "Flatten nested JSON objects",
-                        "Table Preview Mode",
-                        "Comma, semicolon, tab or pipe delimiter",
-                        "Drag & Drop File Upload",
-                        "Client-side processing (secure)",
-                        "Download CSV",
-                        "Copy to Clipboard"
+                        'Flatten nested JSON objects',
+                        'Table Preview Mode',
+                        'Comma, semicolon, tab or pipe delimiter',
+                        'Drag & Drop File Upload',
+                        'Client-side processing (secure)',
+                        'Download CSV',
+                        'Copy to Clipboard',
                     ]}
                 />
-
 
                 {/* Feature UI - Interactive Tool */}
                 <JsonToCsvClient />

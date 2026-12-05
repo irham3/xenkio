@@ -1,4 +1,3 @@
-
 'use client';
 
 import { SteganographyTool } from '@/features/image-steganography';

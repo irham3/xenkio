@@ -1,73 +1,91 @@
-'use client'
+'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react'
-import Image from 'next/image'
-import { useDropzone } from 'react-dropzone'
-import { UploadSimple, DownloadSimple, FileVideo, Sliders, Image as ImageIcon, WarningCircle, ArrowsClockwise, Play, Pause, Scissors, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
-import { useVideoToGif, GifSettings, DEFAULT_GIF_SETTINGS, GifResult, isCancelledError } from '../hooks/use-video-to-gif'
+import { useState, useCallback, useRef, useEffect } from 'react';
+import Image from 'next/image';
+import { useDropzone } from 'react-dropzone';
+import {
+    UploadSimple,
+    DownloadSimple,
+    FileVideo,
+    Sliders,
+    Image as ImageIcon,
+    WarningCircle,
+    ArrowsClockwise,
+    Play,
+    Pause,
+    Scissors,
+    SpinnerGap,
+} from '@phosphor-icons/react/dist/ssr';
+import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+import {
+    useVideoToGif,
+    GifSettings,
+    DEFAULT_GIF_SETTINGS,
+    GifResult,
+    isCancelledError,
+} from '../hooks/use-video-to-gif';
 
 // ─── Helpers ───
 function formatSize(bytes: number): string {
-    if (bytes === 0) return '0 B'
-    const k = 1024
-    const sizes = ['B', 'KB', 'MB', 'GB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }
 
 function formatTime(seconds: number): string {
-    const m = Math.floor(seconds / 60)
-    const s = Math.floor(seconds % 60)
-    return `${m}:${s.toString().padStart(2, '0')}`
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-const MIN_CLIP = 0.5
-const MAX_CLIP = 30
+const MIN_CLIP = 0.5;
+const MAX_CLIP = 30;
 
 /** Reads a video's duration, working around MediaRecorder WebM files that report Infinity. */
 function readDuration(url: string): Promise<number> {
     return new Promise((resolve, reject) => {
-        const el = document.createElement('video')
-        el.preload = 'metadata'
-        el.muted = true
+        const el = document.createElement('video');
+        el.preload = 'metadata';
+        el.muted = true;
         const done = (fn: () => void) => {
-            window.clearTimeout(timeoutId)
-            el.onloadedmetadata = null
-            el.ondurationchange = null
-            el.onerror = null
-            el.removeAttribute('src')
-            el.load()
-            fn()
-        }
+            window.clearTimeout(timeoutId);
+            el.onloadedmetadata = null;
+            el.ondurationchange = null;
+            el.onerror = null;
+            el.removeAttribute('src');
+            el.load();
+            fn();
+        };
         el.onloadedmetadata = () => {
             if (Number.isFinite(el.duration) && el.duration > 0) {
-                const d = el.duration
-                done(() => resolve(d))
-                return
+                const d = el.duration;
+                done(() => resolve(d));
+                return;
             }
             // Seeking far past the end forces the browser to compute the real duration
             el.ondurationchange = () => {
                 if (Number.isFinite(el.duration) && el.duration > 0) {
-                    const d = el.duration
-                    done(() => resolve(d))
+                    const d = el.duration;
+                    done(() => resolve(d));
                 }
-            }
-            el.currentTime = Number.MAX_SAFE_INTEGER
-        }
-        el.onerror = () => done(() => reject(new Error('Unreadable video')))
-        const timeoutId = window.setTimeout(() => done(() => reject(new Error('Timed out reading video'))), 15000)
-        el.src = url
-    })
+            };
+            el.currentTime = Number.MAX_SAFE_INTEGER;
+        };
+        el.onerror = () => done(() => reject(new Error('Unreadable video')));
+        const timeoutId = window.setTimeout(() => done(() => reject(new Error('Timed out reading video'))), 15000);
+        el.src = url;
+    });
 }
 
 // ─── Preset Definitions ───
 interface Preset {
-    label: string
-    description: string
-    fps: number
-    width: number
+    label: string;
+    description: string;
+    fps: number;
+    width: number;
 }
 
 const PRESETS: Preset[] = [
@@ -75,71 +93,88 @@ const PRESETS: Preset[] = [
     { label: 'Medium', description: '15 fps · 480px', fps: 15, width: 480 },
     { label: 'High', description: '20 fps · 640px', fps: 20, width: 640 },
     { label: 'Ultra', description: '24 fps · 800px', fps: 24, width: 800 },
-]
+];
 
 // ─── Video Preview State ───
 interface VideoFile {
-    file: File
-    name: string
-    size: number
-    url: string
-    duration: number
+    file: File;
+    name: string;
+    size: number;
+    url: string;
+    duration: number;
 }
 
 // ─── Main Component ───
 export function VideoToGif() {
     // Hook
-    const { loaded, isConverting, progress, error: ffmpegError, convertToGif, cancel, downloadProgress } = useVideoToGif()
+    const {
+        loaded,
+        isConverting,
+        progress,
+        error: ffmpegError,
+        convertToGif,
+        cancel,
+        downloadProgress,
+    } = useVideoToGif();
 
     // State
-    const [video, setVideo] = useState<VideoFile | null>(null)
-    const [settings, setSettings] = useState<GifSettings>(DEFAULT_GIF_SETTINGS)
-    const [result, setResult] = useState<GifResult | null>(null)
-    const [activePreset, setActivePreset] = useState(1) // Medium
-    const [isPlaying, setIsPlaying] = useState(false)
+    const [video, setVideo] = useState<VideoFile | null>(null);
+    const [settings, setSettings] = useState<GifSettings>(DEFAULT_GIF_SETTINGS);
+    const [result, setResult] = useState<GifResult | null>(null);
+    const [activePreset, setActivePreset] = useState(1); // Medium
+    const [isPlaying, setIsPlaying] = useState(false);
 
     // Refs
-    const videoRef = useRef<HTMLVideoElement>(null)
-    const rangeTrackRef = useRef<HTMLDivElement>(null)
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const rangeTrackRef = useRef<HTMLDivElement>(null);
 
     // Release each blob URL once it is replaced or the tool unmounts
-    useEffect(() => () => {
-        if (video) URL.revokeObjectURL(video.url)
-    }, [video])
-    useEffect(() => () => {
-        if (result) URL.revokeObjectURL(result.url)
-    }, [result])
+    useEffect(
+        () => () => {
+            if (video) URL.revokeObjectURL(video.url);
+        },
+        [video],
+    );
+    useEffect(
+        () => () => {
+            if (result) URL.revokeObjectURL(result.url);
+        },
+        [result],
+    );
 
     // ─── Drop Handler ───
     const onDrop = useCallback((acceptedFiles: File[]) => {
-        const file = acceptedFiles[0]
-        if (!file) return
+        const file = acceptedFiles[0];
+        if (!file) return;
 
         if (!file.type.startsWith('video/')) {
-            toast.error('Please upload a video file')
-            return
+            toast.error('Please upload a video file');
+            return;
         }
 
         if (file.size > 500 * 1024 * 1024) {
-            toast.error('File too large. Maximum 500MB.')
-            return
+            toast.error('File too large. Maximum 500MB.');
+            return;
         }
 
-        const url = URL.createObjectURL(file)
-        readDuration(url).then((dur) => {
-            setVideo({ file, name: file.name, size: file.size, url, duration: dur })
-            setSettings(prev => ({
-                ...prev,
-                startTime: 0,
-                duration: Math.min(prev.duration, dur, MAX_CLIP),
-            }))
-            setResult(null)
-            setIsPlaying(false)
-        }, () => {
-            URL.revokeObjectURL(url)
-            toast.error('This video cannot be read by your browser. Try an MP4 (H.264) or WebM file.')
-        })
-    }, [])
+        const url = URL.createObjectURL(file);
+        readDuration(url).then(
+            (dur) => {
+                setVideo({ file, name: file.name, size: file.size, url, duration: dur });
+                setSettings((prev) => ({
+                    ...prev,
+                    startTime: 0,
+                    duration: Math.min(prev.duration, dur, MAX_CLIP),
+                }));
+                setResult(null);
+                setIsPlaying(false);
+            },
+            () => {
+                URL.revokeObjectURL(url);
+                toast.error('This video cannot be read by your browser. Try an MP4 (H.264) or WebM file.');
+            },
+        );
+    }, []);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -148,78 +183,78 @@ export function VideoToGif() {
         multiple: false,
         disabled: isConverting,
         onDropRejected: () => toast.error('Please drop a single video file.'),
-    })
+    });
 
     // ─── Apply Preset ───
     const applyPreset = (index: number) => {
-        setActivePreset(index)
-        const preset = PRESETS[index]
-        setSettings(prev => ({ ...prev, fps: preset.fps, width: preset.width }))
-    }
+        setActivePreset(index);
+        const preset = PRESETS[index];
+        setSettings((prev) => ({ ...prev, fps: preset.fps, width: preset.width }));
+    };
 
     // ─── Video Playback ───
     const togglePlayback = () => {
-        if (!videoRef.current) return
+        if (!videoRef.current) return;
         if (isPlaying) {
-            videoRef.current.pause()
+            videoRef.current.pause();
         } else {
-            videoRef.current.currentTime = settings.startTime
-            videoRef.current.play().catch(() => setIsPlaying(false))
+            videoRef.current.currentTime = settings.startTime;
+            videoRef.current.play().catch(() => setIsPlaying(false));
         }
-        setIsPlaying(!isPlaying)
-    }
+        setIsPlaying(!isPlaying);
+    };
 
     // Stop playback when reaching end of selected range
     useEffect(() => {
-        const vid = videoRef.current
-        if (!vid) return
+        const vid = videoRef.current;
+        if (!vid) return;
 
         const handleTimeUpdate = () => {
             if (vid.currentTime >= settings.startTime + settings.duration) {
-                vid.pause()
-                vid.currentTime = settings.startTime
-                setIsPlaying(false)
+                vid.pause();
+                vid.currentTime = settings.startTime;
+                setIsPlaying(false);
             }
-        }
+        };
 
-        vid.addEventListener('timeupdate', handleTimeUpdate)
-        return () => vid.removeEventListener('timeupdate', handleTimeUpdate)
-    }, [settings.startTime, settings.duration])
+        vid.addEventListener('timeupdate', handleTimeUpdate);
+        return () => vid.removeEventListener('timeupdate', handleTimeUpdate);
+    }, [settings.startTime, settings.duration]);
 
     // ─── Convert ───
     const handleConvert = async () => {
-        if (!video || !loaded) return
-        videoRef.current?.pause()
+        if (!video || !loaded) return;
+        videoRef.current?.pause();
         try {
-            const res = await convertToGif(video.file, settings, video.duration)
-            setResult(res)
-            toast.success(`GIF created, ${formatSize(res.size)}`)
+            const res = await convertToGif(video.file, settings, video.duration);
+            setResult(res);
+            toast.success(`GIF created, ${formatSize(res.size)}`);
         } catch (err) {
             if (isCancelledError(err)) {
-                toast.info('Conversion cancelled.')
-                return
+                toast.info('Conversion cancelled.');
+                return;
             }
-            toast.error(err instanceof Error ? err.message : 'Conversion failed.')
+            toast.error(err instanceof Error ? err.message : 'Conversion failed.');
         }
-    }
+    };
 
     // ─── Download ───
     const handleDownload = () => {
-        if (!result) return
-        const a = document.createElement('a')
-        a.href = result.url
-        a.download = result.fileName
-        a.click()
-    }
+        if (!result) return;
+        const a = document.createElement('a');
+        a.href = result.url;
+        a.download = result.fileName;
+        a.click();
+    };
 
     // ─── Reset ───
     const handleReset = () => {
-        setVideo(null)
-        setResult(null)
-        setSettings(DEFAULT_GIF_SETTINGS)
-        setActivePreset(1)
-        setIsPlaying(false)
-    }
+        setVideo(null);
+        setResult(null);
+        setSettings(DEFAULT_GIF_SETTINGS);
+        setActivePreset(1);
+        setIsPlaying(false);
+    };
 
     // ─── Loading FFmpeg ───
     if (!loaded) {
@@ -229,7 +264,7 @@ export function VideoToGif() {
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
                         {ffmpegError ? (
                             <>
-                                <WarningCircle className="w-10 h-10 text-error-500"  weight="duotone"/>
+                                <WarningCircle className="w-10 h-10 text-error-500" weight="duotone" />
                                 <p className="text-error-600 text-sm">{ffmpegError}</p>
                                 <button
                                     type="button"
@@ -263,7 +298,7 @@ export function VideoToGif() {
                     </div>
                 </div>
             </div>
-        )
+        );
     }
 
     // ─── No Video Selected ───
@@ -274,12 +309,12 @@ export function VideoToGif() {
                     {...getRootProps()}
                     className={cn(
                         'dropzone cursor-pointer p-8 sm:p-16',
-                        isDragActive && 'border-primary bg-primary-50'
+                        isDragActive && 'border-primary bg-primary-50',
                     )}
                 >
                     <input {...getInputProps()} id="video-upload" />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="w-8 h-8 text-primary"  weight="duotone"/>
+                        <UploadSimple className="w-8 h-8 text-primary" weight="duotone" />
                         <div className="space-y-1.5">
                             <p className="text-base font-semibold text-gray-700">
                                 {isDragActive ? 'Drop your video here' : 'Drop a video or click to browse'}
@@ -289,7 +324,7 @@ export function VideoToGif() {
                     </div>
                 </div>
             </div>
-        )
+        );
     }
 
     // ─── Main UI ───
@@ -318,13 +353,17 @@ export function VideoToGif() {
                             aria-label={isPlaying ? 'Pause preview' : 'Play selected range'}
                             className="absolute inset-0 flex items-center justify-center group"
                         >
-                            <div className={cn(
-                                'p-3 rounded-full bg-black/40 transition group-hover:bg-black/60',
-                                isPlaying ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'
-                            )}>
-                                {isPlaying
-                                    ? <Pause className="w-6 h-6 text-white"  weight="duotone"/>
-                                    : <Play className="w-6 h-6 text-white ml-0.5"  weight="duotone"/>}
+                            <div
+                                className={cn(
+                                    'p-3 rounded-full bg-black/40 transition group-hover:bg-black/60',
+                                    isPlaying ? 'opacity-0 group-hover:opacity-100' : 'opacity-100',
+                                )}
+                            >
+                                {isPlaying ? (
+                                    <Pause className="w-6 h-6 text-white" weight="duotone" />
+                                ) : (
+                                    <Play className="w-6 h-6 text-white ml-0.5" weight="duotone" />
+                                )}
                             </div>
                         </button>
                     </div>
@@ -332,10 +371,11 @@ export function VideoToGif() {
                     {/* Timeline / Range */}
                     <div className="px-4 py-3 border-t border-gray-200">
                         <div className="flex items-center gap-2 mb-2">
-                            <Scissors className="w-3.5 h-3.5 text-gray-500"  weight="duotone"/>
+                            <Scissors className="w-3.5 h-3.5 text-gray-500" weight="duotone" />
                             <span className="text-xs font-medium text-gray-600">Trim</span>
                             <span className="text-xs text-gray-500 ml-auto font-mono">
-                                {formatTime(settings.startTime)} – {formatTime(settings.startTime + settings.duration)} / {formatTime(video.duration)}
+                                {formatTime(settings.startTime)} – {formatTime(settings.startTime + settings.duration)}{' '}
+                                / {formatTime(video.duration)}
                             </span>
                         </div>
 
@@ -361,13 +401,13 @@ export function VideoToGif() {
                                 step={0.1}
                                 value={settings.startTime}
                                 onChange={(e) => {
-                                    const val = parseFloat(e.target.value)
-                                    setSettings(prev => ({
+                                    const val = parseFloat(e.target.value);
+                                    setSettings((prev) => ({
                                         ...prev,
                                         startTime: val,
                                         duration: Math.max(MIN_CLIP, Math.min(prev.duration, video.duration - val)),
-                                    }))
-                                    if (videoRef.current) videoRef.current.currentTime = val
+                                    }));
+                                    if (videoRef.current) videoRef.current.currentTime = val;
                                 }}
                                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                             />
@@ -375,7 +415,9 @@ export function VideoToGif() {
 
                         {/* Duration input */}
                         <div className="flex items-center gap-3 mt-2">
-                            <label htmlFor="gif-duration" className="text-xs text-gray-600">Duration:</label>
+                            <label htmlFor="gif-duration" className="text-xs text-gray-600">
+                                Duration:
+                            </label>
                             <input
                                 id="gif-duration"
                                 type="range"
@@ -383,10 +425,14 @@ export function VideoToGif() {
                                 max={Math.max(MIN_CLIP, Math.min(MAX_CLIP, video.duration - settings.startTime))}
                                 step={0.5}
                                 value={settings.duration}
-                                onChange={(e) => setSettings(prev => ({ ...prev, duration: parseFloat(e.target.value) }))}
+                                onChange={(e) =>
+                                    setSettings((prev) => ({ ...prev, duration: parseFloat(e.target.value) }))
+                                }
                                 className="flex-1 h-1.5 accent-primary-600"
                             />
-                            <span className="text-xs font-mono text-gray-600 w-10 text-right">{settings.duration.toFixed(1)}s</span>
+                            <span className="text-xs font-mono text-gray-600 w-10 text-right">
+                                {settings.duration.toFixed(1)}s
+                            </span>
                         </div>
                     </div>
 
@@ -401,7 +447,7 @@ export function VideoToGif() {
                 {/* Settings Panel | 2 cols */}
                 <div className="lg:col-span-2 panel overflow-hidden">
                     <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2">
-                        <Sliders className="w-4 h-4 text-gray-600"  weight="duotone"/>
+                        <Sliders className="w-4 h-4 text-gray-600" weight="duotone" />
                         <span className="text-sm font-semibold text-ink">Settings</span>
                     </div>
 
@@ -420,13 +466,15 @@ export function VideoToGif() {
                                             'p-2.5 rounded-xl text-left transition-colors border',
                                             activePreset === i
                                                 ? 'bg-primary-50 border-primary ring-1 ring-primary'
-                                                : 'bg-white border-gray-300 hover:bg-washi-deep'
+                                                : 'bg-white border-gray-300 hover:bg-washi-deep',
                                         )}
                                     >
-                                        <p className={cn(
-                                            'text-sm font-semibold',
-                                            activePreset === i ? 'text-primary-700' : 'text-gray-700'
-                                        )}>
+                                        <p
+                                            className={cn(
+                                                'text-sm font-semibold',
+                                                activePreset === i ? 'text-primary-700' : 'text-gray-700',
+                                            )}
+                                        >
                                             {preset.label}
                                         </p>
                                         <p className="text-xs text-gray-600">{preset.description}</p>
@@ -438,7 +486,9 @@ export function VideoToGif() {
                         {/* FPS */}
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <label htmlFor="gif-fps" className="text-xs font-medium text-gray-600">Frame rate</label>
+                                <label htmlFor="gif-fps" className="text-xs font-medium text-gray-600">
+                                    Frame rate
+                                </label>
                                 <span className="text-xs font-mono text-gray-600">{settings.fps} fps</span>
                             </div>
                             <input
@@ -449,8 +499,8 @@ export function VideoToGif() {
                                 step={1}
                                 value={settings.fps}
                                 onChange={(e) => {
-                                    setSettings(prev => ({ ...prev, fps: parseInt(e.target.value) }))
-                                    setActivePreset(-1)
+                                    setSettings((prev) => ({ ...prev, fps: parseInt(e.target.value) }));
+                                    setActivePreset(-1);
                                 }}
                                 className="w-full h-1.5 accent-primary-600"
                             />
@@ -463,7 +513,9 @@ export function VideoToGif() {
                         {/* Width */}
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <label htmlFor="gif-width" className="text-xs font-medium text-gray-600">Width</label>
+                                <label htmlFor="gif-width" className="text-xs font-medium text-gray-600">
+                                    Width
+                                </label>
                                 <span className="text-xs font-mono text-gray-600">{settings.width}px</span>
                             </div>
                             <input
@@ -474,8 +526,8 @@ export function VideoToGif() {
                                 step={10}
                                 value={settings.width}
                                 onChange={(e) => {
-                                    setSettings(prev => ({ ...prev, width: parseInt(e.target.value) }))
-                                    setActivePreset(-1)
+                                    setSettings((prev) => ({ ...prev, width: parseInt(e.target.value) }));
+                                    setActivePreset(-1);
                                 }}
                                 className="w-full h-1.5 accent-primary-600"
                             />
@@ -504,9 +556,7 @@ export function VideoToGif() {
                         <button
                             onClick={handleConvert}
                             disabled={isConverting}
-                            className={cn(
-                                'btn-primary w-full disabled:cursor-not-allowed'
-                            )}
+                            className={cn('btn-primary w-full disabled:cursor-not-allowed')}
                         >
                             {isConverting ? (
                                 <>
@@ -522,11 +572,7 @@ export function VideoToGif() {
                         </button>
 
                         {isConverting && (
-                            <button
-                                type="button"
-                                onClick={cancel}
-                                className="btn-secondary w-full text-sm"
-                            >
+                            <button type="button" onClick={cancel} className="btn-secondary w-full text-sm">
                                 Cancel
                             </button>
                         )}
@@ -537,7 +583,7 @@ export function VideoToGif() {
                             disabled={isConverting}
                             className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-medium text-gray-600 hover:bg-washi-deep hover:text-ink transition-colors disabled:opacity-45"
                         >
-                            <ArrowsClockwise className="w-3 h-3"  weight="duotone"/>
+                            <ArrowsClockwise className="w-3 h-3" weight="duotone" />
                             Upload different video
                         </button>
                     </div>
@@ -567,9 +613,7 @@ export function VideoToGif() {
                                     style={{ width: `${progress}%` }}
                                 />
                             </div>
-                            <p className="text-xs text-gray-500">
-                                Longer clips take more time
-                            </p>
+                            <p className="text-xs text-gray-500">Longer clips take more time</p>
                         </div>
                     </div>
                 </div>
@@ -614,24 +658,17 @@ export function VideoToGif() {
                                     </span>
                                 )}
                                 {result.size >= video.size && (
-                                    <span className="text-amber-700 ml-1">
-                                        (GIFs are often larger than video)
-                                    </span>
+                                    <span className="text-amber-700 ml-1">(GIFs are often larger than video)</span>
                                 )}
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={handleDownload}
-                            className="btn-primary text-sm"
-                        >
-                            <DownloadSimple className="w-4 h-4"  weight="duotone"/>
+                        <button type="button" onClick={handleDownload} className="btn-primary text-sm">
+                            <DownloadSimple className="w-4 h-4" weight="duotone" />
                             Download
                         </button>
                     </div>
                 </div>
             )}
-
         </div>
-    )
+    );
 }

@@ -4,17 +4,8 @@ import { useSqlFormatter } from '@/features/sql-formatter/hooks/use-sql-formatte
 import { SqlFormatterTool } from '@/features/sql-formatter/components/sql-formatter-tool';
 
 export default function SqlFormatterClient() {
-    const {
-        options,
-        result,
-        stats,
-        isFormatting,
-        validationError,
-        updateOption,
-        format,
-        reset,
-        loadSample,
-    } = useSqlFormatter();
+    const { options, result, stats, isFormatting, validationError, updateOption, format, reset, loadSample } =
+        useSqlFormatter();
 
     return (
         <SqlFormatterTool

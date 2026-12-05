@@ -22,7 +22,10 @@ describe('split math', () => {
 
     it('applies discount, service charge, then tax', () => {
         expect(computeCharges(10000, 1000, 5, 10)).toEqual({
-            discountTotal: 1000, serviceChargeTotal: 450, taxTotal: 945, grandTotal: 10395,
+            discountTotal: 1000,
+            serviceChargeTotal: 450,
+            taxTotal: 945,
+            grandTotal: 10395,
         });
         expect(computeCharges(500, 900, 10, 10).grandTotal).toBe(0);
     });

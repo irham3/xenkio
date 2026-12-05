@@ -4,7 +4,10 @@ import { DEFAULT_BLUR_INTENSITY, DEFAULT_PIXELATE_INTENSITY } from '../constants
 import { sampleSize } from './sample-size';
 
 // A large face keeps no more detail than a small one.
-assert.deepEqual(sampleSize(2000, 2000, 'blur', DEFAULT_BLUR_INTENSITY), sampleSize(200, 200, 'blur', DEFAULT_BLUR_INTENSITY));
+assert.deepEqual(
+    sampleSize(2000, 2000, 'blur', DEFAULT_BLUR_INTENSITY),
+    sampleSize(200, 200, 'blur', DEFAULT_BLUR_INTENSITY),
+);
 assert.ok(sampleSize(900, 1200, 'blur', DEFAULT_BLUR_INTENSITY).height <= 8);
 assert.ok(sampleSize(900, 1200, 'pixelate', DEFAULT_PIXELATE_INTENSITY).height <= 10);
 // Stronger settings keep less, and out of range values stay inside the limits.

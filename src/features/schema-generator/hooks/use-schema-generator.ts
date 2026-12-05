@@ -11,12 +11,12 @@ export function useSchemaGenerator() {
 
     const output = useMemo(() => configToScriptTag(config), [config]);
 
-    const updateField = useCallback(<FieldKey extends keyof SchemaGeneratorConfig>(
-        field: FieldKey,
-        value: SchemaGeneratorConfig[FieldKey],
-    ) => {
-        setConfig((prev) => ({ ...prev, [field]: value }));
-    }, []);
+    const updateField = useCallback(
+        <FieldKey extends keyof SchemaGeneratorConfig>(field: FieldKey, value: SchemaGeneratorConfig[FieldKey]) => {
+            setConfig((prev) => ({ ...prev, [field]: value }));
+        },
+        [],
+    );
 
     const setSchemaType = useCallback((schemaType: SchemaType) => {
         setConfig((prev) => ({ ...prev, schemaType }));
@@ -32,24 +32,19 @@ export function useSchemaGenerator() {
     const removeFaq = useCallback((id: string) => {
         setConfig((prev) => ({
             ...prev,
-            faqs: prev.faqs.length === 1
-                ? prev.faqs
-                : prev.faqs.filter((item) => item.id !== id),
+            faqs: prev.faqs.length === 1 ? prev.faqs : prev.faqs.filter((item) => item.id !== id),
         }));
     }, []);
 
-    const updateFaq = useCallback(<FieldKey extends keyof Omit<FaqItem, 'id'>>(
-        id: string,
-        field: FieldKey,
-        value: FaqItem[FieldKey],
-    ) => {
-        setConfig((prev) => ({
-            ...prev,
-            faqs: prev.faqs.map((item) => (
-                item.id === id ? { ...item, [field]: value } : item
-            )),
-        }));
-    }, []);
+    const updateFaq = useCallback(
+        <FieldKey extends keyof Omit<FaqItem, 'id'>>(id: string, field: FieldKey, value: FaqItem[FieldKey]) => {
+            setConfig((prev) => ({
+                ...prev,
+                faqs: prev.faqs.map((item) => (item.id === id ? { ...item, [field]: value } : item)),
+            }));
+        },
+        [],
+    );
 
     const resetConfig = useCallback(() => {
         setConfig(getDefaultConfig());

@@ -1,6 +1,13 @@
 'use client';
 
-import { Clock, SlidersHorizontal, TerminalWindow, ArrowCounterClockwise, WarningCircle, CheckCircle } from '@phosphor-icons/react/dist/ssr';
+import {
+    Clock,
+    SlidersHorizontal,
+    TerminalWindow,
+    ArrowCounterClockwise,
+    WarningCircle,
+    CheckCircle,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
@@ -36,9 +43,13 @@ export function CrontabGenerator() {
             dates={nextExecutions}
             isUtc={isUtc}
             onUtcChange={setIsUtc}
-            emptyText={!currentExpression.trim()
-                ? 'Enter a cron expression to see next executions'
-                : isValid ? 'This expression has no upcoming run' : 'Invalid cron expression'}
+            emptyText={
+                !currentExpression.trim()
+                    ? 'Enter a cron expression to see next executions'
+                    : isValid
+                      ? 'This expression has no upcoming run'
+                      : 'Invalid cron expression'
+            }
         />
     );
 
@@ -47,28 +58,28 @@ export function CrontabGenerator() {
             {/* Mode Tabs */}
             <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-2">
                 <div className="grid grid-cols-2 gap-2">
-                    <button aria-pressed={mode === 'generator'}
+                    <button
+                        aria-pressed={mode === 'generator'}
                         onClick={() => setMode('generator')}
                         className={cn(
-                            "flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition cursor-pointer",
+                            'flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition cursor-pointer',
                             mode === 'generator'
-                                ? "bg-ink text-white"
-                                : "text-gray-500 hover:text-ink hover:bg-gray-50"
+                                ? 'bg-ink text-white'
+                                : 'text-gray-500 hover:text-ink hover:bg-gray-50',
                         )}
                     >
-                        <SlidersHorizontal className="h-4 w-4"  weight="duotone"/>
+                        <SlidersHorizontal className="h-4 w-4" weight="duotone" />
                         Generator
                     </button>
-                    <button aria-pressed={mode === 'parser'}
+                    <button
+                        aria-pressed={mode === 'parser'}
                         onClick={() => setMode('parser')}
                         className={cn(
-                            "flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition cursor-pointer",
-                            mode === 'parser'
-                                ? "bg-ink text-white"
-                                : "text-gray-500 hover:text-ink hover:bg-gray-50"
+                            'flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition cursor-pointer',
+                            mode === 'parser' ? 'bg-ink text-white' : 'text-gray-500 hover:text-ink hover:bg-gray-50',
                         )}
                     >
-                        <TerminalWindow className="h-4 w-4"  weight="duotone"/>
+                        <TerminalWindow className="h-4 w-4" weight="duotone" />
                         Parser
                     </button>
                 </div>
@@ -78,7 +89,7 @@ export function CrontabGenerator() {
             <div className="panel p-6 md:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
                     <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
-                        <Clock className="h-5 w-5 text-primary-500"  weight="duotone"/>
+                        <Clock className="h-5 w-5 text-primary-500" weight="duotone" />
                         Cron expression
                     </h3>
                     <div className="flex items-center gap-3">
@@ -88,7 +99,7 @@ export function CrontabGenerator() {
                                 variant="outline"
                                 className="rounded-xl h-11 border border-gray-200 hover:bg-gray-50 transition font-medium text-gray-700 hover:text-primary-600 cursor-pointer"
                             >
-                                <ArrowCounterClockwise className="mr-2 h-4 w-4"  weight="duotone"/>
+                                <ArrowCounterClockwise className="mr-2 h-4 w-4" weight="duotone" />
                                 Reset
                             </Button>
                         )}
@@ -124,8 +135,10 @@ export function CrontabGenerator() {
                             aria-label="Cron expression"
                             spellCheck={false}
                             className={cn(
-                                "w-full h-16 bg-ink rounded-xl px-6 text-center font-mono text-2xl md:text-3xl font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 transition",
-                                isValid ? "focus:ring-primary-500/30" : "focus:ring-error-500/30 ring-2 ring-error-500/30"
+                                'w-full h-16 bg-ink rounded-xl px-6 text-center font-mono text-2xl md:text-3xl font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 transition',
+                                isValid
+                                    ? 'focus:ring-primary-500/30'
+                                    : 'focus:ring-error-500/30 ring-2 ring-error-500/30',
                             )}
                         />
                         <div className="flex justify-center gap-4">
@@ -139,21 +152,18 @@ export function CrontabGenerator() {
                 )}
 
                 {/* Human readable description */}
-                <div className={cn(
-                    "mt-6 p-4 rounded-xl border flex items-start gap-3",
-                    isValid
-                        ? "bg-primary-50/30 border-primary-200"
-                        : "bg-error-50 border-error-500/30"
-                )}>
-                    {isValid ? (
-                        <CheckCircle className="h-5 w-5 text-primary-500 shrink-0 mt-0.5"  weight="duotone"/>
-                    ) : (
-                        <WarningCircle className="h-5 w-5 text-error-600 shrink-0 mt-0.5"  weight="duotone"/>
+                <div
+                    className={cn(
+                        'mt-6 p-4 rounded-xl border flex items-start gap-3',
+                        isValid ? 'bg-primary-50/30 border-primary-200' : 'bg-error-50 border-error-500/30',
                     )}
-                    <p className={cn(
-                        "text-sm font-medium",
-                        isValid ? "text-primary-700" : "text-error-600"
-                    )}>
+                >
+                    {isValid ? (
+                        <CheckCircle className="h-5 w-5 text-primary-500 shrink-0 mt-0.5" weight="duotone" />
+                    ) : (
+                        <WarningCircle className="h-5 w-5 text-error-600 shrink-0 mt-0.5" weight="duotone" />
+                    )}
+                    <p className={cn('text-sm font-medium', isValid ? 'text-primary-700' : 'text-error-600')}>
                         {humanReadable}
                     </p>
                 </div>
@@ -198,10 +208,10 @@ export function CrontabGenerator() {
                                             key={preset.expression}
                                             onClick={() => applyPreset(preset.expression)}
                                             className={cn(
-                                                "w-full text-left p-3 rounded-xl transition cursor-pointer group",
+                                                'w-full text-left p-3 rounded-xl transition cursor-pointer group',
                                                 generatedExpression === preset.expression
-                                                    ? "bg-primary-50 border-2 border-primary-200"
-                                                    : "hover:bg-gray-50 border-2 border-transparent"
+                                                    ? 'bg-primary-50 border-2 border-primary-200'
+                                                    : 'hover:bg-gray-50 border-2 border-transparent',
                                             )}
                                         >
                                             <span className="text-sm font-semibold text-ink block">{preset.label}</span>
@@ -228,7 +238,7 @@ export function CrontabGenerator() {
                         <div>
                             <div className="panel p-6 sticky top-24">
                                 <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                                    <TerminalWindow className="h-4 w-4 text-primary-500"  weight="duotone"/>
+                                    <TerminalWindow className="h-4 w-4 text-primary-500" weight="duotone" />
                                     Examples
                                 </h3>
                                 <div className="space-y-2 max-h-[60vh] overflow-y-auto">
@@ -237,10 +247,10 @@ export function CrontabGenerator() {
                                             key={preset.expression}
                                             onClick={() => setParserInput(preset.expression)}
                                             className={cn(
-                                                "w-full text-left p-3 rounded-xl transition cursor-pointer group",
+                                                'w-full text-left p-3 rounded-xl transition cursor-pointer group',
                                                 parserInput === preset.expression
-                                                    ? "bg-primary-50 border-2 border-primary-200"
-                                                    : "hover:bg-gray-50 border-2 border-transparent"
+                                                    ? 'bg-primary-50 border-2 border-primary-200'
+                                                    : 'hover:bg-gray-50 border-2 border-transparent',
                                             )}
                                         >
                                             <span className="text-sm font-semibold text-ink block">{preset.label}</span>

@@ -1,7 +1,16 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { DownloadSimple, Globe, Link, TreeStructure, Plus, ArrowCounterClockwise, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
+import {
+    DownloadSimple,
+    Globe,
+    Link,
+    TreeStructure,
+    Plus,
+    ArrowCounterClockwise,
+    Trash,
+    Warning,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { CopyButton } from '@/components/shared';
@@ -38,9 +47,7 @@ export function SitemapGenerator() {
     return (
         <div className="w-full space-y-8">
             <div className="panel p-6 md:p-8">
-                <h3 className="text-lg font-semibold text-ink mb-4">
-                    Quick presets
-                </h3>
+                <h3 className="text-lg font-semibold text-ink mb-4">Quick presets</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {PRESETS.map((preset) => (
                         <button
@@ -51,9 +58,7 @@ export function SitemapGenerator() {
                             <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
                                 {preset.label}
                             </span>
-                            <span className="text-xs text-gray-600 mt-1 block leading-snug">
-                                {preset.description}
-                            </span>
+                            <span className="text-xs text-gray-600 mt-1 block leading-snug">{preset.description}</span>
                         </button>
                     ))}
                 </div>
@@ -63,7 +68,7 @@ export function SitemapGenerator() {
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
                         <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <Globe className="h-5 w-5 text-primary"  weight="duotone"/>
+                            <Globe className="h-5 w-5 text-primary" weight="duotone" />
                             Website settings
                         </h3>
 
@@ -110,7 +115,7 @@ export function SitemapGenerator() {
                     <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <TreeStructure className="h-5 w-5 text-primary"  weight="duotone"/>
+                                <TreeStructure className="h-5 w-5 text-primary" weight="duotone" />
                                 URL entries
                             </h3>
                             <Button
@@ -118,7 +123,7 @@ export function SitemapGenerator() {
                                 variant="outline"
                                 className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
                             >
-                                <Plus className="h-4 w-4 mr-1"  weight="duotone"/>
+                                <Plus className="h-4 w-4 mr-1" weight="duotone" />
                                 Add URL
                             </Button>
                         </div>
@@ -137,14 +142,17 @@ export function SitemapGenerator() {
                                                 onClick={() => removeUrl(entry.id)}
                                                 className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                             >
-                                                <Trash className="h-3.5 w-3.5"  weight="duotone"/>
+                                                <Trash className="h-3.5 w-3.5" weight="duotone" />
                                             </button>
                                         )}
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label htmlFor={`${entry.id}-path`} className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
-                                            <Link className="h-3 w-3"/>
+                                        <label
+                                            htmlFor={`${entry.id}-path`}
+                                            className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
+                                        >
+                                            <Link className="h-3 w-3" />
                                             URL path or full URL
                                         </label>
                                         <input
@@ -159,7 +167,10 @@ export function SitemapGenerator() {
 
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                         <div className="space-y-2">
-                                            <label htmlFor={`${entry.id}-lastmod`} className="text-xs font-semibold text-gray-600">
+                                            <label
+                                                htmlFor={`${entry.id}-lastmod`}
+                                                className="text-xs font-semibold text-gray-600"
+                                            >
                                                 Last modified
                                             </label>
                                             <input
@@ -172,15 +183,22 @@ export function SitemapGenerator() {
                                         </div>
 
                                         <div className="space-y-2">
-                                            <label htmlFor={`${entry.id}-changefreq`} className="text-xs font-semibold text-gray-600">
+                                            <label
+                                                htmlFor={`${entry.id}-changefreq`}
+                                                className="text-xs font-semibold text-gray-600"
+                                            >
                                                 Change freq
                                             </label>
                                             <select
                                                 id={`${entry.id}-changefreq`}
                                                 value={entry.changefreq}
-                                                onChange={(e) => updateUrl(entry.id, {
-                                                    changefreq: CHANGE_FREQUENCIES.find((value) => value === e.target.value),
-                                                })}
+                                                onChange={(e) =>
+                                                    updateUrl(entry.id, {
+                                                        changefreq: CHANGE_FREQUENCIES.find(
+                                                            (value) => value === e.target.value,
+                                                        ),
+                                                    })
+                                                }
                                                 className="field w-full text-sm cursor-pointer"
                                             >
                                                 {CHANGE_FREQUENCIES.map((value) => (
@@ -192,13 +210,18 @@ export function SitemapGenerator() {
                                         </div>
 
                                         <div className="space-y-2">
-                                            <label htmlFor={`${entry.id}-priority`} className="text-xs font-semibold text-gray-600">
+                                            <label
+                                                htmlFor={`${entry.id}-priority`}
+                                                className="text-xs font-semibold text-gray-600"
+                                            >
                                                 Priority (0-1)
                                             </label>
                                             <select
                                                 id={`${entry.id}-priority`}
                                                 value={entry.priority}
-                                                onChange={(e) => updateUrl(entry.id, { priority: Number(e.target.value) })}
+                                                onChange={(e) =>
+                                                    updateUrl(entry.id, { priority: Number(e.target.value) })
+                                                }
                                                 className="field w-full text-sm cursor-pointer"
                                             >
                                                 {PRIORITIES.map((value) => (
@@ -232,22 +255,13 @@ export function SitemapGenerator() {
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8 lg:sticky lg:top-24">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                            <h3 className="text-lg font-semibold text-ink">
-                                Generated sitemap.xml
-                            </h3>
+                            <h3 className="text-lg font-semibold text-ink">Generated sitemap.xml</h3>
                             <div className="flex items-center gap-2">
-                                <Button
-                                    onClick={resetConfig}
-                                    variant="outline"
-                                >
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1"  weight="duotone"/>
+                                <Button onClick={resetConfig} variant="outline">
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
                                     Reset
                                 </Button>
-                                <CopyButton
-                                    value={output}
-                                    label="Copy"
-                                    className="min-h-11 rounded-full"
-                                />
+                                <CopyButton value={output} label="Copy" className="min-h-11 rounded-full" />
                             </div>
                         </div>
 
@@ -263,11 +277,15 @@ export function SitemapGenerator() {
 
                         <p className="text-xs text-gray-600 mt-3">
                             {urlCount} URL(s) in the sitemap
-                            {output.length > PREVIEW_CHAR_LIMIT && '. Preview is shortened; copy and download include everything'}
+                            {output.length > PREVIEW_CHAR_LIMIT &&
+                                '. Preview is shortened; copy and download include everything'}
                         </p>
 
                         {warnings.length > 0 && (
-                            <ul aria-live="polite" className="mt-4 space-y-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                            <ul
+                                aria-live="polite"
+                                className="mt-4 space-y-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed"
+                            >
                                 {warnings.map((warning) => (
                                     <li key={warning} className="flex items-start gap-2">
                                         <Warning className="h-4 w-4 shrink-0" weight="duotone" />
@@ -285,7 +303,7 @@ export function SitemapGenerator() {
                                 'bg-ink hover:bg-primary-900 text-white transition-colors',
                             )}
                         >
-                            <DownloadSimple className="h-5 w-5 mr-2"  weight="duotone"/>
+                            <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />
                             Download sitemap.xml
                         </Button>
                     </div>

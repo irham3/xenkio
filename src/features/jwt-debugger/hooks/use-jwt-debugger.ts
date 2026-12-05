@@ -27,7 +27,12 @@ async function decode({ token, secret, isBase64Secret }: JwtOptions): Promise<Jw
     try {
         decoded = decodeToken(compact);
     } catch {
-        return { ...EMPTY_RESULT, isVerified: false, verificationError: 'Invalid JWT format', error: 'Invalid JWT format' };
+        return {
+            ...EMPTY_RESULT,
+            isVerified: false,
+            verificationError: 'Invalid JWT format',
+            error: 'Invalid JWT format',
+        };
     }
 
     const result: JwtResult = {
@@ -67,13 +72,15 @@ export function useJwtDebugger() {
     const [result, setResult] = useState<JwtResult>(EMPTY_RESULT);
 
     const updateOption = useCallback(<K extends keyof JwtOptions>(key: K, value: JwtOptions[K]) => {
-        setOptions(prev => ({ ...prev, [key]: value }));
+        setOptions((prev) => ({ ...prev, [key]: value }));
     }, []);
 
     // Once mounted, move the untouched sample payload to the current time so it is not expired.
     useEffect(() => {
         const timer = setTimeout(() => {
-            setOptions(prev => (prev.payload === INITIAL_PAYLOAD ? { ...prev, payload: createDefaultPayload() } : prev));
+            setOptions((prev) =>
+                prev.payload === INITIAL_PAYLOAD ? { ...prev, payload: createDefaultPayload() } : prev,
+            );
         }, 0);
         return () => clearTimeout(timer);
     }, []);

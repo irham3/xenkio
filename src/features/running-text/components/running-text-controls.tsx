@@ -2,20 +2,22 @@
 
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { ArrowCounterClockwise, Clock, ShareNetwork, Check, TextAlignLeft, TextAlignCenter, TextAlignRight } from '@phosphor-icons/react/dist/ssr';
+import {
+    ArrowCounterClockwise,
+    Clock,
+    ShareNetwork,
+    Check,
+    TextAlignLeft,
+    TextAlignCenter,
+    TextAlignRight,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { RunningTextConfig } from '../types';
 import { FONT_FAMILY_IDS, STROBE_INTERVAL, SWAP_INTERVAL } from '../lib/config';
 import { hasFlashing } from '../lib/motion';
@@ -45,12 +47,7 @@ interface RunningTextControlsProps {
     getShareUrl: () => string;
 }
 
-export function RunningTextControls({
-    config,
-    updateConfig,
-    onReset,
-    getShareUrl,
-}: RunningTextControlsProps) {
+export function RunningTextControls({ config, updateConfig, onReset, getShareUrl }: RunningTextControlsProps) {
     // Force re-render for countdown
     const [now, setNow] = useState(() => Date.now());
     const [copied, setCopied] = useState(false);
@@ -88,15 +85,16 @@ export function RunningTextControls({
                             <button
                                 key={align}
                                 onClick={() => updateConfig({ textAlign: align })}
-                                className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${config.textAlign === align ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'
-                                    }`}
+                                className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+                                    config.textAlign === align ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'
+                                }`}
                                 title={`Align ${align}`}
                                 aria-label={`Align ${align}`}
                                 aria-pressed={config.textAlign === align}
                             >
-                                {align === 'left' && <TextAlignLeft className="w-4 h-4"  weight="duotone"/>}
-                                {align === 'center' && <TextAlignCenter className="w-4 h-4"  weight="duotone"/>}
-                                {align === 'right' && <TextAlignRight className="w-4 h-4"  weight="duotone"/>}
+                                {align === 'left' && <TextAlignLeft className="w-4 h-4" weight="duotone" />}
+                                {align === 'center' && <TextAlignCenter className="w-4 h-4" weight="duotone" />}
+                                {align === 'right' && <TextAlignRight className="w-4 h-4" weight="duotone" />}
                             </button>
                         ))}
                     </div>
@@ -132,10 +130,11 @@ export function RunningTextControls({
                         <button
                             key={dir}
                             onClick={() => updateConfig({ direction: dir })}
-                            className={`flex-1 min-h-11 rounded-full text-sm font-medium transition-colors ${config.direction === dir
-                                ? 'bg-ink text-white'
-                                : 'bg-washi-deep text-ink hover:bg-primary-100'
-                                }`}
+                            className={`flex-1 min-h-11 rounded-full text-sm font-medium transition-colors ${
+                                config.direction === dir
+                                    ? 'bg-ink text-white'
+                                    : 'bg-washi-deep text-ink hover:bg-primary-100'
+                            }`}
                         >
                             {dir === 'left' ? '← Left' : 'Right →'}
                         </button>
@@ -163,8 +162,7 @@ export function RunningTextControls({
             {/* Font size */}
             <div className="space-y-2">
                 <Label className="text-sm font-semibold text-ink">
-                    Font size{' '}
-                    <span className="font-normal text-gray-500">({config.fontSize}px)</span>
+                    Font size <span className="font-normal text-gray-500">({config.fontSize}px)</span>
                 </Label>
                 <Slider
                     min={16}
@@ -180,9 +178,7 @@ export function RunningTextControls({
                 <Label className="text-sm font-semibold text-ink">Bold text</Label>
                 <Switch
                     checked={config.fontWeight === 'bold'}
-                    onCheckedChange={(checked) =>
-                        updateConfig({ fontWeight: checked ? 'bold' : 'normal' })
-                    }
+                    onCheckedChange={(checked) => updateConfig({ fontWeight: checked ? 'bold' : 'normal' })}
                 />
             </div>
 
@@ -211,7 +207,9 @@ export function RunningTextControls({
             {/* Colors */}
             <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                    <Label htmlFor="rt-text-color" className="text-sm font-semibold text-ink">Text color</Label>
+                    <Label htmlFor="rt-text-color" className="text-sm font-semibold text-ink">
+                        Text color
+                    </Label>
                     <div className="flex items-center gap-2">
                         <input
                             id="rt-text-color"
@@ -225,7 +223,9 @@ export function RunningTextControls({
                 </div>
                 {config.backgroundMode === 'solid' && (
                     <div className="space-y-2">
-                        <Label htmlFor="rt-background" className="text-sm font-semibold text-ink">Background</Label>
+                        <Label htmlFor="rt-background" className="text-sm font-semibold text-ink">
+                            Background
+                        </Label>
                         <div className="flex items-center gap-2">
                             <input
                                 id="rt-background"
@@ -234,9 +234,7 @@ export function RunningTextControls({
                                 onChange={(e) => updateConfig({ backgroundColor: e.target.value })}
                                 className="w-10 h-10 rounded cursor-pointer border border-gray-200"
                             />
-                            <span className="text-sm font-mono text-gray-600">
-                                {config.backgroundColor}
-                            </span>
+                            <span className="text-sm font-mono text-gray-600">{config.backgroundColor}</span>
                         </div>
                     </div>
                 )}
@@ -250,10 +248,11 @@ export function RunningTextControls({
                         <button
                             key={value}
                             onClick={() => updateConfig({ backgroundMode: value })}
-                            className={`flex-1 min-h-11 rounded-full text-sm font-medium transition-colors ${config.backgroundMode === value
-                                ? 'bg-ink text-white'
-                                : 'bg-washi-deep text-ink hover:bg-primary-100'
-                                }`}
+                            className={`flex-1 min-h-11 rounded-full text-sm font-medium transition-colors ${
+                                config.backgroundMode === value
+                                    ? 'bg-ink text-white'
+                                    : 'bg-washi-deep text-ink hover:bg-primary-100'
+                            }`}
                         >
                             {label}
                         </button>
@@ -270,14 +269,10 @@ export function RunningTextControls({
                                     <input
                                         type="color"
                                         value={config.splitColorLeft}
-                                        onChange={(e) =>
-                                            updateConfig({ splitColorLeft: e.target.value })
-                                        }
+                                        onChange={(e) => updateConfig({ splitColorLeft: e.target.value })}
                                         className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
                                     />
-                                    <span className="text-xs font-mono text-gray-600">
-                                        {config.splitColorLeft}
-                                    </span>
+                                    <span className="text-xs font-mono text-gray-600">{config.splitColorLeft}</span>
                                 </div>
                             </div>
                             <div className="space-y-1">
@@ -286,45 +281,33 @@ export function RunningTextControls({
                                     <input
                                         type="color"
                                         value={config.splitColorRight}
-                                        onChange={(e) =>
-                                            updateConfig({ splitColorRight: e.target.value })
-                                        }
+                                        onChange={(e) => updateConfig({ splitColorRight: e.target.value })}
                                         className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
                                     />
-                                    <span className="text-xs font-mono text-gray-600">
-                                        {config.splitColorRight}
-                                    </span>
+                                    <span className="text-xs font-mono text-gray-600">{config.splitColorRight}</span>
                                 </div>
                             </div>
                         </div>
 
                         {/* Swap toggle */}
                         <div className="flex items-center justify-between">
-                            <Label className="text-xs text-gray-600 font-medium">
-                                Alternate / Swap halves
-                            </Label>
+                            <Label className="text-xs text-gray-600 font-medium">Alternate / Swap halves</Label>
                             <Switch
                                 checked={config.splitSwap}
-                                onCheckedChange={(checked) =>
-                                    updateConfig({ splitSwap: checked })
-                                }
+                                onCheckedChange={(checked) => updateConfig({ splitSwap: checked })}
                             />
                         </div>
 
                         {/* Swap speed */}
                         {config.splitSwap && (
                             <div className="space-y-1">
-                                <Label className="text-xs text-gray-600">
-                                    Swap speed: {config.splitSwapSpeed} ms
-                                </Label>
+                                <Label className="text-xs text-gray-600">Swap speed: {config.splitSwapSpeed} ms</Label>
                                 <Slider
                                     min={SWAP_INTERVAL.min}
                                     max={SWAP_INTERVAL.max}
                                     step={25}
                                     value={[config.splitSwapSpeed]}
-                                    onValueChange={([v]) =>
-                                        updateConfig({ splitSwapSpeed: v })
-                                    }
+                                    onValueChange={([v]) => updateConfig({ splitSwapSpeed: v })}
                                 />
                             </div>
                         )}
@@ -340,10 +323,11 @@ export function RunningTextControls({
                         <button
                             key={mode}
                             onClick={() => updateConfig({ blinkMode: mode })}
-                            className={`min-h-11 rounded-full text-xs font-medium capitalize transition-colors ${config.blinkMode === mode
-                                ? 'bg-ink text-white'
-                                : 'bg-washi-deep text-ink hover:bg-primary-100'
-                                }`}
+                            className={`min-h-11 rounded-full text-xs font-medium capitalize transition-colors ${
+                                config.blinkMode === mode
+                                    ? 'bg-ink text-white'
+                                    : 'bg-washi-deep text-ink hover:bg-primary-100'
+                            }`}
                         >
                             {mode === 'off' ? 'Off' : mode}
                         </button>
@@ -396,24 +380,26 @@ export function RunningTextControls({
                             </div>
 
                             {config.syncStartTime && (
-                                <div className={`text-center py-3 rounded-lg border transition-colors ${config.syncStartTime > now
-                                    ? 'bg-primary-50 border-primary-200 text-primary-800'
-                                    : 'bg-success-50 border-success-100 text-success-700'
-                                    }`}>
+                                <div
+                                    className={`text-center py-3 rounded-lg border transition-colors ${
+                                        config.syncStartTime > now
+                                            ? 'bg-primary-50 border-primary-200 text-primary-800'
+                                            : 'bg-success-50 border-success-100 text-success-700'
+                                    }`}
+                                >
                                     {config.syncStartTime > now ? (
                                         <div className="flex flex-col items-center gap-1">
-                                            <div className="text-xs font-semibold opacity-70">
-                                                Starting in
-                                            </div>
+                                            <div className="text-xs font-semibold opacity-70">Starting in</div>
                                             <div className="text-3xl font-semibold font-mono">
                                                 {(config.syncStartTime - now) / 1000 > 0
                                                     ? ((config.syncStartTime - now) / 1000).toFixed(1)
-                                                    : "0.0"}s
+                                                    : '0.0'}
+                                                s
                                             </div>
                                         </div>
                                     ) : (
                                         <div className="flex items-center justify-center gap-2 font-semibold">
-                                            <Clock className="w-4 h-4"  weight="duotone"/>
+                                            <Clock className="w-4 h-4" weight="duotone" />
                                             Sync active
                                         </div>
                                     )}
@@ -451,10 +437,11 @@ export function RunningTextControls({
                             <button
                                 key={value}
                                 onClick={() => updateConfig({ strobeMode: value })}
-                                className={`min-h-11 rounded-full px-2 text-xs font-medium transition-colors ${config.strobeMode === value
-                                    ? 'bg-ink text-white'
-                                    : 'bg-washi-deep text-ink hover:bg-primary-100'
-                                    }`}
+                                className={`min-h-11 rounded-full px-2 text-xs font-medium transition-colors ${
+                                    config.strobeMode === value
+                                        ? 'bg-ink text-white'
+                                        : 'bg-washi-deep text-ink hover:bg-primary-100'
+                                }`}
                             >
                                 {label}
                             </button>
@@ -484,14 +471,10 @@ export function RunningTextControls({
                                         <input
                                             type="color"
                                             value={config.strobeColor1}
-                                            onChange={(e) =>
-                                                updateConfig({ strobeColor1: e.target.value })
-                                            }
+                                            onChange={(e) => updateConfig({ strobeColor1: e.target.value })}
                                             className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
                                         />
-                                        <span className="text-xs font-mono text-gray-600">
-                                            {config.strobeColor1}
-                                        </span>
+                                        <span className="text-xs font-mono text-gray-600">{config.strobeColor1}</span>
                                     </div>
                                 </div>
                                 <div className="space-y-1">
@@ -500,14 +483,10 @@ export function RunningTextControls({
                                         <input
                                             type="color"
                                             value={config.strobeColor2}
-                                            onChange={(e) =>
-                                                updateConfig({ strobeColor2: e.target.value })
-                                            }
+                                            onChange={(e) => updateConfig({ strobeColor2: e.target.value })}
                                             className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
                                         />
-                                        <span className="text-xs font-mono text-gray-600">
-                                            {config.strobeColor2}
-                                        </span>
+                                        <span className="text-xs font-mono text-gray-600">{config.strobeColor2}</span>
                                     </div>
                                 </div>
                             </div>
@@ -529,36 +508,31 @@ export function RunningTextControls({
             )}
 
             {hasFlashing(config) && (
-                <p role="note" className="text-xs text-accent-800 bg-accent-50 border border-accent-200 rounded-xl px-3 py-2">
-                    Flashing light can trigger seizures in people with photosensitive epilepsy. Flashes stay under
-                    three per second. Use with care in public.
+                <p
+                    role="note"
+                    className="text-xs text-accent-800 bg-accent-50 border border-accent-200 rounded-xl px-3 py-2"
+                >
+                    Flashing light can trigger seizures in people with photosensitive epilepsy. Flashes stay under three
+                    per second. Use with care in public.
                 </p>
             )}
 
             {/* Reset & Share */}
             <div className="flex gap-2">
-                <Button
-                    variant="outline"
-                    className="flex-1"
-                    onClick={onReset}
-                >
-                    <ArrowCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
+                <Button variant="outline" className="flex-1" onClick={onReset}>
+                    <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="duotone" />
                     Reset
                 </Button>
 
-                <Button
-                    variant="default"
-                    className="flex-1"
-                    onClick={handleCopyLink}
-                >
+                <Button variant="default" className="flex-1" onClick={handleCopyLink}>
                     {copied ? (
                         <>
-                            <Check className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <Check className="w-4 h-4 mr-2" weight="duotone" />
                             Copied
                         </>
                     ) : (
                         <>
-                            <ShareNetwork className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <ShareNetwork className="w-4 h-4 mr-2" weight="duotone" />
                             Share config
                         </>
                     )}

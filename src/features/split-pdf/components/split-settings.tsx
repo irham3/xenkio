@@ -1,21 +1,21 @@
-"use client"
+'use client';
 
-import { useState, useMemo } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { cn } from "@/lib/utils"
-import { formatSize } from "@/features/merge-pdf/lib/pdf-utils"
-import { PdfFile, RangeOutput, SplitMode, SplitOptions } from "../types"
-import { formatPageRanges, parsePageRanges } from "../lib/ranges"
-import { PdfPageGrid } from "./pdf-page-grid"
+import { useState, useMemo } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
+import { PdfFile, RangeOutput, SplitMode, SplitOptions } from '../types';
+import { formatPageRanges, parsePageRanges } from '../lib/ranges';
+import { PdfPageGrid } from './pdf-page-grid';
 import { DownloadSimple, Files, Scissors, Trash, Sliders, SpinnerGap, FileText } from '@phosphor-icons/react/dist/ssr';
 
-const UNIT_BYTES = { KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3 }
-type SizeUnit = keyof typeof UNIT_BYTES
+const UNIT_BYTES = { KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3 };
+type SizeUnit = keyof typeof UNIT_BYTES;
 
 function isSizeUnit(value: string): value is SizeUnit {
-    return value in UNIT_BYTES
+    return value in UNIT_BYTES;
 }
 
 interface SplitSettingsProps {
@@ -28,22 +28,20 @@ interface SplitSettingsProps {
 
 export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }: SplitSettingsProps) {
     const [mode, setMode] = useState<SplitMode>('custom');
-    const [ranges, setRanges] = useState("");
+    const [ranges, setRanges] = useState('');
     const [output, setOutput] = useState<RangeOutput>('ranges');
-    const [limitSize, setLimitSize] = useState<string>("");
+    const [limitSize, setLimitSize] = useState<string>('');
     const [sizeUnit, setSizeUnit] = useState<SizeUnit>('MB');
-    const [pageOrder, setPageOrder] = useState<number[]>(() =>
-        Array.from({ length: pdf.pageCount }, (_, i) => i + 1)
-    );
+    const [pageOrder, setPageOrder] = useState<number[]>(() => Array.from({ length: pdf.pageCount }, (_, i) => i + 1));
 
     const parsed = useMemo(() => parsePageRanges(ranges, pdf.pageCount), [ranges, pdf.pageCount]);
     const selectedPages = useMemo(
-        () => ("groups" in parsed ? Array.from(new Set(parsed.groups.flat())) : []),
-        [parsed]
+        () => ('groups' in parsed ? Array.from(new Set(parsed.groups.flat())) : []),
+        [parsed],
     );
-    const rangeError = ranges && "error" in parsed ? parsed.error : null;
+    const rangeError = ranges && 'error' in parsed ? parsed.error : null;
     const limitBytes = Number(limitSize) * UNIT_BYTES[sizeUnit];
-    const canSubmit = mode === 'custom' ? "groups" in parsed : limitBytes > 0;
+    const canSubmit = mode === 'custom' ? 'groups' in parsed : limitBytes > 0;
 
     const handleTogglePage = (pageNum: number) => {
         if (mode !== 'custom') return;
@@ -59,9 +57,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
 
     const handleSubmit = () => {
         if (!canSubmit) return;
-        onSplit(mode === 'custom'
-            ? { mode, ranges, output, pageOrder }
-            : { mode, limitBytes, pageOrder });
+        onSplit(mode === 'custom' ? { mode, ranges, output, pageOrder } : { mode, limitBytes, pageOrder });
     };
 
     const toggleOutput = (value: RangeOutput, checked: boolean) => setOutput(checked ? value : 'ranges');
@@ -72,12 +68,16 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
             <div className="space-y-4 lg:col-span-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-lg font-semibold text-ink">
-                        {mode === 'custom' ? "Select pages or enter a range" : "PDF preview"}
+                        {mode === 'custom' ? 'Select pages or enter a range' : 'PDF preview'}
                     </h2>
                     {mode === 'custom' && (
                         <div className="flex gap-2">
-                            <Button variant="outline" size="sm" onClick={selectAll} className="cursor-pointer">Select all</Button>
-                            <Button variant="ghost" size="sm" onClick={() => setRanges("")} className="cursor-pointer">Clear</Button>
+                            <Button variant="outline" size="sm" onClick={selectAll} className="cursor-pointer">
+                                Select all
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => setRanges('')} className="cursor-pointer">
+                                Clear
+                            </Button>
                         </div>
                     )}
                 </div>
@@ -95,14 +95,16 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
             {/* Right: Gear Panel */}
             <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:col-span-1">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Sliders className="w-5 h-5 text-primary"  weight="duotone"/>
+                    <Sliders className="w-5 h-5 text-primary" weight="duotone" />
                     <h2 className="font-semibold text-ink">Settings</h2>
                 </div>
 
                 <div className="space-y-1 rounded-xl bg-washi-deep p-3">
                     <div className="flex items-center gap-2 text-ink">
-                        <FileText className="w-4 h-4 text-primary"  weight="duotone"/>
-                        <span className="text-sm font-medium truncate" title={pdf.name}>{pdf.name}</span>
+                        <FileText className="w-4 h-4 text-primary" weight="duotone" />
+                        <span className="text-sm font-medium truncate" title={pdf.name}>
+                            {pdf.name}
+                        </span>
                     </div>
                     <div className="flex items-center gap-4 font-mono text-xs text-gray-600">
                         <span>{pdf.pageCount} pages</span>
@@ -122,47 +124,47 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                             className="size-11 text-gray-500 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                             title="Remove PDF"
                         >
-                            <Trash className="w-3.5 h-3.5"  weight="duotone"/>
+                            <Trash className="w-3.5 h-3.5" weight="duotone" />
                         </Button>
                     </div>
 
                     <div className="space-y-2">
                         {/* Custom Mode */}
-                        <label className={cn(
-                            "flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors hover:border-gray-300",
-                            mode === "custom"
-                                ? "border-primary bg-primary-50"
-                                : "border-gray-200"
-                        )}>
+                        <label
+                            className={cn(
+                                'flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors hover:border-gray-300',
+                                mode === 'custom' ? 'border-primary bg-primary-50' : 'border-gray-200',
+                            )}
+                        >
                             <input
                                 type="radio"
                                 name="splitMode"
                                 value="custom"
-                                checked={mode === "custom"}
-                                onChange={() => setMode("custom")}
+                                checked={mode === 'custom'}
+                                onChange={() => setMode('custom')}
                                 className="w-4 h-4 mt-0.5 accent-primary cursor-pointer"
                             />
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <Scissors className="w-4 h-4 text-gray-700"  weight="duotone"/>
+                                    <Scissors className="w-4 h-4 text-gray-700" weight="duotone" />
                                     <p className="font-medium text-sm text-ink">Custom ranges</p>
                                 </div>
                             </div>
                         </label>
 
                         {/* Fixed Size Mode (New) */}
-                        <label className={cn(
-                            "flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors hover:border-gray-300",
-                            mode === "fixed_size"
-                                ? "border-primary bg-primary-50"
-                                : "border-gray-200"
-                        )}>
+                        <label
+                            className={cn(
+                                'flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors hover:border-gray-300',
+                                mode === 'fixed_size' ? 'border-primary bg-primary-50' : 'border-gray-200',
+                            )}
+                        >
                             <input
                                 type="radio"
                                 name="splitMode"
                                 value="fixed_size"
-                                checked={mode === "fixed_size"}
-                                onChange={() => setMode("fixed_size")}
+                                checked={mode === 'fixed_size'}
+                                onChange={() => setMode('fixed_size')}
                                 className="w-4 h-4 mt-0.5 accent-primary cursor-pointer"
                             />
                             <div>
@@ -176,10 +178,12 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                 </div>
 
                 {/* Custom Mode Controls */}
-                {mode === "custom" && (
+                {mode === 'custom' && (
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="split-ranges" className="text-xs font-semibold text-gray-600">Page ranges</Label>
+                            <Label htmlFor="split-ranges" className="text-xs font-semibold text-gray-600">
+                                Page ranges
+                            </Label>
                             <Input
                                 id="split-ranges"
                                 placeholder="e.g. 1-5, 8, 11-"
@@ -187,19 +191,39 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                 onChange={(e) => setRanges(e.target.value)}
                                 aria-invalid={rangeError !== null}
                                 aria-describedby="split-ranges-help"
-                                className={cn(rangeError && "border-error-500")}
+                                className={cn(rangeError && 'border-error-500')}
                             />
-                            <p id="split-ranges-help" className={cn("text-xs", rangeError ? "text-error-600" : "text-gray-600")}>
-                                {rangeError ?? "Drag pages in the preview to reorder the output"}
+                            <p
+                                id="split-ranges-help"
+                                className={cn('text-xs', rangeError ? 'text-error-600' : 'text-gray-600')}
+                            >
+                                {rangeError ?? 'Drag pages in the preview to reorder the output'}
                             </p>
                         </div>
 
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold text-gray-600">Quick select</Label>
                             <div className="flex gap-2">
-                                <Button variant="outline" size="sm" onClick={() => selectEvery(1)} className="h-11 cursor-pointer">Odd</Button>
-                                <Button variant="outline" size="sm" onClick={() => selectEvery(0)} disabled={pdf.pageCount < 2} className="h-11 cursor-pointer">Even</Button>
-                                <Button variant="outline" size="sm" onClick={selectAll} className="h-11 cursor-pointer">All</Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => selectEvery(1)}
+                                    className="h-11 cursor-pointer"
+                                >
+                                    Odd
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => selectEvery(0)}
+                                    disabled={pdf.pageCount < 2}
+                                    className="h-11 cursor-pointer"
+                                >
+                                    Even
+                                </Button>
+                                <Button variant="outline" size="sm" onClick={selectAll} className="h-11 cursor-pointer">
+                                    All
+                                </Button>
                             </div>
                         </div>
 
@@ -211,7 +235,9 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                     onChange={(e) => toggleOutput('merged', e.target.checked)}
                                     className="w-4 h-4 accent-primary rounded cursor-pointer"
                                 />
-                                <span className="text-sm font-medium text-gray-700">Merge all ranges into one PDF file</span>
+                                <span className="text-sm font-medium text-gray-700">
+                                    Merge all ranges into one PDF file
+                                </span>
                             </label>
 
                             <label className="flex items-center gap-2 cursor-pointer min-h-11 p-2 hover:bg-washi-deep rounded-xl">
@@ -221,7 +247,9 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                     onChange={(e) => toggleOutput('pages', e.target.checked)}
                                     className="w-4 h-4 accent-primary rounded cursor-pointer"
                                 />
-                                <span className="text-sm font-medium text-gray-700">Each page into a separate PDF file</span>
+                                <span className="text-sm font-medium text-gray-700">
+                                    Each page into a separate PDF file
+                                </span>
                             </label>
 
                             {output === 'ranges' && (
@@ -234,10 +262,12 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                 )}
 
                 {/* Fixed Size Controls */}
-                {mode === "fixed_size" && (
+                {mode === 'fixed_size' && (
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="split-size" className="text-xs font-semibold text-gray-600">Max size per file</Label>
+                            <Label htmlFor="split-size" className="text-xs font-semibold text-gray-600">
+                                Max size per file
+                            </Label>
                             <div className="flex items-center gap-2">
                                 <Input
                                     id="split-size"
@@ -252,7 +282,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                 <select
                                     value={sizeUnit}
                                     onChange={(e) => {
-                                        if (isSizeUnit(e.target.value)) setSizeUnit(e.target.value)
+                                        if (isSizeUnit(e.target.value)) setSizeUnit(e.target.value);
                                     }}
                                     aria-label="Size unit"
                                     className="field w-24 text-sm font-medium"
@@ -262,9 +292,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                                     <option value="GB">GB</option>
                                 </select>
                             </div>
-                            <p className="text-xs text-gray-600">
-                                A page larger than the limit gets its own file
-                            </p>
+                            <p className="text-xs text-gray-600">A page larger than the limit gets its own file</p>
                         </div>
                     </div>
                 )}
@@ -283,7 +311,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                             </>
                         ) : (
                             <>
-                                <DownloadSimple className="mr-2 h-5 w-5"  weight="duotone"/>
+                                <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
                                 Split PDF
                             </>
                         )}
@@ -291,5 +319,5 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                 </div>
             </div>
         </div>
-    )
+    );
 }

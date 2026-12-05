@@ -87,7 +87,7 @@ export function TotpAuthenticatorClient() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {accounts.map(account => (
+                    {accounts.map((account) => (
                         <AccountCard
                             key={account.id}
                             account={account}
@@ -106,9 +106,15 @@ export function TotpAuthenticatorClient() {
                     onConfirm={() => removeAccount(pendingRemoval.id)}
                     onClose={() => setPendingRemoval(null)}
                 >
-                    This will permanently remove <span className="font-semibold text-gray-700">{pendingRemoval.name}</span>
-                    {pendingRemoval.issuer && <> from <span className="font-semibold text-gray-700">{pendingRemoval.issuer}</span></>}.
-                    This action cannot be undone.
+                    This will permanently remove{' '}
+                    <span className="font-semibold text-gray-700">{pendingRemoval.name}</span>
+                    {pendingRemoval.issuer && (
+                        <>
+                            {' '}
+                            from <span className="font-semibold text-gray-700">{pendingRemoval.issuer}</span>
+                        </>
+                    )}
+                    . This action cannot be undone.
                 </ConfirmDialog>
             )}
 
@@ -119,14 +125,12 @@ export function TotpAuthenticatorClient() {
                     onConfirm={clearAll}
                     onClose={() => setShowClearConfirm(false)}
                 >
-                    This will permanently remove all {accounts.length} account{accounts.length !== 1 ? 's' : ''} from this device.
-                    This action cannot be undone.
+                    This will permanently remove all {accounts.length} account{accounts.length !== 1 ? 's' : ''} from
+                    this device. This action cannot be undone.
                 </ConfirmDialog>
             )}
 
-            {showAddModal && (
-                <AddAccountModal onAdd={addAccount} onClose={() => setShowAddModal(false)} />
-            )}
+            {showAddModal && <AddAccountModal onAdd={addAccount} onClose={() => setShowAddModal(false)} />}
         </div>
     );
 }

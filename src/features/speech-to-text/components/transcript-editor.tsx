@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Copy, DownloadSimple, Trash, Check } from '@phosphor-icons/react/dist/ssr';
-import { toast } from "sonner";
-import { toSrt, toVtt } from "../lib/subtitles";
-import type { TranscriptChunk } from "../types";
+import { toast } from 'sonner';
+import { toSrt, toVtt } from '../lib/subtitles';
+import type { TranscriptChunk } from '../types';
 
 interface TranscriptEditorProps {
     transcript: string;
@@ -15,39 +15,34 @@ interface TranscriptEditorProps {
     chunks?: TranscriptChunk[];
 }
 
-export function TranscriptEditor({
-    transcript,
-    onChange,
-    onClear,
-    chunks = [],
-}: TranscriptEditorProps) {
+export function TranscriptEditor({ transcript, onChange, onClear, chunks = [] }: TranscriptEditorProps) {
     const [copied, setCopied] = useState(false);
 
     const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(transcript);
             setCopied(true);
-            toast.success("Transcript copied to clipboard");
+            toast.success('Transcript copied to clipboard');
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            toast.error("Failed to copy transcript");
+            toast.error('Failed to copy transcript');
         }
     };
 
-    const download = (content: string, extension: "txt" | "srt" | "vtt") => {
-        const url = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
-        const a = document.createElement("a");
+    const download = (content: string, extension: 'txt' | 'srt' | 'vtt') => {
+        const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
+        const a = document.createElement('a');
         a.href = url;
-        a.download = `transcript-${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}.${extension}`;
+        a.download = `transcript-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.${extension}`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        toast.success("Transcript downloaded");
+        toast.success('Transcript downloaded');
     };
 
     const handleClear = () => {
-        if (confirm("Clear the transcript?")) {
+        if (confirm('Clear the transcript?')) {
             onClear();
-            toast.info("Transcript cleared");
+            toast.info('Transcript cleared');
         }
     };
 
@@ -56,30 +51,26 @@ export function TranscriptEditor({
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-ink">Transcript</h2>
                 <div className="flex flex-wrap gap-2">
-                    <Button
-                        variant="outline"
-                        onClick={handleCopy}
-                        disabled={!transcript}
-                    >
-                        {copied ? <Check className="h-4 w-4 mr-2"  weight="duotone"/> : <Copy className="h-4 w-4 mr-2"  weight="duotone"/>}
-                        {copied ? "Copied" : "Copy"}
+                    <Button variant="outline" onClick={handleCopy} disabled={!transcript}>
+                        {copied ? (
+                            <Check className="h-4 w-4 mr-2" weight="duotone" />
+                        ) : (
+                            <Copy className="h-4 w-4 mr-2" weight="duotone" />
+                        )}
+                        {copied ? 'Copied' : 'Copy'}
                     </Button>
-                    <Button
-                        variant="outline"
-                        onClick={() => download(transcript, "txt")}
-                        disabled={!transcript}
-                    >
-                        <DownloadSimple className="h-4 w-4 mr-2"  weight="duotone"/>
+                    <Button variant="outline" onClick={() => download(transcript, 'txt')} disabled={!transcript}>
+                        <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
                         Export
                     </Button>
                     {chunks.length > 0 && (
-                        <Button variant="outline" onClick={() => download(toSrt(chunks), "srt")}>
+                        <Button variant="outline" onClick={() => download(toSrt(chunks), 'srt')}>
                             <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
                             SRT
                         </Button>
                     )}
                     {chunks.length > 0 && (
-                        <Button variant="outline" onClick={() => download(toVtt(chunks), "vtt")}>
+                        <Button variant="outline" onClick={() => download(toVtt(chunks), 'vtt')}>
                             <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
                             VTT
                         </Button>
@@ -90,7 +81,7 @@ export function TranscriptEditor({
                         disabled={!transcript}
                         className="text-error-600 hover:bg-error-50 hover:text-error-600"
                     >
-                        <Trash className="h-4 w-4 mr-2"  weight="duotone"/>
+                        <Trash className="h-4 w-4 mr-2" weight="duotone" />
                         Clear
                     </Button>
                 </div>

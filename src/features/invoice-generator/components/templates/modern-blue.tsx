@@ -6,9 +6,24 @@ import { TemplateProps, Logo, TotalsSidebar, BottomSection } from './shared';
 // ═══════════════════════════════════════════════════════════════════
 // 1. MODERN BLUE | Left accent bar, side-by-side header, rounded table
 // ═══════════════════════════════════════════════════════════════════
-export function ModernBlue({ company, client, items, settings, invoiceNumber, issueDate, dueDate, notes, totals, c, currency }: TemplateProps) {
+export function ModernBlue({
+    company,
+    client,
+    items,
+    settings,
+    invoiceNumber,
+    issueDate,
+    dueDate,
+    notes,
+    totals,
+    c,
+    currency,
+}: TemplateProps) {
     return (
-        <div className="min-h-[600px] text-sm border border-gray-100 rounded-lg overflow-hidden flex" style={{ backgroundColor: c.background, color: c.text }}>
+        <div
+            className="min-h-[600px] text-sm border border-gray-100 rounded-lg overflow-hidden flex"
+            style={{ backgroundColor: c.background, color: c.text }}
+        >
             {/* Left accent bar */}
             <div className="w-2 shrink-0" style={{ backgroundColor: c.primary }} />
             <div className="flex-1 p-6">
@@ -17,7 +32,9 @@ export function ModernBlue({ company, client, items, settings, invoiceNumber, is
                     <div className="flex items-center gap-3">
                         <Logo src={company.logo} size={44} className="rounded" />
                         <div>
-                            <div className="text-2xl font-semibold tracking-tight" style={{ color: c.primary }}>INVOICE</div>
+                            <div className="text-2xl font-semibold tracking-tight" style={{ color: c.primary }}>
+                                INVOICE
+                            </div>
                             <p className="text-xs mt-0.5 opacity-50">{invoiceNumber || 'INV-00000'}</p>
                         </div>
                     </div>
@@ -32,7 +49,9 @@ export function ModernBlue({ company, client, items, settings, invoiceNumber, is
                 {/* Bill to + Dates side by side */}
                 <div className="grid grid-cols-2 gap-6 mb-6">
                     <div>
-                        <h3 className="text-xs font-semibold mb-2" style={{ color: c.primary }}>Bill to</h3>
+                        <h3 className="text-xs font-semibold mb-2" style={{ color: c.primary }}>
+                            Bill to
+                        </h3>
                         <p className="font-semibold">{client.name || 'Client Name'}</p>
                         {client.address && <p className="text-xs opacity-60">{client.address}</p>}
                         {client.email && <p className="text-xs opacity-60">{client.email}</p>}
@@ -63,11 +82,23 @@ export function ModernBlue({ company, client, items, settings, invoiceNumber, is
                         </thead>
                         <tbody>
                             {items.map((item, i) => (
-                                <tr key={item.id} style={{ backgroundColor: i % 2 === 1 ? '#f9fafb' : 'transparent', borderBottom: '1px solid #e5e7eb' }}>
-                                    <td className="py-2.5 px-3 text-xs wrap-anywhere">{item.description || 'Item description'}</td>
+                                <tr
+                                    key={item.id}
+                                    style={{
+                                        backgroundColor: i % 2 === 1 ? '#f9fafb' : 'transparent',
+                                        borderBottom: '1px solid #e5e7eb',
+                                    }}
+                                >
+                                    <td className="py-2.5 px-3 text-xs wrap-anywhere">
+                                        {item.description || 'Item description'}
+                                    </td>
                                     <td className="py-2.5 px-2 text-xs text-center opacity-70">{item.quantity}</td>
-                                    <td className="py-2.5 px-2 text-xs text-right opacity-70">{formatUnitPrice(item.unitPrice, currency)}</td>
-                                    <td className="py-2.5 px-3 text-xs text-right font-medium">{formatCurrency(calculateItemTotal(item, currency), currency)}</td>
+                                    <td className="py-2.5 px-2 text-xs text-right opacity-70">
+                                        {formatUnitPrice(item.unitPrice, currency)}
+                                    </td>
+                                    <td className="py-2.5 px-3 text-xs text-right font-medium">
+                                        {formatCurrency(calculateItemTotal(item, currency), currency)}
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

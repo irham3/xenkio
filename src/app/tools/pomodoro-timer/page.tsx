@@ -5,7 +5,8 @@ import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Pomodoro Timer',
-    description: 'Boost productivity with our advanced Pomodoro Timer. Customizable intervals, long-break cycles, auto-start, sound alerts and optional desktop notifications.',
+    description:
+        'Boost productivity with our advanced Pomodoro Timer. Customizable intervals, long-break cycles, auto-start, sound alerts and optional desktop notifications.',
     keywords: ['pomodoro timer', 'productivity timer', 'focus timer', 'tomato timer'],
 };
 
@@ -13,23 +14,25 @@ export default function PomodoroPage() {
     return (
         <main>
             <ToolJsonLd
-              slug="pomodoro-timer"
-              name="Pomodoro Timer"
-              category="UtilitiesApplication"
-              description="Focus and break timer with adjustable lengths, auto-start, sound and desktop notifications."
-              features={[
-                  'Focus, short break and long break sessions',
-                  'Adjustable lengths from 1 to 180 minutes',
-                  'Optional auto-start for breaks and focus sessions',
-                  'Chime and desktop notifications',
-                  'Daily count of completed focus sessions',
-                  'Space and R keyboard shortcuts',
-              ]}
+                slug="pomodoro-timer"
+                name="Pomodoro Timer"
+                category="UtilitiesApplication"
+                description="Focus and break timer with adjustable lengths, auto-start, sound and desktop notifications."
+                features={[
+                    'Focus, short break and long break sessions',
+                    'Adjustable lengths from 1 to 180 minutes',
+                    'Optional auto-start for breaks and focus sessions',
+                    'Chime and desktop notifications',
+                    'Daily count of completed focus sessions',
+                    'Space and R keyboard shortcuts',
+                ]}
             />
             <PomodoroClient />
             <ToolGuide
                 title={'How does the Pomodoro Timer work?'}
-                summary={'Pomodoro Timer counts down 25-minute focus sessions, 5-minute short breaks and, after every fourth session, a 15-minute long break by default, and counts sessions finished today.'}
+                summary={
+                    'Pomodoro Timer counts down 25-minute focus sessions, 5-minute short breaks and, after every fourth session, a 15-minute long break by default, and counts sessions finished today.'
+                }
                 questions={[
                     {
                         question: 'Can I use different focus and break lengths?',

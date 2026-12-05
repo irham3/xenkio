@@ -121,7 +121,11 @@ export function DiscountCalculator() {
                                     <label htmlFor="discount-value" className="text-sm font-semibold text-ink">
                                         Discount
                                     </label>
-                                    <div role="group" aria-label="Discount type" className="flex gap-1 bg-washi-deep rounded-full p-1 [&_button]:min-h-11 [&_button]:rounded-full">
+                                    <div
+                                        role="group"
+                                        aria-label="Discount type"
+                                        className="flex gap-1 bg-washi-deep rounded-full p-1 [&_button]:min-h-11 [&_button]:rounded-full"
+                                    >
                                         {DISCOUNT_TYPES.map((type) => (
                                             <button
                                                 key={type.value}
@@ -136,7 +140,7 @@ export function DiscountCalculator() {
                                                     'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors',
                                                     discountType === type.value
                                                         ? 'bg-ink text-white'
-                                                        : 'text-gray-600 hover:text-gray-700'
+                                                        : 'text-gray-600 hover:text-gray-700',
                                                 )}
                                             >
                                                 {type.label}
@@ -170,29 +174,27 @@ export function DiscountCalculator() {
 
                             {/* Quick Presets */}
                             {isPercent && (
-                            <div className="space-y-2">
-                                <span className="text-xs font-medium text-gray-400 block">
-                                    Quick select
-                                </span>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {QUICK_DISCOUNTS.map((d) => (
-                                        <button
-                                            key={d}
-                                            type="button"
-                                            aria-pressed={discount === String(d)}
-                                            onClick={() => setDiscount(String(d))}
-                                            className={cn(
-                                                'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors',
-                                                discount === String(d)
-                                                    ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                                    : 'bg-gray-50 border-gray-150 text-gray-600 hover:bg-gray-100 hover:text-gray-700'
-                                            )}
-                                        >
-                                            {d}%
-                                        </button>
-                                    ))}
+                                <div className="space-y-2">
+                                    <span className="text-xs font-medium text-gray-400 block">Quick select</span>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {QUICK_DISCOUNTS.map((d) => (
+                                            <button
+                                                key={d}
+                                                type="button"
+                                                aria-pressed={discount === String(d)}
+                                                onClick={() => setDiscount(String(d))}
+                                                className={cn(
+                                                    'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors',
+                                                    discount === String(d)
+                                                        ? 'bg-primary-50 border-primary-200 text-primary-700'
+                                                        : 'bg-gray-50 border-gray-150 text-gray-600 hover:bg-gray-100 hover:text-gray-700',
+                                                )}
+                                            >
+                                                {d}%
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
                             )}
 
                             {/* Divider */}
@@ -207,10 +209,7 @@ export function DiscountCalculator() {
                             >
                                 <CaretRight
                                     weight="bold"
-                                    className={cn(
-                                        'w-3.5 h-3.5 transition-transform',
-                                        showAdvanced && 'rotate-90'
-                                    )}
+                                    className={cn('w-3.5 h-3.5 transition-transform', showAdvanced && 'rotate-90')}
                                 />
                                 Additional discount &amp; tax
                             </button>
@@ -219,7 +218,10 @@ export function DiscountCalculator() {
                                 <div className="space-y-4 pt-1">
                                     {/* Additional Discount */}
                                     <div className="space-y-1.5">
-                                        <label htmlFor="discount-additional" className="text-sm font-medium text-gray-600 block">
+                                        <label
+                                            htmlFor="discount-additional"
+                                            className="text-sm font-medium text-gray-600 block"
+                                        >
                                             Additional discount
                                         </label>
                                         <p className="text-[11px] text-gray-400 -mt-0.5 mb-1">
@@ -243,7 +245,10 @@ export function DiscountCalculator() {
 
                                     {/* Tax */}
                                     <div className="space-y-1.5">
-                                        <label htmlFor="discount-tax" className="text-sm font-medium text-gray-600 block">
+                                        <label
+                                            htmlFor="discount-tax"
+                                            className="text-sm font-medium text-gray-600 block"
+                                        >
                                             Tax rate
                                         </label>
                                         <p className="text-[11px] text-gray-400 -mt-0.5 mb-1">
@@ -274,7 +279,7 @@ export function DiscountCalculator() {
                                     onClick={handleReset}
                                     className="flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-gray-600 transition-colors"
                                 >
-                                    <ArrowCounterClockwise className="w-3 h-3"  weight="duotone"/>
+                                    <ArrowCounterClockwise className="w-3 h-3" weight="duotone" />
                                     Reset
                                 </button>
                             </div>
@@ -282,14 +287,16 @@ export function DiscountCalculator() {
                     </div>
 
                     {/* Right: Results */}
-                    <div aria-live="polite" className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col" style={{ minHeight: '340px' }}>
+                    <div
+                        aria-live="polite"
+                        className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col"
+                        style={{ minHeight: '340px' }}
+                    >
                         {!result ? (
                             <EmptyState>Enter a price to see the result</EmptyState>
                         ) : (
                             <div className="space-y-4">
-                                <h3 className="text-sm font-semibold text-ink">
-                                    Price breakdown
-                                </h3>
+                                <h3 className="text-sm font-semibold text-ink">Price breakdown</h3>
 
                                 {/* Final Price | Highlight */}
                                 <div className="p-6 panel">
@@ -302,7 +309,11 @@ export function DiscountCalculator() {
                                         </p>
                                         {result.effectiveDiscount > 0 && (
                                             <span className="inline-block mt-3 px-2.5 py-1 text-xs font-semibold bg-success-50 text-success-700 rounded-full border border-success-100">
-                                                You save {result.effectiveDiscount % 1 === 0 ? result.effectiveDiscount : result.effectiveDiscount.toFixed(1)}%
+                                                You save{' '}
+                                                {result.effectiveDiscount % 1 === 0
+                                                    ? result.effectiveDiscount
+                                                    : result.effectiveDiscount.toFixed(1)}
+                                                %
                                             </span>
                                         )}
                                     </div>
@@ -316,13 +327,17 @@ export function DiscountCalculator() {
                                                 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors',
                                                 copiedField === 'final'
                                                     ? 'bg-success-50 border-success-100 text-success-700'
-                                                    : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                                                    : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50',
                                             )}
                                         >
                                             {copiedField === 'final' ? (
-                                                <><Check className="w-3.5 h-3.5"  weight="duotone"/> Copied</>
+                                                <>
+                                                    <Check className="w-3.5 h-3.5" weight="duotone" /> Copied
+                                                </>
                                             ) : (
-                                                <><Copy className="w-3.5 h-3.5"  weight="duotone"/> Copy</>
+                                                <>
+                                                    <Copy className="w-3.5 h-3.5" weight="duotone" /> Copy
+                                                </>
                                             )}
                                         </button>
                                     </div>
@@ -331,10 +346,7 @@ export function DiscountCalculator() {
                                 {/* Breakdown Rows */}
                                 <div className="space-y-2.5">
                                     {/* Original */}
-                                    <BreakdownRow
-                                        label="Original price"
-                                        {...copyProps(result.price, 'original')}
-                                    />
+                                    <BreakdownRow label="Original price" {...copyProps(result.price, 'original')} />
 
                                     {/* First Discount */}
                                     <BreakdownRow
@@ -393,7 +405,8 @@ export function DiscountCalculator() {
                                 {/* Stacked Discount Note */}
                                 {isPercent && hasAdditional && discountNum > 0 && (
                                     <p className="text-[11px] text-gray-400 leading-relaxed pt-1">
-                                        {discountNum}% + {additionalNum}% is {result.effectiveDiscount.toFixed(1)}% off in total, not {discountNum + additionalNum}%
+                                        {discountNum}% + {additionalNum}% is {result.effectiveDiscount.toFixed(1)}% off
+                                        in total, not {discountNum + additionalNum}%
                                     </p>
                                 )}
                             </div>
@@ -419,7 +432,7 @@ export function DiscountCalculator() {
                                 'p-3 rounded-xl border text-left transition-colors',
                                 isPercent && price === ex.p && discount === ex.d
                                     ? 'border-primary-200 bg-primary-50'
-                                    : 'border-gray-100 bg-gray-50/50 hover:bg-gray-50 hover:border-gray-200'
+                                    : 'border-gray-100 bg-gray-50/50 hover:bg-gray-50 hover:border-gray-200',
                             )}
                         >
                             <p className="text-xs font-medium text-ink">{ex.label}</p>
@@ -469,13 +482,15 @@ function BreakdownRow({
                         aria-label={`Copy ${label.toLowerCase()}`}
                         className={cn(
                             'p-1 rounded-md transition-colors',
-                            copied
-                                ? 'text-success-600 bg-success-50'
-                                : 'text-gray-400 hover:text-gray-600'
+                            copied ? 'text-success-600 bg-success-50' : 'text-gray-400 hover:text-gray-600',
                         )}
                         title="Copy"
                     >
-                        {copied ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
+                        {copied ? (
+                            <Check className="w-3 h-3" weight="duotone" />
+                        ) : (
+                            <Copy className="w-3 h-3" weight="duotone" />
+                        )}
                     </button>
                 )}
             </div>

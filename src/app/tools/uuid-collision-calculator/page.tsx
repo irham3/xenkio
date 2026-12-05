@@ -1,4 +1,3 @@
-
 import { Metadata } from 'next';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import UUIDCollisionClient from './client';
@@ -6,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'UUID Collision Probability Calculator',
-    description: 'Calculate the chance of a collision for UUID, ULID, NanoID or any random identifier using the birthday problem formula.',
+    description:
+        'Calculate the chance of a collision for UUID, ULID, NanoID or any random identifier using the birthday problem formula.',
     keywords: [
         'uuid collision probability',
         'birthday problem calculator',
@@ -40,12 +40,12 @@ export default function UUIDCollisionPage() {
                 summary="UUID Collision Calculator takes an ID type (UUID v4, v7, ULID, NanoID or custom bits) and a count, and estimates the chance of at least one random duplicate."
                 questions={[
                     {
-                        question: "How many UUID v4 values before a likely collision?",
-                        answer: "About 2.7 quintillion for a 50% chance, given 122 random bits and a sound random number source.",
+                        question: 'How many UUID v4 values before a likely collision?',
+                        answer: 'About 2.7 quintillion for a 50% chance, given 122 random bits and a sound random number source.',
                     },
                     {
-                        question: "How do I read UUID v7 or ULID results?",
-                        answer: "Enter the number created within one millisecond, since timestamps separate other IDs. It uses 74 random bits for v7 and 80 for ULID.",
+                        question: 'How do I read UUID v7 or ULID results?',
+                        answer: 'Enter the number created within one millisecond, since timestamps separate other IDs. It uses 74 random bits for v7 and 80 for ULID.',
                     },
                 ]}
             />

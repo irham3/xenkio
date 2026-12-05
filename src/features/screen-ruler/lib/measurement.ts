@@ -82,9 +82,7 @@ export function getMeasurementLabel(
 ): string {
     if (measurement.shape === 'line') {
         const pixels = distanceBetween(measurement.start, measurement.end);
-        return unitPerPixel
-            ? `${formatNumber(pixels * unitPerPixel)} ${unit}`
-            : formatPixels(pixels);
+        return unitPerPixel ? `${formatNumber(pixels * unitPerPixel)} ${unit}` : formatPixels(pixels);
     }
 
     const rect = rectFromPoints(measurement.start, measurement.end);
@@ -95,17 +93,11 @@ export function getMeasurementLabel(
     return `${formatNumber(rect.width * unitPerPixel)} x ${formatNumber(rect.height * unitPerPixel)} ${unit}`;
 }
 
-export function getMeasurementDetails(
-    measurement: Measurement,
-    unitPerPixel: number | null,
-    unit: CalibrationUnit,
-) {
+export function getMeasurementDetails(measurement: Measurement, unitPerPixel: number | null, unit: CalibrationUnit) {
     if (measurement.shape === 'line') {
         const pixels = distanceBetween(measurement.start, measurement.end);
         return {
-            primary: unitPerPixel
-                ? `${formatNumber(pixels * unitPerPixel)} ${unit}`
-                : formatPixels(pixels),
+            primary: unitPerPixel ? `${formatNumber(pixels * unitPerPixel)} ${unit}` : formatPixels(pixels),
             secondary: formatPixels(pixels),
         };
     }

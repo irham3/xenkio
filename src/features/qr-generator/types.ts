@@ -1,4 +1,3 @@
-
 export interface QRConfig {
     value: string;
     size: number;

@@ -1,14 +1,15 @@
-
 export interface SteganographyResult {
     blob?: Blob; // For encoding (always PNG)
     message?: string; // For decoding
     error?: string;
 }
 
-const MAGIC_SIGNATURE = "XNK_STEG"; // 8 ASCII bytes
+const MAGIC_SIGNATURE = 'XNK_STEG'; // 8 ASCII bytes
 const HEADER_BITS = (MAGIC_SIGNATURE.length + 4) * 8; // signature + 32-bit byte length
 
-async function loadPixels(file: File): Promise<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; imageData: ImageData }> {
+async function loadPixels(
+    file: File,
+): Promise<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; imageData: ImageData }> {
     const url = URL.createObjectURL(file);
     try {
         const img = new Image();
@@ -57,7 +58,6 @@ export async function getCapacity(file: File): Promise<number> {
     return capacityBytes(imageData.data);
 }
 
-
 /** Writes the message into the low bits of `data`. Returns an error text when it does not fit. */
 export function embedMessage(data: Uint8ClampedArray, message: string): string | null {
     const payload = new TextEncoder().encode(message);
@@ -73,7 +73,7 @@ export function embedMessage(data: Uint8ClampedArray, message: string): string |
     // Most significant bit first
     forEachSlot(data, bitCount, (idx, i) => {
         const bit = (bytes[i >> 3] >> (7 - (i & 7))) & 1;
-        data[idx] = (data[idx] & 0xFE) | bit;
+        data[idx] = (data[idx] & 0xfe) | bit;
     });
     return null;
 }
@@ -105,7 +105,9 @@ export function extractMessage(data: Uint8ClampedArray): SteganographyResult {
     }
 
     try {
-        const message = new TextDecoder('utf-8', { fatal: true }).decode(readBytes(MAGIC_SIGNATURE.length + 4 + msgLength).subarray(MAGIC_SIGNATURE.length + 4));
+        const message = new TextDecoder('utf-8', { fatal: true }).decode(
+            readBytes(MAGIC_SIGNATURE.length + 4 + msgLength).subarray(MAGIC_SIGNATURE.length + 4),
+        );
         return { message };
     } catch {
         return { error: 'Failed to decode message.' };

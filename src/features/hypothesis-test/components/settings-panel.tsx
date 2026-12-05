@@ -23,10 +23,7 @@ export function SettingsPanel({ config, updateConfig }: SettingsPanelProps) {
             {/* Alpha */}
             <div>
                 <Label className="text-sm font-medium text-gray-700">Significance level (α)</Label>
-                <Select
-                    value={String(config.alpha)}
-                    onValueChange={(v) => updateConfig({ alpha: parseFloat(v) })}
-                >
+                <Select value={String(config.alpha)} onValueChange={(v) => updateConfig({ alpha: parseFloat(v) })}>
                     <SelectTrigger className="mt-1.5">
                         <SelectValue />
                     </SelectTrigger>
@@ -64,7 +61,9 @@ export function SettingsPanel({ config, updateConfig }: SettingsPanelProps) {
             {/* μ₀ */}
             {needsMu0 && (
                 <div>
-                    <Label htmlFor="mu0" className="text-sm font-medium text-gray-700">Hypothesized value (μ₀)</Label>
+                    <Label htmlFor="mu0" className="text-sm font-medium text-gray-700">
+                        Hypothesized value (μ₀)
+                    </Label>
                     <Input
                         id="mu0"
                         type="text"
@@ -78,7 +77,9 @@ export function SettingsPanel({ config, updateConfig }: SettingsPanelProps) {
             {/* σ one-sample */}
             {needsSigma && testType === 'one-sample-z' && (
                 <div>
-                    <Label htmlFor="sigma" className="text-sm font-medium text-gray-700">Population standard deviation (σ)</Label>
+                    <Label htmlFor="sigma" className="text-sm font-medium text-gray-700">
+                        Population standard deviation (σ)
+                    </Label>
                     <Input
                         id="sigma"
                         type="text"
@@ -94,12 +95,30 @@ export function SettingsPanel({ config, updateConfig }: SettingsPanelProps) {
             {testType === 'two-sample-z' && (
                 <>
                     <div>
-                        <Label htmlFor="sigma1" className="text-sm font-medium text-gray-700">σ₁ (group 1 population)</Label>
-                        <Input id="sigma1" type="text" inputMode="decimal" value={config.sigma} onChange={(e) => updateConfig({ sigma: e.target.value })} className="mt-1.5" />
+                        <Label htmlFor="sigma1" className="text-sm font-medium text-gray-700">
+                            σ₁ (group 1 population)
+                        </Label>
+                        <Input
+                            id="sigma1"
+                            type="text"
+                            inputMode="decimal"
+                            value={config.sigma}
+                            onChange={(e) => updateConfig({ sigma: e.target.value })}
+                            className="mt-1.5"
+                        />
                     </div>
                     <div>
-                        <Label htmlFor="sigma2" className="text-sm font-medium text-gray-700">σ₂ (group 2 population)</Label>
-                        <Input id="sigma2" type="text" inputMode="decimal" value={config.sigma2} onChange={(e) => updateConfig({ sigma2: e.target.value })} className="mt-1.5" />
+                        <Label htmlFor="sigma2" className="text-sm font-medium text-gray-700">
+                            σ₂ (group 2 population)
+                        </Label>
+                        <Input
+                            id="sigma2"
+                            type="text"
+                            inputMode="decimal"
+                            value={config.sigma2}
+                            onChange={(e) => updateConfig({ sigma2: e.target.value })}
+                            className="mt-1.5"
+                        />
                     </div>
                 </>
             )}

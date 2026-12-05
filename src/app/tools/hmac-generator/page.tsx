@@ -1,4 +1,3 @@
-
 import { Metadata } from 'next';
 import { HmacGeneratorClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
@@ -6,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'HMAC Generator',
-    description: 'Generate HMAC signatures (MD5, SHA256, SHA512) instantly. Secure, client-side tool for developers to debug API webhooks and verify data integrity.',
+    description:
+        'Generate HMAC signatures (MD5, SHA256, SHA512) instantly. Secure, client-side tool for developers to debug API webhooks and verify data integrity.',
     keywords: ['hmac generator', 'hmac sha256', 'hmac md5', 'hmac online', 'jwt signature', 'api security tool'],
 };
 
@@ -17,12 +17,12 @@ export default function HmacGeneratorPage() {
             name="HMAC Generator"
             category="DeveloperApplication"
             features={[
-                "Support for MD5, SHA-1, SHA-2, SHA3-256 and RIPEMD-160",
-                "Text, hex or Base64 secret keys",
-                "Signature verification",
-                "Hex and Base64 output",
-                "Client-side processing (Secure)",
-                "Instant results"
+                'Support for MD5, SHA-1, SHA-2, SHA3-256 and RIPEMD-160',
+                'Text, hex or Base64 secret keys',
+                'Signature verification',
+                'Hex and Base64 output',
+                'Client-side processing (Secure)',
+                'Instant results',
             ]}
             tool={<HmacGeneratorClient />}
         >

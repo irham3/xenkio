@@ -25,8 +25,8 @@ export function getNativeQrDetector(): Promise<QrBarcodeDetector | null> {
         const Detector = typeof window === 'undefined' ? undefined : window.BarcodeDetector;
         detectorPromise = Detector
             ? Detector.getSupportedFormats()
-                .then((formats) => (formats.includes('qr_code') ? new Detector({ formats: ['qr_code'] }) : null))
-                .catch(() => null)
+                  .then((formats) => (formats.includes('qr_code') ? new Detector({ formats: ['qr_code'] }) : null))
+                  .catch(() => null)
             : Promise.resolve(null);
     }
     return detectorPromise;
@@ -67,8 +67,10 @@ export async function decodeFrame(
     video: HTMLVideoElement,
     canvas: HTMLCanvasElement,
 ): Promise<string | null> {
-    return (await detectNative(detector, video))
-        ?? decodeWithJsQr(video, video.videoWidth, video.videoHeight, 640, canvas, 'dontInvert');
+    return (
+        (await detectNative(detector, video)) ??
+        decodeWithJsQr(video, video.videoWidth, video.videoHeight, 640, canvas, 'dontInvert')
+    );
 }
 
 function loadImage(url: string): Promise<HTMLImageElement> {

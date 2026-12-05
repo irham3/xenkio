@@ -1,9 +1,9 @@
-"use client"
+'use client';
 
-import dynamic from 'next/dynamic'
+import dynamic from 'next/dynamic';
 
 const VideoToGif = dynamic(
-    () => import("@/features/video-to-gif/components/video-to-gif").then(mod => mod.VideoToGif),
+    () => import('@/features/video-to-gif/components/video-to-gif').then((mod) => mod.VideoToGif),
     {
         ssr: false,
         loading: () => (
@@ -12,9 +12,9 @@ const VideoToGif = dynamic(
                 <p className="text-gray-600">Loading video converter...</p>
             </div>
         ),
-    }
-)
+    },
+);
 
 export function VideoToGifClient() {
-    return <VideoToGif />
+    return <VideoToGif />;
 }

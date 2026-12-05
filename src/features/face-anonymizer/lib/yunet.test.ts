@@ -12,11 +12,14 @@ describe('face detection helpers', () => {
     });
 
     it('keeps the best of overlapping boxes only', () => {
-        const kept = nms([
-            { x: 0, y: 0, width: 100, height: 100, score: 0.7 },
-            { x: 5, y: 5, width: 100, height: 100, score: 0.9 },
-            { x: 400, y: 400, width: 50, height: 50, score: 0.6 },
-        ], 0.3);
+        const kept = nms(
+            [
+                { x: 0, y: 0, width: 100, height: 100, score: 0.7 },
+                { x: 5, y: 5, width: 100, height: 100, score: 0.9 },
+                { x: 400, y: 400, width: 50, height: 50, score: 0.6 },
+            ],
+            0.3,
+        );
         expect(kept.map((b) => b.score)).toEqual([0.9, 0.6]);
     });
 
@@ -29,7 +32,9 @@ describe('face detection helpers', () => {
     });
 
     it('hides a large face as much as a small one', () => {
-        expect(sampleSize(2000, 2000, 'blur', DEFAULT_BLUR_INTENSITY)).toEqual(sampleSize(200, 200, 'blur', DEFAULT_BLUR_INTENSITY));
+        expect(sampleSize(2000, 2000, 'blur', DEFAULT_BLUR_INTENSITY)).toEqual(
+            sampleSize(200, 200, 'blur', DEFAULT_BLUR_INTENSITY),
+        );
         expect(sampleSize(300, 300, 'blur', 99).width).toBe(3);
     });
 });

@@ -1,4 +1,3 @@
-
 import { PixelCrop } from 'react-image-crop';
 
 export const TO_RADIANS = Math.PI / 180;
@@ -50,17 +49,7 @@ export async function canvasPreview(
     ctx.scale(scale, scale);
     // 1) Move the center of the image to the origin (0,0)
     ctx.translate(-centerX, -centerY);
-    ctx.drawImage(
-        image,
-        0,
-        0,
-        image.naturalWidth,
-        image.naturalHeight,
-        0,
-        0,
-        image.naturalWidth,
-        image.naturalHeight,
-    );
+    ctx.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight, 0, 0, image.naturalWidth, image.naturalHeight);
 
     ctx.restore();
 }
@@ -96,7 +85,7 @@ export async function downloadCrop(
     mimeType: string,
     scale = 1,
     rotate = 0,
-    quality = 0.92
+    quality = 0.92,
 ) {
     const canvas = document.createElement('canvas');
     // JPEG has no alpha: fill white so rotated corners do not turn black
@@ -115,11 +104,7 @@ export async function downloadCrop(
 /**
  * Center the crop on the new media dimensions
  */
-export function centerAspectCrop(
-    mediaWidth: number,
-    mediaHeight: number,
-    aspect: number,
-) {
+export function centerAspectCrop(mediaWidth: number, mediaHeight: number, aspect: number) {
     return centerCrop(
         makeAspectCrop(
             {
@@ -132,7 +117,7 @@ export function centerAspectCrop(
         ),
         mediaWidth,
         mediaHeight,
-    )
+    );
 }
 
 // Re-export required functions from library if needed, or implement simple versions if tree-shaking issue

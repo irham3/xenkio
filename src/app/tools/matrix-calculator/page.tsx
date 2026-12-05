@@ -41,7 +41,9 @@ export default function MatrixCalculatorPage() {
         >
             <ToolGuide
                 title={'What can the Matrix Calculator compute?'}
-                summary={'Matrix Calculator takes one or two matrices up to 8 × 8 and returns results such as determinant, inverse, rank, row reduction or product, using exact fractions in your browser.'}
+                summary={
+                    'Matrix Calculator takes one or two matrices up to 8 × 8 and returns results such as determinant, inverse, rank, row reduction or product, using exact fractions in your browser.'
+                }
                 questions={[
                     {
                         question: 'What kinds of numbers can I enter?',

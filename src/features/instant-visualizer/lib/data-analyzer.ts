@@ -74,7 +74,8 @@ export function detectDecimal(values: string[]): DecimalSeparator | null {
         const separator: DecimalSeparator = dot >= 0 ? '.' : ',';
         const parts = digits.split(separator);
         if (parts.length > 2) votes[separator === '.' ? ',' : '.']++;
-        else if (parts[1].length !== 3 || parts[0] === '0' || parts[0] === '' || parts[0].length > 3) votes[separator]++;
+        else if (parts[1].length !== 3 || parts[0] === '0' || parts[0] === '' || parts[0].length > 3)
+            votes[separator]++;
     }
     if (votes['.'] === votes[',']) return null;
     return votes['.'] > votes[','] ? '.' : ',';
@@ -92,12 +93,23 @@ export function formatNumber(n: number): string {
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // English and Indonesian month names
 const MONTH_WORDS = [
-    /^jan(uary|uari)?$/, /^feb(ruary|ruari)?$/, /^mar(ch|et)?$/, /^apr(il)?$/, /^(may|mei)$/, /^jun[ei]?$/,
-    /^jul[yi]?$/, /^(aug(ust)?|agu(stus)?|agt)$/, /^sep(t|tember)?$/, /^o[ck]t(ober)?$/, /^nov(ember)?$/, /^de[cs](ember)?$/,
+    /^jan(uary|uari)?$/,
+    /^feb(ruary|ruari)?$/,
+    /^mar(ch|et)?$/,
+    /^apr(il)?$/,
+    /^(may|mei)$/,
+    /^jun[ei]?$/,
+    /^jul[yi]?$/,
+    /^(aug(ust)?|agu(stus)?|agt)$/,
+    /^sep(t|tember)?$/,
+    /^o[ck]t(ober)?$/,
+    /^nov(ember)?$/,
+    /^de[cs](ember)?$/,
 ];
 
 const monthFromWord = (word: string) => MONTH_WORDS.findIndex((pattern) => pattern.test(word.toLowerCase())) + 1;
-const fullYear = (text: string) => (text.length === 2 ? Number(text) + (Number(text) < 70 ? 2000 : 1900) : Number(text));
+const fullYear = (text: string) =>
+    text.length === 2 ? Number(text) + (Number(text) < 70 ? 2000 : 1900) : Number(text);
 
 function toTimestamp(year: number, month: number, day: number, hour = 0, minute = 0): number | null {
     if (year < 1000 || month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59) return null;
@@ -111,8 +123,13 @@ export function parseDate(value: string | undefined, dayFirst = true): number | 
     const timeMatch = /[ T](\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*([ap]m)?\s*(?:Z|[+-]\d{2}:?\d{2})?$/i.exec(text);
     const date = timeMatch ? text.slice(0, timeMatch.index) : text;
     const meridiem = timeMatch?.[3]?.toLowerCase();
-    const hour = timeMatch ? (meridiem ? (Number(timeMatch[1]) % 12) + (meridiem === 'pm' ? 12 : 0) : Number(timeMatch[1])) : 0;
-    const at = (year: number, month: number, day: number) => toTimestamp(year, month, day, hour, Number(timeMatch?.[2] ?? 0));
+    const hour = timeMatch
+        ? meridiem
+            ? (Number(timeMatch[1]) % 12) + (meridiem === 'pm' ? 12 : 0)
+            : Number(timeMatch[1])
+        : 0;
+    const at = (year: number, month: number, day: number) =>
+        toTimestamp(year, month, day, hour, Number(timeMatch?.[2] ?? 0));
 
     let m = /^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})$/.exec(date);
     if (m) return at(Number(m[1]), Number(m[3]), Number(m[4]));
@@ -160,15 +177,66 @@ function dateBucket(time: number, group: DateGroupType): { order: number; label:
 }
 
 // ─── Schema Detection ──────────────────────────────────────
-const ID_WORDS = new Set(['id', 'nik', 'nip', 'nisn', 'npwp', 'kode', 'code', 'zip', 'zipcode', 'postal', 'postcode', 'phone', 'telepon', 'telp', 'hp', 'sku', 'barcode', 'ean', 'isbn', 'uuid']);
-const AVERAGE_WORDS = new Set(['price', 'harga', 'rate', 'rating', 'score', 'age', 'umur', 'usia', 'percent', 'percentage', 'persen', 'ratio', 'avg', 'average', 'rata', 'temperature', 'suhu', 'latitude', 'longitude']);
+const ID_WORDS = new Set([
+    'id',
+    'nik',
+    'nip',
+    'nisn',
+    'npwp',
+    'kode',
+    'code',
+    'zip',
+    'zipcode',
+    'postal',
+    'postcode',
+    'phone',
+    'telepon',
+    'telp',
+    'hp',
+    'sku',
+    'barcode',
+    'ean',
+    'isbn',
+    'uuid',
+]);
+const AVERAGE_WORDS = new Set([
+    'price',
+    'harga',
+    'rate',
+    'rating',
+    'score',
+    'age',
+    'umur',
+    'usia',
+    'percent',
+    'percentage',
+    'persen',
+    'ratio',
+    'avg',
+    'average',
+    'rata',
+    'temperature',
+    'suhu',
+    'latitude',
+    'longitude',
+]);
 
-const nameWords = (name: string) => name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+const nameWords = (name: string) =>
+    name
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .toLowerCase()
+        .split(/[^\p{L}]+/u)
+        .filter(Boolean);
 
 function isIdentifierName(name: string): boolean {
     const words = nameWords(name);
     const last = words.at(-1) ?? '';
-    return words[0] === 'no' || words[0] === 'nomor' || ID_WORDS.has(last) || (last === 'number' && ID_WORDS.has(words.at(-2) ?? ''));
+    return (
+        words[0] === 'no' ||
+        words[0] === 'nomor' ||
+        ID_WORDS.has(last) ||
+        (last === 'number' && ID_WORDS.has(words.at(-2) ?? ''))
+    );
 }
 
 function detectColumnType(name: string, values: string[], decimal: DecimalSeparator, dayFirst: boolean): ColumnType {
@@ -178,7 +246,9 @@ function detectColumnType(name: string, values: string[], decimal: DecimalSepara
     if (mostly((v) => parseDate(v, dayFirst) !== null)) return 'date';
     if (mostly((v) => !Number.isNaN(parseNumber(v, decimal)))) {
         const words = nameWords(name);
-        const isYear = words.some((w) => w === 'year' || w === 'tahun' || w === 'thn') && values.every((v) => /^(1[89]|2[01])\d\d$/.test(v));
+        const isYear =
+            words.some((w) => w === 'year' || w === 'tahun' || w === 'thn') &&
+            values.every((v) => /^(1[89]|2[01])\d\d$/.test(v));
         if (isYear) return 'categorical';
         // Leading zeros, phone numbers and very long digit strings are labels, not quantities.
         const isIdentifier = isIdentifierName(name) || values.some((v) => /^(0\d+|\+\d{8,}|\d{16,})$/.test(v));
@@ -203,9 +273,12 @@ export function analyzeDataset(
     const fileDecimal = proven.filter((d) => d === ',').length > proven.filter((d) => d === '.').length ? ',' : '.';
 
     const schema = columns.map(({ name, values, decimal: detected }): ColumnSchema => {
-        const decimal = numberFormat === 'auto' ? detected ?? fileDecimal : numberFormat;
+        const decimal = numberFormat === 'auto' ? (detected ?? fileDecimal) : numberFormat;
         const dayFirst = detectDayFirst(values);
-        const isAverage = nameWords(name).some((w) => AVERAGE_WORDS.has(w)) || name.includes('%') || values.every((v) => v.endsWith('%'));
+        const isAverage =
+            nameWords(name).some((w) => AVERAGE_WORDS.has(w)) ||
+            name.includes('%') ||
+            values.every((v) => v.endsWith('%'));
         return {
             name,
             type: overrides[name]?.type ?? detectColumnType(name, values, decimal, dayFirst),
@@ -243,7 +316,7 @@ function matchesFilter(row: Row, filter: FilterCondition, column: ColumnSchema):
     const cell = (row[filter.column] ?? '').trim().toLowerCase();
     const wanted = filter.value.trim().toLowerCase();
     const comparable = (text: string) =>
-        column.type === 'date' ? parseDate(text, column.dayFirst) ?? NaN : parseNumber(text, column.decimal);
+        column.type === 'date' ? (parseDate(text, column.dayFirst) ?? NaN) : parseNumber(text, column.decimal);
     const same = cell === wanted || comparable(cell) === comparable(wanted);
     switch (filter.operator) {
         case 'equals':
@@ -276,7 +349,10 @@ export function aggregateData(analysis: DatasetAnalysis, pivot: PivotConfig): { 
     const groupColumn = schema.find((c) => c.name === pivot.groupByColumn);
     const valueColumns = pivot.valueColumns.map((name) => schema.find((c) => c.name === name));
     const dateGroup = groupColumn?.type === 'date' ? pivot.dateGroup : undefined;
-    const buckets = new Map<string, { order: number; stats: { count: number; sum: number; min: number; max: number }[] }>();
+    const buckets = new Map<
+        string,
+        { order: number; stats: { count: number; sum: number; min: number; max: number }[] }
+    >();
     let undated = 0;
 
     for (const row of applyFilters(analysis.rows, pivot.filters ?? [], schema)) {
@@ -342,23 +418,30 @@ function describe(groups: Group[], name: string, pivot: PivotConfig, isDate: boo
     if (isDate) {
         const first = known[0];
         const last = known[known.length - 1];
-        const percent = first.value > 0 ? ` (${((Math.abs(last.value - first.value) / first.value) * 100).toFixed(1)}%)` : '';
-        const direction = last.value === first.value ? 'unchanged' : `${last.value > first.value ? 'up' : 'down'}${percent}`;
+        const percent =
+            first.value > 0 ? ` (${((Math.abs(last.value - first.value) / first.value) * 100).toFixed(1)}%)` : '';
+        const direction =
+            last.value === first.value ? 'unchanged' : `${last.value > first.value ? 'up' : 'down'}${percent}`;
         return `${name}: ${formatNumber(first.value)} in ${first.label}, ${formatNumber(last.value)} in ${last.label}, ${direction}. Highest in ${highest.label} (${formatNumber(highest.value)}).`;
     }
 
     const isAdditive = pivot.aggregation === 'sum' || pivot.aggregation === 'count';
     const total = known.reduce((sum, item) => sum + item.value, 0);
-    const share = isAdditive && lowest.value >= 0 && total > 0 ? `, ${((highest.value / total) * 100).toFixed(1)}% of the total` : '';
+    const share =
+        isAdditive && lowest.value >= 0 && total > 0
+            ? `, ${((highest.value / total) * 100).toFixed(1)}% of the total`
+            : '';
     return `Highest: ${highest.label} (${formatNumber(highest.value)}${share}). Lowest: ${lowest.label} (${formatNumber(lowest.value)}).`;
 }
 
 function buildScatter(spec: ChartSpec, analysis: DatasetAnalysis, x: ColumnSchema, y: ColumnSchema): ChartConfig {
-    const points: ChartPoint[] = applyFilters(analysis.rows, spec.pivot.filters ?? [], analysis.schema).flatMap((row) => {
-        const px = parseNumber(row[x.name], x.decimal);
-        const py = parseNumber(row[y.name], y.decimal);
-        return Number.isNaN(px) || Number.isNaN(py) ? [] : [{ x: px, y: py }];
-    });
+    const points: ChartPoint[] = applyFilters(analysis.rows, spec.pivot.filters ?? [], analysis.schema).flatMap(
+        (row) => {
+            const px = parseNumber(row[x.name], x.decimal);
+            const py = parseNumber(row[y.name], y.decimal);
+            return Number.isNaN(px) || Number.isNaN(py) ? [] : [{ x: px, y: py }];
+        },
+    );
     const step = Math.ceil(points.length / MAX_SCATTER_POINTS);
     return {
         title: `${y.name} against ${x.name}`,
@@ -390,7 +473,8 @@ export function buildChart(spec: ChartSpec, analysis: DatasetAnalysis): ChartCon
     const isDate = groupColumn.type === 'date' && pivot.dateGroup !== undefined;
     const isNumberOrder = !isDate && groups.every((g) => !Number.isNaN(parseNumber(g.label, groupColumn.decimal)));
     if (isDate) groups.sort((a, b) => a.order - b.order);
-    else if (isNumberOrder) groups.sort((a, b) => parseNumber(a.label, groupColumn.decimal) - parseNumber(b.label, groupColumn.decimal));
+    else if (isNumberOrder)
+        groups.sort((a, b) => parseNumber(a.label, groupColumn.decimal) - parseNumber(b.label, groupColumn.decimal));
     else groups.sort((a, b) => (b.values[0] ?? -Infinity) - (a.values[0] ?? -Infinity));
 
     // A pie shows parts of a whole: one series of totals or counts, nothing negative.
@@ -403,14 +487,17 @@ export function buildChart(spec: ChartSpec, analysis: DatasetAnalysis): ChartCon
     const type = allowedTypes.includes(spec.type) ? spec.type : 'bar';
 
     const notes: string[] = [];
-    if (spec.type === 'pie' && !canBePie) notes.push('Bars are shown because a pie needs one series of totals or counts without negative values.');
+    if (spec.type === 'pie' && !canBePie)
+        notes.push('Bars are shown because a pie needs one series of totals or counts without negative values.');
     if (undated > 0) notes.push(`${undated} rows without a readable date are left out.`);
 
     let shown = groups;
     const limit = isDate || isNumberOrder ? MAX_ORDERED_GROUPS : MAX_CATEGORY_GROUPS;
     if (type !== 'pie' && groups.length > limit) {
         shown = isDate ? groups.slice(-limit) : groups.slice(0, limit);
-        notes.push(`Showing ${isDate ? 'the latest' : isNumberOrder ? 'the first' : 'the top'} ${limit} of ${groups.length} groups.`);
+        notes.push(
+            `Showing ${isDate ? 'the latest' : isNumberOrder ? 'the first' : 'the top'} ${limit} of ${groups.length} groups.`,
+        );
     }
 
     const isRowCount = pivot.aggregation === 'count' && pivot.valueColumns.join() === pivot.groupByColumn;
@@ -422,7 +509,10 @@ export function buildChart(spec: ChartSpec, analysis: DatasetAnalysis): ChartCon
         xKey: 'label',
         xName: pivot.groupByColumn,
         series: pivot.valueColumns.map((name, i) => ({ key: `v${i}`, name: isRowCount ? 'Rows' : name })),
-        data: shown.map((g) => ({ label: g.label, ...Object.fromEntries(g.values.map((value, i) => [`v${i}`, value])) })),
+        data: shown.map((g) => ({
+            label: g.label,
+            ...Object.fromEntries(g.values.map((value, i) => [`v${i}`, value])),
+        })),
         allowedTypes,
         insight: valueColumns.length === 1 ? describe(groups, subject, pivot, isDate) : undefined,
         note: notes.length > 0 ? notes.join(' ') : undefined,
@@ -456,12 +546,24 @@ export function recommendCharts(analysis: DatasetAnalysis): ChartSpec[] {
     if (date && measure) {
         charts.push({
             type: 'line',
-            pivot: { groupByColumn: date.name, valueColumns: [measure.name], aggregation: measure.defaultAggregation, dateGroup: suggestDateGroup(analysis.rows, date) },
+            pivot: {
+                groupByColumn: date.name,
+                valueColumns: [measure.name],
+                aggregation: measure.defaultAggregation,
+                dateGroup: suggestDateGroup(analysis.rows, date),
+            },
         });
     }
     const dimension = category ?? label;
     if (dimension && measure) {
-        charts.push({ type: 'bar', pivot: { groupByColumn: dimension.name, valueColumns: [measure.name], aggregation: measure.defaultAggregation } });
+        charts.push({
+            type: 'bar',
+            pivot: {
+                groupByColumn: dimension.name,
+                valueColumns: [measure.name],
+                aggregation: measure.defaultAggregation,
+            },
+        });
     }
     if (category) {
         charts.push({
@@ -470,7 +572,10 @@ export function recommendCharts(analysis: DatasetAnalysis): ChartSpec[] {
         });
     }
     if (measures.length >= 2) {
-        charts.push({ type: 'scatter', pivot: { groupByColumn: measures[0].name, valueColumns: [measures[1].name], aggregation: 'sum' } });
+        charts.push({
+            type: 'scatter',
+            pivot: { groupByColumn: measures[0].name, valueColumns: [measures[1].name], aggregation: 'sum' },
+        });
     }
     return charts.map((chart, i) => ({ ...chart, id: `chart-${i}` }));
 }

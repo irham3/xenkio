@@ -62,41 +62,44 @@ export function useImageResizer() {
         img.src = url;
     }, []);
 
-    const updateConfig = useCallback((updates: Partial<ResizeConfig>) => {
-        setConfig(prev => {
-            const next = { ...prev, ...updates };
-            if (updates.width !== undefined) next.width = clampSide(updates.width);
-            if (updates.height !== undefined) next.height = clampSide(updates.height);
+    const updateConfig = useCallback(
+        (updates: Partial<ResizeConfig>) => {
+            setConfig((prev) => {
+                const next = { ...prev, ...updates };
+                if (updates.width !== undefined) next.width = clampSide(updates.width);
+                if (updates.height !== undefined) next.height = clampSide(updates.height);
 
-            // Only auto-calculate if NOT cropping (cropping defines its own aspect ratio)
-            // But if we resize the RESULT of the crop, we might want to maintain that new AR.
-            // For now, let's keep simple resize logic relative to original if no crop, 
-            // or relative to crop if crop exists.
+                // Only auto-calculate if NOT cropping (cropping defines its own aspect ratio)
+                // But if we resize the RESULT of the crop, we might want to maintain that new AR.
+                // For now, let's keep simple resize logic relative to original if no crop,
+                // or relative to crop if crop exists.
 
-            if (prev.maintainAspectRatio && (updates.width || updates.height)) {
-                // If we have a crop, use crop aspect ratio, otherwise image aspect ratio
-                const w = completedCrop ? completedCrop.width : imageState.originalWidth;
-                const h = completedCrop ? completedCrop.height : imageState.originalHeight;
-                const ratio = w / h;
+                if (prev.maintainAspectRatio && (updates.width || updates.height)) {
+                    // If we have a crop, use crop aspect ratio, otherwise image aspect ratio
+                    const w = completedCrop ? completedCrop.width : imageState.originalWidth;
+                    const h = completedCrop ? completedCrop.height : imageState.originalHeight;
+                    const ratio = w / h;
 
-                if (updates.width) {
-                    next.height = clampSide(next.width / ratio);
-                } else if (updates.height) {
-                    next.width = clampSide(next.height * ratio);
+                    if (updates.width) {
+                        next.height = clampSide(next.width / ratio);
+                    } else if (updates.height) {
+                        next.width = clampSide(next.height * ratio);
+                    }
                 }
-            }
-            return next;
-        });
-    }, [imageState.originalWidth, imageState.originalHeight, completedCrop]);
+                return next;
+            });
+        },
+        [imageState.originalWidth, imageState.originalHeight, completedCrop],
+    );
 
     // A fresh crop (in natural pixels) becomes the new output size
     useEffect(() => {
         if (!completedCrop?.width || !completedCrop?.height) return;
         const t = setTimeout(() => {
-            setConfig(prev => ({
+            setConfig((prev) => ({
                 ...prev,
                 width: clampSide(completedCrop.width),
-                height: clampSide(completedCrop.height)
+                height: clampSide(completedCrop.height),
             }));
         }, 100);
         return () => clearTimeout(t);
@@ -136,17 +139,19 @@ export function useImageResizer() {
 
         ctx.drawImage(
             img,
-            sourceX, sourceY, sourceW, sourceH, // Source rect
-            0, 0, destW, destH // Dest rect
+            sourceX,
+            sourceY,
+            sourceW,
+            sourceH, // Source rect
+            0,
+            0,
+            destW,
+            destH, // Dest rect
         );
 
         // 3. Export to Blob
         return new Promise<Blob | null>((resolve) => {
-            canvas.toBlob(
-                (blob) => resolve(blob),
-                `image/${config.format}`,
-                config.quality / 100
-            );
+            canvas.toBlob((blob) => resolve(blob), `image/${config.format}`, config.quality / 100);
         });
     }, [config, completedCrop, imageState]);
 
@@ -164,7 +169,7 @@ export function useImageResizer() {
                     setPreviewUrl(url);
                 }
             } catch (e) {
-                console.error("Failed to generate preview", e);
+                console.error('Failed to generate preview', e);
             }
         }, 500);
         return () => clearTimeout(t);
@@ -212,8 +217,6 @@ export function useImageResizer() {
         generateFinalImage,
         previewUrl,
         reset,
-        clear
+        clear,
     };
 }
-
-

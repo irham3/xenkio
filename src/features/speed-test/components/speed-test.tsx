@@ -1,6 +1,14 @@
 'use client';
 
-import { DownloadSimple, UploadSimple, WifiHigh, ArrowCounterClockwise, Play, Warning, Pulse } from '@phosphor-icons/react/dist/ssr';
+import {
+    DownloadSimple,
+    UploadSimple,
+    WifiHigh,
+    ArrowCounterClockwise,
+    Play,
+    Warning,
+    Pulse,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSpeedTest } from '../hooks/use-speed-test';
@@ -61,10 +69,7 @@ function SpeedGauge({
     const start = polarToCartesian(startAngle);
     const end = polarToCartesian(startAngle + arcAngle - 0.01);
 
-    const arcPath = [
-        `M ${start.x} ${start.y}`,
-        `A ${radius} ${radius} 0 1 1 ${end.x} ${end.y}`,
-    ].join(' ');
+    const arcPath = [`M ${start.x} ${start.y}`, `A ${radius} ${radius} 0 1 1 ${end.x} ${end.y}`].join(' ');
 
     const displayValue = value !== null ? value : 0;
 
@@ -73,13 +78,7 @@ function SpeedGauge({
             <div className="relative" style={{ width: size, height: size }}>
                 <svg width={size} height={size} className="overflow-visible">
                     {/* Track */}
-                    <path
-                        d={arcPath}
-                        fill="none"
-                        stroke="#E4E4E7"
-                        strokeWidth={strokeWidth}
-                        strokeLinecap="round"
-                    />
+                    <path d={arcPath} fill="none" stroke="#E4E4E7" strokeWidth={strokeWidth} strokeLinecap="round" />
                     {/* Progress */}
                     <path
                         d={arcPath}
@@ -100,18 +99,14 @@ function SpeedGauge({
                     {isActive ? (
                         <>
                             <p className={cn('text-3xl font-semibold font-mono leading-none', 'text-ink')}>
-                                {displayValue >= 100
-                                    ? Math.round(displayValue)
-                                    : displayValue.toFixed(1)}
+                                {displayValue >= 100 ? Math.round(displayValue) : displayValue.toFixed(1)}
                             </p>
                             <p className="text-xs font-semibold text-gray-600 mt-1">{unit}</p>
                         </>
                     ) : value !== null ? (
                         <>
                             <p className={cn('text-3xl font-semibold font-mono leading-none', 'text-ink')}>
-                                {displayValue >= 100
-                                    ? Math.round(displayValue)
-                                    : displayValue.toFixed(1)}
+                                {displayValue >= 100 ? Math.round(displayValue) : displayValue.toFixed(1)}
                             </p>
                             <p className="text-xs font-semibold text-gray-600 mt-1">{unit}</p>
                         </>
@@ -130,12 +125,18 @@ function SpeedGauge({
 
 function phaseLabel(phase: SpeedTestPhase): string {
     switch (phase) {
-        case 'ping': return 'Measuring latency…';
-        case 'download': return 'Testing download speed…';
-        case 'upload': return 'Testing upload speed…';
-        case 'complete': return 'Test complete';
-        case 'error': return 'Test failed';
-        default: return 'Ready to test';
+        case 'ping':
+            return 'Measuring latency…';
+        case 'download':
+            return 'Testing download speed…';
+        case 'upload':
+            return 'Testing upload speed…';
+        case 'complete':
+            return 'Test complete';
+        case 'error':
+            return 'Test failed';
+        default:
+            return 'Ready to test';
     }
 }
 
@@ -153,9 +154,7 @@ interface StatPillProps {
 function StatPill({ icon, label, value, ratingLabel, ratingColor, ratingBg }: StatPillProps) {
     return (
         <div className="flex items-center gap-4 bg-white rounded-xl border border-gray-200 p-4">
-            <div className="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center shrink-0">
-                {icon}
-            </div>
+            <div className="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center shrink-0">{icon}</div>
             <div className="flex-1 min-w-0">
                 <p className="text-xs text-gray-600 font-medium">{label}</p>
                 <p className="text-lg font-semibold font-mono text-ink leading-tight">{value}</p>
@@ -185,13 +184,9 @@ export function SpeedTest() {
     const jitterRating = getJitterRating(result.jitter);
 
     // Dynamic values for the gauge while test is active
-    const downloadGaugeValue = phase === 'download'
-        ? (liveValue ?? 0)
-        : (result.download ?? 0);
+    const downloadGaugeValue = phase === 'download' ? (liveValue ?? 0) : (result.download ?? 0);
 
-    const uploadGaugeValue = phase === 'upload'
-        ? (liveValue ?? 0)
-        : (result.upload ?? 0);
+    const uploadGaugeValue = phase === 'upload' ? (liveValue ?? 0) : (result.upload ?? 0);
 
     return (
         <div className="space-y-6">
@@ -200,10 +195,18 @@ export function SpeedTest() {
                 <div className="p-6 md:p-10 space-y-8">
                     {/* Header */}
                     <div className="flex flex-col items-center gap-2 text-center">
-                        <p className={cn(
-                            'text-sm font-semibold transition-colors',
-                            isRunning ? 'text-primary' : isDone ? 'text-success-600' : isError ? 'text-error-600' : 'text-gray-600',
-                        )}>
+                        <p
+                            className={cn(
+                                'text-sm font-semibold transition-colors',
+                                isRunning
+                                    ? 'text-primary'
+                                    : isDone
+                                      ? 'text-success-600'
+                                      : isError
+                                        ? 'text-error-600'
+                                        : 'text-gray-600',
+                            )}
+                        >
                             {phaseLabel(phase)}
                         </p>
 
@@ -233,10 +236,12 @@ export function SpeedTest() {
 
                         {/* Ping center display */}
                         <div className="flex flex-col items-center gap-3">
-                            <div className={cn(
-                                'w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center transition-colors',
-                                isRunning ? 'border-primary-300 bg-primary-50' : 'border-gray-200 bg-gray-50',
-                            )}>
+                            <div
+                                className={cn(
+                                    'w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center transition-colors',
+                                    isRunning ? 'border-primary-300 bg-primary-50' : 'border-gray-200 bg-gray-50',
+                                )}
+                            >
                                 {phase === 'ping' ? (
                                     <>
                                         <p className="text-xl font-semibold font-mono text-ink leading-none">
@@ -252,7 +257,7 @@ export function SpeedTest() {
                                         <p className="text-xs font-semibold text-gray-600 mt-0.5">ms</p>
                                     </>
                                 ) : (
-                                    <WifiHigh className="w-7 h-7 text-gray-300"  weight="duotone"/>
+                                    <WifiHigh className="w-7 h-7 text-gray-300" weight="duotone" />
                                 )}
                             </div>
                             <p className="text-sm font-semibold text-gray-600">Ping</p>
@@ -272,8 +277,11 @@ export function SpeedTest() {
 
                     {/* Error state */}
                     {isError && (
-                        <div role="alert" className="flex items-start gap-3 bg-error-50 border border-error-500/20 rounded-xl p-4 max-w-md mx-auto">
-                            <Warning className="w-5 h-5 text-error-500 shrink-0 mt-0.5"  weight="duotone"/>
+                        <div
+                            role="alert"
+                            className="flex items-start gap-3 bg-error-50 border border-error-500/20 rounded-xl p-4 max-w-md mx-auto"
+                        >
+                            <Warning className="w-5 h-5 text-error-500 shrink-0 mt-0.5" weight="duotone" />
                             <p className="text-sm text-error-600">{state.error}</p>
                         </div>
                     )}
@@ -292,7 +300,7 @@ export function SpeedTest() {
                                 size="lg"
                                 className="gap-2 px-10 bg-ink hover:bg-primary-900 text-white rounded-full text-base font-semibold transition-colors"
                             >
-                                <Play className="w-5 h-5"  weight="duotone"/>
+                                <Play className="w-5 h-5" weight="duotone" />
                                 Start test
                             </Button>
                         ) : isDone ? (
@@ -302,7 +310,7 @@ export function SpeedTest() {
                                 size="lg"
                                 className="gap-2 px-8 rounded-full border-gray-200 hover:bg-gray-50 font-semibold"
                             >
-                                <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
+                                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
                                 Test again
                             </Button>
                         ) : (
@@ -311,7 +319,7 @@ export function SpeedTest() {
                                 variant="outline"
                                 className="gap-2 border-gray-200 hover:bg-gray-50 text-gray-600"
                             >
-                                <ArrowCounterClockwise className="w-3.5 h-3.5"  weight="duotone"/>
+                                <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
                                 Cancel
                             </Button>
                         )}
@@ -323,7 +331,7 @@ export function SpeedTest() {
             {(isDone || isRunning) && (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <StatPill
-                        icon={<WifiHigh className="w-5 h-5 text-primary"  weight="duotone"/>}
+                        icon={<WifiHigh className="w-5 h-5 text-primary" weight="duotone" />}
                         label="Ping"
                         value={result.ping !== null ? `${result.ping} ms` : '—'}
                         ratingLabel={pingRating.label}
@@ -331,7 +339,7 @@ export function SpeedTest() {
                         ratingBg={pingRating.bgColor}
                     />
                     <StatPill
-                        icon={<Pulse className="w-5 h-5 text-primary"  weight="duotone"/>}
+                        icon={<Pulse className="w-5 h-5 text-primary" weight="duotone" />}
                         label="Jitter"
                         value={result.jitter !== null ? `${result.jitter} ms` : '—'}
                         ratingLabel={jitterRating.label}
@@ -339,7 +347,7 @@ export function SpeedTest() {
                         ratingBg={jitterRating.bgColor}
                     />
                     <StatPill
-                        icon={<DownloadSimple className="w-5 h-5 text-primary"  weight="duotone"/>}
+                        icon={<DownloadSimple className="w-5 h-5 text-primary" weight="duotone" />}
                         label="Download"
                         value={formatSpeed(result.download)}
                         ratingLabel={downloadRating.label}
@@ -347,7 +355,7 @@ export function SpeedTest() {
                         ratingBg={downloadRating.bgColor}
                     />
                     <StatPill
-                        icon={<UploadSimple className="w-5 h-5 text-primary"  weight="duotone"/>}
+                        icon={<UploadSimple className="w-5 h-5 text-primary" weight="duotone" />}
                         label="Upload"
                         value={formatSpeed(result.upload)}
                         ratingLabel={uploadRating.label}

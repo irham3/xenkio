@@ -1,4 +1,3 @@
-
 export type YamlValidatorMode = 'validate' | 'yaml-to-json' | 'json-to-yaml';
 
 export interface YamlValidatorState {

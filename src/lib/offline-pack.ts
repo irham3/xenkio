@@ -26,7 +26,8 @@ export const PACK_ITEMS: PackItem[] = [
         id: 'background-remover',
         label: 'Background removal model',
         tools: 'Remove Background',
-        run: () => import('@/features/background-remover/lib/prefetch').then((m) => m.prefetchBackgroundModel('standard')),
+        run: () =>
+            import('@/features/background-remover/lib/prefetch').then((m) => m.prefetchBackgroundModel('standard')),
     },
     {
         id: 'whisper',
@@ -38,7 +39,10 @@ export const PACK_ITEMS: PackItem[] = [
         id: 'face-detector',
         label: 'Face detection model',
         tools: 'Face Anonymizer',
-        run: () => import('@/features/face-anonymizer/lib/face-detection').then((m) => m.loadFaceDetector().then(() => undefined)),
+        run: () =>
+            import('@/features/face-anonymizer/lib/face-detection').then((m) =>
+                m.loadFaceDetector().then(() => undefined),
+            ),
     },
     {
         id: 'video-engine',
@@ -92,6 +96,7 @@ export const PACK_ITEMS: PackItem[] = [
         label: 'High detail background model (needs WebGPU)',
         tools: 'Remove Background',
         optional: true,
-        run: () => import('@/features/background-remover/lib/prefetch').then((m) => m.prefetchBackgroundModel('detailed')),
+        run: () =>
+            import('@/features/background-remover/lib/prefetch').then((m) => m.prefetchBackgroundModel('detailed')),
     },
 ];

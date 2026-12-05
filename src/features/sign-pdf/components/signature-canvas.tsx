@@ -4,7 +4,15 @@ import { Button } from '@/components/ui/button';
 import { COLORS } from '../constants';
 import { cropToInk, type SignatureImage } from '../lib/signature-image';
 import { cn } from '@/lib/utils';
-import { Eraser, Check, PenNib, Trash, ArrowCounterClockwise, ArrowClockwise, Palette } from '@phosphor-icons/react/dist/ssr';
+import {
+    Eraser,
+    Check,
+    PenNib,
+    Trash,
+    ArrowCounterClockwise,
+    ArrowClockwise,
+    Palette,
+} from '@phosphor-icons/react/dist/ssr';
 
 const CANVAS_WIDTH = 800;
 const CANVAS_HEIGHT = 400;
@@ -15,11 +23,11 @@ const MAX_HISTORY = 30;
 export function SignatureCanvas({
     onSave,
     color = COLORS.black,
-    initialImage
+    initialImage,
 }: {
-    onSave: (image: SignatureImage) => void,
-    color?: string,
-    initialImage?: string
+    onSave: (image: SignatureImage) => void;
+    color?: string;
+    initialImage?: string;
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const stroke = useRef<{ pointerId: number; x: number; y: number } | null>(null);
@@ -141,14 +149,20 @@ export function SignatureCanvas({
     };
 
     const toolClass = (active: boolean) =>
-        cn("size-11", active && "border-ink bg-ink text-white hover:bg-primary-900 hover:text-white");
+        cn('size-11', active && 'border-ink bg-ink text-white hover:bg-primary-900 hover:text-white');
 
     return (
         <div className="space-y-4">
             <div className="relative w-full rounded-xl border border-gray-300 bg-white overflow-hidden select-none">
                 {/* Checkerboard background */}
-                <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
-                    style={{ backgroundImage: 'conic-gradient(#000 0.25turn, #fff 0.25turn 0.5turn, #000 0.5turn 0.75turn, #fff 0.75turn)', backgroundSize: '16px 16px' }} />
+                <div
+                    className="absolute inset-0 opacity-[0.03] pointer-events-none"
+                    style={{
+                        backgroundImage:
+                            'conic-gradient(#000 0.25turn, #fff 0.25turn 0.5turn, #000 0.5turn 0.75turn, #fff 0.75turn)',
+                        backgroundSize: '16px 16px',
+                    }}
+                />
 
                 <canvas
                     ref={canvasRef}
@@ -156,8 +170,8 @@ export function SignatureCanvas({
                     height={CANVAS_HEIGHT}
                     aria-label="Signature drawing area. To sign with a keyboard, use the Type tab."
                     className={cn(
-                        "block w-full aspect-[2/1] relative z-10 touch-none",
-                        drawMode === 'brush' ? "cursor-crosshair" : "cursor-cell"
+                        'block w-full aspect-[2/1] relative z-10 touch-none',
+                        drawMode === 'brush' ? 'cursor-crosshair' : 'cursor-cell',
                     )}
                     onPointerDown={startDrawing}
                     onPointerMove={draw}
@@ -167,28 +181,82 @@ export function SignatureCanvas({
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button type="button" variant="outline" size="icon" onClick={() => setDrawMode('brush')} aria-pressed={drawMode === 'brush'} aria-label="Brush" title="Brush" className={toolClass(drawMode === 'brush')}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setDrawMode('brush')}
+                    aria-pressed={drawMode === 'brush'}
+                    aria-label="Brush"
+                    title="Brush"
+                    className={toolClass(drawMode === 'brush')}
+                >
                     <PenNib className="w-4 h-4" />
                 </Button>
-                <Button type="button" variant="outline" size="icon" onClick={() => setDrawMode('eraser')} aria-pressed={drawMode === 'eraser'} aria-label="Eraser" title="Eraser" className={toolClass(drawMode === 'eraser')}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setDrawMode('eraser')}
+                    aria-pressed={drawMode === 'eraser'}
+                    aria-label="Eraser"
+                    title="Eraser"
+                    className={toolClass(drawMode === 'eraser')}
+                >
                     <Eraser className="w-4 h-4" />
                 </Button>
-                <Button type="button" variant="outline" size="icon" onClick={applyColorToAll} disabled={step < 0} aria-label="Tint all with the selected color" title="Tint all" className={toolClass(false)}>
-                    <Palette className="w-4 h-4"  weight="duotone"/>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={applyColorToAll}
+                    disabled={step < 0}
+                    aria-label="Tint all with the selected color"
+                    title="Tint all"
+                    className={toolClass(false)}
+                >
+                    <Palette className="w-4 h-4" weight="duotone" />
                 </Button>
-                <Button type="button" variant="outline" size="icon" onClick={() => goTo(step - 1)} disabled={step <= floor} aria-label="Undo" title="Undo" className={toolClass(false)}>
-                    <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => goTo(step - 1)}
+                    disabled={step <= floor}
+                    aria-label="Undo"
+                    title="Undo"
+                    className={toolClass(false)}
+                >
+                    <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
                 </Button>
-                <Button type="button" variant="outline" size="icon" onClick={() => goTo(step + 1)} disabled={step >= length - 1} aria-label="Redo" title="Redo" className={toolClass(false)}>
-                    <ArrowClockwise className="w-4 h-4"  weight="duotone"/>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => goTo(step + 1)}
+                    disabled={step >= length - 1}
+                    aria-label="Redo"
+                    title="Redo"
+                    className={toolClass(false)}
+                >
+                    <ArrowClockwise className="w-4 h-4" weight="duotone" />
                 </Button>
-                <Button type="button" variant="outline" size="icon" onClick={clearCanvas} disabled={step < 0} aria-label="Clear all" title="Clear all" className={toolClass(false)}>
-                    <Trash className="w-4 h-4"  weight="duotone"/>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={clearCanvas}
+                    disabled={step < 0}
+                    aria-label="Clear all"
+                    title="Clear all"
+                    className={toolClass(false)}
+                >
+                    <Trash className="w-4 h-4" weight="duotone" />
                 </Button>
             </div>
 
             <Button type="button" onClick={handleSave} disabled={step < 0} className="h-11 w-full text-base">
-                <Check className="w-4 h-4 mr-2"  weight="duotone"/>
+                <Check className="w-4 h-4 mr-2" weight="duotone" />
                 Apply signature
             </Button>
         </div>

@@ -6,7 +6,13 @@ import { FileImport, useFileImport } from '@/features/data-verifier/components/f
 import type { NumberFormat } from '../types';
 
 // ─── Paste Zone ────────────────────────────────────────────
-export function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChange, onSubmit }: {
+export function PasteZone({
+    text,
+    onTextChange,
+    numberFormat,
+    onNumberFormatChange,
+    onSubmit,
+}: {
     text: string;
     onTextChange: (text: string) => void;
     numberFormat: NumberFormat;
@@ -26,14 +32,15 @@ export function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChan
     return (
         <div
             className={`dropzone relative ${dragOver ? 'border-primary bg-primary-50' : ''}`}
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+            }}
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
         >
             <div className="flex flex-col items-center justify-center py-12 px-6">
-                <h2 className="text-lg font-semibold text-ink mb-1">
-                    Paste or upload your data
-                </h2>
+                <h2 className="text-lg font-semibold text-ink mb-1">Paste or upload your data</h2>
                 <p className="text-sm text-gray-600 mb-6 text-center max-w-md">
                     Paste from Excel or Google Sheets, or upload a CSV or Excel file
                 </p>
@@ -55,7 +62,7 @@ export function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChan
                                 className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-error-600 hover:bg-error-50 rounded-xl transition-colors"
                                 title="Clear all"
                             >
-                                <X className="w-4 h-4"  weight="duotone"/>
+                                <X className="w-4 h-4" weight="duotone" />
                             </button>
                         )}
                     </div>
@@ -67,7 +74,11 @@ export function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChan
                                 Number format
                                 <select
                                     value={numberFormat}
-                                    onChange={(e) => onNumberFormatChange(e.target.value === '.' ? '.' : e.target.value === ',' ? ',' : 'auto')}
+                                    onChange={(e) =>
+                                        onNumberFormatChange(
+                                            e.target.value === '.' ? '.' : e.target.value === ',' ? ',' : 'auto',
+                                        )
+                                    }
                                     className="field w-auto py-1 text-xs"
                                 >
                                     <option value="auto">Detect automatically</option>
@@ -82,16 +93,16 @@ export function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChan
                             disabled={!text.trim()}
                             className="w-full sm:w-auto flex min-h-11 items-center justify-center gap-2 btn-primary text-sm"
                         >
-                            <ChartBar className="w-4 h-4"  weight="duotone"/>
+                            <ChartBar className="w-4 h-4" weight="duotone" />
                             Analyze and visualize data
                         </button>
                     </div>
                 </div>
-                
+
                 {text.length > 0 && (
                     <p className="mt-4 text-xs text-gray-400 flex items-center gap-1">
-                        <Check className="w-3 h-3 text-success-600"  weight="duotone"/>
-                        {text.split(/\r\n|\r|\n/).filter(l => l.trim()).length} lines in editor
+                        <Check className="w-3 h-3 text-success-600" weight="duotone" />
+                        {text.split(/\r\n|\r|\n/).filter((l) => l.trim()).length} lines in editor
                     </p>
                 )}
             </div>

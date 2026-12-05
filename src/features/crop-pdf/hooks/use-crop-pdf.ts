@@ -8,8 +8,8 @@ import { useLeaveGuard } from '@/lib/leave-guard';
 const PASSWORD_MESSAGE = 'This PDF is password protected. Unlock it first, then crop it.';
 
 function describeLoadError(error: unknown) {
-    const isEncrypted = error instanceof EncryptedPDFError
-        || (error instanceof Error && error.name === 'PasswordException');
+    const isEncrypted =
+        error instanceof EncryptedPDFError || (error instanceof Error && error.name === 'PasswordException');
     return new Error(isEncrypted ? PASSWORD_MESSAGE : 'This file could not be read as a PDF. It may be damaged.');
 }
 
@@ -48,10 +48,7 @@ export function useCropPdf() {
         }
     }, []);
 
-    const cropPdf = useCallback(async (
-        pdfFile: PdfFile,
-        cropRects: Map<number, CropRect>
-    ): Promise<Blob> => {
+    const cropPdf = useCallback(async (pdfFile: PdfFile, cropRects: Map<number, CropRect>): Promise<Blob> => {
         setIsProcessing(true);
 
         try {
@@ -66,7 +63,12 @@ export function useCropPdf() {
                 // accounting for page rotation and a CropBox that does not start at 0,0.
                 const [x1, y1]: number[] = view.convertToPdfPoint(crop.x, crop.y);
                 const [x2, y2]: number[] = view.convertToPdfPoint(crop.x + crop.width, crop.y + crop.height);
-                const box: [number, number, number, number] = [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)];
+                const box: [number, number, number, number] = [
+                    Math.min(x1, x2),
+                    Math.min(y1, y2),
+                    Math.abs(x2 - x1),
+                    Math.abs(y2 - y1),
+                ];
 
                 page.setMediaBox(...box);
                 page.setCropBox(...box);

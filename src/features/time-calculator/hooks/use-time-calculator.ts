@@ -1,13 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
-import type {
-    TimeCalculatorMode,
-    TimeDifference,
-    TimeUnit,
-    TimeOperation,
-    TimeAddSubtractResult,
-} from '../types';
+import type { TimeCalculatorMode, TimeDifference, TimeUnit, TimeOperation, TimeAddSubtractResult } from '../types';
 import { parseTimeInput, calculateTimeDifference, addSubtractTime } from '../lib/time-utils';
 
 interface UseTimeCalculatorReturn {
@@ -86,7 +80,10 @@ export function useTimeCalculator(): UseTimeCalculatorReturn {
         const base = parseTimeInput(baseTimeStr);
 
         if (!base) {
-            return { addSubtractResult: null, addSubtractError: 'Please enter a valid time in HH:MM or HH:MM:SS format.' };
+            return {
+                addSubtractResult: null,
+                addSubtractError: 'Please enter a valid time in HH:MM or HH:MM:SS format.',
+            };
         }
 
         const value = amount.trim() === '' ? Number.NaN : Number(amount);
@@ -121,15 +118,27 @@ export function useTimeCalculator(): UseTimeCalculatorReturn {
     }, []);
 
     return {
-        mode, setMode,
-        startTimeStr, setStartTimeStr,
-        endTimeStr, setEndTimeStr,
-        timeDifference, differenceError, isDifferenceCalculated,
-        baseTimeStr, setBaseTimeStr,
-        amount, setAmount,
-        unit, setUnit,
-        operation, setOperation,
-        addSubtractResult, addSubtractError, isAddSubtractCalculated,
-        resetAll, setNow,
+        mode,
+        setMode,
+        startTimeStr,
+        setStartTimeStr,
+        endTimeStr,
+        setEndTimeStr,
+        timeDifference,
+        differenceError,
+        isDifferenceCalculated,
+        baseTimeStr,
+        setBaseTimeStr,
+        amount,
+        setAmount,
+        unit,
+        setUnit,
+        operation,
+        setOperation,
+        addSubtractResult,
+        addSubtractError,
+        isAddSubtractCalculated,
+        resetAll,
+        setNow,
     };
 }

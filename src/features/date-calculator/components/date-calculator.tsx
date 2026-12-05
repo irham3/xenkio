@@ -28,12 +28,10 @@ export function DateCalculator() {
                             onClick={() => setMode(opt.key)}
                             className={cn(
                                 'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors',
-                                active
-                                    ? 'bg-ink text-white'
-                                    : 'text-gray-600 hover:text-gray-700'
+                                active ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700',
                             )}
                         >
-                            <Icon className="w-4 h-4"/>
+                            <Icon className="w-4 h-4" />
                             {opt.label}
                         </button>
                     );

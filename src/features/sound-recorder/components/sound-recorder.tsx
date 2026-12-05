@@ -1,6 +1,6 @@
-'use client'
+'use client';
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react';
 import {
     Record,
     Pause,
@@ -14,19 +14,19 @@ import {
     CaretDown,
     CaretUp,
     SlidersHorizontal,
-} from '@phosphor-icons/react'
-import { cn } from '@/lib/utils'
-import { useSoundRecorder } from '../hooks/use-sound-recorder'
-import { formatDuration, formatSize } from '../lib/format'
-import { DEFAULT_SETTINGS } from '../types'
-import type { RecorderSettings } from '../types'
+} from '@phosphor-icons/react';
+import { cn } from '@/lib/utils';
+import { useSoundRecorder } from '../hooks/use-sound-recorder';
+import { formatDuration, formatSize } from '../lib/format';
+import { DEFAULT_SETTINGS } from '../types';
+import type { RecorderSettings } from '../types';
 
 // ─── Format options ───────────────────────────────────────────────────────────
 
 const FORMAT_OPTIONS = [
     { value: 'webm' as const, label: 'WebM', desc: 'Opus codec' },
     { value: 'mp4' as const, label: 'MP4', desc: 'AAC codec' },
-]
+];
 
 // ─── Status badge ─────────────────────────────────────────────────────────────
 
@@ -34,61 +34,56 @@ function StatusBadge({ status }: { status: 'recording' | 'paused' }) {
     const config = {
         recording: { label: 'Recording', color: 'bg-error-50 text-error-600' },
         paused: { label: 'Paused', color: 'bg-accent-50 text-accent-700' },
-    }
-    const { label, color } = config[status]
+    };
+    const { label, color } = config[status];
     return (
         <span
             role="status"
-            className={cn(
-                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
-                color
-            )}
+            className={cn('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium', color)}
         >
-            {status === 'recording' && (
-                <span className="w-1.5 h-1.5 bg-error-500 rounded-full" />
-            )}
+            {status === 'recording' && <span className="w-1.5 h-1.5 bg-error-500 rounded-full" />}
             {label}
         </span>
-    )
+    );
 }
 
 // ─── Level Meter ──────────────────────────────────────────────────────────────
 
 /** Input level from 0 to 100, 0 when there is no stream to listen to. */
 function useAudioLevel(stream: MediaStream | null): number {
-    const [level, setLevel] = useState(0)
+    const [level, setLevel] = useState(0);
 
     useEffect(() => {
-        if (!stream) return
+        if (!stream) return;
         // The meter is optional, so a browser without Web Audio just shows silence.
-        if (typeof AudioContext === 'undefined') return
-        const context = new AudioContext()
-        const analyser = context.createAnalyser()
-        analyser.fftSize = 256
-        context.createMediaStreamSource(stream).connect(analyser)
-        void context.resume()
+        if (typeof AudioContext === 'undefined') return;
+        const context = new AudioContext();
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 256;
+        context.createMediaStreamSource(stream).connect(analyser);
+        void context.resume();
 
-        const data = new Uint8Array(analyser.frequencyBinCount)
+        const data = new Uint8Array(analyser.frequencyBinCount);
         let frame = requestAnimationFrame(function tick() {
-            analyser.getByteFrequencyData(data)
-            const average = data.reduce((sum, value) => sum + value, 0) / data.length
-            setLevel(Math.min(100, (average / 128) * 100))
-            frame = requestAnimationFrame(tick)
-        })
+            analyser.getByteFrequencyData(data);
+            const average = data.reduce((sum, value) => sum + value, 0) / data.length;
+            setLevel(Math.min(100, (average / 128) * 100));
+            frame = requestAnimationFrame(tick);
+        });
 
         return () => {
-            cancelAnimationFrame(frame)
-            void context.close()
-        }
-    }, [stream])
+            cancelAnimationFrame(frame);
+            void context.close();
+        };
+    }, [stream]);
 
-    return stream ? level : 0
+    return stream ? level : 0;
 }
 
 function LevelMeter({ stream }: { stream: MediaStream | null }) {
-    const level = useAudioLevel(stream)
-    const bars = 20
-    const filled = Math.round((level / 100) * bars)
+    const level = useAudioLevel(stream);
+    const bars = 20;
+    const filled = Math.round((level / 100) * bars);
     return (
         <div className="flex items-end gap-0.5 h-8" aria-hidden>
             {Array.from({ length: bars }).map((_, i) => (
@@ -103,18 +98,12 @@ function LevelMeter({ stream }: { stream: MediaStream | null }) {
                                   ? 'bg-amber-400'
                                   : 'bg-error-500'
                             : 'bg-gray-200',
-                        i < filled
-                            ? i < filled * 0.4
-                                ? 'h-3'
-                                : i < filled * 0.7
-                                  ? 'h-5'
-                                  : 'h-8'
-                            : 'h-3'
+                        i < filled ? (i < filled * 0.4 ? 'h-3' : i < filled * 0.7 ? 'h-5' : 'h-8') : 'h-3',
                     )}
                 />
             ))}
         </div>
-    )
+    );
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -132,22 +121,22 @@ export function SoundRecorder() {
         stopRecording,
         downloadRecording,
         resetRecording,
-    } = useSoundRecorder()
+    } = useSoundRecorder();
 
-    const [settings, setSettings] = useState<RecorderSettings>(DEFAULT_SETTINGS)
-    const [showAdvanced, setShowAdvanced] = useState(false)
-    const [downloaded, setDownloaded] = useState(false)
+    const [settings, setSettings] = useState<RecorderSettings>(DEFAULT_SETTINGS);
+    const [showAdvanced, setShowAdvanced] = useState(false);
+    const [downloaded, setDownloaded] = useState(false);
 
     const handleDownload = (): void => {
-        downloadRecording()
-        setDownloaded(true)
-    }
+        downloadRecording();
+        setDownloaded(true);
+    };
 
     const handleReset = (): void => {
-        if (!downloaded && !window.confirm('Discard this recording? It has not been downloaded.')) return
-        setDownloaded(false)
-        resetRecording()
-    }
+        if (!downloaded && !window.confirm('Discard this recording? It has not been downloaded.')) return;
+        setDownloaded(false);
+        resetRecording();
+    };
 
     // ─── Idle / Settings view ─────────────────────────────────────────────────
     if (status === 'idle' || status === 'starting') {
@@ -173,11 +162,7 @@ export function SoundRecorder() {
                         >
                             <SlidersHorizontal className="w-3.5 h-3.5" />
                             Advanced settings
-                            {showAdvanced ? (
-                                <CaretUp className="w-3.5 h-3.5" />
-                            ) : (
-                                <CaretDown className="w-3.5 h-3.5" />
-                            )}
+                            {showAdvanced ? <CaretUp className="w-3.5 h-3.5" /> : <CaretDown className="w-3.5 h-3.5" />}
                         </button>
                     </div>
 
@@ -185,9 +170,7 @@ export function SoundRecorder() {
                         <div className="border-t border-gray-200 px-5 py-5 sm:px-8">
                             <div className="max-w-xs mx-auto space-y-4">
                                 <div>
-                                    <p className="text-xs font-medium text-gray-600 mb-2">
-                                        Output format
-                                    </p>
+                                    <p className="text-xs font-medium text-gray-600 mb-2">Output format</p>
                                     <div className="flex gap-2">
                                         {FORMAT_OPTIONS.map((opt) => (
                                             <button
@@ -204,12 +187,10 @@ export function SoundRecorder() {
                                                     'flex-1 min-h-11 rounded-2xl px-3 py-1.5 text-center text-sm transition-colors',
                                                     settings.format === opt.value
                                                         ? 'bg-ink text-white'
-                                                        : 'bg-washi-deep text-ink hover:bg-primary-100'
+                                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
                                                 )}
                                             >
-                                                <span className="block text-sm font-medium">
-                                                    {opt.label}
-                                                </span>
+                                                <span className="block text-sm font-medium">{opt.label}</span>
                                                 <span className="block font-mono text-xs mt-0.5 opacity-70">
                                                     {opt.desc}
                                                 </span>
@@ -229,7 +210,7 @@ export function SoundRecorder() {
                     </div>
                 )}
             </div>
-        )
+        );
     }
 
     // ─── Recording / Paused view ──────────────────────────────────────────────
@@ -244,7 +225,7 @@ export function SoundRecorder() {
                                     'w-20 h-20 rounded-full flex items-center justify-center',
                                     status === 'recording'
                                         ? 'bg-error-50 ring-4 ring-error-500/20'
-                                        : 'bg-amber-50 ring-4 ring-amber-100'
+                                        : 'bg-amber-50 ring-4 ring-amber-100',
                                 )}
                             >
                                 {status === 'recording' ? (
@@ -258,9 +239,7 @@ export function SoundRecorder() {
                         <div className="mb-2">
                             <StatusBadge status={status} />
                         </div>
-                        <p className="text-4xl font-mono font-semibold text-ink mb-6">
-                            {formatDuration(duration)}
-                        </p>
+                        <p className="text-4xl font-mono font-semibold text-ink mb-6">{formatDuration(duration)}</p>
 
                         {/* Level meter */}
                         <div className="mb-8">
@@ -269,26 +248,17 @@ export function SoundRecorder() {
 
                         <div className="flex flex-wrap items-center justify-center gap-3">
                             {status === 'recording' ? (
-                                <button
-                                    onClick={pauseRecording}
-                                    className="btn-secondary text-sm"
-                                >
+                                <button onClick={pauseRecording} className="btn-secondary text-sm">
                                     <Pause className="w-4 h-4" />
                                     Pause
                                 </button>
                             ) : (
-                                <button
-                                    onClick={resumeRecording}
-                                    className="btn-secondary text-sm"
-                                >
+                                <button onClick={resumeRecording} className="btn-secondary text-sm">
                                     <Play className="w-4 h-4" />
                                     Resume
                                 </button>
                             )}
-                            <button
-                                onClick={stopRecording}
-                                className="btn-primary text-sm"
-                            >
+                            <button onClick={stopRecording} className="btn-primary text-sm">
                                 <Stop className="w-4 h-4" weight="fill" />
                                 Stop recording
                             </button>
@@ -296,7 +266,7 @@ export function SoundRecorder() {
                     </div>
                 </div>
             </div>
-        )
+        );
     }
 
     // ─── Result view ──────────────────────────────────────────────────────────
@@ -305,12 +275,12 @@ export function SoundRecorder() {
             <div className="mx-auto w-full max-w-3xl space-y-6">
                 <div className="panel overflow-hidden">
                     <div className="p-6">
-                        {error && <p role="alert" className="text-sm text-error-600 mb-3">{error}</p>}
-                        <audio
-                            src={result.url}
-                            controls
-                            className="w-full"
-                        />
+                        {error && (
+                            <p role="alert" className="text-sm text-error-600 mb-3">
+                                {error}
+                            </p>
+                        )}
+                        <audio src={result.url} controls className="w-full" />
                     </div>
 
                     <div className="px-6 pb-4 flex flex-wrap items-center gap-4 text-sm text-gray-600 border-t border-gray-200 pt-4">
@@ -322,31 +292,23 @@ export function SoundRecorder() {
                             <Clock className="w-4 h-4 text-gray-500" />
                             {formatDuration(result.duration)}
                         </span>
-                        <span className="font-mono text-gray-600">
-                            {formatSize(result.size)}
-                        </span>
+                        <span className="font-mono text-gray-600">{formatSize(result.size)}</span>
                     </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3">
-                    <button
-                        onClick={handleDownload}
-                        className="btn-primary flex-1 text-sm"
-                    >
+                    <button onClick={handleDownload} className="btn-primary flex-1 text-sm">
                         <DownloadSimple className="w-4 h-4" />
                         Download recording
                     </button>
-                    <button
-                        onClick={handleReset}
-                        className="btn-secondary text-sm"
-                    >
+                    <button onClick={handleReset} className="btn-secondary text-sm">
                         <ArrowCounterClockwise className="w-4 h-4" />
                         New recording
                     </button>
                 </div>
             </div>
-        )
+        );
     }
 
-    return null
+    return null;
 }

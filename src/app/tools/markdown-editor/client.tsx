@@ -1,17 +1,22 @@
-"use client"
+'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useMarkdownEditor } from "@/features/markdown-editor/hooks/use-markdown-editor";
-import { downloadFile, getCharacterCount, getLineCount } from "@/features/markdown-editor/lib/markdown-utils";
-import { continueList, indentLines, prefixLines, type TextEdit } from "@/features/markdown-editor/lib/editing";
-import { countWords } from "@/features/word-counter/lib/text-stats";
-import { cn } from "@/lib/utils";
-import { Toolbar } from "@/features/markdown-editor/components/toolbar";
-import { MarkdownHeader } from "@/features/markdown-editor/components/markdown-header";
-import { EditorPanel } from "@/features/markdown-editor/components/editor-panel";
-import { PreviewPanel } from "@/features/markdown-editor/components/preview-panel";
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useMarkdownEditor } from '@/features/markdown-editor/hooks/use-markdown-editor';
+import { downloadFile, getCharacterCount, getLineCount } from '@/features/markdown-editor/lib/markdown-utils';
+import { continueList, indentLines, prefixLines, type TextEdit } from '@/features/markdown-editor/lib/editing';
+import { countWords } from '@/features/word-counter/lib/text-stats';
+import { cn } from '@/lib/utils';
+import { Toolbar } from '@/features/markdown-editor/components/toolbar';
+import { MarkdownHeader } from '@/features/markdown-editor/components/markdown-header';
+import { EditorPanel } from '@/features/markdown-editor/components/editor-panel';
+import { PreviewPanel } from '@/features/markdown-editor/components/preview-panel';
 
-export function MarkdownEditorClient({ initialValue, hideSampleButton, heightClass = "lg:h-[70vh]", wrapperClass = "w-full pt-4 pb-4" }: { initialValue?: string, hideSampleButton?: boolean, heightClass?: string, wrapperClass?: string } = {}) {
+export function MarkdownEditorClient({
+    initialValue,
+    hideSampleButton,
+    heightClass = 'lg:h-[70vh]',
+    wrapperClass = 'w-full pt-4 pb-4',
+}: { initialValue?: string; hideSampleButton?: boolean; heightClass?: string; wrapperClass?: string } = {}) {
     const {
         markdown,
         html,
@@ -92,68 +97,80 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
     const formattedWords = isMounted ? words.toLocaleString() : words.toString();
     const formattedLines = isMounted ? lines.toLocaleString() : lines.toString();
 
-    const applyFormatting = useCallback((prefix: string, suffix: string = '', defaultValue: string = '') => {
-        const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
-        if (!textarea) return;
+    const applyFormatting = useCallback(
+        (prefix: string, suffix: string = '', defaultValue: string = '') => {
+            const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
+            if (!textarea) return;
 
-        const { selectionStart, selectionEnd, value } = textarea;
-        const selection = value.substring(selectionStart, selectionEnd);
+            const { selectionStart, selectionEnd, value } = textarea;
+            const selection = value.substring(selectionStart, selectionEnd);
 
-        const content = selection || defaultValue;
-        const before = value.substring(0, selectionStart);
-        const after = value.substring(selectionEnd);
-
-        const newValue = before + prefix + content + suffix + after;
-        updateMarkdown(newValue);
-
-        setTimeout(() => {
-            textarea.focus();
-            if (selection) {
-                textarea.selectionStart = selectionStart;
-                textarea.selectionEnd = selectionStart + prefix.length + content.length + suffix.length;
-            } else {
-                textarea.selectionStart = selectionStart + prefix.length;
-                textarea.selectionEnd = selectionStart + prefix.length + content.length;
-            }
-        }, 0);
-    }, [isFullscreen, updateMarkdown]);
-
-    const applyEdit = useCallback((textarea: HTMLTextAreaElement, edit: TextEdit) => {
-        updateMarkdown(edit.value);
-        setTimeout(() => {
-            textarea.focus();
-            textarea.setSelectionRange(edit.selectionStart, edit.selectionEnd);
-        }, 0);
-    }, [updateMarkdown]);
-
-    const insertLinePrefix = useCallback((prefix: string) => {
-        const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
-        if (!textarea) return;
-        applyEdit(textarea, prefixLines(textarea.value, textarea.selectionStart, textarea.selectionEnd, prefix));
-    }, [isFullscreen, applyEdit]);
-
-    const transformText = useCallback((fn: (text: string) => string) => {
-        const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
-        if (!textarea) return;
-
-        const { selectionStart, selectionEnd, value } = textarea;
-        const selection = value.substring(selectionStart, selectionEnd);
-
-        if (selection) {
+            const content = selection || defaultValue;
             const before = value.substring(0, selectionStart);
             const after = value.substring(selectionEnd);
-            const transformed = fn(selection);
-            updateMarkdown(before + transformed + after);
+
+            const newValue = before + prefix + content + suffix + after;
+            updateMarkdown(newValue);
 
             setTimeout(() => {
                 textarea.focus();
-                textarea.selectionStart = selectionStart;
-                textarea.selectionEnd = selectionStart + transformed.length;
+                if (selection) {
+                    textarea.selectionStart = selectionStart;
+                    textarea.selectionEnd = selectionStart + prefix.length + content.length + suffix.length;
+                } else {
+                    textarea.selectionStart = selectionStart + prefix.length;
+                    textarea.selectionEnd = selectionStart + prefix.length + content.length;
+                }
             }, 0);
-        } else {
-            updateMarkdown(fn(value));
-        }
-    }, [isFullscreen, updateMarkdown]);
+        },
+        [isFullscreen, updateMarkdown],
+    );
+
+    const applyEdit = useCallback(
+        (textarea: HTMLTextAreaElement, edit: TextEdit) => {
+            updateMarkdown(edit.value);
+            setTimeout(() => {
+                textarea.focus();
+                textarea.setSelectionRange(edit.selectionStart, edit.selectionEnd);
+            }, 0);
+        },
+        [updateMarkdown],
+    );
+
+    const insertLinePrefix = useCallback(
+        (prefix: string) => {
+            const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
+            if (!textarea) return;
+            applyEdit(textarea, prefixLines(textarea.value, textarea.selectionStart, textarea.selectionEnd, prefix));
+        },
+        [isFullscreen, applyEdit],
+    );
+
+    const transformText = useCallback(
+        (fn: (text: string) => string) => {
+            const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
+            if (!textarea) return;
+
+            const { selectionStart, selectionEnd, value } = textarea;
+            const selection = value.substring(selectionStart, selectionEnd);
+
+            if (selection) {
+                const before = value.substring(0, selectionStart);
+                const after = value.substring(selectionEnd);
+                const transformed = fn(selection);
+                updateMarkdown(before + transformed + after);
+
+                setTimeout(() => {
+                    textarea.focus();
+                    textarea.selectionStart = selectionStart;
+                    textarea.selectionEnd = selectionStart + transformed.length;
+                }, 0);
+            } else {
+                updateMarkdown(fn(value));
+            }
+        },
+        [isFullscreen, updateMarkdown],
+    );
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         const textarea = e.currentTarget;
@@ -237,10 +254,12 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
                             transformText={transformText}
                         />
                     )}
-                    <div className={cn(
-                        "grid gap-0 flex-1 overflow-hidden",
-                        viewMode === 'split' ? "lg:grid-cols-2" : "grid-cols-1"
-                    )}>
+                    <div
+                        className={cn(
+                            'grid gap-0 flex-1 overflow-hidden',
+                            viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1',
+                        )}
+                    >
                         {(viewMode === 'editor' || viewMode === 'split') && (
                             <EditorPanel
                                 id="markdown-input-fs"
@@ -265,8 +284,8 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
                 </div>
             )}
 
-            <div className={cn(wrapperClass, isFullscreen && "invisible")}>
-                <div className={cn("panel overflow-hidden flex flex-col", heightClass)}>
+            <div className={cn(wrapperClass, isFullscreen && 'invisible')}>
+                <div className={cn('panel overflow-hidden flex flex-col', heightClass)}>
                     <MarkdownHeader
                         viewMode={viewMode}
                         setViewMode={setViewMode}
@@ -290,10 +309,12 @@ export function MarkdownEditorClient({ initialValue, hideSampleButton, heightCla
                             transformText={transformText}
                         />
                     )}
-                    <div className={cn(
-                        "grid gap-0 flex-1 overflow-hidden",
-                        viewMode === 'split' ? "lg:grid-cols-2" : "grid-cols-1"
-                    )}>
+                    <div
+                        className={cn(
+                            'grid gap-0 flex-1 overflow-hidden',
+                            viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1',
+                        )}
+                    >
                         {(viewMode === 'editor' || viewMode === 'split') && (
                             <EditorPanel
                                 id="markdown-input"

@@ -190,9 +190,9 @@ export function getWarnings(config: MetaTagConfig): string[] {
         ['OG image height', config.ogImageHeight],
         ...(isPlayer
             ? [
-                ['Player width', config.playerWidth] satisfies [string, string],
-                ['Player height', config.playerHeight] satisfies [string, string],
-            ]
+                  ['Player width', config.playerWidth] satisfies [string, string],
+                  ['Player height', config.playerHeight] satisfies [string, string],
+              ]
             : []),
     ];
     for (const [label, value] of pixelFields) {
@@ -310,7 +310,10 @@ export const PRESETS: MetaTagPreset[] = [
     preset('Landing Page', 'Homepages and marketing pages', 'website', 'summary_large_image'),
     preset('E-Commerce', 'Product pages', 'product', 'summary_large_image'),
     preset('Portfolio', 'Personal or professional work', 'profile', 'summary'),
-    preset('Video', 'Pages with an embedded player', 'video.other', 'player', { playerWidth: '480', playerHeight: '270' }),
+    preset('Video', 'Pages with an embedded player', 'video.other', 'player', {
+        playerWidth: '480',
+        playerHeight: '270',
+    }),
     preset('Private Page', 'Hidden from search engines', 'website', 'summary', { robots: 'noindex, nofollow' }),
     preset('SPA / Web App', 'Single-page applications', 'website', 'summary_large_image', {
         viewport: `${DEFAULT_VIEWPORT}, maximum-scale=5.0`,

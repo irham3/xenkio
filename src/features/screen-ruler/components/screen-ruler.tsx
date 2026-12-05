@@ -1,7 +1,17 @@
 'use client';
 
 import Image from 'next/image';
-import { BoundingBox, Camera, CrosshairSimple, DownloadSimple, LineSegment, MagnifyingGlassMinus, MagnifyingGlassPlus, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import {
+    BoundingBox,
+    Camera,
+    CrosshairSimple,
+    DownloadSimple,
+    LineSegment,
+    MagnifyingGlassMinus,
+    MagnifyingGlassPlus,
+    Trash,
+    UploadSimple,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -55,13 +65,7 @@ export function ScreenRuler() {
     if (!imageSrc || !imageInfo) {
         return (
             <div onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleFileChange}
-                />
+                <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
                 <EmptyState
                     onCapture={captureScreen}
                     onUploadClick={() => fileInputRef.current?.click()}
@@ -72,18 +76,8 @@ export function ScreenRuler() {
     }
 
     return (
-        <div
-            className="space-y-4"
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={handleDrop}
-        >
-            <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleFileChange}
-            />
+        <div className="space-y-4" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
 
             <div className="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
                 <div className="flex flex-wrap gap-2">
@@ -93,12 +87,7 @@ export function ScreenRuler() {
                         label="Line"
                         onClick={() => setMode('line')}
                     />
-                    <ToolButton
-                        active={mode === 'box'}
-                        icon={BoundingBox}
-                        label="Box"
-                        onClick={() => setMode('box')}
-                    />
+                    <ToolButton active={mode === 'box'} icon={BoundingBox} label="Box" onClick={() => setMode('box')} />
                     <ToolButton
                         active={mode === 'calibrate'}
                         icon={CrosshairSimple}
@@ -127,12 +116,7 @@ export function ScreenRuler() {
                         <UploadSimple className="w-4 h-4" weight="duotone" />
                         Replace
                     </Button>
-                    <Button
-                        type="button"
-                        onClick={exportImage}
-                        disabled={measurements.length === 0}
-                        className="gap-2"
-                    >
+                    <Button type="button" onClick={exportImage} disabled={measurements.length === 0} className="gap-2">
                         <DownloadSimple className="w-4 h-4" weight="duotone" />
                         Export
                     </Button>
@@ -204,16 +188,14 @@ export function ScreenRuler() {
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <h2 className="font-semibold text-ink">Workspace</h2>
-                                <p className="text-xs text-gray-600 mt-0.5 line-clamp-1">
-                                    {imageInfo.name}
-                                </p>
+                                <p className="text-xs text-gray-600 mt-0.5 line-clamp-1">{imageInfo.name}</p>
                             </div>
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="icon"
                                 title="Clear image"
-                                    aria-label="Clear image"
+                                aria-label="Clear image"
                                 onClick={resetWorkspace}
                             >
                                 <Trash className="w-4 h-4" weight="duotone" />
@@ -239,19 +221,17 @@ export function ScreenRuler() {
 
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs font-semibold text-gray-600">
-                                    Zoom
-                                </Label>
-                                <span className="text-xs font-mono text-gray-600">
-                                    {Math.round(zoom * 100)}%
-                                </span>
+                                <Label className="text-xs font-semibold text-gray-600">Zoom</Label>
+                                <span className="text-xs font-mono text-gray-600">{Math.round(zoom * 100)}%</span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
                                     type="button"
                                     title="Zoom out"
                                     aria-label="Zoom out"
-                                    onClick={() => setZoom((value) => Math.max(ZOOM_MIN, Number((value - 0.1).toFixed(2))))}
+                                    onClick={() =>
+                                        setZoom((value) => Math.max(ZOOM_MIN, Number((value - 0.1).toFixed(2))))
+                                    }
                                     className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
                                 >
                                     <MagnifyingGlassMinus className="w-4 h-4" weight="duotone" />
@@ -267,7 +247,9 @@ export function ScreenRuler() {
                                     type="button"
                                     title="Zoom in"
                                     aria-label="Zoom in"
-                                    onClick={() => setZoom((value) => Math.min(ZOOM_MAX, Number((value + 0.1).toFixed(2))))}
+                                    onClick={() =>
+                                        setZoom((value) => Math.min(ZOOM_MAX, Number((value + 0.1).toFixed(2))))
+                                    }
                                     className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
                                 >
                                     <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
@@ -319,12 +301,17 @@ export function ScreenRuler() {
                             {calibrationReference ? (
                                 <div className="space-y-1">
                                     <p>
-                                        Reference: <span className="font-mono text-ink">{formatPixels(calibrationReference.pixels)}</span>
+                                        Reference:{' '}
+                                        <span className="font-mono text-ink">
+                                            {formatPixels(calibrationReference.pixels)}
+                                        </span>
                                     </p>
                                     <p>
                                         Scale:{' '}
                                         <span className="font-mono text-ink">
-                                            {unitPerPixel ? `${formatNumber(unitPerPixel)} ${unit}/px` : 'Enter a distance above 0'}
+                                            {unitPerPixel
+                                                ? `${formatNumber(unitPerPixel)} ${unit}/px`
+                                                : 'Enter a distance above 0'}
                                         </span>
                                     </p>
                                 </div>
@@ -333,7 +320,6 @@ export function ScreenRuler() {
                             )}
                         </div>
                     </div>
-
 
                     <MeasurementList
                         measurements={measurements}

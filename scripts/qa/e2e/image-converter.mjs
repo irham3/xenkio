@@ -14,7 +14,11 @@ export default async ({ page, context, origin, check }) => {
     await page.locator('input[type=file]').first().setInputFiles(source);
     await convert.waitFor({ timeout: 10_000 });
     const [download] = await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), convert.click()]);
-    check('downloads a jpg named after the source', download.suggestedFilename() === 'tëst café.jpg', download.suggestedFilename());
+    check(
+        'downloads a jpg named after the source',
+        download.suggestedFilename() === 'tëst café.jpg',
+        download.suggestedFilename(),
+    );
     const bytes = Buffer.concat(await (await download.createReadStream()).toArray());
     check('output is a JPEG', bytes[0] === 0xff && bytes[1] === 0xd8);
 };

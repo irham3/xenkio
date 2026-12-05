@@ -1,56 +1,56 @@
-"use client"
+'use client';
 
-import { useState, useCallback, useEffect, useRef } from "react"
-import { useDropzone, type FileRejection } from "react-dropzone"
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { useDropzone, type FileRejection } from 'react-dropzone';
 import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
-import JSZip from "jszip"
-import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { ConversionOptions, ImageFile } from "@/features/image-converter/types"
-import { ImageUploader } from "@/features/image-converter/components/image-uploader"
-import { ImageGrid } from "@/features/image-converter/components/image-grid"
-import { ImageSettings } from "@/features/image-converter/components/image-settings"
-import { useLeaveGuard } from "@/lib/leave-guard"
+import JSZip from 'jszip';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { ConversionOptions, ImageFile } from '@/features/image-converter/types';
+import { ImageUploader } from '@/features/image-converter/components/image-uploader';
+import { ImageGrid } from '@/features/image-converter/components/image-grid';
+import { ImageSettings } from '@/features/image-converter/components/image-settings';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 export function ImageConverterClient() {
-    const [images, setImages] = useState<ImageFile[]>([])
-    const [isProcessing, setIsProcessing] = useState(false)
-    useLeaveGuard(isProcessing)
+    const [images, setImages] = useState<ImageFile[]>([]);
+    const [isProcessing, setIsProcessing] = useState(false);
+    useLeaveGuard(isProcessing);
     const [options, setOptions] = useState<ConversionOptions>({
-        targetFormat: "jpeg",
+        targetFormat: 'jpeg',
         quality: 0.9,
-        maintainAspectRatio: true
-    })
+        maintainAspectRatio: true,
+    });
 
     // Use a ref to keep track of images for cleanup on unmount
-    const imagesRef = useRef<ImageFile[]>([])
+    const imagesRef = useRef<ImageFile[]>([]);
 
     // Update ref whenever images change
     useEffect(() => {
-        imagesRef.current = images
-    }, [images])
+        imagesRef.current = images;
+    }, [images]);
 
     // Cleanup on unmount only
     useEffect(() => {
         return () => {
             imagesRef.current.forEach((img) => {
-                if (img.preview) URL.revokeObjectURL(img.preview)
-                if (img.convertedUrl) URL.revokeObjectURL(img.convertedUrl)
-            })
-        }
-    }, [])
+                if (img.preview) URL.revokeObjectURL(img.preview);
+                if (img.convertedUrl) URL.revokeObjectURL(img.convertedUrl);
+            });
+        };
+    }, []);
 
     const loadImageInfo = async (file: File): Promise<ImageFile> => {
-        const lowerName = file.name.toLowerCase()
-        const isHeic = file.type === 'image/heic' || file.type === 'image/heif' || /\.(heic|heif)$/.test(lowerName)
-        const isTiff = file.type === 'image/tiff' || /\.tiff?$/.test(lowerName)
+        const lowerName = file.name.toLowerCase();
+        const isHeic = file.type === 'image/heic' || file.type === 'image/heif' || /\.(heic|heif)$/.test(lowerName);
+        const isTiff = file.type === 'image/tiff' || /\.tiff?$/.test(lowerName);
         // HEIC and TIFF cannot be decoded by most browsers; decode them to a lossless preview first
         if (isHeic || isTiff) {
             try {
-                let finalBlob: Blob
+                let finalBlob: Blob;
                 if (isHeic) {
                     const heic2any = (await import('heic2any')).default;
-                    const convertedBlob = await heic2any({ blob: file, toType: "image/png" });
+                    const convertedBlob = await heic2any({ blob: file, toType: 'image/png' });
                     // If it returns an array (multiple images), take the first one
                     finalBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
                 } else {
@@ -60,7 +60,7 @@ export function ImageConverterClient() {
                 const url = URL.createObjectURL(finalBlob);
 
                 return new Promise((resolve, reject) => {
-                    const img = document.createElement("img")
+                    const img = document.createElement('img');
                     img.onload = () => {
                         resolve({
                             id: crypto.randomUUID(),
@@ -70,26 +70,25 @@ export function ImageConverterClient() {
                             preview: url,
                             width: img.naturalWidth,
                             height: img.naturalHeight,
-                            status: 'idle'
-                        })
-                    }
+                            status: 'idle',
+                        });
+                    };
                     img.onerror = () => {
-                        URL.revokeObjectURL(url)
-                        reject(new Error("Failed to load decoded image"))
-                    }
-                    img.src = url
+                        URL.revokeObjectURL(url);
+                        reject(new Error('Failed to load decoded image'));
+                    };
+                    img.src = url;
                 });
-
             } catch (err) {
-                console.error("Image decoding failed", err);
+                console.error('Image decoding failed', err);
                 throw new Error(`Failed to process ${file.name}: ${err instanceof Error ? err.message : String(err)}`);
             }
         }
 
         // Standard image loading
         return new Promise((resolve, reject) => {
-            const img = document.createElement("img")
-            const url = URL.createObjectURL(file)
+            const img = document.createElement('img');
+            const url = URL.createObjectURL(file);
 
             img.onload = () => {
                 resolve({
@@ -100,132 +99,158 @@ export function ImageConverterClient() {
                     preview: url,
                     width: img.naturalWidth,
                     height: img.naturalHeight,
-                    status: 'idle'
-                })
-            }
+                    status: 'idle',
+                });
+            };
 
             img.onerror = () => {
-                URL.revokeObjectURL(url)
-                reject(new Error(`Failed to load image: ${file.name}`))
-            }
+                URL.revokeObjectURL(url);
+                reject(new Error(`Failed to load image: ${file.name}`));
+            };
 
-            img.src = url
-        })
-    }
+            img.src = url;
+        });
+    };
 
     const onDrop = useCallback(async (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
-        const validImages: ImageFile[] = []
-        const failedFiles: string[] = rejectedFiles.map((r) => r.file.name)
+        const validImages: ImageFile[] = [];
+        const failedFiles: string[] = rejectedFiles.map((r) => r.file.name);
 
         for (const file of acceptedFiles) {
             try {
-                const imageInfo = await loadImageInfo(file)
-                validImages.push(imageInfo)
+                const imageInfo = await loadImageInfo(file);
+                validImages.push(imageInfo);
             } catch (err) {
-                console.warn(`Failed to load image: ${file.name}`, err)
-                failedFiles.push(file.name)
+                console.warn(`Failed to load image: ${file.name}`, err);
+                failedFiles.push(file.name);
             }
         }
 
         if (failedFiles.length > 0) {
-            toast.error(`Failed to load: ${failedFiles.join(", ")}`)
+            toast.error(`Failed to load: ${failedFiles.join(', ')}`);
         }
 
         if (validImages.length > 0) {
-            setImages((prev) => [...prev, ...validImages])
+            setImages((prev) => [...prev, ...validImages]);
         }
-    }, [])
+    }, []);
 
-    const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = useDropzone({
+    const {
+        getRootProps,
+        getInputProps,
+        isDragActive,
+        open: openFileDialog,
+    } = useDropzone({
         onDrop,
         accept: {
-            "image/*": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".ico", ".svg", ".tiff", ".tif", ".avif", ".heic", ".heif"],
+            'image/*': [
+                '.jpg',
+                '.jpeg',
+                '.png',
+                '.webp',
+                '.gif',
+                '.bmp',
+                '.ico',
+                '.svg',
+                '.tiff',
+                '.tif',
+                '.avif',
+                '.heic',
+                '.heif',
+            ],
         },
         noClick: images.length > 0,
-    })
+    });
 
     const removeImage = (id: string) => {
         setImages((prev) => {
-            const newImages = prev.filter((img) => img.id !== id)
-            const removed = prev.find(img => img.id === id)
+            const newImages = prev.filter((img) => img.id !== id);
+            const removed = prev.find((img) => img.id === id);
             if (removed) {
-                if (removed.preview) URL.revokeObjectURL(removed.preview)
-                if (removed.convertedUrl) URL.revokeObjectURL(removed.convertedUrl)
+                if (removed.preview) URL.revokeObjectURL(removed.preview);
+                if (removed.convertedUrl) URL.revokeObjectURL(removed.convertedUrl);
             }
-            return newImages
-        })
-    }
+            return newImages;
+        });
+    };
 
     const handleReset = () => {
-        images.forEach(img => {
-            if (img.preview) URL.revokeObjectURL(img.preview)
-            if (img.convertedUrl) URL.revokeObjectURL(img.convertedUrl)
+        images.forEach((img) => {
+            if (img.preview) URL.revokeObjectURL(img.preview);
+            if (img.convertedUrl) URL.revokeObjectURL(img.convertedUrl);
         });
         setImages([]);
         setOptions({
-            targetFormat: "jpeg",
+            targetFormat: 'jpeg',
             quality: 0.9,
-            maintainAspectRatio: true
+            maintainAspectRatio: true,
         });
-    }
+    };
 
-    const convertImage = async (image: ImageFile): Promise<{ blob: Blob, extension: string }> => {
+    const convertImage = async (image: ImageFile): Promise<{ blob: Blob; extension: string }> => {
         // Dynamically import conversion utils to keep initial bundle small
-        const { convertToBmp, convertToIco, convertToTiff, convertToGif, convertToSvg } = await import('@/features/image-converter/utils/conversion-utils');
+        const { convertToBmp, convertToIco, convertToTiff, convertToGif, convertToSvg } =
+            await import('@/features/image-converter/utils/conversion-utils');
 
         const img = document.createElement('img');
         await new Promise<void>((resolve, reject) => {
             img.onload = () => resolve();
-            img.onerror = () => reject(new Error("Failed to load image for conversion"));
+            img.onerror = () => reject(new Error('Failed to load image for conversion'));
             img.src = image.preview;
         });
 
-        const canvas = document.createElement("canvas");
+        const canvas = document.createElement('canvas');
         // SVGs without intrinsic size report 0; fall back to a sensible raster size
         canvas.width = img.naturalWidth || 1024;
         canvas.height = img.naturalHeight || 1024;
         // Tracing runs on the main thread and its cost grows with pixels; 2 MP gives the same vector shapes.
-        const traceShrink = options.targetFormat === "svg" ? Math.min(1, Math.sqrt(2_000_000 / (canvas.width * canvas.height))) : 1;
+        const traceShrink =
+            options.targetFormat === 'svg' ? Math.min(1, Math.sqrt(2_000_000 / (canvas.width * canvas.height))) : 1;
         if (traceShrink < 1) {
             canvas.width = Math.max(1, Math.round(canvas.width * traceShrink));
             canvas.height = Math.max(1, Math.round(canvas.height * traceShrink));
         }
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("Could not get canvas context");
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Could not get canvas context');
 
         const { targetFormat, quality } = options;
         // These formats have no (usable) alpha channel: flatten onto white instead of black
-        if (targetFormat === "jpeg" || targetFormat === "bmp" || targetFormat === "gif") {
-            ctx.fillStyle = "#ffffff";
+        if (targetFormat === 'jpeg' || targetFormat === 'bmp' || targetFormat === 'gif') {
+            ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        const encode = (mimeType: string, label: string) => new Promise<Blob>((resolve, reject) => {
-            canvas.toBlob((b) => {
-                // Browsers silently fall back to PNG for unsupported types
-                if (b && b.type === mimeType) resolve(b);
-                else reject(new Error(`${label} output is not supported in this browser`));
-            }, mimeType, quality);
-        });
+        const encode = (mimeType: string, label: string) =>
+            new Promise<Blob>((resolve, reject) => {
+                canvas.toBlob(
+                    (b) => {
+                        // Browsers silently fall back to PNG for unsupported types
+                        if (b && b.type === mimeType) resolve(b);
+                        else reject(new Error(`${label} output is not supported in this browser`));
+                    },
+                    mimeType,
+                    quality,
+                );
+            });
         const pixels = () => ctx.getImageData(0, 0, canvas.width, canvas.height);
 
         switch (targetFormat) {
-            case "jpeg":
-                return { blob: await encode("image/jpeg", "JPG"), extension: "jpg" };
-            case "png":
-                return { blob: await encode("image/png", "PNG"), extension: "png" };
-            case "webp":
-                return { blob: await encode("image/webp", "WebP"), extension: "webp" };
-            case "bmp":
-                return { blob: await convertToBmp(pixels()), extension: "bmp" };
-            case "ico":
-                return { blob: await convertToIco(canvas), extension: "ico" };
-            case "gif":
-                return { blob: await convertToGif(canvas, quality), extension: "gif" };
-            case "tiff":
-                return { blob: await convertToTiff(pixels()), extension: "tiff" };
-            case "svg": {
+            case 'jpeg':
+                return { blob: await encode('image/jpeg', 'JPG'), extension: 'jpg' };
+            case 'png':
+                return { blob: await encode('image/png', 'PNG'), extension: 'png' };
+            case 'webp':
+                return { blob: await encode('image/webp', 'WebP'), extension: 'webp' };
+            case 'bmp':
+                return { blob: await convertToBmp(pixels()), extension: 'bmp' };
+            case 'ico':
+                return { blob: await convertToIco(canvas), extension: 'ico' };
+            case 'gif':
+                return { blob: await convertToGif(canvas, quality), extension: 'gif' };
+            case 'tiff':
+                return { blob: await convertToTiff(pixels()), extension: 'tiff' };
+            case 'svg': {
                 // Map quality (0.1 - 1.0) to color count (8 - 128)
                 const tracingOptions: Record<string, unknown> = {
                     // Tracing - smooth curves
@@ -250,39 +275,39 @@ export function ImageConverterClient() {
 
                     // Blur preprocessing | slight blur helps merge anti-aliased edge pixels
                     blurradius: 1,
-                    blurdelta: 20
+                    blurdelta: 20,
                 };
-                return { blob: await convertToSvg(pixels(), tracingOptions), extension: "svg" };
+                return { blob: await convertToSvg(pixels(), tracingOptions), extension: 'svg' };
             }
         }
-    }
+    };
 
     const processConversion = async () => {
-        if (images.length === 0) return
-        setIsProcessing(true)
+        if (images.length === 0) return;
+        setIsProcessing(true);
 
         try {
             if (images.length === 1) {
                 const { blob, extension } = await convertImage(images[0]);
                 const url = URL.createObjectURL(blob);
-                const link = document.createElement("a")
-                link.href = url
-                link.download = `${images[0].name.replace(/\.[^/.]+$/, "")}.${extension}`
-                document.body.appendChild(link)
-                link.click()
-                document.body.removeChild(link)
-                setTimeout(() => URL.revokeObjectURL(url), 1000)
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${images[0].name.replace(/\.[^/.]+$/, '')}.${extension}`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
             } else {
                 // Batch conversion
-                const zip = new JSZip()
-                const usedNames = new Set<string>()
-                const failed: string[] = []
+                const zip = new JSZip();
+                const usedNames = new Set<string>();
+                const failed: string[] = [];
 
                 // Sequential keeps memory bounded and preserves the chosen order for name de-duplication
                 for (const image of images) {
                     try {
                         const { blob, extension } = await convertImage(image);
-                        const base = image.name.replace(/\.[^/.]+$/, "");
+                        const base = image.name.replace(/\.[^/.]+$/, '');
                         let fileName = `${base}.${extension}`;
                         for (let n = 1; usedNames.has(fileName); n++) fileName = `${base}-${n}.${extension}`;
                         usedNames.add(fileName);
@@ -293,29 +318,30 @@ export function ImageConverterClient() {
                     }
                 }
 
-                if (failed.length === images.length) throw new Error("All conversions failed");
-                if (failed.length > 0) toast.error(`Skipped ${failed.length} file(s): ${failed.join(", ")}`);
+                if (failed.length === images.length) throw new Error('All conversions failed');
+                if (failed.length > 0) toast.error(`Skipped ${failed.length} file(s): ${failed.join(', ')}`);
 
-                const content = await zip.generateAsync({ type: "blob" })
-                const url = URL.createObjectURL(content)
-                const link = document.createElement("a")
-                link.href = url
-                link.download = "converted_images.zip"
-                document.body.appendChild(link)
-                link.click()
-                document.body.removeChild(link)
-                URL.revokeObjectURL(url)
+                const content = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(content);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'converted_images.zip';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
             }
-
         } catch (err) {
-            console.error("Conversion failed:", err)
-            toast.error(err instanceof Error && err.message.includes("not supported")
-                ? err.message
-                : "Failed to convert images. Please check if all files are valid.")
+            console.error('Conversion failed:', err);
+            toast.error(
+                err instanceof Error && err.message.includes('not supported')
+                    ? err.message
+                    : 'Failed to convert images. Please check if all files are valid.',
+            );
         } finally {
-            setIsProcessing(false)
+            setIsProcessing(false);
         }
-    }
+    };
 
     if (images.length === 0) {
         return (
@@ -325,7 +351,7 @@ export function ImageConverterClient() {
                 getInputProps={getInputProps}
                 description="JPG, PNG, WebP, GIF, BMP, ICO, SVG, HEIC, AVIF or TIFF"
             />
-        )
+        );
     }
 
     return (
@@ -333,26 +359,25 @@ export function ImageConverterClient() {
             {/* Left: Preview Grid */}
             <div className="space-y-4 lg:col-span-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-xl font-semibold text-ink">
-                        Preview & reorder
-                    </h2>
+                    <h2 className="text-xl font-semibold text-ink">Preview & reorder</h2>
                     <div className="flex gap-2">
                         <Button variant="outline" size="sm" onClick={openFileDialog} className="cursor-pointer">
-                            <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <Plus className="w-4 h-4 mr-2" weight="duotone" />
                             Add images
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={handleReset} className="text-error-600 hover:text-error-600 hover:bg-error-50 cursor-pointer">
-                            <Trash className="w-4 h-4 mr-2"  weight="duotone"/>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleReset}
+                            className="text-error-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
+                        >
+                            <Trash className="w-4 h-4 mr-2" weight="duotone" />
                             Clear all
                         </Button>
                     </div>
                 </div>
 
-                <ImageGrid
-                    images={images}
-                    onReorder={setImages}
-                    onRemove={removeImage}
-                />
+                <ImageGrid images={images} onReorder={setImages} onRemove={removeImage} />
 
                 <p className="text-sm text-center text-gray-500 mt-2">
                     Drag thumbnails to reorder, or drop more files anywhere here
@@ -370,7 +395,6 @@ export function ImageConverterClient() {
                 isProcessing={isProcessing}
                 hasImages={images.length > 0}
             />
-
         </div>
-    )
+    );
 }

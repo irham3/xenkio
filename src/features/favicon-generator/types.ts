@@ -1,4 +1,3 @@
-
 export interface FaviconFile {
     name: string;
     blob: Blob;

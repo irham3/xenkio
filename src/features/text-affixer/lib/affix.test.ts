@@ -3,7 +3,10 @@ import { addAffixes } from './affix';
 
 describe('addAffixes', () => {
     it('affixes each line, skipping blanks and keeping the final newline', () => {
-        expect(addAffixes('a\n\nb\n', '"', '",', 'lines', true)).toEqual({ output: '"a",\n\n"b",\n', affectedCount: 2 });
+        expect(addAffixes('a\n\nb\n', '"', '",', 'lines', true)).toEqual({
+            output: '"a",\n\n"b",\n',
+            affectedCount: 2,
+        });
         expect(addAffixes('a\n\nb', '-', '', 'lines', false).output).toBe('-a\n-\n-b');
     });
     it('puts the suffix before a carriage return, not after it', () => {

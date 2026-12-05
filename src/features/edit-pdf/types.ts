@@ -45,6 +45,8 @@ export interface TextRun {
     family: FontFamily;
     bold: boolean;
     italic: boolean;
+    /** Set for text read from a picture: the area to hide, which is not derived from the font size. */
+    area?: { x: number; y: number; width: number; height: number };
 }
 
 export interface ShapeItem extends ItemBase {

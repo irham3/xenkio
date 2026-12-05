@@ -1,6 +1,14 @@
 import Image from 'next/image';
-import { BoxOverlay, PageStage, keepOnPage, type LoadedPdf, type PlacedBox } from '@/features/sign-pdf/placement';
+import {
+    BoxOverlay,
+    PageStage,
+    keepOnPage,
+    type LoadedPdf,
+    type PageInfo,
+    type PlacedBox,
+} from '@/features/sign-pdf/placement';
 import type { EditItem, TextItem, TextRun } from '../types';
+import { runArea } from '../lib/runs';
 import { FONT_STACKS, LINE_HEIGHT, MAX_SIZE, MIN_SIZE } from '../lib/text';
 
 const MIN_BOX = { width: 8, height: 8 };
@@ -21,6 +29,13 @@ interface PdfViewerProps {
     onRemove: (id: string) => void;
     onSelect: (id: string | null) => void;
 }
+
+const areaStyle = (page: PageInfo, a: { x: number; y: number; width: number; height: number }) => ({
+    left: `${(a.x / page.width) * 100}%`,
+    top: `${(a.y / page.height) * 100}%`,
+    width: `${(a.width / page.width) * 100}%`,
+    height: `${(a.height / page.height) * 100}%`,
+});
 
 const LABELS = { text: 'Text', shape: 'Shape', image: 'Image' } as const;
 
@@ -91,10 +106,7 @@ export function PdfViewer({
                                 aria-label={`Edit text: ${run.text}`}
                                 className="absolute cursor-text rounded-sm outline-1 outline-primary/40 hover:bg-primary/10 hover:outline focus-visible:outline-2"
                                 style={{
-                                    left: `${(run.x / page.width) * 100}%`,
-                                    top: `${((run.baseline - run.size * 0.82) / page.height) * 100}%`,
-                                    width: `${(run.width / page.width) * 100}%`,
-                                    height: `${((run.size * 1.05) / page.height) * 100}%`,
+                                    ...areaStyle(page, runArea(run)),
                                 }}
                                 onClick={() => onEditRun(run)}
                             />

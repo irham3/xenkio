@@ -11,6 +11,8 @@ export interface OCRLine {
     x1: number;
     bottom: number;
     size: number;
+    /** Baseline of the line, in points from the top of the page. */
+    base: number;
 }
 
 export interface ScanResult {
@@ -27,7 +29,7 @@ async function hasTextLayer(page: PDFPageProxy): Promise<boolean> {
     return items.some((item) => 'str' in item && item.str.trim() !== '');
 }
 
-async function recognisePage(page: PDFPageProxy, worker: Worker): Promise<OCRLine[]> {
+export async function recognisePage(page: PDFPageProxy, worker: Worker): Promise<OCRLine[]> {
     const base = page.getViewport({ scale: 1 });
     const scale = Math.min(2.5, Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height)));
     const viewport = page.getViewport({ scale });
@@ -49,6 +51,7 @@ async function recognisePage(page: PDFPageProxy, worker: Worker): Promise<OCRLin
                 x1: line.bbox.x1 / scale,
                 bottom: line.bbox.y1 / scale,
                 size: Math.min(48, Math.max(6, line.rowAttributes.rowHeight / scale)),
+                base: (line.baseline.y0 + line.baseline.y1) / 2 / scale,
             }));
     } finally {
         canvas.width = 0;
@@ -60,7 +63,7 @@ async function recognisePage(page: PDFPageProxy, worker: Worker): Promise<OCRLin
  * Tesseract's worker and core are served from this site. Its default is a CDN script loaded
  * through a blob worker, which the service worker cannot cache, so OCR would fail offline.
  */
-async function createOcrWorker(languages: string): Promise<Worker> {
+export async function createOcrWorker(languages: string): Promise<Worker> {
     const { createWorker } = await import('tesseract.js');
     const base = `${window.location.origin}/vendor/tesseract`;
     return createWorker(languages, undefined, {

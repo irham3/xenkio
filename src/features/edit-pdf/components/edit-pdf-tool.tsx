@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
 import {
@@ -26,6 +26,7 @@ import { useEditPdf } from '../hooks/use-edit-pdf';
 import { PdfViewer } from './pdf-viewer';
 import { SHAPE_PRESETS, TEXT_COLORS, type FontFamily, type ShapePreset } from '../types';
 import { MAX_SIZE, MIN_SIZE } from '../lib/text';
+import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
 
 const FAMILIES: { value: FontFamily; label: string }[] = [
     { value: 'sans', label: 'Sans' },
@@ -43,6 +44,7 @@ export function EditPdfTool() {
     const editor = useEditPdf();
     const { pdf, items, selectedId, pageOrder, pageIndex } = editor;
     const imageInput = useRef<HTMLInputElement>(null);
+    const [language, setLanguage] = useState(OCR_LANGUAGES[0].value);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop: (files: File[]) => {
@@ -135,6 +137,41 @@ export function EditPdfTool() {
                             be found by search. Font and colour are matched by eye, and lines that are rotated cannot be
                             edited.
                         </p>
+                    )}
+                    {editor.textMode && (
+                        <div className="space-y-2 rounded-xl border border-gray-200 p-3">
+                            <p className="text-xs leading-relaxed text-gray-600">
+                                Text that is part of a picture or a scan is not a line yet. Read this page to find it.
+                                The first read of a language downloads its data.
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <select
+                                    aria-label="Language of the text in pictures"
+                                    value={language}
+                                    onChange={(e) => setLanguage(e.target.value)}
+                                    disabled={editor.isScanning}
+                                    className="field w-auto text-sm"
+                                >
+                                    {OCR_LANGUAGES.map(({ value, label }) => (
+                                        <option key={value} value={value}>
+                                            {label}
+                                        </option>
+                                    ))}
+                                </select>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={editor.isScanning || !editor.runs}
+                                    onClick={() => void editor.scanImages(language)}
+                                >
+                                    {editor.isScanning
+                                        ? 'Reading the page...'
+                                        : editor.scanned
+                                          ? 'Read this page again'
+                                          : 'Find text in pictures'}
+                                </Button>
+                            </div>
+                        </div>
                     )}
                 </section>
 

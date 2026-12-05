@@ -62,6 +62,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 |---|---|
 | Video compressor | jsDelivr or unpkg (FFmpeg) |
 | PDF to Word, Doc to Markdown | jsDelivr and PyPI (Pyodide and Python packages), plus OCR data for scanned PDFs |
+| Edit PDF (only when reading text in pictures) | OCR language data, as for scanned PDFs in PDF to Word |
 | Background remover, speech to text | Hugging Face (models) |
 | Face anonymizer | Hugging Face and jsDelivr (model and runtime) |
 | PDF reader gesture control | TensorFlow Hub, served by Kaggle (hand-tracking model) |

@@ -37,7 +37,9 @@ export default function EditPdfPage() {
                 <p className="text-sm leading-relaxed text-gray-600">
                     You can add new text, images and shapes on top of a page, and change a line of text that is already
                     there. A changed line is drawn over the old one, so the old text stays in the file. Text inside a
-                    scanned image cannot be changed.
+                    picture or scan can be found with &ldquo;Find text in pictures&rdquo; and changed the same way. That
+                    one step downloads language data the first time you use a language; the file itself is never
+                    uploaded.
                 </p>
                 <p className="text-sm leading-relaxed text-gray-600">
                     A box placed over something hides it from view only. Do not use it to remove private details.

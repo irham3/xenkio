@@ -26,11 +26,12 @@ export function Help() {
             </dl>
             <p>
                 <strong className="font-medium text-ink">Changing existing text</strong> draws your new line over the
-                old one. The old text stays in the file and can still be found by search.
+                old one. The old text stays in the file unless you turn on Erase the original, which saves those pages
+                as pictures.
             </p>
             <p>
-                <strong className="font-medium text-ink">Boxes</strong> hide what is under them on screen only. Do not
-                use them to remove private details.
+                <strong className="font-medium text-ink">Boxes</strong> hide what is under them on screen only, unless
+                Erase the original is on.
             </p>
         </>
     );

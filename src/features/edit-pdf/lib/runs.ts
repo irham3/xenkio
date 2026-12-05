@@ -23,6 +23,7 @@ function fontInfo(page: PDFPageProxy, fontName: string, generic: string | undefi
               ? 'serif'
               : 'sans';
     return {
+        fontName: name || undefined,
         family,
         bold: /bold|black|heavy|demi|[-_]bd/i.test(name),
         italic: /italic|oblique|[-_]it\b|it$/i.test(name),
@@ -48,7 +49,7 @@ const multiply = (a: Matrix, b: Matrix): Matrix => [
 export async function extractRuns(page: PDFPageProxy, pageIndex: number, rotation = 0): Promise<TextRun[]> {
     const view = page.getViewport({ scale: 1, rotation: (page.rotate + rotation) % 360 });
     const content = await page.getTextContent();
-    const parts: (TextRun & { fontName: string })[] = [];
+    const parts: (TextRun & { fontId: string })[] = [];
 
     for (const item of content.items) {
         if (!('str' in item) || item.str.trim() === '') continue;
@@ -62,19 +63,19 @@ export async function extractRuns(page: PDFPageProxy, pageIndex: number, rotatio
             baseline: m[5],
             width: item.width,
             size: Math.hypot(m[0], m[1]),
-            fontName: item.fontName,
+            fontId: item.fontName,
             ...fontInfo(page, item.fontName, content.styles[item.fontName]?.fontFamily),
         });
     }
 
     parts.sort((a, b) => a.baseline - b.baseline || a.x - b.x);
-    const lines: (TextRun & { fontName: string })[] = [];
+    const lines: (TextRun & { fontId: string })[] = [];
     for (const part of parts) {
         const last = lines[lines.length - 1];
         const gap = last ? part.x - (last.x + last.width) : 0;
         if (
             last &&
-            last.fontName === part.fontName &&
+            last.fontId === part.fontId &&
             Math.abs(last.baseline - part.baseline) < 0.3 * part.size &&
             Math.abs(last.size - part.size) < 0.5 &&
             gap < MERGE_GAP * part.size &&
@@ -95,6 +96,7 @@ export async function extractRuns(page: PDFPageProxy, pageIndex: number, rotatio
         width: line.width,
         size: line.size,
         family: line.family,
+        fontName: line.fontName,
         bold: line.bold,
         italic: line.italic,
     }));

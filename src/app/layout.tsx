@@ -31,7 +31,7 @@ export const metadata: Metadata = {
         siteName: 'Xenkio',
         images: [
             {
-                url: '/og-image.jpg?v=2',
+                url: '/og-image.jpg?v=3',
                 width: 1200,
                 height: 630,
                 alt: 'Xenkio: your files stay on your device',
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
             },
         ],
     },
-    twitter: { card: 'summary_large_image', images: ['/og-image.jpg?v=2'] },
+    twitter: { card: 'summary_large_image', images: ['/og-image.jpg?v=3'] },
     robots: { index: true, follow: true },
     alternates: { canonical: './' },
     applicationName: 'Xenkio',

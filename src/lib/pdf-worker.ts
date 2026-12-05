@@ -6,26 +6,19 @@
  * Uses dynamic import to avoid SSR issues (DOMMatrix is browser-only).
  */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let pdfjsModule: any = null;
-let initPromise: Promise<void> | null = null;
+type PdfjsModule = typeof import('pdfjs-dist');
+
+let pdfjsPromise: Promise<PdfjsModule> | null = null;
 
 /**
  * Lazily initializes pdfjs-dist with the local worker.
  * Safe to call multiple times — only initializes once.
  * Must be awaited before using the returned module.
  */
-export async function getPdfjs() {
-    if (pdfjsModule) return pdfjsModule;
-
-    if (!initPromise) {
-        initPromise = (async () => {
-            const lib = await import('pdfjs-dist');
-            lib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-            pdfjsModule = lib;
-        })();
-    }
-
-    await initPromise;
-    return pdfjsModule;
+export function getPdfjs(): Promise<PdfjsModule> {
+    pdfjsPromise ??= import('pdfjs-dist').then((lib) => {
+        lib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+        return lib;
+    });
+    return pdfjsPromise;
 }

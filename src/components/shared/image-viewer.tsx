@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { DownloadSimple, X } from '@phosphor-icons/react/dist/ssr';
@@ -13,13 +13,10 @@ export interface ImageViewerProps {
     title?: string;
 }
 
-export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: ImageViewerProps) {
-    const [mounted, setMounted] = useState(false);
+const subscribeNever = () => () => {};
 
-    useEffect(() => {
-        // eslint-disable-next-line
-        setMounted(true);
-    }, []);
+export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: ImageViewerProps) {
+    const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
 
     if (!isOpen) return null;
 

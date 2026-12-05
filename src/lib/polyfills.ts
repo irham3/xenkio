@@ -5,8 +5,6 @@
 
 // 1. Promise.withResolvers (Chrome 119+)
 if (typeof (Promise as unknown as Record<string, unknown>).withResolvers === 'undefined') {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore - Polyfilling a missing standard feature
     Promise.withResolvers = function <T>() {
         let resolve!: (value: T | PromiseLike<T>) => void;
         let reject!: (reason?: unknown) => void;
@@ -21,8 +19,6 @@ if (typeof (Promise as unknown as Record<string, unknown>).withResolvers === 'un
 // 2. ReadableStream async iterator (Chrome 124+)
 if (typeof ReadableStream !== 'undefined' && !(ReadableStream.prototype as unknown as Record<string | symbol, unknown>)[Symbol.asyncIterator]) {
     (ReadableStream.prototype as unknown as Record<string | symbol, unknown>)[Symbol.asyncIterator] = async function* () {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore - ReadableStream doesn't have getReader in types in some contexts
         const reader = (this as unknown as ReadableStream<unknown>).getReader();
         try {
             while (true) {
@@ -38,8 +34,6 @@ if (typeof ReadableStream !== 'undefined' && !(ReadableStream.prototype as unkno
 
 // 3. Object.groupBy (Chrome 117+)
 if (typeof Object.groupBy === 'undefined') {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore - Polyfilling for runtime even if types exist
     Object.groupBy = function <T, K extends PropertyKey>(
         items: Iterable<T>,
         callbackfn: (item: T, index: number) => K
@@ -60,8 +54,6 @@ if (typeof Object.groupBy === 'undefined') {
 
 // 4. URL.canParse (Chrome 120+)
 if (typeof URL.canParse === 'undefined') {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore - Polyfilling for runtime even if types exist
     URL.canParse = function (url: string | URL, base?: string | URL): boolean {
         try {
             new URL(url, base);

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES } from '@/data/categories';
-import { REPO_URL } from '@/data/site';
+import { REPO_URL, SPONSOR_URL } from '@/data/site';
 import { FeedbackDialog } from '@/features/feedback/components/feedback-dialog';
 import { toolsBySlug } from '@/lib/tool-slug';
 
@@ -15,7 +15,7 @@ export function Footer() {
     const columns = [
         { title: 'Popular tools', links: POPULAR.map((tool) => ({ label: tool.title, href: tool.href })) },
         { title: 'Categories', links: CATEGORIES.map((category) => ({ label: category.name, href: `/tools#${category.id}` })) },
-        { title: 'Xenkio', links: [{ label: 'All tools', href: '/tools' }, { label: 'How it works', href: '/how-it-works' }, { label: 'Self-host it', href: `${REPO_URL}#self-host-it` }] },
+        { title: 'Xenkio', links: [{ label: 'All tools', href: '/tools' }, { label: 'How it works', href: '/how-it-works' }, { label: 'Self-host it', href: `${REPO_URL}#self-host-it` }, { label: 'Support Xenkio', href: SPONSOR_URL }] },
     ];
 
     return (

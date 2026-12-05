@@ -175,6 +175,19 @@ export const TOOLS: ToolData[] = [
         featured: true,
         categoryId: 'documents',
     },
+
+    {
+        id: '163',
+        title: 'Normalize PDF Size',
+        description:
+            'Standardize all PDF pages to a uniform size (e.g., A4). Perfect for scanned documents with uneven page dimensions.',
+        icon: 'ArrowsOut',
+        href: '/tools/normalize-pdf',
+        slug: 'normalize-pdf',
+        isNew: true,
+        categoryId: 'documents',
+    },
+
     {
         id: '7',
         title: 'ZIP Extractor',
@@ -1447,6 +1460,7 @@ export const SEARCH_SUGGESTIONS = [
     { type: 'tool' as const, name: 'Teleprompter', category: 'Text Utilities' },
     { type: 'tool' as const, name: 'Running Text', category: 'Media & Images' },
     { type: 'tool' as const, name: 'Compare PDF', category: 'Documents' },
+    { type: 'tool' as const, name: 'Normalize PDF', category: 'Documents' },
     { type: 'tool' as const, name: 'Screen Ruler', category: 'Design Tools' },
     { type: 'tool' as const, name: 'Aspect Ratio Calculator', category: 'Calculators' },
     { type: 'tool' as const, name: 'IPv4 Subnet Calculator', category: 'Web & SEO' },

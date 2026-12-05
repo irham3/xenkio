@@ -72,7 +72,7 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     aria-pressed={config.maintainAspectRatio}
                 >
                     {config.maintainAspectRatio ? (
-                        <Lock className="w-3 h-3 mr-1 text-primary-500" weight="duotone" />
+                        <Lock className="w-3 h-3 mr-1 text-primary-700" weight="duotone" />
                     ) : (
                         <LockOpen className="w-3 h-3 mr-1 text-gray-500" weight="duotone" />
                     )}

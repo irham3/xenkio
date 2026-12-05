@@ -129,7 +129,7 @@ export function PdfViewer(props: PdfViewerProps) {
     return (
         <div
             data-page-stage
-            className="relative mx-auto bg-white shadow-medium"
+            className="relative mx-auto theme-fixed bg-white shadow-medium"
             style={{
                 width: `${zoom * 100}%`,
                 maxWidth: page.width * 1.5 * zoom,

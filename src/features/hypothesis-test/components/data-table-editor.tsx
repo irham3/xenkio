@@ -160,7 +160,7 @@ export function DataTableEditor({
                                         {allowAddColumns && numCols > minCols && (
                                             <button
                                                 onClick={() => removeColumn(ci)}
-                                                className="p-0.5 rounded hover:bg-error-50 text-gray-400 hover:text-error-500 transition-colors"
+                                                className="p-0.5 rounded hover:bg-error-50 text-gray-400 hover:text-error-600 transition-colors"
                                                 title={`Remove ${col.label}`}
                                                 aria-label={`Remove ${col.label}`}
                                             >
@@ -210,7 +210,7 @@ export function DataTableEditor({
                                     <button
                                         onClick={() => removeRow(ri)}
                                         disabled={numRows <= minRows}
-                                        className="p-1 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-error-50 text-gray-400 hover:text-error-500 transition-opacity disabled:opacity-0"
+                                        className="p-1 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-error-50 text-gray-400 hover:text-error-600 transition-opacity disabled:opacity-0"
                                         title="Remove row"
                                         aria-label={`Remove row ${ri + 1}`}
                                     >

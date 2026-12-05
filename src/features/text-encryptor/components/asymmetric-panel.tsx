@@ -92,8 +92,8 @@ export function AsymmetricPanel() {
                             className={cn(
                                 'px-6 py-2.5 rounded-lg text-sm font-semibold first-letter:uppercase transition-colors cursor-pointer',
                                 asymAction === action
-                                    ? 'bg-ink text-white'
-                                    : 'text-gray-600 hover:text-ink hover:bg-white',
+                                    ? 'bg-solid text-white'
+                                    : 'text-gray-600 hover:text-ink hover:bg-surface',
                             )}
                         >
                             {action === 'generate' ? 'Generate keys' : action}
@@ -115,7 +115,7 @@ export function AsymmetricPanel() {
                                     <Input
                                         value={asymName}
                                         onChange={(e) => setAsymName(e.target.value)}
-                                        className="bg-white border-gray-200"
+                                        className="bg-surface border-gray-200"
                                         placeholder="e.g. Alice Smith"
                                     />
                                 </div>
@@ -124,7 +124,7 @@ export function AsymmetricPanel() {
                                     <Input
                                         value={asymEmail}
                                         onChange={(e) => setAsymEmail(e.target.value)}
-                                        className="bg-white border-gray-200"
+                                        className="bg-surface border-gray-200"
                                         placeholder="e.g. alice@example.com"
                                     />
                                 </div>
@@ -134,7 +134,7 @@ export function AsymmetricPanel() {
                                         value={asymAlgo}
                                         onValueChange={(v) => setAsymAlgo(v === 'RSA' ? 'RSA' : 'ECC')}
                                     >
-                                        <SelectTrigger className="bg-white border-gray-200">
+                                        <SelectTrigger className="bg-surface border-gray-200">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -152,7 +152,7 @@ export function AsymmetricPanel() {
                                         type="password"
                                         value={asymPassphrase}
                                         onChange={(e) => setAsymPassphrase(e.target.value)}
-                                        className="bg-white border-gray-200"
+                                        className="bg-surface border-gray-200"
                                         placeholder="Protect your private key..."
                                     />
                                 </div>
@@ -160,7 +160,7 @@ export function AsymmetricPanel() {
                                 <Button
                                     onClick={handleGenerateKeys}
                                     disabled={isAsymLoading}
-                                    className="w-full h-11 bg-ink hover:bg-primary-900 font-semibold text-white mt-4 cursor-pointer"
+                                    className="w-full h-11 bg-solid hover:bg-solid-hover font-semibold text-white mt-4 cursor-pointer"
                                 >
                                     {isAsymLoading && (
                                         <ArrowsClockwise className="w-4 h-4 animate-spin mr-2" weight="duotone" />
@@ -221,7 +221,7 @@ export function AsymmetricPanel() {
                             <Textarea
                                 value={asymInputText}
                                 onChange={(e) => setAsymInputText(e.target.value)}
-                                className="min-h-[240px] bg-gray-50/50 border-gray-200 focus:bg-white transition-colors rounded-xl p-4 font-mono text-sm"
+                                className="min-h-[240px] bg-gray-50/50 border-gray-200 focus:bg-surface transition-colors rounded-xl p-4 font-mono text-sm"
                                 placeholder={
                                     asymAction === 'encrypt'
                                         ? 'Enter text you want to encrypt...'
@@ -234,16 +234,16 @@ export function AsymmetricPanel() {
                             <div className="space-y-3">
                                 <Label className="flex items-center gap-2 font-semibold text-ink">
                                     {asymAction === 'encrypt' ? (
-                                        <ShieldCheck className="w-4 h-4 text-primary-500" weight="duotone" />
+                                        <ShieldCheck className="w-4 h-4 text-primary-700" weight="duotone" />
                                     ) : (
-                                        <Key className="w-4 h-4 text-primary-500" />
+                                        <Key className="w-4 h-4 text-primary-700" />
                                     )}
                                     {asymAction === 'encrypt' ? "Recipient's public key" : 'Your private key'}
                                 </Label>
                                 <Textarea
                                     value={asymKeyInput}
                                     onChange={(e) => setAsymKeyInput(e.target.value)}
-                                    className="h-[120px] font-mono text-xs bg-white border-gray-200 resize-none rounded-xl"
+                                    className="h-[120px] font-mono text-xs bg-surface border-gray-200 resize-none rounded-xl"
                                     placeholder={
                                         asymAction === 'encrypt'
                                             ? '-----BEGIN PGP PUBLIC KEY BLOCK-----...'
@@ -259,7 +259,7 @@ export function AsymmetricPanel() {
                                         type="password"
                                         value={asymPassphrase}
                                         onChange={(e) => setAsymPassphrase(e.target.value)}
-                                        className="bg-white border-gray-200"
+                                        className="bg-surface border-gray-200"
                                         placeholder="Enter key passphrase if set..."
                                     />
                                 </div>
@@ -268,7 +268,7 @@ export function AsymmetricPanel() {
                             <Button
                                 onClick={handleAsymProcess}
                                 disabled={isAsymLoading}
-                                className="w-full h-11 mt-2 font-semibold bg-ink hover:bg-primary-900 text-white cursor-pointer"
+                                className="w-full h-11 mt-2 font-semibold bg-solid hover:bg-solid-hover text-white cursor-pointer"
                             >
                                 {isAsymLoading ? (
                                     <span className="flex items-center gap-2">

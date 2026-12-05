@@ -176,7 +176,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
         'absolute inset-0 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words border-0 outline-none w-full h-full text-left';
 
     return (
-        <div className={cn('relative w-full h-full bg-white rounded-md overflow-hidden', className)}>
+        <div className={cn('relative w-full h-full bg-surface rounded-md overflow-hidden', className)}>
             {/* Syntax Highlighting Layer (Bottom) */}
             <pre
                 ref={preRef}

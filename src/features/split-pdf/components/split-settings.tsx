@@ -95,13 +95,13 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
             {/* Right: Gear Panel */}
             <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:col-span-1">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Sliders className="w-5 h-5 text-primary" weight="duotone" />
+                    <Sliders className="w-5 h-5 text-brand" weight="duotone" />
                     <h2 className="font-semibold text-ink">Settings</h2>
                 </div>
 
                 <div className="space-y-1 rounded-xl bg-washi-deep p-3">
                     <div className="flex items-center gap-2 text-ink">
-                        <FileText className="w-4 h-4 text-primary" weight="duotone" />
+                        <FileText className="w-4 h-4 text-brand" weight="duotone" />
                         <span className="text-sm font-medium truncate" title={pdf.name}>
                             {pdf.name}
                         </span>

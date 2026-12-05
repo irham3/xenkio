@@ -90,7 +90,7 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
     return (
         <div className="flex flex-col items-center space-y-6">
             {/* Visual Preview Area */}
-            <div className="w-full flex items-center justify-center bg-washi rounded-xl p-4 sm:p-8 min-h-75 overflow-hidden relative">
+            <div className="theme-fixed w-full flex items-center justify-center bg-washi rounded-xl p-4 sm:p-8 min-h-75 overflow-hidden relative">
                 {error && (
                     <div
                         role="alert"

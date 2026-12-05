@@ -87,7 +87,7 @@ export function CssTriangleTool() {
 
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* LEFT PANEL: Controls */}
-                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-6">
                             {/* Direction */}
                             <div className="space-y-2">
@@ -102,7 +102,7 @@ export function CssTriangleTool() {
                                             className={cn(
                                                 'min-h-11 px-2 py-2 text-sm font-medium rounded-xl border transition-colors duration-200 flex flex-col items-center gap-0.5',
                                                 state.direction === value
-                                                    ? 'bg-ink text-white border-ink'
+                                                    ? 'bg-solid text-white border-ink'
                                                     : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                             )}
                                         >
@@ -226,12 +226,12 @@ export function CssTriangleTool() {
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>
                                 </div>
-                                <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
+                                <div className="theme-fixed bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
                                     {declarations.map(([prop, val]) => (
                                         <div key={prop}>
                                             <span className="text-primary-400">{prop}</span>
                                             <span className="text-gray-400">: </span>
-                                            <span className="text-success-500">{val}</span>
+                                            <span className="text-success-600">{val}</span>
                                             <span className="text-gray-400">;</span>
                                         </div>
                                     ))}
@@ -250,7 +250,7 @@ export function CssTriangleTool() {
                                                 'group relative aspect-square rounded-lg border overflow-hidden flex items-center justify-center transition-colors hover:ring-2 hover:ring-primary hover:ring-offset-1',
                                                 state.direction === value
                                                     ? 'border-primary bg-primary-50'
-                                                    : 'border-gray-200 bg-white',
+                                                    : 'border-gray-200 bg-surface',
                                             )}
                                             title={label}
                                         >
@@ -266,7 +266,7 @@ export function CssTriangleTool() {
                                                 <span
                                                     className={cn(
                                                         'text-xs font-medium truncate block text-center',
-                                                        state.direction === value ? 'text-primary' : 'text-gray-600',
+                                                        state.direction === value ? 'text-brand' : 'text-gray-600',
                                                     )}
                                                 >
                                                     {label}

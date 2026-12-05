@@ -102,7 +102,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                 isDragging && 'opacity-50 z-50',
                 event.status === 'ongoing' && 'bg-success-50 border-success-500 shadow-sm',
                 event.status === 'completed' && 'bg-gray-50 border-gray-100 opacity-60',
-                event.status === 'upcoming' && 'bg-white border-gray-150 hover:border-gray-200',
+                event.status === 'upcoming' && 'bg-surface border-gray-150 hover:border-gray-200',
             )}
         >
             {/* Drag Handle */}
@@ -188,7 +188,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                     />
                     <button
                         type="submit"
-                        className="px-2 py-1 text-xs bg-ink text-white rounded-full hover:bg-primary-900"
+                        className="px-2 py-1 text-xs bg-solid text-white rounded-full hover:bg-solid-hover"
                     >
                         Save
                     </button>
@@ -257,7 +257,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                 {isRunning && event.status === 'upcoming' && (
                     <button
                         onClick={() => onJumpTo(index)}
-                        className="p-1 text-gray-300 hover:text-primary rounded transition-colors"
+                        className="p-1 text-gray-300 hover:text-brand rounded transition-colors"
                         title="Jump to this session"
                         aria-label={`Jump to ${event.title}`}
                     >
@@ -266,7 +266,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                 )}
                 <button
                     onClick={() => onRemove(event.id)}
-                    className="p-1 text-gray-300 hover:text-error-500 rounded transition-colors"
+                    className="p-1 text-gray-300 hover:text-error-600 rounded transition-colors"
                     title="Remove"
                     aria-label={`Remove ${event.title}`}
                 >
@@ -390,7 +390,7 @@ export function EventList({
                         </button>
                         <button
                             type="submit"
-                            className="px-4 py-1.5 text-xs bg-ink text-white rounded-full hover:bg-primary-900 font-medium"
+                            className="px-4 py-1.5 text-xs bg-solid text-white rounded-full hover:bg-solid-hover font-medium"
                         >
                             Add session
                         </button>

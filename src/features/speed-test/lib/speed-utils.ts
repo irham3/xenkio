@@ -250,7 +250,7 @@ export function getSpeedRating(mbps: number | null): {
     if (mbps === null) return { label: '—', color: 'text-gray-600', bgColor: 'bg-gray-100' };
     if (mbps >= 500) return { label: 'Excellent', color: 'text-success-600', bgColor: 'bg-success-50' };
     if (mbps >= 100) return { label: 'Very good', color: 'text-success-600', bgColor: 'bg-success-50' };
-    if (mbps >= 25) return { label: 'Good', color: 'text-primary', bgColor: 'bg-primary-50' };
+    if (mbps >= 25) return { label: 'Good', color: 'text-brand', bgColor: 'bg-primary-50' };
     if (mbps >= 10) return { label: 'Fair', color: 'text-accent-600', bgColor: 'bg-accent-50' };
     return { label: 'Slow', color: 'text-error-600', bgColor: 'bg-error-50' };
 }

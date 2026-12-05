@@ -117,7 +117,7 @@ export function YamlValidatorTool() {
                         onClick={() => setMode(tab.id)}
                         className={cn(
                             'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                            state.mode === tab.id ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                            state.mode === tab.id ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                         )}
                     >
                         {tab.icon}
@@ -196,7 +196,7 @@ export function YamlValidatorTool() {
                     </div>
 
                     {/* Output Panel */}
-                    <div className="flex flex-col h-[480px] bg-ink">
+                    <div className="flex flex-col h-[480px] theme-fixed bg-ink">
                         <div className="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
                             <div className="flex items-center gap-2">
                                 <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary pointer-events-none" />
@@ -247,7 +247,7 @@ export function YamlValidatorTool() {
                             value={result?.output ?? ''}
                             readOnly
                             placeholder="Result will appear here..."
-                            className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-success-500 bg-transparent placeholder-gray-600 selection:bg-primary-900 selection:text-white"
+                            className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-success-600 bg-transparent placeholder-gray-600 selection:bg-solid-hover selection:text-white"
                             spellCheck={false}
                         />
                     </div>

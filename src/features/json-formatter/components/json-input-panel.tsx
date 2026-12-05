@@ -48,7 +48,7 @@ export function JsonInputPanel({
         'w-full min-h-[350px] p-4 text-[13px] font-mono leading-relaxed bg-transparent border-0 outline-none resize-none whitespace-pre-wrap break-all';
 
     return (
-        <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+        <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
             <div className="space-y-5">
                 <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
@@ -64,7 +64,7 @@ export function JsonInputPanel({
                     </div>
                     <div
                         className={cn(
-                            'relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition',
+                            'relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-surface transition',
                             validationError
                                 ? 'border-red-200 focus-within:border-error-500 focus-within:ring-error-500/10'
                                 : 'border-gray-200',
@@ -109,7 +109,7 @@ export function JsonInputPanel({
                                 exit={{ opacity: 0, y: -10 }}
                                 className="flex items-start gap-2.5 p-3 bg-error-50 rounded-xl border border-red-100"
                             >
-                                <WarningCircle className="w-4 h-4 text-error-500 shrink-0 mt-0.5" weight="duotone" />
+                                <WarningCircle className="w-4 h-4 text-error-600 shrink-0 mt-0.5" weight="duotone" />
                                 <p className="text-xs text-error-600 leading-normal font-medium">{validationError}</p>
                             </motion.div>
                         )}
@@ -127,7 +127,7 @@ export function JsonInputPanel({
                                         const type = INDENT_TYPES.find((t) => t.id === e.target.value);
                                         if (type) updateOption('indentType', type.id);
                                     }}
-                                    className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
+                                    className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                 >
                                     {INDENT_TYPES.map((type) => (
                                         <option key={type.id} value={type.id}>
@@ -150,7 +150,7 @@ export function JsonInputPanel({
                                         const size = INDENT_SIZES.find((s) => String(s.id) === e.target.value);
                                         if (size) updateOption('indentSize', size.id);
                                     }}
-                                    className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
+                                    className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                 >
                                     {INDENT_SIZES.map((size) => (
                                         <option key={size.id} value={size.id}>
@@ -183,12 +183,12 @@ export function JsonInputPanel({
                         onClick={() => updateOption('sortKeys', !options.sortKeys)}
                         className={cn(
                             'relative inline-flex h-6 w-11 shrink-0 items-center after:absolute after:-inset-y-2.5 after:inset-x-0 rounded-full transition-colors cursor-pointer',
-                            options.sortKeys ? 'bg-primary-600' : 'bg-gray-300',
+                            options.sortKeys ? 'bg-solid' : 'bg-gray-300',
                         )}
                     >
                         <span
                             className={cn(
-                                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-sm',
+                                'inline-block h-4 w-4 transform rounded-full bg-surface transition-transform shadow-sm',
                                 options.sortKeys ? 'translate-x-6' : 'translate-x-1',
                             )}
                         />
@@ -201,7 +201,7 @@ export function JsonInputPanel({
                         <Button
                             onClick={activeTab === 'format' ? onFormat : onMinify}
                             disabled={!options.json.trim()}
-                            className="flex-1 h-12 bg-ink hover:bg-primary-900 text-white font-semibold cursor-pointer"
+                            className="flex-1 h-12 bg-solid hover:bg-solid-hover text-white font-semibold cursor-pointer"
                         >
                             {activeTab === 'format' ? 'Apply formatting' : 'Apply minification'}
                         </Button>

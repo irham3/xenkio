@@ -112,7 +112,7 @@ export function VideoDownloader() {
                         <pre
                             tabIndex={0}
                             aria-label="Download command"
-                            className="overflow-x-auto rounded-xl bg-ink p-4 font-mono text-xs leading-relaxed text-white"
+                            className="overflow-x-auto rounded-xl bg-solid p-4 font-mono text-xs leading-relaxed text-white"
                         >
                             <code>{command}</code>
                         </pre>

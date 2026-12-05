@@ -82,7 +82,7 @@ export default function UrlEncoderClient() {
                         onClick={() => setModeAndProcess(m.id)}
                         className={cn(
                             'flex-1 flex items-center justify-center gap-2 min-h-11 px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 cursor-pointer',
-                            mode === m.id ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
+                            mode === m.id ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
                         )}
                     >
                         {m.id === 'encode' ? (
@@ -97,7 +97,7 @@ export default function UrlEncoderClient() {
 
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-4">
                             <div className="flex items-baseline justify-between">
                                 <Label htmlFor="input-text" className="text-sm font-semibold text-ink">
@@ -178,13 +178,13 @@ export default function UrlEncoderClient() {
                                             error
                                                 ? 'bg-error-50 border-error-500/40 text-error-600'
                                                 : output
-                                                  ? 'bg-white border-gray-200 text-gray-700 font-mono'
-                                                  : 'bg-white/50 border-dashed border-gray-200 text-gray-600 is-empty',
+                                                  ? 'bg-surface border-gray-200 text-gray-700 font-mono'
+                                                  : 'bg-surface/50 border-dashed border-gray-200 text-gray-600 is-empty',
                                         )}
                                     >
                                         {error ? (
                                             <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
-                                                <WarningCircle className="w-10 h-10 text-error-500" weight="duotone" />
+                                                <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
                                                 <p className="font-semibold text-sm">Decoding error</p>
                                                 <p className="text-xs text-center max-w-62.5">{error}</p>
                                             </div>

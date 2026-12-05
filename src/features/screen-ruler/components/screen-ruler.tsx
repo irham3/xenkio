@@ -144,7 +144,7 @@ export function ScreenRuler() {
                             </div>
                             <div
                                 ref={stageRef}
-                                className="relative bg-white overflow-hidden touch-none"
+                                className="relative bg-surface overflow-hidden touch-none"
                                 style={{
                                     width: displayWidth,
                                     height: displayHeight,
@@ -184,7 +184,7 @@ export function ScreenRuler() {
                 </div>
 
                 <aside className="space-y-4">
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-4">
+                    <div className="rounded-xl border border-gray-200 bg-surface p-4 space-y-4">
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <h2 className="font-semibold text-ink">Workspace</h2>
@@ -258,9 +258,9 @@ export function ScreenRuler() {
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-4">
+                    <div className="rounded-xl border border-gray-200 bg-surface p-4 space-y-4">
                         <div className="flex items-center gap-2">
-                            <CrosshairSimple className="w-5 h-5 text-primary" weight="duotone" />
+                            <CrosshairSimple className="w-5 h-5 text-brand" weight="duotone" />
                             <h2 className="font-semibold text-ink">Calibration</h2>
                         </div>
 

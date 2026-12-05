@@ -16,7 +16,7 @@ export function KpiCard({
 }): React.ReactElement {
     return (
         <div
-            className="bg-white border border-gray-100 rounded-xl p-4 flex items-start gap-3 shadow-soft hover:shadow-soft transition-shadow animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both"
+            className="bg-surface border border-gray-100 rounded-xl p-4 flex items-start gap-3 shadow-soft hover:shadow-soft transition-shadow animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both"
             style={{ animationDelay: `${index * 75}ms` }}
         >
             <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gray-500" />

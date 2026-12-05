@@ -55,7 +55,7 @@ export function SitemapGenerator() {
                             onClick={() => applyPreset(preset.paths)}
                             className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors cursor-pointer text-left group"
                         >
-                            <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
+                            <span className="text-sm font-semibold text-ink block group-hover:text-brand transition-colors">
                                 {preset.label}
                             </span>
                             <span className="text-xs text-gray-600 mt-1 block leading-snug">{preset.description}</span>
@@ -68,7 +68,7 @@ export function SitemapGenerator() {
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
                         <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <Globe className="h-5 w-5 text-primary" weight="duotone" />
+                            <Globe className="h-5 w-5 text-brand" weight="duotone" />
                             Website settings
                         </h3>
 
@@ -94,7 +94,7 @@ export function SitemapGenerator() {
                                 <Button
                                     onClick={importPaths}
                                     variant="outline"
-                                    className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
+                                    className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-brand hover:border-primary-200 cursor-pointer"
                                 >
                                     Import
                                 </Button>
@@ -115,13 +115,13 @@ export function SitemapGenerator() {
                     <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <TreeStructure className="h-5 w-5 text-primary" weight="duotone" />
+                                <TreeStructure className="h-5 w-5 text-brand" weight="duotone" />
                                 URL entries
                             </h3>
                             <Button
                                 onClick={addUrl}
                                 variant="outline"
-                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
+                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-brand hover:border-primary-200 cursor-pointer"
                             >
                                 <Plus className="h-4 w-4 mr-1" weight="duotone" />
                                 Add URL
@@ -132,7 +132,7 @@ export function SitemapGenerator() {
                             {config.urls.slice(0, visibleCount).map((entry, index) => (
                                 <div key={entry.id} className="border border-gray-200 rounded-xl p-4 space-y-3">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-xs font-semibold text-primary bg-primary-50 px-2 py-1 rounded-lg">
+                                        <span className="text-xs font-semibold text-brand bg-primary-50 px-2 py-1 rounded-lg">
                                             URL {index + 1}
                                         </span>
                                         {config.urls.length > 1 && (
@@ -268,7 +268,7 @@ export function SitemapGenerator() {
                         <div
                             role="region"
                             aria-label="Sitemap XML preview"
-                            className="bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]"
+                            className="theme-fixed bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]"
                         >
                             <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap wrap-anywhere leading-relaxed select-all">
                                 {output.slice(0, PREVIEW_CHAR_LIMIT)}
@@ -300,7 +300,7 @@ export function SitemapGenerator() {
                             disabled={urlCount === 0}
                             className={cn(
                                 'w-full mt-4 h-12 rounded-xl font-semibold text-base cursor-pointer',
-                                'bg-ink hover:bg-primary-900 text-white transition-colors',
+                                'bg-solid hover:bg-solid-hover text-white transition-colors',
                             )}
                         >
                             <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />

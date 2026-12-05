@@ -36,6 +36,16 @@ that sit below the tool, starting at `h2`.
 - Colours that are the tool's content (palettes, gradients, previews, charts) stay as they are.
 - Dark surfaces only for code or preview canvases: `bg-ink`.
 
+### Light and dark theme
+
+The theme is a `dark` class on `<html>` (saved in `localStorage`, set before first paint). Gray, ink, tint and status tokens are remapped in `html.dark` in globals.css, so the classes above work in both themes.
+
+- Page and card fills: `bg-surface`, never `bg-white`. Keep `bg-white` only for a translucent overlay on a dark scrim.
+- Solid buttons and badges that carry white text: `bg-solid` and `hover:bg-solid-hover`, not `bg-ink` or `bg-primary-900`. Red and green fills with white text: `bg-danger`, `bg-affirm`.
+- Brand-coloured text: `text-brand`, not `text-primary`.
+- Anything that must look the same in both themes (code panels, terminals, PDF pages, invoices, QR codes, swatches, tinted cards) gets `theme-fixed` on the element that sets the fixed background.
+- Check both themes after a change: text on its background stays at 4.5:1 or better.
+
 ## Never
 
 Decorative gradients, gradient text, glass or backdrop blur, glow or coloured shadows, blurred blobs,

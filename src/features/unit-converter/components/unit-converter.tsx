@@ -165,7 +165,7 @@ export function UnitConverter() {
                                                 onKeyDown={(e) => {
                                                     if (e.key === 'Enter') addToHistory();
                                                 }}
-                                                className="h-14 text-xl font-semibold bg-gray-50 focus:bg-white border-gray-200 pr-20"
+                                                className="h-14 text-xl font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-20"
                                             />
                                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                                                 {getUnitSymbol(fromUnit)}
@@ -314,8 +314,7 @@ export function UnitConverter() {
                                                     }}
                                                     className={cn(
                                                         'gap-2',
-                                                        copiedField === 'result' &&
-                                                            'bg-success-600 hover:bg-success-700',
+                                                        copiedField === 'result' && 'bg-affirm hover:bg-affirm',
                                                     )}
                                                     variant="outline"
                                                 >
@@ -336,7 +335,7 @@ export function UnitConverter() {
 
                                         {/* Conversion Details */}
                                         <div className="grid gap-3">
-                                            <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                            <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                 <div className="flex items-center justify-between mb-1">
                                                     <span className="text-[11px] text-gray-600 font-semibold">
                                                         Original
@@ -353,7 +352,7 @@ export function UnitConverter() {
                                                 </p>
                                             </div>
 
-                                            <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                            <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                 <div className="flex items-center justify-between mb-1">
                                                     <span className="text-[11px] text-gray-600 font-semibold">
                                                         Converted
@@ -370,7 +369,7 @@ export function UnitConverter() {
                                                 </p>
                                             </div>
 
-                                            <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                            <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                 <div className="flex items-center justify-between mb-1">
                                                     <span className="text-[11px] text-gray-600 font-semibold">
                                                         Full precision
@@ -460,7 +459,7 @@ export function UnitConverter() {
                                             className="w-full flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors text-left"
                                         >
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-xs font-medium text-gray-600 border border-gray-200">
+                                                <div className="w-8 h-8 bg-surface rounded-lg flex items-center justify-center text-xs font-medium text-gray-600 border border-gray-200">
                                                     {item.category.slice(0, 2).toUpperCase()}
                                                 </div>
                                                 <div>

@@ -53,7 +53,7 @@ export function ContextMenu({
             <div
                 ref={ref}
                 role="menu"
-                className="fixed min-w-52 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-medium"
+                className="fixed min-w-52 rounded-2xl border border-gray-200 bg-surface p-1.5 shadow-medium"
                 style={at}
                 onPointerDown={(e) => e.stopPropagation()}
                 onKeyDown={move}

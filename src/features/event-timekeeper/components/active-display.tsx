@@ -25,9 +25,9 @@ interface ActiveDisplayProps {
 }
 
 function getTimerColor(remainingSeconds: number, warningMin: number, criticalMin: number): string {
-    if (remainingSeconds <= 0) return 'text-error-500';
-    if (remainingSeconds <= criticalMin * 60) return 'text-error-500';
-    if (remainingSeconds <= warningMin * 60) return 'text-amber-500';
+    if (remainingSeconds <= 0) return 'text-error-600';
+    if (remainingSeconds <= criticalMin * 60) return 'text-error-600';
+    if (remainingSeconds <= warningMin * 60) return 'text-amber-700';
     return 'text-success-600';
 }
 
@@ -35,7 +35,7 @@ function getTimerBg(remainingSeconds: number, warningMin: number, criticalMin: n
     if (remainingSeconds <= 0) return 'bg-error-50 border-red-200';
     if (remainingSeconds <= criticalMin * 60) return 'bg-error-50 border-red-200';
     if (remainingSeconds <= warningMin * 60) return 'bg-amber-50 border-amber-200';
-    return 'bg-white border-gray-200';
+    return 'bg-surface border-gray-200';
 }
 
 function useWallClock(): string {
@@ -89,7 +89,7 @@ export function ActiveDisplay({
                 'rounded-2xl border p-6 md:p-8 shadow-sm transition-colors duration-500 relative',
                 activeEvent
                     ? getTimerBg(remainingSeconds, warningThreshold, criticalThreshold)
-                    : 'bg-white border-gray-200',
+                    : 'bg-surface border-gray-200',
             )}
         >
             {/* Wall Clock — always visible top-right */}
@@ -151,7 +151,7 @@ export function ActiveDisplay({
                         </p>
                         <div
                             role="timer"
-                            className="text-6xl md:text-8xl font-mono font-semibold text-error-500 tracking-tight motion-safe:animate-pulse"
+                            className="text-6xl md:text-8xl font-mono font-semibold text-error-600 tracking-tight motion-safe:animate-pulse"
                         >
                             +{formatClock(overtimeSeconds)}
                         </div>
@@ -163,7 +163,7 @@ export function ActiveDisplay({
                             'text-6xl md:text-8xl font-mono font-semibold tracking-tight transition-colors duration-500',
                             activeEvent
                                 ? getTimerColor(remainingSeconds, warningThreshold, criticalThreshold)
-                                : 'text-gray-300',
+                                : 'text-gray-500',
                             isPaused && 'opacity-60',
                         )}
                     >
@@ -203,7 +203,7 @@ export function ActiveDisplay({
                 {!isRunning ? (
                     <button
                         onClick={onStart}
-                        className="flex items-center gap-2 px-10 py-4 rounded-full bg-ink hover:bg-primary-900 font-semibold text-white text-lg transition-colors"
+                        className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
                     >
                         <Play className="w-6 h-6 fill-current" weight="duotone" />
                         {isFinished ? 'Restart' : 'Start'}
@@ -222,7 +222,7 @@ export function ActiveDisplay({
                         {isPaused ? (
                             <button
                                 onClick={onResume}
-                                className="flex items-center gap-2 px-10 py-4 rounded-full bg-ink hover:bg-primary-900 font-semibold text-white text-lg transition-colors"
+                                className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
                             >
                                 <Play className="w-6 h-6 fill-current" weight="duotone" />
                                 Resume
@@ -230,7 +230,7 @@ export function ActiveDisplay({
                         ) : (
                             <button
                                 onClick={onPause}
-                                className="flex items-center gap-2 px-10 py-4 rounded-full bg-ink hover:bg-primary-900 font-semibold text-white text-lg transition-colors"
+                                className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
                             >
                                 <Pause className="w-6 h-6 fill-current" weight="duotone" />
                                 Pause
@@ -248,7 +248,7 @@ export function ActiveDisplay({
 
                         <button
                             onClick={onStop}
-                            className="flex items-center justify-center w-14 h-14 rounded-full border-2 border-gray-200 text-gray-400 hover:text-error-500 hover:border-red-200 transition-colors"
+                            className="flex items-center justify-center w-14 h-14 rounded-full border-2 border-gray-200 text-gray-400 hover:text-error-600 hover:border-red-200 transition-colors"
                             title="Stop all"
                             aria-label="Stop and reset the schedule"
                         >

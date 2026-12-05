@@ -84,8 +84,8 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                             className={cn(
                                 'min-h-11 whitespace-nowrap px-3 text-xs font-medium rounded-full border transition-colors',
                                 statusFilter === s
-                                    ? 'bg-ink text-white border-ink'
-                                    : 'bg-white text-gray-600 border-gray-300 hover:bg-washi-deep',
+                                    ? 'bg-solid text-white border-ink'
+                                    : 'bg-surface text-gray-600 border-gray-300 hover:bg-washi-deep',
                             )}
                         >
                             {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -105,7 +105,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     'w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-left transition duration-200 border relative',
                                     row.originalIndex === currentIndex
                                         ? 'bg-primary-50 border-primary-200 shadow-sm ring-1 ring-primary-100'
-                                        : 'bg-white/50 border-transparent hover:border-gray-200 hover:bg-white',
+                                        : 'bg-surface/50 border-transparent hover:border-gray-200 hover:bg-surface',
                                     row.status === 'valid' &&
                                         row.originalIndex !== currentIndex &&
                                         'bg-success-50/20 border-success-100/50',
@@ -119,7 +119,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-500 rounded-r-full" />
                                 )}
 
-                                <span className="flex items-center justify-center w-6 h-6 rounded-full group-hover:bg-white/80 transition shrink-0">
+                                <span className="flex items-center justify-center w-6 h-6 rounded-full group-hover:bg-surface/80 transition shrink-0">
                                     <StatusDot status={row.status} />
                                     <span className="sr-only">{row.status}</span>
                                 </span>
@@ -139,7 +139,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 {/* Time indicator subtle dot */}
                                 {(row.timeSpentMs || 0) > 15000 && (
                                     <span title="Took a long time" className="flex items-center shrink-0">
-                                        <Clock className="w-3 h-3 text-error-500/50" weight="duotone" />
+                                        <Clock className="w-3 h-3 text-error-600/50" weight="duotone" />
                                     </span>
                                 )}
 
@@ -154,7 +154,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                             </button>
 
                             {/* Hover Quick Actions */}
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto flex items-center gap-1 bg-white/90 px-1 py-1 rounded-xl shadow-sm border border-gray-100 transition">
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto flex items-center gap-1 bg-surface/90 px-1 py-1 rounded-xl shadow-sm border border-gray-100 transition">
                                 <button
                                     onClick={() => onSetRowStatus(row.id, 'valid')}
                                     className="flex h-9 w-9 items-center justify-center rounded-full text-success-700 hover:bg-success-50"

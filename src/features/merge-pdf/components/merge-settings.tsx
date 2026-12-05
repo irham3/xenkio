@@ -37,7 +37,7 @@ export function MergeSettings({
     return (
         <div className="panel space-y-5 p-5 lg:sticky lg:top-24">
             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-primary" weight="duotone" />
+                <Sliders className="w-5 h-5 text-brand" weight="duotone" />
                 <h2 className="font-semibold text-ink">Settings</h2>
             </div>
 

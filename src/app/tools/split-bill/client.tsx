@@ -31,7 +31,7 @@ export default function SplitBillClient() {
                         type="button"
                         aria-pressed={mode === 'advanced'}
                         onClick={() => setMode('advanced')}
-                        className={`px-6 py-2.5 text-sm font-semibold transition-colors ${mode === 'advanced' ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'}`}
+                        className={`px-6 py-2.5 text-sm font-semibold transition-colors ${mode === 'advanced' ? 'bg-solid text-white' : 'text-gray-600 hover:text-ink'}`}
                     >
                         Advanced split
                     </button>
@@ -39,7 +39,7 @@ export default function SplitBillClient() {
                         type="button"
                         aria-pressed={mode === 'simple'}
                         onClick={() => setMode('simple')}
-                        className={`px-6 py-2.5 text-sm font-semibold transition-colors ${mode === 'simple' ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'}`}
+                        className={`px-6 py-2.5 text-sm font-semibold transition-colors ${mode === 'simple' ? 'bg-solid text-white' : 'text-gray-600 hover:text-ink'}`}
                     >
                         Simple split
                     </button>

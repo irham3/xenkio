@@ -9,7 +9,7 @@ const EXPANDED_LEVELS = 2;
 
 export function JsonGraphView({ data }: { data: JsonNode }) {
     return (
-        <div className="w-full h-full overflow-auto p-4 bg-white font-mono text-sm">
+        <div className="w-full h-full overflow-auto p-4 bg-surface font-mono text-sm">
             <TreeNode name="root" node={data} level={0} />
         </div>
     );
@@ -28,10 +28,10 @@ function getChildren(node: JsonNode): { name: string; node: JsonNode }[] {
 }
 
 function TreeIcon({ node }: { node: JsonNode }) {
-    if (node.kind === 'array') return <ListBullets className="w-3 h-3 text-primary-500" />;
-    if (node.kind === 'object') return <BracketsCurly className="w-3 h-3 text-primary-500" weight="duotone" />;
+    if (node.kind === 'array') return <ListBullets className="w-3 h-3 text-primary-700" />;
+    if (node.kind === 'object') return <BracketsCurly className="w-3 h-3 text-primary-700" weight="duotone" />;
     if (node.kind === 'string') return <TextT className="w-3 h-3 text-green-500" weight="duotone" />;
-    if (node.kind === 'number') return <Hash className="w-3 h-3 text-orange-500" />;
+    if (node.kind === 'number') return <Hash className="w-3 h-3 text-orange-600" />;
     return <Cube className="w-3 h-3 text-gray-500" />;
 }
 
@@ -84,7 +84,7 @@ function TreeNode({ name, node, level }: TreeNodeProps) {
                         {node.raw}
                     </span>
                 ) : (
-                    <span className="text-xs text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 group-hover:bg-white group-hover:border-gray-200 transition-colors">
+                    <span className="text-xs text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 group-hover:bg-surface group-hover:border-gray-200 transition-colors">
                         {node.kind === 'array' ? `Array(${childCount})` : 'Object'}
                     </span>
                 )}

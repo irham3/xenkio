@@ -29,7 +29,7 @@ export function DescStats({ stats, labels }: { stats: DescriptiveStats[]; labels
                 </thead>
                 <tbody>
                     {stats.map((s, i) => (
-                        <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
+                        <tr key={i} className={i % 2 === 0 ? 'bg-surface' : 'bg-gray-50/50'}>
                             <td className="px-3 py-2 font-medium text-gray-700 border border-gray-200">{labels[i]}</td>
                             <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{s.n}</td>
                             <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.mean)}</td>

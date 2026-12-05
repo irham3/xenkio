@@ -82,7 +82,7 @@ export function WordCounterTool() {
             <div className="grid items-start gap-6 lg:grid-cols-2">
                 <div className="panel space-y-4 p-4 sm:p-5">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                        <Clock className="h-4 w-4 text-primary" weight="duotone" />
+                        <Clock className="h-4 w-4 text-brand" weight="duotone" />
                         Time estimates
                     </h2>
                     <dl className="divide-y divide-gray-200 text-sm">
@@ -100,7 +100,7 @@ export function WordCounterTool() {
 
                 <div className="panel space-y-4 p-4 sm:p-5">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                        <ChartBar className="h-4 w-4 text-primary" weight="duotone" />
+                        <ChartBar className="h-4 w-4 text-brand" weight="duotone" />
                         Top keywords
                     </h2>
                     {topWords.length === 0 ? (
@@ -131,7 +131,7 @@ export function WordCounterTool() {
 
 function Stat({ label, value }: { label: string; value: number }) {
     return (
-        <div className="flex flex-col-reverse gap-0.5 bg-white px-4 py-3">
+        <div className="flex flex-col-reverse gap-0.5 bg-surface px-4 py-3">
             <dt className="text-xs text-gray-600">{label}</dt>
             <dd className="text-2xl font-semibold tabular-nums text-ink">{value.toLocaleString()}</dd>
         </div>

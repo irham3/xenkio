@@ -42,7 +42,7 @@ export function WordProcess({
             <div className="flex flex-col items-center text-center space-y-6">
                 {/* File Info */}
                 <div className="flex w-full items-center gap-3 border-b border-gray-200 pb-4">
-                    <FileText className="size-8 shrink-0 text-primary" weight="duotone" />
+                    <FileText className="size-8 shrink-0 text-brand" weight="duotone" />
                     <div className="flex-1 text-left min-w-0">
                         <h2 className="truncate font-semibold text-ink">{file.name}</h2>
                         <p className="font-mono text-sm text-gray-600">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
@@ -89,7 +89,7 @@ export function WordProcess({
                     <div className="w-full space-y-4" role="status">
                         <div className="space-y-2">
                             <div className="flex justify-between text-sm font-medium">
-                                <span className="text-primary">Converting...</span>
+                                <span className="text-brand">Converting...</span>
                                 <span className="text-gray-600">{progress}%</span>
                             </div>
                             <Progress value={progress} className="h-2" aria-label="Conversion progress" />

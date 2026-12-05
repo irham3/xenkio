@@ -32,7 +32,7 @@ export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: Im
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     key="modal-overlay"
-                    className="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-ink/80"
+                    className="fixed inset-0 z-9999 flex items-center justify-center p-4 theme-fixed bg-ink/80"
                     onClick={onClose}
                 >
                     <motion.div
@@ -58,7 +58,7 @@ export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: Im
                                     {onDownload && (
                                         <Button
                                             size="icon"
-                                            className="bg-ink/80 hover:bg-ink text-white rounded-full w-10 h-10"
+                                            className="bg-solid/80 hover:bg-solid text-white rounded-full w-10 h-10"
                                             onClick={onDownload}
                                             title="Download"
                                         >
@@ -67,7 +67,7 @@ export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: Im
                                     )}
                                     <Button
                                         size="icon"
-                                        className="bg-ink/80 hover:bg-ink text-white rounded-full w-10 h-10"
+                                        className="bg-solid/80 hover:bg-solid text-white rounded-full w-10 h-10"
                                         onClick={onClose}
                                         title="Close"
                                     >
@@ -76,7 +76,7 @@ export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: Im
                                 </div>
 
                                 {title && (
-                                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-ink/80 text-white px-4 py-2 rounded-full text-sm font-medium pointer-events-none whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-solid/80 text-white px-4 py-2 rounded-full text-sm font-medium pointer-events-none whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                                         {title}
                                     </div>
                                 )}

@@ -104,7 +104,7 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
 
                 {/* Risk bar */}
                 <div className="mt-2 space-y-1.5">
-                    <div className="h-2.5 w-full bg-white/60 rounded-full overflow-hidden border border-white/80">
+                    <div className="h-2.5 w-full bg-surface/60 rounded-full overflow-hidden border border-white/80">
                         <div
                             className={cn('h-full rounded-full transition-[width] duration-700', risk.barColor)}
                             style={{ width: `${barWidth}%` }}

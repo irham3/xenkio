@@ -39,7 +39,7 @@ export function ElegantGold({
                     </div>
                     <div className="flex items-center justify-center gap-2 mt-2">
                         <div className="h-px w-12" style={{ backgroundColor: c.primary }} />
-                        <p className="text-xs font-mono opacity-50">{invoiceNumber || 'INV-00000'}</p>
+                        <p className="text-xs font-mono opacity-70">{invoiceNumber || 'INV-00000'}</p>
                         <div className="h-px w-12" style={{ backgroundColor: c.primary }} />
                     </div>
                 </div>
@@ -51,18 +51,18 @@ export function ElegantGold({
                             From
                         </p>
                         <p className="font-semibold text-xs">{company.name || 'Your Company'}</p>
-                        {company.address && <p className="text-xs opacity-50">{company.address}</p>}
-                        {company.email && <p className="text-xs opacity-50">{company.email}</p>}
-                        {company.phone && <p className="text-xs opacity-50">{company.phone}</p>}
+                        {company.address && <p className="text-xs opacity-70">{company.address}</p>}
+                        {company.email && <p className="text-xs opacity-70">{company.email}</p>}
+                        {company.phone && <p className="text-xs opacity-70">{company.phone}</p>}
                     </div>
                     <div>
                         <p className="text-xs mb-1.5" style={{ color: c.primary }}>
                             To
                         </p>
                         <p className="font-semibold text-xs">{client.name || 'Client Name'}</p>
-                        {client.address && <p className="text-xs opacity-50">{client.address}</p>}
-                        {client.email && <p className="text-xs opacity-50">{client.email}</p>}
-                        {client.phone && <p className="text-xs opacity-50">{client.phone}</p>}
+                        {client.address && <p className="text-xs opacity-70">{client.address}</p>}
+                        {client.email && <p className="text-xs opacity-70">{client.email}</p>}
+                        {client.phone && <p className="text-xs opacity-70">{client.phone}</p>}
                     </div>
                     <div className="text-right space-y-2">
                         <div>
@@ -114,8 +114,8 @@ export function ElegantGold({
                                     <td className="py-2.5 px-2 text-xs wrap-anywhere">
                                         {item.description || 'Item description'}
                                     </td>
-                                    <td className="py-2.5 px-2 text-xs text-center opacity-60">{item.quantity}</td>
-                                    <td className="py-2.5 px-2 text-xs text-right opacity-60">
+                                    <td className="py-2.5 px-2 text-xs text-center opacity-75">{item.quantity}</td>
+                                    <td className="py-2.5 px-2 text-xs text-right opacity-75">
                                         {formatUnitPrice(item.unitPrice, currency)}
                                     </td>
                                     <td className="py-2.5 px-2 text-xs text-right font-semibold">

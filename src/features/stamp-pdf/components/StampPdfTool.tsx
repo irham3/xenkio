@@ -81,7 +81,7 @@ export function StampPdfTool() {
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center gap-4">
-                    <UploadSimple className="size-10 text-primary" weight="duotone" />
+                    <UploadSimple className="size-10 text-brand" weight="duotone" />
                     <div>
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
@@ -90,7 +90,7 @@ export function StampPdfTool() {
                     </div>
                 </div>
                 {isLoading && (
-                    <div className="mt-4 flex items-center justify-center gap-2 text-primary">
+                    <div className="mt-4 flex items-center justify-center gap-2 text-brand">
                         <CircleNotch className="w-4 h-4 animate-spin" weight="duotone" />
                         <span className="text-sm font-medium">Loading PDF...</span>
                     </div>
@@ -184,7 +184,7 @@ export function StampPdfTool() {
                                             'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl border px-3 text-left text-sm transition-colors',
                                             selectedId === stamp.id
                                                 ? 'border-primary bg-primary-50'
-                                                : 'border-gray-200 bg-white hover:bg-washi-deep',
+                                                : 'border-gray-200 bg-surface hover:bg-washi-deep',
                                         )}
                                         onClick={() => {
                                             changePage(stamp.pageIndex);

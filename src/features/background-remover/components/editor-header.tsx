@@ -86,7 +86,7 @@ export function EditorHeader({
                 </Button>
                 <Button
                     size="sm"
-                    className="h-9 w-24 gap-2 bg-primary hover:bg-primary-700 text-white border-0"
+                    className="h-9 w-24 gap-2 bg-primary hover:bg-solid-hover text-white border-0"
                     onClick={onSave}
                 >
                     <Check weight="duotone" className="w-4 h-4" />

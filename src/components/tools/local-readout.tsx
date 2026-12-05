@@ -15,7 +15,7 @@ export function LocalReadout({ network = false, label }: LocalReadoutProps) {
 
     return (
         <span className="inline-flex items-center gap-2 rounded-md bg-primary-100 px-2.5 py-1 font-mono text-xs text-primary-800">
-            <span aria-hidden="true" className="size-1.5 rounded-xs bg-primary-600" />
+            <span aria-hidden="true" className="size-1.5 rounded-xs bg-solid" />
             {label ?? (
                 <span>
                     Runs on this device<span className="hidden sm:inline"> · 0 B uploaded</span>

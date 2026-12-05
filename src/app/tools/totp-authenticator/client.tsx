@@ -25,7 +25,7 @@ export function TotpAuthenticatorClient() {
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => setShowAddModal(true)}
-                        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-ink text-white rounded-full hover:bg-primary-900 transition-colors cursor-pointer shadow-sm"
+                        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-solid text-white rounded-full hover:bg-solid-hover transition-colors cursor-pointer shadow-sm"
                     >
                         <Plus className="w-4 h-4" />
                         New account
@@ -35,7 +35,7 @@ export function TotpAuthenticatorClient() {
                 <div className="flex items-center gap-2">
                     <button
                         onClick={exportAccounts}
-                        className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                        className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-600 bg-surface border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
                         title="Export accounts as text file"
                     >
                         <DownloadSimple className="w-4 h-4" />
@@ -43,7 +43,7 @@ export function TotpAuthenticatorClient() {
                     </button>
                     <button
                         onClick={() => importRef.current?.click()}
-                        className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                        className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-600 bg-surface border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
                         title="Import accounts from text file"
                     >
                         <UploadSimple className="w-4 h-4" />
@@ -63,7 +63,7 @@ export function TotpAuthenticatorClient() {
                     {accounts.length > 0 && (
                         <button
                             onClick={() => setShowClearConfirm(true)}
-                            className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-error-600 bg-white border border-error-200 rounded-xl hover:bg-error-50 transition-colors cursor-pointer"
+                            className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-error-600 bg-surface border border-error-200 rounded-xl hover:bg-error-50 transition-colors cursor-pointer"
                             title="Clear all accounts"
                         >
                             <Trash className="w-4 h-4" />
@@ -79,7 +79,7 @@ export function TotpAuthenticatorClient() {
                     <EmptyState>No accounts yet</EmptyState>
                     <button
                         onClick={() => setShowAddModal(true)}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-ink text-white rounded-full hover:bg-primary-900 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-solid text-white rounded-full hover:bg-solid-hover transition-colors cursor-pointer"
                     >
                         <Plus className="w-4 h-4" />
                         Add account

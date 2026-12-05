@@ -123,7 +123,7 @@ export function PdfControls({
                         flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors
                         ${
                             isGestureActive
-                                ? 'bg-ink text-white hover:bg-primary-900'
+                                ? 'bg-solid text-white hover:bg-solid-hover'
                                 : 'bg-washi-deep text-gray-700 hover:text-ink'
                         }
                     `}

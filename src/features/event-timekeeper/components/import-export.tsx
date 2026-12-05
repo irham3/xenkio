@@ -96,21 +96,21 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
             />
             <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
             >
                 <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
                 Import file
             </button>
             <button
                 onClick={() => setIsPasteModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
             >
                 <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
                 Paste
             </button>
             <button
                 onClick={handleExport}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
                 title="Export as CSV"
             >
                 <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />

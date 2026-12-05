@@ -26,7 +26,7 @@ export function ScrollTop() {
                     whileHover={{ y: -4 }}
                     whileTap={{ scale: 0.9 }}
                     transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-                    className="fixed bottom-5 right-5 z-40 flex size-14 items-center justify-center rounded-full bg-white text-ink shadow-lift print:hidden"
+                    className="fixed bottom-5 right-5 z-40 flex size-14 items-center justify-center rounded-full bg-surface text-ink shadow-lift print:hidden"
                 >
                     <svg viewBox="0 0 56 56" aria-hidden="true" className="absolute inset-0 -rotate-90">
                         <motion.circle

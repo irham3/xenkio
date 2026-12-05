@@ -188,7 +188,7 @@ export function ConversionPanel({
             <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-1.5">
                 <div className="flex items-center gap-4">
                     <span className="font-semibold text-ink text-sm flex items-center">
-                        <FileText className="w-4 h-4 mr-2 text-primary" />
+                        <FileText className="w-4 h-4 mr-2 text-brand" />
                         {completedFiles} / {totalFiles} converted
                     </span>
                     {!isReady && (
@@ -274,17 +274,17 @@ export function ConversionPanel({
                             className={cn(
                                 'text-left px-3 sm:px-4 py-3 border-b border-gray-200 hover:bg-washi-deep transition-colors flex items-start gap-3 w-full group cursor-pointer',
                                 activeFile?.id === f.id
-                                    ? 'border-l-2 border-l-primary bg-white'
+                                    ? 'border-l-2 border-l-primary bg-surface'
                                     : 'border-l-2 border-l-transparent',
                             )}
                         >
                             <div className="mt-0.5 shrink-0">
                                 {f.status === 'pending' && <Clock className="w-4 h-4 text-gray-500" />}
                                 {f.status === 'converting' && (
-                                    <CircleNotch className="w-4 h-4 text-primary animate-spin" />
+                                    <CircleNotch className="w-4 h-4 text-brand animate-spin" />
                                 )}
-                                {f.status === 'success' && <CheckCircle className="w-4 h-4 text-success-500" />}
-                                {f.status === 'error' && <WarningCircle className="w-4 h-4 text-error-500" />}
+                                {f.status === 'success' && <CheckCircle className="w-4 h-4 text-success-600" />}
+                                {f.status === 'error' && <WarningCircle className="w-4 h-4 text-error-600" />}
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p
@@ -303,7 +303,7 @@ export function ConversionPanel({
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="size-9 text-gray-500 hover:text-error-500 hover:bg-error-50"
+                                    className="size-9 text-gray-500 hover:text-error-600 hover:bg-error-50"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleRemoveFile(f.id);
@@ -319,7 +319,7 @@ export function ConversionPanel({
                 </div>
 
                 {/* Right Area - Active File Content */}
-                <div className="flex-1 flex flex-col bg-white overflow-hidden relative">
+                <div className="flex-1 flex flex-col bg-surface overflow-hidden relative">
                     {activeFile ? (
                         <>
                             {/* Active File Header */}
@@ -331,7 +331,7 @@ export function ConversionPanel({
                                         variant="ghost"
                                         size="icon"
                                         onClick={() => handleRemoveFile(activeFile.id)}
-                                        className="size-11 text-gray-500 hover:text-error-500 hover:bg-error-50"
+                                        className="size-11 text-gray-500 hover:text-error-600 hover:bg-error-50"
                                         title="Remove file"
                                         aria-label="Remove file"
                                     >
@@ -388,7 +388,7 @@ export function ConversionPanel({
 
                                 {activeFile.status === 'converting' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
-                                        <CircleNotch className="w-8 h-8 animate-spin text-primary mb-4" />
+                                        <CircleNotch className="w-8 h-8 animate-spin text-brand mb-4" />
                                         <p>Converting document...</p>
                                     </div>
                                 )}

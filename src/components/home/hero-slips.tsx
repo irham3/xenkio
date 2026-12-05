@@ -83,7 +83,7 @@ export function HeroSlips() {
                                 />
                                 <Link
                                     href={tool.href}
-                                    className="flex flex-col items-start gap-3 bg-white p-4 [clip-path:polygon(0_0,calc(100%-1.5rem)_0,100%_1.5rem,100%_100%,0_100%)] focus-visible:bg-primary-50"
+                                    className="flex flex-col items-start gap-3 bg-surface p-4 [clip-path:polygon(0_0,calc(100%-1.5rem)_0,100%_1.5rem,100%_100%,0_100%)] focus-visible:bg-primary-50"
                                 >
                                     <ToolIcon slug={slip.slug} categoryId={tool.categoryId} size={44} />
                                     <span className="flex flex-col gap-0.5">

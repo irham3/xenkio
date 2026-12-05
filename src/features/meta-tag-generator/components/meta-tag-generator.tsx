@@ -31,7 +31,7 @@ import {
 import { CollapsibleCard, SelectField, TextAreaField, TextField } from './form-fields';
 import { Previews } from './previews';
 
-const ICON_CLASS = 'h-5 w-5 text-primary';
+const ICON_CLASS = 'h-5 w-5 text-brand';
 const toOption = (value: string) => ({ value, label: value });
 
 function CharCounter({ count, status, label }: { count: number; status: LengthStatus; label: string }) {
@@ -85,7 +85,7 @@ export function MetaTagGenerator() {
                             onClick={() => applyPreset(preset.config)}
                             className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors cursor-pointer text-left group"
                         >
-                            <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
+                            <span className="text-sm font-semibold text-ink block group-hover:text-brand transition-colors">
                                 {preset.label}
                             </span>
                             <span className="text-xs text-gray-600 mt-1 block leading-snug">{preset.description}</span>
@@ -323,7 +323,7 @@ export function MetaTagGenerator() {
                             </div>
                         </div>
 
-                        <div className="bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]">
+                        <div className="theme-fixed bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]">
                             <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap wrap-anywhere leading-relaxed select-all">
                                 {output}
                             </pre>
@@ -345,7 +345,7 @@ export function MetaTagGenerator() {
 
                         <Button
                             onClick={downloadFile}
-                            className="w-full mt-4 h-12 rounded-xl font-semibold text-base cursor-pointer bg-ink hover:bg-primary-900 text-white transition-colors"
+                            className="w-full mt-4 h-12 rounded-xl font-semibold text-base cursor-pointer bg-solid hover:bg-solid-hover text-white transition-colors"
                         >
                             <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />
                             Download meta-tags.html

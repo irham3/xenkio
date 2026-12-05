@@ -80,7 +80,7 @@ export function LeaveGuard() {
                 if (!open) stayHere();
             }}
         >
-            <DialogContent className="max-w-md rounded-2xl bg-white">
+            <DialogContent className="max-w-md rounded-2xl bg-surface">
                 <DialogTitle className="text-lg font-semibold text-ink">Still working on it</DialogTitle>
                 <DialogDescription className="text-sm text-gray-600">
                     This tool has not finished yet. If you leave now, the work stops and the progress is lost.

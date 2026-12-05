@@ -159,7 +159,7 @@ export function HttpStatusCheckerTool() {
                             <Button
                                 onClick={handleCheck}
                                 disabled={isLoading || !inputValue.trim()}
-                                className="gap-2 px-6 bg-ink hover:bg-primary-900 text-white shrink-0"
+                                className="gap-2 px-6 bg-solid hover:bg-solid-hover text-white shrink-0"
                             >
                                 {isLoading ? (
                                     <span className="flex items-center gap-2">
@@ -188,7 +188,7 @@ export function HttpStatusCheckerTool() {
                                     className={cn(
                                         'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors',
                                         method === option
-                                            ? 'bg-ink text-white border-ink'
+                                            ? 'bg-solid text-white border-ink'
                                             : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                     )}
                                 >
@@ -208,7 +208,7 @@ export function HttpStatusCheckerTool() {
                                     type="button"
                                     onClick={() => handleQuickExample(url)}
                                     disabled={isLoading}
-                                    className="px-3 py-1.5 text-xs font-mono rounded-lg border border-gray-200 bg-white text-gray-600 hover:border-primary-400 hover:text-primary transition-colors disabled:opacity-50"
+                                    className="px-3 py-1.5 text-xs font-mono rounded-lg border border-gray-200 bg-surface text-gray-600 hover:border-primary-400 hover:text-brand transition-colors disabled:opacity-50"
                                 >
                                     {url}
                                 </button>
@@ -238,7 +238,7 @@ export function HttpStatusCheckerTool() {
             {hasError && !isLoading && (
                 <div role="alert" className="panel border-red-200 p-6 md:p-8">
                     <div className="flex flex-col items-center gap-4 text-center py-4">
-                        <Warning className="w-10 h-10 text-error-500" weight="duotone" />
+                        <Warning className="w-10 h-10 text-error-600" weight="duotone" />
                         <div className="space-y-1">
                             <p className="text-sm font-semibold text-error-600">Check failed</p>
                             <p className="text-sm text-gray-600 max-w-md">{state.error}</p>
@@ -281,7 +281,7 @@ export function HttpStatusCheckerTool() {
                                         >
                                             {result.statusClass} - {styles.label}
                                         </span>
-                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/80 text-gray-600 border border-gray-200">
+                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface/80 text-gray-600 border border-gray-200">
                                             {METHODS[result.checkedVia].label}
                                         </span>
                                     </div>
@@ -295,9 +295,9 @@ export function HttpStatusCheckerTool() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <FileText className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                                <FileText className="w-3.5 h-3.5 text-brand" weight="duotone" />
                                 Content-Type
                             </div>
                             <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
@@ -305,9 +305,9 @@ export function HttpStatusCheckerTool() {
                             </p>
                         </div>
 
-                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <Clock className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                                <Clock className="w-3.5 h-3.5 text-brand" weight="duotone" />
                                 Response time
                             </div>
                             <p className="font-semibold text-ink text-sm leading-snug font-mono">
@@ -320,9 +320,9 @@ export function HttpStatusCheckerTool() {
                             </p>
                         </div>
 
-                        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <ArrowSquareOut className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                                <ArrowSquareOut className="w-3.5 h-3.5 text-brand" weight="duotone" />
                                 Final URL
                             </div>
                             <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
@@ -338,7 +338,7 @@ export function HttpStatusCheckerTool() {
                     {result.redirects.length > 0 && (
                         <div className="panel overflow-hidden">
                             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
-                                <GitBranch className="w-4 h-4 text-primary" weight="duotone" />
+                                <GitBranch className="w-4 h-4 text-brand" weight="duotone" />
                                 <h3 className="text-sm font-semibold text-ink">Redirect chain</h3>
                             </div>
                             <div className="divide-y divide-gray-100">

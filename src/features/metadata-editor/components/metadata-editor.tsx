@@ -176,7 +176,7 @@ export function MetadataEditor() {
                             isDragOver && 'border-primary bg-primary-50',
                         )}
                     >
-                        <UploadSimple className="h-8 w-8 text-primary" aria-hidden />
+                        <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
                         <span className="space-y-1.5">
                             <span className="block text-xl font-semibold text-ink">
                                 {isDragOver ? 'Drop file here' : 'Click to choose or drag and drop'}

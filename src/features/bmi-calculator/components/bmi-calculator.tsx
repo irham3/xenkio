@@ -41,7 +41,7 @@ function BmiGauge({ bmi }: { bmi: number }) {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                 >
-                    <div className="w-5 h-5 rounded-full bg-white border-2 border-gray-800" />
+                    <div className="w-5 h-5 rounded-full bg-surface border-2 border-gray-800" />
                 </motion.div>
             </div>
             {/* Labels */}
@@ -86,7 +86,7 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             className={cn(
-                'relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4',
+                'relative overflow-hidden rounded-xl border border-gray-200 bg-surface p-4',
                 'transition-shadow duration-200 hover:shadow-soft',
             )}
         >
@@ -117,7 +117,7 @@ function UnitToggle({ unit, onChange }: { unit: BmiUnit; onChange: (u: BmiUnit) 
                     onClick={() => onChange(u)}
                     className={cn(
                         'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors capitalize',
-                        unit === u ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700',
+                        unit === u ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                     )}
                 >
                     {u === 'metric' ? 'Metric (kg / cm)' : 'Imperial (lbs / ft)'}
@@ -190,7 +190,7 @@ export function BmiCalculator() {
                                             placeholder="e.g. 175"
                                             value={heightCm}
                                             onChange={(e) => setHeightCm(e.target.value)}
-                                            className="h-14 text-lg font-semibold bg-gray-50 focus:bg-white border-gray-200 pr-12"
+                                            className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-12"
                                         />
                                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                                             cm
@@ -209,7 +209,7 @@ export function BmiCalculator() {
                                                 placeholder="5"
                                                 value={heightFt}
                                                 onChange={(e) => setHeightFt(e.target.value)}
-                                                className="h-14 text-lg font-semibold bg-gray-50 focus:bg-white border-gray-200 pr-10"
+                                                className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-10"
                                             />
                                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                                                 ft
@@ -226,7 +226,7 @@ export function BmiCalculator() {
                                                 placeholder="11"
                                                 value={heightIn}
                                                 onChange={(e) => setHeightIn(e.target.value)}
-                                                className="h-14 text-lg font-semibold bg-gray-50 focus:bg-white border-gray-200 pr-10"
+                                                className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-10"
                                             />
                                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                                                 in
@@ -251,7 +251,7 @@ export function BmiCalculator() {
                                         placeholder={unit === 'metric' ? 'e.g. 70' : 'e.g. 154'}
                                         value={weight}
                                         onChange={(e) => setWeight(e.target.value)}
-                                        className="h-14 text-lg font-semibold bg-gray-50 focus:bg-white border-gray-200 pr-12"
+                                        className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-12"
                                     />
                                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                                         {unit === 'metric' ? 'kg' : 'lbs'}
@@ -380,7 +380,7 @@ export function BmiCalculator() {
                                                 <motion.div
                                                     initial={{ opacity: 0, y: 4 }}
                                                     animate={{ opacity: 1, y: 0 }}
-                                                    className="p-3 bg-white rounded-lg border border-gray-200 flex items-center gap-3"
+                                                    className="p-3 bg-surface rounded-lg border border-gray-200 flex items-center gap-3"
                                                 >
                                                     <div
                                                         className={cn(
@@ -486,7 +486,7 @@ export function BmiCalculator() {
             {isCalculated && (
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="panel p-5">
                     <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                        <Pulse className="w-4 h-4 text-primary-500" weight="duotone" />
+                        <Pulse className="w-4 h-4 text-primary-700" weight="duotone" />
                         BMI reference chart
                     </h3>
                     <div className="overflow-hidden rounded-lg border border-gray-100">

@@ -30,7 +30,7 @@ export function PageStage({
 
     return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden panel bg-washi-deep">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white p-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-surface p-2">
                 <div className="flex items-center gap-1">
                     <Button
                         type="button"
@@ -83,7 +83,7 @@ export function PageStage({
 
             <div className="min-h-0 flex-1 overflow-auto p-4 md:p-6">
                 <div
-                    className="relative mx-auto bg-white"
+                    className="relative mx-auto bg-surface"
                     style={{
                         width: `${zoom * 100}%`,
                         maxWidth: page.width * 1.5 * zoom,

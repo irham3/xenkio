@@ -23,7 +23,7 @@ export function HeroSection() {
                     <span className="block">
                         <Words text="Your files stay" />
                     </span>{' '}
-                    <span className="hero-tape relative mt-3 inline-block px-[0.3em] pb-[0.1em]">
+                    <span className="hero-tape theme-fixed relative text-ink mt-3 inline-block px-[0.3em] pb-[0.1em]">
                         <Words text="on your device" after={3} />
                     </span>
                 </h1>

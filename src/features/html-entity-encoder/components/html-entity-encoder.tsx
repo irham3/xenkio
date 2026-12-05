@@ -59,7 +59,7 @@ export function HtmlEntityEncoder() {
                     onClick={() => updateOption('mode', 'encode')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200',
-                        activeTab === 'encode' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'encode' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CornersIn className="w-4 h-4" />
@@ -70,7 +70,7 @@ export function HtmlEntityEncoder() {
                     onClick={() => updateOption('mode', 'decode')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200',
-                        activeTab === 'decode' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'decode' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />
@@ -82,7 +82,7 @@ export function HtmlEntityEncoder() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     {/* LEFT PANEL: Input */}
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-5">
                             {/* Input */}
                             <div className="space-y-2">
@@ -113,7 +113,7 @@ export function HtmlEntityEncoder() {
                                             : 'Paste encoded HTML entities here...'
                                     }
                                     spellCheck={false}
-                                    className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400"
+                                    className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-none placeholder:text-gray-400"
                                 />
                             </div>
 
@@ -175,8 +175,8 @@ export function HtmlEntityEncoder() {
                                     className={cn(
                                         'w-full h-full min-h-[280px] max-h-120 p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition duration-300 whitespace-pre-wrap break-all',
                                         output
-                                            ? 'bg-white border-gray-200 text-gray-700 shadow-sm'
-                                            : 'bg-white/50 border-dashed border-gray-200 text-gray-400',
+                                            ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                            : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                     )}
                                 >
                                     {output || (
@@ -193,7 +193,7 @@ export function HtmlEntityEncoder() {
                                             size="sm"
                                             variant="outline"
                                             onClick={handleDownload}
-                                            className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition"
+                                            className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-gray-50 transition"
                                         >
                                             <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
                                             Download
@@ -203,7 +203,7 @@ export function HtmlEntityEncoder() {
                                             variant="outline"
                                             onClick={handleCopy}
                                             className={cn(
-                                                'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
+                                                'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
                                                 copied && 'text-success-600 border-success-500 bg-success-50',
                                             )}
                                         >

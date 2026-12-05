@@ -24,7 +24,7 @@ export function PdfUploader({ isDragActive, getRootProps, getInputProps }: PdfUp
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <UploadSimple className="size-10 text-primary" weight="duotone" />
+                    <UploadSimple className="size-10 text-brand" weight="duotone" />
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your PDFs here' : 'Select PDF files'}

@@ -61,7 +61,9 @@ export function BinaryConverterTool() {
                         onClick={() => setMode(item.id)}
                         className={cn(
                             'flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200',
-                            mode === item.id ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700 hover:bg-white',
+                            mode === item.id
+                                ? 'bg-solid text-white'
+                                : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                         )}
                     >
                         {item.id === 'encode' ? (
@@ -88,7 +90,7 @@ export function BinaryConverterTool() {
                                     'px-3 py-1 text-xs rounded-lg border font-medium transition-colors duration-150',
                                     separator === item.id
                                         ? 'bg-primary-50 border-primary-300 text-primary-700'
-                                        : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-700',
+                                        : 'bg-surface border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-700',
                                 )}
                             >
                                 {item.label}
@@ -100,7 +102,7 @@ export function BinaryConverterTool() {
 
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-4">
                             <div className="flex items-baseline justify-between">
                                 <Label htmlFor="binary-input" className="text-sm font-semibold text-ink">
@@ -155,8 +157,8 @@ export function BinaryConverterTool() {
                                         result?.error
                                             ? 'bg-error-50 border-error-500/30 text-error-600'
                                             : result?.output
-                                              ? 'bg-white border-gray-200 text-gray-700 shadow-sm'
-                                              : 'bg-white/50 border-dashed border-gray-200 text-gray-400',
+                                              ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                              : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                     )}
                                 >
                                     {result?.error ? (
@@ -164,7 +166,7 @@ export function BinaryConverterTool() {
                                             role="alert"
                                             className="flex flex-col items-center justify-center h-full gap-3 py-8"
                                         >
-                                            <WarningCircle className="w-10 h-10 text-error-500" weight="duotone" />
+                                            <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
                                             <p className="font-semibold text-sm">Conversion error</p>
                                             <p className="text-xs opacity-80 text-center max-w-xs">{result.error}</p>
                                         </div>

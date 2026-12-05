@@ -282,7 +282,7 @@ export function TreeVisualizer() {
                         aria-pressed={state.mode === 'array'}
                         className={cn(
                             'min-h-11 rounded-full px-4 font-semibold text-sm transition-colors',
-                            state.mode === 'array' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                            state.mode === 'array' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                         )}
                         onClick={() => setMode('array')}
                     >
@@ -293,7 +293,7 @@ export function TreeVisualizer() {
                         aria-pressed={state.mode === 'bst'}
                         className={cn(
                             'min-h-11 rounded-full px-4 font-semibold text-sm transition-colors',
-                            state.mode === 'bst' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                            state.mode === 'bst' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                         )}
                         onClick={() => setMode('bst')}
                     >
@@ -610,7 +610,7 @@ export function TreeVisualizer() {
                                         'px-2 py-1 rounded-xl border min-w-[2rem] text-center shadow-sm transition duration-300',
                                         idx === currentStep.outputVals.length - 1 && currentStep.currentId // if it's the very last appended and currently being processed
                                             ? 'bg-primary-500 text-white border-primary-600'
-                                            : 'bg-white text-gray-700 border-gray-200',
+                                            : 'bg-surface text-gray-700 border-gray-200',
                                     )}
                                 >
                                     {val}

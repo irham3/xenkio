@@ -76,7 +76,7 @@ export function InstagramCarouselClient() {
                                                 onClick={() => setSelectedImageId(img.id)}
                                             >
                                                 <div
-                                                    className={`absolute inset-0 bg-primary-900/10 opacity-0 group-hover:opacity-100 transition-opacity ${selectedImageId === img.id ? 'opacity-0' : ''}`}
+                                                    className={`absolute inset-0 bg-solid-hover/10 opacity-0 group-hover:opacity-100 transition-opacity ${selectedImageId === img.id ? 'opacity-0' : ''}`}
                                                 />
                                                 <NextImage
                                                     src={img.url}
@@ -160,7 +160,7 @@ export function InstagramCarouselClient() {
 
                 {/* Bottom Status Bar */}
                 <div className="mt-3 flex items-center">
-                    <div className="flex items-center gap-0.5 text-xs font-medium text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-full">
+                    <div className="flex items-center gap-0.5 text-xs font-medium text-gray-600 bg-surface border border-gray-200 px-3 py-1.5 rounded-full">
                         <span className="flex items-center gap-1.5 px-2">
                             <Gear className="w-3.5 h-3.5 text-gray-500" weight="duotone" />
                             <span>{config.size}</span>

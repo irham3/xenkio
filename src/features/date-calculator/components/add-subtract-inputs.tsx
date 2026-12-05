@@ -55,7 +55,7 @@ export function AddSubtractInputs({
                         type="date"
                         value={baseDateStr}
                         onChange={(e) => setBaseDateStr(e.target.value)}
-                        className="h-12 text-base font-semibold bg-gray-50 focus:bg-white border-gray-200 cursor-pointer"
+                        className="h-12 text-base font-semibold bg-gray-50 focus:bg-surface border-gray-200 cursor-pointer"
                     />
                 </div>
 
@@ -108,7 +108,7 @@ export function AddSubtractInputs({
                         onChange={(e) => setAmount(e.target.value)}
                         aria-invalid={addSubtractError !== null}
                         aria-describedby={addSubtractError ? 'amount-error' : undefined}
-                        className="h-12 text-base font-semibold bg-gray-50 focus:bg-white border-gray-200"
+                        className="h-12 text-base font-semibold bg-gray-50 focus:bg-surface border-gray-200"
                     />
                 </div>
 

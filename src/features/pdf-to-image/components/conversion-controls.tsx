@@ -41,7 +41,7 @@ export function ConversionControls({
     return (
         <div className="panel space-y-6 p-5">
             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-primary" weight="duotone" />
+                <Sliders className="w-5 h-5 text-brand" weight="duotone" />
                 <h2 className="font-semibold text-ink">Conversion settings</h2>
             </div>
 
@@ -57,7 +57,7 @@ export function ConversionControls({
                                 disabled={disabled}
                                 aria-pressed={options.format === fmt}
                                 onClick={() => handleFormatChange(fmt)}
-                                className="min-h-11 flex-1 rounded-full text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                                className="min-h-11 flex-1 rounded-full text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                             >
                                 {fmt}
                             </button>

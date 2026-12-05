@@ -113,7 +113,7 @@ export function DnsLookup() {
                             <Button
                                 onClick={handleLookup}
                                 disabled={isLoading || !inputValue.trim()}
-                                className="gap-2 px-6 bg-ink hover:bg-primary-900 text-white shrink-0"
+                                className="gap-2 px-6 bg-solid hover:bg-solid-hover text-white shrink-0"
                             >
                                 {isLoading ? (
                                     <span className="flex items-center gap-2">
@@ -141,7 +141,7 @@ export function DnsLookup() {
                                     className={cn(
                                         'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors',
                                         state.recordType === type
-                                            ? 'bg-ink text-white border-ink'
+                                            ? 'bg-solid text-white border-ink'
                                             : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                     )}
                                     title={RECORD_TYPE_DESCRIPTIONS[type]}
@@ -164,7 +164,7 @@ export function DnsLookup() {
                                 <button
                                     key={example}
                                     onClick={() => handleQuickExample(example)}
-                                    className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary-800 font-medium"
+                                    className="inline-flex items-center gap-1 text-xs text-brand hover:text-primary-800 font-medium"
                                 >
                                     <CaretRight className="w-3 h-3" weight="duotone" />
                                     {example}
@@ -179,7 +179,7 @@ export function DnsLookup() {
             {hasError && (
                 <div role="alert" className="panel border-red-200 p-6 flex items-start gap-4">
                     <div className="w-10 h-10 rounded-full bg-error-50 flex items-center justify-center shrink-0">
-                        <Warning className="w-5 h-5 text-error-500" weight="duotone" />
+                        <Warning className="w-5 h-5 text-error-600" weight="duotone" />
                     </div>
                     <div className="flex-1 min-w-0">
                         <p className="font-semibold text-ink text-sm">Lookup failed</p>
@@ -297,7 +297,7 @@ export function DnsLookup() {
                                                 >
                                                     {copiedIndex === index ? (
                                                         <Check
-                                                            className="w-3.5 h-3.5 text-success-500"
+                                                            className="w-3.5 h-3.5 text-success-600"
                                                             weight="duotone"
                                                         />
                                                     ) : (

@@ -78,7 +78,7 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
                         aria-pressed={selectedFont === font.family}
                         aria-label={`${font.name} style`}
                         className={cn(
-                            'min-h-14 break-words rounded-xl border bg-white p-4 text-center text-xl transition-colors hover:bg-washi-deep',
+                            'min-h-14 break-words rounded-xl border bg-surface p-4 text-center text-xl transition-colors hover:bg-washi-deep',
                             selectedFont === font.family ? 'border-primary ring-1 ring-primary' : 'border-gray-200',
                         )}
                         style={{ fontFamily: font.family, color: color }}

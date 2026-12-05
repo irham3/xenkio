@@ -42,7 +42,7 @@ export function WhisperPanel({
         <div className="space-y-4">
             <div className="flex flex-col gap-2">
                 {phase === 'recording' ? (
-                    <Button onClick={onStopRecording} className="bg-error-600 hover:bg-error-600/90">
+                    <Button onClick={onStopRecording} className="bg-danger hover:bg-danger/90">
                         <Stop className="h-4 w-4 mr-2" weight="duotone" />
                         Stop and transcribe
                     </Button>

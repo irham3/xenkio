@@ -183,7 +183,7 @@ export function GlassmorphismGenerator() {
 
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* LEFT PANEL: Controls */}
-                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-6">
                             {/* Glass Color */}
                             <div className="space-y-3">
@@ -419,13 +419,13 @@ export function GlassmorphismGenerator() {
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>
                                 </div>
-                                <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
+                                <div className="theme-fixed bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
                                     <div className="text-gray-600">{'.glass {'}</div>
                                     {declarations.map(([prop, val]) => (
                                         <div key={prop} className="pl-4">
                                             <span className="text-primary-400">{prop}</span>
                                             <span className="text-gray-400">: </span>
-                                            <span className="text-success-500">{val}</span>
+                                            <span className="text-success-600">{val}</span>
                                             <span className="text-gray-400">;</span>
                                         </div>
                                     ))}

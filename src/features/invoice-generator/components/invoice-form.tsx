@@ -66,7 +66,7 @@ function SectionCard({
     return (
         <div className={cn('panel overflow-hidden', className)}>
             <div className="flex items-center gap-2.5 border-b border-gray-200 p-4">
-                <Icon className="size-5 text-primary" />
+                <Icon className="size-5 text-brand" />
                 <h2 className="font-semibold text-ink">{title}</h2>
             </div>
             <div className="p-4">{children}</div>
@@ -188,7 +188,7 @@ export function InvoiceForm({
                                 invoiceData.settings.template === template.value &&
                                     !invoiceData.settings.useCustomColors
                                     ? 'border-primary bg-primary-50'
-                                    : 'border-gray-200 bg-white hover:border-gray-300',
+                                    : 'border-gray-200 bg-surface hover:border-gray-300',
                             )}
                         >
                             {/* Mini Preview */}
@@ -336,7 +336,7 @@ export function InvoiceForm({
                                 <button
                                     onClick={() => setLogo(undefined)}
                                     aria-label="Remove logo"
-                                    className="absolute -right-3 -top-3 size-8 bg-error-600 text-white rounded-full flex items-center justify-center hover:bg-error-600 transition-colors cursor-pointer"
+                                    className="absolute -right-3 -top-3 size-8 bg-danger text-white rounded-full flex items-center justify-center hover:bg-danger transition-colors cursor-pointer"
                                 >
                                     <X className="w-3.5 h-3.5" weight="duotone" />
                                 </button>
@@ -345,7 +345,7 @@ export function InvoiceForm({
                                 <p className="text-sm font-medium text-ink">Logo uploaded</p>
                                 <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="min-h-11 cursor-pointer text-sm text-primary underline-offset-4 hover:underline"
+                                    className="min-h-11 cursor-pointer text-sm text-brand underline-offset-4 hover:underline"
                                 >
                                     Change logo
                                 </button>
@@ -357,10 +357,10 @@ export function InvoiceForm({
                             className="dropzone group w-full cursor-pointer px-4 py-8"
                         >
                             <UploadSimple
-                                className="w-8 h-8 mx-auto text-gray-500 group-hover:text-primary mb-2"
+                                className="w-8 h-8 mx-auto text-gray-500 group-hover:text-brand mb-2"
                                 weight="duotone"
                             />
-                            <p className="text-sm font-medium text-gray-600 group-hover:text-primary">
+                            <p className="text-sm font-medium text-gray-600 group-hover:text-brand">
                                 Drop an image or click to upload
                             </p>
                             <p className="text-xs text-gray-500 mt-1">PNG, JPG, SVG or WebP up to 2MB</p>
@@ -542,7 +542,7 @@ export function InvoiceForm({
                             key={item.id}
                             className={cn(
                                 'grid grid-cols-12 gap-2 items-end p-3 rounded-xl border border-gray-200',
-                                index % 2 === 0 ? 'bg-washi' : 'bg-white',
+                                index % 2 === 0 ? 'bg-washi' : 'bg-surface',
                             )}
                         >
                             <div className="col-span-12 sm:col-span-5 space-y-1">

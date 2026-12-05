@@ -27,8 +27,8 @@ export function JwtDebuggerClient() {
                     className={cn(
                         'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
                         options.mode === 'encode'
-                            ? 'bg-ink text-white'
-                            : 'text-gray-600 hover:text-gray-700 hover:bg-white',
+                            ? 'bg-solid text-white'
+                            : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />
@@ -39,8 +39,8 @@ export function JwtDebuggerClient() {
                     className={cn(
                         'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
                         options.mode === 'decode'
-                            ? 'bg-ink text-white'
-                            : 'text-gray-600 hover:text-gray-700 hover:bg-white',
+                            ? 'bg-solid text-white'
+                            : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                     )}
                 >
                     <FileMagnifyingGlass className="w-4 h-4" />

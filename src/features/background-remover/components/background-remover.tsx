@@ -135,7 +135,7 @@ export function BackgroundRemover() {
                     onClick={() => selectModel(id)}
                     className={cn(
                         'min-h-9 rounded-full px-4 text-sm font-medium transition-colors disabled:opacity-50',
-                        modelStatus.modelId === id ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
+                        modelStatus.modelId === id ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
                     )}
                 >
                     {BG_MODELS[id].label}
@@ -171,7 +171,7 @@ export function BackgroundRemover() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple weight="duotone" className="h-8 w-8 text-primary" />
+                        <UploadSimple weight="duotone" className="h-8 w-8 text-brand" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop image here' : 'Select an image'}
@@ -262,7 +262,7 @@ export function BackgroundRemover() {
                                             unoptimized
                                         />
                                         {img.status === 'done' && (
-                                            <div className="absolute right-0 bottom-0 bg-success-600 text-white p-0.5 rounded-tl-md">
+                                            <div className="absolute right-0 bottom-0 bg-affirm text-white p-0.5 rounded-tl-md">
                                                 <CheckCircle weight="duotone" className="w-3 h-3" />
                                             </div>
                                         )}
@@ -308,7 +308,7 @@ export function BackgroundRemover() {
                     {activeImage ? (
                         <>
                             {/* Toolbar */}
-                            <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-white z-10 shrink-0">
+                            <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-surface z-10 shrink-0">
                                 <div className="flex items-center gap-2">
                                     <Stack weight="duotone" className="w-4 h-4 text-primary-600" />
                                     <span className="font-medium text-ink text-sm">Preview</span>
@@ -341,7 +341,7 @@ export function BackgroundRemover() {
 
                             {/* Canvas Wrapper */}
                             <div className="flex-1 bg-gray-50/50 relative flex items-center justify-center p-6 overflow-hidden">
-                                <div className="relative w-full h-full lg:max-h-[calc(100vh-350px)] rounded-xl border border-gray-200 bg-white flex items-center justify-center overflow-hidden">
+                                <div className="relative w-full h-full lg:max-h-[calc(100vh-350px)] rounded-xl border border-gray-200 bg-surface flex items-center justify-center overflow-hidden">
                                     {/* Transparency Grid Pattern */}
                                     <div
                                         className="absolute inset-0 opacity-40 pointer-events-none z-0"
@@ -370,7 +370,7 @@ export function BackgroundRemover() {
                                                 unoptimized
                                             />
                                             {activeImage.status === 'processing' && (
-                                                <div className="absolute inset-0 bg-white/60 flex flex-col items-center justify-center z-20">
+                                                <div className="absolute inset-0 bg-surface/60 flex flex-col items-center justify-center z-20">
                                                     <div className="flex flex-col items-center panel p-6">
                                                         <div className="relative mb-4">
                                                             <div className="w-16 h-16 border-4 border-primary-100 border-t-primary-600 rounded-full animate-spin" />

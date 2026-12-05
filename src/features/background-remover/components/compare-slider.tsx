@@ -87,12 +87,12 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
 
             {/* Slider Handle */}
             <div
-                className="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize shadow-[0_0_10px_rgba(0,0,0,0.3)] z-10"
+                className="absolute top-0 bottom-0 w-1 bg-surface cursor-ew-resize shadow-[0_0_10px_rgba(0,0,0,0.3)] z-10"
                 style={{ left: `${sliderPosition}%` }}
                 onMouseDown={onMouseDown}
                 onTouchStart={onTouchStart}
             >
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white rounded-full shadow-medium flex items-center justify-center text-gray-400 transition-transform">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-surface rounded-full shadow-medium flex items-center justify-center text-gray-400 transition-transform">
                     <ArrowsLeftRight weight="duotone" size={16} />
                 </div>
             </div>

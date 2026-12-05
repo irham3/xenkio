@@ -139,7 +139,7 @@ export function DiscountCalculator() {
                                                 className={cn(
                                                     'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors',
                                                     discountType === type.value
-                                                        ? 'bg-ink text-white'
+                                                        ? 'bg-solid text-white'
                                                         : 'text-gray-600 hover:text-gray-700',
                                                 )}
                                             >
@@ -327,7 +327,7 @@ export function DiscountCalculator() {
                                                 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors',
                                                 copiedField === 'final'
                                                     ? 'bg-success-50 border-success-100 text-success-700'
-                                                    : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50',
+                                                    : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-50',
                                             )}
                                         >
                                             {copiedField === 'final' ? (
@@ -471,7 +471,7 @@ function BreakdownRow({
     }[variant];
 
     return (
-        <div className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-100">
+        <div className="flex items-center justify-between p-3 bg-surface rounded-lg border border-gray-100">
             <span className="text-sm text-gray-600">{label}</span>
             <div className="flex items-center gap-2">
                 <span className={cn('text-sm font-medium tabular-nums', valueColor)}>{value}</span>

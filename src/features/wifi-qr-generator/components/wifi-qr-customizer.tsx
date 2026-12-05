@@ -27,7 +27,7 @@ export function WifiQrCustomizer({ config, onChange }: WifiQrCustomizerProps) {
                                 type="color"
                                 value={config.fgColor}
                                 onChange={(e) => onChange({ fgColor: e.target.value })}
-                                className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                             />
                             <input
                                 type="text"
@@ -48,7 +48,7 @@ export function WifiQrCustomizer({ config, onChange }: WifiQrCustomizerProps) {
                                 type="color"
                                 value={config.bgColor}
                                 onChange={(e) => onChange({ bgColor: e.target.value })}
-                                className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                             />
                             <input
                                 type="text"

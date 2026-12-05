@@ -7,11 +7,11 @@ interface StrengthVisualizationProps {
 
 export function StrengthVisualization({ strength }: StrengthVisualizationProps) {
     const levels = [
-        { label: 'Very weak', bar: 'bg-error-600', badge: 'text-error-600 bg-error-50' },
+        { label: 'Very weak', bar: 'bg-danger', badge: 'text-error-600 bg-error-50' },
         { label: 'Weak', bar: 'bg-error-500', badge: 'text-error-600 bg-error-50' },
         { label: 'Fair', bar: 'bg-amber-500', badge: 'text-amber-700 bg-amber-100' },
         { label: 'Strong', bar: 'bg-success-500', badge: 'text-success-700 bg-success-50' },
-        { label: 'Very strong', bar: 'bg-success-600', badge: 'text-success-700 bg-success-100' },
+        { label: 'Very strong', bar: 'bg-affirm', badge: 'text-success-700 bg-success-100' },
     ];
     const hasInput = strength.metrics.length > 0;
     const level = levels[strength.score];

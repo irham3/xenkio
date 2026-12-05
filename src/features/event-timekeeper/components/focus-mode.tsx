@@ -56,17 +56,17 @@ export function FocusMode({
     }, []);
 
     const getColor = (): string => {
-        if (isOvertime || remainingSeconds <= 0) return 'text-error-500';
-        if (remainingSeconds <= criticalThreshold * 60) return 'text-error-500';
+        if (isOvertime || remainingSeconds <= 0) return 'text-error-600';
+        if (remainingSeconds <= criticalThreshold * 60) return 'text-error-600';
         if (remainingSeconds <= warningThreshold * 60) return 'text-amber-400';
-        return 'text-success-500';
+        return 'text-success-600';
     };
 
     return (
         <div
             ref={overlayRef}
             onMouseDown={keepFocusOnClick}
-            className="fixed inset-0 z-[100] overflow-y-auto bg-ink flex flex-col items-center justify-center select-none px-4 py-24"
+            className="fixed inset-0 z-[100] overflow-y-auto theme-fixed bg-ink flex flex-col items-center justify-center select-none px-4 py-24"
         >
             {/* Wall Clock Top Left */}
             <div className="absolute top-6 left-6 text-gray-600 font-mono text-xl">{wallClock}</div>
@@ -104,7 +104,7 @@ export function FocusMode({
                     <span
                         className={cn(
                             'text-xs font-semibold',
-                            activeEvent.delayMinutes > 0 ? 'text-error-500' : 'text-success-500',
+                            activeEvent.delayMinutes > 0 ? 'text-error-600' : 'text-success-600',
                         )}
                     >
                         Schedule:{' '}

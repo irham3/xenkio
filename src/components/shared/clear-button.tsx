@@ -27,7 +27,7 @@ export function ClearButton({
             size={size === 'icon' ? 'icon' : 'sm'}
             className={cn(
                 'gap-2 cursor-pointer',
-                variant === 'ghost' && 'text-red-500 hover:text-red-600 hover:bg-red-50',
+                variant === 'ghost' && 'text-red-700 hover:text-red-600 hover:bg-red-50',
                 className,
             )}
             onClick={onClick}

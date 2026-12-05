@@ -47,8 +47,8 @@ export default function Base64EncoderClient() {
                         className={cn(
                             'flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200',
                             options.mode === mode.id
-                                ? 'bg-ink text-white'
-                                : 'text-gray-600 hover:text-gray-700 hover:bg-white',
+                                ? 'bg-solid text-white'
+                                : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                         )}
                     >
                         {mode.id === 'encode' ? (
@@ -65,7 +65,7 @@ export default function Base64EncoderClient() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     {/* LEFT PANEL: Input */}
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-4">
                             {/* Input Header */}
                             <div className="flex items-baseline justify-between">
@@ -136,7 +136,7 @@ export default function Base64EncoderClient() {
                                 <Button
                                     onClick={process}
                                     disabled={!options.input}
-                                    className="w-full bg-ink hover:bg-primary-900 text-white shadow-sm transition-colors"
+                                    className="w-full bg-solid hover:bg-solid-hover text-white shadow-sm transition-colors"
                                 >
                                     {options.mode === 'encode' ? 'Encode to Base64' : 'Decode from Base64'}
                                 </Button>
@@ -179,13 +179,13 @@ export default function Base64EncoderClient() {
                                             result?.error
                                                 ? 'bg-error-50 border-error-500/30 text-error-600'
                                                 : result?.output
-                                                  ? 'bg-white border-gray-200 text-gray-700 shadow-sm'
-                                                  : 'bg-white/50 border-dashed border-gray-200 text-gray-400',
+                                                  ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                                  : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                         )}
                                     >
                                         {result?.error ? (
                                             <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
-                                                <WarningCircle className="w-10 h-10 text-error-500" weight="duotone" />
+                                                <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
                                                 <p className="font-semibold text-sm">
                                                     {result.mode === 'encode' ? 'Encoding error' : 'Decoding error'}
                                                 </p>

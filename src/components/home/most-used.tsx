@@ -59,7 +59,7 @@ export function MostUsed() {
 
     return (
         <section aria-labelledby="most-used" className="relative z-10 mx-auto -mt-24 w-full max-w-[74rem] px-4 sm:px-8">
-            <div className="flex flex-col gap-5 rounded-[1.875rem] bg-white p-4 shadow-lift sm:p-6">
+            <div className="flex flex-col gap-5 rounded-[1.875rem] bg-surface p-4 shadow-lift sm:p-6">
                 <div className="flex flex-wrap items-center gap-1.5">
                     <h2 id="most-used" className="mr-auto px-2 text-2xl font-semibold tracking-tight text-ink">
                         Used the most
@@ -75,7 +75,7 @@ export function MostUsed() {
                             {tab === item.id && (
                                 <motion.span
                                     layoutId="most-used-tab"
-                                    className="absolute inset-0 rounded-full bg-ink"
+                                    className="absolute inset-0 rounded-full bg-solid"
                                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                                 />
                             )}
@@ -104,7 +104,7 @@ export function MostUsed() {
                                 <Link
                                     href={tool.href}
                                     style={{ backgroundColor: CATEGORY_TINTS[tool.categoryId] }}
-                                    className="group flex h-full min-h-44 flex-col gap-5 rounded-[0.375rem_1.375rem_1.375rem_1.375rem] p-4 shadow-soft sm:p-5"
+                                    className="theme-fixed group flex h-full min-h-44 flex-col gap-5 rounded-[0.375rem_1.375rem_1.375rem_1.375rem] p-4 shadow-soft sm:p-5"
                                 >
                                     <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={58} />
                                     <span>

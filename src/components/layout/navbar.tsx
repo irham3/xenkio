@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ToolIcon } from '@/components/icons/ki';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES, getCategoryById } from '@/data/categories';
 import { REPO_URL } from '@/data/site';
@@ -23,7 +24,7 @@ const MENU = [
 ];
 const MORE = CATEGORIES.filter((category) => !MENU.some((item) => item.id === category.id));
 const PANEL =
-    'absolute left-1/2 top-full z-50 mt-3 max-h-[70vh] -translate-x-1/2 overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift';
+    'absolute left-1/2 top-full z-50 mt-3 max-h-[70vh] -translate-x-1/2 overflow-y-auto rounded-3xl border border-gray-200 bg-surface p-3 shadow-lift';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 34 } as const;
 // A panel opens first, then deals its entries out one by one.
@@ -148,10 +149,10 @@ export function Navbar() {
                 animate={{ y: shown ? 0 : -112 }}
                 transition={SPRING}
                 onFocus={() => setTuckedAway(false)}
-                className={`pointer-events-auto relative mx-auto flex max-w-[72rem] items-center justify-between gap-4 rounded-full bg-white pl-5 pr-3 transition-[height,box-shadow] duration-300 xl:grid xl:grid-cols-[1fr_auto_1fr] ${scrolled ? 'h-14 shadow-[0_18px_40px_-18px_rgb(10_26_42/0.45)]' : 'h-[4.25rem] shadow-lift'}`}
+                className={`pointer-events-auto relative mx-auto flex max-w-[72rem] items-center justify-between gap-4 rounded-full bg-surface pl-5 pr-3 transition-[height,box-shadow] duration-300 xl:grid xl:grid-cols-[1fr_auto_1fr] ${scrolled ? 'h-14 shadow-[0_18px_40px_-18px_rgb(10_26_42/0.45)]' : 'h-[4.25rem] shadow-lift'}`}
             >
                 <Link href="/" className="group flex items-center gap-2.5 justify-self-start">
-                    <XenkioLogo className="size-7 text-primary transition-transform duration-500 ease-[cubic-bezier(0.2,1.6,0.4,1)] group-hover:rotate-90 motion-reduce:transition-none" />
+                    <XenkioLogo className="size-7 text-brand transition-transform duration-500 ease-[cubic-bezier(0.2,1.6,0.4,1)] group-hover:rotate-90 motion-reduce:transition-none" />
                     <span className="text-[1.375rem] font-semibold tracking-tight text-ink">Xenkio</span>
                 </Link>
 
@@ -225,22 +226,13 @@ export function Navbar() {
                         aria-label="Search tools"
                         className="flex h-11 items-center gap-2 rounded-full bg-washi-deep px-3.5 text-sm text-gray-700 hover:bg-primary-100"
                     >
-                        <MagnifyingGlass aria-hidden="true" weight="bold" className="size-4 text-primary" />
+                        <MagnifyingGlass aria-hidden="true" weight="bold" className="size-4 text-brand" />
                         <kbd className="hidden font-mono text-xs sm:inline">⌘K</kbd>
                     </button>
-                    <a
-                        href={REPO_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Star Xenkio on GitHub"
-                        title="Star Xenkio on GitHub"
-                        className="hidden size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep sm:flex"
-                    >
-                        <GithubLogo aria-hidden="true" weight="fill" className="size-6" />
-                    </a>
+                    <ThemeToggle />
                     <Link
                         href="/tools"
-                        className="hidden h-11 items-center whitespace-nowrap rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-primary-900 sm:flex"
+                        className="hidden h-11 items-center whitespace-nowrap rounded-full bg-solid px-5 text-sm font-semibold text-white hover:bg-solid-hover sm:flex"
                     >
                         All {TOOLS.length} tools
                     </Link>
@@ -273,7 +265,7 @@ export function Navbar() {
                             initial="closed"
                             animate="open"
                             exit="closed"
-                            className="absolute inset-x-0 top-full mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-3xl border border-gray-200 bg-white p-3 shadow-lift xl:hidden"
+                            className="absolute inset-x-0 top-full mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-3xl border border-gray-200 bg-surface p-3 shadow-lift xl:hidden"
                         >
                             <ul className="grid gap-1 sm:grid-cols-2">
                                 {[

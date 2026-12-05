@@ -31,7 +31,7 @@ interface InfoCardProps {
 
 function InfoCard({ icon, label, value, sub }: InfoCardProps) {
     return (
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                 {icon}
                 {label}
@@ -90,7 +90,7 @@ export function UserAgentChecker() {
                             {/* Device + Browser Summary */}
                             <div className="flex items-center gap-4 md:min-w-[200px]">
                                 <DeviceTypeIcon
-                                    className={cn('w-8 h-8 shrink-0', parsed.isBot ? 'text-amber-600' : 'text-primary')}
+                                    className={cn('w-8 h-8 shrink-0', parsed.isBot ? 'text-amber-600' : 'text-brand')}
                                     weight="duotone"
                                 />
                                 <div>
@@ -150,8 +150,8 @@ export function UserAgentChecker() {
                                     className={cn(
                                         'gap-2 transition-colors',
                                         copied
-                                            ? 'bg-success-500 hover:bg-success-600 text-white'
-                                            : 'bg-ink hover:bg-primary-900 text-white',
+                                            ? 'bg-success-500 hover:bg-affirm text-white'
+                                            : 'bg-solid hover:bg-solid-hover text-white',
                                     )}
                                 >
                                     {copied ? (
@@ -211,36 +211,36 @@ export function UserAgentChecker() {
             {parsed && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <InfoCard
-                        icon={<Globe className="w-3.5 h-3.5 text-primary" />}
+                        icon={<Globe className="w-3.5 h-3.5 text-brand" />}
                         label="Browser"
                         value={`${parsed.browser.name}${parsed.browser.majorVersion ? ` ${parsed.browser.majorVersion}` : ''}`}
                         sub={parsed.browser.version ? `Full version: ${parsed.browser.version}` : undefined}
                     />
                     <InfoCard
-                        icon={<Desktop className="w-3.5 h-3.5 text-primary" />}
+                        icon={<Desktop className="w-3.5 h-3.5 text-brand" />}
                         label="Operating system"
                         value={parsed.os.name}
                         sub={parsed.os.version ? `Version: ${parsed.os.version}` : undefined}
                     />
                     <InfoCard
-                        icon={<DeviceMobile className="w-3.5 h-3.5 text-primary" />}
+                        icon={<DeviceMobile className="w-3.5 h-3.5 text-brand" />}
                         label="Device type"
                         value={parsed.device.type}
                         sub={parsed.device.model || parsed.device.brand || undefined}
                     />
                     <InfoCard
-                        icon={<GearSix className="w-3.5 h-3.5 text-primary" />}
+                        icon={<GearSix className="w-3.5 h-3.5 text-brand" />}
                         label="Rendering engine"
                         value={parsed.engine.name}
                         sub={parsed.engine.version ? `Version: ${parsed.engine.version}` : undefined}
                     />
                     <InfoCard
-                        icon={<Cpu className="w-3.5 h-3.5 text-primary" />}
+                        icon={<Cpu className="w-3.5 h-3.5 text-brand" />}
                         label="CPU architecture"
                         value={parsed.cpu.architecture}
                     />
                     <InfoCard
-                        icon={<Robot className="w-3.5 h-3.5 text-primary" />}
+                        icon={<Robot className="w-3.5 h-3.5 text-brand" />}
                         label="Bot / crawler"
                         value={parsed.isBot ? 'Detected' : 'No'}
                     />

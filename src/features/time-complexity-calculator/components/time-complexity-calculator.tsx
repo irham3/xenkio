@@ -106,13 +106,13 @@ const BAR_WIDTHS: Record<Complexity['tier'], string> = {
 
 const BAR_COLORS: Record<Complexity['tier'], string> = {
     'O(1)': 'bg-success-500',
-    'O(log n)': 'bg-success-600',
+    'O(log n)': 'bg-affirm',
     'O(n)': 'bg-primary-500',
     'O(n log n)': 'bg-yellow-400',
     'O(n²)': 'bg-orange-500',
     'O(n³)': 'bg-red-500',
-    'O(2ⁿ)': 'bg-red-700',
-    'O(n!)': 'bg-red-900',
+    'O(2ⁿ)': 'bg-danger',
+    'O(n!)': 'bg-danger',
     Unknown: 'bg-gray-300',
 };
 
@@ -158,7 +158,7 @@ export function TimeComplexityCalculator() {
     return (
         <div className="space-y-6">
             {/* Quick Patterns */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
+            <div className="bg-surface border border-gray-200 rounded-xl p-5">
                 <h2 className="text-sm font-semibold text-gray-700 mb-3">Quick patterns</h2>
                 <div className="flex flex-wrap gap-2">
                     {COMMON_PATTERNS.map((p) => (
@@ -168,8 +168,8 @@ export function TimeComplexityCalculator() {
                             className={cn(
                                 'px-3 min-h-11 py-1.5 rounded-full text-xs font-medium border transition-colors',
                                 selectedPattern === p.code
-                                    ? 'bg-primary-600 text-white border-primary-600'
-                                    : 'bg-white text-gray-700 border-gray-200 hover:border-primary-400 hover:text-primary-600',
+                                    ? 'bg-solid text-white border-primary-600'
+                                    : 'bg-surface text-gray-700 border-gray-200 hover:border-primary-400 hover:text-primary-600',
                             )}
                         >
                             {p.label}
@@ -179,7 +179,7 @@ export function TimeComplexityCalculator() {
             </div>
 
             {/* Code Input */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
+            <div className="bg-surface border border-gray-200 rounded-xl p-5 space-y-3">
                 <label className="block text-sm font-semibold text-gray-700">Paste your code or pseudocode</label>
                 <textarea
                     value={code}
@@ -196,7 +196,7 @@ export function TimeComplexityCalculator() {
                 <button
                     onClick={handleAnalyze}
                     disabled={!code.trim()}
-                    className="w-full py-2.5 rounded-full bg-ink text-white text-sm font-semibold hover:bg-primary-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="w-full py-2.5 rounded-full bg-solid text-white text-sm font-semibold hover:bg-solid-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                     Analyze complexity
                 </button>
@@ -204,7 +204,7 @@ export function TimeComplexityCalculator() {
 
             {/* Result */}
             {result && (
-                <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-5">
+                <div className="bg-surface border border-gray-200 rounded-xl p-5 space-y-5">
                     <div className="space-y-1">
                         <h2 className="text-sm font-semibold text-gray-700">Analysis result</h2>
                         <p className="text-xs text-gray-500">
@@ -277,7 +277,7 @@ export function TimeComplexityCalculator() {
             )}
 
             {/* Complexity Reference Table */}
-            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div className="bg-surface border border-gray-200 rounded-xl overflow-hidden">
                 <button
                     onClick={() => setShowTable((v) => !v)}
                     className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"

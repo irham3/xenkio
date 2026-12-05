@@ -112,7 +112,7 @@ export function PomodoroTimer() {
                             pathLength={100}
                             strokeDasharray={100}
                             strokeDashoffset={100 - progress}
-                            className="text-primary motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 motion-safe:ease-linear"
+                            className="text-brand motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 motion-safe:ease-linear"
                         />
                     </svg>
 
@@ -126,7 +126,7 @@ export function PomodoroTimer() {
                         >
                             {clock}
                         </div>
-                        <p className={cn('mt-2 font-medium text-sm', isActive ? 'text-primary' : 'text-gray-500')}>
+                        <p className={cn('mt-2 font-medium text-sm', isActive ? 'text-brand' : 'text-gray-500')}>
                             {isActive
                                 ? mode === 'pomodoro'
                                     ? 'Focus'
@@ -143,7 +143,7 @@ export function PomodoroTimer() {
                     <Button
                         size="icon"
                         variant="ghost"
-                        className="h-14 w-14 border border-gray-300 bg-white text-gray-600 hover:bg-washi-deep hover:text-ink"
+                        className="h-14 w-14 border border-gray-300 bg-surface text-gray-600 hover:bg-washi-deep hover:text-ink"
                         aria-label="Alarm sound"
                         aria-pressed={settings.soundEnabled}
                         onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
@@ -171,7 +171,7 @@ export function PomodoroTimer() {
                     <Button
                         size="icon"
                         variant="ghost"
-                        className="h-14 w-14 border border-gray-300 bg-white text-gray-600 hover:bg-washi-deep hover:text-ink"
+                        className="h-14 w-14 border border-gray-300 bg-surface text-gray-600 hover:bg-washi-deep hover:text-ink"
                         onClick={resetTimer}
                         aria-label="Reset timer"
                     >

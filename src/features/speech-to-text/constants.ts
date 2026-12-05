@@ -25,21 +25,22 @@ export const DEFAULT_LANGUAGE = 'id-ID';
 
 // Both are multilingual Whisper models that run fully on-device through transformers.js (WebGPU, WASM fallback).
 // Base is small and quick but misses many words in languages with less training data, such as Indonesian.
-// Small is the default: about three times larger and clearly more accurate; its download is 250 MB on CPU, 590 MB with WebGPU.
+// Base is the default so the first use downloads about 80 MB. Small is about three times larger and clearly more
+// accurate (250 MB on CPU, 590 MB with WebGPU), so it is a choice with its size shown, not a surprise.
 export const WHISPER_MODELS = {
     fast: {
         repo: 'onnx-community/whisper-base',
         label: 'Fast',
-        detail: 'Whisper base, about 80 MB, misses more words',
+        detail: 'Whisper base, about 80 MB, misses more words, weaker for Indonesian',
     },
     accurate: {
         repo: 'onnx-community/whisper-small',
         label: 'Accurate',
-        detail: 'Whisper small, 250 to 600 MB, recommended',
+        detail: 'Whisper small, 250 MB (590 MB with WebGPU), more accurate',
     },
 } as const;
 export type WhisperModelId = keyof typeof WHISPER_MODELS;
-export const DEFAULT_WHISPER_MODEL: WhisperModelId = 'accurate';
+export const DEFAULT_WHISPER_MODEL: WhisperModelId = 'fast';
 export const isWhisperModelId = (value: string | null): value is WhisperModelId =>
     value !== null && value in WHISPER_MODELS;
 export const WHISPER_MODEL_STORAGE_KEY = 'xenkio-stt-model';

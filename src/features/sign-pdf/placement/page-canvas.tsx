@@ -9,10 +9,13 @@ const MAX_CANVAS_PIXELS = 16_000_000;
 export function PageCanvas({
     doc,
     pageIndex,
+    rotation = 0,
     className,
 }: {
     doc: PDFDocumentProxy;
     pageIndex: number;
+    /** Extra clockwise degrees on top of the page's own rotation. */
+    rotation?: number;
     className?: string;
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -43,12 +46,13 @@ export function PageCanvas({
         const render = async () => {
             const page = await doc.getPage(pageIndex + 1);
             if (cancelled) return;
-            const base = page.getViewport({ scale: 1 });
+            const turn = (page.rotate + rotation) % 360;
+            const base = page.getViewport({ scale: 1, rotation: turn });
             const scale = Math.min(
                 (width * window.devicePixelRatio) / base.width,
                 Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height)),
             );
-            const viewport = page.getViewport({ scale });
+            const viewport = page.getViewport({ scale, rotation: turn });
             // Draw off screen so a re-render never flashes or shares a canvas with a cancelled task.
             const buffer = document.createElement('canvas');
             buffer.width = Math.ceil(viewport.width);
@@ -74,7 +78,7 @@ export function PageCanvas({
             cancelled = true;
             task?.cancel();
         };
-    }, [doc, pageIndex, width, visible]);
+    }, [doc, pageIndex, rotation, width, visible]);
 
     return (
         <>

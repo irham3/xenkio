@@ -4,7 +4,7 @@ import EditPdfClient from './client';
 export const metadata: Metadata = {
     title: 'Edit PDF | Free Online PDF Editor',
     description:
-        'Add text, images and highlights to a PDF, cover parts of a page, and reorder or delete pages. Runs in your browser, nothing is uploaded.',
+        'Add text, images, highlights and freehand drawing to a PDF, change its text, and rotate, reorder or delete pages. Runs in your browser, nothing is uploaded.',
     keywords: [
         'edit pdf',
         'pdf editor',
@@ -23,8 +23,17 @@ export default function EditPdfPage() {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Any',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description: 'Add text, images and highlights to a PDF and rearrange its pages in your browser.',
-        featureList: ['Add text', 'Add images', 'Highlight', 'Cover with a box', 'Reorder pages', 'Delete pages'],
+        description: 'Edit text, draw, highlight, and rotate or rearrange the pages of a PDF in your browser.',
+        featureList: [
+            'Add text',
+            'Edit existing text',
+            'Add images',
+            'Highlight',
+            'Freehand drawing',
+            'Rotate pages',
+            'Reorder pages',
+            'Delete pages',
+        ],
     };
 
     return (

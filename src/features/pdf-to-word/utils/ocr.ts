@@ -29,10 +29,11 @@ async function hasTextLayer(page: PDFPageProxy): Promise<boolean> {
     return items.some((item) => 'str' in item && item.str.trim() !== '');
 }
 
-export async function recognisePage(page: PDFPageProxy, worker: Worker): Promise<OCRLine[]> {
-    const base = page.getViewport({ scale: 1 });
+export async function recognisePage(page: PDFPageProxy, worker: Worker, rotation = 0): Promise<OCRLine[]> {
+    const turn = (page.rotate + rotation) % 360;
+    const base = page.getViewport({ scale: 1, rotation: turn });
     const scale = Math.min(2.5, Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height)));
-    const viewport = page.getViewport({ scale });
+    const viewport = page.getViewport({ scale, rotation: turn });
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);

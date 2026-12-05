@@ -56,6 +56,14 @@ export function boxToPdf({ transform: [a, b, c, d, e, f] }: PageInfo, box: Place
     };
 }
 
+/** User-space position of a view-space point. */
+export function pointToPdf({ transform: [a, b, c, d, e, f] }: PageInfo, x: number, y: number) {
+    const vx = x - e;
+    const vy = y - f;
+    const det = a * d - b * c;
+    return { x: (d * vx - c * vy) / det, y: (a * vy - b * vx) / det };
+}
+
 /** Keeps the rotated box inside the page (centred overlap if it is larger than the page). */
 export function keepOnPage<T extends PlacedBox>(page: Size, box: T): T {
     const wide = rotateVector(box.width, 0, box.rotation);

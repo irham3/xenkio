@@ -15,10 +15,11 @@ export async function extractImageRuns(
     pageIndex: number,
     languages: string,
     existing: TextRun[],
+    rotation: number,
 ): Promise<TextRun[]> {
     const worker = await createOcrWorker(languages);
     try {
-        const lines = await recognisePage(page, worker);
+        const lines = await recognisePage(page, worker, rotation);
         const known = existing.map(runArea);
         return lines
             .filter((line) => {

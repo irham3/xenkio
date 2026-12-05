@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { CaretLeft, CaretRight, MagnifyingGlassMinus, MagnifyingGlassPlus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import type { LoadedPdf } from './pdf';
+import type { PageInfo } from './geometry';
 import { PageCanvas } from './page-canvas';
 
 const ZOOM_STEP = 0.25;
@@ -15,6 +16,8 @@ export function PageStage({
     onPageChange,
     onDeselect,
     order,
+    pageInfo,
+    rotation,
     children,
 }: {
     pdf: LoadedPdf;
@@ -23,10 +26,13 @@ export function PageStage({
     onDeselect: () => void;
     /** Source page indexes in display order, when pages were reordered or removed. */
     order?: number[];
+    /** The page as displayed, when it differs from the file (turned pages). */
+    pageInfo?: PageInfo;
+    rotation?: number;
     children: ReactNode;
 }) {
     const [zoom, setZoom] = useState(1);
-    const page = pdf.pages[pageIndex];
+    const page = pageInfo ?? pdf.pages[pageIndex];
     const total = order?.length ?? pdf.pages.length;
     const position = order ? order.indexOf(pageIndex) : pageIndex;
     const goTo = (target: number) => onPageChange(order ? order[target] : target);
@@ -93,7 +99,13 @@ export function PageStage({
                         aspectRatio: `${page.width} / ${page.height}`,
                     }}
                 >
-                    <PageCanvas key={pageIndex} doc={pdf.doc} pageIndex={pageIndex} className="absolute inset-0" />
+                    <PageCanvas
+                        key={pageIndex}
+                        doc={pdf.doc}
+                        pageIndex={pageIndex}
+                        rotation={rotation}
+                        className="absolute inset-0"
+                    />
                     <div
                         className="absolute inset-0"
                         onPointerDown={(e) => {

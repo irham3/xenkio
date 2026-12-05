@@ -29,27 +29,39 @@ function fontInfo(page: PDFPageProxy, fontName: string, generic: string | undefi
     };
 }
 
+type Matrix = number[];
+
+/** `a` applied after `b`, both in pdf.js's [a, b, c, d, e, f] order. */
+const multiply = (a: Matrix, b: Matrix): Matrix => [
+    a[0] * b[0] + a[2] * b[1],
+    a[1] * b[0] + a[3] * b[1],
+    a[0] * b[2] + a[2] * b[3],
+    a[1] * b[2] + a[3] * b[3],
+    a[0] * b[4] + a[2] * b[5] + a[4],
+    a[1] * b[4] + a[3] * b[5] + a[5],
+];
+
 /**
  * Upright text on the page, joined into lines of one font and size.
  * Rotated or skewed text is left out: it cannot be redrawn faithfully.
  */
-export async function extractRuns(page: PDFPageProxy, pageIndex: number): Promise<TextRun[]> {
-    const view = page.getViewport({ scale: 1 });
+export async function extractRuns(page: PDFPageProxy, pageIndex: number, rotation = 0): Promise<TextRun[]> {
+    const view = page.getViewport({ scale: 1, rotation: (page.rotate + rotation) % 360 });
     const content = await page.getTextContent();
     const parts: (TextRun & { fontName: string })[] = [];
 
     for (const item of content.items) {
         if (!('str' in item) || item.str.trim() === '') continue;
-        const t = item.transform;
-        if (Math.abs(t[1]) > 0.01 * Math.abs(t[0]) || t[0] < 0) continue;
-        const [x, baseline] = view.convertToViewportPoint(t[4], t[5]);
+        // In view space, so text that is upright in the file but turned on screen is left out.
+        const m = multiply(view.transform, item.transform);
+        if (Math.abs(m[1]) > 0.01 * Math.abs(m[0]) || m[0] < 0) continue;
         parts.push({
             id: '',
             text: item.str,
-            x,
-            baseline,
+            x: m[4],
+            baseline: m[5],
             width: item.width,
-            size: Math.hypot(t[0], t[1]),
+            size: Math.hypot(m[0], m[1]),
             fontName: item.fontName,
             ...fontInfo(page, item.fontName, content.styles[item.fontName]?.fontFamily),
         });

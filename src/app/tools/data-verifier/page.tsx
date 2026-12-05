@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import DataVerifierClient from './client';
+import { DataVerifierContent } from '@/features/data-verifier/components/data-verifier-content';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -24,7 +24,7 @@ export default function DataVerifierPage() {
                 "One-click data synchronization",
                 "100% Client-side processing (Privacy focused)"
             ]}
-            tool={<DataVerifierClient />}
+            tool={<DataVerifierContent />}
         >
             <ToolGuide
                 title="What is the Data Verifier used for?"

@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import TreeVisualizerClient from './client';
+import { TreeVisualizer } from '@/features/tree-visualizer/components/tree-visualizer';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default function TreeVisualizerPage() {
                 'Breadth-First Search (BFS) Animation',
                 'Export Tree as SVG or PNG'
             ]}
-            tool={<TreeVisualizerClient />}
+            tool={<TreeVisualizer />}
         >
             <ToolGuide
                 title="What does the Tree Visualizer show?"

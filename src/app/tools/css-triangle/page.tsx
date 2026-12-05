@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import CssTriangleClient from './client';
+import { CssTriangleTool } from '@/features/css-triangle/components/css-triangle-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function CssTrianglePage() {
         "Live preview",
         "CSS code export"
       ]}
-      tool={<CssTriangleClient />}
+      tool={<CssTriangleTool />}
     />
   );
 }

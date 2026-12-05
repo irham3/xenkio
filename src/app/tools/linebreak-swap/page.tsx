@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import LinebreakSwapClient from './client';
+import { LinebreakSwapTool } from '@/features/linebreak-swap/components/linebreak-swap-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function LinebreakSwapPage() {
         "Split inline text into separate lines",
         "Join multiple lines into one line"
       ]}
-      tool={<LinebreakSwapClient />}
+      tool={<LinebreakSwapTool />}
     />
   );
 }

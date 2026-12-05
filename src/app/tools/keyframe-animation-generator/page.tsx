@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import KeyframeAnimationGeneratorClient from './client';
+import { KeyframeAnimationGenerator } from '@/features/keyframe-animation-generator/components/keyframe-animation-generator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -36,7 +36,7 @@ export default function KeyframeAnimationGeneratorPage() {
         'Direction and fill mode settings',
         'Instant CSS code export',
       ]}
-      tool={<KeyframeAnimationGeneratorClient />}
+      tool={<KeyframeAnimationGenerator />}
     >
       {/* SEO Content */}
       <section>

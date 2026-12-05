@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import LoremIpsumClient from './client';
+import { LoremIpsumTool } from '@/features/lorem-ipsum/components/lorem-ipsum-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default function LoremIpsumPage() {
       category="UtilitiesApplication"
       description="Generate lorem ipsum placeholder text in paragraphs, sentences, or words."
       features={["Paragraphs", "Sentences", "Words", "Custom Length", "Start with Lorem Ipsum", "Copy to Clipboard"]}
-      tool={<LoremIpsumClient />}
+      tool={<LoremIpsumTool />}
     />
   );
 }

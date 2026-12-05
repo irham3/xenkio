@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { DateCalculatorClient } from './client';
+import { DateCalculator } from '@/features/date-calculator/components/date-calculator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -35,7 +35,7 @@ export default function DateCalculatorPage() {
                 'Week number and day of year',
                 'Leap year detection',
             ]}
-            tool={<DateCalculatorClient />}
+            tool={<DateCalculator />}
         >
             <ToolGuide
                 title="What can the Date Calculator calculate?"

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import BoxShadowClient from './client';
+import { BoxShadowGenerator } from '@/features/box-shadow/components/box-shadow-generator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function BoxShadowPage() {
         "Live preview",
         "CSS code export"
       ]}
-      tool={<BoxShadowClient />}
+      tool={<BoxShadowGenerator />}
     >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

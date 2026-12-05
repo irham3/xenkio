@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import LinkShortenerClient from './client';
+import { LinkShortenerTool } from '@/features/link-shortener/components/link-shortener-tool';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -30,7 +30,7 @@ export default function LinkShortenerPage() {
                 'Link history stored locally in your browser',
                 'One-click copy for shortened links',
             ]}
-            tool={<LinkShortenerClient />}
+            tool={<LinkShortenerTool />}
             toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
         >
             <ToolGuide

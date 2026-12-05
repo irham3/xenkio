@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import TextReverserClient from './client';
+import { TextReverserTool } from '@/features/text-reverser/components/text-reverser-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function TextReverserPage() {
         "Reverse each line",
         "Reverse line order"
       ]}
-      tool={<TextReverserClient />}
+      tool={<TextReverserTool />}
     >
       {/* SEO Content */}
       <section>

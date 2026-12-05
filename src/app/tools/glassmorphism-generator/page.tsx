@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import GlassmorphismGeneratorClient from './client';
+import { GlassmorphismGenerator } from '@/features/glassmorphism-generator/components/glassmorphism-generator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function GlassmorphismGeneratorPage() {
         "Live preview",
         "CSS code export"
       ]}
-      tool={<GlassmorphismGeneratorClient />}
+      tool={<GlassmorphismGenerator />}
     >
       {/* SEO Content */}
       <section>

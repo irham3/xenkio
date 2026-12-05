@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import HtmlViewerClient from './client';
+import { HtmlViewerContent } from '@/features/html-viewer/components/html-viewer-content';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -40,7 +40,7 @@ export default function HtmlViewerPage() {
                 'Open local files and download the page as HTML',
                 'Sandboxed preview that cannot access this site',
             ]}
-            tool={<HtmlViewerClient />}
+            tool={<HtmlViewerContent />}
         >
             <ToolGuide
                 title="What does the HTML Viewer do?"

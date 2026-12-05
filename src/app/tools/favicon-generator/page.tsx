@@ -1,7 +1,7 @@
 
 
 import { Metadata } from 'next';
-import { FaviconGeneratorClient } from './client';
+import { FaviconGenerator } from '@/features/favicon-generator/components/favicon-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -24,7 +24,7 @@ export default function FaviconGeneratorPage() {
                 "Download full set as ZIP",
                 "Secure client-side generation"
             ]}
-            tool={<FaviconGeneratorClient />}
+            tool={<FaviconGenerator />}
         >
             <ToolGuide
                 title="What files does the Favicon Generator create?"

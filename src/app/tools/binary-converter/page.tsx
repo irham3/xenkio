@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import BinaryConverterClient from './client';
+import { BinaryConverterTool } from '@/features/binary-converter/components/binary-converter-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function BinaryConverterPage() {
         'Space, dash, and continuous binary formats',
         'Client-side conversion',
       ]}
-      tool={<BinaryConverterClient />}
+      tool={<BinaryConverterTool />}
     >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

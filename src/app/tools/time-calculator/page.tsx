@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { TimeCalculatorClient } from './client';
+import { TimeCalculator } from '@/features/time-calculator/components/time-calculator';
 import { ToolJsonLd } from '@/components/tools/tool-page';
 
 
@@ -40,7 +40,7 @@ export default function TimeCalculatorPage() {
 
                 {/* Tool Section */}
                 <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                    <TimeCalculatorClient />
+                    <TimeCalculator />
                 </section>
             </div>
             <ToolGuide

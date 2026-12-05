@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import YamlValidatorClient from './client';
+import { YamlValidatorTool } from '@/features/yaml-validator/components/yaml-validator-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ export default function YamlValidatorPage() {
                 'Precise error location (line & column)',
                 'Multi-document YAML support',
             ]}
-            tool={<YamlValidatorClient />}
+            tool={<YamlValidatorTool />}
         >
             {/* SEO Content */}
             <section>

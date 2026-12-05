@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import BorderRadiusClient from './client';
+import { BorderRadiusGeneratorTool } from '@/features/border-radius-generator/components/border-radius-generator-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function BorderRadiusPage() {
         "Live preview",
         "CSS code export"
       ]}
-      tool={<BorderRadiusClient />}
+      tool={<BorderRadiusGeneratorTool />}
     >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

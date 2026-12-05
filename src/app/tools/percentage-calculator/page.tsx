@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { PercentageCalculatorClient } from './client';
+import { PercentageCalculator } from '@/features/percentage-calculator/components/percentage-calculator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function PercentageCalculatorPage() {
                 'Find the whole value from a part and its percentage',
                 'Copy results instantly',
             ]}
-            tool={<PercentageCalculatorClient />}
+            tool={<PercentageCalculator />}
         >
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">

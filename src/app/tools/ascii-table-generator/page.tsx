@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import AsciiTableGeneratorClient from './client';
+import { AsciiTableGeneratorTool } from '@/features/ascii-table-generator/components/ascii-table-generator-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default function AsciiTableGeneratorPage() {
         'Copy and TXT download',
         'Client-side processing',
       ]}
-      tool={<AsciiTableGeneratorClient />}
+      tool={<AsciiTableGeneratorTool />}
     >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import RegexTesterClient from './client';
+import { RegexTester } from '@/features/regex-tester/components/regex-tester';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function RegexTesterPage() {
         "JavaScript regex flags",
         "Capture groups and replacement preview"
       ]}
-      tool={<RegexTesterClient />}
+      tool={<RegexTester />}
     >
       {/* SEO Content */}
       <section>

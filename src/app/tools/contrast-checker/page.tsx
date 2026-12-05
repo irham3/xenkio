@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import ContrastCheckerClient from './client';
+import { ContrastCheckerTool } from '@/features/contrast-checker/components/contrast-checker-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function ContrastCheckerPage() {
         "Live text preview",
         "Color suggestions for passing contrast"
       ]}
-      tool={<ContrastCheckerClient />}
+      tool={<ContrastCheckerTool />}
     >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { UnitConverterClient } from './client';
+import { UnitConverter } from '@/features/unit-converter/components/unit-converter';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -38,7 +38,7 @@ export default function UnitConverterPage() {
                 'Data/Digital storage conversion',
                 'Time conversion',
             ]}
-            tool={<UnitConverterClient />}
+            tool={<UnitConverter />}
         >
             {/* SEO Content */}
             <section>

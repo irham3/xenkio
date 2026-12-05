@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import CssMinifierClient from './client';
+import { CssMinifier } from '@/features/css-minifier/components/css-minifier';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function CssMinifierPage() {
         "Remove comments",
         "Compression statistics"
       ]}
-      tool={<CssMinifierClient />}
+      tool={<CssMinifier />}
     >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

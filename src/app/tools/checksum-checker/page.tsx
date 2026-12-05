@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import ChecksumCheckerClient from './client';
+import { ChecksumChecker } from '@/features/checksum-checker/components/checksum-checker';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default function ChecksumCheckerPage() {
                 'Inline hash verification',
                 '100% client-side — no file uploads',
             ]}
-            tool={<ChecksumCheckerClient />}
+            tool={<ChecksumChecker />}
         >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

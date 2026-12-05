@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { Fragment } from 'react';
-import DnsLookupClient from './client';
+import { DnsLookup } from '@/features/dns-lookup/components/dns-lookup';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default function DnsLookupPage() {
                 'One-click copy for any record value',
                 'No installation or sign-up required',
             ]}
-            tool={<DnsLookupClient />}
+            tool={<DnsLookup />}
         >
             {/* SEO Content */}
             <section>

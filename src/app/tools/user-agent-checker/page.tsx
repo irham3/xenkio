@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import UserAgentCheckerClient from './client';
+import { UserAgentChecker } from '@/features/user-agent-checker/components/user-agent-checker';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -36,7 +36,7 @@ export default function UserAgentCheckerPage() {
                 'Custom UA string parser',
                 'One-click copy',
             ]}
-            tool={<UserAgentCheckerClient />}
+            tool={<UserAgentChecker />}
         >
             {/* SEO Content */}
             <section>

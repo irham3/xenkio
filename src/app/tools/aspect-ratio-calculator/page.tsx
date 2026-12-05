@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { AspectRatioCalculatorClient } from './client';
+import { AspectRatioCalculator } from '@/features/aspect-ratio-calculator/components/aspect-ratio-calculator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default function AspectRatioCalculatorPage() {
                 'CSS aspect-ratio and padding fallback output',
                 'Copy dimensions and ratio values instantly',
             ]}
-            tool={<AspectRatioCalculatorClient />}
+            tool={<AspectRatioCalculator />}
         >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

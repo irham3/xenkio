@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { DiscountCalculatorClient } from './client';
+import { DiscountCalculator } from '@/features/discount-calculator/components/discount-calculator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default function DiscountCalculatorPage() {
                 'Copy results to clipboard',
                 'Quick discount presets',
             ]}
-            tool={<DiscountCalculatorClient />}
+            tool={<DiscountCalculator />}
         >
             {/* SEO Content */}
             <section className="border-t border-gray-200">

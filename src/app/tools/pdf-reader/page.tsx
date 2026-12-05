@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { PdfReaderClient } from './client';
+import { PdfReader } from '@/features/pdf-reader/components/pdf-reader';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -36,7 +36,7 @@ export default function PdfReaderPage() {
               'Optional camera preview',
               '100% client-side processing',
           ]}
-          tool={<PdfReaderClient />}
+          tool={<PdfReader />}
       >
       <ToolGuide
           title={'What is the PDF Reader with hand gestures?'}

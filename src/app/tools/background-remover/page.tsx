@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { BackgroundRemoverClient } from './client';
+import { BackgroundRemover } from '@/features/background-remover/components/background-remover';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -22,7 +22,7 @@ export default function BackgroundRemoverPage() {
                 "Images processed on your device",
                 "Download as transparent PNG"
             ]}
-            tool={<BackgroundRemoverClient />}
+            tool={<BackgroundRemover />}
         >
             <ToolGuide
                 title="How does the AI Background Remover work?"

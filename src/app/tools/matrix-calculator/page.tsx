@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import MatrixCalculatorClient from './client';
+import { MatrixCalculator } from '@/features/matrix-calculator/components/matrix-calculator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -37,7 +37,7 @@ export default function MatrixCalculatorPage() {
                 'Matrix power',
                 'Exact fraction arithmetic for matrices up to 8 × 8',
             ]}
-            tool={<MatrixCalculatorClient />}
+            tool={<MatrixCalculator />}
         >
             <ToolGuide
                 title={'What can the Matrix Calculator compute?'}

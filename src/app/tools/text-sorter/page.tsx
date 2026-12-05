@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import TextSorterClient from './client';
+import { TextSorterTool } from '@/features/text-sorter/components/text-sorter-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ export default function TextSorterPage() {
         'Trim and remove empty items',
         'Custom separators: newline, comma, semicolon, space, tab, pipe',
       ]}
-      tool={<TextSorterClient />}
+      tool={<TextSorterTool />}
     >
       {/* SEO Content */}
       <section>

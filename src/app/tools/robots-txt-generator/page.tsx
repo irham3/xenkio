@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import RobotsTxtGeneratorClient from './client';
+import { RobotsTxtGenerator } from '@/features/robots-txt-generator/components/robots-txt-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -35,7 +35,7 @@ export default function RobotsTxtGeneratorPage() {
                 'Instant download as robots.txt file',
                 'Real-time preview',
             ]}
-            tool={<RobotsTxtGeneratorClient />}
+            tool={<RobotsTxtGenerator />}
         >
             <ToolGuide
                 title="What does the Robots.txt Generator output?"

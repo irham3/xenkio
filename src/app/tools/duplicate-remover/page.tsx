@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import DuplicateRemoverClient from './client';
+import { DuplicateRemoverTool } from '@/features/duplicate-remover/components/duplicate-remover-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function DuplicateRemoverPage() {
         "Remove empty lines",
         "Sort output"
       ]}
-      tool={<DuplicateRemoverClient />}
+      tool={<DuplicateRemoverTool />}
     >
       {/* SEO Content */}
       <section>

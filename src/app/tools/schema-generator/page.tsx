@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import SchemaGeneratorClient from './client';
+import { SchemaGenerator } from '@/features/schema-generator/components/schema-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -31,7 +31,7 @@ export default function SchemaGeneratorPage() {
                 'Instant copy and download',
                 'Real-time schema preview',
             ]}
-            tool={<SchemaGeneratorClient />}
+            tool={<SchemaGenerator />}
         >
             <ToolGuide
                 title="What does the Schema Markup Generator create?"

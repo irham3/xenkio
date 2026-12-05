@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { TimeComplexityCalculatorClient } from './client';
+import { TimeComplexityCalculator } from '@/features/time-complexity-calculator/components/time-complexity-calculator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export default function TimeComplexityCalculatorPage() {
                 'Growth rate visual comparison chart',
                 'Common algorithm pattern presets',
             ]}
-            tool={<TimeComplexityCalculatorClient />}
+            tool={<TimeComplexityCalculator />}
             toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
         >
             {/* SEO Content */}

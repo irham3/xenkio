@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import WordCounterClient from './client';
+import { WordCounterTool } from '@/features/word-counter/components/word-counter-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function WordCounterPage() {
         "Reading time estimation",
         "Keyword density analysis"
       ]}
-      tool={<WordCounterClient />}
+      tool={<WordCounterTool />}
     >
       {/* SEO Content */}
       <section>

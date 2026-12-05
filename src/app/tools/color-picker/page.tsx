@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import ColorPickerClient from './client';
+import { ColorPicker } from '@/features/color-picker/components/color-picker';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function ColorPickerPage() {
         "HEX, RGB, HSL, OKLCH, HSV and CMYK",
         "History log"
       ]}
-      tool={<ColorPickerClient />}
+      tool={<ColorPicker />}
     />
   );
 }

@@ -1,6 +1,6 @@
 
 import { Metadata } from 'next';
-import ImageToBase64Client from './client';
+import { ImageToBase64 } from '@/features/image-to-base64/components/image-to-base64';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function ImageToBase64Page() {
                 "Generate HTML img snippets",
                 "Generate CSS background-image code"
             ]}
-            tool={<ImageToBase64Client />}
+            tool={<ImageToBase64 />}
         >
             <section className="border-t border-gray-200 py-12">
                 <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8">

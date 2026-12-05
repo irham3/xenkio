@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import HtmlFormatterClient from './client';
+import { HtmlFormatter } from '@/features/html-formatter/components/html-formatter';
 import { ToolPage } from '@/components/tools/tool-page';
 
 
@@ -23,7 +23,7 @@ export default function HtmlFormatterPage() {
         "Custom indentation",
         "Attribute wrapping"
       ]}
-      tool={<HtmlFormatterClient />}
+      tool={<HtmlFormatter />}
     >
       {/* SEO Content */}
       <section>

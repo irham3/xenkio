@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import UnicodeAnalyzerClient from './client';
+import { UnicodeAnalyzerTool } from '@/features/unicode-analyzer/components/unicode-analyzer-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function UnicodeAnalyzerPage() {
                 'Invisible and special character detection',
                 'Code point list export',
             ]}
-            tool={<UnicodeAnalyzerClient />}
+            tool={<UnicodeAnalyzerTool />}
         >
             {/* SEO Content */}
             <section>

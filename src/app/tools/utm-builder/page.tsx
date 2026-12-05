@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import UTMBuilderClient from './client';
+import { UTMBuilderTool } from '@/features/utm-builder/components/utm-builder-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default function UTMBuilderPage() {
                 'Instant URL and query preview',
                 'Copy and download result',
             ]}
-            tool={<UTMBuilderClient />}
+            tool={<UTMBuilderTool />}
         >
             <ToolGuide
                 title="What does the UTM Builder do?"

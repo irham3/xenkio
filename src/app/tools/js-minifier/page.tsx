@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import JsMinifierClient from './client';
+import { JsMinifier } from '@/features/js-minifier/components/js-minifier';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function JsMinifierPage() {
         "Remove comments",
         "Compression statistics"
       ]}
-      tool={<JsMinifierClient />}
+      tool={<JsMinifier />}
     >
       {/* SEO Content */}
       <section>

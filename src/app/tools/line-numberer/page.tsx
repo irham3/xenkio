@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import LineNumbererClient from './client';
+import { LineNumbererTool } from '@/features/line-numberer/components/line-numberer-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ export default function LineNumbererPage() {
         'Clean code snippets copied from blogs',
         'Client-side text processing',
       ]}
-      tool={<LineNumbererClient />}
+      tool={<LineNumbererTool />}
     />
   );
 }

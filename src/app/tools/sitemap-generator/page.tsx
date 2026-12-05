@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import SitemapGeneratorClient from './client';
+import { SitemapGenerator } from '@/features/sitemap-generator/components/sitemap-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -33,7 +33,7 @@ export default function SitemapGeneratorPage() {
                 'Instant copy and download as sitemap.xml',
                 'Real-time preview',
             ]}
-            tool={<SitemapGeneratorClient />}
+            tool={<SitemapGenerator />}
         >
             <ToolGuide
                 title="What does the Sitemap Generator do?"

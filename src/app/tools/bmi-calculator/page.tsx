@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { BmiCalculatorClient } from './client';
+import { BmiCalculator } from '@/features/bmi-calculator/components/bmi-calculator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -32,7 +32,7 @@ export default function BmiCalculatorPage() {
                 'Healthy weight range for your height',
                 'Weight to gain/lose to reach healthy BMI',
             ]}
-            tool={<BmiCalculatorClient />}
+            tool={<BmiCalculator />}
         >
             <ToolGuide
                 title="What does the BMI Calculator tell you?"

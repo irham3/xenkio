@@ -1,6 +1,6 @@
 
 import { Metadata } from 'next';
-import ImageCropperClient from './client';
+import ImageCropper from '@/features/image-cropper/components/image-cropper';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -26,7 +26,7 @@ export default function ImageCropperPage() {
               'Live crop preview',
               'Download in the source format',
             ]}
-            tool={<ImageCropperClient />}
+            tool={<ImageCropper />}
         >
             <ToolGuide
                 title="How do you crop and rotate an image here?"

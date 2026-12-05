@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { ScientificCalculatorClient } from './client';
+import { ScientificCalculator } from '@/features/scientific-calculator/components/scientific-calculator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -40,7 +40,7 @@ export default function ScientificCalculatorPage() {
                 'Expression history',
                 'Keyboard support',
             ]}
-            tool={<ScientificCalculatorClient />}
+            tool={<ScientificCalculator />}
         >
             {/* SEO Content */}
             <section className="border-t border-gray-200">

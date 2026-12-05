@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import SvgOptimizerClient from './client';
+import { SvgOptimizer } from '@/features/svg-optimizer/components/svg-optimizer';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function SvgOptimizerPage() {
         'Before/after preview',
         'Client-side only',
       ]}
-      tool={<SvgOptimizerClient />}
+      tool={<SvgOptimizer />}
     >
       {/* SEO Content */}
       <section>

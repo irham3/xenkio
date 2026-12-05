@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import TextAffixerClient from './client';
+import { TextAffixerTool } from '@/features/text-affixer/components/text-affixer-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default function TextAffixerPage() {
         'Skip empty lines',
         'Copy generated output',
       ]}
-      tool={<TextAffixerClient />}
+      tool={<TextAffixerTool />}
     >
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">

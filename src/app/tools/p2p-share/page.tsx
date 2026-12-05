@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import P2PShareClient from './client';
+import { P2PShareTool } from '@/features/p2p-share/components/p2p-share-tool';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -33,7 +33,7 @@ export default function P2PSharePage() {
                 'Works in any modern browser',
                 'Simple Peer ID sharing flow',
             ]}
-            tool={<P2PShareClient />}
+            tool={<P2PShareTool />}
         >
             <ToolGuide
                 title={'How does P2P Local Data Transfer work?'}

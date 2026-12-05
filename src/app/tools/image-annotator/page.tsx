@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import ImageAnnotatorClient from './client';
+import ImageAnnotator from '@/features/image-annotator/components/image-annotator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -33,7 +33,7 @@ export default function ImageAnnotatorPage() {
               'Undo and redo',
               'PNG download',
             ]}
-            tool={<ImageAnnotatorClient />}
+            tool={<ImageAnnotator />}
         >
             <ToolGuide
                 title="What can you mark up with the Image Annotator?"

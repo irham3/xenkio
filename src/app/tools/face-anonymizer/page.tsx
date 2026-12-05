@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { FaceAnonymizerClient } from './client';
+import { FaceAnonymizer } from '@/features/face-anonymizer/components/face-anonymizer';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default function FaceAnonymizerPage() {
                 '100% client-side — no server upload',
                 'Full-resolution PNG download',
             ]}
-            tool={<FaceAnonymizerClient />}
+            tool={<FaceAnonymizer />}
         >
             <section className="border-t border-gray-200 py-12">
                 <div className="mx-auto grid w-full max-w-[74rem] gap-8 px-4 text-sm leading-relaxed text-gray-600 sm:px-8 md:grid-cols-2">

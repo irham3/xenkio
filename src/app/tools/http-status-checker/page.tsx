@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import HttpStatusCheckerClient from './client';
+import { HttpStatusCheckerTool } from '@/features/http-status-checker/components/http-status-checker-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default function HttpStatusCheckerPage() {
                 'Show redirect chains through a third-party checker',
                 'Supports HTTP and HTTPS',
             ]}
-            tool={<HttpStatusCheckerClient />}
+            tool={<HttpStatusCheckerTool />}
         >
             {/* SEO Content */}
             <section>

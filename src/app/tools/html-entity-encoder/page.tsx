@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import HtmlEntityEncoderClient from './client';
+import { HtmlEntityEncoder } from '@/features/html-entity-encoder/components/html-entity-encoder';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function HtmlEntityEncoderPage() {
         "Handle named entities",
         "Handle numeric entities"
       ]}
-      tool={<HtmlEntityEncoderClient />}
+      tool={<HtmlEntityEncoder />}
     >
       {/* SEO Content */}
       <section>

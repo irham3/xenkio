@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { AgeCalculatorClient } from './client';
+import { AgeCalculator } from '@/features/age-calculator/components/age-calculator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -35,7 +35,7 @@ export default function AgeCalculatorPage() {
                 'Birthstone and birth season',
                 'Leap year detection',
             ]}
-            tool={<AgeCalculatorClient />}
+            tool={<AgeCalculator />}
         >
             <ToolGuide
                 title="What does the Age Calculator work out?"

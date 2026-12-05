@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import SpeedTestClient from './client';
+import { SpeedTest } from '@/features/speed-test/components/speed-test';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -36,7 +36,7 @@ export default function SpeedTestPage() {
                 'Speed quality ratings',
                 'No installation or sign-up required',
             ]}
-            tool={<SpeedTestClient />}
+            tool={<SpeedTest />}
         >
             {/* SEO Content */}
             <section>

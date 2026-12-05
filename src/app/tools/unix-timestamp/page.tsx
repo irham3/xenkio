@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import UnixTimestampClient from './client';
+import { TimestampConverter } from '@/features/unix-timestamp/components/timestamp-converter';
 import { ToolPage } from '@/components/tools/tool-page';
 
 
@@ -34,7 +34,7 @@ export default function UnixTimestampPage() {
         "Seconds & Milliseconds",
         "Multiple timezones"
       ]}
-      tool={<UnixTimestampClient />}
+      tool={<TimestampConverter />}
     >
       {/* SEO Content */}
       <section>

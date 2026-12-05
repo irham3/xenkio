@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import CrontabGeneratorClient from './client';
+import { CrontabGenerator } from '@/features/crontab-generator/components/crontab-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -32,7 +32,7 @@ export default function CrontabGeneratorPage() {
                 'Standard 5-field cron format',
                 'Real-time validation',
             ]}
-            tool={<CrontabGeneratorClient />}
+            tool={<CrontabGenerator />}
         >
             <ToolGuide
                 title="What does the Crontab Generator do?"

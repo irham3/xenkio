@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import ChmodCalculatorClient from './client';
+import { ChmodCalculator } from '@/features/chmod-calculator/components/chmod-calculator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export default function ChmodCalculatorPage() {
         'Common presets',
         'One-click copy',
       ]}
-      tool={<ChmodCalculatorClient />}
+      tool={<ChmodCalculator />}
       toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
     >
       <section>

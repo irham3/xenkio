@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import FlexboxGeneratorClient from './client';
+import { FlexboxGenerator } from '@/features/flexbox-generator/components/flexbox-generator';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default function FlexboxGeneratorPage() {
         "Live preview",
         "CSS code export"
       ]}
-      tool={<FlexboxGeneratorClient />}
+      tool={<FlexboxGenerator />}
     >
       {/* SEO Content */}
       <section>

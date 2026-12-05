@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import GradientGeneratorClient from './client';
+import { GradientGeneratorTool } from '@/features/gradient-generator/components/gradient-generator-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function GradientGeneratorPage() {
         "Preset gradients",
         "CSS code export"
       ]}
-      tool={<GradientGeneratorClient />}
+      tool={<GradientGeneratorTool />}
     >
       {/* SEO Content */}
       <section>

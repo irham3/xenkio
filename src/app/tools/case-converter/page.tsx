@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import CaseConverterClient from './client';
+import { CaseConverterTool } from '@/features/case-converter/components/case-converter-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default function CaseConverterPage() {
       category="UtilitiesApplication"
       description="Convert text between uppercase, lowercase, title case, camelCase, and more."
       features={["UPPERCASE", "lowercase", "Title Case", "camelCase", "snake_case", "kebab-case"]}
-      tool={<CaseConverterClient />}
+      tool={<CaseConverterTool />}
     >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">

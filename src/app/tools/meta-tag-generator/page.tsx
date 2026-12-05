@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import MetaTagGeneratorClient from './client';
+import { MetaTagGenerator } from '@/features/meta-tag-generator/components/meta-tag-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -37,7 +37,7 @@ export default function MetaTagGeneratorPage() {
                 'Quick presets for common page types',
                 'Copy and download',
             ]}
-            tool={<MetaTagGeneratorClient />}
+            tool={<MetaTagGenerator />}
         >
             <ToolGuide
                 title={'What does the Meta Tag Generator produce?'}

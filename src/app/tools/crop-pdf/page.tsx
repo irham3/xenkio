@@ -1,7 +1,7 @@
 
 
 import { Metadata } from 'next';
-import { CropPdfClient } from './client';
+import CropPdfTool from '@/features/crop-pdf/components/crop-pdf-tool';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -24,7 +24,7 @@ export default function CropPdfPage() {
               "Instant download",
               "100% local processing"
           ]}
-          tool={<CropPdfClient />}
+          tool={<CropPdfTool />}
       >
       <ToolGuide
           title="How does Crop PDF trim pages?"

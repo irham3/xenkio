@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import TextReplaceClient from './client';
+import { TextReplaceTool } from '@/features/text-replace/components/text-replace-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default function TextReplacePage() {
       category="UtilitiesApplication"
       description="Find and replace text with plain text or regex patterns. Supports case-sensitive matching and replace all."
       features={["Find and Replace", "Regex Support", "Case Sensitive", "Replace All", "Capture Group References"]}
-      tool={<TextReplaceClient />}
+      tool={<TextReplaceTool />}
     >
       {/* SEO Content */}
       <section>

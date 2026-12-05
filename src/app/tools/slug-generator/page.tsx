@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import SlugGeneratorClient from './client';
+import { SlugGeneratorTool } from '@/features/slug-generator/components/slug-generator-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default function SlugGeneratorPage() {
       category="UtilitiesApplication"
       description="Generate clean, URL-friendly slugs from any text."
       features={["Hyphen separator", "Underscore separator", "Dot separator", "Lowercase conversion", "Max length control", "Accent removal"]}
-      tool={<SlugGeneratorClient />}
+      tool={<SlugGeneratorTool />}
     >
       {/* SEO Content */}
       <section>

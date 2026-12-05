@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import MyIpAddressClient from './client';
+import { MyIpAddress } from '@/features/my-ip-address/components/my-ip-address';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default function MyIpAddressPage() {
                 'Timezone detection',
                 'One-click copy',
             ]}
-            tool={<MyIpAddressClient />}
+            tool={<MyIpAddress />}
         >
             {/* SEO Content */}
             <section>

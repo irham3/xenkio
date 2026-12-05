@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import HypothesisTestClient from './client';
+import { HypothesisTestTool } from '@/features/hypothesis-test/components/hypothesis-test-tool';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
@@ -41,7 +41,7 @@ export default function HypothesisTestPage() {
                 'Automatic descriptive statistics',
                 'Effect sizes and confidence intervals',
             ]}
-            tool={<HypothesisTestClient />}
+            tool={<HypothesisTestTool />}
         >
             <ToolGuide
                 title="Which tests does the Hypothesis Test calculator run?"

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import TextCleanerClient from './client';
+import { TextCleanerTool } from '@/features/text-cleaner/components/text-cleaner-tool';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default function TextCleanerPage() {
       category="UtilitiesApplication"
       description="Remove extra spaces, duplicate lines, and clean up messy text."
       features={["Trim Lines", "Remove Multiple Spaces", "Remove Blank Lines", "Remove Consecutive Duplicate Lines", "Remove Trailing Newlines", "Tabs to Spaces"]}
-      tool={<TextCleanerClient />}
+      tool={<TextCleanerTool />}
     >
       {/* SEO Content */}
       <section>

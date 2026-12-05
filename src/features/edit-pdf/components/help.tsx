@@ -37,6 +37,11 @@ export function Help() {
             <p>
                 <strong className="font-medium text-ink">Redact</strong> removes what is under the box from the saved
                 file. The pages with redactions are saved as pictures, so their text cannot be selected or searched.
+                Anything you added under a redaction is removed from the file too.
+            </p>
+            <p>
+                <strong className="font-medium text-ink">Crop</strong> hides the rest of the page. It stays in the file,
+                so redact it if it must be gone.
             </p>
             <p>
                 <strong className="font-medium text-ink">Boxes</strong> hide what is under them on screen only, unless

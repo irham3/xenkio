@@ -15,6 +15,7 @@ import { boxToPdf, pointToPdf, type LoadedPdf, type PageInfo } from '@/features/
 import type { PDFPageProxy } from 'pdfjs-dist';
 import type { Crop, EditItem, FigureItem, FontFamily, InkItem, NoteItem, PageRef, TextItem } from '../types';
 import { arrowHead } from './figure';
+import { withoutCoveredItems } from './redact';
 import { fillForm, type FormValue } from './forms';
 import { pageInfoOf, rotatedInfo } from './rotate';
 import { BASELINE, LINE_HEIGHT, isCustom, renderTextImage } from './text';
@@ -332,7 +333,7 @@ export async function exportEdited(
         const view = rotatedInfo(pageInfoOf(sources, pageOf.get(key)!.ref), rotations[key] ?? 0);
         return flat.has(key) ? { ...view, transform: [1, 0, 0, -1, 0, view.height] } : view;
     };
-    const kept = items.filter((item) => pageOf.has(item.pageIndex));
+    const kept = withoutCoveredItems(items).filter((item) => pageOf.has(item.pageIndex));
 
     // Covers go first so they never hide anything added on top of them.
     for (const item of kept) {

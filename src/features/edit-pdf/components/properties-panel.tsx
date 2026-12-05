@@ -445,6 +445,21 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                 </section>
             )}
 
+            {!editor.drawMode && only?.kind === 'note' && (
+                <section className="space-y-2">
+                    <h3 className="text-sm font-medium text-gray-700">Comment</h3>
+                    <textarea
+                        aria-label="Comment text"
+                        rows={4}
+                        value={only.text}
+                        placeholder="Write a comment"
+                        className="w-full resize-y rounded-2xl border border-gray-300 bg-white p-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                        onChange={(e) => editor.updateItem(only.id, { text: e.target.value }, `note:${only.id}`)}
+                    />
+                    <p className="text-sm text-gray-600">Saved as a note that other PDF readers list as a comment.</p>
+                </section>
+            )}
+
             {!editor.drawMode && chosen.length > 0 && (
                 <section className="space-y-2">
                     <h3 className="text-sm font-medium text-gray-700">
@@ -470,7 +485,20 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
 
             {editor.canErase && <EraseOption editor={editor} />}
 
-            {!editor.textMode && !editor.drawMode && chosen.length === 0 && (
+            {editor.markup && (
+                <p className="text-sm leading-relaxed text-gray-600">
+                    Click a line of text to mark it. Click the tool again to stop.
+                </p>
+            )}
+
+            {editor.forms.fields.length > 0 && !editor.markup && (
+                <p className="text-sm leading-relaxed text-gray-600">
+                    This page has {editor.forms.fields.length} form field{editor.forms.fields.length === 1 ? '' : 's'}.
+                    Fill them in on the page.
+                </p>
+            )}
+
+            {!editor.textMode && !editor.drawMode && !editor.markup && chosen.length === 0 && (
                 <p className="text-sm leading-relaxed text-gray-600">
                     Select something to change it. Double-click the page to add text, or right-click for more actions.
                 </p>

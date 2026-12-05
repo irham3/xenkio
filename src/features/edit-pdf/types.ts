@@ -101,7 +101,7 @@ export interface InkItem extends ItemBase {
 /** An outlined rectangle or ellipse, or a line or arrow from the top-left to the bottom-right corner of its box. */
 export interface FigureItem extends ItemBase {
     kind: 'figure';
-    figure: 'rect' | 'ellipse' | 'line' | 'arrow';
+    figure: 'rect' | 'ellipse' | 'line' | 'arrow' | 'underline' | 'strikeout';
     color: string;
     /** Stroke width in points. */
     width: number;
@@ -109,7 +109,18 @@ export interface FigureItem extends ItemBase {
     flip?: boolean;
 }
 
-export type EditItem = TextItem | ShapeItem | ImageItem | InkItem | FigureItem;
+/** A comment pinned to the page. It is saved as a real PDF note, so other readers list it as a comment. */
+export interface NoteItem extends ItemBase {
+    kind: 'note';
+    text: string;
+}
+
+export const NOTE_SIZE = 22;
+
+/** Which kind of mark a click on a line of text adds. */
+export type MarkupKind = 'highlight' | 'underline' | 'strikeout';
+
+export type EditItem = TextItem | ShapeItem | ImageItem | InkItem | FigureItem | NoteItem;
 
 export const PEN_WIDTHS = [
     { label: 'Thin', value: 1.5 },
@@ -128,6 +139,8 @@ export const FIGURES = {
     ellipse: { label: 'Ellipse', width: 120, height: 70 },
     line: { label: 'Line', width: 120, height: 40 },
     arrow: { label: 'Arrow', width: 120, height: 40 },
+    underline: { label: 'Underline', width: 120, height: 14 },
+    strikeout: { label: 'Strikethrough', width: 120, height: 14 },
 } as const;
 
 export type FigureKind = keyof typeof FIGURES;

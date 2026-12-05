@@ -21,6 +21,8 @@ import {
     type FontFamily,
     type PageRef,
     type ShapePreset,
+    type MarkupKind,
+    NOTE_SIZE,
     type FigureKind,
     FIGURES,
     type TextItem,
@@ -28,6 +30,9 @@ import {
 } from '../types';
 import { pageInfoOf, rotateItem, rotatedInfo } from '../lib/rotate';
 import { exportEdited, hidesContent } from '../lib/export';
+import { unsavable } from '../lib/forms';
+import { useFind } from './use-find';
+import { useForms } from './use-forms';
 import { MAX_SIZE, MIN_SIZE, measureText, BASELINE, customFace } from '../lib/text';
 import { extractRuns, runArea } from '../lib/runs';
 import { extractImageRuns } from '../lib/image-text';
@@ -97,6 +102,7 @@ export function useEditPdf() {
     const [runState, setRunState] = useState<Record<number, RunState>>({});
     const [isScanning, setIsScanning] = useState(false);
     const [drawMode, setDrawMode] = useState(false);
+    const [markup, setMarkup] = useState<MarkupKind | null>(null);
     const [penColor, setPenColor] = useState('#000000');
     const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS[1].value);
     const [customFonts, setCustomFonts] = useState<CustomFont[]>([]);
@@ -144,7 +150,7 @@ export function useEditPdf() {
     const turn = rotations[pageKey] ?? 0;
     const current = runState[pageKey]?.rotation === turn ? runState[pageKey] : undefined;
     useEffect(() => {
-        if (!currentRef || !textMode || current) return;
+        if (!currentRef || !(textMode || markup) || current) return;
         const { key } = currentRef;
         const set = (list: TextRun[]) =>
             setRunState((all) => ({ ...all, [key]: { rotation: turn, list, scanned: false } }));
@@ -163,7 +169,12 @@ export function useEditPdf() {
         return () => {
             cancelled = true;
         };
-    }, [currentRef, sources, textMode, turn, current]);
+    }, [currentRef, sources, textMode, markup, turn, current]);
+
+    const forms = useForms(sources, currentRef, turn);
+    const find = useFind({ sources, refs, rotations, goTo: setRawKey });
+    const { reset: resetForms } = forms;
+    const { reset: resetFind } = find;
 
     const clear = useCallback(() => {
         extrasRef.current.forEach((extra) => extra.close());
@@ -172,6 +183,9 @@ export function useEditPdf() {
         setRunState({});
         setTextMode(false);
         setDrawMode(false);
+        setMarkup(null);
+        resetForms();
+        resetFind();
         setHistory(createHistory(EMPTY));
         setSelection([]);
         setEditingId(null);
@@ -182,7 +196,7 @@ export function useEditPdf() {
         faces.current = [];
         fontIds.current.clear();
         setCustomFonts([]);
-    }, []);
+    }, [resetForms, resetFind]);
     useEffect(
         () => () => {
             extrasRef.current.forEach((extra) => extra.close());
@@ -258,6 +272,28 @@ export function useEditPdf() {
             });
         },
         [pdf, pageKey, add, centre],
+    );
+
+    const addNote = useCallback(() => {
+        if (!pdf) return;
+        add({
+            id: uuidv4(),
+            kind: 'note',
+            pageIndex: pageKey,
+            text: '',
+            box: centre({ width: NOTE_SIZE, height: NOTE_SIZE }),
+        });
+    }, [pdf, pageKey, add, centre]);
+
+    /** Marks a whole line of the page: a highlight, an underline or a strikethrough. */
+    const markRun = useCallback(
+        (run: TextRun) => {
+            if (!markup) return;
+            const base = { id: uuidv4(), pageIndex: pageKey, box: { ...runArea(run), rotation: 0 } };
+            if (markup === 'highlight') add({ ...base, kind: 'shape', fill: '#fde047', multiply: true });
+            else add({ ...base, kind: 'figure', figure: markup, color: '#dc2626', width: 1.5 });
+        },
+        [markup, pageKey, add],
     );
 
     const addImage = useCallback(
@@ -614,6 +650,9 @@ export function useEditPdf() {
 
     const download = useCallback(async () => {
         if (!pdf) return;
+        const skipped = unsavable(forms.values);
+        if (skipped.length > 0)
+            toast.warning('Some form text has characters a PDF form cannot hold. Those fields stay as they were.');
         setIsSaving(true);
         try {
             downloadPdf(
@@ -624,6 +663,7 @@ export function useEditPdf() {
                     rotations,
                     Object.fromEntries(customFonts.map((font) => [font.id, font.data])),
                     eraseOriginal,
+                    forms.values,
                 ),
                 `edited_${pdf.file.name}`,
             );
@@ -633,7 +673,7 @@ export function useEditPdf() {
         } finally {
             setIsSaving(false);
         }
-    }, [pdf, sources, items, refs, rotations, customFonts, eraseOriginal]);
+    }, [pdf, sources, items, refs, rotations, customFonts, eraseOriginal, forms.values]);
 
     // ---- fonts ----
     /** Registers font bytes with the browser, so they can be measured and shown, and keeps them for saving. */
@@ -765,6 +805,12 @@ export function useEditPdf() {
         addText,
         addShape,
         addFigure,
+        addNote,
+        markRun,
+        markup,
+        setMarkup,
+        find,
+        forms,
         addImage,
         addInk,
         updateItem,

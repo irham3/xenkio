@@ -37,10 +37,8 @@ export function toggleTheme(origin?: { x: number; y: number }) {
             },
         ),
     );
-    const done = () => root().classList.remove('theme-switching');
-    transition.finished.finally(done);
-    // A hidden tab never finishes a view transition; do not leave the header unnamed.
-    setTimeout(done, SPREAD_MS + 600);
+    // Only `finished` ends it: clearing earlier brings the default cross-fade back mid-spread.
+    transition.finished.finally(() => root().classList.remove('theme-switching'));
 }
 
 function subscribe(onChange: () => void) {

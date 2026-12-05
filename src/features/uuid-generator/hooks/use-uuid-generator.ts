@@ -74,7 +74,11 @@ export function useUUIDGenerator() {
 
     const clearHistory = () => {
         setHistory([]);
-        localStorage.removeItem(STORAGE_KEY);
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+        } catch {
+            // Storage can be blocked; clear in-memory history without throwing.
+        }
     };
 
     return {

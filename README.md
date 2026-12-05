@@ -85,7 +85,7 @@ The hosted site may also load Cloudflare Web Analytics and PostHog. PostHog runs
 
 ## Run it locally
 
-You need Node.js 20.9 or newer and npm.
+You need Node.js 22 or newer and npm.
 
 ```bash
 git clone https://github.com/irham3/xenkio.git

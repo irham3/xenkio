@@ -1,6 +1,7 @@
 import fontkit from '@pdf-lib/fontkit';
 import {
     PDFDocument,
+    PDFHexString,
     StandardFonts,
     BlendMode,
     LineCapStyle,
@@ -12,8 +13,9 @@ import {
 } from 'pdf-lib';
 import { boxToPdf, pointToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
 import type { PDFPageProxy } from 'pdfjs-dist';
-import type { EditItem, FigureItem, FontFamily, InkItem, PageRef, TextItem } from '../types';
+import type { EditItem, FigureItem, FontFamily, InkItem, NoteItem, PageRef, TextItem } from '../types';
 import { arrowHead } from './figure';
+import { fillForm, type FormValue } from './forms';
 import { pageInfoOf, rotatedInfo } from './rotate';
 import { BASELINE, LINE_HEIGHT, isCustom, renderTextImage } from './text';
 
@@ -120,6 +122,36 @@ function drawInk(page: PDFPage, info: PageInfo, item: InkItem) {
     }
 }
 
+/** A small yellow note, plus the real PDF note that holds the comment text. */
+function drawNote(doc: PDFDocument, page: PDFPage, info: PageInfo, item: NoteItem) {
+    const { rotate, ...rect } = boxToPdf(info, item.box);
+    page.drawRectangle({
+        ...rect,
+        rotate: degrees(rotate),
+        color: rgb(1, 0.85, 0.25),
+        borderColor: rgb(0.55, 0.4, 0),
+        borderWidth: 0.8,
+    });
+    for (const dy of [-4, 0, 4]) {
+        const toUser = (dx: number) => {
+            const view = inBox(item.box, dx, dy);
+            return pointToPdf(info, view.x, view.y);
+        };
+        page.drawLine({ start: toUser(-5), end: toUser(5), thickness: 1, color: rgb(0.4, 0.3, 0) });
+    }
+    if (!item.text.trim()) return;
+    const note = doc.context.obj({
+        Type: 'Annot',
+        Subtype: 'Text',
+        Rect: [rect.x, rect.y, rect.x + rect.width, rect.y + rect.height],
+        Contents: PDFHexString.fromText(item.text),
+        Name: 'Comment',
+        C: [1, 0.85, 0.25],
+        F: 4,
+    });
+    page.node.addAnnot(doc.context.register(note));
+}
+
 function drawFigure(page: PDFPage, info: PageInfo, item: FigureItem) {
     const { box } = item;
     const stroke = { thickness: item.width, color: color(item.color), lineCap: LineCapStyle.Round };
@@ -139,6 +171,11 @@ function drawFigure(page: PDFPage, info: PageInfo, item: FigureItem) {
                 yScale: rect.height / 2,
                 ...common,
             });
+        return;
+    }
+    if (item.figure === 'underline' || item.figure === 'strikeout') {
+        const dy = item.figure === 'underline' ? box.height / 2 - item.width : 0;
+        page.drawLine({ start: toUser(-box.width / 2, dy), end: toUser(box.width / 2, dy), ...stroke });
         return;
     }
     const sy = item.flip ? 1 : -1;
@@ -211,8 +248,14 @@ export async function exportEdited(
     customFonts: Record<string, ArrayBuffer>,
     /** Turn pages that hide content into pictures, so the hidden content is gone from the file. */
     erase = false,
+    /** What the user typed into the form fields, by field name. */
+    formValues: Record<string, FormValue> = {},
 ): Promise<Uint8Array> {
     const output = await PDFDocument.load(await sources[0].file.arrayBuffer());
+    fillForm(output, formValues);
+    // Form fields do not survive being copied into a new file, so they become part of the pages first.
+    // Pages that are saved as pictures show the file as it was opened, without what was typed in.
+    if (erase && items.some(hidesContent) && output.getForm().getFields().length > 0) output.getForm().flatten();
     const original = output.getPages();
     const loaded = new Map<number, Promise<PDFDocument>>();
     const sourceDoc = (source: number) => {
@@ -309,6 +352,8 @@ export async function exportEdited(
             drawInk(page, info, item);
         } else if (item.kind === 'figure') {
             drawFigure(page, info, item);
+        } else if (item.kind === 'note') {
+            drawNote(output, page, info, item);
         } else {
             const { rotate, ...rect } = boxToPdf(info, item.box);
             page.drawImage(await embed(item.dataUrl), { ...rect, rotate: degrees(rotate) });

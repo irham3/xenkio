@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useEditPdf } from '../hooks/use-edit-pdf';
 import { ContextMenu, type MenuEntry } from './context-menu';
+import { FindBar } from './find-bar';
 import { PageStrip } from './page-strip';
 import { PdfViewer, type MenuTarget } from './pdf-viewer';
 import { PropertiesPanel } from './properties-panel';
@@ -127,6 +128,11 @@ export function EditPdfTool() {
         if (e.defaultPrevented) return;
         const mod = e.metaKey || e.ctrlKey;
         const key = e.key.toLowerCase();
+        if (mod && key === 'f') {
+            editor.find.show();
+            e.preventDefault();
+            return;
+        }
         const inline = e.target instanceof HTMLElement && e.target.closest('[data-inline-text]');
         if (isTyping(e.target) && !(inline && mod && (key === 'z' || key === 'y'))) return;
 
@@ -228,6 +234,7 @@ export function EditPdfTool() {
                 onPickImage={() => imageInput.current?.click()}
                 onPickPdf={() => pdfInput.current?.click()}
             />
+            {editor.find.open && <FindBar find={editor.find} />}
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
                 <aside className="hidden w-36 shrink-0 border-r border-gray-200 bg-white lg:block">
                     <PageStrip
@@ -255,6 +262,13 @@ export function EditPdfTool() {
                         editingId={editor.editingId}
                         runs={editor.runs}
                         textMode={editor.textMode}
+                        markup={editor.markup}
+                        fields={editor.forms.fields}
+                        formValues={editor.forms.values}
+                        matches={editor.find.matches}
+                        activeMatch={editor.find.matches[editor.find.active]}
+                        onFormChange={editor.forms.setValue}
+                        onMarkRun={editor.markRun}
                         pen={
                             editor.drawMode
                                 ? { color: editor.penColor, width: editor.penWidth, onStroke: editor.addInk }

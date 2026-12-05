@@ -1,6 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
     ArrowClockwise,
+    ChatCircleText,
+    MagnifyingGlass,
+    TextStrikethrough,
+    TextUnderline,
     ArrowUpRight,
     Circle,
     LineSegment,
@@ -26,6 +30,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import type { MarkupKind } from '../types';
 import type { useEditPdf } from '../hooks/use-edit-pdf';
 import { InfoDialog } from './info-dialog';
 import { Help } from './help';
@@ -117,6 +122,11 @@ function PageInput({ position, total, onGo }: { position: number; total: number;
 
 export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPickImage, onPickPdf }: ToolbarProps) {
     const { position, refs } = editor;
+    const toggleMarkup = (kind: MarkupKind) => {
+        editor.setMarkup(editor.markup === kind ? null : kind);
+        editor.setTextMode(false);
+        editor.setDrawMode(false);
+    };
     return (
         <div
             role="toolbar"
@@ -136,12 +146,21 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
                 onClick={() => {
                     editor.setTextMode(!editor.textMode);
                     editor.setDrawMode(false);
+                    editor.setMarkup(null);
                 }}
             >
                 <CursorText className={icon} weight="duotone" />
             </Tool>
             <Tool label="Add text" hint="or double-click the page" onClick={() => editor.addText()}>
                 <TextT className={icon} weight="duotone" />
+            </Tool>
+            <Tool
+                label="Find"
+                hint="Ctrl+F"
+                pressed={editor.find.open}
+                onClick={editor.find.open ? editor.find.hide : editor.find.show}
+            >
+                <MagnifyingGlass className={icon} weight="duotone" />
             </Tool>
             <Tool label="Add image" onClick={onPickImage}>
                 <ImageIcon className={icon} weight="duotone" />
@@ -155,6 +174,35 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
             <Tool label="Black box" onClick={() => editor.addShape('black')}>
                 <Square className={icon} weight="fill" />
             </Tool>
+            <Divider />
+            <Tool label="Sticky note" onClick={editor.addNote}>
+                <ChatCircleText className={icon} weight="duotone" />
+            </Tool>
+            <Tool
+                label="Highlight text"
+                hint="then click a line"
+                pressed={editor.markup === 'highlight'}
+                onClick={() => toggleMarkup('highlight')}
+            >
+                <HighlighterCircle className={icon} weight="fill" />
+            </Tool>
+            <Tool
+                label="Underline text"
+                hint="then click a line"
+                pressed={editor.markup === 'underline'}
+                onClick={() => toggleMarkup('underline')}
+            >
+                <TextUnderline className={icon} weight="duotone" />
+            </Tool>
+            <Tool
+                label="Strike through text"
+                hint="then click a line"
+                pressed={editor.markup === 'strikeout'}
+                onClick={() => toggleMarkup('strikeout')}
+            >
+                <TextStrikethrough className={icon} weight="duotone" />
+            </Tool>
+            <Divider />
             <Tool label="Rectangle outline" onClick={() => editor.addFigure('rect')}>
                 <Rectangle className={icon} weight="regular" />
             </Tool>
@@ -173,6 +221,7 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
                 onClick={() => {
                     editor.setDrawMode(!editor.drawMode);
                     editor.setTextMode(false);
+                    editor.setMarkup(null);
                 }}
             >
                 <PencilSimpleLine className={icon} weight="duotone" />

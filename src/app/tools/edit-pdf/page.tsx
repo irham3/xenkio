@@ -4,7 +4,7 @@ import EditPdfClient from './client';
 export const metadata: Metadata = {
     title: 'Edit PDF | Free Online PDF Editor',
     description:
-        'Edit a PDF in your browser: change or add text, fill forms, add notes, highlights and shapes, find text, then add, remove, rotate, reorder or merge pages. Nothing is uploaded.',
+        'Edit a PDF in your browser: change or add text, fill forms, add notes, redact, crop, number pages, add a watermark, then add, remove, rotate, reorder or merge pages. Nothing is uploaded.',
     keywords: [
         'edit pdf',
         'pdf editor',
@@ -34,6 +34,10 @@ export default function EditPdfPage() {
             'Sticky note comments',
             'Fill in form fields',
             'Find text in the PDF',
+            'Redact text and areas',
+            'Crop pages',
+            'Page numbers',
+            'Watermark',
             'Rectangles, ellipses, lines and arrows',
             'Freehand drawing',
             'Rotate pages',

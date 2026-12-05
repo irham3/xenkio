@@ -1,6 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
     ArrowClockwise,
+    Crop as CropIcon,
+    EyeSlash,
     ChatCircleText,
     MagnifyingGlass,
     TextStrikethrough,
@@ -32,6 +34,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MarkupKind } from '../types';
 import type { useEditPdf } from '../hooks/use-edit-pdf';
+import { StampsDialog } from './stamps-dialog';
 import { InfoDialog } from './info-dialog';
 import { Help } from './help';
 
@@ -124,6 +127,7 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
     const { position, refs } = editor;
     const toggleMarkup = (kind: MarkupKind) => {
         editor.setMarkup(editor.markup === kind ? null : kind);
+        editor.setCropMode(false);
         editor.setTextMode(false);
         editor.setDrawMode(false);
     };
@@ -147,6 +151,7 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
                     editor.setTextMode(!editor.textMode);
                     editor.setDrawMode(false);
                     editor.setMarkup(null);
+                    editor.setCropMode(false);
                 }}
             >
                 <CursorText className={icon} weight="duotone" />
@@ -222,10 +227,29 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
                     editor.setDrawMode(!editor.drawMode);
                     editor.setTextMode(false);
                     editor.setMarkup(null);
+                    editor.setCropMode(false);
                 }}
             >
                 <PencilSimpleLine className={icon} weight="duotone" />
             </Tool>
+            <Divider />
+            <Tool label="Redact" hint="removes what is under the box" onClick={editor.addRedaction}>
+                <EyeSlash className={icon} weight="duotone" />
+            </Tool>
+            <Tool
+                label="Crop page"
+                hint="drag the area to keep"
+                pressed={editor.cropMode}
+                onClick={() => {
+                    editor.setCropMode(!editor.cropMode);
+                    editor.setTextMode(false);
+                    editor.setDrawMode(false);
+                    editor.setMarkup(null);
+                }}
+            >
+                <CropIcon className={icon} weight="duotone" />
+            </Tool>
+            <StampsDialog stamps={editor.stamps} onChange={editor.setStamps} />
             <Divider />
             <Tool label="Rotate page" onClick={() => editor.rotatePage(editor.pageKey)}>
                 <ArrowClockwise className={icon} weight="duotone" />

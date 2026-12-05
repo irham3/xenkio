@@ -6,7 +6,7 @@ import type { useEditPdf } from '../hooks/use-edit-pdf';
 type Find = ReturnType<typeof useEditPdf>['find'];
 
 /** The search field under the toolbar. Enter goes to the next hit, Shift+Enter to the one before. */
-export function FindBar({ find }: { find: Find }) {
+export function FindBar({ find, onRedact }: { find: Find; onRedact: () => void }) {
     const input = useRef<HTMLInputElement>(null);
     useEffect(() => {
         input.current?.focus();
@@ -65,9 +65,19 @@ export function FindBar({ find }: { find: Find }) {
             </Button>
             <Button
                 type="button"
+                variant="outline"
+                size="sm"
+                className="ml-auto"
+                disabled={matches.length === 0}
+                onClick={onRedact}
+            >
+                Redact all
+            </Button>
+            <Button
+                type="button"
                 variant="ghost"
                 size="icon"
-                className="ml-auto size-9"
+                className="size-9"
                 aria-label="Close search"
                 onClick={find.hide}
             >

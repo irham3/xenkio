@@ -27,6 +27,14 @@ export const STANDARD_FONTS = [
     { value: 'mono', label: 'Courier' },
 ] as const satisfies readonly { value: FontFamily; label: string }[];
 
+/** The part of a page to keep, in view-space points. */
+export interface Crop {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
 /** The area of the page an edit hides, in view-space points. */
 export interface Cover {
     x: number;
@@ -47,6 +55,8 @@ export interface TextItem extends ItemBase {
     italic: boolean;
     underline?: boolean;
     strike?: boolean;
+    /** 0 to 1; stamps such as a watermark are drawn see-through. */
+    opacity?: number;
     /** The font name found in the PDF for a line of existing text. */
     detectedFont?: string;
     /** Set when this replaces text that was already on the page; removing the item brings the original back. */
@@ -78,6 +88,8 @@ export interface ShapeItem extends ItemBase {
     fill: string;
     /** Multiply keeps the text under a highlight readable. */
     multiply: boolean;
+    /** A redaction: what is under it is removed from the saved file, not only covered. */
+    redact?: boolean;
 }
 
 export interface ImageItem extends ItemBase {

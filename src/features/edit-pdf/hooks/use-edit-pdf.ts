@@ -22,6 +22,7 @@ import {
     type PageRef,
     type ShapePreset,
     type MarkupKind,
+    type Crop,
     NOTE_SIZE,
     type FigureKind,
     FIGURES,
@@ -29,7 +30,9 @@ import {
     type TextRun,
 } from '../types';
 import { pageInfoOf, rotateItem, rotatedInfo } from '../lib/rotate';
-import { exportEdited, hidesContent } from '../lib/export';
+import { exportEdited, hidesContent, isRedaction } from '../lib/export';
+import { cropFromDrag, rotateCrop } from '../lib/crop';
+import { NO_STAMPS, stampItems, type Stamps } from '../lib/stamps';
 import { unsavable } from '../lib/forms';
 import { useFind } from './use-find';
 import { useForms } from './use-forms';
@@ -46,9 +49,11 @@ interface Doc {
     pages: PageRef[];
     /** Extra clockwise degrees per page key. */
     rotations: Record<number, number>;
+    /** The part of each page to keep, by page key. */
+    crops: Record<number, Crop>;
 }
 
-const EMPTY: Doc = { items: [], pages: [], rotations: {} };
+const EMPTY: Doc = { items: [], pages: [], rotations: {}, crops: {} };
 const DEFAULT_TEXT = 'Text';
 const DEFAULT_SIZE = 14;
 const IMAGE_WIDTH = 160;
@@ -103,6 +108,8 @@ export function useEditPdf() {
     const [isScanning, setIsScanning] = useState(false);
     const [drawMode, setDrawMode] = useState(false);
     const [markup, setMarkup] = useState<MarkupKind | null>(null);
+    const [cropMode, setCropMode] = useState(false);
+    const [stamps, setStamps] = useState<Stamps>(NO_STAMPS);
     const [penColor, setPenColor] = useState('#000000');
     const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS[1].value);
     const [customFonts, setCustomFonts] = useState<CustomFont[]>([]);
@@ -184,6 +191,8 @@ export function useEditPdf() {
         setTextMode(false);
         setDrawMode(false);
         setMarkup(null);
+        setCropMode(false);
+        setStamps(NO_STAMPS);
         resetForms();
         resetFind();
         setHistory(createHistory(EMPTY));
@@ -295,6 +304,77 @@ export function useEditPdf() {
         },
         [markup, pageKey, add],
     );
+
+    /** A black box that removes what is under it from the saved file. */
+    const addRedaction = useCallback(() => {
+        if (!pdf) return;
+        add({
+            id: uuidv4(),
+            kind: 'shape',
+            pageIndex: pageKey,
+            fill: '#000000',
+            multiply: false,
+            redact: true,
+            box: centre({ width: 140, height: 24 }),
+        });
+    }, [pdf, pageKey, add, centre]);
+
+    /** Redacts every search hit at once. */
+    const redactMatches = useCallback(() => {
+        const found = find.matches;
+        if (found.length === 0) return;
+        const boxes: EditItem[] = found.map((m) => ({
+            id: uuidv4(),
+            kind: 'shape',
+            pageIndex: m.pageKey,
+            fill: '#000000',
+            multiply: false,
+            redact: true,
+            box: { x: m.x - 1, y: m.y, width: m.width + 2, height: m.height, rotation: 0 },
+        }));
+        edit((d) => ({ ...d, items: [...d.items, ...boxes] }));
+        toast.success(`Redacted ${boxes.length} match${boxes.length === 1 ? '' : 'es'}.`);
+    }, [find.matches, edit]);
+
+    const setCrop = useCallback(
+        (key: number, crop: Crop | null) =>
+            edit((d) => {
+                const rest = Object.fromEntries(Object.entries(d.crops).filter(([k]) => Number(k) !== key));
+                return { ...d, crops: crop ? { ...rest, [key]: crop } : rest };
+            }),
+        [edit],
+    );
+
+    /** Crops the page on screen to the rectangle between two corners. */
+    const cropTo = useCallback(
+        (a: { x: number; y: number }, b: { x: number; y: number }) => {
+            const crop = cropFromDrag(a, b, pages[pageKey]);
+            if (crop) setCrop(pageKey, crop);
+        },
+        [pages, pageKey, setCrop],
+    );
+
+    /** Gives every page the same crop, as far as it fits. */
+    const cropAll = useCallback(() => {
+        const crop = doc.crops[pageKey];
+        if (!crop) return;
+        edit((d) => ({
+            ...d,
+            crops: Object.fromEntries(
+                refs.map((ref) => {
+                    const page = pages[ref.key];
+                    return [
+                        ref.key,
+                        cropFromDrag(
+                            { x: crop.x, y: crop.y },
+                            { x: crop.x + crop.width, y: crop.y + crop.height },
+                            page,
+                        ) ?? crop,
+                    ];
+                }),
+            ),
+        }));
+    }, [doc.crops, pageKey, refs, pages, edit]);
 
     const addImage = useCallback(
         async (file: File) => {
@@ -557,14 +637,20 @@ export function useEditPdf() {
                 ...d,
                 rotations: { ...d.rotations, [key]: ((d.rotations[key] ?? 0) + 90) % 360 },
                 items: d.items.map((item) => (item.pageIndex === key ? rotateItem(item, height) : item)),
+                crops: d.crops[key] ? { ...d.crops, [key]: rotateCrop(d.crops[key], height) } : d.crops,
             }));
         },
         [pages, edit],
     );
 
     const insertRefs = useCallback(
-        (make: (first: number, d: Doc) => { added: PageRef[]; items?: EditItem[]; rotations?: Doc['rotations'] }) => {
-            const { added, items: extra = [], rotations: turns = {} } = make(nextKey(doc), doc);
+        (
+            make: (
+                first: number,
+                d: Doc,
+            ) => { added: PageRef[]; items?: EditItem[]; rotations?: Doc['rotations']; crops?: Doc['crops'] },
+        ) => {
+            const { added, items: extra = [], rotations: turns = {}, crops: cut = {} } = make(nextKey(doc), doc);
             const where = position + 1;
             edit((d) => {
                 const all = d.pages.length ? d.pages : base;
@@ -572,6 +658,7 @@ export function useEditPdf() {
                     items: [...d.items, ...extra],
                     pages: [...all.slice(0, where), ...added, ...all.slice(where)],
                     rotations: { ...d.rotations, ...turns },
+                    crops: { ...d.crops, ...cut },
                 };
             });
             setRawKey(added[0].key);
@@ -591,6 +678,7 @@ export function useEditPdf() {
             insertRefs((next, d) => ({
                 added: [{ ...ref, key: next }],
                 rotations: { [next]: d.rotations[key] ?? 0 },
+                crops: d.crops[key] ? { [next]: d.crops[key] } : {},
                 items: d.items
                     .filter((item) => item.pageIndex === key)
                     .map((item) => ({ ...item, id: uuidv4(), pageIndex: next })),
@@ -658,12 +746,13 @@ export function useEditPdf() {
             downloadPdf(
                 await exportEdited(
                     sources,
-                    items,
+                    [...items, ...stampItems(refs, pages, stamps)],
                     refs,
                     rotations,
                     Object.fromEntries(customFonts.map((font) => [font.id, font.data])),
                     eraseOriginal,
                     forms.values,
+                    doc.crops,
                 ),
                 `edited_${pdf.file.name}`,
             );
@@ -673,7 +762,7 @@ export function useEditPdf() {
         } finally {
             setIsSaving(false);
         }
-    }, [pdf, sources, items, refs, rotations, customFonts, eraseOriginal, forms.values]);
+    }, [pdf, sources, items, refs, pages, rotations, customFonts, eraseOriginal, forms.values, doc.crops, stamps]);
 
     // ---- fonts ----
     /** Registers font bytes with the browser, so they can be measured and shown, and keeps them for saving. */
@@ -755,7 +844,10 @@ export function useEditPdf() {
 
     /** Content that "Erase the original" would act on. */
     const canErase = useMemo(
-        () => items.some((item) => refs.some((ref) => ref.key === item.pageIndex) && hidesContent(item)),
+        () =>
+            items.some(
+                (item) => refs.some((ref) => ref.key === item.pageIndex) && hidesContent(item) && !isRedaction(item),
+            ),
         [items, refs],
     );
 
@@ -806,6 +898,18 @@ export function useEditPdf() {
         addShape,
         addFigure,
         addNote,
+        addRedaction,
+        redactMatches,
+        crop: doc.crops[pageKey],
+        crops: doc.crops,
+        cropMode,
+        setCropMode,
+        cropTo,
+        setCrop,
+        cropAll,
+        stamps,
+        setStamps,
+        stampPreview: stampItems(refs, pages, stamps, pageKey),
         markRun,
         markup,
         setMarkup,

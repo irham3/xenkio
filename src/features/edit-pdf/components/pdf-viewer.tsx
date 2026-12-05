@@ -9,11 +9,12 @@ import {
     type PageInfo,
     type PlacedBox,
 } from '@/features/sign-pdf/placement';
-import type { EditItem, FigureItem, MarkupKind, PageRef, TextItem, TextRun } from '../types';
+import type { Crop, EditItem, FigureItem, MarkupKind, PageRef, TextItem, TextRun } from '../types';
 import { runArea } from '../lib/runs';
 import { arrowHead } from '../lib/figure';
 import { DrawLayer } from './draw-layer';
 import { FormLayer } from './form-layer';
+import { CropLayer, CropShade } from './crop-layer';
 import type { FormField, FormValue } from '../lib/forms';
 import type { FindMatch } from '../lib/search';
 import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, decorationOf, fontStack } from '../lib/text';
@@ -44,6 +45,10 @@ interface PdfViewerProps {
     runs?: TextRun[];
     textMode: boolean;
     markup: MarkupKind | null;
+    crop: Crop | undefined;
+    cropMode: boolean;
+    stamps: TextItem[];
+    onCrop: (a: { x: number; y: number }, b: { x: number; y: number }) => void;
     fields: FormField[];
     formValues: Record<string, FormValue>;
     matches: FindMatch[];
@@ -296,6 +301,26 @@ export function PdfViewer(props: PdfViewerProps) {
                         })}
                     />
                 )}
+                {props.stamps.map((s) => (
+                    <div
+                        key={s.id}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute whitespace-pre"
+                        style={{
+                            ...areaStyle(page, s.box),
+                            color: s.color,
+                            opacity: s.opacity,
+                            fontFamily: fontStack(s.family),
+                            fontSize: `${(s.size / page.width) * 100}cqw`,
+                            lineHeight: LINE_HEIGHT,
+                            transform: `rotate(${s.box.rotation}deg)`,
+                        }}
+                    >
+                        {s.text}
+                    </div>
+                ))}
+                {props.crop && <CropShade page={page} crop={props.crop} />}
+                {props.cropMode && <CropLayer page={page} onCrop={props.onCrop} />}
                 {pen && <DrawLayer page={page} {...pen} />}
             </div>
         </div>

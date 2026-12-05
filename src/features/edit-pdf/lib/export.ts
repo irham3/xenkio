@@ -9,13 +9,37 @@ import {
     type PDFPage,
 } from 'pdf-lib';
 import { boxToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
-import type { EditItem, TextItem } from '../types';
+import type { EditItem, FontFamily, TextItem } from '../types';
 import { BASELINE, LINE_HEIGHT, renderTextImage } from './text';
 
 function color(hex: string) {
     const n = parseInt(hex.slice(1), 16);
     return rgb((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
+
+const STANDARD_FONTS: Record<FontFamily, [StandardFonts, StandardFonts, StandardFonts, StandardFonts]> = {
+    sans: [
+        StandardFonts.Helvetica,
+        StandardFonts.HelveticaBold,
+        StandardFonts.HelveticaOblique,
+        StandardFonts.HelveticaBoldOblique,
+    ],
+    serif: [
+        StandardFonts.TimesRoman,
+        StandardFonts.TimesRomanBold,
+        StandardFonts.TimesRomanItalic,
+        StandardFonts.TimesRomanBoldItalic,
+    ],
+    mono: [
+        StandardFonts.Courier,
+        StandardFonts.CourierBold,
+        StandardFonts.CourierOblique,
+        StandardFonts.CourierBoldOblique,
+    ],
+};
+
+const standardFont = ({ family, bold, italic }: Pick<TextItem, 'family' | 'bold' | 'italic'>) =>
+    STANDARD_FONTS[family][(bold ? 1 : 0) + (italic ? 2 : 0)];
 
 function canEncode(font: PDFFont, text: string) {
     try {
@@ -46,7 +70,13 @@ function drawText(page: PDFPage, info: PageInfo, font: PDFFont, item: TextItem) 
 export async function exportEdited(pdf: LoadedPdf, items: EditItem[], order: number[]): Promise<Uint8Array> {
     const output = await PDFDocument.load(await pdf.file.arrayBuffer());
     const pages = output.getPages();
-    const font = await output.embedFont(StandardFonts.Helvetica);
+    const fonts = new Map<StandardFonts, Promise<PDFFont>>();
+    const fontFor = (item: TextItem) => {
+        const name = standardFont(item);
+        const font = fonts.get(name) ?? output.embedFont(name);
+        fonts.set(name, font);
+        return font;
+    };
     const images = new Map<string, Promise<PDFImage>>();
     const embed = (dataUrl: string) => {
         const image = images.get(dataUrl) ?? output.embedPng(dataUrl);
@@ -54,12 +84,21 @@ export async function exportEdited(pdf: LoadedPdf, items: EditItem[], order: num
         return image;
     };
 
-    for (const item of items) {
-        if (!order.includes(item.pageIndex)) continue;
+    const kept = items.filter((item) => order.includes(item.pageIndex));
+
+    // Covers go first so they never hide anything added on top of them.
+    for (const item of kept) {
+        if (item.kind !== 'text' || !item.cover) continue;
+        const { rotate, ...rect } = boxToPdf(pdf.pages[item.pageIndex], { ...item.cover, rotation: 0 });
+        pages[item.pageIndex].drawRectangle({ ...rect, rotate: degrees(rotate), color: color(item.cover.fill) });
+    }
+
+    for (const item of kept) {
         const page = pages[item.pageIndex];
         const info = pdf.pages[item.pageIndex];
 
         if (item.kind === 'text') {
+            const font = await fontFor(item);
             if (item.text.split('\n').every((line) => canEncode(font, line))) {
                 drawText(page, info, font, item);
             } else {

@@ -59,7 +59,7 @@ export function usePDFCompressor() {
         jobRef.current = job;
         setProgress(0);
         try {
-            const blob = await compressPdf(file, settings, job.signal, (percent) => {
+            const { blob, missedTarget } = await compressPdf(file, settings, job.signal, (percent) => {
                 if (!job.signal.aborted) setProgress(percent);
             });
             if (job.signal.aborted) return;
@@ -68,6 +68,7 @@ export function usePDFCompressor() {
                 originalSize: file.size,
                 compressedSize: isSmaller ? blob.size : file.size,
                 url: isSmaller ? URL.createObjectURL(blob) : null,
+                targetMissed: missedTarget,
             });
             if (isSmaller) toast.success('PDF compressed');
         } catch (error) {

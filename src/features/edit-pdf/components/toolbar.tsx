@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
     ArrowClockwise,
+    LinkSimple,
     Crop as CropIcon,
     EyeSlash,
     ChatCircleText,
@@ -34,6 +35,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MarkupKind } from '../types';
 import type { useEditPdf } from '../hooks/use-edit-pdf';
+import { PasswordDialog } from './password-dialog';
+import { SignatureDialog } from './signature-dialog';
 import { StampsDialog } from './stamps-dialog';
 import { InfoDialog } from './info-dialog';
 import { Help } from './help';
@@ -250,6 +253,11 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
                 <CropIcon className={icon} weight="duotone" />
             </Tool>
             <StampsDialog stamps={editor.stamps} onChange={editor.setStamps} />
+            <SignatureDialog onAdd={editor.addSignature} />
+            <Tool label="Add link" hint="to a web address or a page" onClick={editor.addLink}>
+                <LinkSimple className={icon} weight="duotone" />
+            </Tool>
+            <PasswordDialog password={editor.password} onChange={editor.setPassword} />
             <Divider />
             <Tool label="Rotate page" onClick={() => editor.rotatePage(editor.pageKey)}>
                 <ArrowClockwise className={icon} weight="duotone" />

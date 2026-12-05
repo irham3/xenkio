@@ -44,6 +44,11 @@ export function Help() {
                 so redact it if it must be gone.
             </p>
             <p>
+                <strong className="font-medium text-ink">Signature</strong> is placed as a picture. It is not a digital
+                signature that can be verified. <strong className="font-medium text-ink">Password</strong> makes the
+                saved file ask for it to open; a lost password cannot be recovered.
+            </p>
+            <p>
                 <strong className="font-medium text-ink">Boxes</strong> hide what is under them on screen only, unless
                 Erase the original is on.
             </p>

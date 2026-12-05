@@ -21,7 +21,7 @@ const subscribe = () => () => {};
 // Empty during the static build, so the exported HTML never carries a stale "today".
 const getServerToday = () => '';
 
-interface UseDateCalculatorReturn {
+export interface UseDateCalculatorReturn {
     today: string;
     mode: DateCalculatorMode;
     setMode: (mode: DateCalculatorMode) => void;

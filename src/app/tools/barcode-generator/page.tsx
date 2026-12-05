@@ -1,8 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { BarcodeGeneratorClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Free Barcode Generator',
@@ -11,42 +10,19 @@ export const metadata: Metadata = {
 };
 
 export default function BarcodeGeneratorPage() {
-    const tool = TOOLS.find(t => t.href === '/tools/barcode-generator');
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Barcode Generator",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Support for EAN, UPC, Code128 and more",
-            "Customizable width, height and colors",
-            "PNG and SVG download",
-            "Real-time preview"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                {/* Feature UI (Client Component) */}
-                <BarcodeGeneratorClient />
-            </div>
+        <ToolPage
+            slug="barcode-generator"
+            name="Barcode Generator"
+            category="UtilitiesApplication"
+            features={[
+                "Support for EAN, UPC, Code128 and more",
+                "Customizable width, height and colors",
+                "PNG and SVG download",
+                "Real-time preview"
+            ]}
+            tool={<BarcodeGeneratorClient />}
+        >
             <ToolGuide
                 title="What barcodes can the Barcode Generator make?"
                 summary="Barcode Generator turns a typed value into a barcode in one of 18 formats, including CODE128, EAN13, UPC, CODE39 and ITF14, checks it and saves SVG or PNG."
@@ -61,6 +37,6 @@ export default function BarcodeGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

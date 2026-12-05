@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import { ToolGuide } from "@/components/tools/tool-guide"
 import { VideoDownloaderClient } from "./client"
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 const description =
     "Paste a YouTube, Instagram or TikTok link and get the yt-dlp command that saves it as video or MP3 on your own computer."
@@ -11,25 +12,20 @@ export const metadata: Metadata = {
 }
 
 export default function VideoDownloaderPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        name: "Video Downloader Command Builder",
-        applicationCategory: "UtilitiesApplication",
-        operatingSystem: "Any",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        description,
-        featureList: [
-            "yt-dlp commands for YouTube, Instagram and TikTok links",
-            "Video up to 1080p or MP3 audio",
-            "macOS, Linux and Windows",
-        ],
-    }
-
     return (
         <>
             <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+                <ToolJsonLd
+                    slug="video-downloader"
+                    name={"Video Downloader Command Builder"}
+                    category="UtilitiesApplication"
+                    description={description}
+                    features={[
+                        "yt-dlp commands for YouTube, Instagram and TikTok links",
+                        "Video up to 1080p or MP3 audio",
+                        "macOS, Linux and Windows",
+                    ]}
+                />
                 <VideoDownloaderClient />
             </div>
             <ToolGuide

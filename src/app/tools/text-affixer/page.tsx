@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import TextAffixerClient from './client';
+import { TextAffixerTool } from '@/features/text-affixer/components/text-affixer-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Text Affixer | Add Prefixes & Suffixes Online',
@@ -17,37 +18,21 @@ export const metadata: Metadata = {
 };
 
 export default function TextAffixerPage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Text Affixer',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    description: 'Add prefixes and suffixes to each line or an entire text block instantly.',
-    featureList: [
-      'Add prefix to each line',
-      'Add suffix to each line',
-      'Wrap entire text blocks',
-      'Skip empty lines',
-      'Copy generated output',
-    ],
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <TextAffixerClient />
-      </section>
-
+    <ToolPage
+      slug="text-affixer"
+      name="Text Affixer"
+      category="UtilitiesApplication"
+      description="Add prefixes and suffixes to each line or an entire text block instantly."
+      features={[
+        'Add prefix to each line',
+        'Add suffix to each line',
+        'Wrap entire text blocks',
+        'Skip empty lines',
+        'Copy generated output',
+      ]}
+      tool={<TextAffixerTool />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
           <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
@@ -57,6 +42,6 @@ export default function TextAffixerPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

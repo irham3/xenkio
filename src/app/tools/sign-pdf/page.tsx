@@ -1,6 +1,7 @@
 
 import { Metadata } from 'next';
 import SignPdfClient from './client';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Sign PDF | Free Online PDF Signature Tool',
@@ -9,33 +10,21 @@ export const metadata: Metadata = {
 };
 
 export default function SignPdfPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Sign PDF",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Sign PDF documents directly in your browser. Secure, fast, and free.",
-        "featureList": [
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <ToolJsonLd
+        slug="sign-pdf"
+        name={"Sign PDF"}
+        category="BusinessApplication"
+        description={"Sign PDF documents directly in your browser. Secure, fast, and free."}
+        features={[
             "Draw signature",
             "Type signature",
             "Upload signature image",
             "Place signature anywhere",
             "Multi-page support",
             "Download signed PDF"
-        ]
-    };
-
-  return (
-    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        ]}
       />
       <SignPdfClient />
 

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
-import DataVerifierClient from './client';
+import { DataVerifierContent } from '@/features/data-verifier/components/data-verifier-content';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Data Verifier: Compare Excel and CSV Data',
@@ -9,40 +10,22 @@ export const metadata: Metadata = {
 };
 
 export default function DataVerifierPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Data Verifier",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Verify and synchronize mismatched data between two sources instantly. Paste Excel or CSV data, find differences, and fix errors row-by-row.",
-        "featureList": [
-            "Side-by-side data comparison",
-            "Real-time highlighting of mismatched cells",
-            "Missing row detection in both directions",
-            "CSV, TSV and Excel file upload",
-            "One-click data synchronization",
-            "100% Client-side processing (Privacy focused)"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-                <DataVerifierClient />
-            </section>
+        <ToolPage
+            slug="data-verifier"
+            name="Data Verifier"
+            category="UtilitiesApplication"
+            description="Verify and synchronize mismatched data between two sources instantly. Paste Excel or CSV data, find differences, and fix errors row-by-row."
+            features={[
+                "Side-by-side data comparison",
+                "Real-time highlighting of mismatched cells",
+                "Missing row detection in both directions",
+                "CSV, TSV and Excel file upload",
+                "One-click data synchronization",
+                "100% Client-side processing (Privacy focused)"
+            ]}
+            tool={<DataVerifierContent />}
+        >
             <ToolGuide
                 title="What is the Data Verifier used for?"
                 summary="Data Verifier compares a target table with reference tables, pasted or imported from CSV or Excel, marks differences, missing records and duplicates, and exports corrected data or a CSV report."
@@ -57,6 +40,6 @@ export default function DataVerifierPage() {
                     },
                 ]}
             />
-        </div>
+        </ToolPage>
     );
 }

@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { QrGeneratorClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'qr-code-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'QR Code Generator - Create Custom QR Codes for Free',
@@ -12,42 +9,19 @@ export const metadata: Metadata = {
 };
 
 export default function QrGeneratorPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "QR Code Generator",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Custom colors and logos",
-            "High resolution download",
-            "Multiple formats (PNG, SVG)",
-            "Free to use"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                {/* Feature UI (Client Component) */}
-                <QrGeneratorClient />
-            </div>
+        <ToolPage
+            slug="qr-code-generator"
+            name="QR Code Generator"
+            category="UtilitiesApplication"
+            features={[
+                "Custom colors and logos",
+                "High resolution download",
+                "Multiple formats (PNG, SVG)",
+                "Free to use"
+            ]}
+            tool={<QrGeneratorClient />}
+        >
             <ToolGuide
                 title="What can the QR Code Generator make?"
                 summary="QR Code Generator turns a link or text into a styled QR code in your browser, stored directly with no redirect, for PNG or SVG download."
@@ -62,6 +36,6 @@ export default function QrGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import AsciiTableGeneratorClient from './client';
+import { AsciiTableGeneratorTool } from '@/features/ascii-table-generator/components/ascii-table-generator-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'ASCII Table Generator: CSV to Text Tables',
@@ -16,38 +17,24 @@ export const metadata: Metadata = {
 };
 
 export default function AsciiTableGeneratorPage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'ASCII Table Generator',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    description:
-      'Generate clean ASCII tables from CSV, TSV, semicolon-separated, or pipe-separated data.',
-    featureList: [
-      'CSV, TSV, semicolon, and pipe input',
-      'Automatic delimiter detection',
-      'Header row support',
-      'ASCII, Unicode box, and Markdown table styles',
-      'Column alignment options',
-      'Long cell wrapping',
-      'Copy and TXT download',
-      'Client-side processing',
-    ],
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <AsciiTableGeneratorClient />
-      </section>
-
+    <ToolPage
+      slug="ascii-table-generator"
+      name="ASCII Table Generator"
+      category="UtilitiesApplication"
+      description="Generate clean ASCII tables from CSV, TSV, semicolon-separated, or pipe-separated data."
+      features={[
+        'CSV, TSV, semicolon, and pipe input',
+        'Automatic delimiter detection',
+        'Header row support',
+        'ASCII, Unicode box, and Markdown table styles',
+        'Column alignment options',
+        'Long cell wrapping',
+        'Copy and TXT download',
+        'Client-side processing',
+      ]}
+      tool={<AsciiTableGeneratorTool />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -65,6 +52,6 @@ export default function AsciiTableGeneratorPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

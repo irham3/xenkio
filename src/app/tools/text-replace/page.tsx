@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import TextReplaceClient from './client';
+import { TextReplaceTool } from '@/features/text-replace/components/text-replace-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Text Replace | Find and Replace Text Online',
@@ -8,28 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function TextReplacePage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Text Replace",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Find and replace text with plain text or regex patterns. Supports case-sensitive matching and replace all.",
-    "featureList": ["Find and Replace", "Regex Support", "Case Sensitive", "Replace All", "Capture Group References"]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <TextReplaceClient />
-      </section>
-
+    <ToolPage
+      slug="text-replace"
+      name="Text Replace"
+      category="UtilitiesApplication"
+      description="Find and replace text with plain text or regex patterns. Supports case-sensitive matching and replace all."
+      features={["Find and Replace", "Regex Support", "Case Sensitive", "Replace All", "Capture Group References"]}
+      tool={<TextReplaceTool />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -47,6 +35,6 @@ export default function TextReplacePage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

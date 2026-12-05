@@ -1,6 +1,7 @@
 
 import { Metadata } from 'next';
 import { StampPdfClient } from './stamp-pdf-client';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Stamp PDF | Free Online PDF Stamp Tool',
@@ -9,19 +10,14 @@ export const metadata: Metadata = {
 };
 
 export default function StampPdfPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Stamp PDF",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Add stamps to PDF documents directly in your browser. Approval, date, checklist, notes, and cost stamps.",
-        "featureList": [
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <ToolJsonLd
+        slug="stamp-pdf"
+        name={"Stamp PDF"}
+        category="BusinessApplication"
+        description={"Add stamps to PDF documents directly in your browser. Approval, date, checklist, notes, and cost stamps."}
+        features={[
             "Approval stamps (Approved, Rejected, Draft, Confidential, Reviewed)",
             "Date stamps",
             "Checklist stamps with checkable items",
@@ -33,14 +29,7 @@ export default function StampPdfPage() {
             "Multi-page support",
             "Switch between PDFs",
             "Download stamped PDF"
-        ]
-    };
-
-  return (
-    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        ]}
       />
       <StampPdfClient />
 

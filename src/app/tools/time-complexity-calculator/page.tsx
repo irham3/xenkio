@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { TimeComplexityCalculatorClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'time-complexity-calculator';
+import { TimeComplexityCalculator } from '@/features/time-complexity-calculator/components/time-complexity-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Time Complexity Calculator',
@@ -24,50 +21,25 @@ export const metadata: Metadata = {
 };
 
 export default function TimeComplexityCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Time Complexity Calculator',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Estimate Big O time complexity from code',
-            'Estimate Big O space complexity',
-            'Recognize loop nesting depth',
-            'Identify recursion patterns',
-            'Identify divide-and-conquer patterns',
-            'Identify factorial/permutation patterns',
-            'Big O complexity reference table',
-            'Growth rate visual comparison chart',
-            'Common algorithm pattern presets',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
-                <TimeComplexityCalculatorClient />
-            </section>
-
+        <ToolPage
+            slug="time-complexity-calculator"
+            name="Time Complexity Calculator"
+            category="DeveloperApplication"
+            features={[
+                'Estimate Big O time complexity from code',
+                'Estimate Big O space complexity',
+                'Recognize loop nesting depth',
+                'Identify recursion patterns',
+                'Identify divide-and-conquer patterns',
+                'Identify factorial/permutation patterns',
+                'Big O complexity reference table',
+                'Growth rate visual comparison chart',
+                'Common algorithm pattern presets',
+            ]}
+            tool={<TimeComplexityCalculator />}
+            toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
+        >
             {/* SEO Content */}
             <section>
               <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-4 sm:px-8">
@@ -91,6 +63,6 @@ export default function TimeComplexityCalculatorPage() {
                 </div>
               </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

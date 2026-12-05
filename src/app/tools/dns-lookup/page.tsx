@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
 import { Fragment } from 'react';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
-import DnsLookupClient from './client';
-
-const slug = 'dns-lookup';
+import { DnsLookup } from '@/features/dns-lookup/components/dns-lookup';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'DNS Lookup — Query DNS Records Online',
@@ -25,46 +22,20 @@ export const metadata: Metadata = {
 };
 
 export default function DnsLookupPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'DNS Lookup',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Query A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR records',
-            'Real-time DNS lookup via Cloudflare DNS-over-HTTPS',
-            'Display TTL (Time To Live) for each record',
-            'One-click copy for any record value',
-            'No installation or sign-up required',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <DnsLookupClient />
-            </section>
-
+        <ToolPage
+            slug="dns-lookup"
+            name="DNS Lookup"
+            category="DeveloperApplication"
+            features={[
+                'Query A, AAAA, MX, TXT, CNAME, NS, SOA, and PTR records',
+                'Real-time DNS lookup via Cloudflare DNS-over-HTTPS',
+                'Display TTL (Time To Live) for each record',
+                'One-click copy for any record value',
+                'No installation or sign-up required',
+            ]}
+            tool={<DnsLookup />}
+        >
             {/* SEO Content */}
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
@@ -100,6 +71,6 @@ export default function DnsLookupPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import CssMinifierClient from './client';
+import { CssMinifier } from '@/features/css-minifier/components/css-minifier';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'CSS Minifier & Beautifier',
@@ -8,39 +9,20 @@ export const metadata: Metadata = {
 };
 
 export default function CssMinifierPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "CSS Minifier",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Minify and beautify CSS code instantly. Free online tool that removes comments and whitespace.",
-    "featureList": [
-      "Minify CSS",
-      "Beautify CSS",
-      "Remove comments",
-      "Compression statistics"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-        <CssMinifierClient />
-      </section>
-
+    <ToolPage
+      slug="css-minifier"
+      name="CSS Minifier"
+      category="UtilitiesApplication"
+      description="Minify and beautify CSS code instantly. Free online tool that removes comments and whitespace."
+      features={[
+        "Minify CSS",
+        "Beautify CSS",
+        "Remove comments",
+        "Compression statistics"
+      ]}
+      tool={<CssMinifier />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -58,6 +40,6 @@ export default function CssMinifierPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

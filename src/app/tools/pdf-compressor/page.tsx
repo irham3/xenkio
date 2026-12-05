@@ -1,9 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import { PDFCompressorClient } from './client';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
-const slug = 'pdf-compressor';
 
 
 
@@ -14,39 +12,20 @@ export const metadata: Metadata = {
 };
 
 export default function PDFCompressorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "PDF Compressor",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <ToolJsonLd
+        slug="pdf-compressor"
+        name={"PDF Compressor"}
+        category="UtilitiesApplication"
+        features={[
             "Three compression levels (Low, Medium, High)",
             "Text and vector graphics stay selectable",
             "Browser-based processing for privacy",
             "Metadata removal option",
             "Progress tracking",
             "Instant download"
-        ]
-    };
-
-  return (
-    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        ]}
       />
       <PDFCompressorClient />
 

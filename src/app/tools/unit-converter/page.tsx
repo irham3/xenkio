@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { UnitConverterClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'unit-converter';
+import { UnitConverter } from '@/features/unit-converter/components/unit-converter';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Unit Converter for Everyday Measurements',
@@ -23,52 +20,26 @@ export const metadata: Metadata = {
 };
 
 export default function UnitConverterPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Unit Converter',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Length conversion',
-            'Weight/Mass conversion',
-            'Temperature conversion',
-            'Volume conversion',
-            'Area conversion',
-            'Speed conversion',
-            'Pressure conversion',
-            'Energy conversion',
-            'Power conversion',
-            'Data/Digital storage conversion',
-            'Time conversion',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <UnitConverterClient />
-            </section>
-
+        <ToolPage
+            slug="unit-converter"
+            name="Unit Converter"
+            category="UtilitiesApplication"
+            features={[
+                'Length conversion',
+                'Weight/Mass conversion',
+                'Temperature conversion',
+                'Volume conversion',
+                'Area conversion',
+                'Speed conversion',
+                'Pressure conversion',
+                'Energy conversion',
+                'Power conversion',
+                'Data/Digital storage conversion',
+                'Time conversion',
+            ]}
+            tool={<UnitConverter />}
+        >
             {/* SEO Content */}
             <section>
               <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -92,6 +63,6 @@ export default function UnitConverterPage() {
                 </div>
               </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

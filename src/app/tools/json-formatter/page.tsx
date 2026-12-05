@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import JsonFormatterClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'JSON Formatter & Validator',
@@ -8,40 +9,21 @@ export const metadata: Metadata = {
 };
 
 export default function JsonFormatterPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "JSON Formatter",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Format, beautify, and validate JSON data instantly. Free online tool with customizable indentation.",
-        "featureList": [
-            "Beautify JSON",
-            "Minify JSON",
-            "Validate JSON",
-            "Sort JSON keys",
-            "Custom indentation"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-                <JsonFormatterClient />
-            </section>
-
+        <ToolPage
+            slug="json-formatter"
+            name="JSON Formatter"
+            category="DeveloperApplication"
+            description="Format, beautify, and validate JSON data instantly. Free online tool with customizable indentation."
+            features={[
+                "Beautify JSON",
+                "Minify JSON",
+                "Validate JSON",
+                "Sort JSON keys",
+                "Custom indentation"
+            ]}
+            tool={<JsonFormatterClient />}
+        >
             {/* Educational Content */}
             <section>
                 <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
@@ -56,6 +38,6 @@ export default function JsonFormatterPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

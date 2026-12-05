@@ -1,6 +1,7 @@
 
 import { Metadata } from 'next';
 import ZipExtractorClient from './client';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 
 
@@ -11,31 +12,19 @@ export const metadata: Metadata = {
 };
 
 export default function ZipExtractorPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Zip Extractor Online",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Extract ZIP archives in your browser. List contents, download individual files, or download them all. Free browser-based utility.",
-        "featureList": [
+  return (
+    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+      <ToolJsonLd
+        slug="zip-extractor"
+        name={"Zip Extractor Online"}
+        category="UtilitiesApplication"
+        description={"Extract ZIP archives in your browser. List contents, download individual files, or download them all. Free browser-based utility."}
+        features={[
             "Online ZIP extraction",
             "Individual file download",
             "Search within archive",
             "Privacy-focused local execution"
-        ]
-    };
-
-  return (
-    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        ]}
       />
       <ZipExtractorClient />
 

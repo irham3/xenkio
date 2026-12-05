@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import ColorPickerClient from './client';
+import { ColorPicker } from '@/features/color-picker/components/color-picker';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Color Picker | HEX, RGB, HSL Converter Online Tool',
@@ -8,37 +9,19 @@ export const metadata: Metadata = {
 };
 
 export default function ColorPickerPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Color Picker",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Pick colors and convert between HEX, RGB, and HSL formats instantly.",
-    "featureList": [
-      "Pick colors from the screen or an image",
-      "Convert formats",
-      "HEX, RGB, HSL, OKLCH, HSV and CMYK",
-      "History log"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <ColorPickerClient />
-      </section>
-    </div>
+    <ToolPage
+      slug="color-picker"
+      name="Color Picker"
+      category="UtilitiesApplication"
+      description="Pick colors and convert between HEX, RGB, and HSL formats instantly."
+      features={[
+        "Pick colors from the screen or an image",
+        "Convert formats",
+        "HEX, RGB, HSL, OKLCH, HSV and CMYK",
+        "History log"
+      ]}
+      tool={<ColorPicker />}
+    />
   );
 }

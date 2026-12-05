@@ -10,7 +10,8 @@ export interface ToolData {
     isComingSoon?: boolean;
     isPremium?: boolean;
     categoryId: string;
-    slug?: string;
+    /** Route folder under `src/app/tools`; `href` must be `/tools/<slug>`. */
+    slug: string;
 }
 
 export const TOOLS: ToolData[] = [
@@ -1419,6 +1420,15 @@ export const TOOLS: ToolData[] = [
 ];
 
 // Search suggestions for the search bar
+const TOOLS_BY_SLUG = new Map(TOOLS.map((tool) => [tool.slug, tool]));
+
+/** Looks a tool up by slug and throws when it is not registered, so a bad slug fails the build. */
+export function getTool(slug: string): ToolData {
+    const tool = TOOLS_BY_SLUG.get(slug);
+    if (!tool) throw new Error(`No tool is registered with slug "${slug}" in src/data/tools.ts`);
+    return tool;
+}
+
 export const SEARCH_SUGGESTIONS = [
     { type: 'tool' as const, name: 'Merge PDF', category: 'Documents' },
     { type: 'tool' as const, name: 'Image Compressor', category: 'Media & Images' },

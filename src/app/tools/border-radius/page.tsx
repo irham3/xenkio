@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import BorderRadiusClient from './client';
+import { BorderRadiusGeneratorTool } from '@/features/border-radius-generator/components/border-radius-generator-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'CSS Border Radius Generator',
@@ -8,41 +9,23 @@ export const metadata: Metadata = {
 };
 
 export default function BorderRadiusPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "CSS Border Radius Generator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Generate custom CSS border-radius values with a visual editor. Control individual corners, use preset shapes, and copy CSS code instantly.",
-    "featureList": [
-      "Individual corner control",
-      "Elliptical corners with separate horizontal and vertical radii",
-      "Linked/unlinked mode",
-      "Multiple unit support (px, %, rem, em)",
-      "Preset shapes",
-      "Live preview",
-      "CSS code export"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <BorderRadiusClient />
-      </section>
-
+    <ToolPage
+      slug="border-radius"
+      name="CSS Border Radius Generator"
+      category="UtilitiesApplication"
+      description="Generate custom CSS border-radius values with a visual editor. Control individual corners, use preset shapes, and copy CSS code instantly."
+      features={[
+        "Individual corner control",
+        "Elliptical corners with separate horizontal and vertical radii",
+        "Linked/unlinked mode",
+        "Multiple unit support (px, %, rem, em)",
+        "Preset shapes",
+        "Live preview",
+        "CSS code export"
+      ]}
+      tool={<BorderRadiusGeneratorTool />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -60,6 +43,6 @@ export default function BorderRadiusPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

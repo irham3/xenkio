@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { VideoToGifClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'video-to-gif';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Video to GIF Converter',
@@ -23,49 +20,23 @@ export const metadata: Metadata = {
 };
 
 export default function VideoToGifPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Video to GIF Converter',
-        applicationCategory: 'MultimediaApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Convert MP4, WebM, MOV, AVI, MKV to GIF',
-            'Trim video clips with start time and duration',
-            'Adjustable frame rate (5-30 fps)',
-            'Adjustable width (160-1280px)',
-            'Quality presets (Low, Medium, High, Ultra)',
-            'Two-pass palette generation for high quality',
-            'No server upload | 100% client-side',
-            'Instant download, no watermarks',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <VideoToGifClient />
-            </section>
-
+        <ToolPage
+            slug="video-to-gif"
+            name="Video to GIF Converter"
+            category="MultimediaApplication"
+            features={[
+                'Convert MP4, WebM, MOV, AVI, MKV to GIF',
+                'Trim video clips with start time and duration',
+                'Adjustable frame rate (5-30 fps)',
+                'Adjustable width (160-1280px)',
+                'Quality presets (Low, Medium, High, Ultra)',
+                'Two-pass palette generation for high quality',
+                'No server upload | 100% client-side',
+                'Instant download, no watermarks',
+            ]}
+            tool={<VideoToGifClient />}
+        >
             {/* SEO Content */}
             <section>
               <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -89,6 +60,6 @@ export default function VideoToGifPage() {
                 </div>
               </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import YamlValidatorClient from './client';
+import { YamlValidatorTool } from '@/features/yaml-validator/components/yaml-validator-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'YAML Validator and Formatter',
@@ -20,42 +21,22 @@ export const metadata: Metadata = {
 };
 
 export default function YamlValidatorPage() {
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'YAML Validator',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description:
-            'Validate, format, and convert YAML data instantly. Detect syntax errors with precise line and column information.',
-        featureList: [
-            'Real-time YAML validation',
-            'Format & beautify YAML',
-            'Convert YAML to JSON',
-            'Convert JSON to YAML',
-            'Precise error location (line & column)',
-            'Multi-document YAML support',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-                <YamlValidatorClient />
-            </section>
-
+        <ToolPage
+            slug="yaml-validator"
+            name="YAML Validator"
+            category="DeveloperApplication"
+            description="Validate, format, and convert YAML data instantly. Detect syntax errors with precise line and column information."
+            features={[
+                'Real-time YAML validation',
+                'Format & beautify YAML',
+                'Convert YAML to JSON',
+                'Convert JSON to YAML',
+                'Precise error location (line & column)',
+                'Multi-document YAML support',
+            ]}
+            tool={<YamlValidatorTool />}
+        >
             {/* SEO Content */}
             <section>
               <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -78,6 +59,6 @@ export default function YamlValidatorPage() {
                 </div>
               </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

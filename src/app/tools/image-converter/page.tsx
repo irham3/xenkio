@@ -1,12 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import { ImageConverterClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'image-converter';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Image Converter',
@@ -14,42 +11,19 @@ export const metadata: Metadata = {
 };
 
 export default function ImageConverterPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Image Converter",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Convert JPG/PNG/WebP/BMP/ICO",
-            "Batch processing",
-            "Custom quality settings",
-            "Secure client-side conversion"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                {/* Feature UI (Client Component) */}
-                <ImageConverterClient />
-            </div>
+        <ToolPage
+            slug="image-converter"
+            name="Image Converter"
+            category="UtilitiesApplication"
+            features={[
+                "Convert JPG/PNG/WebP/BMP/ICO",
+                "Batch processing",
+                "Custom quality settings",
+                "Secure client-side conversion"
+            ]}
+            tool={<ImageConverterClient />}
+        >
             <ToolGuide
                 title="Which formats does the Image Converter support?"
                 summary="Image Converter reads JPG, PNG, WebP, GIF, BMP, ICO, SVG, TIFF, AVIF and HEIC images and writes JPG, PNG, WebP, BMP, ICO, SVG, GIF or TIFF in your browser."
@@ -64,6 +38,6 @@ export default function ImageConverterPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import GradientGeneratorClient from './client';
+import { GradientGeneratorTool } from '@/features/gradient-generator/components/gradient-generator-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'CSS Gradient Generator',
@@ -8,40 +9,22 @@ export const metadata: Metadata = {
 };
 
 export default function GradientGeneratorPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "CSS Gradient Generator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Create beautiful CSS gradients with a visual editor. Linear, radial, and conic gradients with color stops and presets.",
-    "featureList": [
-      "Linear gradients",
-      "Radial gradients",
-      "Conic gradients",
-      "Draggable color stops editor",
-      "Preset gradients",
-      "CSS code export"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <GradientGeneratorClient />
-      </section>
-
+    <ToolPage
+      slug="gradient-generator"
+      name="CSS Gradient Generator"
+      category="UtilitiesApplication"
+      description="Create beautiful CSS gradients with a visual editor. Linear, radial, and conic gradients with color stops and presets."
+      features={[
+        "Linear gradients",
+        "Radial gradients",
+        "Conic gradients",
+        "Draggable color stops editor",
+        "Preset gradients",
+        "CSS code export"
+      ]}
+      tool={<GradientGeneratorTool />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
@@ -61,6 +44,6 @@ export default function GradientGeneratorPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

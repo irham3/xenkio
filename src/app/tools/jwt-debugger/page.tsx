@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { JwtDebuggerClient } from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'JWT Debugger: Decode, Verify and Sign Tokens',
@@ -8,39 +9,22 @@ export const metadata: Metadata = {
 };
 
 export default function JwtDebuggerPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "JWT Debugger",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Professional tool to encode (sign), decode, and verify JSON Web Tokens. Verifies signatures with a shared secret, public key or JWK.",
-        "featureList": [
-            "JWT Signature Verification",
-            "JWT Encoding/Signing",
-            "JWT Decoding",
-            "HS, RS, PS, ES and EdDSA algorithms",
-            "Formatted JSON Output",
-            "Secure Client-Side Processing"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <JwtDebuggerClient />
-            </section>
-
+        <ToolPage
+            slug="jwt-debugger"
+            name="JWT Debugger"
+            category="DeveloperApplication"
+            description="Professional tool to encode (sign), decode, and verify JSON Web Tokens. Verifies signatures with a shared secret, public key or JWK."
+            features={[
+                "JWT Signature Verification",
+                "JWT Encoding/Signing",
+                "JWT Decoding",
+                "HS, RS, PS, ES and EdDSA algorithms",
+                "Formatted JSON Output",
+                "Secure Client-Side Processing"
+            ]}
+            tool={<JwtDebuggerClient />}
+        >
             <section>
                 <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 sm:px-8">
                     <div className="grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
@@ -63,6 +47,6 @@ export default function JwtDebuggerPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

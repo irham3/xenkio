@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { BackgroundRemoverClient } from './client';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
+import { BackgroundRemover } from '@/features/background-remover/components/background-remover';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'background-remover';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'AI Background Remover',
@@ -12,42 +9,21 @@ export const metadata: Metadata = {
 };
 
 export default function BackgroundRemoverPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "AI Background Remover",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Remove image backgrounds with an AI model that runs on your device. Free background remover for JPG, PNG and WebP images.",
-        "featureList": [
-            "Standard and high detail AI models",
-            "Manual erase and restore editing",
-            "Support for JPG, PNG, WebP",
-            "Images processed on your device",
-            "Download as transparent PNG"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                <BackgroundRemoverClient />
-            </div>
+        <ToolPage
+            slug="background-remover"
+            name="AI Background Remover"
+            category="MultimediaApplication"
+            description="Remove image backgrounds with an AI model that runs on your device. Free background remover for JPG, PNG and WebP images."
+            features={[
+                "Standard and high detail AI models",
+                "Manual erase and restore editing",
+                "Support for JPG, PNG, WebP",
+                "Images processed on your device",
+                "Download as transparent PNG"
+            ]}
+            tool={<BackgroundRemover />}
+        >
             <ToolGuide
                 title="How does the AI Background Remover work?"
                 summary="AI Background Remover takes JPG, PNG or WebP images up to 10 MB each, finds the subject with a model on your device and gives you a transparent PNG."
@@ -62,6 +38,6 @@ export default function BackgroundRemoverPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

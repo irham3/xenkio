@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { TimerClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'timer';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Event Timer & Countdown',
@@ -12,46 +9,21 @@ export const metadata: Metadata = {
 };
 
 export default function TimerPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Event Timer & Countdown",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Countdown timer",
-            "Countdown to a date and time",
-            "Alarm sound",
-            "Fullscreen display",
-            "Visual progress",
-            "Presets"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-
-                {/* Feature UI (Client Component) */}
-                <TimerClient />
-            </div>
+        <ToolPage
+            slug="timer"
+            name="Event Timer & Countdown"
+            category="UtilitiesApplication"
+            features={[
+                "Countdown timer",
+                "Countdown to a date and time",
+                "Alarm sound",
+                "Fullscreen display",
+                "Visual progress",
+                "Presets"
+            ]}
+            tool={<TimerClient />}
+        >
             <ToolGuide
                 title="What does the online Timer do?"
                 summary="Timer counts down a duration up to 99:59:59 or to a chosen date and time, with an optional alarm. A running countdown is kept in your browser across reloads."
@@ -66,7 +38,7 @@ export default function TimerPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }
 

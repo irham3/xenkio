@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
-import ImageAnnotatorClient from './client';
+import ImageAnnotator from '@/features/image-annotator/components/image-annotator';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Image Annotator | Free Online Image Markup Tool',
@@ -19,32 +20,21 @@ export const metadata: Metadata = {
 };
 
 export default function ImageAnnotatorPage() {
-    const jsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: 'Image Annotator',
-      applicationCategory: 'MultimediaApplication',
-      operatingSystem: 'Any',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      description: 'Add arrows, shapes, text, freehand drawing and pixelated censor boxes to an image in the browser.',
-      featureList: [
-        'Arrow, rectangle, ellipse, line, text and freehand tools',
-        'Pixelate censor tool',
-        'Paste images from the clipboard',
-        'Undo and redo',
-        'PNG download',
-      ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                <ImageAnnotatorClient />
-            </div>
+        <ToolPage
+            slug="image-annotator"
+            name="Image Annotator"
+            category="MultimediaApplication"
+            description="Add arrows, shapes, text, freehand drawing and pixelated censor boxes to an image in the browser."
+            features={[
+              'Arrow, rectangle, ellipse, line, text and freehand tools',
+              'Pixelate censor tool',
+              'Paste images from the clipboard',
+              'Undo and redo',
+              'PNG download',
+            ]}
+            tool={<ImageAnnotator />}
+        >
             <ToolGuide
                 title="What can you mark up with the Image Annotator?"
                 summary="Image Annotator adds arrows, shapes, text, freehand strokes and pixelated censor boxes to an image from your device or clipboard, then downloads a PNG at original dimensions, edited in your browser."
@@ -59,6 +49,6 @@ export default function ImageAnnotatorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

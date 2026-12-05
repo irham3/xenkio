@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import HtmlEntityEncoderClient from './client';
+import { HtmlEntityEncoder } from '@/features/html-entity-encoder/components/html-entity-encoder';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'HTML Entity Encoder & Decoder | Free Online Tool',
@@ -8,39 +9,20 @@ export const metadata: Metadata = {
 };
 
 export default function HtmlEntityEncoderPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "HTML Entity Encoder",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Encode and decode HTML entities instantly. Free online tool that converts special characters to HTML entities.",
-    "featureList": [
-      "Encode HTML entities",
-      "Decode HTML entities",
-      "Handle named entities",
-      "Handle numeric entities"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-        <HtmlEntityEncoderClient />
-      </section>
-
+    <ToolPage
+      slug="html-entity-encoder"
+      name="HTML Entity Encoder"
+      category="UtilitiesApplication"
+      description="Encode and decode HTML entities instantly. Free online tool that converts special characters to HTML entities."
+      features={[
+        "Encode HTML entities",
+        "Decode HTML entities",
+        "Handle named entities",
+        "Handle numeric entities"
+      ]}
+      tool={<HtmlEntityEncoder />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
@@ -54,6 +36,6 @@ export default function HtmlEntityEncoderPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

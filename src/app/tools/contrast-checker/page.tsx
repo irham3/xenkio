@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import ContrastCheckerClient from './client';
+import { ContrastCheckerTool } from '@/features/contrast-checker/components/contrast-checker-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Color Contrast Checker',
@@ -8,38 +9,20 @@ export const metadata: Metadata = {
 };
 
 export default function ContrastCheckerPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Color Contrast Checker",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Check color contrast ratios for WCAG 2.1 AA and AAA compliance. Ensure accessible color combinations for all users.",
-    "featureList": [
-      "WCAG 2.1 contrast ratio calculation",
-      "AA and AAA compliance checking",
-      "Live text preview",
-      "Color suggestions for passing contrast"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <ContrastCheckerClient />
-      </section>
-
+    <ToolPage
+      slug="contrast-checker"
+      name="Color Contrast Checker"
+      category="UtilitiesApplication"
+      description="Check color contrast ratios for WCAG 2.1 AA and AAA compliance. Ensure accessible color combinations for all users."
+      features={[
+        "WCAG 2.1 contrast ratio calculation",
+        "AA and AAA compliance checking",
+        "Live text preview",
+        "Color suggestions for passing contrast"
+      ]}
+      tool={<ContrastCheckerTool />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -60,6 +43,6 @@ export default function ContrastCheckerPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

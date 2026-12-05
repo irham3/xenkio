@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import WordCounterClient from './client';
+import { WordCounterTool } from '@/features/word-counter/components/word-counter-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Word Counter: Words and Characters',
@@ -8,38 +9,21 @@ export const metadata: Metadata = {
 };
 
 export default function WordCounterPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Word Counter",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Count words, characters, sentences, and paragraphs instantly. Get reading time estimates and keyword density analysis.",
-    "featureList": [
-      "Word counting",
-      "Character counting",
-      "Sentence counting",
-      "Reading time estimation",
-      "Keyword density analysis"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <WordCounterClient />
-      </section>
-
+    <ToolPage
+      slug="word-counter"
+      name="Word Counter"
+      category="UtilitiesApplication"
+      description="Count words, characters, sentences, and paragraphs instantly. Get reading time estimates and keyword density analysis."
+      features={[
+        "Word counting",
+        "Character counting",
+        "Sentence counting",
+        "Reading time estimation",
+        "Keyword density analysis"
+      ]}
+      tool={<WordCounterTool />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -63,6 +47,6 @@ export default function WordCounterPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

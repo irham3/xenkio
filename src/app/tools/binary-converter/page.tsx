@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import BinaryConverterClient from './client';
+import { BinaryConverterTool } from '@/features/binary-converter/components/binary-converter-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Binary Converter | Text to Binary & Binary to Text',
@@ -18,39 +19,21 @@ export const metadata: Metadata = {
 };
 
 export default function BinaryConverterPage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Binary Converter',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    description:
-      'Convert text to binary code or decode binary strings back to readable UTF-8 text.',
-    featureList: [
-      'Text to binary conversion',
-      'Binary to text decoding',
-      'UTF-8 and emoji support',
-      'Space, dash, and continuous binary formats',
-      'Client-side conversion',
-    ],
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <BinaryConverterClient />
-      </section>
-
+    <ToolPage
+      slug="binary-converter"
+      name="Binary Converter"
+      category="UtilitiesApplication"
+      description="Convert text to binary code or decode binary strings back to readable UTF-8 text."
+      features={[
+        'Text to binary conversion',
+        'Binary to text decoding',
+        'UTF-8 and emoji support',
+        'Space, dash, and continuous binary formats',
+        'Client-side conversion',
+      ]}
+      tool={<BinaryConverterTool />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -65,6 +48,6 @@ export default function BinaryConverterPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

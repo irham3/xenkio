@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import LoremIpsumClient from './client';
+import { LoremIpsumTool } from '@/features/lorem-ipsum/components/lorem-ipsum-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Lorem Ipsum Generator',
@@ -8,27 +9,14 @@ export const metadata: Metadata = {
 };
 
 export default function LoremIpsumPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Lorem Ipsum Generator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Generate lorem ipsum placeholder text in paragraphs, sentences, or words.",
-    "featureList": ["Paragraphs", "Sentences", "Words", "Custom Length", "Start with Lorem Ipsum", "Copy to Clipboard"]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <LoremIpsumClient />
-      </section>
-    </div>
+    <ToolPage
+      slug="lorem-ipsum"
+      name="Lorem Ipsum Generator"
+      category="UtilitiesApplication"
+      description="Generate lorem ipsum placeholder text in paragraphs, sentences, or words."
+      features={["Paragraphs", "Sentences", "Words", "Custom Length", "Start with Lorem Ipsum", "Copy to Clipboard"]}
+      tool={<LoremIpsumTool />}
+    />
   );
 }

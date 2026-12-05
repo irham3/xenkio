@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import SqlFormatterClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'SQL Formatter & Beautifier',
@@ -8,40 +9,21 @@ export const metadata: Metadata = {
 };
 
 export default function SqlFormatterPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "SQL Formatter",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Format, beautify, and clean up SQL queries instantly. Supports multiple SQL dialects.",
-        "featureList": [
-            "Format SQL queries",
-            "Support for MySQL, PostgreSQL, SQLite, SQL Server, Oracle PL/SQL",
-            "Customizable indentation and keyword case",
-            "One-click copy and download",
-            "100% client-side processing"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-                <SqlFormatterClient />
-            </section>
-
+        <ToolPage
+            slug="sql-formatter"
+            name="SQL Formatter"
+            category="DeveloperApplication"
+            description="Format, beautify, and clean up SQL queries instantly. Supports multiple SQL dialects."
+            features={[
+                "Format SQL queries",
+                "Support for MySQL, PostgreSQL, SQLite, SQL Server, Oracle PL/SQL",
+                "Customizable indentation and keyword case",
+                "One-click copy and download",
+                "100% client-side processing"
+            ]}
+            tool={<SqlFormatterClient />}
+        >
             {/* Educational Content */}
             <section>
                 <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
@@ -53,6 +35,6 @@ export default function SqlFormatterPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

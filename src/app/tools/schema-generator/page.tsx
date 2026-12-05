@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { TOOLS } from '@/data/tools';
-import SchemaGeneratorClient from './client';
+import { SchemaGenerator } from '@/features/schema-generator/components/schema-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'schema-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Schema Markup Generator',
@@ -21,44 +18,21 @@ export const metadata: Metadata = {
 };
 
 export default function SchemaGeneratorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        'name': 'Schema Markup Generator',
-        'applicationCategory': 'DeveloperApplication',
-        'operatingSystem': 'Any',
-        'offers': {
-            '@type': 'Offer',
-            'price': '0',
-            'priceCurrency': 'USD',
-        },
-        'description': tool.description,
-        'featureList': [
-            'JSON-LD output for Organization schema',
-            'Website schema with optional SearchAction markup',
-            'Article schema fields for SEO metadata',
-            'FAQ schema builder with dynamic question items',
-            'Instant copy and download',
-            'Real-time schema preview',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                <SchemaGeneratorClient />
-            </div>
+        <ToolPage
+            slug="schema-generator"
+            name="Schema Markup Generator"
+            category="DeveloperApplication"
+            features={[
+                'JSON-LD output for Organization schema',
+                'Website schema with optional SearchAction markup',
+                'Article schema fields for SEO metadata',
+                'FAQ schema builder with dynamic question items',
+                'Instant copy and download',
+                'Real-time schema preview',
+            ]}
+            tool={<SchemaGenerator />}
+        >
             <ToolGuide
                 title="What does the Schema Markup Generator create?"
                 summary="Schema Markup Generator turns organization, website, article or FAQ details into a schema.org JSON-LD script tag in your browser, warning about missing or invalid fields."
@@ -73,6 +47,6 @@ export default function SchemaGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

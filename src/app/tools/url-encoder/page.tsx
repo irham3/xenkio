@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import UrlEncoder from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'URL Encoder / Decoder | Free Online Tool',
@@ -8,38 +9,20 @@ export const metadata: Metadata = {
 };
 
 export default function UrlEncoderPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "URL Encoder / Decoder",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Free online tool to encode and decode URLs (Percent-encoding). Converts special characters to URL-safe strings.",
-        "featureList": [
-            "URL Encoding (Percent-encoding)",
-            "URL Decoding",
-            "Secure client-side processing",
-            "One-click conversion"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <UrlEncoder />
-            </section>
-
+        <ToolPage
+            slug="url-encoder"
+            name="URL Encoder / Decoder"
+            category="DeveloperApplication"
+            description="Free online tool to encode and decode URLs (Percent-encoding). Converts special characters to URL-safe strings."
+            features={[
+                "URL Encoding (Percent-encoding)",
+                "URL Decoding",
+                "Secure client-side processing",
+                "One-click conversion"
+            ]}
+            tool={<UrlEncoder />}
+        >
             {/* SEO Content */}
             <section>
               <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -61,6 +44,6 @@ export default function UrlEncoderPage() {
                 </div>
               </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

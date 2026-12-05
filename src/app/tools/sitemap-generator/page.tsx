@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
-import SitemapGeneratorClient from './client';
+import { SitemapGenerator } from '@/features/sitemap-generator/components/sitemap-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'sitemap-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Sitemap Generator - Create XML Sitemap Instantly',
@@ -21,46 +18,23 @@ export const metadata: Metadata = {
 };
 
 export default function SitemapGeneratorPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        'name': 'Sitemap Generator',
-        'applicationCategory': 'DeveloperApplication',
-        'operatingSystem': 'Any',
-        'offers': {
-            '@type': 'Offer',
-            'price': '0',
-            'priceCurrency': 'USD',
-        },
-        'description': tool.description,
-        'featureList': [
-            'XML sitemap generation',
-            'Bulk URL path import',
-            'URL encoding, duplicate removal and sitemap limit checks',
-            'Priority and change frequency controls',
-            'Optional last modified dates',
-            'Quick presets for common site structures',
-            'Instant copy and download as sitemap.xml',
-            'Real-time preview',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                <SitemapGeneratorClient />
-            </div>
+        <ToolPage
+            slug="sitemap-generator"
+            name="Sitemap Generator"
+            category="DeveloperApplication"
+            features={[
+                'XML sitemap generation',
+                'Bulk URL path import',
+                'URL encoding, duplicate removal and sitemap limit checks',
+                'Priority and change frequency controls',
+                'Optional last modified dates',
+                'Quick presets for common site structures',
+                'Instant copy and download as sitemap.xml',
+                'Real-time preview',
+            ]}
+            tool={<SitemapGenerator />}
+        >
             <ToolGuide
                 title="What does the Sitemap Generator do?"
                 summary="Sitemap Generator turns a base URL and your list of paths into a sitemaps.org 0.9 XML sitemap, built in your browser. It does not crawl your site."
@@ -75,6 +49,6 @@ export default function SitemapGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

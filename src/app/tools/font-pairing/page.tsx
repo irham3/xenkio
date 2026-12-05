@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import FontPairingClient from './client';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Font Pairing Tool',
@@ -11,39 +10,20 @@ export const metadata: Metadata = {
 };
 
 export default function FontPairingPage() {
-    const tool = TOOLS.find(t => t.slug === 'font-pairing');
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        'name': tool.title,
-        'description': tool.description,
-        'applicationCategory': 'DesignApplication',
-        'operatingSystem': 'Any',
-        'offers': {
-            '@type': 'Offer',
-            'price': '0',
-            'priceCurrency': 'USD',
-        },
-        'featureList': [
-            'Curated Google Font pairings',
-            'Real-time font preview',
-            'Multiple preview layouts',
-            'CSS snippet export',
-            'Category-based filtering',
-        ],
-    };
-
     return (
         <>
             <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                <ToolJsonLd
+                    slug="font-pairing"
+                    name="Font Pairing Tool"
+                    category="DesignApplication"
+                    features={[
+                        'Curated Google Font pairings',
+                        'Real-time font preview',
+                        'Multiple preview layouts',
+                        'CSS snippet export',
+                        'Category-based filtering',
+                    ]}
                 />
                 <FontPairingClient />
             </div>

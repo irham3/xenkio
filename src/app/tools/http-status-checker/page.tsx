@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
-import HttpStatusCheckerClient from './client';
-
-const slug = 'http-status-checker';
+import { HttpStatusCheckerTool } from '@/features/http-status-checker/components/http-status-checker-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'HTTP Status Code Checker',
@@ -24,46 +21,20 @@ export const metadata: Metadata = {
 };
 
 export default function HttpStatusCheckerPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'HTTP Status Code Checker',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Check HTTP status codes of public URLs',
-            'View response Content-Type',
-            'Measure response time',
-            'Show redirect chains through a third-party checker',
-            'Supports HTTP and HTTPS',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <HttpStatusCheckerClient />
-            </section>
-
+        <ToolPage
+            slug="http-status-checker"
+            name="HTTP Status Code Checker"
+            category="DeveloperApplication"
+            features={[
+                'Check HTTP status codes of public URLs',
+                'View response Content-Type',
+                'Measure response time',
+                'Show redirect chains through a third-party checker',
+                'Supports HTTP and HTTPS',
+            ]}
+            tool={<HttpStatusCheckerTool />}
+        >
             {/* SEO Content */}
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
@@ -96,6 +67,6 @@ export default function HttpStatusCheckerPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

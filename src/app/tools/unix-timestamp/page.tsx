@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import UnixTimestampClient from './client';
+import { TimestampConverter } from '@/features/unix-timestamp/components/timestamp-converter';
+import { ToolPage } from '@/components/tools/tool-page';
 
 
 
@@ -21,39 +22,20 @@ export const metadata: Metadata = {
 };
 
 export default function UnixTimestampPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Unix Timestamp Converter",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Convert Unix timestamps to human-readable dates and vice versa. Supports multiple timezones.",
-    "featureList": [
-      "Timestamp to Date",
-      "Date to Timestamp",
-      "Seconds & Milliseconds",
-      "Multiple timezones"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-        <UnixTimestampClient />
-      </section>
-
+    <ToolPage
+      slug="unix-timestamp"
+      name="Unix Timestamp Converter"
+      category="UtilitiesApplication"
+      description="Convert Unix timestamps to human-readable dates and vice versa. Supports multiple timezones."
+      features={[
+        "Timestamp to Date",
+        "Date to Timestamp",
+        "Seconds & Milliseconds",
+        "Multiple timezones"
+      ]}
+      tool={<TimestampConverter />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -76,6 +58,6 @@ export default function UnixTimestampPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

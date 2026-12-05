@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import ChecksumCheckerClient from './client';
+import { ChecksumChecker } from '@/features/checksum-checker/components/checksum-checker';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Checksum Checker: MD5, SHA-256 and CRC32',
@@ -19,40 +20,21 @@ export const metadata: Metadata = {
 };
 
 export default function ChecksumCheckerPage() {
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Checksum Checker',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description:
-            'Compute MD5, SHA-1, SHA-256, SHA-512, and CRC32 checksums for any file. Verify file integrity by comparing against a known hash.',
-        featureList: [
-            'MD5, SHA-1, SHA-256, SHA-512, CRC32 support',
-            'Drag & drop file upload',
-            'Instant checksum computation',
-            'Inline hash verification',
-            '100% client-side — no file uploads',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ChecksumCheckerClient />
-            </section>
-
+        <ToolPage
+            slug="checksum-checker"
+            name="Checksum Checker"
+            category="UtilitiesApplication"
+            description="Compute MD5, SHA-1, SHA-256, SHA-512, and CRC32 checksums for any file. Verify file integrity by comparing against a known hash."
+            features={[
+                'MD5, SHA-1, SHA-256, SHA-512, CRC32 support',
+                'Drag & drop file upload',
+                'Instant checksum computation',
+                'Inline hash verification',
+                '100% client-side — no file uploads',
+            ]}
+            tool={<ChecksumChecker />}
+        >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -76,6 +58,6 @@ export default function ChecksumCheckerPage() {
           </div>
         </div>
       </section>
-        </div>
+        </ToolPage>
     );
 }

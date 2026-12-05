@@ -1,9 +1,8 @@
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { WordToPdfClient } from './client';
-import { notFound } from 'next/navigation';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Word to PDF Converter',
@@ -12,40 +11,18 @@ export const metadata: Metadata = {
 };
 
 export default function WordToPdfPage() {
-    const tool = TOOLS.find(t => t.id === '4'); // ID 4 is Word to PDF in tools.ts
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Word to PDF",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Convert DOCX to PDF",
-            "Preserve layout",
-            "Secure processing"
-        ]
-    };
-
   return (
-      <>
-          <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            <WordToPdfClient />
-          </div>
+      <ToolPage
+          slug="word-to-pdf"
+          name="Word to PDF"
+          category="UtilitiesApplication"
+          features={[
+              "Convert DOCX to PDF",
+              "Preserve layout",
+              "Secure processing"
+          ]}
+          tool={<WordToPdfClient />}
+      >
           <ToolGuide
               title="How does Word to PDF conversion work here?"
               summary="Word to PDF turns a .docx file into a PDF in your browser without uploading it. Convert to PDF makes image pages; Print or save as PDF keeps selectable text."
@@ -60,6 +37,6 @@ export default function WordToPdfPage() {
                   },
               ]}
           />
-      </>
+      </ToolPage>
   );
 }

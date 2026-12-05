@@ -1,7 +1,8 @@
 
 import { Metadata } from 'next';
-import ImageCropperClient from './client';
+import ImageCropper from '@/features/image-cropper/components/image-cropper';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 
 
@@ -12,32 +13,21 @@ export const metadata: Metadata = {
 };
 
 export default function ImageCropperPage() {
-    const jsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: 'Image Crop & Rotate',
-      applicationCategory: 'MultimediaApplication',
-      operatingSystem: 'Any',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      description: 'Crop and rotate PNG, JPG and WebP images in the browser with aspect ratio presets.',
-      featureList: [
-        'Free and preset aspect ratios',
-        'Zoom from 0.1x to 3x',
-        'Quarter turn buttons and a straighten slider',
-        'Live crop preview',
-        'Download in the source format',
-      ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                <ImageCropperClient />
-            </div>
+        <ToolPage
+            slug="image-cropper"
+            name="Image Crop & Rotate"
+            category="MultimediaApplication"
+            description="Crop and rotate PNG, JPG and WebP images in the browser with aspect ratio presets."
+            features={[
+              'Free and preset aspect ratios',
+              'Zoom from 0.1x to 3x',
+              'Quarter turn buttons and a straighten slider',
+              'Live crop preview',
+              'Download in the source format',
+            ]}
+            tool={<ImageCropper />}
+        >
             <ToolGuide
                 title="How do you crop and rotate an image here?"
                 summary="Image Crop & Rotate takes one PNG, JPG or WebP file, lets you draw or ratio-lock a crop box, zoom, rotate and straighten, then downloads the selection in the source format."
@@ -48,6 +38,6 @@ export default function ImageCropperPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ScreenRecorderClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'screen-recorder';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Screen Recorder | Free Online, No Upload Required',
@@ -23,49 +20,23 @@ export const metadata: Metadata = {
 };
 
 export default function ScreenRecorderPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Screen Recorder',
-        applicationCategory: 'MultimediaApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Record entire screen, window, or browser tab',
-            'Include microphone audio',
-            'Include system audio',
-            'Pause and resume recording',
-            'WebM and MP4 output formats',
-            'Adjustable video quality (1-5 Mbps)',
-            'No server upload | 100% client-side',
-            'Instant download, no watermarks',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ScreenRecorderClient />
-            </section>
-
+        <ToolPage
+            slug="screen-recorder"
+            name="Screen Recorder"
+            category="MultimediaApplication"
+            features={[
+                'Record entire screen, window, or browser tab',
+                'Include microphone audio',
+                'Include system audio',
+                'Pause and resume recording',
+                'WebM and MP4 output formats',
+                'Adjustable video quality (1-5 Mbps)',
+                'No server upload | 100% client-side',
+                'Instant download, no watermarks',
+            ]}
+            tool={<ScreenRecorderClient />}
+        >
             {/* SEO Content */}
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
@@ -78,6 +49,6 @@ export default function ScreenRecorderPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

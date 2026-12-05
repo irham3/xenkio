@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import CaseConverterClient from './client';
+import { CaseConverterTool } from '@/features/case-converter/components/case-converter-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Case Converter | Transform Text to Any Case Online',
@@ -8,28 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function CaseConverterPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Case Converter",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Convert text between uppercase, lowercase, title case, camelCase, and more.",
-    "featureList": ["UPPERCASE", "lowercase", "Title Case", "camelCase", "snake_case", "kebab-case"]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <CaseConverterClient />
-      </section>
-
+    <ToolPage
+      slug="case-converter"
+      name="Case Converter"
+      category="UtilitiesApplication"
+      description="Convert text between uppercase, lowercase, title case, camelCase, and more."
+      features={["UPPERCASE", "lowercase", "Title Case", "camelCase", "snake_case", "kebab-case"]}
+      tool={<CaseConverterTool />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -47,6 +35,6 @@ export default function CaseConverterPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

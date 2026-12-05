@@ -1,11 +1,8 @@
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { notFound } from 'next/navigation';
 import UUIDCollisionClient from './client';
-
-const slug = 'uuid-collision-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'UUID Collision Probability Calculator',
@@ -23,45 +20,21 @@ export const metadata: Metadata = {
 };
 
 export default function UUIDCollisionPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'UUID Collision Probability Calculator',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'UUID v4, v7, ULID, NanoID support',
-            'Birthday Problem formula',
-            'Logarithmic ID count slider',
-            'Risk level visualization',
-            'Safe count thresholds',
-            '100% client-side — no data sent to server',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                {/* Feature UI */}
-                <UUIDCollisionClient />
-            </div>
+        <ToolPage
+            slug="uuid-collision-calculator"
+            name="UUID Collision Probability Calculator"
+            category="DeveloperApplication"
+            features={[
+                'UUID v4, v7, ULID, NanoID support',
+                'Birthday Problem formula',
+                'Logarithmic ID count slider',
+                'Risk level visualization',
+                'Safe count thresholds',
+                '100% client-side — no data sent to server',
+            ]}
+            tool={<UUIDCollisionClient />}
+        >
             <ToolGuide
                 title="What does the UUID collision calculator compute?"
                 summary="UUID Collision Calculator takes an ID type (UUID v4, v7, ULID, NanoID or custom bits) and a count, and estimates the chance of at least one random duplicate."
@@ -76,6 +49,6 @@ export default function UUIDCollisionPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

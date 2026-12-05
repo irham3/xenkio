@@ -1,38 +1,27 @@
 import { Metadata } from "next";
 import SpeechToTextClient from "./client";
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: "Free Speech to Text Converter",
     description: "Transcribe recordings, audio or video with Whisper in your browser, in 20 languages, with no upload. Copy the text or export TXT, SRT and VTT.",
 };
 
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Speech to Text",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "description": metadata.description,
-    "featureList": [
-        "On-device transcription with Whisper",
-        "Microphone recording and audio or video files",
-        "20 languages",
-        "TXT, SRT and VTT export",
-    ]
-};
-
 export default function SpeechToTextPage() {
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            <ToolJsonLd
+              slug="speech-to-text"
+              name={"Speech to Text"}
+              category="UtilitiesApplication"
+              description={metadata.description ?? undefined}
+              features={[
+                  "On-device transcription with Whisper",
+                  "Microphone recording and audio or video files",
+                  "20 languages",
+                  "TXT, SRT and VTT export",
+              ]}
             />
             <SpeechToTextClient />
             <ToolGuide

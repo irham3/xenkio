@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
-import MetaTagGeneratorClient from './client';
+import { MetaTagGenerator } from '@/features/meta-tag-generator/components/meta-tag-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'meta-tag-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Meta Tag Generator',
@@ -26,46 +23,22 @@ export const metadata: Metadata = {
 };
 
 export default function MetaTagGeneratorPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        'name': 'Meta Tag Generator',
-        'applicationCategory': 'DeveloperApplication',
-        'operatingSystem': 'Any',
-        'offers': {
-            '@type': 'Offer',
-            'price': '0',
-            'priceCurrency': 'USD',
-        },
-        'description': tool.description,
-        'featureList': [
-            'SEO meta tag generation',
-            'Open Graph tags for Facebook and LinkedIn',
-            'Twitter/X summary, large image, player and app cards',
-            'Google, Facebook and X previews',
-            'Character counts and required field checks',
-            'Quick presets for common page types',
-            'Copy and download',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                {/* Feature UI (Client Component) */}
-                <MetaTagGeneratorClient />
-            </div>
+        <ToolPage
+            slug="meta-tag-generator"
+            name="Meta Tag Generator"
+            category="DeveloperApplication"
+            features={[
+                'SEO meta tag generation',
+                'Open Graph tags for Facebook and LinkedIn',
+                'Twitter/X summary, large image, player and app cards',
+                'Google, Facebook and X previews',
+                'Character counts and required field checks',
+                'Quick presets for common page types',
+                'Copy and download',
+            ]}
+            tool={<MetaTagGenerator />}
+        >
             <ToolGuide
                 title={'What does the Meta Tag Generator produce?'}
                 summary={'Meta Tag Generator turns a title, description, URLs and image details into HTML head tags, including canonical, Open Graph and Twitter/X tags, with previews, built in your browser.'}
@@ -80,6 +53,6 @@ export default function MetaTagGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

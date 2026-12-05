@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import SlugGeneratorClient from './client';
+import { SlugGeneratorTool } from '@/features/slug-generator/components/slug-generator-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Slug Generator | Create URL-Friendly Slugs Online',
@@ -8,28 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function SlugGeneratorPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Slug Generator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Generate clean, URL-friendly slugs from any text.",
-    "featureList": ["Hyphen separator", "Underscore separator", "Dot separator", "Lowercase conversion", "Max length control", "Accent removal"]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <SlugGeneratorClient />
-      </section>
-
+    <ToolPage
+      slug="slug-generator"
+      name="Slug Generator"
+      category="UtilitiesApplication"
+      description="Generate clean, URL-friendly slugs from any text."
+      features={["Hyphen separator", "Underscore separator", "Dot separator", "Lowercase conversion", "Max length control", "Accent removal"]}
+      tool={<SlugGeneratorTool />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -49,6 +37,6 @@ export default function SlugGeneratorPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

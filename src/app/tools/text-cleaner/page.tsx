@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import TextCleanerClient from './client';
+import { TextCleanerTool } from '@/features/text-cleaner/components/text-cleaner-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Text Cleaner: Remove Extra Spaces',
@@ -8,28 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function TextCleanerPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Text Cleaner",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Remove extra spaces, duplicate lines, and clean up messy text.",
-    "featureList": ["Trim Lines", "Remove Multiple Spaces", "Remove Blank Lines", "Remove Consecutive Duplicate Lines", "Remove Trailing Newlines", "Tabs to Spaces"]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <TextCleanerClient />
-      </section>
-
+    <ToolPage
+      slug="text-cleaner"
+      name="Text Cleaner"
+      category="UtilitiesApplication"
+      description="Remove extra spaces, duplicate lines, and clean up messy text."
+      features={["Trim Lines", "Remove Multiple Spaces", "Remove Blank Lines", "Remove Consecutive Duplicate Lines", "Remove Trailing Newlines", "Tabs to Spaces"]}
+      tool={<TextCleanerTool />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -46,6 +34,6 @@ export default function TextCleanerPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

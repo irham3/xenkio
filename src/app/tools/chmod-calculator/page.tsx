@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import ChmodCalculatorClient from './client';
+import { ChmodCalculator } from '@/features/chmod-calculator/components/chmod-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Chmod Calculator for Unix File Permissions',
@@ -22,42 +23,23 @@ export const metadata: Metadata = {
 };
 
 export default function ChmodCalculatorPage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Chmod Calculator',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    description:
-      'Calculate Unix file permissions interactively. Convert between octal, symbolic, and numeric chmod values.',
-    featureList: [
-      'Interactive permission toggles',
-      'Octal input',
-      'Symbolic output (ls -la format)',
-      'Special bits: sticky, setuid, setgid',
-      'Common presets',
-      'One-click copy',
-    ],
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
-        <ChmodCalculatorClient />
-      </section>
-
+    <ToolPage
+      slug="chmod-calculator"
+      name="Chmod Calculator"
+      category="UtilitiesApplication"
+      description="Calculate Unix file permissions interactively. Convert between octal, symbolic, and numeric chmod values."
+      features={[
+        'Interactive permission toggles',
+        'Octal input',
+        'Symbolic output (ls -la format)',
+        'Special bits: sticky, setuid, setgid',
+        'Common presets',
+        'One-click copy',
+      ]}
+      tool={<ChmodCalculator />}
+      toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -86,6 +68,6 @@ export default function ChmodCalculatorPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { TOOLS } from '@/data/tools';
-import { AspectRatioCalculatorClient } from './client';
-
-const slug = 'aspect-ratio-calculator';
+import { AspectRatioCalculator } from '@/features/aspect-ratio-calculator/components/aspect-ratio-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Aspect Ratio Calculator for Images and Video',
@@ -22,44 +19,20 @@ export const metadata: Metadata = {
 };
 
 export default function AspectRatioCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Aspect Ratio Calculator',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Simplify width and height into the smallest ratio',
-            'Calculate missing width or height while preserving aspect ratio',
-            'Common image, video, and social media presets',
-            'CSS aspect-ratio and padding fallback output',
-            'Copy dimensions and ratio values instantly',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <AspectRatioCalculatorClient />
-            </section>
-
+        <ToolPage
+            slug="aspect-ratio-calculator"
+            name="Aspect Ratio Calculator"
+            category="UtilitiesApplication"
+            features={[
+                'Simplify width and height into the smallest ratio',
+                'Calculate missing width or height while preserving aspect ratio',
+                'Common image, video, and social media presets',
+                'CSS aspect-ratio and padding fallback output',
+                'Copy dimensions and ratio values instantly',
+            ]}
+            tool={<AspectRatioCalculator />}
+        >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -73,6 +46,6 @@ export default function AspectRatioCalculatorPage() {
           </div>
         </div>
       </section>
-        </div>
+        </ToolPage>
     );
 }

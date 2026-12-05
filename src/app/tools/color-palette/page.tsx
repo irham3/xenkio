@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import ColorPaletteClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Color Palette Generator',
@@ -9,36 +10,21 @@ export const metadata: Metadata = {
 };
 
 export default function ColorPalettePage() {
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Color Palette Generator',
-        applicationCategory: 'DesignApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: 'Generate harmonious color palettes, lock and edit colors, and export them as CSS variables, a Tailwind v4 theme or JSON.',
-        featureList: [
-            'Palettes of 2 to 10 colors',
-            'Seven harmony modes',
-            'Color locking and HEX editing',
-            'Curated palette library',
-            'CSS variables, Tailwind v4 and JSON export',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                <ColorPaletteClient />
-            </div>
+        <ToolPage
+            slug="color-palette"
+            name="Color Palette Generator"
+            category="DesignApplication"
+            description="Generate harmonious color palettes, lock and edit colors, and export them as CSS variables, a Tailwind v4 theme or JSON."
+            features={[
+                'Palettes of 2 to 10 colors',
+                'Seven harmony modes',
+                'Color locking and HEX editing',
+                'Curated palette library',
+                'CSS variables, Tailwind v4 and JSON export',
+            ]}
+            tool={<ColorPaletteClient />}
+        >
             <ToolGuide
                 title="How does the Color Palette Generator build palettes?"
                 summary="Color Palette Generator creates 2 to 10 colors from a harmony rule you choose, starting at random or from a locked color, and exports CSS, Tailwind v4 or JSON."
@@ -53,6 +39,6 @@ export default function ColorPalettePage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { DateCalculatorClient } from './client';
-import { notFound } from 'next/navigation';
+import { DateCalculator } from '@/features/date-calculator/components/date-calculator';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'date-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Date Calculator',
@@ -25,46 +22,21 @@ export const metadata: Metadata = {
 };
 
 export default function DateCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Date Calculator',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Date difference in years, months, and days',
-            'Total days, weeks, hours, minutes between dates',
-            'Add or subtract days, weeks, months, years',
-            'Weekday and weekend day counts',
-            'Week number and day of year',
-            'Leap year detection',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <DateCalculatorClient />
-            </section>
+        <ToolPage
+            slug="date-calculator"
+            name="Date Calculator"
+            category="UtilitiesApplication"
+            features={[
+                'Date difference in years, months, and days',
+                'Total days, weeks, hours, minutes between dates',
+                'Add or subtract days, weeks, months, years',
+                'Weekday and weekend day counts',
+                'Week number and day of year',
+                'Leap year detection',
+            ]}
+            tool={<DateCalculator />}
+        >
             <ToolGuide
                 title="What can the Date Calculator calculate?"
                 summary="Date Calculator measures the gap between two dates, or moves a date forward or back by days, weekdays, weeks, months or years, and shows the resulting difference or date."
@@ -79,6 +51,6 @@ export default function DateCalculatorPage() {
                     },
                 ]}
             />
-        </div>
+        </ToolPage>
     );
 }

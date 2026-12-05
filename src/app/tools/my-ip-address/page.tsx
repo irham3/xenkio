@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import MyIpAddressClient from './client';
+import { MyIpAddress } from '@/features/my-ip-address/components/my-ip-address';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'My IP Address — What Is My IP?',
@@ -19,42 +20,22 @@ export const metadata: Metadata = {
 };
 
 export default function MyIpAddressPage() {
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'My IP Address',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description:
-            'Find your public IP address, approximate location (city, region, country), ISP and timezone through third-party IP lookup services.',
-        featureList: [
-            'Public IPv4 and IPv6 address detection',
-            'Geolocation (city, region, country)',
-            'ISP and ASN lookup',
-            'Hostname, when the lookup service provides one',
-            'Timezone detection',
-            'One-click copy',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <MyIpAddressClient />
-            </section>
-
+        <ToolPage
+            slug="my-ip-address"
+            name="My IP Address"
+            category="UtilitiesApplication"
+            description="Find your public IP address, approximate location (city, region, country), ISP and timezone through third-party IP lookup services."
+            features={[
+                'Public IPv4 and IPv6 address detection',
+                'Geolocation (city, region, country)',
+                'ISP and ASN lookup',
+                'Hostname, when the lookup service provides one',
+                'Timezone detection',
+                'One-click copy',
+            ]}
+            tool={<MyIpAddress />}
+        >
             {/* SEO Content */}
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
@@ -68,6 +49,6 @@ export default function MyIpAddressPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { ScientificCalculatorClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'scientific-calculator';
+import { ScientificCalculator } from '@/features/scientific-calculator/components/scientific-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Scientific Calculator',
@@ -23,54 +20,28 @@ export const metadata: Metadata = {
 };
 
 export default function ScientificCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Scientific Calculator',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Basic arithmetic operations',
-            'Trigonometric functions (sin, cos, tan)',
-            'Inverse trigonometric functions',
-            'Hyperbolic functions',
-            'Logarithms (log, ln, log2)',
-            'Powers and roots',
-            'Factorial',
-            'Constants (π, e)',
-            'Percent, modulo and scientific notation',
-            'Memory keys and last answer (Ans)',
-            'DEG/RAD angle mode',
-            'Expression history',
-            'Keyboard support',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ScientificCalculatorClient />
-            </section>
-
+        <ToolPage
+            slug="scientific-calculator"
+            name="Scientific Calculator"
+            category="UtilitiesApplication"
+            features={[
+                'Basic arithmetic operations',
+                'Trigonometric functions (sin, cos, tan)',
+                'Inverse trigonometric functions',
+                'Hyperbolic functions',
+                'Logarithms (log, ln, log2)',
+                'Powers and roots',
+                'Factorial',
+                'Constants (π, e)',
+                'Percent, modulo and scientific notation',
+                'Memory keys and last answer (Ans)',
+                'DEG/RAD angle mode',
+                'Expression history',
+                'Keyboard support',
+            ]}
+            tool={<ScientificCalculator />}
+        >
             {/* SEO Content */}
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
@@ -101,6 +72,6 @@ export default function ScientificCalculatorPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

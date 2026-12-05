@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import TextReverserClient from './client';
+import { TextReverserTool } from '@/features/text-reverser/components/text-reverser-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Text Reverser | Reverse Text, Words & Lines Online',
@@ -8,38 +9,21 @@ export const metadata: Metadata = {
 };
 
 export default function TextReverserPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Text Reverser",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Reverse text characters, words, or lines instantly with multiple reversal modes.",
-    "featureList": [
-      "Reverse characters",
-      "Reverse each word",
-      "Reverse word order",
-      "Reverse each line",
-      "Reverse line order"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <TextReverserClient />
-      </section>
-
+    <ToolPage
+      slug="text-reverser"
+      name="Text Reverser"
+      category="UtilitiesApplication"
+      description="Reverse text characters, words, or lines instantly with multiple reversal modes."
+      features={[
+        "Reverse characters",
+        "Reverse each word",
+        "Reverse word order",
+        "Reverse each line",
+        "Reverse line order"
+      ]}
+      tool={<TextReverserTool />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -56,6 +40,6 @@ export default function TextReverserPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
-import MatrixCalculatorClient from './client';
+import { MatrixCalculator } from '@/features/matrix-calculator/components/matrix-calculator';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'matrix-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Matrix Calculator',
@@ -23,48 +20,25 @@ export const metadata: Metadata = {
 };
 
 export default function MatrixCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Matrix Calculator',
-        applicationCategory: 'EducationApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Matrix transpose',
-            'Matrix multiplication (A × B)',
-            'Matrix inverse',
-            'Matrix determinant',
-            'Matrix addition & subtraction',
-            'Scalar multiplication',
-            'Trace & matrix rank',
-            'Reduced row echelon form',
-            'Matrix power',
-            'Exact fraction arithmetic for matrices up to 8 × 8',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                <MatrixCalculatorClient />
-            </div>
+        <ToolPage
+            slug="matrix-calculator"
+            name="Matrix Calculator"
+            category="EducationApplication"
+            features={[
+                'Matrix transpose',
+                'Matrix multiplication (A × B)',
+                'Matrix inverse',
+                'Matrix determinant',
+                'Matrix addition & subtraction',
+                'Scalar multiplication',
+                'Trace & matrix rank',
+                'Reduced row echelon form',
+                'Matrix power',
+                'Exact fraction arithmetic for matrices up to 8 × 8',
+            ]}
+            tool={<MatrixCalculator />}
+        >
             <ToolGuide
                 title={'What can the Matrix Calculator compute?'}
                 summary={'Matrix Calculator takes one or two matrices up to 8 × 8 and returns results such as determinant, inverse, rank, row reduction or product, using exact fractions in your browser.'}
@@ -79,6 +53,6 @@ export default function MatrixCalculatorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

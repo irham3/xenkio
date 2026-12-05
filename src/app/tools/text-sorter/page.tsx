@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import TextSorterClient from './client';
+import { TextSorterTool } from '@/features/text-sorter/components/text-sorter-tool';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Text Sorter: Sort Lines Online',
@@ -21,43 +22,25 @@ export const metadata: Metadata = {
 };
 
 export default function TextSorterPage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Text Sorter',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    description:
-      'Sort any text or list with multiple modes including alphabetical, natural, numeric, by length, reverse, and shuffle.',
-    featureList: [
-      'Alphabetical A → Z and Z → A sorting',
-      'Natural order sorting (item2 before item10)',
-      'Numeric ascending and descending',
-      'Sort by line length',
-      'Reverse current order',
-      'Random shuffle (Fisher–Yates)',
-      'Remove duplicates',
-      'Trim and remove empty items',
-      'Custom separators: newline, comma, semicolon, space, tab, pipe',
-    ],
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <TextSorterClient />
-      </section>
-
+    <ToolPage
+      slug="text-sorter"
+      name="Text Sorter"
+      category="UtilitiesApplication"
+      description="Sort any text or list with multiple modes including alphabetical, natural, numeric, by length, reverse, and shuffle."
+      features={[
+        'Alphabetical A → Z and Z → A sorting',
+        'Natural order sorting (item2 before item10)',
+        'Numeric ascending and descending',
+        'Sort by line length',
+        'Reverse current order',
+        'Random shuffle (Fisher–Yates)',
+        'Remove duplicates',
+        'Trim and remove empty items',
+        'Custom separators: newline, comma, semicolon, space, tab, pipe',
+      ]}
+      tool={<TextSorterTool />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -82,6 +65,6 @@ export default function TextSorterPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

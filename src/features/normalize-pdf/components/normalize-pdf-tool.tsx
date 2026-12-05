@@ -138,7 +138,7 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale }: PdfCanvasPro
                 ref={canvasRef}
                 className={cn(
                     'w-full h-full block bg-white transition-opacity duration-200',
-                    isLoading ? 'opacity-0' : 'opacity-100'
+                    isLoading ? 'opacity-0' : 'opacity-100',
                 )}
             />
         </div>
@@ -169,7 +169,7 @@ function LazyThumbnail({ pdfDocument, arrayBuffer, pageNumber, isActive, onSelec
                     observer.disconnect();
                 }
             },
-            { rootMargin: '200px' }
+            { rootMargin: '200px' },
         );
 
         observer.observe(el);
@@ -185,7 +185,7 @@ function LazyThumbnail({ pdfDocument, arrayBuffer, pageNumber, isActive, onSelec
             aria-pressed={isActive}
             className={cn(
                 'relative shrink-0 w-20 h-28 rounded-xl overflow-hidden border-2 bg-white transition-colors',
-                isActive ? 'border-primary-500 ring-2 ring-primary-100' : 'border-gray-200 hover:border-primary-300'
+                isActive ? 'border-primary-500 ring-2 ring-primary-100' : 'border-gray-200 hover:border-primary-300',
             )}
         >
             {isVisible ? (
@@ -265,7 +265,7 @@ export default function NormalizePdfTool() {
                 setIsLoadingFile(false);
             }
         },
-        [loadPdf, destroyPdf]
+        [loadPdf, destroyPdf],
     );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -274,10 +274,7 @@ export default function NormalizePdfTool() {
         multiple: false,
     });
 
-    const targetDims = useMemo(
-        () => resolveTargetDimensions(selectedSize, orientation),
-        [selectedSize, orientation]
-    );
+    const targetDims = useMemo(() => resolveTargetDimensions(selectedSize, orientation), [selectedSize, orientation]);
 
     const handleDownload = useCallback(async () => {
         if (!pdfFile) return;
@@ -330,13 +327,7 @@ export default function NormalizePdfTool() {
         const srcW = currentDims?.width ?? targetDims.width;
         const srcH = currentDims?.height ?? targetDims.height;
 
-        const placement = computePlacement(
-            srcW * frameScale,
-            srcH * frameScale,
-            frameWidth,
-            frameHeight,
-            mode
-        );
+        const placement = computePlacement(srcW * frameScale, srcH * frameScale, frameWidth, frameHeight, mode);
 
         const canvasScale = Math.max(0.5, (placement.width / Math.max(1, srcW)) * 2);
 
@@ -353,7 +344,7 @@ export default function NormalizePdfTool() {
                             'dropzone relative border-2 border-dashed rounded-2xl p-12 sm:p-16 cursor-pointer bg-white',
                             isDragActive
                                 ? 'border-primary-500 bg-primary-50'
-                                : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50'
+                                : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50',
                         )}
                     >
                         <input {...getInputProps()} />
@@ -361,7 +352,7 @@ export default function NormalizePdfTool() {
                             <div
                                 className={cn(
                                     'w-16 h-16 rounded-2xl flex items-center justify-center transition-colors',
-                                    isDragActive ? 'bg-primary-100' : 'bg-gray-100'
+                                    isDragActive ? 'bg-primary-100' : 'bg-gray-100',
                                 )}
                             >
                                 {isLoadingFile ? (
@@ -370,7 +361,7 @@ export default function NormalizePdfTool() {
                                     <UploadSimple
                                         className={cn(
                                             'w-8 h-8 transition-colors',
-                                            isDragActive ? 'text-primary-600' : 'text-gray-500'
+                                            isDragActive ? 'text-primary-600' : 'text-gray-500',
                                         )}
                                         weight="duotone"
                                     />
@@ -475,7 +466,7 @@ export default function NormalizePdfTool() {
                                         'px-3 py-2 text-xs font-medium rounded-xl border transition-colors capitalize min-h-[40px]',
                                         orientation === dir
                                             ? 'bg-primary-50 border-primary-500 text-primary-700'
-                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300',
                                     )}
                                 >
                                     {dir}
@@ -497,7 +488,7 @@ export default function NormalizePdfTool() {
                                         'px-3 py-2 text-xs font-medium rounded-xl border transition-colors min-h-[40px]',
                                         mode === m.id
                                             ? 'bg-primary-50 border-primary-500 text-primary-700'
-                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300',
                                     )}
                                 >
                                     {m.label}

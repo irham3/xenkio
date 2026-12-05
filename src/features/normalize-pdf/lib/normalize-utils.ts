@@ -45,7 +45,7 @@ export function computePlacement(
     srcHeight: number,
     targetWidth: number,
     targetHeight: number,
-    mode: NormalizeMode
+    mode: NormalizeMode,
 ): PlacementRect {
     if (srcWidth <= 0 || srcHeight <= 0 || targetWidth <= 0 || targetHeight <= 0) {
         return { x: 0, y: 0, width: Math.max(0, targetWidth), height: Math.max(0, targetHeight) };

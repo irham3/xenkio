@@ -3,8 +3,25 @@ export type AngleUnit = 'deg' | 'rad';
 export class CalcError extends Error {}
 
 export const FUNCTION_NAMES = [
-    'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'sqrt', 'cbrt', 'floor', 'ceil',
-    'round', 'sin', 'cos', 'tan', 'log2', 'log', 'ln', 'abs', 'exp',
+    'asin',
+    'acos',
+    'atan',
+    'sinh',
+    'cosh',
+    'tanh',
+    'sqrt',
+    'cbrt',
+    'floor',
+    'ceil',
+    'round',
+    'sin',
+    'cos',
+    'tan',
+    'log2',
+    'log',
+    'ln',
+    'abs',
+    'exp',
 ];
 
 // Longer names come first so "exp" is not read as the constant "e".
@@ -61,8 +78,7 @@ function factorial(n: number): number {
 function trig(name: 'sin' | 'cos' | 'tan', angle: number, unit: AngleUnit): number {
     const radians = unit === 'deg' ? ((angle % 360) * Math.PI) / 180 : angle;
     // sin(180°) and cos(90°) are exactly 0; floating point leaves about 1e-16.
-    const snap = (v: number) =>
-        Math.abs(radians) > 1 && Math.abs(v) < Math.abs(radians) * Number.EPSILON * 2 ? 0 : v;
+    const snap = (v: number) => (Math.abs(radians) > 1 && Math.abs(v) < Math.abs(radians) * Number.EPSILON * 2 ? 0 : v);
     const sin = snap(Math.sin(radians));
     const cos = snap(Math.cos(radians));
     if (name === 'sin') return sin;
@@ -76,24 +92,42 @@ function applyFunction(name: string, v: number, unit: AngleUnit): number {
     switch (name) {
         case 'sin':
         case 'cos':
-        case 'tan': return trig(name, v, unit);
-        case 'asin': return fromRadians(Math.asin(v));
-        case 'acos': return fromRadians(Math.acos(v));
-        case 'atan': return fromRadians(Math.atan(v));
-        case 'sinh': return Math.sinh(v);
-        case 'cosh': return Math.cosh(v);
-        case 'tanh': return Math.tanh(v);
-        case 'log': return Math.log10(v);
-        case 'ln': return Math.log(v);
-        case 'log2': return Math.log2(v);
-        case 'sqrt': return Math.sqrt(v);
-        case 'cbrt': return Math.cbrt(v);
-        case 'abs': return Math.abs(v);
-        case 'ceil': return Math.ceil(v);
-        case 'floor': return Math.floor(v);
-        case 'round': return Math.round(v);
-        case 'exp': return Math.exp(v);
-        default: throw new CalcError('Syntax error');
+        case 'tan':
+            return trig(name, v, unit);
+        case 'asin':
+            return fromRadians(Math.asin(v));
+        case 'acos':
+            return fromRadians(Math.acos(v));
+        case 'atan':
+            return fromRadians(Math.atan(v));
+        case 'sinh':
+            return Math.sinh(v);
+        case 'cosh':
+            return Math.cosh(v);
+        case 'tanh':
+            return Math.tanh(v);
+        case 'log':
+            return Math.log10(v);
+        case 'ln':
+            return Math.log(v);
+        case 'log2':
+            return Math.log2(v);
+        case 'sqrt':
+            return Math.sqrt(v);
+        case 'cbrt':
+            return Math.cbrt(v);
+        case 'abs':
+            return Math.abs(v);
+        case 'ceil':
+            return Math.ceil(v);
+        case 'floor':
+            return Math.floor(v);
+        case 'round':
+            return Math.round(v);
+        case 'exp':
+            return Math.exp(v);
+        default:
+            throw new CalcError('Syntax error');
     }
 }
 

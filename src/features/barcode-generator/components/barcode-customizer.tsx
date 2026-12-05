@@ -28,9 +28,7 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                             onValueChange={([val]: number[]) => onChange({ width: val })}
                             className="flex-1"
                         />
-                        <span className="text-sm font-medium w-8 text-right">
-                            {config.width}
-                        </span>
+                        <span className="text-sm font-medium w-8 text-right">{config.width}</span>
                     </div>
                 </div>
 
@@ -45,9 +43,7 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                             onValueChange={([val]: number[]) => onChange({ height: val })}
                             className="flex-1"
                         />
-                        <span className="text-sm font-medium w-8 text-right">
-                            {config.height}
-                        </span>
+                        <span className="text-sm font-medium w-8 text-right">{config.height}</span>
                     </div>
                 </div>
             </div>
@@ -64,9 +60,7 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                         onValueChange={([val]: number[]) => onChange({ margin: val })}
                         className="flex-1"
                     />
-                    <span className="text-sm font-medium w-8 text-right">
-                        {config.margin}
-                    </span>
+                    <span className="text-sm font-medium w-8 text-right">{config.margin}</span>
                 </div>
             </div>
 
@@ -128,18 +122,13 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                                     onValueChange={([val]: number[]) => onChange({ fontSize: val })}
                                     className="flex-1"
                                 />
-                                <span className="text-sm font-medium w-8 text-right">
-                                    {config.fontSize}
-                                </span>
+                                <span className="text-sm font-medium w-8 text-right">{config.fontSize}</span>
                             </div>
                         </div>
 
                         <div className="space-y-2">
                             <Label>Text align</Label>
-                            <Select
-                                value={config.textAlign}
-                                onValueChange={(val) => onChange({ textAlign: val })}
-                            >
+                            <Select value={config.textAlign} onValueChange={(val) => onChange({ textAlign: val })}>
                                 <SelectTrigger>
                                     <SelectValue />
                                 </SelectTrigger>
@@ -155,8 +144,8 @@ export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) 
                         <div className="space-y-2">
                             <Label>Font style</Label>
                             <Select
-                                value={config.fontOptions || "normal"}
-                                onValueChange={(val) => onChange({ fontOptions: val === "normal" ? "" : val })}
+                                value={config.fontOptions || 'normal'}
+                                onValueChange={(val) => onChange({ fontOptions: val === 'normal' ? '' : val })}
                             >
                                 <SelectTrigger>
                                     <SelectValue placeholder="Normal" />

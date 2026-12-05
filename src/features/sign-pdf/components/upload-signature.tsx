@@ -1,4 +1,3 @@
-
 import React, { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
@@ -9,17 +8,20 @@ import { imageFileToSignature, type SignatureImage } from '../lib/signature-imag
 export function UploadSignature({ onSave }: { onSave: (image: SignatureImage) => void }) {
     const [removeWhite, setRemoveWhite] = useState(true);
 
-    const onDrop = useCallback(async (acceptedFiles: File[]) => {
-        if (acceptedFiles.length === 0) return;
-        try {
-            const image = await imageFileToSignature(acceptedFiles[0], removeWhite);
-            if (image) onSave(image);
-            else toast.error('Nothing visible is left in this image. Try turning off white background removal.');
-        } catch (cause) {
-            console.error(cause);
-            toast.error('This image could not be read.');
-        }
-    }, [onSave, removeWhite]);
+    const onDrop = useCallback(
+        async (acceptedFiles: File[]) => {
+            if (acceptedFiles.length === 0) return;
+            try {
+                const image = await imageFileToSignature(acceptedFiles[0], removeWhite);
+                if (image) onSave(image);
+                else toast.error('Nothing visible is left in this image. Try turning off white background removal.');
+            } catch (cause) {
+                console.error(cause);
+                toast.error('This image could not be read.');
+            }
+        },
+        [onSave, removeWhite],
+    );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -32,18 +34,16 @@ export function UploadSignature({ onSave }: { onSave: (image: SignatureImage) =>
         <div className="space-y-6">
             <div
                 {...getRootProps()}
-                className={cn("dropzone cursor-pointer p-8", isDragActive && "border-primary bg-primary-50")}
+                className={cn('dropzone cursor-pointer p-8', isDragActive && 'border-primary bg-primary-50')}
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center justify-center text-center space-y-4">
-                    <ImageIcon className="size-8 text-primary" weight="duotone" aria-hidden="true"/>
+                    <ImageIcon className="size-8 text-primary" weight="duotone" aria-hidden="true" />
                     <div className="space-y-1">
                         <p className="text-sm font-semibold text-ink">
-                            {isDragActive ? "Drop your image here" : "Upload your signature"}
+                            {isDragActive ? 'Drop your image here' : 'Upload your signature'}
                         </p>
-                        <p className="text-xs text-gray-600">
-                            PNG or JPG
-                        </p>
+                        <p className="text-xs text-gray-600">PNG or JPG</p>
                     </div>
                 </div>
             </div>

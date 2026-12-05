@@ -32,12 +32,15 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
     const [copied, setCopied] = useState(false);
 
     const handleCopy = useCallback(() => {
-        navigator.clipboard.writeText(value).then(() => {
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1500);
-        }).catch(() => {
-            toast.error('Failed to copy');
-        });
+        navigator.clipboard
+            .writeText(value)
+            .then(() => {
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1500);
+            })
+            .catch(() => {
+                toast.error('Failed to copy');
+            });
     }, [value]);
 
     return (
@@ -49,7 +52,7 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
                 'inline-flex h-11 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors',
                 copied
                     ? 'border-success-100 bg-success-50 text-success-700'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700'
+                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700',
             )}
         >
             {copied ? (
@@ -62,25 +65,13 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
     );
 }
 
-function ResultTile({
-    label,
-    value,
-    detail,
-}: {
-    label: string;
-    value: string;
-    detail?: string;
-}) {
+function ResultTile({ label, value, detail }: { label: string; value: string; detail?: string }) {
     return (
         <div className="rounded-xl border border-gray-200 bg-white p-4">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="text-xs font-semibold text-gray-600">
-                        {label}
-                    </p>
-                    <p className="mt-1 break-all font-mono text-lg font-semibold text-ink">
-                        {value}
-                    </p>
+                    <p className="text-xs font-semibold text-gray-600">{label}</p>
+                    <p className="mt-1 break-all font-mono text-lg font-semibold text-ink">{value}</p>
                     {detail && <p className="mt-1 text-xs text-gray-600">{detail}</p>}
                 </div>
                 <CopyButton value={value} />
@@ -89,15 +80,7 @@ function ResultTile({
     );
 }
 
-function StatTile({
-    label,
-    value,
-    icon,
-}: {
-    label: string;
-    value: string;
-    icon: React.ReactNode;
-}) {
+function StatTile({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
     return (
         <div className="rounded-xl border border-gray-200 bg-white p-4">
             <div className="flex items-center justify-between gap-3">
@@ -105,9 +88,7 @@ function StatTile({
                     <p className="text-xs font-medium text-gray-600">{label}</p>
                     <p className="mt-1 text-xl font-semibold text-ink">{value}</p>
                 </div>
-                <div className="text-primary">
-                    {icon}
-                </div>
+                <div className="text-primary">{icon}</div>
             </div>
             <div className="mt-3">
                 <CopyButton value={value} />
@@ -119,9 +100,7 @@ function StatTile({
 function BinaryRow({ label, value }: { label: string; value: string }) {
     return (
         <div className="grid gap-2 border-b border-gray-100 py-3 last:border-0 sm:grid-cols-[150px_1fr_auto] sm:items-center">
-            <span className="text-xs font-semibold text-gray-600">
-                {label}
-            </span>
+            <span className="text-xs font-semibold text-gray-600">{label}</span>
             <code className="overflow-x-auto whitespace-nowrap rounded-lg bg-gray-50 px-3 py-2 font-mono text-xs text-ink">
                 {value}
             </code>
@@ -139,12 +118,8 @@ function SubnetResults({ result }: { result: Ipv4SubnetCalculation }) {
             <div className="rounded-2xl bg-ink p-5 text-white">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div>
-                        <p className="text-xs font-semibold text-gray-300">
-                            Network CIDR
-                        </p>
-                        <p className="mt-1 break-all font-mono text-3xl font-semibold tracking-tight">
-                            {result.cidr}
-                        </p>
+                        <p className="text-xs font-semibold text-gray-300">Network CIDR</p>
+                        <p className="mt-1 break-all font-mono text-3xl font-semibold tracking-tight">{result.cidr}</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                             <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-gray-200">
                                 {result.addressType}
@@ -242,67 +217,82 @@ export function Ipv4SubnetCalculator() {
     // Holds what is typed in the prefix box while it is not a usable number yet.
     const [prefixDraft, setPrefixDraft] = useState<string | null>(null);
 
-    const result = useMemo(
-        () => calculateIpv4Subnet(addressInput, prefix),
-        [addressInput, prefix]
-    );
+    const result = useMemo(() => calculateIpv4Subnet(addressInput, prefix), [addressInput, prefix]);
 
     const addressError = addressInput.trim().length > 0 && parseIpv4(addressInput) === null;
     const maskError = maskInput.trim().length > 0 && subnetMaskToPrefix(maskInput) === null;
 
-    const setPrefixAndMask = useCallback((nextPrefix: number, address = addressInput) => {
-        const normalized = Math.max(0, Math.min(32, Math.round(nextPrefix)));
-        setPrefixDraft(null);
-        setPrefix(normalized);
-        setMaskInput(prefixToSubnetMask(normalized));
-        setCidrInput(`${address}/${normalized}`);
-    }, [addressInput]);
-
-    const handleAddressChange = useCallback((value: string) => {
-        setAddressInput(value);
-        setCidrInput(`${value}/${prefix}`);
-    }, [prefix]);
-
-    const handlePrefixInput = useCallback((value: string) => {
-        if (value === '') {
-            setPrefixDraft(value);
-            return;
-        }
-
-        setPrefixAndMask(Number(value));
-    }, [setPrefixAndMask]);
-
-    const handleMaskChange = useCallback((value: string) => {
-        setMaskInput(value);
-        const nextPrefix = subnetMaskToPrefix(value);
-
-        if (nextPrefix !== null) {
+    const setPrefixAndMask = useCallback(
+        (nextPrefix: number, address = addressInput) => {
+            const normalized = Math.max(0, Math.min(32, Math.round(nextPrefix)));
             setPrefixDraft(null);
-            setPrefix(nextPrefix);
-            setCidrInput(`${addressInput}/${nextPrefix}`);
-        }
-    }, [addressInput]);
+            setPrefix(normalized);
+            setMaskInput(prefixToSubnetMask(normalized));
+            setCidrInput(`${address}/${normalized}`);
+        },
+        [addressInput],
+    );
 
-    const applyCidr = useCallback((value = cidrInput) => {
-        const parsed = parseCidrInput(value);
+    const handleAddressChange = useCallback(
+        (value: string) => {
+            setAddressInput(value);
+            setCidrInput(`${value}/${prefix}`);
+        },
+        [prefix],
+    );
 
-        if (!parsed) {
-            setCidrError(true);
-            return;
-        }
+    const handlePrefixInput = useCallback(
+        (value: string) => {
+            if (value === '') {
+                setPrefixDraft(value);
+                return;
+            }
 
-        setAddressInput(parsed.address);
-        setPrefixDraft(null);
-        setPrefix(parsed.prefix);
-        setMaskInput(prefixToSubnetMask(parsed.prefix));
-        setCidrInput(`${parsed.address}/${parsed.prefix}`);
-        setCidrError(false);
-    }, [cidrInput]);
+            setPrefixAndMask(Number(value));
+        },
+        [setPrefixAndMask],
+    );
 
-    const applyPreset = useCallback((cidr: string) => {
-        setCidrInput(cidr);
-        applyCidr(cidr);
-    }, [applyCidr]);
+    const handleMaskChange = useCallback(
+        (value: string) => {
+            setMaskInput(value);
+            const nextPrefix = subnetMaskToPrefix(value);
+
+            if (nextPrefix !== null) {
+                setPrefixDraft(null);
+                setPrefix(nextPrefix);
+                setCidrInput(`${addressInput}/${nextPrefix}`);
+            }
+        },
+        [addressInput],
+    );
+
+    const applyCidr = useCallback(
+        (value = cidrInput) => {
+            const parsed = parseCidrInput(value);
+
+            if (!parsed) {
+                setCidrError(true);
+                return;
+            }
+
+            setAddressInput(parsed.address);
+            setPrefixDraft(null);
+            setPrefix(parsed.prefix);
+            setMaskInput(prefixToSubnetMask(parsed.prefix));
+            setCidrInput(`${parsed.address}/${parsed.prefix}`);
+            setCidrError(false);
+        },
+        [cidrInput],
+    );
+
+    const applyPreset = useCallback(
+        (cidr: string) => {
+            setCidrInput(cidr);
+            applyCidr(cidr);
+        },
+        [applyCidr],
+    );
 
     const handleReset = useCallback(() => {
         setAddressInput('192.168.1.10');
@@ -328,7 +318,10 @@ export function Ipv4SubnetCalculator() {
                                     IPv4 address
                                 </Label>
                                 <div className="relative">
-                                    <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-600" weight="duotone" />
+                                    <Globe
+                                        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-600"
+                                        weight="duotone"
+                                    />
                                     <Input
                                         id="ipv4-address"
                                         type="text"
@@ -339,7 +332,7 @@ export function Ipv4SubnetCalculator() {
                                         placeholder="192.168.1.10"
                                         className={cn(
                                             'h-12 rounded-xl border-gray-200 bg-gray-50 pl-10 font-mono text-sm focus:bg-white',
-                                            addressError && 'border-error-500'
+                                            addressError && 'border-error-500',
                                         )}
                                     />
                                 </div>
@@ -389,7 +382,10 @@ export function Ipv4SubnetCalculator() {
                                     Subnet mask
                                 </Label>
                                 <div className="relative">
-                                    <HardDrives className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-600" weight="duotone" />
+                                    <HardDrives
+                                        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-600"
+                                        weight="duotone"
+                                    />
                                     <Input
                                         id="subnet-mask"
                                         type="text"
@@ -400,7 +396,7 @@ export function Ipv4SubnetCalculator() {
                                         placeholder="255.255.255.0"
                                         className={cn(
                                             'h-12 rounded-xl border-gray-200 bg-gray-50 pl-10 font-mono text-sm focus:bg-white',
-                                            maskError && 'border-error-500'
+                                            maskError && 'border-error-500',
                                         )}
                                     />
                                 </div>
@@ -432,7 +428,7 @@ export function Ipv4SubnetCalculator() {
                                         placeholder="192.168.1.10/24"
                                         className={cn(
                                             'h-11 rounded-xl border-gray-200 bg-gray-50 font-mono text-sm focus:bg-white',
-                                            cidrError && 'border-error-500'
+                                            cidrError && 'border-error-500',
                                         )}
                                     />
                                     <Button
@@ -491,7 +487,7 @@ export function Ipv4SubnetCalculator() {
                                 'rounded-xl border p-4 text-left transition-colors',
                                 result?.prefix === Number(preset.label.slice(1)) && cidrInput === preset.cidr
                                     ? 'border-primary-200 bg-primary-50 text-primary-800'
-                                    : 'border-gray-200 bg-white text-gray-700 hover:border-primary-200 hover:bg-primary-50/50'
+                                    : 'border-gray-200 bg-white text-gray-700 hover:border-primary-200 hover:bg-primary-50/50',
                             )}
                         >
                             <span className="block font-mono text-sm font-semibold">{preset.cidr}</span>

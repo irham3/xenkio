@@ -8,12 +8,7 @@ export interface Box {
  * Offsets at which to cut a tall rendered section into pages, moved up so that
  * no box is split. A box taller than a page is cut at the page edge.
  */
-export function findPageBreaks(
-    contentBottom: number,
-    firstRoom: number,
-    room: number,
-    boxes: Box[]
-): number[] {
+export function findPageBreaks(contentBottom: number, firstRoom: number, room: number, boxes: Box[]): number[] {
     const breaks: number[] = [];
     let start = 0;
     let available = firstRoom;

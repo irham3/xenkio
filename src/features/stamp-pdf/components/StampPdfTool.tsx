@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -11,7 +10,15 @@ import { PdfViewer } from './pdf-viewer';
 import { Button } from '@/components/ui/button';
 import { useDropzone } from 'react-dropzone';
 import { cn } from '@/lib/utils';
-import { UploadSimple, DownloadSimple, ArrowCounterClockwise, CircleNotch, FileText, ArrowsClockwise, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import {
+    UploadSimple,
+    DownloadSimple,
+    ArrowCounterClockwise,
+    CircleNotch,
+    FileText,
+    ArrowsClockwise,
+    WarningCircle,
+} from '@phosphor-icons/react/dist/ssr';
 
 export function StampPdfTool() {
     const {
@@ -35,7 +42,12 @@ export function StampPdfTool() {
         download,
     } = useStampPdf();
 
-    const { getRootProps, getInputProps, isDragActive, open: openFilePicker } = useDropzone({
+    const {
+        getRootProps,
+        getInputProps,
+        isDragActive,
+        open: openFilePicker,
+    } = useDropzone({
         onDrop: (acceptedFiles: File[]) => {
             if (acceptedFiles[0]) openFile(acceptedFiles[0]);
         },
@@ -64,30 +76,28 @@ export function StampPdfTool() {
                 {...getRootProps()}
                 className={cn(
                     'dropzone cursor-pointer px-6 py-12 text-center',
-                    isDragActive && 'border-primary bg-primary-50'
+                    isDragActive && 'border-primary bg-primary-50',
                 )}
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center gap-4">
-                    <UploadSimple className="size-10 text-primary" weight="duotone"/>
+                    <UploadSimple className="size-10 text-primary" weight="duotone" />
                     <div>
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
                         </p>
-                        <p className="text-sm text-gray-600 mt-1">
-                            Drop or click to browse, PDF up to 20MB
-                        </p>
+                        <p className="text-sm text-gray-600 mt-1">Drop or click to browse, PDF up to 20MB</p>
                     </div>
                 </div>
                 {isLoading && (
                     <div className="mt-4 flex items-center justify-center gap-2 text-primary">
-                        <CircleNotch className="w-4 h-4 animate-spin"  weight="duotone"/>
+                        <CircleNotch className="w-4 h-4 animate-spin" weight="duotone" />
                         <span className="text-sm font-medium">Loading PDF...</span>
                     </div>
                 )}
                 {error && (
                     <div role="alert" className="mt-4 flex items-center justify-center gap-2 text-error-600">
-                        <WarningCircle className="w-4 h-4"  weight="duotone"/>
+                        <WarningCircle className="w-4 h-4" weight="duotone" />
                         <span className="text-sm">{error}</span>
                     </div>
                 )}
@@ -102,38 +112,26 @@ export function StampPdfTool() {
             {/* Toolbar */}
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="w-4 h-4 text-gray-500 flex-shrink-0"  weight="duotone"/>
-                    <span className="max-w-[200px] truncate text-sm font-medium text-ink">
-                        {pdf.file.name}
-                    </span>
+                    <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" weight="duotone" />
+                    <span className="max-w-[200px] truncate text-sm font-medium text-ink">{pdf.file.name}</span>
                     <span className="font-mono text-xs text-gray-600">
                         ({pdf.pages.length} {pdf.pages.length === 1 ? 'page' : 'pages'})
                     </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                        variant="outline"
-                        onClick={openFilePicker}
-                        disabled={isLoading}
-                    >
-                        <ArrowsClockwise className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>
+                    <Button variant="outline" onClick={openFilePicker} disabled={isLoading}>
+                        <ArrowsClockwise className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
                         Switch PDF
                     </Button>
-                    <Button
-                        variant="outline"
-                        onClick={reset}
-                    >
-                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>
+                    <Button variant="outline" onClick={reset}>
+                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
                         Reset
                     </Button>
-                    <Button
-                        onClick={download}
-                        disabled={stamps.length === 0 || isSaving || isLoading}
-                    >
+                    <Button onClick={download} disabled={stamps.length === 0 || isSaving || isLoading}>
                         {isSaving || isLoading ? (
-                            <CircleNotch className="w-3.5 h-3.5 mr-1.5 animate-spin"  weight="duotone"/>
+                            <CircleNotch className="w-3.5 h-3.5 mr-1.5 animate-spin" weight="duotone" />
                         ) : (
-                            <DownloadSimple className="w-3.5 h-3.5 mr-1.5"  weight="duotone"/>
+                            <DownloadSimple className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
                         )}
                         Download
                     </Button>
@@ -142,14 +140,13 @@ export function StampPdfTool() {
 
             {error && (
                 <div role="alert" className="flex items-center gap-2 text-error-600 bg-error-50 rounded-xl p-3 text-sm">
-                    <WarningCircle className="w-4 h-4 flex-shrink-0"  weight="duotone"/>
+                    <WarningCircle className="w-4 h-4 flex-shrink-0" weight="duotone" />
                     {error}
                 </div>
             )}
 
             {/* Main layout: sidebar + PDF viewer */}
             <div className="flex gap-4 flex-col lg:flex-row">
-
                 {/* Left sidebar — stamp picker & editor */}
                 <div className="w-full lg:w-72 flex-shrink-0 space-y-4">
                     <StampPicker onSelect={addStamp} />
@@ -157,15 +154,15 @@ export function StampPdfTool() {
                     {/* Stamp editor panel */}
                     {editingStamp && (
                         <div className="panel p-3">
-                            <StampContentEditor
-                                stamp={editingStamp}
-                                onUpdate={updateStamp}
-                            />
+                            <StampContentEditor stamp={editingStamp} onUpdate={updateStamp} />
                             <StampAppearance
                                 stamp={editingStamp}
                                 pageCount={pdf.pages.length}
                                 onRotate={(rotation) =>
-                                    updateStamp(editingStamp.id, keepOnPage(pdf.pages[editingStamp.pageIndex], { ...editingStamp, rotation }))
+                                    updateStamp(
+                                        editingStamp.id,
+                                        keepOnPage(pdf.pages[editingStamp.pageIndex], { ...editingStamp, rotation }),
+                                    )
                                 }
                                 onOpacity={(opacity) => updateStamp(editingStamp.id, { opacity })}
                                 onCopyToAllPages={() => copyToAllPages(editingStamp.id)}
@@ -176,9 +173,7 @@ export function StampPdfTool() {
                     {/* Stamps list */}
                     {stamps.length > 0 && (
                         <div className="space-y-2">
-                            <h2 className="text-sm font-semibold text-ink">
-                                Placed stamps ({stamps.length})
-                            </h2>
+                            <h2 className="text-sm font-semibold text-ink">Placed stamps ({stamps.length})</h2>
                             <div className="space-y-1">
                                 {stamps.map((stamp) => (
                                     <button
@@ -189,7 +184,7 @@ export function StampPdfTool() {
                                             'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl border px-3 text-left text-sm transition-colors',
                                             selectedId === stamp.id
                                                 ? 'border-primary bg-primary-50'
-                                                : 'border-gray-200 bg-white hover:bg-washi-deep'
+                                                : 'border-gray-200 bg-white hover:bg-washi-deep',
                                         )}
                                         onClick={() => {
                                             changePage(stamp.pageIndex);

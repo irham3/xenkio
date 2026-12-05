@@ -32,17 +32,13 @@ export function AddSubtractInputs({
     addSubtractError,
     setToday,
 }: AddSubtractInputsProps) {
-
     return (
         <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
             <div className="space-y-5">
                 {/* Base Date */}
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <Label
-                            htmlFor="base-date"
-                            className="text-sm font-semibold text-ink"
-                        >
+                        <Label htmlFor="base-date" className="text-sm font-semibold text-ink">
                             Start date
                         </Label>
                         <button
@@ -86,10 +82,10 @@ export function AddSubtractInputs({
                                         'flex-1 flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors',
                                         operation === op.key
                                             ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                            : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                                            : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100',
                                     )}
                                 >
-                                    <Icon className="w-3.5 h-3.5"/>
+                                    <Icon className="w-3.5 h-3.5" />
                                     {op.label}
                                 </button>
                             );
@@ -99,10 +95,7 @@ export function AddSubtractInputs({
 
                 {/* Amount */}
                 <div className="space-y-2">
-                    <Label
-                        htmlFor="amount"
-                        className="text-sm font-semibold text-ink"
-                    >
+                    <Label htmlFor="amount" className="text-sm font-semibold text-ink">
                         Amount
                     </Label>
                     <Input
@@ -121,10 +114,7 @@ export function AddSubtractInputs({
 
                 {/* Unit Select */}
                 <div className="space-y-2">
-                    <Label
-                        htmlFor="unit"
-                        className="text-sm font-semibold text-ink"
-                    >
+                    <Label htmlFor="unit" className="text-sm font-semibold text-ink">
                         Unit
                     </Label>
                     <div className="relative">
@@ -138,10 +128,15 @@ export function AddSubtractInputs({
                             className="field w-full h-12 text-base font-semibold px-3 pr-10 appearance-none cursor-pointer"
                         >
                             {UNIT_OPTIONS.map((o) => (
-                                <option key={o.value} value={o.value}>{o.label}</option>
+                                <option key={o.value} value={o.value}>
+                                    {o.label}
+                                </option>
                             ))}
                         </select>
-                        <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
+                        <CaretDown
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                            weight="duotone"
+                        />
                     </div>
                 </div>
 
@@ -153,9 +148,7 @@ export function AddSubtractInputs({
 
                 {/* Quick amounts */}
                 <div className="pt-4 border-t border-gray-100">
-                    <p className="text-xs font-medium text-gray-600 mb-2">
-                        Quick amounts
-                    </p>
+                    <p className="text-xs font-medium text-gray-600 mb-2">Quick amounts</p>
                     <div className="flex flex-wrap gap-2">
                         {[7, 14, 30, 60, 90, 365].map((val) => (
                             <button
@@ -170,7 +163,7 @@ export function AddSubtractInputs({
                                     'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
                                     amount === String(val) && unit === 'days'
                                         ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100',
                                 )}
                             >
                                 {val}d

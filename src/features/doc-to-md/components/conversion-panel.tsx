@@ -1,26 +1,39 @@
-"use client"
+'use client';
 
-import { useState, useCallback, useDeferredValue, useMemo } from "react"
-import { Button } from "@/components/ui/button"
-import { CheckCircle, DownloadSimple, ArrowsClockwise, WarningCircle, CircleNotch, Copy, FileText, Archive, Play, Clock, Plus, Trash } from "@phosphor-icons/react"
-import { DocFileState, EngineStatus } from "../types"
-import { toast } from "sonner"
-import { MarkdownPreview } from "@/features/markdown-editor/components/markdown-preview"
-import { markdownFileNames } from "../lib/formats"
-import { markdownToSafeHtml } from "../lib/safe-html"
-import JSZip from "jszip"
-import { cn } from "@/lib/utils"
-import { EmptyState } from "@/components/shared"
-import { useLeaveGuard } from "@/lib/leave-guard"
+import { useState, useCallback, useDeferredValue, useMemo } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+    CheckCircle,
+    DownloadSimple,
+    ArrowsClockwise,
+    WarningCircle,
+    CircleNotch,
+    Copy,
+    FileText,
+    Archive,
+    Play,
+    Clock,
+    Plus,
+    Trash,
+} from '@phosphor-icons/react';
+import { DocFileState, EngineStatus } from '../types';
+import { toast } from 'sonner';
+import { MarkdownPreview } from '@/features/markdown-editor/components/markdown-preview';
+import { markdownFileNames } from '../lib/formats';
+import { markdownToSafeHtml } from '../lib/safe-html';
+import JSZip from 'jszip';
+import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/shared';
+import { useLeaveGuard } from '@/lib/leave-guard';
 
 interface ConversionPanelProps {
-    files: DocFileState[]
-    setFiles: React.Dispatch<React.SetStateAction<DocFileState[]>>
-    engineStatus: EngineStatus
-    engineError: string | null
-    convertFile: (file: File) => Promise<string>
-    onReset: () => void
-    onAddFiles: () => void
+    files: DocFileState[];
+    setFiles: React.Dispatch<React.SetStateAction<DocFileState[]>>;
+    engineStatus: EngineStatus;
+    engineError: string | null;
+    convertFile: (file: File) => Promise<string>;
+    onReset: () => void;
+    onAddFiles: () => void;
 }
 
 function downloadBlob(blob: Blob, fileName: string) {
@@ -48,20 +61,32 @@ function MarkdownResult({ markdown, onChange }: { markdown: string; onChange: (v
                 dir="auto"
                 className="w-full h-full min-h-0 resize-none p-4 font-mono text-sm text-ink outline-none focus:ring-2 focus:ring-inset focus:ring-primary border-b lg:border-b-0 lg:border-r border-gray-200"
             />
-            <MarkdownPreview html={html} isEmpty={!markdown.trim()} className="h-full border-0 rounded-none shadow-none" />
+            <MarkdownPreview
+                html={html}
+                isEmpty={!markdown.trim()}
+                className="h-full border-0 rounded-none shadow-none"
+            />
         </div>
     );
 }
 
-export function ConversionPanel({ files, setFiles, engineStatus, engineError, convertFile, onReset, onAddFiles }: ConversionPanelProps) {
-    const [activeFileId, setActiveFileId] = useState<string>(files[0]?.id || "")
-    const [isConvertingAll, setIsConvertingAll] = useState(false)
-    useLeaveGuard(isConvertingAll || files.some((file) => file.status === 'converting'))
+export function ConversionPanel({
+    files,
+    setFiles,
+    engineStatus,
+    engineError,
+    convertFile,
+    onReset,
+    onAddFiles,
+}: ConversionPanelProps) {
+    const [activeFileId, setActiveFileId] = useState<string>(files[0]?.id || '');
+    const [isConvertingAll, setIsConvertingAll] = useState(false);
+    useLeaveGuard(isConvertingAll || files.some((file) => file.status === 'converting'));
     // After a failed load, converting again retries the download.
-    const isReady = engineStatus !== 'loading'
+    const isReady = engineStatus !== 'loading';
 
-    const activeFile = files.find(f => f.id === activeFileId) ?? files[0]
-    const canConvertActive = activeFile?.status === 'pending' || activeFile?.status === 'error'
+    const activeFile = files.find((f) => f.id === activeFileId) ?? files[0];
+    const canConvertActive = activeFile?.status === 'pending' || activeFile?.status === 'error';
 
     const handleDownloadSingle = () => {
         if (!activeFile?.markdown) return;
@@ -73,55 +98,68 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
         if (!activeFile?.markdown) return;
         try {
             await navigator.clipboard.writeText(activeFile.markdown);
-            toast.success("Copied to clipboard");
+            toast.success('Copied to clipboard');
         } catch {
-            toast.error("Could not copy to the clipboard");
+            toast.error('Could not copy to the clipboard');
         }
     };
 
     const handleDownloadZip = async () => {
-        const successfulFiles = files.filter(f => f.status === 'success');
+        const successfulFiles = files.filter((f) => f.status === 'success');
         if (successfulFiles.length === 0) {
-            toast.error("No converted files to download.");
+            toast.error('No converted files to download.');
             return;
         }
 
         try {
             const zip = new JSZip();
-            const names = markdownFileNames(successfulFiles.map(f => f.name));
+            const names = markdownFileNames(successfulFiles.map((f) => f.name));
             successfulFiles.forEach((f, i) => {
                 zip.file(names[i], f.markdown ?? '');
             });
-            const content = await zip.generateAsync({ type: "blob" });
+            const content = await zip.generateAsync({ type: 'blob' });
             downloadBlob(content, 'converted-documents.zip');
             toast.success(`Downloaded ${successfulFiles.length} files as ZIP`);
         } catch (error) {
-            console.error("ZIP creation failed", error);
-            toast.error("Failed to create ZIP file");
+            console.error('ZIP creation failed', error);
+            toast.error('Failed to create ZIP file');
         }
     };
 
-    const runConversion = useCallback(async (fileToConvert: DocFileState) => {
-        setFiles(prev => prev.map(f => f.id === fileToConvert.id ? { ...f, status: 'converting', error: undefined } : f));
-        
-        try {
-            const result = await convertFile(fileToConvert.file);
-            setFiles(prev => prev.map(f => f.id === fileToConvert.id ? { ...f, status: 'success', markdown: result } : f));
-        } catch (err) {
-            setFiles(prev => prev.map(f => f.id === fileToConvert.id ? { ...f, status: 'error', error: err instanceof Error ? err.message : 'Unknown error' } : f));
-        }
-    }, [convertFile, setFiles]);
+    const runConversion = useCallback(
+        async (fileToConvert: DocFileState) => {
+            setFiles((prev) =>
+                prev.map((f) => (f.id === fileToConvert.id ? { ...f, status: 'converting', error: undefined } : f)),
+            );
+
+            try {
+                const result = await convertFile(fileToConvert.file);
+                setFiles((prev) =>
+                    prev.map((f) => (f.id === fileToConvert.id ? { ...f, status: 'success', markdown: result } : f)),
+                );
+            } catch (err) {
+                setFiles((prev) =>
+                    prev.map((f) =>
+                        f.id === fileToConvert.id
+                            ? { ...f, status: 'error', error: err instanceof Error ? err.message : 'Unknown error' }
+                            : f,
+                    ),
+                );
+            }
+        },
+        [convertFile, setFiles],
+    );
 
     const handleConvertAll = async () => {
         if (!isReady) return;
         setIsConvertingAll(true);
-        
-        const pendingFiles = files.filter(f => f.status === 'pending');
+
+        const pendingFiles = files.filter((f) => f.status === 'pending');
         for (const file of pendingFiles) {
             setActiveFileId(file.id);
             await runConversion(file);
         }
-        
+
         setIsConvertingAll(false);
     };
 
@@ -133,16 +171,16 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
     };
 
     const handleEdit = (id: string, markdown: string) => {
-        setFiles(prev => prev.map(f => f.id === id ? { ...f, markdown } : f));
+        setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, markdown } : f)));
     };
 
     const handleRemoveFile = (id: string) => {
-        setFiles(prev => prev.filter(f => f.id !== id));
+        setFiles((prev) => prev.filter((f) => f.id !== id));
     };
 
     const totalFiles = files.length;
-    const completedFiles = files.filter(f => f.status === 'success').length;
-    const pendingFiles = files.filter(f => f.status === 'pending').length;
+    const completedFiles = files.filter((f) => f.status === 'success').length;
+    const pendingFiles = files.filter((f) => f.status === 'pending').length;
 
     return (
         <div className="panel flex h-[75vh] min-h-[560px] w-full flex-col overflow-hidden sm:min-h-[400px]">
@@ -160,7 +198,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                         </span>
                     )}
                 </div>
-                
+
                 <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
                     {completedFiles > 1 && (
                         <Button variant="outline" size="sm" onClick={handleDownloadZip} className="shrink-0">
@@ -169,15 +207,30 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                         </Button>
                     )}
                     {pendingFiles > 0 && (
-                        <Button size="sm" onClick={handleConvertAll} disabled={!isReady || isConvertingAll} className="shrink-0">
+                        <Button
+                            size="sm"
+                            onClick={handleConvertAll}
+                            disabled={!isReady || isConvertingAll}
+                            className="shrink-0"
+                        >
                             {isConvertingAll ? (
-                                <><CircleNotch className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
+                                <>
+                                    <CircleNotch className="w-4 h-4 mr-2 animate-spin" /> Processing...
+                                </>
                             ) : (
-                                <><Play className="w-4 h-4 mr-2" /> Convert all</>
+                                <>
+                                    <Play className="w-4 h-4 mr-2" /> Convert all
+                                </>
                             )}
                         </Button>
                     )}
-                    <Button variant="ghost" size="sm" onClick={onReset} className="text-gray-600 hover:text-error-600 hover:bg-error-50 shrink-0" disabled={isConvertingAll}>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onReset}
+                        className="text-gray-600 hover:text-error-600 hover:bg-error-50 shrink-0"
+                        disabled={isConvertingAll}
+                    >
                         <ArrowsClockwise className="w-4 h-4 mr-2" />
                         Start over
                     </Button>
@@ -185,7 +238,10 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
             </div>
 
             {engineError && (
-                <div role="alert" className="p-3 bg-error-50 border-b border-red-100 text-red-800 text-sm flex items-center shrink-0">
+                <div
+                    role="alert"
+                    className="p-3 bg-error-50 border-b border-red-100 text-red-800 text-sm flex items-center shrink-0"
+                >
                     <WarningCircle className="w-4 h-4 mr-2 shrink-0" />
                     <span>{engineError}</span>
                 </div>
@@ -193,7 +249,6 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
 
             {/* Main Content Area */}
             <div className="flex flex-1 flex-col overflow-hidden sm:flex-row">
-                
                 {/* Left Sidebar - File List */}
                 <div className="relative flex max-h-52 w-full shrink-0 flex-col overflow-y-auto border-b border-gray-200 bg-washi sm:max-h-none sm:w-64 sm:border-b-0 sm:border-r">
                     <div className="sticky top-0 z-10 border-b border-gray-200 bg-washi p-3">
@@ -202,7 +257,7 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                             Add files
                         </Button>
                     </div>
-                    {files.map(f => (
+                    {files.map((f) => (
                         <div
                             key={f.id}
                             role="button"
@@ -217,21 +272,27 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 }
                             }}
                             className={cn(
-                                "text-left px-3 sm:px-4 py-3 border-b border-gray-200 hover:bg-washi-deep transition-colors flex items-start gap-3 w-full group cursor-pointer",
-                                activeFile?.id === f.id ? "border-l-2 border-l-primary bg-white" : "border-l-2 border-l-transparent"
+                                'text-left px-3 sm:px-4 py-3 border-b border-gray-200 hover:bg-washi-deep transition-colors flex items-start gap-3 w-full group cursor-pointer',
+                                activeFile?.id === f.id
+                                    ? 'border-l-2 border-l-primary bg-white'
+                                    : 'border-l-2 border-l-transparent',
                             )}
                         >
                             <div className="mt-0.5 shrink-0">
                                 {f.status === 'pending' && <Clock className="w-4 h-4 text-gray-500" />}
-                                {f.status === 'converting' && <CircleNotch className="w-4 h-4 text-primary animate-spin" />}
+                                {f.status === 'converting' && (
+                                    <CircleNotch className="w-4 h-4 text-primary animate-spin" />
+                                )}
                                 {f.status === 'success' && <CheckCircle className="w-4 h-4 text-success-500" />}
                                 {f.status === 'error' && <WarningCircle className="w-4 h-4 text-error-500" />}
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className={cn(
-                                    "text-sm font-medium truncate",
-                                    activeFile?.id === f.id ? "text-ink" : "text-gray-600"
-                                )}>
+                                <p
+                                    className={cn(
+                                        'text-sm font-medium truncate',
+                                        activeFile?.id === f.id ? 'text-ink' : 'text-gray-600',
+                                    )}
+                                >
                                     {f.name}
                                 </p>
                                 <p className="mt-0.5 font-mono text-xs text-gray-600">
@@ -239,11 +300,14 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                 </p>
                             </div>
                             <div className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
-                                <Button 
-                                    variant="ghost" 
-                                    size="icon" 
-                                    className="size-9 text-gray-500 hover:text-error-500 hover:bg-error-50" 
-                                    onClick={(e) => { e.stopPropagation(); handleRemoveFile(f.id); }}
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-9 text-gray-500 hover:text-error-500 hover:bg-error-50"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRemoveFile(f.id);
+                                    }}
                                     title="Remove file"
                                     aria-label={`Remove ${f.name}`}
                                 >
@@ -261,29 +325,53 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                             {/* Active File Header */}
                             <div className="min-h-14 border-b border-gray-200 flex items-center justify-between px-4 shrink-0">
                                 <h2 className="truncate pr-4 text-sm font-semibold text-ink">{activeFile.name}</h2>
-                                
+
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveFile(activeFile.id)} className="size-11 text-gray-500 hover:text-error-500 hover:bg-error-50" title="Remove file" aria-label="Remove file">
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => handleRemoveFile(activeFile.id)}
+                                        className="size-11 text-gray-500 hover:text-error-500 hover:bg-error-50"
+                                        title="Remove file"
+                                        aria-label="Remove file"
+                                    >
                                         <Trash className="w-4 h-4" />
                                     </Button>
                                     <div className="w-px h-4 bg-gray-200 mx-1"></div>
 
                                     {activeFile.status === 'success' && (
                                         <>
-                                            <Button variant="ghost" size="sm" onClick={handleCopy} className="hidden text-gray-600 sm:flex">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={handleCopy}
+                                                className="hidden text-gray-600 sm:flex"
+                                            >
                                                 <Copy className="w-3.5 h-3.5 mr-1.5" />
                                                 Copy
                                             </Button>
-                                            <Button variant="outline" size="sm" onClick={handleDownloadSingle} aria-label="Download Markdown">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={handleDownloadSingle}
+                                                aria-label="Download Markdown"
+                                            >
                                                 <DownloadSimple className="w-3.5 h-3.5 sm:mr-1.5" />
                                                 <span className="hidden sm:inline">Download</span>
                                             </Button>
                                         </>
                                     )}
                                     {canConvertActive && (
-                                        <Button size="sm" onClick={handleConvertSingle} disabled={!isReady || isConvertingAll} aria-label="Convert">
+                                        <Button
+                                            size="sm"
+                                            onClick={handleConvertSingle}
+                                            disabled={!isReady || isConvertingAll}
+                                            aria-label="Convert"
+                                        >
                                             <Play className="w-3.5 h-3.5 sm:mr-1.5" />
-                                            <span className="hidden sm:inline">{activeFile.status === 'error' ? 'Retry' : 'Convert'}</span>
+                                            <span className="hidden sm:inline">
+                                                {activeFile.status === 'error' ? 'Retry' : 'Convert'}
+                                            </span>
                                         </Button>
                                     )}
                                 </div>
@@ -297,19 +385,21 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                                         onChange={(markdown) => handleEdit(activeFile.id, markdown)}
                                     />
                                 )}
-                                
+
                                 {activeFile.status === 'converting' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
                                         <CircleNotch className="w-8 h-8 animate-spin text-primary mb-4" />
                                         <p>Converting document...</p>
                                     </div>
                                 )}
-                                
+
                                 {activeFile.status === 'error' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
                                         <WarningCircle className="mb-4 size-10 text-error-600" />
                                         <h3 className="mb-2 text-lg font-semibold text-ink">Conversion failed</h3>
-                                        <p role="alert" className="text-error-600 max-w-md">{activeFile.error}</p>
+                                        <p role="alert" className="text-error-600 max-w-md">
+                                            {activeFile.error}
+                                        </p>
                                     </div>
                                 )}
 
@@ -324,5 +414,5 @@ export function ConversionPanel({ files, setFiles, engineStatus, engineError, co
                 </div>
             </div>
         </div>
-    )
+    );
 }

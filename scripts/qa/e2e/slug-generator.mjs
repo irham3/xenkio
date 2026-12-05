@@ -23,6 +23,10 @@ export default async ({ page, context, origin, check }) => {
     const started = Date.now();
     await input.fill('Hello Wörld '.repeat(90_000));
     await generate.click();
-    await page.waitForFunction(() => (document.querySelector('#slug-output')?.textContent?.length ?? 0) > 1_000_000, null, { timeout: 20_000 });
+    await page.waitForFunction(
+        () => (document.querySelector('#slug-output')?.textContent?.length ?? 0) > 1_000_000,
+        null,
+        { timeout: 20_000 },
+    );
     check('1 MB slugged', true, `${Date.now() - started} ms`);
 };

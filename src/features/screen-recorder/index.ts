@@ -1,1 +1,1 @@
-export { ScreenRecorder } from './components/screen-recorder'
+export { ScreenRecorder } from './components/screen-recorder';

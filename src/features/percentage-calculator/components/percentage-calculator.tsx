@@ -169,7 +169,7 @@ function CopyButton({
                 'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 copied
                     ? 'border-success-500 bg-success-50 text-success-700'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700'
+                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700',
             )}
         >
             {copied ? (
@@ -214,7 +214,7 @@ function InputField({
                     className={cn(
                         'h-14 bg-gray-50 text-lg font-semibold text-ink placeholder:text-gray-300 focus:bg-white',
                         unit && 'pr-12',
-                        isInvalid && 'border-error-500 focus-visible:ring-error-500'
+                        isInvalid && 'border-error-500 focus-visible:ring-error-500',
                     )}
                 />
                 {unit && (
@@ -249,12 +249,8 @@ function ResultCard({
         <div className={cn('panel p-4', className)}>
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                    <p className="text-xs font-semibold text-gray-600">
-                        {label}
-                    </p>
-                    <p className="mt-1 break-words text-3xl font-semibold tracking-tight text-ink">
-                        {value}
-                    </p>
+                    <p className="text-xs font-semibold text-gray-600">{label}</p>
+                    <p className="mt-1 break-words text-3xl font-semibold tracking-tight text-ink">{value}</p>
                     <p className="mt-2 text-sm leading-relaxed text-gray-600">{detail}</p>
                 </div>
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
@@ -437,9 +433,7 @@ export function PercentageCalculator() {
                     <div className="border-b border-gray-100 p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
                         <div className="space-y-5">
                             <div>
-                                <h2 className="text-sm font-semibold text-ink">
-                                    Calculation type
-                                </h2>
+                                <h2 className="text-sm font-semibold text-ink">Calculation type</h2>
                                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
                                     {MODE_OPTIONS.map((mode) => (
                                         <button
@@ -451,12 +445,10 @@ export function PercentageCalculator() {
                                                 'rounded-xl border p-3 text-left transition-colors',
                                                 activeMode === mode.id
                                                     ? 'border-primary-200 bg-primary-50 text-primary-900'
-                                                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+                                                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50',
                                             )}
                                         >
-                                            <span className="block text-sm font-semibold">
-                                                {mode.title}
-                                            </span>
+                                            <span className="block text-sm font-semibold">{mode.title}</span>
                                             <span className="mt-1 block text-xs leading-relaxed text-gray-600">
                                                 {mode.description}
                                             </span>
@@ -563,7 +555,7 @@ export function PercentageCalculator() {
                                                     'inline-flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold capitalize transition-colors',
                                                     state.adjustmentDirection === direction
                                                         ? 'bg-ink text-white'
-                                                        : 'text-gray-600 hover:text-gray-700'
+                                                        : 'text-gray-600 hover:text-gray-700',
                                                 )}
                                             >
                                                 {direction === 'increase' ? (
@@ -606,7 +598,7 @@ export function PercentageCalculator() {
                                 icon={getResultIcon(result.tone)}
                                 className={cn(
                                     result.tone === 'positive' && 'border-success-500 bg-success-50',
-                                    result.tone === 'negative' && 'border-error-500 bg-error-50'
+                                    result.tone === 'negative' && 'border-error-500 bg-error-50',
                                 )}
                             />
 
@@ -618,9 +610,7 @@ export function PercentageCalculator() {
                                     icon={<Calculator className="h-5 w-5" weight="duotone" />}
                                 />
                                 <div className="panel p-4">
-                                    <p className="text-xs font-semibold text-gray-600">
-                                        Formula
-                                    </p>
+                                    <p className="text-xs font-semibold text-gray-600">Formula</p>
                                     <code className="mt-3 block break-words rounded-lg bg-gray-100 px-3 py-2 text-sm leading-relaxed text-gray-700">
                                         {result.formula}
                                     </code>

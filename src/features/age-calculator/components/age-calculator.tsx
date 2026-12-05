@@ -25,20 +25,14 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
             animate={{ opacity: 1, y: 0 }}
             className={cn(
                 'relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4',
-                'transition-shadow duration-200 hover:shadow-soft'
+                'transition-shadow duration-200 hover:shadow-soft',
             )}
         >
             <div className="flex items-start justify-between">
                 <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-600">
-                        {label}
-                    </p>
-                    <p className="text-2xl font-semibold text-ink tracking-tight">
-                        {value}
-                    </p>
-                    {sublabel && (
-                        <p className="text-xs text-gray-600">{sublabel}</p>
-                    )}
+                    <p className="text-xs font-medium text-gray-600">{label}</p>
+                    <p className="text-2xl font-semibold text-ink tracking-tight">{value}</p>
+                    {sublabel && <p className="text-xs text-gray-600">{sublabel}</p>}
                 </div>
                 <div className={cn('p-2 rounded-lg', bgColor)}>
                     <div className={color}>{icon}</div>
@@ -70,16 +64,7 @@ function DetailRow({ icon, label, value, color = 'text-gray-600' }: DetailRowPro
 }
 
 export function AgeCalculator() {
-    const {
-        today,
-        birthDateStr,
-        setBirthDateStr,
-        asOfStr,
-        setAsOfStr,
-        ageDetails,
-        error,
-        reset,
-    } = useAgeCalculator();
+    const { today, birthDateStr, setBirthDateStr, asOfStr, setAsOfStr, ageDetails, error, reset } = useAgeCalculator();
 
     const isCalculated = ageDetails !== null;
     const todayDate = parseDateString(today);
@@ -93,10 +78,7 @@ export function AgeCalculator() {
                     <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
                         <div className="space-y-5">
                             <div className="space-y-2">
-                                <Label
-                                    htmlFor="birth-date"
-                                    className="text-sm font-semibold text-ink"
-                                >
+                                <Label htmlFor="birth-date" className="text-sm font-semibold text-ink">
                                     Date of birth
                                 </Label>
                                 <div className="relative">
@@ -134,14 +116,10 @@ export function AgeCalculator() {
 
                             {/* Quick Presets */}
                             <div className="pt-4 border-t border-gray-100">
-                                <p className="text-xs font-medium text-gray-600 mb-2">
-                                    Quick presets
-                                </p>
+                                <p className="text-xs font-medium text-gray-600 mb-2">Quick presets</p>
                                 <div className="flex flex-wrap gap-2">
                                     {[18, 25, 30, 50].map((years) => {
-                                        const val = todayDate
-                                            ? toDateString(addMonths(todayDate, -years * 12))
-                                            : '';
+                                        const val = todayDate ? toDateString(addMonths(todayDate, -years * 12)) : '';
                                         const active = val !== '' && birthDateStr === val;
                                         return (
                                             <button
@@ -153,7 +131,7 @@ export function AgeCalculator() {
                                                     'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
                                                     active
                                                         ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                                                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100',
                                                 )}
                                             >
                                                 {years} yrs ago
@@ -211,9 +189,7 @@ export function AgeCalculator() {
                                 >
                                     {ageDetails && (
                                         <div className="space-y-4">
-                                            <h3 className="text-sm font-semibold text-ink">
-                                                Your age
-                                            </h3>
+                                            <h3 className="text-sm font-semibold text-ink">Your age</h3>
 
                                             {/* Main Age Display */}
                                             <div className="p-6 panel">
@@ -225,9 +201,7 @@ export function AgeCalculator() {
                                                                     {ageDetails.age.years}
                                                                 </p>
                                                                 <p className="text-sm text-gray-600 font-medium">
-                                                                    {ageDetails.age.years === 1
-                                                                        ? 'Year'
-                                                                        : 'Years'}
+                                                                    {ageDetails.age.years === 1 ? 'Year' : 'Years'}
                                                                 </p>
                                                             </div>
                                                         )}
@@ -241,9 +215,7 @@ export function AgeCalculator() {
                                                                 {ageDetails.age.months}
                                                             </p>
                                                             <p className="text-sm text-gray-600 font-medium">
-                                                                {ageDetails.age.months === 1
-                                                                    ? 'Month'
-                                                                    : 'Months'}
+                                                                {ageDetails.age.months === 1 ? 'Month' : 'Months'}
                                                             </p>
                                                         </div>
                                                         <span className="text-2xl text-gray-300 font-light self-start mt-2">
@@ -254,9 +226,7 @@ export function AgeCalculator() {
                                                                 {ageDetails.age.days}
                                                             </p>
                                                             <p className="text-sm text-gray-600 font-medium">
-                                                                {ageDetails.age.days === 1
-                                                                    ? 'Day'
-                                                                    : 'Days'}
+                                                                {ageDetails.age.days === 1 ? 'Day' : 'Days'}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -267,7 +237,10 @@ export function AgeCalculator() {
                                             <div className="p-3 bg-white rounded-lg border border-gray-200">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
-                                                        <Confetti weight="duotone" className="w-4 h-4 text-primary-600" />
+                                                        <Confetti
+                                                            weight="duotone"
+                                                            className="w-4 h-4 text-primary-600"
+                                                        />
                                                     </div>
                                                     <div className="flex-1">
                                                         <p className="text-xs text-gray-600">

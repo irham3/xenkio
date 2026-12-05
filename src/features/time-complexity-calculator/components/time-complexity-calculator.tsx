@@ -20,14 +20,62 @@ interface ComplexityEntry {
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const COMPLEXITY_TABLE: ComplexityEntry[] = [
-    { notation: 'O(1)', name: 'Constant', example: 'Array access, hash lookup', color: 'bg-success-100 text-success-700', rating: 'Excellent' },
-    { notation: 'O(log n)', name: 'Logarithmic', example: 'Binary search, balanced BST', color: 'bg-success-50 text-success-700', rating: 'Good' },
-    { notation: 'O(n)', name: 'Linear', example: 'Linear search, single loop', color: 'bg-primary-100 text-primary-800', rating: 'Fair' },
-    { notation: 'O(n log n)', name: 'Linearithmic', example: 'Merge sort, heap sort', color: 'bg-yellow-100 text-yellow-800', rating: 'Acceptable' },
-    { notation: 'O(n²)', name: 'Quadratic', example: 'Bubble sort, nested loops', color: 'bg-orange-100 text-orange-800', rating: 'Poor' },
-    { notation: 'O(n³)', name: 'Cubic', example: 'Triple nested loops, naive matrix mult.', color: 'bg-red-100 text-red-800', rating: 'Bad' },
-    { notation: 'O(2ⁿ)', name: 'Exponential', example: 'Recursive Fibonacci, power set', color: 'bg-red-200 text-red-900', rating: 'Terrible' },
-    { notation: 'O(n!)', name: 'Factorial', example: 'Permutations, travelling salesman (brute)', color: 'bg-red-300 text-red-950', rating: 'Worst' },
+    {
+        notation: 'O(1)',
+        name: 'Constant',
+        example: 'Array access, hash lookup',
+        color: 'bg-success-100 text-success-700',
+        rating: 'Excellent',
+    },
+    {
+        notation: 'O(log n)',
+        name: 'Logarithmic',
+        example: 'Binary search, balanced BST',
+        color: 'bg-success-50 text-success-700',
+        rating: 'Good',
+    },
+    {
+        notation: 'O(n)',
+        name: 'Linear',
+        example: 'Linear search, single loop',
+        color: 'bg-primary-100 text-primary-800',
+        rating: 'Fair',
+    },
+    {
+        notation: 'O(n log n)',
+        name: 'Linearithmic',
+        example: 'Merge sort, heap sort',
+        color: 'bg-yellow-100 text-yellow-800',
+        rating: 'Acceptable',
+    },
+    {
+        notation: 'O(n²)',
+        name: 'Quadratic',
+        example: 'Bubble sort, nested loops',
+        color: 'bg-orange-100 text-orange-800',
+        rating: 'Poor',
+    },
+    {
+        notation: 'O(n³)',
+        name: 'Cubic',
+        example: 'Triple nested loops, naive matrix mult.',
+        color: 'bg-red-100 text-red-800',
+        rating: 'Bad',
+    },
+    {
+        notation: 'O(2ⁿ)',
+        name: 'Exponential',
+        example: 'Recursive Fibonacci, power set',
+        color: 'bg-red-200 text-red-900',
+        rating: 'Terrible',
+    },
+    {
+        notation: 'O(n!)',
+        name: 'Factorial',
+        example: 'Permutations, travelling salesman (brute)',
+        color: 'bg-red-300 text-red-950',
+        rating: 'Worst',
+    },
 ];
 
 // ─── Badge ────────────────────────────────────────────────────────────────────
@@ -77,7 +125,7 @@ function ComplexityBar({ complexity, label }: { complexity: Complexity; label: s
                     className={cn(
                         'h-full rounded-full transition duration-500',
                         BAR_WIDTHS[complexity.tier],
-                        BAR_COLORS[complexity.tier]
+                        BAR_COLORS[complexity.tier],
                     )}
                 />
             </div>
@@ -121,7 +169,7 @@ export function TimeComplexityCalculator() {
                                 'px-3 min-h-11 py-1.5 rounded-full text-xs font-medium border transition-colors',
                                 selectedPattern === p.code
                                     ? 'bg-primary-600 text-white border-primary-600'
-                                    : 'bg-white text-gray-700 border-gray-200 hover:border-primary-400 hover:text-primary-600'
+                                    : 'bg-white text-gray-700 border-gray-200 hover:border-primary-400 hover:text-primary-600',
                             )}
                         >
                             {p.label}
@@ -132,9 +180,7 @@ export function TimeComplexityCalculator() {
 
             {/* Code Input */}
             <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
-                <label className="block text-sm font-semibold text-gray-700">
-                    Paste your code or pseudocode
-                </label>
+                <label className="block text-sm font-semibold text-gray-700">Paste your code or pseudocode</label>
                 <textarea
                     value={code}
                     onChange={(e) => {
@@ -193,7 +239,7 @@ export function TimeComplexityCalculator() {
                     {/* Explanation */}
                     <div className="bg-primary-50 border border-primary-100 rounded-lg p-4 space-y-1.5">
                         <p className="text-xs font-semibold text-primary-700 flex items-center gap-1.5">
-                            <Info className="w-3.5 h-3.5"  weight="duotone"/> Explanation
+                            <Info className="w-3.5 h-3.5" weight="duotone" /> Explanation
                         </p>
                         <ul className="space-y-1">
                             {result.explanation.map((line, i) => (
@@ -237,7 +283,11 @@ export function TimeComplexityCalculator() {
                     className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                     <span>Big O complexity reference</span>
-                    {showTable ? <CaretUp className="w-4 h-4 text-gray-400"  weight="duotone"/> : <CaretDown className="w-4 h-4 text-gray-400"  weight="duotone"/>}
+                    {showTable ? (
+                        <CaretUp className="w-4 h-4 text-gray-400" weight="duotone" />
+                    ) : (
+                        <CaretDown className="w-4 h-4 text-gray-400" weight="duotone" />
+                    )}
                 </button>
 
                 {showTable && (
@@ -251,11 +301,14 @@ export function TimeComplexityCalculator() {
                                     <div key={n} className="flex items-center gap-3 text-xs">
                                         <span className="w-20 text-gray-600 font-mono shrink-0">{n}</span>
                                         <div className="flex-1 bg-gray-200 rounded-full h-2.5 overflow-hidden">
-                                            <div
-                                                className={cn('h-full rounded-full', BAR_WIDTHS[n], BAR_COLORS[n])}
-                                            />
+                                            <div className={cn('h-full rounded-full', BAR_WIDTHS[n], BAR_COLORS[n])} />
                                         </div>
-                                        <span className={cn('text-xs px-2 py-0.5 rounded-full font-medium shrink-0', entry.color)}>
+                                        <span
+                                            className={cn(
+                                                'text-xs px-2 py-0.5 rounded-full font-medium shrink-0',
+                                                entry.color,
+                                            )}
+                                        >
                                             {entry.rating}
                                         </span>
                                     </div>
@@ -268,22 +321,37 @@ export function TimeComplexityCalculator() {
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="bg-gray-50 border-b border-gray-100">
-                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">Notation</th>
-                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">Name</th>
-                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 hidden sm:table-cell">Example</th>
-                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">Rating</th>
+                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">
+                                            Notation
+                                        </th>
+                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">
+                                            Name
+                                        </th>
+                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 hidden sm:table-cell">
+                                            Example
+                                        </th>
+                                        <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 ">
+                                            Rating
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
                                     {COMPLEXITY_TABLE.map((entry) => (
                                         <tr key={entry.notation} className="hover:bg-gray-50 transition-colors">
                                             <td className="px-5 py-3">
-                                                <span className={cn('inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono', entry.color)}>
+                                                <span
+                                                    className={cn(
+                                                        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono',
+                                                        entry.color,
+                                                    )}
+                                                >
                                                     {entry.notation}
                                                 </span>
                                             </td>
                                             <td className="px-5 py-3 text-gray-700 font-medium">{entry.name}</td>
-                                            <td className="px-5 py-3 text-gray-500 hidden sm:table-cell">{entry.example}</td>
+                                            <td className="px-5 py-3 text-gray-500 hidden sm:table-cell">
+                                                {entry.example}
+                                            </td>
                                             <td className="px-5 py-3 text-gray-600 text-xs">{entry.rating}</td>
                                         </tr>
                                     ))}

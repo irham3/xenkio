@@ -10,8 +10,7 @@ export function descriptive(data: number[]): DescriptiveStats {
     // Identical values must give exactly zero variance (the mean of three 0.1s is not 0.1).
     const isConstant = min === max;
     const mean = isConstant ? min : data.reduce((a, b) => a + b, 0) / n;
-    const median =
-        n % 2 === 0 ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2 : sorted[Math.floor(n / 2)];
+    const median = n % 2 === 0 ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2 : sorted[Math.floor(n / 2)];
     const variance = data.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1);
     const std = Math.sqrt(variance);
     return { n, mean, std, se: std / Math.sqrt(n), min, max, median };
@@ -27,8 +26,8 @@ const notZero = (v: number) => (Math.abs(v) < TINY ? TINY : v);
 
 function lgamma(x: number): number {
     const coef = [
-        76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155,
-        0.001208650973866179, -0.000005395239384953,
+        76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.001208650973866179,
+        -0.000005395239384953,
     ];
     let y = x;
     let tmp = x + 5.5;
@@ -66,12 +65,8 @@ function betaCf(a: number, b: number, x: number): number {
 function betai(a: number, b: number, x: number): number {
     if (x < 0 || x > 1) return NaN;
     if (x === 0 || x === 1) return x;
-    const front = Math.exp(
-        a * Math.log(x) + b * Math.log1p(-x) - lgamma(a) - lgamma(b) + lgamma(a + b),
-    );
-    return x < (a + 1) / (a + b + 2)
-        ? (front * betaCf(a, b, x)) / a
-        : 1 - (front * betaCf(b, a, 1 - x)) / b;
+    const front = Math.exp(a * Math.log(x) + b * Math.log1p(-x) - lgamma(a) - lgamma(b) + lgamma(a + b));
+    return x < (a + 1) / (a + b + 2) ? (front * betaCf(a, b, x)) / a : 1 - (front * betaCf(b, a, 1 - x)) / b;
 }
 
 /** Regularized upper incomplete gamma function Q(a, x). */
@@ -122,11 +117,7 @@ function inverseTail(tail: (x: number) => number, target: number): number {
 }
 
 /** Critical value for a symmetric distribution; negative for a left-tailed test. */
-function symmetricCritical(
-    upperTail: (x: number) => number,
-    alpha: number,
-    alt: AlternativeHypothesis,
-): number {
+function symmetricCritical(upperTail: (x: number) => number, alpha: number, alt: AlternativeHypothesis): number {
     const value = inverseTail(upperTail, alt === 'two-tailed' ? alpha / 2 : alpha);
     return alt === 'left-tailed' ? -value : value;
 }
@@ -207,12 +198,7 @@ function conclude(reject: boolean, claim: string, alpha: number): string {
 }
 
 /** Two-sided confidence interval at level 1 − α. */
-function confidenceInterval(
-    parameter: string,
-    estimate: number,
-    margin: number,
-    alpha: number,
-) {
+function confidenceInterval(parameter: string, estimate: number, margin: number, alpha: number) {
     return {
         label: `${Math.round((1 - alpha) * 100)}% CI for ${parameter}`,
         low: estimate - margin,
@@ -224,7 +210,9 @@ function lowCountWarnings(expected: number[]): string[] {
     const low = expected.filter((e) => e < 5).length;
     return low === 0
         ? []
-        : [`${low} of ${expected.length} expected counts are below 5, so the chi-square approximation may be unreliable.`];
+        : [
+              `${low} of ${expected.length} expected counts are below 5, so the chi-square approximation may be unreliable.`,
+          ];
 }
 
 export function runOneSampleT(
@@ -271,8 +259,7 @@ export function runTwoSampleT(
     const s2 = descriptive(g2);
     if (s1.std === 0 && s2.std === 0) throw new Error(`Both groups: ${ZERO_VARIANCE}`);
     const difference = s1.mean - s2.mean;
-    const pooledVariance =
-        ((s1.n - 1) * s1.std ** 2 + (s2.n - 1) * s2.std ** 2) / (s1.n + s2.n - 2);
+    const pooledVariance = ((s1.n - 1) * s1.std ** 2 + (s2.n - 1) * s2.std ** 2) / (s1.n + s2.n - 2);
     let se: number, df: number;
     if (pooled) {
         se = Math.sqrt(pooledVariance * (1 / s1.n + 1 / s2.n));
@@ -318,7 +305,8 @@ export function runPairedT(
     const s = descriptive(diffs);
     // Equal differences such as 1.1−1.0 and 2.1−2.0 differ only by rounding noise.
     const noise = 8 * Number.EPSILON * Math.max(...[...before, ...after].map(Math.abs));
-    if (s.max - s.min <= noise) throw new Error('Every pair has the same difference (zero variance), so the test statistic is undefined.');
+    if (s.max - s.min <= noise)
+        throw new Error('Every pair has the same difference (zero variance), so the test statistic is undefined.');
     const t = s.mean / s.se;
     const df = s.n - 1;
     const pValue = tPvalue(t, df, alt);
@@ -415,11 +403,7 @@ export function runTwoSampleZ(
     };
 }
 
-export function runChiSquareGoodness(
-    observed: number[],
-    expected: number[],
-    alpha: number,
-): HypothesisTestResult {
+export function runChiSquareGoodness(observed: number[], expected: number[], alpha: number): HypothesisTestResult {
     if (observed.length < 2) throw new Error('At least 2 categories are required.');
     if (observed.length !== expected.length) {
         throw new Error('The number of observed and expected values must match.');
@@ -457,10 +441,7 @@ export function runChiSquareGoodness(
     };
 }
 
-export function runChiSquareIndependence(
-    table: number[][],
-    alpha: number,
-): HypothesisTestResult {
+export function runChiSquareIndependence(table: number[][], alpha: number): HypothesisTestResult {
     const rows = table.length;
     const cols = table[0]?.length ?? 0;
     if (rows < 2 || cols < 2) throw new Error('The table needs at least 2 rows and 2 columns.');
@@ -469,9 +450,7 @@ export function runChiSquareIndependence(
     }
     if (table.some((r) => r.some((v) => v < 0))) throw new Error('Counts cannot be negative.');
     const rowSums = table.map((r) => r.reduce((a, b) => a + b, 0));
-    const colSums = Array.from({ length: cols }, (_, j) =>
-        table.reduce((a, r) => a + r[j], 0),
-    );
+    const colSums = Array.from({ length: cols }, (_, j) => table.reduce((a, r) => a + r[j], 0));
     if ([...rowSums, ...colSums].some((sum) => sum === 0)) {
         throw new Error('Every row and column needs a total above 0.');
     }
@@ -508,19 +487,13 @@ export function runChiSquareIndependence(
     };
 }
 
-export function runOneWayAnova(
-    groups: number[][],
-    alpha: number,
-): HypothesisTestResult {
+export function runOneWayAnova(groups: number[][], alpha: number): HypothesisTestResult {
     const k = groups.length;
     const stats = groups.map(descriptive);
     const nTotal = stats.reduce((a, s) => a + s.n, 0);
     const grandMean = stats.reduce((a, s) => a + s.mean * s.n, 0) / nTotal;
     const ssb = stats.reduce((a, s) => a + s.n * (s.mean - grandMean) ** 2, 0);
-    const ssw = stats.reduce(
-        (acc, s, gi) => acc + groups[gi].reduce((a, v) => a + (v - s.mean) ** 2, 0),
-        0,
-    );
+    const ssw = stats.reduce((acc, s, gi) => acc + groups[gi].reduce((a, v) => a + (v - s.mean) ** 2, 0), 0);
     if (stats.every((s) => s.std === 0)) {
         throw new Error('Values within every group are identical (zero within-group variance), so F is undefined.');
     }

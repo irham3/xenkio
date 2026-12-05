@@ -8,7 +8,7 @@ import { RenderedPage } from '../types';
  */
 export async function comparePages(
     pageA: RenderedPage | null,
-    pageB: RenderedPage | null
+    pageB: RenderedPage | null,
 ): Promise<{ diffPercentage: number; diffImage: Blob }> {
     const width = Math.max(pageA?.width ?? 0, pageB?.width ?? 0);
     const height = Math.max(pageA?.height ?? 0, pageB?.height ?? 0);
@@ -50,9 +50,7 @@ export async function comparePages(
             const gB = dataB && idxB >= 0 ? dataB[idxB + 1] : 255;
             const bB = dataB && idxB >= 0 ? dataB[idxB + 2] : 255;
 
-            const distance = Math.sqrt(
-                (rA - rB) ** 2 + (gA - gB) ** 2 + (bA - bB) ** 2
-            );
+            const distance = Math.sqrt((rA - rB) ** 2 + (gA - gB) ** 2 + (bA - bB) ** 2);
 
             if (distance > threshold) {
                 // Changed pixel — bright red glow

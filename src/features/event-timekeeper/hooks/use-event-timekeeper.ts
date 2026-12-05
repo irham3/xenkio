@@ -91,15 +91,9 @@ export function useEventTimekeeper() {
         [act],
     );
 
-    const pause = useCallback(
-        () => act((prev, time) => withSession(prev, pauseSession(prev.session, time))),
-        [act],
-    );
+    const pause = useCallback(() => act((prev, time) => withSession(prev, pauseSession(prev.session, time))), [act]);
 
-    const resume = useCallback(
-        () => act((prev, time) => withSession(prev, resumeSession(prev.session, time))),
-        [act],
-    );
+    const resume = useCallback(() => act((prev, time) => withSession(prev, resumeSession(prev.session, time))), [act]);
 
     const stop = useCallback(() => {
         const stopped = timekeeperStore.read().session;
@@ -123,10 +117,7 @@ export function useEventTimekeeper() {
                 const target = prev.items[index];
                 if (!target) return prev;
                 const inRun = prev.session.status === 'running' || prev.session.status === 'paused';
-                return withSession(
-                    prev,
-                    inRun ? switchTo(prev.session, target.id, time) : startAt(target.id, time),
-                );
+                return withSession(prev, inRun ? switchTo(prev.session, target.id, time) : startAt(target.id, time));
             }),
         [act],
     );
@@ -163,10 +154,7 @@ export function useEventTimekeeper() {
         [act],
     );
 
-    const reorderEvents = useCallback(
-        (items: EventItem[]) => act((prev) => ({ ...prev, items })),
-        [act],
-    );
+    const reorderEvents = useCallback((items: EventItem[]) => act((prev) => ({ ...prev, items })), [act]);
 
     const adjustDuration = useCallback(
         (id: string, deltaMinutes: number) => {
@@ -199,10 +187,7 @@ export function useEventTimekeeper() {
         [act],
     );
 
-    const toggleFocusMode = useCallback(
-        () => act((prev) => ({ ...prev, isFocusMode: !prev.isFocusMode })),
-        [act],
-    );
+    const toggleFocusMode = useCallback(() => act((prev) => ({ ...prev, isFocusMode: !prev.isFocusMode })), [act]);
 
     const totalDurationMinutes = items.reduce((sum, item) => sum + item.durationMinutes, 0);
     const estimatedEndTime = formatTimeOfDay(toMinutes(config.eventStartTime) + totalDurationMinutes);

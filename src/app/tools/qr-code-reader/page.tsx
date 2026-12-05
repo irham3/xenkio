@@ -1,14 +1,19 @@
-
 import { Metadata } from 'next';
 import QrReaderClient from './client';
 import { ToolPage } from '@/components/tools/tool-page';
 
-
-
 export const metadata: Metadata = {
     title: 'Free QR Code Reader Online',
-    description: 'Instantly scan and decode QR codes from your camera or uploaded images. Secure, fast, and works in your browser without any data leaving your device.',
-    keywords: ['qr code reader', 'scan qr code online', 'qr code scanner', 'online qr scanner', 'read qr code from image', 'camera qr scanner'],
+    description:
+        'Instantly scan and decode QR codes from your camera or uploaded images. Secure, fast, and works in your browser without any data leaving your device.',
+    keywords: [
+        'qr code reader',
+        'scan qr code online',
+        'qr code scanner',
+        'online qr scanner',
+        'read qr code from image',
+        'camera qr scanner',
+    ],
 };
 
 export default function QrReaderPage() {
@@ -19,10 +24,10 @@ export default function QrReaderPage() {
             category="UtilitiesApplication"
             description="Scan and decode QR codes instantly using your camera or by uploading images. Free online utility tool."
             features={[
-                "Camera QR code scanning",
-                "Upload QR image for decoding",
-                "URL detection and navigation",
-                "Local browser-based processing"
+                'Camera QR code scanning',
+                'Upload QR image for decoding',
+                'URL detection and navigation',
+                'Local browser-based processing',
             ]}
             tool={<QrReaderClient />}
         >
@@ -39,4 +44,3 @@ export default function QrReaderPage() {
         </ToolPage>
     );
 }
-

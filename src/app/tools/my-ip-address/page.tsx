@@ -4,7 +4,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'My IP Address — What Is My IP?',
-    description: 'Find your public IPv4 and IPv6 address, approximate location, ISP and timezone using third-party IP lookup services. Free, no sign-up.',
+    description:
+        'Find your public IPv4 and IPv6 address, approximate location, ISP and timezone using third-party IP lookup services. Free, no sign-up.',
     keywords: [
         'what is my ip',
         'my ip address',

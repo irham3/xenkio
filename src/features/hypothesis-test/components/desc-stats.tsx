@@ -11,14 +11,20 @@ export function DescStats({ stats, labels }: { stats: DescriptiveStats[]; labels
             <table className="w-full text-sm border-collapse">
                 <thead>
                     <tr className="bg-gray-50">
-                        <th className="text-left px-3 py-2 font-semibold text-gray-600 border border-gray-200">Group</th>
+                        <th className="text-left px-3 py-2 font-semibold text-gray-600 border border-gray-200">
+                            Group
+                        </th>
                         <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">n</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">Mean</th>
+                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">
+                            Mean
+                        </th>
                         <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">SD</th>
                         <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">SE</th>
                         <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">Min</th>
                         <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">Max</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">Median</th>
+                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">
+                            Median
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -31,7 +37,9 @@ export function DescStats({ stats, labels }: { stats: DescriptiveStats[]; labels
                             <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.se)}</td>
                             <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.min)}</td>
                             <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.max)}</td>
-                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.median)}</td>
+                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">
+                                {fmt(s.median)}
+                            </td>
                         </tr>
                     ))}
                 </tbody>

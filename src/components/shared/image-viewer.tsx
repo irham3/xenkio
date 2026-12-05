@@ -16,7 +16,11 @@ export interface ImageViewerProps {
 const subscribeNever = () => () => {};
 
 export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: ImageViewerProps) {
-    const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
+    const mounted = useSyncExternalStore(
+        subscribeNever,
+        () => true,
+        () => false,
+    );
 
     if (!isOpen) return null;
 
@@ -58,7 +62,7 @@ export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: Im
                                             onClick={onDownload}
                                             title="Download"
                                         >
-                                            <DownloadSimple className="w-5 h-5"  weight="duotone"/>
+                                            <DownloadSimple className="w-5 h-5" weight="duotone" />
                                         </Button>
                                     )}
                                     <Button
@@ -67,7 +71,7 @@ export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: Im
                                         onClick={onClose}
                                         title="Close"
                                     >
-                                        <X className="w-5 h-5"  weight="duotone"/>
+                                        <X className="w-5 h-5" weight="duotone" />
                                     </Button>
                                 </div>
 

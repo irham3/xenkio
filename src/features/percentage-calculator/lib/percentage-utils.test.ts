@@ -3,8 +3,14 @@ import { formatNumber, parseNumber } from './percentage-utils';
 
 describe('percentage utils', () => {
     it.each([
-        ['1,234.5', 1234.5], ['1,000', 1000], ['8,5', 8.5], ['−12', -12], ['.5', 0.5],
-        ['5.', 5], ['1e5', 100000], [' 1 000 ', 1000],
+        ['1,234.5', 1234.5],
+        ['1,000', 1000],
+        ['8,5', 8.5],
+        ['−12', -12],
+        ['.5', 0.5],
+        ['5.', 5],
+        ['1e5', 100000],
+        [' 1 000 ', 1000],
     ])('parses %s', (text, value) => {
         expect(parseNumber(text)).toBe(value);
     });

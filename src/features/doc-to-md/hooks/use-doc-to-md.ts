@@ -15,7 +15,9 @@ export function useDocToMd(strategy: LoadingStrategy) {
             prepareEngine(strategy).then(
                 ({ degraded }) => {
                     if (!active) return;
-                    setError(degraded ? 'MarkItDown could not be loaded. Using the lightweight parsers instead.' : null);
+                    setError(
+                        degraded ? 'MarkItDown could not be loaded. Using the lightweight parsers instead.' : null,
+                    );
                     setStatus('ready');
                 },
                 (err: unknown) => {
@@ -23,7 +25,7 @@ export function useDocToMd(strategy: LoadingStrategy) {
                     if (!active) return;
                     setError(err instanceof Error ? err.message : 'Failed to load the converter.');
                     setStatus('error');
-                }
+                },
             );
         }, 0);
         return () => {
@@ -37,6 +39,6 @@ export function useDocToMd(strategy: LoadingStrategy) {
     return {
         engineStatus: status,
         engineError: error,
-        convertFile
+        convertFile,
     };
 }

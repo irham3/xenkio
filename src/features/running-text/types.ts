@@ -24,8 +24,8 @@ export interface RunningTextConfig {
     backgroundMode: BackgroundMode;
     splitColorLeft: string;
     splitColorRight: string;
-    splitSwap: boolean;       // alternate/swap the two halves
-    splitSwapSpeed: number;   // ms per swap cycle
+    splitSwap: boolean; // alternate/swap the two halves
+    splitSwapSpeed: number; // ms per swap cycle
     blinkMode: BlinkMode;
     separator: string; // text between repetitions
     // Sync

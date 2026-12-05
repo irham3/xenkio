@@ -58,7 +58,7 @@ export function addSubtractTime(
     base: TimeInput,
     amount: number,
     unit: TimeUnit,
-    operation: TimeOperation
+    operation: TimeOperation,
 ): TimeAddSubtractResult {
     // Rounded to whole seconds so that 1.1 hours does not leave a float tail.
     const delta = Math.round(amount * SECONDS_PER_UNIT[unit]);

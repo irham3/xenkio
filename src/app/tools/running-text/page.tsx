@@ -40,21 +40,23 @@ export default function RunningTextPage() {
                 'Multiple font families',
                 'Custom separator between repetitions',
             ]}
-            tool={<Suspense fallback={null}>
+            tool={
+                <Suspense fallback={null}>
                     <RunningTextClient />
-                </Suspense>}
+                </Suspense>
+            }
         >
             <ToolGuide
                 title="What is the Running Text display for?"
                 summary="Running Text turns your message into a fullscreen scrolling sign with adjustable colours, speed, size and effects. Settings are remembered on your device and can be shared as a link."
                 questions={[
                     {
-                        question: "Are the flashing effects safe?",
-                        answer: "Flashing stays under three per second, but may still bother sensitive viewers. Saved or shared settings need confirmation to flash, and reduced-motion systems start paused.",
+                        question: 'Are the flashing effects safe?',
+                        answer: 'Flashing stays under three per second, but may still bother sensitive viewers. Saved or shared settings need confirmation to flash, and reduced-motion systems start paused.',
                     },
                     {
-                        question: "Can several screens scroll in step?",
-                        answer: "Yes, with Multi-Device Sync, a set start time and the shared link, if settings and screen widths match and clocks are accurate.",
+                        question: 'Can several screens scroll in step?',
+                        answer: 'Yes, with Multi-Device Sync, a set start time and the shared link, if settings and screen widths match and clocks are accurate.',
                     },
                 ]}
             />

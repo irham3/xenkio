@@ -1,4 +1,5 @@
-export type MatchStatus = 'identical' | 'partial' | 'mismatch' | 'missing_in_target' | 'missing_in_source' | 'duplicate';
+export type MatchStatus =
+    'identical' | 'partial' | 'mismatch' | 'missing_in_target' | 'missing_in_source' | 'duplicate';
 
 export type MatchType = 'exact' | 'contains' | 'fuzzy';
 

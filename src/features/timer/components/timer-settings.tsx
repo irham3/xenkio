@@ -37,8 +37,8 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
 
     const tabClass = (active: boolean) =>
         cn(
-            "flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-sm font-medium transition",
-            active ? "bg-ink text-white" : "text-gray-700 hover:text-ink"
+            'flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-sm font-medium transition',
+            active ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
         );
 
     return (
@@ -97,9 +97,7 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
                             className="field text-center text-lg font-mono"
                         />
                     </label>
-                    <p className="text-sm text-gray-600">
-                        Uses your local time; press Start to arm the alarm
-                    </p>
+                    <p className="text-sm text-gray-600">Uses your local time; press Start to arm the alarm</p>
                 </div>
             )}
 

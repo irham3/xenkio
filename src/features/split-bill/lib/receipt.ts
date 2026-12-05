@@ -2,15 +2,14 @@ import type { BillSummary, Currency, PaymentInfo } from '../types';
 import { formatMoney } from './split-math';
 
 export type ReceiptRow =
-    | { kind: 'title' | 'heading' | 'body' | 'note'; label: string; value?: string }
-    | { kind: 'divider' };
+    { kind: 'title' | 'heading' | 'body' | 'note'; label: string; value?: string } | { kind: 'divider' };
 
 /** One description of the receipt, used for both the PDF and the shared text. */
 export function buildReceiptRows(
     summary: BillSummary,
     currency: Currency,
     payment: PaymentInfo,
-    date: Date
+    date: Date,
 ): ReceiptRow[] {
     const money = (value: number) => formatMoney(value, currency);
     const charges = (discount: number, service: number, tax: number): ReceiptRow[] => {
@@ -37,23 +36,20 @@ export function buildReceiptRows(
                 value: money(shareAmount),
             });
         }
-        rows.push(
-            ...charges(person.discountShare, person.serviceChargeShare, person.taxShare),
-            { kind: 'divider' }
-        );
+        rows.push(...charges(person.discountShare, person.serviceChargeShare, person.taxShare), { kind: 'divider' });
     }
 
     if (summary.unassigned.total > 0) {
         rows.push(
             { kind: 'heading', label: 'Not assigned to anyone', value: money(summary.unassigned.total) },
-            { kind: 'divider' }
+            { kind: 'divider' },
         );
     }
 
     rows.push(
         { kind: 'body', label: 'Subtotal', value: money(summary.subtotal) },
         ...charges(summary.discountTotal, summary.serviceChargeTotal, summary.taxTotal),
-        { kind: 'heading', label: 'Grand total', value: money(summary.grandTotal) }
+        { kind: 'heading', label: 'Grand total', value: money(summary.grandTotal) },
     );
 
     const paymentRows = [
@@ -63,9 +59,7 @@ export function buildReceiptRows(
     ].filter(([, value]) => value);
     if (paymentRows.length > 0) {
         rows.push({ kind: 'divider' }, { kind: 'heading', label: 'Payment instructions' });
-        rows.push(
-            ...paymentRows.map(([label, value]): ReceiptRow => ({ kind: 'body', label, value }))
-        );
+        rows.push(...paymentRows.map(([label, value]): ReceiptRow => ({ kind: 'body', label, value })));
     }
 
     return rows;

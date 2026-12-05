@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Schema Markup Generator',
-    description: 'Generate schema markup in JSON-LD format for Organization, Website, Article, and FAQ pages. Runs in your browser.',
+    description:
+        'Generate schema markup in JSON-LD format for Organization, Website, Article, and FAQ pages. Runs in your browser.',
     keywords: [
         'schema markup generator',
         'json ld generator',
@@ -38,12 +39,12 @@ export default function SchemaGeneratorPage() {
                 summary="Schema Markup Generator turns organization, website, article or FAQ details into a schema.org JSON-LD script tag in your browser, warning about missing or invalid fields."
                 questions={[
                     {
-                        question: "Will FAQ schema give me rich results in Google?",
-                        answer: "No. Google stopped showing FAQ rich results on May 7, 2026. FAQPage remains valid schema.org markup, but expect no visual change in Google Search.",
+                        question: 'Will FAQ schema give me rich results in Google?',
+                        answer: 'No. Google stopped showing FAQ rich results on May 7, 2026. FAQPage remains valid schema.org markup, but expect no visual change in Google Search.',
                     },
                     {
-                        question: "What happens to empty or relative URLs?",
-                        answer: "Empty fields are dropped, and URLs not starting with http or https are left out with a warning. No Google validation runs, so test with a validator.",
+                        question: 'What happens to empty or relative URLs?',
+                        answer: 'Empty fields are dropped, and URLs not starting with http or https are left out with a warning. No Google validation runs, so test with a validator.',
                     },
                 ]}
             />

@@ -1,7 +1,13 @@
 'use client';
 
 // ─── KPI Card ──────────────────────────────────────────────
-export function KpiCard({ label, value, sub, icon: Icon, index = 0 }: {
+export function KpiCard({
+    label,
+    value,
+    sub,
+    icon: Icon,
+    index = 0,
+}: {
     label: string;
     value: string;
     sub?: string;
@@ -9,7 +15,7 @@ export function KpiCard({ label, value, sub, icon: Icon, index = 0 }: {
     index?: number;
 }): React.ReactElement {
     return (
-        <div 
+        <div
             className="bg-white border border-gray-100 rounded-xl p-4 flex items-start gap-3 shadow-soft hover:shadow-soft transition-shadow animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both"
             style={{ animationDelay: `${index * 75}ms` }}
         >

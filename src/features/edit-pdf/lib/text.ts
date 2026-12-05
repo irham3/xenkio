@@ -28,7 +28,12 @@ export function measureText(text: string, size: number) {
 }
 
 /** Text drawn into a transparent PNG for characters the built-in PDF font cannot encode. */
-export function renderTextImage({ text, size, color, box }: Pick<TextItem, 'text' | 'size' | 'color'> & { box: PlacedBox }) {
+export function renderTextImage({
+    text,
+    size,
+    color,
+    box,
+}: Pick<TextItem, 'text' | 'size' | 'color'> & { box: PlacedBox }) {
     const scale = 3;
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(box.width * scale);

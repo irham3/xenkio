@@ -1,11 +1,11 @@
-import { CompressionSettings } from './types'
+import { CompressionSettings } from './types';
 
 export const DEFAULT_SETTINGS: CompressionSettings = {
     ratio: 0.5,
     resolution: 'original',
     audioMode: 'compress',
     audioBitrate: 96,
-}
+};
 
 export const QUALITY_PRESETS = [
     {
@@ -32,7 +32,7 @@ export const QUALITY_PRESETS = [
         ratio: 0.15,
         resolution: '480',
     },
-] as const
+] as const;
 
 export const RESOLUTION_OPTIONS = [
     { label: 'Original', value: 'original' },
@@ -42,4 +42,4 @@ export const RESOLUTION_OPTIONS = [
     { label: '360p', value: '360' },
     { label: '240p', value: '240' },
     { label: '144p', value: '144' },
-] as const
+] as const;

@@ -1,71 +1,81 @@
-'use client'
+'use client';
 
-import { useState, useCallback, useEffect } from 'react'
-import { useDropzone } from 'react-dropzone'
-import { UploadSimple, DownloadSimple, FileVideo, Sliders, CheckCircle, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button'
-import { Slider } from '@/components/ui/slider'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Progress } from '@/components/ui/progress'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
-import { useVideoCompressor, isCancelledError } from '../hooks/use-video-compressor'
-import { CompressionSettings, CompressionResult } from '../types'
-import { DEFAULT_SETTINGS, QUALITY_PRESETS, RESOLUTION_OPTIONS } from '../constants'
+import { useState, useCallback, useEffect } from 'react';
+import { useDropzone } from 'react-dropzone';
+import {
+    UploadSimple,
+    DownloadSimple,
+    FileVideo,
+    Sliders,
+    CheckCircle,
+    ArrowsClockwise,
+} from '@phosphor-icons/react/dist/ssr';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+import { useVideoCompressor, isCancelledError } from '../hooks/use-video-compressor';
+import { CompressionSettings, CompressionResult } from '../types';
+import { DEFAULT_SETTINGS, QUALITY_PRESETS, RESOLUTION_OPTIONS } from '../constants';
 
 interface VideoFileState {
-    file: File
-    name: string
-    size: number
+    file: File;
+    name: string;
+    size: number;
 }
 
 function formatSize(bytes: number): string {
-    if (bytes === 0) return '0 B'
-    const k = 1024
-    const sizes = ['B', 'KB', 'MB', 'GB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
 function formatTime(ms: number): string {
-    const seconds = Math.round(ms / 1000)
-    if (seconds < 60) return `${seconds}s`
-    const min = Math.floor(seconds / 60)
-    const sec = seconds % 60
-    return `${min}m ${sec}s`
+    const seconds = Math.round(ms / 1000);
+    if (seconds < 60) return `${seconds}s`;
+    const min = Math.floor(seconds / 60);
+    const sec = seconds % 60;
+    return `${min}m ${sec}s`;
 }
 
 export function VideoCompressor() {
-    const { isCompressing, progress, compressVideo, cancel } = useVideoCompressor()
-    const [file, setFile] = useState<VideoFileState | null>(null)
-    const [result, setResult] = useState<CompressionResult | null>(null)
-    const [settings, setSettings] = useState<CompressionSettings>(DEFAULT_SETTINGS)
-    const [activeQualityPreset, setActiveQualityPreset] = useState<number>(1) // 0=high, 1=balanced, 2=small, 3=tiny
+    const { isCompressing, progress, compressVideo, cancel } = useVideoCompressor();
+    const [file, setFile] = useState<VideoFileState | null>(null);
+    const [result, setResult] = useState<CompressionResult | null>(null);
+    const [settings, setSettings] = useState<CompressionSettings>(DEFAULT_SETTINGS);
+    const [activeQualityPreset, setActiveQualityPreset] = useState<number>(1); // 0=high, 1=balanced, 2=small, 3=tiny
 
     // Release the previous result's blob URL when it is replaced or the tool unmounts
-    useEffect(() => () => {
-        if (result) URL.revokeObjectURL(result.url)
-    }, [result])
+    useEffect(
+        () => () => {
+            if (result) URL.revokeObjectURL(result.url);
+        },
+        [result],
+    );
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
-        const video = acceptedFiles[0]
-        if (!video) return
+        const video = acceptedFiles[0];
+        if (!video) return;
 
-        const validTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska', 'video/avi']
+        const validTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska', 'video/avi'];
         if (!validTypes.includes(video.type) && !video.name.match(/\.(mp4|webm|mov|mkv|avi)$/i)) {
-            toast.error('Unsupported file type. Please upload MP4, WebM, MOV, MKV, or AVI.')
-            return
+            toast.error('Unsupported file type. Please upload MP4, WebM, MOV, MKV, or AVI.');
+            return;
         }
 
         if (video.size > 500 * 1024 * 1024) {
-            toast.error('File too large. Maximum 500MB for browser compression.')
-            return
+            toast.error('File too large. Maximum 500MB for browser compression.');
+            return;
         }
 
-        setFile({ file: video, name: video.name, size: video.size })
-        setResult(null)
-    }, [])
+        setFile({ file: video, name: video.name, size: video.size });
+        setResult(null);
+    }, []);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -74,64 +84,64 @@ export function VideoCompressor() {
         multiple: false,
         disabled: isCompressing,
         onDropRejected: () => toast.error('Please drop a single MP4, WebM, MOV, MKV, or AVI file.'),
-    })
+    });
 
     const handleCompress = async () => {
-        if (!file) return
+        if (!file) return;
         try {
-            const res = await compressVideo(file.file, settings)
-            setResult(res)
-            const pctSaved = Math.round(((file.size - res.size) / file.size) * 100)
+            const res = await compressVideo(file.file, settings);
+            setResult(res);
+            const pctSaved = Math.round(((file.size - res.size) / file.size) * 100);
             if (res.size >= file.size) {
-                toast.warning('The output is not smaller than your original')
+                toast.warning('The output is not smaller than your original');
             } else if (pctSaved > 0) {
-                toast.success(`Compressed: ${pctSaved}% smaller in ${formatTime(res.timeTaken)}`)
+                toast.success(`Compressed: ${pctSaved}% smaller in ${formatTime(res.timeTaken)}`);
             } else {
-                toast.info('Compression complete')
+                toast.info('Compression complete');
             }
         } catch (err) {
             if (isCancelledError(err)) {
-                toast.info('Compression cancelled')
-                return
+                toast.info('Compression cancelled');
+                return;
             }
-            toast.error(err instanceof Error ? err.message : 'Compression failed. Please try again.')
+            toast.error(err instanceof Error ? err.message : 'Compression failed. Please try again.');
         }
-    }
+    };
 
     const handleDownload = () => {
         if (!result || result.size === 0) {
-            toast.error('Download not available, the file may be corrupted.')
-            return
+            toast.error('Download not available, the file may be corrupted.');
+            return;
         }
-        const a = document.createElement('a')
-        a.href = result.url
-        a.download = result.fileName
-        a.click()
-    }
+        const a = document.createElement('a');
+        a.href = result.url;
+        a.download = result.fileName;
+        a.click();
+    };
 
     const handleReset = () => {
-        setFile(null)
-        setResult(null)
-        setSettings(DEFAULT_SETTINGS)
-        setActiveQualityPreset(1)
-    }
+        setFile(null);
+        setResult(null);
+        setSettings(DEFAULT_SETTINGS);
+        setActiveQualityPreset(1);
+    };
 
     const handlePresetClick = (presetIndex: number) => {
-        const preset = QUALITY_PRESETS[presetIndex]
-        setActiveQualityPreset(presetIndex)
-        setSettings(s => ({
+        const preset = QUALITY_PRESETS[presetIndex];
+        setActiveQualityPreset(presetIndex);
+        setSettings((s) => ({
             ...s,
             ratio: preset.ratio,
             resolution: preset.resolution,
-        }))
-    }
+        }));
+    };
 
     // Compute stats
-    const savedPct = result && file ? Math.round(((file.size - result.size) / file.size) * 100) : 0
-    const isNotSmaller = !!result && !!file && result.size >= file.size
+    const savedPct = result && file ? Math.round(((file.size - result.size) / file.size) * 100) : 0;
+    const isNotSmaller = !!result && !!file && result.size >= file.size;
 
     // Estimated target size for display
-    const estimatedSize = file ? file.size * settings.ratio : 0
+    const estimatedSize = file ? file.size * settings.ratio : 0;
 
     return (
         <div className="w-full space-y-6">
@@ -140,20 +150,18 @@ export function VideoCompressor() {
                 <div
                     {...getRootProps()}
                     className={cn(
-                        "dropzone cursor-pointer px-6 py-14 sm:py-20",
-                        isDragActive && 'border-primary bg-primary-50'
+                        'dropzone cursor-pointer px-6 py-14 sm:py-20',
+                        isDragActive && 'border-primary bg-primary-50',
                     )}
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center text-center space-y-4">
-                        <UploadSimple className="w-8 h-8 text-primary"  weight="duotone"/>
+                        <UploadSimple className="w-8 h-8 text-primary" weight="duotone" />
                         <div className="space-y-1">
                             <p className="text-lg font-medium text-ink">
                                 {isDragActive ? 'Drop your video here' : 'Drop a video file or click to browse'}
                             </p>
-                            <p className="text-sm text-gray-600">
-                                MP4, WebM, MOV, MKV or AVI, up to 500 MB
-                            </p>
+                            <p className="text-sm text-gray-600">MP4, WebM, MOV, MKV or AVI, up to 500 MB</p>
                         </div>
                     </div>
                 </div>
@@ -185,7 +193,11 @@ export function VideoCompressor() {
                             </span>
                             <span className="text-xs text-primary-700">
                                 {settings.resolution !== 'original' && `${settings.resolution}p • `}
-                                {settings.audioMode === 'remove' ? 'No audio' : settings.audioMode === 'copy' ? 'Audio copied' : `Audio ${settings.audioBitrate}k`}
+                                {settings.audioMode === 'remove'
+                                    ? 'No audio'
+                                    : settings.audioMode === 'copy'
+                                      ? 'Audio copied'
+                                      : `Audio ${settings.audioBitrate}k`}
                             </span>
                         </div>
 
@@ -194,26 +206,22 @@ export function VideoCompressor() {
                             <div className="panel p-8 space-y-4">
                                 <div className="flex items-center justify-between text-sm">
                                     <div className="flex items-center gap-2">
-                                        <ArrowsClockwise className="w-4 h-4 text-primary-600 animate-spin"  weight="duotone"/>
+                                        <ArrowsClockwise
+                                            className="w-4 h-4 text-primary-600 animate-spin"
+                                            weight="duotone"
+                                        />
                                         <span className="font-medium text-ink">Compressing...</span>
                                     </div>
                                     <span className="text-gray-600">{progress}%</span>
                                 </div>
                                 <Progress value={progress} className="h-2" />
-                                <p className="text-xs text-gray-500 text-center">
-                                    Larger files take longer
-                                </p>
+                                <p className="text-xs text-gray-500 text-center">Larger files take longer</p>
                                 <Button variant="outline" size="sm" onClick={cancel} className="w-full">
                                     Cancel
                                 </Button>
                             </div>
                         ) : (
-                            <Button
-                                onClick={handleCompress}
-                                disabled={isCompressing}
-                                size="lg"
-                                className="w-full"
-                            >
+                            <Button onClick={handleCompress} disabled={isCompressing} size="lg" className="w-full">
                                 Compress to ~{formatSize(estimatedSize)}
                             </Button>
                         )}
@@ -222,7 +230,7 @@ export function VideoCompressor() {
                     {/* Settings Panel */}
                     <div className="col-span-1 panel p-6 space-y-6 h-fit md:sticky md:top-24">
                         <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                            <Sliders className="w-5 h-5 text-primary-600"  weight="duotone"/>
+                            <Sliders className="w-5 h-5 text-primary-600" weight="duotone" />
                             <h2 className="font-semibold text-lg">Settings</h2>
                         </div>
 
@@ -243,7 +251,7 @@ export function VideoCompressor() {
                                             'w-full flex items-center justify-between p-3 rounded-xl border text-left transition',
                                             activeQualityPreset === idx
                                                 ? 'border-primary bg-primary-50'
-                                                : 'border-gray-200 hover:border-primary-600/50 hover:bg-gray-50'
+                                                : 'border-gray-200 hover:border-primary-600/50 hover:bg-gray-50',
                                         )}
                                     >
                                         <div>
@@ -267,7 +275,9 @@ export function VideoCompressor() {
                                 <div className="space-y-2">
                                     <div className="flex justify-between text-sm">
                                         <span className="font-medium text-ink">Compression</span>
-                                        <span className="text-gray-600">{Math.round(settings.ratio * 100)}% of original</span>
+                                        <span className="text-gray-600">
+                                            {Math.round(settings.ratio * 100)}% of original
+                                        </span>
                                     </div>
                                     <Slider
                                         value={[settings.ratio * 100]}
@@ -310,7 +320,9 @@ export function VideoCompressor() {
                                     <span className="text-sm font-medium text-ink">Audio</span>
                                     <Select
                                         value={settings.audioMode}
-                                        onValueChange={(v: 'copy' | 'compress' | 'remove') => setSettings(s => ({ ...s, audioMode: v }))}
+                                        onValueChange={(v: 'copy' | 'compress' | 'remove') =>
+                                            setSettings((s) => ({ ...s, audioMode: v }))
+                                        }
                                     >
                                         <SelectTrigger>
                                             <SelectValue />
@@ -330,7 +342,7 @@ export function VideoCompressor() {
                                             </div>
                                             <Slider
                                                 value={[settings.audioBitrate]}
-                                                onValueChange={([v]) => setSettings(s => ({ ...s, audioBitrate: v }))}
+                                                onValueChange={([v]) => setSettings((s) => ({ ...s, audioBitrate: v }))}
                                                 min={32}
                                                 max={192}
                                                 step={16}
@@ -348,7 +360,7 @@ export function VideoCompressor() {
             {result && (
                 <div className="panel p-8 space-y-6">
                     <div className="flex items-center gap-3">
-                        <CheckCircle className="w-5 h-5 text-success-600"  weight="duotone"/>
+                        <CheckCircle className="w-5 h-5 text-success-600" weight="duotone" />
                         <h2 className="text-xl font-semibold text-ink">Compression complete</h2>
                     </div>
 
@@ -370,14 +382,12 @@ export function VideoCompressor() {
                     </div>
 
                     {result.timeTaken > 0 && (
-                        <p className="text-xs text-gray-500 text-center">
-                            Processed in {formatTime(result.timeTaken)}
-                        </p>
+                        <p className="text-xs text-gray-500 text-center">Processed in {formatTime(result.timeTaken)}</p>
                     )}
 
                     <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-200">
                         <Button onClick={handleDownload} size="lg" className="flex-1 gap-2">
-                            <DownloadSimple className="w-4 h-4"  weight="duotone"/>
+                            <DownloadSimple className="w-4 h-4" weight="duotone" />
                             Download ({formatSize(result.size)})
                         </Button>
                         <Button variant="outline" size="lg" onClick={handleReset}>
@@ -387,5 +397,5 @@ export function VideoCompressor() {
                 </div>
             )}
         </div>
-    )
+    );
 }

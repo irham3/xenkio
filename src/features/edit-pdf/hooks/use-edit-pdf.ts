@@ -73,7 +73,14 @@ export function useEditPdf() {
         (preset: ShapePreset) => {
             if (!pdf) return;
             const { fill, multiply, width, height } = SHAPE_PRESETS[preset];
-            add({ id: uuidv4(), kind: 'shape', pageIndex, fill, multiply, box: centre(pdf.pages[pageIndex], { width, height }) });
+            add({
+                id: uuidv4(),
+                kind: 'shape',
+                pageIndex,
+                fill,
+                multiply,
+                box: centre(pdf.pages[pageIndex], { width, height }),
+            });
         },
         [pdf, pageIndex, add, centre],
     );

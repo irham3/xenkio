@@ -1,4 +1,3 @@
-
 export interface WordFile {
     file: File;
     name: string;

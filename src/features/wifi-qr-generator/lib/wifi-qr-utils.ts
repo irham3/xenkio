@@ -1,4 +1,3 @@
-
 import { WifiConfig } from '../types';
 
 /**

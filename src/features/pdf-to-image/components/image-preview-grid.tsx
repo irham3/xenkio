@@ -52,7 +52,7 @@ export function ImagePreviewGrid({ images }: ImagePreviewGridProps) {
                                 title="View full size"
                                 aria-label={`View page ${image.pageNumber} full size`}
                             >
-                                <MagnifyingGlassPlus className="w-4 h-4"  weight="duotone"/>
+                                <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
                             </Button>
                             <Button
                                 size="icon"
@@ -61,7 +61,7 @@ export function ImagePreviewGrid({ images }: ImagePreviewGridProps) {
                                 title="Download image"
                                 aria-label={`Download page ${image.pageNumber}`}
                             >
-                                <DownloadSimple className="w-4 h-4"  weight="duotone"/>
+                                <DownloadSimple className="w-4 h-4" weight="duotone" />
                             </Button>
                         </div>
                     </motion.div>

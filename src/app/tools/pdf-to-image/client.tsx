@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { FileText, X, DownloadSimple, ArrowsClockwise, Image as ImageIcon, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import {
+    FileText,
+    X,
+    DownloadSimple,
+    ArrowsClockwise,
+    Image as ImageIcon,
+    SpinnerGap,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { saveAs } from 'file-saver';
 import { PdfDropper } from '@/features/pdf-to-image/components/pdf-dropper';
@@ -18,14 +25,14 @@ export default function PdfToImageClient() {
         scale: 1.5, // High quality default
         format: 'jpg',
         quality: 0.92,
-        pageRange: ''
+        pageRange: '',
     });
 
     const { convert, result, status, progress, reset, error } = usePdfToImage();
 
     const handleFileSelect = (selectedFile: File) => {
         setFile(selectedFile);
-        setOptions(current => ({ ...current, pageRange: '' }));
+        setOptions((current) => ({ ...current, pageRange: '' }));
         reset();
     };
 
@@ -71,7 +78,7 @@ export default function PdfToImageClient() {
                             {/* File Info Card */}
                             <div className="panel flex items-center justify-between gap-4 p-4">
                                 <div className="flex items-center gap-4 min-w-0">
-                                    <FileText className="size-8 shrink-0 text-primary" weight="duotone"/>
+                                    <FileText className="size-8 shrink-0 text-primary" weight="duotone" />
                                     <div className="min-w-0">
                                         <h2 className="font-semibold text-ink truncate pr-2" title={file.name}>
                                             {file.name}
@@ -90,7 +97,7 @@ export default function PdfToImageClient() {
                                     className="text-gray-500 hover:text-error-600 hover:bg-error-50 shrink-0"
                                     aria-label={status === 'processing' ? 'Cancel and remove file' : 'Remove file'}
                                 >
-                                    <X className="w-4 h-4"  weight="duotone"/>
+                                    <X className="w-4 h-4" weight="duotone" />
                                 </Button>
                             </div>
 
@@ -140,17 +147,20 @@ export default function PdfToImageClient() {
                                         >
                                             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-success-50 p-4 rounded-xl border border-success-100">
                                                 <div className="flex items-center gap-3 text-success-700">
-                                                    <ArrowsClockwise className="size-5 shrink-0 text-success-700" weight="duotone"/>
+                                                    <ArrowsClockwise
+                                                        className="size-5 shrink-0 text-success-700"
+                                                        weight="duotone"
+                                                    />
                                                     <div>
                                                         <h3 className="text-sm font-semibold">Conversion complete</h3>
-                                                        <p className="text-xs">{result.images.length} {result.images.length === 1 ? 'image' : 'images'} ready</p>
+                                                        <p className="text-xs">
+                                                            {result.images.length}{' '}
+                                                            {result.images.length === 1 ? 'image' : 'images'} ready
+                                                        </p>
                                                     </div>
                                                 </div>
-                                                <Button
-                                                    onClick={handleDownloadZip}
-                                                    className="w-full sm:w-auto"
-                                                >
-                                                    <DownloadSimple className="w-3.5 h-3.5 mr-2"  weight="duotone"/>
+                                                <Button onClick={handleDownloadZip} className="w-full sm:w-auto">
+                                                    <DownloadSimple className="w-3.5 h-3.5 mr-2" weight="duotone" />
                                                     Download ZIP
                                                 </Button>
                                             </div>

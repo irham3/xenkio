@@ -24,9 +24,7 @@ const canvasToJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
 export async function generateCarouselDownloads(config: CarouselConfig): Promise<void> {
     const { width, height } = INSTAGRAM_SIZES[config.size];
     const sortedImages = [...config.images].sort((a, b) => a.order - b.order);
-    const loaded = await Promise.all(
-        sortedImages.map(async (data) => ({ data, img: await loadImage(data.url) })),
-    );
+    const loaded = await Promise.all(sortedImages.map(async (data) => ({ data, img: await loadImage(data.url) })));
 
     const JSZip = (await import('jszip')).default;
     const zip = new JSZip();
@@ -89,7 +87,10 @@ function placeInGrid(images: CarouselImage[], config: CarouselConfig): CarouselI
 }
 
 /** Panorama: the bottom image fills the height and spans as many slides as its aspect ratio needs. */
-function placePanorama(images: CarouselImage[], config: CarouselConfig): { images: CarouselImage[]; slideCount: number } {
+function placePanorama(
+    images: CarouselImage[],
+    config: CarouselConfig,
+): { images: CarouselImage[]; slideCount: number } {
     const base = [...images].sort((a, b) => a.order - b.order)[0];
     if (!base) return { images, slideCount: Math.max(2, config.slideCount) };
 

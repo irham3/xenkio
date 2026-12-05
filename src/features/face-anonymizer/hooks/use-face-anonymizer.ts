@@ -35,9 +35,12 @@ export function useFaceAnonymizer() {
     const imageElRef = useRef<HTMLImageElement | null>(null);
     const imageUrlRef = useRef<string | null>(null);
 
-    useEffect(() => () => {
-        if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
-    }, []);
+    useEffect(
+        () => () => {
+            if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
+        },
+        [],
+    );
 
     // Fetch the detector when the page opens, so it is cached for offline use before any upload.
     useEffect(() => {
@@ -104,15 +107,7 @@ export function useFaceAnonymizer() {
                 height: f.bottomRight[1] - f.topLeft[1],
             }));
 
-        applyAnonymization(
-            ctx,
-            imgEl,
-            activeFaces,
-            mode,
-            intensity,
-            imageDimensions.width,
-            imageDimensions.height,
-        );
+        applyAnonymization(ctx, imgEl, activeFaces, mode, intensity, imageDimensions.width, imageDimensions.height);
     }, [faces, mode, applyTo, intensity, imageDimensions]);
 
     const handleImageUpload = useCallback(
@@ -137,11 +132,7 @@ export function useFaceAnonymizer() {
             imageElRef.current = img;
 
             // Scale to fit within display constraints
-            const ratio = Math.min(
-                MAX_DISPLAY_WIDTH / img.naturalWidth,
-                MAX_DISPLAY_HEIGHT / img.naturalHeight,
-                1,
-            );
+            const ratio = Math.min(MAX_DISPLAY_WIDTH / img.naturalWidth, MAX_DISPLAY_HEIGHT / img.naturalHeight, 1);
             setImageDimensions({
                 width: Math.round(img.naturalWidth * ratio),
                 height: Math.round(img.naturalHeight * ratio),
@@ -157,13 +148,10 @@ export function useFaceAnonymizer() {
         setFaces((prev) => prev.map((f) => (f.id === id ? { ...f, selected: !f.selected } : f)));
     }, []);
 
-    const handleModeChange = useCallback(
-        (newMode: AnonymizationMode) => {
-            setMode(newMode);
-            setIntensity(newMode === 'blur' ? DEFAULT_BLUR_INTENSITY : DEFAULT_PIXELATE_INTENSITY);
-        },
-        [],
-    );
+    const handleModeChange = useCallback((newMode: AnonymizationMode) => {
+        setMode(newMode);
+        setIntensity(newMode === 'blur' ? DEFAULT_BLUR_INTENSITY : DEFAULT_PIXELATE_INTENSITY);
+    }, []);
 
     const handleDownload = useCallback(async () => {
         const imgEl = imageElRef.current;
@@ -210,7 +198,13 @@ export function useFaceAnonymizer() {
     const addManualFace = useCallback((x: number, y: number, width: number, height: number) => {
         setFaces((prev) => [
             ...prev,
-            { id: crypto.randomUUID(), topLeft: [x, y], bottomRight: [x + width, y + height], probability: 1, selected: true },
+            {
+                id: crypto.randomUUID(),
+                topLeft: [x, y],
+                bottomRight: [x + width, y + height],
+                probability: 1,
+                selected: true,
+            },
         ]);
     }, []);
 

@@ -95,7 +95,9 @@ export function RunningTextDisplay({ config, playback }: RunningTextDisplayProps
                 backgroundColor: isSplit
                     ? undefined
                     : flashesBackground
-                      ? alternate ? config.strobeColor2 : config.strobeColor1
+                      ? alternate
+                          ? config.strobeColor2
+                          : config.strobeColor1
                       : config.backgroundColor,
             }}
         >
@@ -116,16 +118,20 @@ export function RunningTextDisplay({ config, playback }: RunningTextDisplayProps
 
             <div
                 ref={textRef}
-                className={cn('relative z-10', isStatic ? 'w-full px-4' : 'shrink-0 flex items-center pl-16 will-change-transform')}
+                className={cn(
+                    'relative z-10',
+                    isStatic ? 'w-full px-4' : 'shrink-0 flex items-center pl-16 will-change-transform',
+                )}
                 style={{
                     fontSize: `${config.fontSize}px`,
                     fontWeight: config.fontWeight,
                     fontFamily: FONT_FAMILIES[config.fontFamily],
                     color: config.textColor,
                     textAlign: config.textAlign,
-                    animation: blinks && config.blinkMode !== 'off'
-                        ? `running-text-blink ${BLINK_SECONDS[config.blinkMode]}s step-end infinite`
-                        : undefined,
+                    animation:
+                        blinks && config.blinkMode !== 'off'
+                            ? `running-text-blink ${BLINK_SECONDS[config.blinkMode]}s step-end infinite`
+                            : undefined,
                 }}
             >
                 {isStatic ? (
@@ -161,7 +167,11 @@ export function RunningTextDisplay({ config, playback }: RunningTextDisplayProps
                     title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
                     aria-label={isPlaying ? 'Pause' : 'Play'}
                 >
-                    {isPlaying ? <Pause className="w-5 h-5" weight="duotone" /> : <Play className="w-5 h-5" weight="duotone" />}
+                    {isPlaying ? (
+                        <Pause className="w-5 h-5" weight="duotone" />
+                    ) : (
+                        <Play className="w-5 h-5" weight="duotone" />
+                    )}
                 </button>
                 <button
                     type="button"
@@ -170,7 +180,11 @@ export function RunningTextDisplay({ config, playback }: RunningTextDisplayProps
                     title={isFullscreen ? 'Exit fullscreen (F)' : 'Enter fullscreen (F)'}
                     aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                 >
-                    {isFullscreen ? <ArrowsIn className="w-5 h-5" weight="duotone" /> : <ArrowsOut className="w-5 h-5" weight="duotone" />}
+                    {isFullscreen ? (
+                        <ArrowsIn className="w-5 h-5" weight="duotone" />
+                    ) : (
+                        <ArrowsOut className="w-5 h-5" weight="duotone" />
+                    )}
                 </button>
             </div>
         </div>

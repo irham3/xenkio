@@ -38,34 +38,37 @@ export function useStampPdf() {
         close();
     }, [clear, close]);
 
-    const addStamp = useCallback((template: StampTemplate) => {
-        if (!pdf) return;
-        const page = pdf.pages[pageIndex];
-        const config = template.defaultConfig;
-        const offset = stamps.filter((s) => s.pageIndex === pageIndex).length * 12;
-        const id = uuidv4();
-        const size = {
-            width: (config.width ?? 220) / STAMP_UNITS_PER_POINT,
-            height: (config.height ?? 100) / STAMP_UNITS_PER_POINT,
-        };
-        const stamp: PDFStamp = {
-            color: '#4b5563',
-            borderColor: '#d1d5db',
-            backgroundColor: '#f9fafb',
-            fontSize: 13,
-            ...config,
-            date: today(),
-            checklist: config.checklist?.map((item) => ({ ...item, id: uuidv4() })),
-            opacity: 1,
-            id,
-            type: template.type,
-            pageIndex,
-            ...boxAt(page, size, page.width / 2 + offset, page.height / 2 + offset),
-        };
-        setStamps((all) => [...all, stamp]);
-        setSelectedId(id);
-        setEditingId(id);
-    }, [pdf, pageIndex, stamps]);
+    const addStamp = useCallback(
+        (template: StampTemplate) => {
+            if (!pdf) return;
+            const page = pdf.pages[pageIndex];
+            const config = template.defaultConfig;
+            const offset = stamps.filter((s) => s.pageIndex === pageIndex).length * 12;
+            const id = uuidv4();
+            const size = {
+                width: (config.width ?? 220) / STAMP_UNITS_PER_POINT,
+                height: (config.height ?? 100) / STAMP_UNITS_PER_POINT,
+            };
+            const stamp: PDFStamp = {
+                color: '#4b5563',
+                borderColor: '#d1d5db',
+                backgroundColor: '#f9fafb',
+                fontSize: 13,
+                ...config,
+                date: today(),
+                checklist: config.checklist?.map((item) => ({ ...item, id: uuidv4() })),
+                opacity: 1,
+                id,
+                type: template.type,
+                pageIndex,
+                ...boxAt(page, size, page.width / 2 + offset, page.height / 2 + offset),
+            };
+            setStamps((all) => [...all, stamp]);
+            setSelectedId(id);
+            setEditingId(id);
+        },
+        [pdf, pageIndex, stamps],
+    );
 
     const updateStamp = useCallback((id: string, updates: Partial<PDFStamp>) => {
         setStamps((all) => all.map((s) => (s.id === id ? { ...s, ...updates } : s)));
@@ -78,27 +81,39 @@ export function useStampPdf() {
     }, []);
 
     /** Puts the stamp at the same relative position on every page, replacing earlier copies. */
-    const copyToAllPages = useCallback((id: string) => {
-        const source = stamps.find((s) => s.id === id);
-        if (!pdf || !source) return;
-        const from = pdf.pages[source.pageIndex];
-        const groupId = source.groupId ?? source.id;
-        const copies = pdf.pages.flatMap((page, index) => {
-            if (index === source.pageIndex) return [];
-            const box = boxAt(
-                page,
-                source,
-                ((source.x + source.width / 2) / from.width) * page.width,
-                ((source.y + source.height / 2) / from.height) * page.height,
+    const copyToAllPages = useCallback(
+        (id: string) => {
+            const source = stamps.find((s) => s.id === id);
+            if (!pdf || !source) return;
+            const from = pdf.pages[source.pageIndex];
+            const groupId = source.groupId ?? source.id;
+            const copies = pdf.pages.flatMap((page, index) => {
+                if (index === source.pageIndex) return [];
+                const box = boxAt(
+                    page,
+                    source,
+                    ((source.x + source.width / 2) / from.width) * page.width,
+                    ((source.y + source.height / 2) / from.height) * page.height,
+                );
+                return [
+                    {
+                        ...source,
+                        ...keepOnPage(page, { ...box, rotation: source.rotation }),
+                        id: uuidv4(),
+                        pageIndex: index,
+                        groupId,
+                    },
+                ];
+            });
+            setStamps((all) =>
+                [...all.filter((s) => s.id === id || s.groupId !== groupId), ...copies].map((s) =>
+                    s.id === id ? { ...s, groupId } : s,
+                ),
             );
-            return [{ ...source, ...keepOnPage(page, { ...box, rotation: source.rotation }), id: uuidv4(), pageIndex: index, groupId }];
-        });
-        setStamps((all) => [
-            ...all.filter((s) => s.id === id || s.groupId !== groupId),
-            ...copies,
-        ].map((s) => (s.id === id ? { ...s, groupId } : s)));
-        toast.success(`Copied to ${copies.length} other ${copies.length === 1 ? 'page' : 'pages'}`);
-    }, [pdf, stamps]);
+            toast.success(`Copied to ${copies.length} other ${copies.length === 1 ? 'page' : 'pages'}`);
+        },
+        [pdf, stamps],
+    );
 
     const changePage = useCallback((index: number) => {
         setPageIndex(index);

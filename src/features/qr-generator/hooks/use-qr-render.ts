@@ -35,8 +35,12 @@ export function useScannability(
             const svg = svgRef.current;
             if (!enabled || !svg) return;
             isSvgScannable(svg, quietZoneColor)
-                .then((ok) => { if (!cancelled) setStatus(ok ? 'ok' : 'fail'); })
-                .catch(() => { if (!cancelled) setStatus('fail'); });
+                .then((ok) => {
+                    if (!cancelled) setStatus(ok ? 'ok' : 'fail');
+                })
+                .catch(() => {
+                    if (!cancelled) setStatus('fail');
+                });
         }, 400);
 
         return () => {

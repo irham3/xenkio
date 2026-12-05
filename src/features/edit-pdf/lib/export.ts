@@ -1,4 +1,13 @@
-import { PDFDocument, StandardFonts, BlendMode, degrees, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import {
+    PDFDocument,
+    StandardFonts,
+    BlendMode,
+    degrees,
+    rgb,
+    type PDFFont,
+    type PDFImage,
+    type PDFPage,
+} from 'pdf-lib';
 import { boxToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
 import type { EditItem, TextItem } from '../types';
 import { BASELINE, LINE_HEIGHT, renderTextImage } from './text';

@@ -50,7 +50,7 @@ export function useWhisper(language: string, model: WhisperModelId | null, onRes
     }, [onResult]);
 
     const stopStream = useCallback(() => {
-        streamRef.current?.getTracks().forEach(track => track.stop());
+        streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
     }, []);
 
@@ -67,7 +67,10 @@ export function useWhisper(language: string, model: WhisperModelId | null, onRes
                     files.set(message.file, { loaded: message.loaded, total: message.total });
                     let loaded = 0;
                     let total = 0;
-                    files.forEach(file => { loaded += file.loaded; total += file.total; });
+                    files.forEach((file) => {
+                        loaded += file.loaded;
+                        total += file.total;
+                    });
                     setProgress(total > 0 ? Math.round((loaded / total) * 100) : 0);
                     break;
                 }
@@ -77,7 +80,7 @@ export function useWhisper(language: string, model: WhisperModelId | null, onRes
                 case 'ready':
                     setDevice(message.device);
                     setIsPreloading(false);
-                    setPhase(current => (current === 'loading-model' ? 'transcribing' : current));
+                    setPhase((current) => (current === 'loading-model' ? 'transcribing' : current));
                     break;
                 case 'result':
                     setPhase('idle');
@@ -114,24 +117,28 @@ export function useWhisper(language: string, model: WhisperModelId | null, onRes
         };
     }, [model, stopStream]);
 
-    const transcribe = useCallback(async (blob: Blob) => {
-        if (!model) return;
-        setPhase('decoding');
-        setTranscribeProgress(0);
-        let audio: Float32Array;
-        try {
-            audio = await decodeToMono16k(blob);
-        } catch {
-            setPhase('idle');
-            toast.error('Could not read audio from this file', {
-                description: 'It may have no audio track, use a format this browser cannot play, or be too large to open in one tab.',
-            });
-            return;
-        }
-        setPhase(device ? 'transcribing' : 'loading-model');
-        const request: WhisperRequest = { type: 'transcribe', model, audio, language: language.split('-')[0] };
-        void workerRef.current?.then(worker => worker.postMessage(request, [audio.buffer]));
-    }, [device, language, model]);
+    const transcribe = useCallback(
+        async (blob: Blob) => {
+            if (!model) return;
+            setPhase('decoding');
+            setTranscribeProgress(0);
+            let audio: Float32Array;
+            try {
+                audio = await decodeToMono16k(blob);
+            } catch {
+                setPhase('idle');
+                toast.error('Could not read audio from this file', {
+                    description:
+                        'It may have no audio track, use a format this browser cannot play, or be too large to open in one tab.',
+                });
+                return;
+            }
+            setPhase(device ? 'transcribing' : 'loading-model');
+            const request: WhisperRequest = { type: 'transcribe', model, audio, language: language.split('-')[0] };
+            void workerRef.current?.then((worker) => worker.postMessage(request, [audio.buffer]));
+        },
+        [device, language, model],
+    );
 
     const startRecording = useCallback(async () => {
         try {
@@ -139,7 +146,7 @@ export function useWhisper(language: string, model: WhisperModelId | null, onRes
             streamRef.current = stream;
             const recorder = new MediaRecorder(stream);
             const parts: Blob[] = [];
-            recorder.ondataavailable = event => parts.push(event.data);
+            recorder.ondataavailable = (event) => parts.push(event.data);
             recorder.onstop = () => {
                 stopStream();
                 recorderRef.current = null;
@@ -151,9 +158,11 @@ export function useWhisper(language: string, model: WhisperModelId | null, onRes
         } catch (error) {
             stopStream();
             const denied = error instanceof DOMException && error.name === 'NotAllowedError';
-            toast.error(denied
-                ? 'Microphone access is blocked. Allow it in the address bar, then try again.'
-                : 'Could not start the microphone');
+            toast.error(
+                denied
+                    ? 'Microphone access is blocked. Allow it in the address bar, then try again.'
+                    : 'Could not start the microphone',
+            );
         }
     }, [stopStream, transcribe]);
 

@@ -41,41 +41,49 @@ export function useSignPdf() {
     }, []);
 
     /** Replaces the signature being edited, or places a new one in the middle of the current page. */
-    const applySignature = useCallback((image: SignatureImage, type: SignMode) => {
-        if (!pdf) return;
-        const aspect = image.imageWidth / image.imageHeight;
-        const edited = signatures.find((s) => s.id === editingId);
+    const applySignature = useCallback(
+        (image: SignatureImage, type: SignMode) => {
+            if (!pdf) return;
+            const aspect = image.imageWidth / image.imageHeight;
+            const edited = signatures.find((s) => s.id === editingId);
 
-        if (edited) {
-            // Same area and centre as before, with the new image's proportions.
-            const width = Math.sqrt(edited.width * edited.height * aspect);
-            const box = boxAt(
-                pdf.pages[edited.pageIndex],
-                { width, height: width / aspect },
-                edited.x + edited.width / 2,
-                edited.y + edited.height / 2,
-            );
-            updateSignature(edited.id, { ...image, ...box, type });
-            setEditingId(null);
-            return;
-        }
+            if (edited) {
+                // Same area and centre as before, with the new image's proportions.
+                const width = Math.sqrt(edited.width * edited.height * aspect);
+                const box = boxAt(
+                    pdf.pages[edited.pageIndex],
+                    { width, height: width / aspect },
+                    edited.x + edited.width / 2,
+                    edited.y + edited.height / 2,
+                );
+                updateSignature(edited.id, { ...image, ...box, type });
+                setEditingId(null);
+                return;
+            }
 
-        const page = pdf.pages[pageIndex];
-        const scale = Math.min(DEFAULT_SIGNATURE_BOUNDS.width / aspect, DEFAULT_SIGNATURE_BOUNDS.height);
-        const offset = signatures.filter((s) => s.pageIndex === pageIndex).length * 16;
-        const id = uuidv4();
-        setSignatures((all) => [
-            ...all,
-            {
-                id,
-                type,
-                pageIndex,
-                ...image,
-                ...boxAt(page, { width: scale * aspect, height: scale }, page.width / 2 + offset, page.height / 2 + offset),
-            },
-        ]);
-        setSelectedId(id);
-    }, [pdf, signatures, editingId, pageIndex, updateSignature]);
+            const page = pdf.pages[pageIndex];
+            const scale = Math.min(DEFAULT_SIGNATURE_BOUNDS.width / aspect, DEFAULT_SIGNATURE_BOUNDS.height);
+            const offset = signatures.filter((s) => s.pageIndex === pageIndex).length * 16;
+            const id = uuidv4();
+            setSignatures((all) => [
+                ...all,
+                {
+                    id,
+                    type,
+                    pageIndex,
+                    ...image,
+                    ...boxAt(
+                        page,
+                        { width: scale * aspect, height: scale },
+                        page.width / 2 + offset,
+                        page.height / 2 + offset,
+                    ),
+                },
+            ]);
+            setSelectedId(id);
+        },
+        [pdf, signatures, editingId, pageIndex, updateSignature],
+    );
 
     const download = useCallback(async () => {
         if (!pdf) return;

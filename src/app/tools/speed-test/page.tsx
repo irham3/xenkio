@@ -55,7 +55,10 @@ export default function SpeedTestPage() {
                                     </div>
                                 ))}
                             </dl>
-                            <p>Wi-Fi interference, other network activity, time of day and server distance change the results.</p>
+                            <p>
+                                Wi-Fi interference, other network activity, time of day and server distance change the
+                                results.
+                            </p>
                         </div>
 
                         <div className="space-y-3">

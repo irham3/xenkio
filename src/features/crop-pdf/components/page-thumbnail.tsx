@@ -44,9 +44,7 @@ export function PageThumbnail({ pageNumber, isActive, hasCrop, onClick, pdfDocum
             aria-current={isActive ? 'page' : undefined}
             className={cn(
                 'relative shrink-0 w-16 h-20 rounded-xl overflow-hidden border-2 transition-colors duration-200',
-                isActive
-                    ? 'border-primary ring-2 ring-primary-200'
-                    : 'border-gray-200 hover:border-primary-300'
+                isActive ? 'border-primary ring-2 ring-primary-200' : 'border-gray-200 hover:border-primary-300',
             )}
         >
             {isVisible && <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} scale={0.3} />}
@@ -55,7 +53,7 @@ export function PageThumbnail({ pageNumber, isActive, hasCrop, onClick, pdfDocum
             </div>
             {hasCrop && (
                 <div className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-primary rounded-full flex items-center justify-center">
-                    <Check className="w-2 h-2 text-white"  weight="duotone"/>
+                    <Check className="w-2 h-2 text-white" weight="duotone" />
                 </div>
             )}
         </button>

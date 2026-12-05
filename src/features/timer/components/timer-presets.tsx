@@ -26,10 +26,10 @@ export function TimerPresets({ onSelect, currentDuration }: TimerPresetsProps) {
                     onClick={() => onSelect(preset.seconds)}
                     aria-pressed={currentDuration === preset.seconds}
                     className={cn(
-                        "min-h-11 min-w-11 px-4 py-2 rounded-full text-sm font-medium transition border",
+                        'min-h-11 min-w-11 px-4 py-2 rounded-full text-sm font-medium transition border',
                         currentDuration === preset.seconds
-                            ? "bg-primary-50 border-primary-200 text-primary-700 font-semibold"
-                            : "bg-white border-gray-200 text-gray-600 hover:border-primary-200 hover:text-primary-600"
+                            ? 'bg-primary-50 border-primary-200 text-primary-700 font-semibold'
+                            : 'bg-white border-gray-200 text-gray-600 hover:border-primary-200 hover:text-primary-600',
                     )}
                 >
                     {preset.label}

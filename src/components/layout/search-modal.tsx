@@ -17,17 +17,13 @@ interface SearchModalProps {
 }
 
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
-    return (
-        <AnimatePresence>
-            {isOpen && <SearchModalContent onClose={onClose} />}
-        </AnimatePresence>
-    );
+    return <AnimatePresence>{isOpen && <SearchModalContent onClose={onClose} />}</AnimatePresence>;
 }
 
 function SearchModalContent({ onClose }: { onClose: () => void }) {
     const [query, setQuery] = useState('');
     const [selectedIndex, setSelectedIndex] = useState(0);
-    const [fuse, setFuse] = useState<Fuse<typeof TOOLS[0]> | null>(null);
+    const [fuse, setFuse] = useState<Fuse<(typeof TOOLS)[0]> | null>(null);
     const push = useGuardedPush();
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -36,11 +32,13 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
         // Load Fuse.js
         import('fuse.js').then((mod) => {
             const FuseConstructor = mod.default;
-            setFuse(new FuseConstructor(TOOLS, {
-                keys: ['title', 'description', 'categoryId'],
-                threshold: 0.4,
-                includeScore: true,
-            }));
+            setFuse(
+                new FuseConstructor(TOOLS, {
+                    keys: ['title', 'description', 'categoryId'],
+                    threshold: 0.4,
+                    includeScore: true,
+                }),
+            );
         });
 
         // Calculate scrollbar width
@@ -66,15 +64,16 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
 
     // Derived results
     const results = useMemo(() => {
-        if (!query.trim()) return TOOLS.filter(tool => ['1', '8', '16', '19', '36'].includes(tool.id)) // Default to first few or popular tools
+        if (!query.trim()) return TOOLS.filter((tool) => ['1', '8', '16', '19', '36'].includes(tool.id)); // Default to first few or popular tools
         if (!fuse) {
             // Simple fallback filter
-            return TOOLS.filter(t =>
-                t.title.toLowerCase().includes(query.toLowerCase())
-            ).slice(0, 5);
+            return TOOLS.filter((t) => t.title.toLowerCase().includes(query.toLowerCase())).slice(0, 5);
         }
         if (fuse) {
-            return fuse.search(query).map(r => r.item).slice(0, 5);
+            return fuse
+                .search(query)
+                .map((r) => r.item)
+                .slice(0, 5);
         }
         return [];
     }, [query, fuse]);
@@ -88,11 +87,14 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
         return () => clearTimeout(timer);
     }, [query, results.length]);
 
-    const handleSelect = useCallback((tool: typeof TOOLS[0]) => {
-        if (tool.isComingSoon) return;
-        push(tool.href);
-        onClose();
-    }, [push, onClose]);
+    const handleSelect = useCallback(
+        (tool: (typeof TOOLS)[0]) => {
+            if (tool.isComingSoon) return;
+            push(tool.href);
+            onClose();
+        },
+        [push, onClose],
+    );
 
     // Keyboard navigation
     useEffect(() => {
@@ -101,10 +103,10 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                 onClose();
             } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                setSelectedIndex(prev => (prev + 1) % Math.min(results.length, 5));
+                setSelectedIndex((prev) => (prev + 1) % Math.min(results.length, 5));
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setSelectedIndex(prev => (prev - 1 + Math.min(results.length, 5)) % Math.min(results.length, 5));
+                setSelectedIndex((prev) => (prev - 1 + Math.min(results.length, 5)) % Math.min(results.length, 5));
             } else if (e.key === 'Enter') {
                 e.preventDefault();
                 if (results.length > 0) {
@@ -139,8 +141,10 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                 <div className="bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col">
                     {/* Search Header */}
                     <div className="flex items-center px-4 py-4 border-b border-gray-100">
-                        <MagnifyingGlass className="w-5 h-5 text-gray-500 mr-3"  weight="duotone"/>
-                        <label htmlFor="modal-search" className="sr-only">Search tools</label>
+                        <MagnifyingGlass className="w-5 h-5 text-gray-500 mr-3" weight="duotone" />
+                        <label htmlFor="modal-search" className="sr-only">
+                            Search tools
+                        </label>
                         <input
                             id="modal-search"
                             ref={inputRef}
@@ -159,7 +163,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                             aria-label="Close search"
                             className="p-1 hover:bg-gray-100 rounded-md transition-colors"
                         >
-                            <X className="w-5 h-5 text-gray-600"  weight="duotone"/>
+                            <X className="w-5 h-5 text-gray-600" weight="duotone" />
                         </button>
                     </div>
 
@@ -168,9 +172,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                         {results.length > 0 ? (
                             <div className="space-y-1">
                                 {query.trim() === '' && (
-                                    <div className="px-3 py-2 text-sm font-semibold text-gray-600">
-                                        Popular tools
-                                    </div>
+                                    <div className="px-3 py-2 text-sm font-semibold text-gray-600">Popular tools</div>
                                 )}
                                 {results.map((tool, index) => (
                                     <motion.button
@@ -182,23 +184,29 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                         onMouseEnter={() => setSelectedIndex(index)}
                                         aria-disabled={tool.isComingSoon}
                                         className={cn(
-                                            "w-full flex items-center gap-4 px-4 py-3 rounded-lg text-left transition-colors",
-                                            tool.isComingSoon ? "opacity-60 cursor-not-allowed" : "cursor-pointer",
-                                            selectedIndex === index && !tool.isComingSoon ? "bg-primary-50" : !tool.isComingSoon && "hover:bg-gray-50"
+                                            'w-full flex items-center gap-4 px-4 py-3 rounded-lg text-left transition-colors',
+                                            tool.isComingSoon ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer',
+                                            selectedIndex === index && !tool.isComingSoon
+                                                ? 'bg-primary-50'
+                                                : !tool.isComingSoon && 'hover:bg-gray-50',
                                         )}
                                     >
                                         <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={36} />
                                         <div className="flex-1 min-w-0">
-                                            <div className={cn(
-                                                "font-medium truncate",
-                                                selectedIndex === index ? "text-primary-900" : "text-gray-900"
-                                            )}>
+                                            <div
+                                                className={cn(
+                                                    'font-medium truncate',
+                                                    selectedIndex === index ? 'text-primary-900' : 'text-gray-900',
+                                                )}
+                                            >
                                                 {tool.title}
                                             </div>
-                                            <div className={cn(
-                                                "text-sm truncate",
-                                                selectedIndex === index ? "text-primary-600/90" : "text-gray-600"
-                                            )}>
+                                            <div
+                                                className={cn(
+                                                    'text-sm truncate',
+                                                    selectedIndex === index ? 'text-primary-600/90' : 'text-gray-600',
+                                                )}
+                                            >
                                                 {tool.description}
                                             </div>
                                         </div>
@@ -206,8 +214,10 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                             <span className="px-1.5 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded border border-gray-200">
                                                 Soon
                                             </span>
-                                        ) : selectedIndex === index && (
-                                            <ArrowRight className="w-4 h-4 text-primary-500"  weight="duotone"/>
+                                        ) : (
+                                            selectedIndex === index && (
+                                                <ArrowRight className="w-4 h-4 text-primary-500" weight="duotone" />
+                                            )
                                         )}
                                     </motion.button>
                                 ))}
@@ -224,16 +234,22 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                     <div className="px-4 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-600">
                         <div className="flex gap-4">
                             <span className="flex items-center gap-1">
-                                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">↑↓</kbd>
+                                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">
+                                    ↑↓
+                                </kbd>
                                 to navigate
                             </span>
                             <span className="flex items-center gap-1">
-                                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">↵</kbd>
+                                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">
+                                    ↵
+                                </kbd>
                                 to select
                             </span>
                         </div>
                         <span className="flex items-center gap-1">
-                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">esc</kbd>
+                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">
+                                esc
+                            </kbd>
                             to close
                         </span>
                     </div>

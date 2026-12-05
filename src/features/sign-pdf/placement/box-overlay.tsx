@@ -123,7 +123,9 @@ export function BoxOverlay({
             aria-label={`${label}. Arrow keys move, plus and minus resize, Delete removes.`}
             className={cn(
                 'absolute cursor-grab touch-none select-none outline-none active:cursor-grabbing',
-                selected ? 'z-50 ring-2 ring-primary' : 'z-10 hover:ring-1 hover:ring-gray-400 focus-visible:ring-2 focus-visible:ring-primary',
+                selected
+                    ? 'z-50 ring-2 ring-primary'
+                    : 'z-10 hover:ring-1 hover:ring-gray-400 focus-visible:ring-2 focus-visible:ring-primary',
             )}
             style={{
                 left: `${(box.x / page.width) * 100}%`,

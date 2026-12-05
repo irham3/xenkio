@@ -38,9 +38,7 @@ async function recognisePage(page: PDFPageProxy, worker: Worker): Promise<OCRLin
     try {
         await page.render({ canvas, viewport }).promise;
         const { data } = await worker.recognize(canvas, {}, { blocks: true });
-        const lines = (data.blocks ?? []).flatMap((block) =>
-            block.paragraphs.flatMap((paragraph) => paragraph.lines)
-        );
+        const lines = (data.blocks ?? []).flatMap((block) => block.paragraphs.flatMap((paragraph) => paragraph.lines));
         // Whole lines keep Tesseract's own word spacing (CJK has none) and reading order.
         return lines
             .filter((line) => line.text.trim() !== '')
@@ -111,7 +109,7 @@ export async function scanPdf(
     data: Uint8Array,
     languages: string | null,
     signal: AbortSignal,
-    onProgress: (fraction: number) => void
+    onProgress: (fraction: number) => void,
 ): Promise<ScanResult> {
     const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
     // pdf.js transfers the buffer to its worker, so hand it a copy.

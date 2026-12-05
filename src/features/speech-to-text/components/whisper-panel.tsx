@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useRef } from "react";
+import { useRef } from 'react';
 import { Microphone, Stop, UploadSimple, CircleNotch } from '@phosphor-icons/react/dist/ssr';
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import type { WhisperPhase } from "../hooks/use-whisper";
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import type { WhisperPhase } from '../hooks/use-whisper';
 
 interface WhisperPanelProps {
     phase: WhisperPhase;
@@ -25,7 +25,16 @@ const PHASE_LABEL: Record<WhisperPhase, string> = {
     transcribing: 'Transcribing on your device…',
 };
 
-export function WhisperPanel({ phase, progress, transcribeProgress, device, isPreloading, onStartRecording, onStopRecording, onFile }: WhisperPanelProps) {
+export function WhisperPanel({
+    phase,
+    progress,
+    transcribeProgress,
+    device,
+    isPreloading,
+    onStartRecording,
+    onStopRecording,
+    onFile,
+}: WhisperPanelProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const busy = phase !== 'idle' && phase !== 'recording';
 
@@ -43,7 +52,12 @@ export function WhisperPanel({ phase, progress, transcribeProgress, device, isPr
                         Record from microphone
                     </Button>
                 )}
-                <Button variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => fileInputRef.current?.click()} disabled={busy || phase === 'recording'}>
+                <Button
+                    variant="outline"
+                    className="h-auto min-h-11 whitespace-normal py-2"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={busy || phase === 'recording'}
+                >
                     <UploadSimple className="h-4 w-4 mr-2" weight="duotone" />
                     Transcribe audio or video file
                 </Button>
@@ -68,7 +82,9 @@ export function WhisperPanel({ phase, progress, transcribeProgress, device, isPr
                         {PHASE_LABEL[phase]}
                     </p>
                     {phase === 'loading-model' && <Progress value={progress} aria-label="Model download progress" />}
-                    {phase === 'transcribing' && <Progress value={transcribeProgress} aria-label="Transcription progress" />}
+                    {phase === 'transcribing' && (
+                        <Progress value={transcribeProgress} aria-label="Transcription progress" />
+                    )}
                 </div>
             )}
 

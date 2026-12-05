@@ -56,7 +56,8 @@ export function parseDelimited(input: string, delimiter?: Delimiter): string[][]
     if (hint) text = text.slice(hint[0].length);
     const hinted = hint?.[1];
     const separator: Delimiter =
-        delimiter ?? (hinted === ',' || hinted === ';' || hinted === '|' || hinted === '\t' ? hinted : detectDelimiter(text));
+        delimiter ??
+        (hinted === ',' || hinted === ';' || hinted === '|' || hinted === '\t' ? hinted : detectDelimiter(text));
 
     const rows: string[][] = [];
     let row: string[] = [];
@@ -149,7 +150,10 @@ export function serializeRows(matrix: string[][], delimiter: Delimiter): string 
 
 /** For files and clipboard content that will be opened in a spreadsheet. */
 export function toSpreadsheetText(matrix: string[][], delimiter: Delimiter = ','): string {
-    return serializeRows(matrix.map((cells) => cells.map(neutralizeFormula)), delimiter);
+    return serializeRows(
+        matrix.map((cells) => cells.map(neutralizeFormula)),
+        delimiter,
+    );
 }
 
 /** UTF-8 or UTF-16 by BOM, falling back to Windows-1252 (the usual "CSV" from older Excel). */
@@ -170,7 +174,12 @@ function isDateFormat(format: string): boolean {
 }
 
 /** Text for a numeric spreadsheet cell: ISO dates, zero padding kept, no scientific notation for long IDs. */
-export function excelNumberToText(value: number, format: string, displayed: string | undefined, date1904 = false): string {
+export function excelNumberToText(
+    value: number,
+    format: string,
+    displayed: string | undefined,
+    date1904 = false,
+): string {
     if (/^0{2,}$/.test(format) && displayed) return displayed;
     if (!isDateFormat(format) || value < 0 || value > 2958465) return String(Number(value.toPrecision(15)));
     const serial = value >= 1 && date1904 ? value + 1462 : value;

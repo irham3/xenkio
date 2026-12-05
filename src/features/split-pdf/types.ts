@@ -11,7 +11,7 @@ export interface PdfFile {
     name: string;
     size: number;
     pageCount: number;
-    preview?: PdfPreview;       // Absent when pdf.js cannot render the file
+    preview?: PdfPreview; // Absent when pdf.js cannot render the file
 }
 
 export type SplitMode = 'custom' | 'fixed_size';

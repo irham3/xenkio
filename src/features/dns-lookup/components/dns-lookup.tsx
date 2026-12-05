@@ -1,7 +1,16 @@
 'use client';
 
 import { useState, useRef, KeyboardEvent } from 'react';
-import { MagnifyingGlass, Copy, Check, Warning, Clock, CaretRight, ArrowCounterClockwise, Database } from '@phosphor-icons/react/dist/ssr';
+import {
+    MagnifyingGlass,
+    Copy,
+    Check,
+    Warning,
+    Clock,
+    CaretRight,
+    ArrowCounterClockwise,
+    Database,
+} from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -57,12 +66,15 @@ export function DnsLookup() {
     };
 
     const handleCopy = (text: string, index: number) => {
-        navigator.clipboard.writeText(text).then(() => {
-            setCopiedIndex(index);
-            setTimeout(() => setCopiedIndex(null), 2000);
-        }).catch(() => {
-            toast.error('Could not copy to the clipboard');
-        });
+        navigator.clipboard
+            .writeText(text)
+            .then(() => {
+                setCopiedIndex(index);
+                setTimeout(() => setCopiedIndex(null), 2000);
+            })
+            .catch(() => {
+                toast.error('Could not copy to the clipboard');
+            });
     };
 
     const isLoading = state.status === 'loading';
@@ -76,16 +88,21 @@ export function DnsLookup() {
                 <div className="p-6 md:p-8 space-y-5">
                     {/* Domain Input */}
                     <div className="space-y-2">
-                        <label htmlFor="dns-name" className="text-sm font-semibold text-gray-700">Domain name</label>
+                        <label htmlFor="dns-name" className="text-sm font-semibold text-gray-700">
+                            Domain name
+                        </label>
                         <div className="relative flex flex-col sm:flex-row gap-3">
                             <div className="relative flex-1">
-                                <Database className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"  weight="duotone"/>
+                                <Database
+                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
+                                    weight="duotone"
+                                />
                                 <input
                                     id="dns-name"
                                     ref={inputRef}
                                     type="text"
                                     value={inputValue}
-                                    onChange={e => setInputValue(e.target.value)}
+                                    onChange={(e) => setInputValue(e.target.value)}
                                     onKeyDown={handleKeyDown}
                                     placeholder="example.com, a URL, or an IP for PTR"
                                     autoComplete="off"
@@ -105,7 +122,7 @@ export function DnsLookup() {
                                     </span>
                                 ) : (
                                     <>
-                                        <MagnifyingGlass className="w-4 h-4"  weight="duotone"/>
+                                        <MagnifyingGlass className="w-4 h-4" weight="duotone" />
                                         Lookup
                                     </>
                                 )}
@@ -117,7 +134,7 @@ export function DnsLookup() {
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700">Record type</label>
                         <div className="flex flex-wrap gap-2">
-                            {DNS_RECORD_TYPES.map(type => (
+                            {DNS_RECORD_TYPES.map((type) => (
                                 <button
                                     key={type}
                                     onClick={() => handleTypeChange(type)}
@@ -125,7 +142,7 @@ export function DnsLookup() {
                                         'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors',
                                         state.recordType === type
                                             ? 'bg-ink text-white border-ink'
-                                            : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink'
+                                            : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                     )}
                                     title={RECORD_TYPE_DESCRIPTIONS[type]}
                                 >
@@ -143,13 +160,13 @@ export function DnsLookup() {
                     {state.status === 'idle' && (
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs text-gray-600 font-medium">Try:</span>
-                            {QUICK_EXAMPLES.map(example => (
+                            {QUICK_EXAMPLES.map((example) => (
                                 <button
                                     key={example}
                                     onClick={() => handleQuickExample(example)}
                                     className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary-800 font-medium"
                                 >
-                                    <CaretRight className="w-3 h-3"  weight="duotone"/>
+                                    <CaretRight className="w-3 h-3" weight="duotone" />
                                     {example}
                                 </button>
                             ))}
@@ -162,7 +179,7 @@ export function DnsLookup() {
             {hasError && (
                 <div role="alert" className="panel border-red-200 p-6 flex items-start gap-4">
                     <div className="w-10 h-10 rounded-full bg-error-50 flex items-center justify-center shrink-0">
-                        <Warning className="w-5 h-5 text-error-500"  weight="duotone"/>
+                        <Warning className="w-5 h-5 text-error-500" weight="duotone" />
                     </div>
                     <div className="flex-1 min-w-0">
                         <p className="font-semibold text-ink text-sm">Lookup failed</p>
@@ -173,7 +190,7 @@ export function DnsLookup() {
                         variant="outline"
                         className="gap-2 border-gray-200 hover:bg-gray-50 shrink-0"
                     >
-                        <ArrowCounterClockwise className="w-3.5 h-3.5"  weight="duotone"/>
+                        <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
                         Reset
                     </Button>
                 </div>
@@ -217,7 +234,7 @@ export function DnsLookup() {
                             variant="ghost"
                             className="gap-1.5 text-gray-600 hover:text-gray-700 h-11 px-3"
                         >
-                            <ArrowCounterClockwise className="w-3.5 h-3.5"  weight="duotone"/>
+                            <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
                             Clear
                         </Button>
                     </div>
@@ -243,7 +260,7 @@ export function DnsLookup() {
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 w-24">
                                             <span className="flex items-center gap-1">
-                                                <Clock className="w-3 h-3"  weight="duotone"/>
+                                                <Clock className="w-3 h-3" weight="duotone" />
                                                 TTL
                                             </span>
                                         </th>
@@ -255,10 +272,7 @@ export function DnsLookup() {
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
                                     {state.records.map((record, index) => (
-                                        <tr
-                                            key={index}
-                                            className="hover:bg-gray-50/70 transition-colors group"
-                                        >
+                                        <tr key={index} className="hover:bg-gray-50/70 transition-colors group">
                                             <td className="px-6 py-4">
                                                 <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-md bg-primary-50 text-primary-800 border border-primary-100">
                                                     {getTypeName(record.type)}
@@ -282,9 +296,12 @@ export function DnsLookup() {
                                                     aria-label="Copy value"
                                                 >
                                                     {copiedIndex === index ? (
-                                                        <Check className="w-3.5 h-3.5 text-success-500"  weight="duotone"/>
+                                                        <Check
+                                                            className="w-3.5 h-3.5 text-success-500"
+                                                            weight="duotone"
+                                                        />
                                                     ) : (
-                                                        <Copy className="w-3.5 h-3.5"  weight="duotone"/>
+                                                        <Copy className="w-3.5 h-3.5" weight="duotone" />
                                                     )}
                                                 </button>
                                             </td>

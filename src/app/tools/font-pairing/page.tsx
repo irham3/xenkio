@@ -5,8 +5,10 @@ import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Font Pairing Tool',
-    description: 'Preview Google Font pairings on headings and body text, then copy the CSS for the combination you like.',
-    keywords: 'font pairing, google fonts, font combination, typography tool, font matcher, heading body font, web fonts, css fonts',
+    description:
+        'Preview Google Font pairings on headings and body text, then copy the CSS for the combination you like.',
+    keywords:
+        'font pairing, google fonts, font combination, typography tool, font matcher, heading body font, web fonts, css fonts',
 };
 
 export default function FontPairingPage() {

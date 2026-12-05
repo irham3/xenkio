@@ -36,7 +36,10 @@ export function parseJson(source: string): JsonNode {
 
     const fail = (expected: string): never => {
         const before = source.slice(0, position).split('\n');
-        const found = position >= source.length ? 'end of input' : JSON.stringify(String.fromCodePoint(source.codePointAt(position) ?? 0));
+        const found =
+            position >= source.length
+                ? 'end of input'
+                : JSON.stringify(String.fromCodePoint(source.codePointAt(position) ?? 0));
         throw new JsonSyntaxError(
             `Expected ${expected} but found ${found} at line ${before.length}, column ${before[before.length - 1].length + 1}`,
             position,
@@ -146,9 +149,9 @@ export function stringifyJson(node: JsonNode, indent: string, sortKeys = false):
             current.kind === 'array'
                 ? current.items.map((value) => ({ prefix: '', value }))
                 : (sortKeys
-                    ? [...current.entries].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-                    : current.entries
-                ).map((entry) => ({ prefix: entry.rawKey + colon, value: entry.value }));
+                      ? [...current.entries].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+                      : current.entries
+                  ).map((entry) => ({ prefix: entry.rawKey + colon, value: entry.value }));
 
         parts.push(isArray ? '[' : '{');
         const childMargin = margin + indent;

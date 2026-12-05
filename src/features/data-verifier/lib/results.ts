@@ -9,5 +9,5 @@ export const resultsMatchFilter = (r: VerificationRow, term: string, filterType:
     if (filterType === 'issues_only' && r.status === 'identical') return false;
     if (!term) return true;
     const lowerTerm = term.toLowerCase();
-    return [r.label, ...Object.values(r.data)].some(val => val.toLowerCase().includes(lowerTerm));
+    return [r.label, ...Object.values(r.data)].some((val) => val.toLowerCase().includes(lowerTerm));
 };

@@ -128,10 +128,10 @@ export function configToSchema(config: SchemaGeneratorConfig): Record<string, un
             url: link(config.url),
             potentialAction: searchUrl.includes(SEARCH_PLACEHOLDER)
                 ? {
-                    '@type': 'SearchAction',
-                    target: { '@type': 'EntryPoint', urlTemplate: searchUrl },
-                    'query-input': 'required name=search_term_string',
-                }
+                      '@type': 'SearchAction',
+                      target: { '@type': 'EntryPoint', urlTemplate: searchUrl },
+                      'query-input': 'required name=search_term_string',
+                  }
                 : undefined,
         };
     }
@@ -189,13 +189,26 @@ export function getWarnings(config: SchemaGeneratorConfig): string[] {
     };
 
     if (type === 'organization') {
-        missing([['name', config.name], ['URL', config.url], ['logo URL', config.image]]);
-        checkUrls([['URL', config.url], ['Logo URL', config.image]]);
+        missing([
+            ['name', config.name],
+            ['URL', config.url],
+            ['logo URL', config.image],
+        ]);
+        checkUrls([
+            ['URL', config.url],
+            ['Logo URL', config.image],
+        ]);
     }
 
     if (type === 'website') {
-        missing([['name', config.name], ['URL', config.url]]);
-        checkUrls([['URL', config.url], ['Search URL template', config.searchUrl]]);
+        missing([
+            ['name', config.name],
+            ['URL', config.url],
+        ]);
+        checkUrls([
+            ['URL', config.url],
+            ['Search URL template', config.searchUrl],
+        ]);
         if (config.searchUrl.trim() && !config.searchUrl.includes(SEARCH_PLACEHOLDER)) {
             warnings.push(`Search URL template must contain ${SEARCH_PLACEHOLDER}. The search action is left out.`);
         }
@@ -208,7 +221,11 @@ export function getWarnings(config: SchemaGeneratorConfig): string[] {
             ['author name', config.authorName],
             ['date published', config.datePublished],
         ]);
-        checkUrls([['URL', config.url], ['Image URL', config.image], ['Author URL', config.authorUrl]]);
+        checkUrls([
+            ['URL', config.url],
+            ['Image URL', config.image],
+            ['Author URL', config.authorUrl],
+        ]);
         // Both come from date inputs (YYYY-MM-DD), so string order is date order.
         if (config.datePublished && config.dateModified && config.dateModified < config.datePublished) {
             warnings.push('Date modified is earlier than date published.');
@@ -226,8 +243,10 @@ export function getWarnings(config: SchemaGeneratorConfig): string[] {
 }
 
 export const GOOGLE_NOTES: Record<SchemaType, string> = {
-    organization: 'Google has no required properties here. Use your official name, homepage URL and a logo of at least 112×112px.',
-    website: 'Google uses name and URL for the site name in results. It retired the sitelinks search box in November 2024, so the search action no longer changes how Google shows your site.',
+    organization:
+        'Google has no required properties here. Use your official name, homepage URL and a logo of at least 112×112px.',
+    website:
+        'Google uses name and URL for the site name in results. It retired the sitelinks search box in November 2024, so the search action no longer changes how Google shows your site.',
     article: 'Google has no required properties for Article. Headline, image, author and dates are recommended.',
     faq: 'Google stopped showing FAQ rich results on May 7, 2026. The markup is still valid schema.org, but expect no visual change in Google Search.',
 };

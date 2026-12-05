@@ -64,14 +64,22 @@ export function isTotpPeriod(value: unknown): value is number {
 /** Guards entries read back from storage. */
 export function isTotpAccount(value: unknown): value is TotpAccount {
     return (
-        typeof value === 'object' && value !== null &&
-        'id' in value && typeof value.id === 'string' &&
-        'name' in value && typeof value.name === 'string' &&
-        'issuer' in value && typeof value.issuer === 'string' &&
-        'secret' in value && typeof value.secret === 'string' &&
-        'algorithm' in value && isTotpAlgorithm(value.algorithm) &&
-        'digits' in value && isTotpDigits(value.digits) &&
-        'period' in value && isTotpPeriod(value.period)
+        typeof value === 'object' &&
+        value !== null &&
+        'id' in value &&
+        typeof value.id === 'string' &&
+        'name' in value &&
+        typeof value.name === 'string' &&
+        'issuer' in value &&
+        typeof value.issuer === 'string' &&
+        'secret' in value &&
+        typeof value.secret === 'string' &&
+        'algorithm' in value &&
+        isTotpAlgorithm(value.algorithm) &&
+        'digits' in value &&
+        isTotpDigits(value.digits) &&
+        'period' in value &&
+        isTotpPeriod(value.period)
     );
 }
 
@@ -80,7 +88,7 @@ export function generateTotp(
     algorithm: TotpAlgorithm,
     digits: TotpDigits,
     period: number,
-    timeMs: number = Date.now()
+    timeMs: number = Date.now(),
 ): string {
     const counter = new Uint8Array(8);
     new DataView(counter.buffer).setBigUint64(0, BigInt(Math.floor(timeMs / 1000 / period)));

@@ -11,7 +11,9 @@ function walk(dir) {
     );
 }
 
-const files = [...walk('out/_next/static'), 'out/gif.worker.js'].map((file) => '/' + relative('out', file).split(sep).join('/'));
+const files = [...walk('out/_next/static'), 'out/gif.worker.js'].map(
+    (file) => '/' + relative('out', file).split(sep).join('/'),
+);
 writeFileSync('out/offline-manifest.json', JSON.stringify(files));
 
 const CHUNK_NAME = /static\/(?:chunks|media)\/[\w.-]+\.(?:m?js|wasm|css|woff2)/g;
@@ -19,7 +21,7 @@ const refs = (text) => text.match(CHUNK_NAME) ?? [];
 
 function closure(seed) {
     const seen = new Set();
-    for (const queue = [...seed]; queue.length > 0; ) {
+    for (const queue = [...seed]; queue.length > 0;) {
         const name = queue.pop();
         if (seen.has(name)) continue;
         seen.add(name);

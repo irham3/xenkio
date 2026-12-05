@@ -31,9 +31,7 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
     };
 
     const handleToggleValue = (val: number) => {
-        const newValues = field.values.includes(val)
-            ? field.values.filter(v => v !== val)
-            : [...field.values, val];
+        const newValues = field.values.includes(val) ? field.values.filter((v) => v !== val) : [...field.values, val];
         onChange(fieldType, { ...field, values: newValues });
     };
 
@@ -42,21 +40,18 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
 
     return (
         <div className="space-y-3">
-            <label className="text-sm font-semibold text-gray-700">
-                {meta.label}
-            </label>
+            <label className="text-sm font-semibold text-gray-700">{meta.label}</label>
 
             {/* Type selector */}
             <div className="grid grid-cols-4 gap-1 bg-washi-deep p-1 rounded-full">
-                {types.map(t => (
-                    <button aria-pressed={field.type === t}
+                {types.map((t) => (
+                    <button
+                        aria-pressed={field.type === t}
                         key={t}
                         onClick={() => handleTypeChange(t)}
                         className={cn(
-                            "min-h-11 text-xs font-semibold rounded-full transition-colors cursor-pointer",
-                            field.type === t
-                                ? "bg-ink text-white"
-                                : "text-gray-700 hover:bg-white"
+                            'min-h-11 text-xs font-semibold rounded-full transition-colors cursor-pointer',
+                            field.type === t ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
                         )}
                     >
                         {typeLabels[t]}
@@ -66,23 +61,23 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
 
             {/* Specific values */}
             {field.type === 'specific' && (
-                <div className={cn(
-                    "flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 bg-gray-50/50 rounded-xl border border-gray-100",
-                    fieldType === 'minute' && "max-h-40"
-                )}>
-                    {allValues.map(val => {
-                        const label = meta.displayLabels
-                            ? meta.displayLabels[val - meta.min]
-                            : val.toString();
+                <div
+                    className={cn(
+                        'flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 bg-gray-50/50 rounded-xl border border-gray-100',
+                        fieldType === 'minute' && 'max-h-40',
+                    )}
+                >
+                    {allValues.map((val) => {
+                        const label = meta.displayLabels ? meta.displayLabels[val - meta.min] : val.toString();
                         return (
                             <button
                                 key={val}
                                 onClick={() => handleToggleValue(val)}
                                 className={cn(
-                                    "min-w-11 h-11 text-xs font-semibold rounded-xl transition-colors cursor-pointer",
+                                    'min-w-11 h-11 text-xs font-semibold rounded-xl transition-colors cursor-pointer',
                                     field.values.includes(val)
-                                        ? "bg-ink text-white"
-                                        : "bg-white text-gray-500 hover:text-ink border border-gray-100 hover:border-gray-200"
+                                        ? 'bg-ink text-white'
+                                        : 'bg-white text-gray-500 hover:text-ink border border-gray-100 hover:border-gray-200',
                                 )}
                             >
                                 {label}

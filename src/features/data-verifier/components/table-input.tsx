@@ -4,7 +4,13 @@ import { FileImport, useFileImport } from './file-import';
 import { cn } from '@/lib/utils';
 
 // Paste box with file upload
-export function TableInput({ value, onChange, placeholder, label, className }: {
+export function TableInput({
+    value,
+    onChange,
+    placeholder,
+    label,
+    className,
+}: {
     value: string;
     onChange: (value: string) => void;
     placeholder: string;
@@ -19,11 +25,11 @@ export function TableInput({ value, onChange, placeholder, label, className }: {
             </div>
             <textarea
                 aria-label={label}
-                className={cn("field p-4 font-mono text-sm", className)}
+                className={cn('field p-4 font-mono text-sm', className)}
                 placeholder={placeholder}
                 value={value}
                 spellCheck={false}
-                onChange={e => onChange(e.target.value)}
+                onChange={(e) => onChange(e.target.value)}
             />
         </div>
     );

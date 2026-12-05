@@ -1,4 +1,3 @@
-
 export interface QrReaderResult {
     data: string;
     type: string; // 'image' | 'camera'

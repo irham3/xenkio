@@ -1,6 +1,6 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
+import { useState } from 'react';
 import {
     Microphone,
     SpeakerHigh,
@@ -16,45 +16,40 @@ import {
     FilmStrip,
     CaretDown,
     CaretUp,
-} from '@phosphor-icons/react'
-import { cn } from '@/lib/utils'
-import { formatDuration, formatSize } from '@/features/sound-recorder/lib/format'
-import { useScreenRecorder, DEFAULT_SETTINGS, type RecordingSettings } from '../hooks/use-screen-recorder'
+} from '@phosphor-icons/react';
+import { cn } from '@/lib/utils';
+import { formatDuration, formatSize } from '@/features/sound-recorder/lib/format';
+import { useScreenRecorder, DEFAULT_SETTINGS, type RecordingSettings } from '../hooks/use-screen-recorder';
 
 // ─── Quality options ───
 const QUALITY_OPTIONS = [
     { value: 'low', label: 'Low', desc: '1 Mbps' },
     { value: 'medium', label: 'Medium', desc: '2.5 Mbps' },
     { value: 'high', label: 'High', desc: '5 Mbps' },
-] as const
+] as const;
 
 // ─── Format options ───
 const FORMAT_OPTIONS = [
     { value: 'webm', label: 'WebM' },
     { value: 'mp4', label: 'MP4' },
-] as const
+] as const;
 
 // ─── Status badge ───
 function StatusBadge({ status }: { status: 'recording' | 'paused' }) {
     const config = {
         recording: { label: 'Recording', color: 'bg-error-50 text-error-600' },
         paused: { label: 'Paused', color: 'bg-accent-50 text-accent-700' },
-    }
-    const { label, color } = config[status]
+    };
+    const { label, color } = config[status];
     return (
         <span
             role="status"
-            className={cn(
-                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
-                color
-            )}
+            className={cn('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium', color)}
         >
-            {status === 'recording' && (
-                <span className="w-1.5 h-1.5 bg-error-500 rounded-full" />
-            )}
+            {status === 'recording' && <span className="w-1.5 h-1.5 bg-error-500 rounded-full" />}
             {label}
         </span>
-    )
+    );
 }
 
 // ─── Main component ───
@@ -70,22 +65,22 @@ export function ScreenRecorder() {
         stopRecording,
         downloadRecording,
         resetRecording,
-    } = useScreenRecorder()
+    } = useScreenRecorder();
 
-    const [settings, setSettings] = useState<RecordingSettings>(DEFAULT_SETTINGS)
-    const [showAdvanced, setShowAdvanced] = useState(false)
-    const [downloaded, setDownloaded] = useState(false)
+    const [settings, setSettings] = useState<RecordingSettings>(DEFAULT_SETTINGS);
+    const [showAdvanced, setShowAdvanced] = useState(false);
+    const [downloaded, setDownloaded] = useState(false);
 
     const handleDownload = (): void => {
-        downloadRecording()
-        setDownloaded(true)
-    }
+        downloadRecording();
+        setDownloaded(true);
+    };
 
     const handleReset = (): void => {
-        if (!downloaded && !window.confirm('Discard this recording? It has not been downloaded.')) return
-        setDownloaded(false)
-        resetRecording()
-    }
+        if (!downloaded && !window.confirm('Discard this recording? It has not been downloaded.')) return;
+        setDownloaded(false);
+        resetRecording();
+    };
 
     // ─── Idle / Settings View ───
     if (status === 'idle' || status === 'starting') {
@@ -109,7 +104,7 @@ export function ScreenRecorder() {
                                     'flex-1 flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
                                     settings.includeAudio
                                         ? 'bg-ink text-white'
-                                        : 'bg-washi-deep text-ink hover:bg-primary-100'
+                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
                                 )}
                             >
                                 <Microphone className="w-4 h-4" />
@@ -128,7 +123,7 @@ export function ScreenRecorder() {
                                     'flex-1 flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
                                     settings.includeSystemAudio
                                         ? 'bg-ink text-white'
-                                        : 'bg-washi-deep text-ink hover:bg-primary-100'
+                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
                                 )}
                             >
                                 <SpeakerHigh className="w-4 h-4" />
@@ -156,11 +151,7 @@ export function ScreenRecorder() {
                         >
                             <SlidersHorizontal className="w-3.5 h-3.5" />
                             Advanced settings
-                            {showAdvanced ? (
-                                <CaretUp className="w-3.5 h-3.5" />
-                            ) : (
-                                <CaretDown className="w-3.5 h-3.5" />
-                            )}
+                            {showAdvanced ? <CaretUp className="w-3.5 h-3.5" /> : <CaretDown className="w-3.5 h-3.5" />}
                         </button>
                     </div>
 
@@ -170,9 +161,7 @@ export function ScreenRecorder() {
                             <div className="max-w-sm mx-auto space-y-4">
                                 {/* Format */}
                                 <div>
-                                    <p className="text-xs font-medium text-gray-600 mb-2">
-                                        Output format
-                                    </p>
+                                    <p className="text-xs font-medium text-gray-600 mb-2">Output format</p>
                                     <div className="flex gap-2">
                                         {FORMAT_OPTIONS.map((opt) => (
                                             <button
@@ -189,7 +178,7 @@ export function ScreenRecorder() {
                                                     'flex-1 min-h-11 rounded-full px-3 text-sm font-medium transition-colors',
                                                     settings.format === opt.value
                                                         ? 'bg-ink text-white'
-                                                        : 'bg-washi-deep text-ink hover:bg-primary-100'
+                                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
                                                 )}
                                             >
                                                 {opt.label}
@@ -199,9 +188,7 @@ export function ScreenRecorder() {
                                 </div>
                                 {/* Quality */}
                                 <div>
-                                    <p className="text-xs font-medium text-gray-600 mb-2">
-                                        Video quality
-                                    </p>
+                                    <p className="text-xs font-medium text-gray-600 mb-2">Video quality</p>
                                     <div className="flex gap-2">
                                         {QUALITY_OPTIONS.map((opt) => (
                                             <button
@@ -218,12 +205,10 @@ export function ScreenRecorder() {
                                                     'flex-1 min-h-11 rounded-2xl px-3 py-1.5 text-center text-sm transition-colors',
                                                     settings.quality === opt.value
                                                         ? 'bg-ink text-white'
-                                                        : 'bg-washi-deep text-ink hover:bg-primary-100'
+                                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
                                                 )}
                                             >
-                                                <span className="block text-sm font-medium">
-                                                    {opt.label}
-                                                </span>
+                                                <span className="block text-sm font-medium">{opt.label}</span>
                                                 <span className="block font-mono text-xs mt-0.5 opacity-70">
                                                     {opt.desc}
                                                 </span>
@@ -244,7 +229,7 @@ export function ScreenRecorder() {
                     </div>
                 )}
             </div>
-        )
+        );
     }
 
     // ─── Recording / Paused View ───
@@ -260,7 +245,7 @@ export function ScreenRecorder() {
                                     'w-20 h-20 rounded-full flex items-center justify-center',
                                     status === 'recording'
                                         ? 'bg-error-50 ring-4 ring-error-500/20'
-                                        : 'bg-amber-50 ring-4 ring-amber-100'
+                                        : 'bg-amber-50 ring-4 ring-amber-100',
                                 )}
                             >
                                 {status === 'recording' ? (
@@ -275,33 +260,22 @@ export function ScreenRecorder() {
                         <div className="mb-2">
                             <StatusBadge status={status} />
                         </div>
-                        <p className="text-4xl font-mono font-semibold text-ink mb-8">
-                            {formatDuration(duration)}
-                        </p>
+                        <p className="text-4xl font-mono font-semibold text-ink mb-8">{formatDuration(duration)}</p>
 
                         {/* Controls */}
                         <div className="flex flex-wrap items-center justify-center gap-3">
                             {status === 'recording' ? (
-                                <button
-                                    onClick={pauseRecording}
-                                    className="btn-secondary text-sm"
-                                >
+                                <button onClick={pauseRecording} className="btn-secondary text-sm">
                                     <Pause className="w-4 h-4" />
                                     Pause
                                 </button>
                             ) : (
-                                <button
-                                    onClick={resumeRecording}
-                                    className="btn-secondary text-sm"
-                                >
+                                <button onClick={resumeRecording} className="btn-secondary text-sm">
                                     <Play className="w-4 h-4" />
                                     Resume
                                 </button>
                             )}
-                            <button
-                                onClick={stopRecording}
-                                className="btn-primary text-sm"
-                            >
+                            <button onClick={stopRecording} className="btn-primary text-sm">
                                 <Stop className="w-4 h-4" weight="fill" />
                                 Stop recording
                             </button>
@@ -309,23 +283,23 @@ export function ScreenRecorder() {
                     </div>
                 </div>
             </div>
-        )
+        );
     }
 
     // ─── Result View ───
     if (status === 'stopped' && result) {
         return (
             <div className="mx-auto w-full max-w-3xl space-y-6">
-                {error && <p role="alert" className="text-sm text-error-600">{error}</p>}
+                {error && (
+                    <p role="alert" className="text-sm text-error-600">
+                        {error}
+                    </p>
+                )}
 
                 {/* Video preview */}
                 <div className="panel overflow-hidden">
                     <div className="bg-ink relative">
-                        <video
-                            src={result.url}
-                            controls
-                            className="w-full max-h-[480px] object-contain"
-                        />
+                        <video src={result.url} controls className="w-full max-h-[480px] object-contain" />
                     </div>
 
                     {/* Info bar */}
@@ -338,32 +312,24 @@ export function ScreenRecorder() {
                             <Clock className="w-4 h-4 text-gray-500" />
                             {formatDuration(result.duration)}
                         </span>
-                        <span className="font-mono text-gray-600">
-                            {formatSize(result.size)}
-                        </span>
+                        <span className="font-mono text-gray-600">{formatSize(result.size)}</span>
                     </div>
                 </div>
 
                 {/* Action buttons */}
                 <div className="flex flex-col sm:flex-row gap-3">
-                    <button
-                        onClick={handleDownload}
-                        className="btn-primary flex-1 text-sm"
-                    >
+                    <button onClick={handleDownload} className="btn-primary flex-1 text-sm">
                         <DownloadSimple className="w-4 h-4" />
                         Download recording
                     </button>
-                    <button
-                        onClick={handleReset}
-                        className="btn-secondary text-sm"
-                    >
+                    <button onClick={handleReset} className="btn-secondary text-sm">
                         <ArrowCounterClockwise className="w-4 h-4" />
                         New recording
                     </button>
                 </div>
             </div>
-        )
+        );
     }
 
-    return null
+    return null;
 }

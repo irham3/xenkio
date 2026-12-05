@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Robots.txt Generator - Create robots.txt Instantly',
-    description: 'Generate robots.txt files visually with presets for WordPress, e-commerce, and AI bot blocking. Download instantly — free, fast, and privacy-focused.',
+    description:
+        'Generate robots.txt files visually with presets for WordPress, e-commerce, and AI bot blocking. Download instantly — free, fast, and privacy-focused.',
     keywords: [
         'robots.txt generator',
         'robots.txt creator',
@@ -42,12 +43,12 @@ export default function RobotsTxtGeneratorPage() {
                 summary="Robots.txt Generator turns your user-agents, Allow and Disallow paths, optional crawl delay and sitemap URLs into a robots.txt file to copy or download, entirely in your browser."
                 questions={[
                     {
-                        question: "Does robots.txt keep a page out of Google?",
-                        answer: "Not reliably. A blocked URL can still be indexed if linked elsewhere. Instead, allow crawling and serve a noindex directive, or require a login.",
+                        question: 'Does robots.txt keep a page out of Google?',
+                        answer: 'Not reliably. A blocked URL can still be indexed if linked elsewhere. Instead, allow crawling and serve a noindex directive, or require a login.',
                     },
                     {
-                        question: "What does the Block AI Bots preset block?",
-                        answer: "GPTBot, ClaudeBot, Google-Extended, CCBot, PerplexityBot and other AI crawlers, while allowing other user-agents. Some power AI search, so remove any you want to keep.",
+                        question: 'What does the Block AI Bots preset block?',
+                        answer: 'GPTBot, ClaudeBot, Google-Extended, CCBot, PerplexityBot and other AI crawlers, while allowing other user-agents. Some power AI search, so remove any you want to keep.',
                     },
                 ]}
             />

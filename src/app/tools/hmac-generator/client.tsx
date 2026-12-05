@@ -1,4 +1,3 @@
-
 'use client';
 
 import { HmacGenerator } from '@/features/hmac-generator';

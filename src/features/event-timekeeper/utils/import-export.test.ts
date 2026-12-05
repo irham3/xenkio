@@ -27,6 +27,13 @@ describe('event import and export', () => {
     });
 
     it('parses durations', () => {
-        expect(['45 min', '1h 30m', '0:45:00', '2 jam', 'soon', '0'].map(parseDuration)).toEqual([45, 90, 45, 120, null, null]);
+        expect(['45 min', '1h 30m', '0:45:00', '2 jam', 'soon', '0'].map(parseDuration)).toEqual([
+            45,
+            90,
+            45,
+            120,
+            null,
+            null,
+        ]);
     });
 });

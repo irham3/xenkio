@@ -25,7 +25,7 @@ export function EditorPanel({
     onDownload,
     heightClass,
     textareaRef,
-    id
+    id,
 }: EditorPanelProps) {
     return (
         <div className="p-5 flex-1 flex flex-col overflow-hidden">
@@ -33,9 +33,7 @@ export function EditorPanel({
                 <label htmlFor={id} className="text-sm font-semibold text-ink">
                     Markdown
                 </label>
-                <span className="text-xs text-gray-400 font-medium tabular-nums">
-                    {formattedChars} chars
-                </span>
+                <span className="text-xs text-gray-400 font-medium tabular-nums">{formattedChars} chars</span>
             </div>
             <textarea
                 ref={textareaRef}
@@ -46,8 +44,8 @@ export function EditorPanel({
                 placeholder="Write markdown"
                 spellCheck={false}
                 className={cn(
-                    "w-full p-4 text-[14px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400 overflow-y-auto",
-                    heightClass
+                    'w-full p-4 text-[14px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400 overflow-y-auto',
+                    heightClass,
                 )}
             />
             <div className="flex gap-2 mt-3 shrink-0">
@@ -58,7 +56,7 @@ export function EditorPanel({
                     disabled={!markdown.trim()}
                     className="h-11 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100 cursor-pointer"
                 >
-                    <DownloadSimple className="w-3.5 h-3.5"  weight="duotone"/>
+                    <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
                     Download .md
                 </Button>
                 <CopyButton

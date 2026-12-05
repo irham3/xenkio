@@ -105,7 +105,11 @@ function describeError(err: unknown): YamlValidationError {
     const message = err instanceof Error ? err.message : String(err);
     // JSON.parse reports the position inside its message.
     const position = message.match(/line (\d+) column (\d+)/);
-    return { message, line: position ? Number(position[1]) : undefined, column: position ? Number(position[2]) : undefined };
+    return {
+        message,
+        line: position ? Number(position[1]) : undefined,
+        column: position ? Number(position[2]) : undefined,
+    };
 }
 
 function run(convert: () => Omit<YamlValidationResult, 'isValid' | 'executionTime'>): YamlValidationResult {
@@ -130,9 +134,13 @@ export function validateAndFormatYaml(input: string): YamlValidationResult {
     return run(() => {
         const { docs, warnings } = parseYaml(input);
         if (/(?:^|\s)#/m.test(input)) warnings.push('Comments are not kept in the formatted output.');
-        if (/^[ \t]*(?:- )?<<[ \t]*:/m.test(input)) warnings.push('Merge keys (<<) are expanded in the formatted output.');
+        if (/^[ \t]*(?:- )?<<[ \t]*:/m.test(input))
+            warnings.push('Merge keys (<<) are expanded in the formatted output.');
         // Anchors and aliases are written back instead of being expanded.
-        const output = docs.map((doc) => dump(doc, false)).join('---\n').replace(/\n$/, '');
+        const output = docs
+            .map((doc) => dump(doc, false))
+            .join('---\n')
+            .replace(/\n$/, '');
         return { output, documentCount: docs.length, warnings };
     });
 }

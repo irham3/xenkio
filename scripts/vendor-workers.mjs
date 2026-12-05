@@ -6,9 +6,10 @@ import { copyFileSync, mkdirSync } from 'node:fs';
 const target = 'public/vendor/tesseract';
 const files = [
     ['node_modules/tesseract.js/dist/worker.min.js', 'worker.min.js'],
-    ...['tesseract-core-lstm', 'tesseract-core-simd-lstm', 'tesseract-core-relaxedsimd-lstm'].map(
-        (name) => [`node_modules/tesseract.js-core/${name}.wasm.js`, `${name}.wasm.js`],
-    ),
+    ...['tesseract-core-lstm', 'tesseract-core-simd-lstm', 'tesseract-core-relaxedsimd-lstm'].map((name) => [
+        `node_modules/tesseract.js-core/${name}.wasm.js`,
+        `${name}.wasm.js`,
+    ]),
 ];
 
 const ffmpegTarget = 'public/vendor/ffmpeg';

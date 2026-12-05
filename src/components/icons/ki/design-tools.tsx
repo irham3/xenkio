@@ -42,7 +42,12 @@ export const designGlyphs: Record<string, Glyph> = {
         <>
             <Dot x={17} y={17} r={12} />
             <Box x={16} y={18} w={26} h={24} rx={5} o={0.45} />
-            <path d="M21 18H37Q42 18 42 23V37Q42 42 37 42H21Q16 42 16 37V23Q16 18 21 18Z" fill="none" stroke="#fff" strokeWidth={2.4} />
+            <path
+                d="M21 18H37Q42 18 42 23V37Q42 42 37 42H21Q16 42 16 37V23Q16 18 21 18Z"
+                fill="none"
+                stroke="#fff"
+                strokeWidth={2.4}
+            />
             <Line d="M22 34L31 25" w={2.4} />
         </>
     ),

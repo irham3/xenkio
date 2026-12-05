@@ -9,6 +9,8 @@ export async function prefetchBackgroundModel(modelId: BgModelId): Promise<void>
     const f16 = Boolean(features?.has('shader-f16'));
     if (model.requiresWebGpu && !f16) throw new Error('This model needs a browser with WebGPU (16-bit) support.');
     const weights = f16 ? 'onnx/model_fp16.onnx' : 'onnx/model_quantized.onnx';
-    await prefetchFiles(huggingFaceUrls(model.repo, ['config.json', 'preprocessor_config.json', weights], model.revision));
+    await prefetchFiles(
+        huggingFaceUrls(model.repo, ['config.json', 'preprocessor_config.json', weights], model.revision),
+    );
     await prefetchTransformersRuntime();
 }

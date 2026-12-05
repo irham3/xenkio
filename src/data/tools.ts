@@ -1,4 +1,3 @@
-
 export interface ToolData {
     id: string;
     title: string;
@@ -473,7 +472,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
 
-
     // =====================================================
     // DEVELOPER TOOLS
     // =====================================================
@@ -822,7 +820,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '45',
         title: 'Text to Speech',
-        description: 'Read text aloud with the browser\'s voices, with long text handled in chunks.',
+        description: "Read text aloud with the browser's voices, with long text handled in chunks.",
         icon: 'SpeakerHigh',
         href: '/tools/text-to-speech',
         slug: 'text-to-speech',
@@ -860,7 +858,6 @@ export const TOOLS: ToolData[] = [
         slug: 'robots-txt-generator',
         categoryId: 'web-seo',
     },
-
 
     // =====================================================
     // DATA & CALCULATION TOOLS
@@ -1043,7 +1040,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '95',
         title: 'Internet Speed Test',
-        description: 'Test download, upload, ping and jitter against Cloudflare\'s speed servers.',
+        description: "Test download, upload, ping and jitter against Cloudflare's speed servers.",
         icon: 'ChartLineUp',
         href: '/tools/speed-test',
         slug: 'speed-test',
@@ -1062,7 +1059,6 @@ export const TOOLS: ToolData[] = [
     // =====================================================
     // DEVELOPER TOOLS - Tambahan
     // =====================================================
-
 
     // =====================================================
     // DESIGN TOOLS - Tambahan

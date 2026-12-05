@@ -53,7 +53,7 @@ export function CropOverlay({
                 startRect: { ...cropRect },
             });
         },
-        [cropRect]
+        [cropRect],
     );
 
     useEffect(() => {
@@ -118,19 +118,21 @@ export function CropOverlay({
         if (dx === 0 && dy === 0) return;
         e.preventDefault();
         const { x, y, width, height } = cropRect;
-        onCropChange(e.shiftKey
-            ? {
-                x,
-                y,
-                width: Math.max(Math.min(20, width), Math.min(pdfWidth - x, width + dx)),
-                height: Math.max(Math.min(20, height), Math.min(pdfHeight - y, height + dy)),
-            }
-            : {
-                x: Math.max(0, Math.min(pdfWidth - width, x + dx)),
-                y: Math.max(0, Math.min(pdfHeight - height, y + dy)),
-                width,
-                height,
-            });
+        onCropChange(
+            e.shiftKey
+                ? {
+                      x,
+                      y,
+                      width: Math.max(Math.min(20, width), Math.min(pdfWidth - x, width + dx)),
+                      height: Math.max(Math.min(20, height), Math.min(pdfHeight - y, height + dy)),
+                  }
+                : {
+                      x: Math.max(0, Math.min(pdfWidth - width, x + dx)),
+                      y: Math.max(0, Math.min(pdfHeight - height, y + dy)),
+                      width,
+                      height,
+                  },
+        );
     };
 
     const handles = ['nw', 'ne', 'sw', 'se', 'n', 's', 'w', 'e'];
@@ -154,13 +156,25 @@ export function CropOverlay({
         if (pos.includes('e')) style.right = offset;
 
         // Center handles on edges
-        if (pos === 'n' || pos === 's') { style.left = '50%'; style.transform = 'translateX(-50%)'; }
-        if (pos === 'w' || pos === 'e') { style.top = '50%'; style.transform = 'translateY(-50%)'; }
+        if (pos === 'n' || pos === 's') {
+            style.left = '50%';
+            style.transform = 'translateX(-50%)';
+        }
+        if (pos === 'w' || pos === 'e') {
+            style.top = '50%';
+            style.transform = 'translateY(-50%)';
+        }
 
         // Cursors
         const cursors: Record<string, string> = {
-            nw: 'nw-resize', ne: 'ne-resize', sw: 'sw-resize', se: 'se-resize',
-            n: 'n-resize', s: 's-resize', w: 'w-resize', e: 'e-resize',
+            nw: 'nw-resize',
+            ne: 'ne-resize',
+            sw: 'sw-resize',
+            se: 'se-resize',
+            n: 'n-resize',
+            s: 's-resize',
+            w: 'w-resize',
+            e: 'e-resize',
         };
         style.cursor = cursors[pos] || 'pointer';
 
@@ -168,23 +182,11 @@ export function CropOverlay({
     };
 
     return (
-        <div
-            className="absolute inset-0 z-20"
-            style={{ pointerEvents: 'none' }}
-        >
+        <div className="absolute inset-0 z-20" style={{ pointerEvents: 'none' }}>
             {/* Dimmed areas */}
-            <div
-                className="absolute bg-black/40"
-                style={{ top: 0, left: 0, right: 0, height: screenY }}
-            />
-            <div
-                className="absolute bg-black/40"
-                style={{ top: screenY + screenH, left: 0, right: 0, bottom: 0 }}
-            />
-            <div
-                className="absolute bg-black/40"
-                style={{ top: screenY, left: 0, width: screenX, height: screenH }}
-            />
+            <div className="absolute bg-black/40" style={{ top: 0, left: 0, right: 0, height: screenY }} />
+            <div className="absolute bg-black/40" style={{ top: screenY + screenH, left: 0, right: 0, bottom: 0 }} />
+            <div className="absolute bg-black/40" style={{ top: screenY, left: 0, width: screenX, height: screenH }} />
             <div
                 className="absolute bg-black/40"
                 style={{

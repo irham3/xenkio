@@ -107,7 +107,9 @@ export function EditPdfTool() {
                 </div>
 
                 <section className="space-y-3">
-                    <h3 className="text-sm font-medium text-gray-700">Add to page {pageOrder.indexOf(pageIndex) + 1}</h3>
+                    <h3 className="text-sm font-medium text-gray-700">
+                        Add to page {pageOrder.indexOf(pageIndex) + 1}
+                    </h3>
                     <div className="grid grid-cols-2 gap-2">
                         <Button type="button" variant="outline" onClick={editor.addText}>
                             <TextT className="mr-2 h-4 w-4" weight="duotone" />
@@ -120,7 +122,12 @@ export function EditPdfTool() {
                         {(Object.keys(SHAPE_PRESETS) as ShapePreset[]).map((preset) => {
                             const Icon = SHAPE_ICONS[preset];
                             return (
-                                <Button key={preset} type="button" variant="outline" onClick={() => editor.addShape(preset)}>
+                                <Button
+                                    key={preset}
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => editor.addShape(preset)}
+                                >
                                     <Icon className="mr-2 h-4 w-4" weight="duotone" />
                                     {SHAPE_PRESETS[preset].label}
                                 </Button>
@@ -143,8 +150,8 @@ export function EditPdfTool() {
                     <p className="flex gap-2 text-xs leading-relaxed text-gray-600">
                         <WarningCircle className="mt-0.5 size-4 shrink-0" weight="duotone" aria-hidden="true" />
                         <span>
-                            A white or black box hides text on screen, but the original text is still inside the file and
-                            can be copied. It does not remove anything.
+                            A white or black box hides text on screen, but the original text is still inside the file
+                            and can be copied. It does not remove anything.
                         </span>
                     </p>
                 </section>
@@ -182,7 +189,9 @@ export function EditPdfTool() {
                                     onClick={() => editor.updateText(selected, { color: value })}
                                     className={cn(
                                         'size-11 rounded-full border-2 border-white transition-shadow',
-                                        selected.color === value ? 'ring-2 ring-primary ring-offset-1' : 'ring-1 ring-gray-300',
+                                        selected.color === value
+                                            ? 'ring-2 ring-primary ring-offset-1'
+                                            : 'ring-1 ring-gray-300',
                                     )}
                                     style={{ backgroundColor: value }}
                                 />

@@ -2,14 +2,7 @@ import type { PDFPageProxy } from 'pdfjs-dist';
 
 export type CompareViewMode = 'ghost' | 'diff' | 'sidebyside';
 
-export type CompareStatus =
-    | 'idle'
-    | 'loading-a'
-    | 'loading-b'
-    | 'ready'
-    | 'comparing'
-    | 'complete'
-    | 'error';
+export type CompareStatus = 'idle' | 'loading-a' | 'loading-b' | 'ready' | 'comparing' | 'complete' | 'error';
 
 export interface PdfInfo {
     /** Fetched at load time; see loadPdfInfo. */

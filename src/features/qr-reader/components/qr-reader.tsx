@@ -1,12 +1,12 @@
-"use client"
+'use client';
 
-import { useEffect, useState } from "react"
-import { toast } from "sonner"
-import { useQrReader } from "../hooks/use-qr-reader"
-import { QrUploader } from "./qr-uploader"
-import { QrScanner } from "./qr-scanner"
-import { QrResult } from "./qr-result"
-import { Button } from "@/components/ui/button"
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { useQrReader } from '../hooks/use-qr-reader';
+import { QrUploader } from './qr-uploader';
+import { QrScanner } from './qr-scanner';
+import { QrResult } from './qr-result';
+import { Button } from '@/components/ui/button';
 import { Camera, UploadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 
 export function QrReader() {
@@ -35,7 +35,7 @@ export function QrReader() {
         setResult({
             data,
             type: 'camera',
-            timestamp: Date.now()
+            timestamp: Date.now(),
         });
         setMode(null);
     };
@@ -43,8 +43,11 @@ export function QrReader() {
     return (
         <div className="w-full space-y-8">
             {error && (mode === 'upload' || !mode) && (
-                <div role="alert" className="max-w-3xl mx-auto p-4 bg-error-50 rounded-2xl flex items-center gap-3 text-error-600">
-                    <WarningCircle className="w-5 h-5 shrink-0"  weight="duotone"/>
+                <div
+                    role="alert"
+                    className="max-w-3xl mx-auto p-4 bg-error-50 rounded-2xl flex items-center gap-3 text-error-600"
+                >
+                    <WarningCircle className="w-5 h-5 shrink-0" weight="duotone" />
                     <p className="text-sm font-medium">{error}</p>
                 </div>
             )}
@@ -68,7 +71,7 @@ export function QrReader() {
                                 onClick={() => setMode('upload')}
                                 className="dropzone p-8 cursor-pointer text-center space-y-4"
                             >
-                                <UploadSimple className="mx-auto h-8 w-8 text-primary"  weight="duotone"/>
+                                <UploadSimple className="mx-auto h-8 w-8 text-primary" weight="duotone" />
                                 <div className="space-y-1">
                                     <span className="block font-semibold text-ink">Upload image</span>
                                     <p className="text-sm text-gray-600">Saved file, screenshot or paste</p>

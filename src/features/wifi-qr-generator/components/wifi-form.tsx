@@ -22,7 +22,10 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
             <div className="space-y-2">
                 <Label htmlFor="wifi-ssid">Network name (SSID)</Label>
                 <div className="relative">
-                    <WifiHigh className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500"  weight="duotone"/>
+                    <WifiHigh
+                        className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500"
+                        weight="duotone"
+                    />
                     <Input
                         id="wifi-ssid"
                         value={wifi.ssid}
@@ -38,22 +41,28 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
             {/* Encryption Type */}
             <div className="space-y-2">
                 <Label id="wifi-security-label">Security type</Label>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-labelledby="wifi-security-label">
+                <div
+                    className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+                    role="group"
+                    aria-labelledby="wifi-security-label"
+                >
                     {ENCRYPTION_OPTIONS.map((option) => (
                         <button
                             key={option.value}
                             type="button"
                             aria-pressed={wifi.encryption === option.value}
-                            onClick={() => onChange(
-                                option.value === 'nopass'
-                                    ? { encryption: option.value, password: '' }
-                                    : { encryption: option.value }
-                            )}
+                            onClick={() =>
+                                onChange(
+                                    option.value === 'nopass'
+                                        ? { encryption: option.value, password: '' }
+                                        : { encryption: option.value },
+                                )
+                            }
                             className={cn(
-                                "min-h-11 rounded-full px-3 text-sm font-medium transition-colors",
+                                'min-h-11 rounded-full px-3 text-sm font-medium transition-colors',
                                 wifi.encryption === option.value
-                                    ? "bg-ink text-white"
-                                    : "bg-washi-deep text-ink hover:bg-primary-100"
+                                    ? 'bg-ink text-white'
+                                    : 'bg-washi-deep text-ink hover:bg-primary-100',
                             )}
                         >
                             {option.label}
@@ -84,9 +93,9 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
                             className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gray-600 hover:text-ink"
                         >
                             {showPassword ? (
-                                <EyeSlash className="h-4 w-4"  weight="duotone"/>
+                                <EyeSlash className="h-4 w-4" weight="duotone" />
                             ) : (
-                                <Eye className="h-4 w-4"  weight="duotone"/>
+                                <Eye className="h-4 w-4" weight="duotone" />
                             )}
                         </button>
                     </div>
@@ -103,10 +112,10 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
                     className="h-5 w-5 accent-primary"
                 />
                 <div>
-                    <Label htmlFor="wifi-hidden" className="cursor-pointer">Hidden network</Label>
-                    <p className="text-xs text-gray-600 mt-0.5">
-                        For networks that don&apos;t broadcast their name
-                    </p>
+                    <Label htmlFor="wifi-hidden" className="cursor-pointer">
+                        Hidden network
+                    </Label>
+                    <p className="text-xs text-gray-600 mt-0.5">For networks that don&apos;t broadcast their name</p>
                 </div>
             </div>
         </div>

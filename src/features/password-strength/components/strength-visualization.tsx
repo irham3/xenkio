@@ -1,4 +1,3 @@
-
 import { PasswordStrength } from '../lib/password-utils';
 import { cn } from '@/lib/utils';
 
@@ -22,10 +21,12 @@ export function StrengthVisualization({ strength }: StrengthVisualizationProps) 
         <div className="w-full space-y-2">
             <div className="flex justify-between items-center text-sm font-medium">
                 <span className="text-gray-600">Strength</span>
-                <span className={cn(
-                    "px-2 py-0.5 rounded-full text-xs font-semibold",
-                    hasInput ? level.badge : "text-gray-600 bg-gray-100"
-                )}>
+                <span
+                    className={cn(
+                        'px-2 py-0.5 rounded-full text-xs font-semibold',
+                        hasInput ? level.badge : 'text-gray-600 bg-gray-100',
+                    )}
+                >
                     {hasInput ? level.label : 'Enter a password'}
                 </span>
             </div>
@@ -35,15 +36,17 @@ export function StrengthVisualization({ strength }: StrengthVisualizationProps) 
                     <div
                         key={step}
                         className={cn(
-                            "h-full flex-1 transition-[width] duration-500 ease-out rounded-full",
-                            step < filled ? level.bar : "bg-gray-200 opacity-50"
+                            'h-full flex-1 transition-[width] duration-500 ease-out rounded-full',
+                            step < filled ? level.bar : 'bg-gray-200 opacity-50',
                         )}
                     />
                 ))}
             </div>
 
             <div className="text-xs text-gray-400 mt-2">
-                {strength.feedback.warning && <span className="text-error-600 font-medium block mb-1">{strength.feedback.warning}</span>}
+                {strength.feedback.warning && (
+                    <span className="text-error-600 font-medium block mb-1">{strength.feedback.warning}</span>
+                )}
                 {strength.feedback.suggestions.length > 0 && (
                     <ul className="list-disc list-inside space-y-1">
                         {strength.feedback.suggestions.map((s, i) => (

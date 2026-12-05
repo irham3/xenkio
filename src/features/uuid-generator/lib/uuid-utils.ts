@@ -1,13 +1,4 @@
-
-import {
-    v1 as uuidv1,
-    v3 as uuidv3,
-    v4 as uuidv4,
-    v5 as uuidv5,
-    v6 as uuidv6,
-    v7 as uuidv7,
-    validate
-} from 'uuid';
+import { v1 as uuidv1, v3 as uuidv3, v4 as uuidv4, v5 as uuidv5, v6 as uuidv6, v7 as uuidv7, validate } from 'uuid';
 import { UUIDConfig, UUIDVersion } from '../types';
 
 export const NAMESPACES = {
@@ -25,12 +16,24 @@ export function generateUUID(config: UUIDConfig): string[] {
     return Array.from({ length: total }, () => {
         let val = '';
         switch (version) {
-            case 'v1': val = uuidv1(); break;
-            case 'v3': val = uuidv3(name ?? '', namespace || NAMESPACES.DNS); break;
-            case 'v4': val = uuidv4(); break;
-            case 'v5': val = uuidv5(name ?? '', namespace || NAMESPACES.DNS); break;
-            case 'v6': val = uuidv6(); break;
-            case 'v7': val = uuidv7(); break;
+            case 'v1':
+                val = uuidv1();
+                break;
+            case 'v3':
+                val = uuidv3(name ?? '', namespace || NAMESPACES.DNS);
+                break;
+            case 'v4':
+                val = uuidv4();
+                break;
+            case 'v5':
+                val = uuidv5(name ?? '', namespace || NAMESPACES.DNS);
+                break;
+            case 'v6':
+                val = uuidv6();
+                break;
+            case 'v7':
+                val = uuidv7();
+                break;
         }
 
         if (!hyphens) {

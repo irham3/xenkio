@@ -25,7 +25,7 @@ export function MarkdownHeader({
     onLoadSample,
     isFullscreen,
     setIsFullscreen,
-    hideSampleButton
+    hideSampleButton,
 }: MarkdownHeaderProps) {
     const VIEW_MODES: { id: ViewMode; name: string; icon: React.ElementType }[] = [
         { id: 'editor', name: 'Editor', icon: Code },
@@ -37,16 +37,14 @@ export function MarkdownHeader({
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100 bg-gray-50/50 shrink-0">
             <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full">
-                    {VIEW_MODES.map(mode => (
+                    {VIEW_MODES.map((mode) => (
                         <button
                             key={mode.id}
                             aria-pressed={viewMode === mode.id}
                             onClick={() => setViewMode(mode.id)}
                             className={cn(
-                                "flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition cursor-pointer",
-                                viewMode === mode.id
-                                    ? "bg-ink text-white"
-                                    : "text-gray-700 hover:bg-white"
+                                'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition cursor-pointer',
+                                viewMode === mode.id ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
                             )}
                         >
                             <mode.icon className="w-3.5 h-3.5" />
@@ -76,9 +74,13 @@ export function MarkdownHeader({
                 <button
                     onClick={() => setIsFullscreen(!isFullscreen)}
                     className="flex h-11 w-11 items-center justify-center rounded-full text-gray-700 hover:text-ink hover:bg-washi-deep transition cursor-pointer"
-                    title={isFullscreen ? "Exit fullscreen (Esc)" : "Fullscreen"}
+                    title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'}
                 >
-                    {isFullscreen ? <X className="w-4 h-4"  weight="duotone"/> : <ArrowsOut className="w-4 h-4"  weight="duotone"/>}
+                    {isFullscreen ? (
+                        <X className="w-4 h-4" weight="duotone" />
+                    ) : (
+                        <ArrowsOut className="w-4 h-4" weight="duotone" />
+                    )}
                 </button>
             </div>
         </div>

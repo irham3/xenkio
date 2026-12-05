@@ -18,11 +18,11 @@ const WINDOW_SIZE = 200;
 function StatusDot({ status }: { status: RowStatus }) {
     switch (status) {
         case 'valid':
-            return <CheckCircle className="w-4 h-4 text-success-600 shrink-0"  weight="duotone"/>;
+            return <CheckCircle className="w-4 h-4 text-success-600 shrink-0" weight="duotone" />;
         case 'invalid':
-            return <XCircle className="w-4 h-4 text-error-600 shrink-0"  weight="duotone"/>;
+            return <XCircle className="w-4 h-4 text-error-600 shrink-0" weight="duotone" />;
         default:
-            return <CircleDashed className="w-4 h-4 text-gray-300 shrink-0"  weight="duotone"/>;
+            return <CircleDashed className="w-4 h-4 text-gray-300 shrink-0" weight="duotone" />;
     }
 }
 
@@ -33,8 +33,9 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
 
     const filteredRows = useMemo(() => {
         const query = searchQuery.toLowerCase();
-        return rows.map((row, index) => ({ ...row, originalIndex: index }))
-            .filter(row => {
+        return rows
+            .map((row, index) => ({ ...row, originalIndex: index }))
+            .filter((row) => {
                 const matchesSearch = `${row.value} ${row.comment}`.toLowerCase().includes(query);
                 const matchesStatus = statusFilter === 'all' || row.status === statusFilter;
                 return matchesSearch && matchesStatus;
@@ -42,7 +43,10 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
     }, [rows, searchQuery, statusFilter]);
 
     // Only a window of rows is rendered so that large files stay responsive.
-    const currentPosition = Math.max(0, filteredRows.findIndex(row => row.originalIndex === currentIndex));
+    const currentPosition = Math.max(
+        0,
+        filteredRows.findIndex((row) => row.originalIndex === currentIndex),
+    );
     const windowStart = Math.max(0, Math.min(currentPosition - WINDOW_SIZE / 2, filteredRows.length - WINDOW_SIZE));
     const visibleRows = filteredRows.slice(windowStart, windowStart + WINDOW_SIZE);
 
@@ -58,7 +62,10 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
             {/* Search and Filter */}
             <div className="space-y-2">
                 <div className="relative">
-                    <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"  weight="duotone"/>
+                    <MagnifyingGlass
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"
+                        weight="duotone"
+                    />
                     <input
                         type="text"
                         placeholder="Search items..."
@@ -75,10 +82,10 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                             onClick={() => setStatusFilter(s)}
                             aria-pressed={statusFilter === s}
                             className={cn(
-                                "min-h-11 whitespace-nowrap px-3 text-xs font-medium rounded-full border transition-colors",
+                                'min-h-11 whitespace-nowrap px-3 text-xs font-medium rounded-full border transition-colors',
                                 statusFilter === s
-                                    ? "bg-ink text-white border-ink"
-                                    : "bg-white text-gray-600 border-gray-300 hover:bg-washi-deep"
+                                    ? 'bg-ink text-white border-ink'
+                                    : 'bg-white text-gray-600 border-gray-300 hover:bg-washi-deep',
                             )}
                         >
                             {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -95,12 +102,16 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 onClick={() => onGoToIndex(row.originalIndex)}
                                 aria-current={row.originalIndex === currentIndex}
                                 className={cn(
-                                    "w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-left transition duration-200 border relative",
+                                    'w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-left transition duration-200 border relative',
                                     row.originalIndex === currentIndex
-                                        ? "bg-primary-50 border-primary-200 shadow-sm ring-1 ring-primary-100"
-                                        : "bg-white/50 border-transparent hover:border-gray-200 hover:bg-white",
-                                    row.status === 'valid' && row.originalIndex !== currentIndex && "bg-success-50/20 border-success-100/50",
-                                    row.status === 'invalid' && row.originalIndex !== currentIndex && "bg-error-50/20 border-error-50/50",
+                                        ? 'bg-primary-50 border-primary-200 shadow-sm ring-1 ring-primary-100'
+                                        : 'bg-white/50 border-transparent hover:border-gray-200 hover:bg-white',
+                                    row.status === 'valid' &&
+                                        row.originalIndex !== currentIndex &&
+                                        'bg-success-50/20 border-success-100/50',
+                                    row.status === 'invalid' &&
+                                        row.originalIndex !== currentIndex &&
+                                        'bg-error-50/20 border-error-50/50',
                                 )}
                             >
                                 {/* Active Indicator */}
@@ -113,23 +124,30 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     <span className="sr-only">{row.status}</span>
                                 </span>
 
-                                <span className="text-xs font-mono text-gray-400 min-w-4.5 tabular-nums">{row.originalIndex + 1}</span>
-                                <span className={cn(
-                                    "text-sm truncate flex-1",
-                                    row.originalIndex === currentIndex ? "font-semibold text-ink" : "text-gray-600",
-                                )}>
+                                <span className="text-xs font-mono text-gray-400 min-w-4.5 tabular-nums">
+                                    {row.originalIndex + 1}
+                                </span>
+                                <span
+                                    className={cn(
+                                        'text-sm truncate flex-1',
+                                        row.originalIndex === currentIndex ? 'font-semibold text-ink' : 'text-gray-600',
+                                    )}
+                                >
                                     {row.value}
                                 </span>
 
                                 {/* Time indicator subtle dot */}
                                 {(row.timeSpentMs || 0) > 15000 && (
                                     <span title="Took a long time" className="flex items-center shrink-0">
-                                        <Clock className="w-3 h-3 text-error-500/50"  weight="duotone"/>
+                                        <Clock className="w-3 h-3 text-error-500/50" weight="duotone" />
                                     </span>
                                 )}
 
                                 {row.comment && (
-                                    <span title={row.comment} className="text-xs px-1.5 py-0.5 bg-error-50 text-error-600 rounded-full font-semibold shrink-0 shadow-sm border border-error-500/30">
+                                    <span
+                                        title={row.comment}
+                                        className="text-xs px-1.5 py-0.5 bg-error-50 text-error-600 rounded-full font-semibold shrink-0 shadow-sm border border-error-500/30"
+                                    >
                                         !
                                     </span>
                                 )}
@@ -143,7 +161,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     title="Mark valid"
                                     aria-label={`Mark item ${row.originalIndex + 1} valid`}
                                 >
-                                    <CheckCircle className="w-4 h-4"  weight="duotone"/>
+                                    <CheckCircle className="w-4 h-4" weight="duotone" />
                                 </button>
                                 <button
                                     onClick={() => onSetRowStatus(row.id, 'invalid', 'Quick Reject')}
@@ -151,7 +169,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     title="Mark invalid"
                                     aria-label={`Mark item ${row.originalIndex + 1} invalid`}
                                 >
-                                    <XCircle className="w-4 h-4"  weight="duotone"/>
+                                    <XCircle className="w-4 h-4" weight="duotone" />
                                 </button>
                             </div>
                         </div>
@@ -162,7 +180,8 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
             </div>
             {filteredRows.length > WINDOW_SIZE && (
                 <p className="text-xs text-gray-500">
-                    Showing {windowStart + 1} to {windowStart + visibleRows.length} of {filteredRows.length}, search to narrow
+                    Showing {windowStart + 1} to {windowStart + visibleRows.length} of {filteredRows.length}, search to
+                    narrow
                 </p>
             )}
         </div>

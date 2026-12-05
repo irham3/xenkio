@@ -1,12 +1,7 @@
 import type { IndentType, IndentSize } from '../types';
 import { parseJson, stringifyJson } from './json-parse';
 
-export function formatJson(
-    json: string,
-    indentType: IndentType,
-    indentSize: IndentSize,
-    sortKeys: boolean
-): string {
+export function formatJson(json: string, indentType: IndentType, indentSize: IndentSize, sortKeys: boolean): string {
     const space = indentType === 'TAB' ? '\t' : ' '.repeat(indentSize);
     return stringifyJson(parseJson(json), space, sortKeys);
 }
@@ -24,7 +19,18 @@ export function jsonToTypeScript(json: string, rootName = 'RootObject'): string 
     }
 
     // Built-in names are reserved so a "date" or "array" key cannot shadow them.
-    const usedNames = new Set(['Array', 'Object', 'String', 'Number', 'Boolean', 'Date', 'Record', 'Map', 'Set', rootName]);
+    const usedNames = new Set([
+        'Array',
+        'Object',
+        'String',
+        'Number',
+        'Boolean',
+        'Date',
+        'Record',
+        'Map',
+        'Set',
+        rootName,
+    ]);
     const declarations: string[] = [];
 
     const uniqueName = (wanted: string): string => {

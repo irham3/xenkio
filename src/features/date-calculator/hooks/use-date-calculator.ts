@@ -1,13 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback, useSyncExternalStore } from 'react';
-import type {
-    DateCalculatorMode,
-    DateDifference,
-    DateUnit,
-    DateOperation,
-    DateAddSubtractResult,
-} from '../types';
+import type { DateCalculatorMode, DateDifference, DateUnit, DateOperation, DateAddSubtractResult } from '../types';
 import {
     MAX_AMOUNT,
     parseDateString,
@@ -62,7 +56,7 @@ function evaluateAddSubtract(
     baseDateStr: string,
     amount: string,
     unit: DateUnit,
-    operation: DateOperation
+    operation: DateOperation,
 ): AddSubtractOutcome {
     const fail = (addSubtractError: string | null) => ({ addSubtractResult: null, addSubtractError });
     if (!baseDateStr || !amount) return fail(null);
@@ -114,7 +108,7 @@ export function useDateCalculator(): UseDateCalculatorReturn {
 
     const { addSubtractResult, addSubtractError } = useMemo(
         () => evaluateAddSubtract(baseDateStr, amount, unit, operation),
-        [baseDateStr, amount, unit, operation]
+        [baseDateStr, amount, unit, operation],
     );
 
     const resetAll = useCallback(() => {
@@ -127,13 +121,10 @@ export function useDateCalculator(): UseDateCalculatorReturn {
         setOperation('add');
     }, []);
 
-    const setToday = useCallback(
-        (target: 'start' | 'end' | 'base') => {
-            const setters = { start: setStartDateStr, end: setEndDateStr, base: setCustomBase };
-            setters[target](getTodayString());
-        },
-        []
-    );
+    const setToday = useCallback((target: 'start' | 'end' | 'base') => {
+        const setters = { start: setStartDateStr, end: setEndDateStr, base: setCustomBase };
+        setters[target](getTodayString());
+    }, []);
 
     return {
         today,

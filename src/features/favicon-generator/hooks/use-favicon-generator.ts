@@ -1,4 +1,3 @@
-
 import { useState, useCallback, useEffect, type SetStateAction } from 'react';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
@@ -11,9 +10,12 @@ function buildHeadSnippet(files: FaviconFile[], hasManifest: boolean): string {
     const names = new Set(files.map((f) => f.name));
     const lines: string[] = [];
     if (names.has('favicon.ico')) lines.push('<link rel="icon" href="/favicon.ico" sizes="48x48">');
-    if (names.has('favicon-32x32.png')) lines.push('<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">');
-    if (names.has('favicon-16x16.png')) lines.push('<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">');
-    if (names.has('apple-touch-icon.png')) lines.push('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
+    if (names.has('favicon-32x32.png'))
+        lines.push('<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">');
+    if (names.has('favicon-16x16.png'))
+        lines.push('<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">');
+    if (names.has('apple-touch-icon.png'))
+        lines.push('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
     if (hasManifest) lines.push('<link rel="manifest" href="/site.webmanifest">');
     return lines.join('\n') + '\n';
 }
@@ -70,35 +72,44 @@ export function useFaviconGenerator() {
                 generatedFiles.push({ name, blob, width: size, height: size, type, url: URL.createObjectURL(blob) });
             };
 
-            const wanted = FAVICON_SIZES.filter((item) =>
-                item.group === 'core'
-                || (item.group === 'apple' && settings.includeApple)
-                || (item.group === 'android' && settings.includeAndroid));
+            const wanted = FAVICON_SIZES.filter(
+                (item) =>
+                    item.group === 'core' ||
+                    (item.group === 'apple' && settings.includeApple) ||
+                    (item.group === 'android' && settings.includeAndroid),
+            );
             for (const item of wanted) {
-                addFile(item.name, await processIcon(img, item.size, settings, item.group === 'apple'), item.size, 'png');
+                addFile(
+                    item.name,
+                    await processIcon(img, item.size, settings, item.group === 'apple'),
+                    item.size,
+                    'png',
+                );
             }
 
             if (settings.includeMS) {
-                const icoImages = await Promise.all(ICO_SIZES.map(async (size) => ({ size, png: await processIcon(img, size, settings) })));
+                const icoImages = await Promise.all(
+                    ICO_SIZES.map(async (size) => ({ size, png: await processIcon(img, size, settings) })),
+                );
                 addFile('favicon.ico', await createIco(icoImages), Math.max(...ICO_SIZES), 'ico');
             }
 
             const zip = new JSZip();
-            generatedFiles.forEach(f => {
+            generatedFiles.forEach((f) => {
                 zip.file(f.name, f.blob);
             });
 
             if (settings.includeAndroid) {
                 const manifest = {
-                    name: "App Name",
-                    short_name: "App",
+                    name: 'App Name',
+                    short_name: 'App',
                     icons: [
-                        { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
-                        { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" }
+                        { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+                        { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
                     ],
-                    theme_color: "#ffffff",
-                    background_color: "#ffffff",
-                    display: "standalone"
+                    theme_color: '#ffffff',
+                    background_color: '#ffffff',
+                    display: 'standalone',
                 };
                 zip.file('site.webmanifest', JSON.stringify(manifest, null, 2));
             }

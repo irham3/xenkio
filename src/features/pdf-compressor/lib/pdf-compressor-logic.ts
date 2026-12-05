@@ -58,7 +58,7 @@ async function recompressImage(
     pdf: PDFDocument,
     ref: PDFRef,
     image: PDFRawStream,
-    { level }: CompressionSettings
+    { level }: CompressionSettings,
 ): Promise<void> {
     const { quality, maxImageSide } = COMPRESSION_LEVELS[level];
     // PDF viewers ignore colour profiles inside the JPEG, so the decoder must too.
@@ -112,7 +112,7 @@ async function shrinkStreams(
     pdf: PDFDocument,
     settings: CompressionSettings,
     signal: AbortSignal,
-    onProgress: Progress
+    onProgress: Progress,
 ): Promise<void> {
     const streams: [PDFRef, PDFRawStream][] = [];
     for (const [ref, object] of pdf.context.enumerateIndirectObjects()) {
@@ -128,7 +128,10 @@ async function shrinkStreams(
             } catch (error) {
                 console.warn('Kept an image that could not be re-encoded:', error);
             }
-        } else if (!stream.dict.has(PDFName.of('Filter')) && stream.dict.lookup(PDFName.of('Type')) !== PDFName.of('Metadata')) {
+        } else if (
+            !stream.dict.has(PDFName.of('Filter')) &&
+            stream.dict.lookup(PDFName.of('Type')) !== PDFName.of('Metadata')
+        ) {
             const packed = pdf.context.flateStream(stream.contents);
             if (packed.getContentsSize() < stream.contents.length) {
                 for (const [key, value] of stream.dict.entries()) {
@@ -153,11 +156,13 @@ function stripMetadata(pdf: PDFDocument): void {
 }
 
 function hasUnrenderableImages(pdf: PDFDocument): boolean {
-    return pdf.context.enumerateIndirectObjects().some(
-        ([, object]) =>
-            object instanceof PDFStream &&
-            filterNames(object).some((name) => name === '/JPXDecode' || name === '/JBIG2Decode')
-    );
+    return pdf.context
+        .enumerateIndirectObjects()
+        .some(
+            ([, object]) =>
+                object instanceof PDFStream &&
+                filterNames(object).some((name) => name === '/JPXDecode' || name === '/JBIG2Decode'),
+        );
 }
 
 function copyMetadata(source: PDFDocument, target: PDFDocument): void {
@@ -176,7 +181,7 @@ async function flattenPages(
     data: ArrayBuffer,
     settings: CompressionSettings,
     signal: AbortSignal,
-    onProgress: Progress
+    onProgress: Progress,
 ): Promise<PDFDocument> {
     const { quality, renderScale } = COMPRESSION_LEVELS[settings.level];
     const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
@@ -196,7 +201,9 @@ async function flattenPages(
             // "print" renders without waiting for animation frames, so background tabs keep going.
             await page.render({ canvas, viewport, intent: 'print' }).promise;
             const image = await output.embedJpg(await encodeJpeg(canvas, quality));
-            output.addPage([size.width, size.height]).drawImage(image, { x: 0, y: 0, width: size.width, height: size.height });
+            output
+                .addPage([size.width, size.height])
+                .drawImage(image, { x: 0, y: 0, width: size.width, height: size.height });
             page.cleanup();
             onProgress(Math.round((pageNumber / source.numPages) * 100));
         }
@@ -212,7 +219,7 @@ export async function compressPdf(
     file: File,
     settings: CompressionSettings,
     signal: AbortSignal,
-    onProgress: Progress
+    onProgress: Progress,
 ): Promise<Blob> {
     const source = await loadPdfDocument(await file.arrayBuffer(), { updateMetadata: false });
     // Throws early on files whose page tree is broken.
@@ -221,7 +228,9 @@ export async function compressPdf(
     let output = source;
     if (settings.flattenPages) {
         if (hasUnrenderableImages(source)) {
-            throw new Error('This PDF uses JPEG 2000 or JBIG2 images that cannot be flattened. Turn off flattening and try again.');
+            throw new Error(
+                'This PDF uses JPEG 2000 or JBIG2 images that cannot be flattened. Turn off flattening and try again.',
+            );
         }
         output = await flattenPages(await file.arrayBuffer(), settings, signal, onProgress);
         if (!settings.removeMetadata) copyMetadata(source, output);

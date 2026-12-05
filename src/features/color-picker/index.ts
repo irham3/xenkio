@@ -10,13 +10,13 @@ export { DEFAULT_COLOR, PRESET_COLORS, MAX_RECENT_COLORS } from './constants';
 
 // Utils
 export {
-  parseHex,
-  normalizeHex,
-  hexToRgb,
-  rgbToHex,
-  rgbToHsl,
-  hslToRgb,
-  createColorValue,
-  contrastRatio,
-  getContrastColor,
+    parseHex,
+    normalizeHex,
+    hexToRgb,
+    rgbToHex,
+    rgbToHsl,
+    hslToRgb,
+    createColorValue,
+    contrastRatio,
+    getContrastColor,
 } from './lib/color-utils';

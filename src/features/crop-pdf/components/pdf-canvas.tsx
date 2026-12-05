@@ -57,7 +57,7 @@ export function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
     if (hasError) {
         return (
             <div className="w-full h-full flex items-center justify-center bg-error-50 rounded-xl">
-                <FileText className="w-10 h-10 text-error-500"  weight="duotone"/>
+                <FileText className="w-10 h-10 text-error-500" weight="duotone" />
             </div>
         );
     }
@@ -73,7 +73,7 @@ export function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
                 ref={canvasRef}
                 className={cn(
                     'w-full h-full object-contain rounded-xl bg-white transition-opacity duration-300',
-                    isLoading ? 'opacity-0' : 'opacity-100'
+                    isLoading ? 'opacity-0' : 'opacity-100',
                 )}
             />
         </div>

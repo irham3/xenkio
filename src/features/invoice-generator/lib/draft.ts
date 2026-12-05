@@ -84,8 +84,8 @@ export function parseDraft(json: string | null): InvoiceData {
     if (!isRecord(saved)) return fresh;
 
     const settings = restore(DEFAULT_SETTINGS, saved.settings);
-    if (!CURRENCY_OPTIONS.some(c => c.value === settings.currency)) settings.currency = DEFAULT_SETTINGS.currency;
-    if (!TEMPLATE_OPTIONS.some(t => t.value === settings.template)) settings.template = DEFAULT_SETTINGS.template;
+    if (!CURRENCY_OPTIONS.some((c) => c.value === settings.currency)) settings.currency = DEFAULT_SETTINGS.currency;
+    if (!TEMPLATE_OPTIONS.some((t) => t.value === settings.template)) settings.template = DEFAULT_SETTINGS.template;
     settings.customColors = restore(DEFAULT_COLORS, settings.customColors);
 
     const items = Array.isArray(saved.items) ? saved.items.map(restoreItem) : [];

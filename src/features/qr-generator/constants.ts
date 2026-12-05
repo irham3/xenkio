@@ -1,4 +1,3 @@
-
 import { QRConfig } from './types';
 
 export const DEFAULT_QR_CONFIG: QRConfig = {

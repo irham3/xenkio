@@ -38,7 +38,17 @@ export type TemplateProps = {
 // ═══════════════════════════════════════════════════════════════════
 // Shared sub-components
 // ═══════════════════════════════════════════════════════════════════
-export function TotalsSidebar({ totals, settings, currency, c }: { totals: InvoiceTotals; settings: InvoiceData['settings']; currency: string; c: InvoiceColors }) {
+export function TotalsSidebar({
+    totals,
+    settings,
+    currency,
+    c,
+}: {
+    totals: InvoiceTotals;
+    settings: InvoiceData['settings'];
+    currency: string;
+    c: InvoiceColors;
+}) {
     return (
         <div className="flex justify-end mb-6">
             <div className="w-52 space-y-1.5">
@@ -59,15 +69,31 @@ export function TotalsSidebar({ totals, settings, currency, c }: { totals: Invoi
                     </div>
                 )}
                 <div className="flex justify-between py-2 border-t-2 mt-2" style={{ borderColor: c.primary }}>
-                    <span className="font-semibold" style={{ color: c.primary }}>Total</span>
-                    <span className="font-semibold" style={{ color: c.primary }}>{formatCurrency(totals.total, currency)}</span>
+                    <span className="font-semibold" style={{ color: c.primary }}>
+                        Total
+                    </span>
+                    <span className="font-semibold" style={{ color: c.primary }}>
+                        {formatCurrency(totals.total, currency)}
+                    </span>
                 </div>
             </div>
         </div>
     );
 }
 
-export function BottomSection({ settings, notes, c, company, isDark }: { settings: InvoiceData['settings']; notes: string; c: InvoiceColors; company: InvoiceData['company']; isDark: boolean }) {
+export function BottomSection({
+    settings,
+    notes,
+    c,
+    company,
+    isDark,
+}: {
+    settings: InvoiceData['settings'];
+    notes: string;
+    c: InvoiceColors;
+    company: InvoiceData['company'];
+    isDark: boolean;
+}) {
     const bgColor = isDark ? c.secondary : '#f3f4f6';
     const borderColor = isDark ? c.secondary : '#e5e7eb';
 

@@ -6,15 +6,16 @@ export const MAX_ARCHIVE_BYTES = 1024 ** 3;
 export const MAX_ENTRY_BYTES = 1024 ** 3;
 
 // Code page 437, bytes 0x80-0xFF: the ZIP default for names without the UTF-8 flag.
-const CP437_HIGH = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0';
+const CP437_HIGH =
+    'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0';
 
 export function decodeFileName(input: string[] | Uint8Array): string {
-    const bytes = Array.isArray(input) ? Uint8Array.from(input, c => c.charCodeAt(0)) : input;
+    const bytes = Array.isArray(input) ? Uint8Array.from(input, (c) => c.charCodeAt(0)) : input;
     try {
         // Many archivers write UTF-8 names without setting the flag.
         return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     } catch {
-        return Array.from(bytes, b => (b < 128 ? String.fromCharCode(b) : CP437_HIGH[b - 128])).join('');
+        return Array.from(bytes, (b) => (b < 128 ? String.fromCharCode(b) : CP437_HIGH[b - 128])).join('');
     }
 }
 
@@ -28,7 +29,7 @@ export function displayName(path: string): string {
 function pathSegments(path: string): string[] {
     return displayName(path)
         .split(/[\\/]/)
-        .filter(segment => segment !== '' && segment !== '.' && segment !== '..');
+        .filter((segment) => segment !== '' && segment !== '.' && segment !== '..');
 }
 
 /**
@@ -39,12 +40,12 @@ export function downloadNames(paths: string[]): string[] {
     const segments = paths.map(pathSegments);
     const baseName = (parts: string[]) => parts[parts.length - 1] ?? 'file';
     const counts = new Map<string, number>();
-    segments.forEach(parts => {
+    segments.forEach((parts) => {
         const key = baseName(parts).toLowerCase();
         counts.set(key, (counts.get(key) ?? 0) + 1);
     });
-    return segments.map(parts =>
-        (counts.get(baseName(parts).toLowerCase()) ?? 0) > 1 ? parts.join('_') : baseName(parts)
+    return segments.map((parts) =>
+        (counts.get(baseName(parts).toLowerCase()) ?? 0) > 1 ? parts.join('_') : baseName(parts),
     );
 }
 
@@ -60,7 +61,7 @@ function declaredSize(file: JSZip.JSZipObject): number | undefined {
 export async function readArchive(file: Blob): Promise<ZipFileEntry[]> {
     const zip = await JSZip.loadAsync(file, { decodeFileName });
     return Object.values(zip.files)
-        .map(source => ({
+        .map((source) => ({
             name: downloadNames([source.name])[0],
             path: source.name,
             size: source.dir ? undefined : declaredSize(source),
@@ -95,7 +96,7 @@ export function extractEntry({ source, size }: ZipFileEntry, maxBytes = MAX_ENTR
         let received = 0;
         const stream = source.internalStream('uint8array');
         stream
-            .on('data', chunk => {
+            .on('data', (chunk) => {
                 received += chunk.length;
                 if (received > limit) {
                     stream.pause();

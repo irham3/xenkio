@@ -1,10 +1,6 @@
 import type { Unit, ConversionResult } from '../types';
 
-export function convertValue(
-    value: number,
-    fromUnit: Unit,
-    toUnit: Unit
-): number {
+export function convertValue(value: number, fromUnit: Unit, toUnit: Unit): number {
     if (fromUnit.id === toUnit.id) return value;
 
     // Handle temperature specially since it has non-linear conversions
@@ -37,9 +33,7 @@ const THOUSANDS = /^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/;
 /** Accepts 1500.5, 1,500.5, 1,5 (decimal comma) and 1.5e3. Anything else is null. */
 export function parseInputValue(input: string): number | null {
     const compact = input.replace(/\s/g, '').replace('\u2212', '-');
-    const normalized = THOUSANDS.test(compact)
-        ? compact.replaceAll(',', '')
-        : compact.replace(',', '.');
+    const normalized = THOUSANDS.test(compact) ? compact.replaceAll(',', '') : compact.replace(',', '.');
     if (!NUMBER.test(normalized)) return null;
 
     const num = Number(normalized);

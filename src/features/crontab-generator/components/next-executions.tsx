@@ -16,7 +16,7 @@ export function NextExecutions({ dates, isUtc, onUtcChange, emptyText }: NextExe
         <div className="panel p-6 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-primary-500" weight="duotone"/>
+                    <Calendar className="h-5 w-5 text-primary-500" weight="duotone" />
                     Next executions
                 </h3>
                 <div className="flex gap-1 p-1 bg-washi-deep rounded-full">
@@ -27,8 +27,8 @@ export function NextExecutions({ dates, isUtc, onUtcChange, emptyText }: NextExe
                             aria-pressed={isUtc === utc}
                             onClick={() => onUtcChange(utc)}
                             className={cn(
-                                "px-3 min-h-11 py-1.5 text-xs font-semibold rounded-full cursor-pointer",
-                                isUtc === utc ? "bg-ink text-white" : "text-gray-700 hover:text-ink"
+                                'px-3 min-h-11 py-1.5 text-xs font-semibold rounded-full cursor-pointer',
+                                isUtc === utc ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
                             )}
                         >
                             {utc ? 'UTC' : 'Local time'}

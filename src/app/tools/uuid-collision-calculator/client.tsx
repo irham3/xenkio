@@ -4,11 +4,7 @@ import { useState } from 'react';
 import { useCollisionCalculator } from '@/features/uuid-collision-calculator/hooks/use-collision-calculator';
 import { IdTypeSelector } from '@/features/uuid-collision-calculator/components/id-type-selector';
 import { CollisionResultCard } from '@/features/uuid-collision-calculator/components/collision-result';
-import {
-    formatCount,
-    getIdType,
-    parseIdCount,
-} from '@/features/uuid-collision-calculator/lib/collision-utils';
+import { formatCount, getIdType, parseIdCount } from '@/features/uuid-collision-calculator/lib/collision-utils';
 import { Hash } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 
@@ -111,7 +107,8 @@ export default function UUIDCollisionClient() {
                         </div>
                         {isTimeOrdered && (
                             <p className="text-xs text-gray-600 leading-relaxed">
-                                {currentType.shortLabel} only collides within one millisecond, so count IDs from the same millisecond
+                                {currentType.shortLabel} only collides within one millisecond, so count IDs from the
+                                same millisecond
                             </p>
                         )}
                     </div>
@@ -134,9 +131,7 @@ export default function UUIDCollisionClient() {
                 <div className="panel p-6 space-y-4">
                     <h2 className="text-sm font-semibold text-ink tracking-tight">How it works</h2>
                     <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                        <p>
-                            Chance that at least two of n random IDs match in a space of N values:
-                        </p>
+                        <p>Chance that at least two of n random IDs match in a space of N values:</p>
                         <p className="font-mono text-xs bg-gray-50 rounded-lg px-4 py-3 border border-gray-100 text-gray-700">
                             P(collision) ≈ 1 − e<sup>−n(n−1) / (2N)</sup>
                         </p>

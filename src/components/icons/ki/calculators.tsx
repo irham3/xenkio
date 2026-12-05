@@ -5,9 +5,7 @@ export const calculatorGlyphs: Record<string, Glyph> = {
         <>
             <Box x={10} y={5} w={28} h={38} rx={5} />
             <Box x={14} y={10} w={20} h={10} rx={2} c={k} />
-            {[17, 24, 31].flatMap((x) =>
-                [27, 36].map((y) => <Dot key={`${x}-${y}`} x={x} y={y} r={2.6} c={k} />),
-            )}
+            {[17, 24, 31].flatMap((x) => [27, 36].map((y) => <Dot key={`${x}-${y}`} x={x} y={y} r={2.6} c={k} />))}
         </>
     ),
     'unit-converter': () => (

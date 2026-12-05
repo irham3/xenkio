@@ -31,45 +31,43 @@ export function useInvoiceGenerator() {
         if (settings.useCustomColors) {
             return settings.customColors;
         }
-        const template = TEMPLATE_OPTIONS.find(t => t.value === settings.template);
+        const template = TEMPLATE_OPTIONS.find((t) => t.value === settings.template);
         return template?.colors || DEFAULT_COLORS;
     }, [settings.useCustomColors, settings.customColors, settings.template]);
 
     const updateCompany = useCallback((updates: Partial<CompanyInfo>) => {
-        setCompany(prev => ({ ...prev, ...updates }));
+        setCompany((prev) => ({ ...prev, ...updates }));
     }, []);
 
     const updateClient = useCallback((updates: Partial<ClientInfo>) => {
-        setClient(prev => ({ ...prev, ...updates }));
+        setClient((prev) => ({ ...prev, ...updates }));
     }, []);
 
     const setLogo = useCallback((logoBase64: string | undefined) => {
-        setCompany(prev => ({ ...prev, logo: logoBase64 }));
+        setCompany((prev) => ({ ...prev, logo: logoBase64 }));
     }, []);
 
     const addItem = useCallback(() => {
-        setItems(prev => [...prev, createEmptyItem()]);
+        setItems((prev) => [...prev, createEmptyItem()]);
     }, []);
 
     const removeItem = useCallback((id: string) => {
-        setItems(prev => {
+        setItems((prev) => {
             if (prev.length <= 1) return prev;
-            return prev.filter(item => item.id !== id);
+            return prev.filter((item) => item.id !== id);
         });
     }, []);
 
     const updateItem = useCallback((id: string, updates: Partial<InvoiceItem>) => {
-        setItems(prev =>
-            prev.map(item => (item.id === id ? { ...item, ...updates } : item))
-        );
+        setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...updates } : item)));
     }, []);
 
     const updateSettings = useCallback((updates: Partial<InvoiceSettings>) => {
-        setSettings(prev => {
+        setSettings((prev) => {
             const newSettings = { ...prev, ...updates };
 
             if (updates.template && !newSettings.useCustomColors) {
-                const template = TEMPLATE_OPTIONS.find(t => t.value === updates.template);
+                const template = TEMPLATE_OPTIONS.find((t) => t.value === updates.template);
                 if (template) {
                     newSettings.customColors = template.colors;
                 }
@@ -80,7 +78,7 @@ export function useInvoiceGenerator() {
     }, []);
 
     const updateCustomColors = useCallback((updates: Partial<InvoiceColors>) => {
-        setSettings(prev => ({
+        setSettings((prev) => ({
             ...prev,
             customColors: { ...prev.customColors, ...updates },
             useCustomColors: true,
@@ -101,7 +99,7 @@ export function useInvoiceGenerator() {
 
     const invoiceData = useMemo(
         (): InvoiceData => ({ invoiceNumber, issueDate, dueDate, company, client, items, notes, settings }),
-        [invoiceNumber, issueDate, dueDate, company, client, items, notes, settings]
+        [invoiceNumber, issueDate, dueDate, company, client, items, notes, settings],
     );
 
     useEffect(() => {

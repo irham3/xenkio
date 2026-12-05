@@ -1,17 +1,16 @@
+'use client';
 
-"use client"
-
-import { useState } from "react"
-import { ImageToBase64Result } from "../types"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState } from 'react';
+import { ImageToBase64Result } from '../types';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Copy, Check, ImageSquare as PhosphorImage, CodeSimple, Trash } from '@phosphor-icons/react/dist/ssr';
-import { cn } from "@/lib/utils"
-import { formatBytes } from "../lib/base64-utils"
-import Image from "next/image"
-import { toast } from "sonner"
+import { cn } from '@/lib/utils';
+import { formatBytes } from '../lib/base64-utils';
+import Image from 'next/image';
+import { toast } from 'sonner';
 
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface Base64ResultProps {
     result: ImageToBase64Result;
@@ -36,7 +35,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
         raw: result.base64,
         dataUrl: result.dataUrl,
         html: `<img src="${result.dataUrl}" alt="${result.fileName.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" />`,
-        css: `background-image: url("${result.dataUrl}");`
+        css: `background-image: url("${result.dataUrl}");`,
     };
 
     return (
@@ -69,7 +68,8 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                     alt={`Preview of ${result.fileName}`}
                                     fill
                                     unoptimized
-                                    className="object-contain p-4"/>
+                                    className="object-contain p-4"
+                                />
                             </div>
 
                             <div className="space-y-4">
@@ -92,12 +92,16 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                 </div>
                                 <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-3">
                                     <span className="text-gray-600">Size</span>
-                                    <span className="font-semibold text-ink tabular-nums">{formatBytes(result.fileSize)}</span>
+                                    <span className="font-semibold text-ink tabular-nums">
+                                        {formatBytes(result.fileSize)}
+                                    </span>
                                 </div>
                                 {result.dimensions && (
                                     <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-3">
                                         <span className="text-gray-600">Dimensions</span>
-                                        <span className="font-semibold text-ink tabular-nums">{result.dimensions.width} × {result.dimensions.height} px</span>
+                                        <span className="font-semibold text-ink tabular-nums">
+                                            {result.dimensions.width} × {result.dimensions.height} px
+                                        </span>
                                     </div>
                                 )}
                             </div>
@@ -122,10 +126,21 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                             <div className="flex-1 p-4 sm:p-6">
                                 <Tabs defaultValue="data-url" className="w-full h-full flex flex-col">
                                     <TabsList className="grid w-full grid-cols-4 mb-6">
-                                        <TabsTrigger value="data-url" className="cursor-pointer px-1 text-xs sm:text-sm">Data URL</TabsTrigger>
-                                        <TabsTrigger value="raw" className="cursor-pointer px-1 text-xs sm:text-sm">Raw string</TabsTrigger>
-                                        <TabsTrigger value="html" className="cursor-pointer px-1 text-xs sm:text-sm">HTML img</TabsTrigger>
-                                        <TabsTrigger value="css" className="cursor-pointer px-1 text-xs sm:text-sm">CSS bg</TabsTrigger>
+                                        <TabsTrigger
+                                            value="data-url"
+                                            className="cursor-pointer px-1 text-xs sm:text-sm"
+                                        >
+                                            Data URL
+                                        </TabsTrigger>
+                                        <TabsTrigger value="raw" className="cursor-pointer px-1 text-xs sm:text-sm">
+                                            Raw string
+                                        </TabsTrigger>
+                                        <TabsTrigger value="html" className="cursor-pointer px-1 text-xs sm:text-sm">
+                                            HTML img
+                                        </TabsTrigger>
+                                        <TabsTrigger value="css" className="cursor-pointer px-1 text-xs sm:text-sm">
+                                            CSS bg
+                                        </TabsTrigger>
                                     </TabsList>
 
                                     {(['data-url', 'raw', 'html', 'css'] as const).map((type) => (
@@ -135,19 +150,42 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                                     <Button
                                                         size="sm"
                                                         variant="secondary"
-                                                        onClick={() => handleCopy(type === 'data-url' ? snippets.dataUrl : type === 'raw' ? snippets.raw : type === 'html' ? snippets.html : snippets.css, type)}
+                                                        onClick={() =>
+                                                            handleCopy(
+                                                                type === 'data-url'
+                                                                    ? snippets.dataUrl
+                                                                    : type === 'raw'
+                                                                      ? snippets.raw
+                                                                      : type === 'html'
+                                                                        ? snippets.html
+                                                                        : snippets.css,
+                                                                type,
+                                                            )
+                                                        }
                                                         className={cn(
-                                                            "border border-gray-200 cursor-pointer",
-                                                            copied === type ? "bg-success-600 text-white border-success-600 hover:bg-success-700 hover:text-white" : "bg-white hover:bg-washi-deep text-ink"
+                                                            'border border-gray-200 cursor-pointer',
+                                                            copied === type
+                                                                ? 'bg-success-600 text-white border-success-600 hover:bg-success-700 hover:text-white'
+                                                                : 'bg-white hover:bg-washi-deep text-ink',
                                                         )}
                                                     >
-                                                        {copied === type ? <Check weight="duotone" className="w-4 h-4 mr-2" /> : <Copy weight="duotone" className="w-4 h-4 mr-2" />}
+                                                        {copied === type ? (
+                                                            <Check weight="duotone" className="w-4 h-4 mr-2" />
+                                                        ) : (
+                                                            <Copy weight="duotone" className="w-4 h-4 mr-2" />
+                                                        )}
                                                         {copied === type ? 'Copied' : 'Copy snippet'}
                                                     </Button>
                                                 </div>
 
                                                 <div className="w-full min-h-75 max-h-120 p-5 pt-16 rounded-2xl bg-ink font-mono text-xs leading-relaxed text-gray-200 overflow-auto scrollbar-themed break-all">
-                                                    {type === 'data-url' ? snippets.dataUrl : type === 'raw' ? snippets.raw : type === 'html' ? snippets.html : snippets.css}
+                                                    {type === 'data-url'
+                                                        ? snippets.dataUrl
+                                                        : type === 'raw'
+                                                          ? snippets.raw
+                                                          : type === 'html'
+                                                            ? snippets.html
+                                                            : snippets.css}
                                                 </div>
                                             </div>
                                         </TabsContent>

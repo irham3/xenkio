@@ -15,14 +15,14 @@ export function useUtmBuilder() {
     const queryString = useMemo(() => toQueryOnly(state.params), [state.params]);
 
     const updateBaseUrl = useCallback((value: string) => {
-        setState(prev => ({
+        setState((prev) => ({
             ...prev,
             baseUrl: value,
         }));
     }, []);
 
     const updateParam = useCallback((field: keyof UTMParams, value: string) => {
-        setState(prev => ({
+        setState((prev) => ({
             ...prev,
             params: {
                 ...prev.params,
@@ -32,7 +32,7 @@ export function useUtmBuilder() {
     }, []);
 
     const applyPreset = useCallback((preset: Partial<UTMParams>) => {
-        setState(prev => ({
+        setState((prev) => ({
             ...prev,
             params: {
                 ...prev.params,

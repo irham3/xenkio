@@ -54,7 +54,7 @@ export function useTextToSpeech(options: TextToSpeechOptions = {}) {
     useEffect(() => {
         if (!('speechSynthesis' in window)) {
             const rafId = requestAnimationFrame(() => {
-                setState(prev => ({ ...prev, isSupported: false }));
+                setState((prev) => ({ ...prev, isSupported: false }));
             });
             return () => cancelAnimationFrame(rafId);
         }
@@ -63,7 +63,7 @@ export function useTextToSpeech(options: TextToSpeechOptions = {}) {
         const loadVoices = () => {
             const availableVoices = synth.getVoices();
             if (availableVoices.length > 0) {
-                setState(prev => ({ ...prev, voices: availableVoices }));
+                setState((prev) => ({ ...prev, voices: availableVoices }));
             }
         };
 
@@ -79,76 +79,79 @@ export function useTextToSpeech(options: TextToSpeechOptions = {}) {
         };
     }, []);
 
-    const speak = useCallback((text: string) => {
-        if (!text.trim()) {
-            setState(prev => ({ ...prev, error: 'Please enter some text to speak.' }));
-            return;
-        }
-
-        const synth = window.speechSynthesis;
-        queueRef.current = [];
-        synth.cancel();
-
-        const chunks = splitIntoChunks(text);
-        const utterances = chunks.map((chunk, index) => {
-            const utterance = new SpeechSynthesisUtterance(chunk);
-            utterance.lang = options.voice?.lang ?? options.lang ?? DEFAULT_LANGUAGE;
-            utterance.rate = options.rate ?? DEFAULT_RATE;
-            utterance.pitch = options.pitch ?? DEFAULT_PITCH;
-            utterance.volume = options.volume ?? DEFAULT_VOLUME;
-            if (options.voice) utterance.voice = options.voice;
-
-            utterance.onstart = () => {
-                if (index === 0) {
-                    setState(prev => ({ ...prev, isSpeaking: true, isPaused: false, error: null }));
-                }
-            };
-
-            if (index === chunks.length - 1) {
-                utterance.onend = () => {
-                    if (queueRef.current !== utterances) return;
-                    queueRef.current = [];
-                    setState(prev => ({ ...prev, isSpeaking: false, isPaused: false }));
-                };
+    const speak = useCallback(
+        (text: string) => {
+            if (!text.trim()) {
+                setState((prev) => ({ ...prev, error: 'Please enter some text to speak.' }));
+                return;
             }
 
-            utterance.onerror = (event) => {
-                // cancel() reports queued utterances as canceled/interrupted; that is not an error
-                if (event.error === 'canceled' || event.error === 'interrupted') return;
-                if (queueRef.current !== utterances) return;
-                queueRef.current = [];
-                synth.cancel();
-                setState(prev => ({
-                    ...prev,
-                    isSpeaking: false,
-                    isPaused: false,
-                    error: `Speech synthesis error: ${event.error}`,
-                }));
-            };
+            const synth = window.speechSynthesis;
+            queueRef.current = [];
+            synth.cancel();
 
-            return utterance;
-        });
+            const chunks = splitIntoChunks(text);
+            const utterances = chunks.map((chunk, index) => {
+                const utterance = new SpeechSynthesisUtterance(chunk);
+                utterance.lang = options.voice?.lang ?? options.lang ?? DEFAULT_LANGUAGE;
+                utterance.rate = options.rate ?? DEFAULT_RATE;
+                utterance.pitch = options.pitch ?? DEFAULT_PITCH;
+                utterance.volume = options.volume ?? DEFAULT_VOLUME;
+                if (options.voice) utterance.voice = options.voice;
 
-        queueRef.current = utterances;
-        // Some engines skip onstart; mark speaking right away so the controls respond
-        setState(prev => ({ ...prev, isSpeaking: true, isPaused: false, error: null }));
-        for (const utterance of utterances) synth.speak(utterance);
-    }, [options.lang, options.rate, options.pitch, options.volume, options.voice]);
+                utterance.onstart = () => {
+                    if (index === 0) {
+                        setState((prev) => ({ ...prev, isSpeaking: true, isPaused: false, error: null }));
+                    }
+                };
+
+                if (index === chunks.length - 1) {
+                    utterance.onend = () => {
+                        if (queueRef.current !== utterances) return;
+                        queueRef.current = [];
+                        setState((prev) => ({ ...prev, isSpeaking: false, isPaused: false }));
+                    };
+                }
+
+                utterance.onerror = (event) => {
+                    // cancel() reports queued utterances as canceled/interrupted; that is not an error
+                    if (event.error === 'canceled' || event.error === 'interrupted') return;
+                    if (queueRef.current !== utterances) return;
+                    queueRef.current = [];
+                    synth.cancel();
+                    setState((prev) => ({
+                        ...prev,
+                        isSpeaking: false,
+                        isPaused: false,
+                        error: `Speech synthesis error: ${event.error}`,
+                    }));
+                };
+
+                return utterance;
+            });
+
+            queueRef.current = utterances;
+            // Some engines skip onstart; mark speaking right away so the controls respond
+            setState((prev) => ({ ...prev, isSpeaking: true, isPaused: false, error: null }));
+            for (const utterance of utterances) synth.speak(utterance);
+        },
+        [options.lang, options.rate, options.pitch, options.volume, options.voice],
+    );
 
     const pause = useCallback(() => {
         window.speechSynthesis.pause();
-        setState(prev => (prev.isSpeaking ? { ...prev, isPaused: true } : prev));
+        setState((prev) => (prev.isSpeaking ? { ...prev, isPaused: true } : prev));
     }, []);
 
     const resume = useCallback(() => {
         window.speechSynthesis.resume();
-        setState(prev => ({ ...prev, isPaused: false }));
+        setState((prev) => ({ ...prev, isPaused: false }));
     }, []);
 
     const stop = useCallback(() => {
         queueRef.current = [];
         window.speechSynthesis.cancel();
-        setState(prev => ({ ...prev, isSpeaking: false, isPaused: false }));
+        setState((prev) => ({ ...prev, isSpeaking: false, isPaused: false }));
     }, []);
 
     return {

@@ -28,7 +28,7 @@ export function splitEvenly(total: number, count: number, offset = 0): number[] 
     const base = Math.floor(total / count);
     const remainder = total - base * count;
     return Array.from({ length: count }, (_, i) =>
-        (i - (offset % count) + count) % count < remainder ? base + 1 : base
+        (i - (offset % count) + count) % count < remainder ? base + 1 : base,
     );
 }
 
@@ -53,12 +53,7 @@ export function allocate(total: number, weights: number[]): number[] {
 }
 
 /** Order: discount, then service charge, then tax on the discounted amount plus service. */
-export function computeCharges(
-    subtotal: number,
-    discount: number,
-    servicePercent: number,
-    taxPercent: number
-) {
+export function computeCharges(subtotal: number, discount: number, servicePercent: number, taxPercent: number) {
     const discountTotal = Math.min(Math.max(discount, 0), subtotal);
     const net = subtotal - discountTotal;
     const serviceChargeTotal = roundUnits((net * Math.max(servicePercent, 0)) / 100);
@@ -98,7 +93,7 @@ export function calculateBill(state: SplitBillState): BillSummary {
         subtotal,
         toMinor(state.discountAmount, currency.decimals),
         state.serviceChargePercentage,
-        state.taxPercentage
+        state.taxPercentage,
     );
 
     // The last slot is the unassigned part, so the people never silently absorb or lose it.
@@ -109,7 +104,10 @@ export function calculateBill(state: SplitBillState): BillSummary {
     const discounts = allocate(charges.discountTotal, subtotals);
     const nets = subtotals.map((value, i) => value - discounts[i]);
     const services = allocate(charges.serviceChargeTotal, nets);
-    const taxes = allocate(charges.taxTotal, nets.map((value, i) => value + services[i]));
+    const taxes = allocate(
+        charges.taxTotal,
+        nets.map((value, i) => value + services[i]),
+    );
     const totals = nets.map((value, i) => value + services[i] + taxes[i]);
 
     return {

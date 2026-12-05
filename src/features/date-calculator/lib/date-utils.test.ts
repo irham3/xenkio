@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-    addToDate, calculateDateDifference as diff, getDayOfYear, getWeekNumber, parseDateString, toDateString,
+    addToDate,
+    calculateDateDifference as diff,
+    getDayOfYear,
+    getWeekNumber,
+    parseDateString,
+    toDateString,
 } from './date-utils';
 import type { DateUnit } from '../types';
 

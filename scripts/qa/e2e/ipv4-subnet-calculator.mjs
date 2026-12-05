@@ -8,7 +8,11 @@ const flow = async ({ page, context, origin, check }) => {
     await page.locator('#ipv4-address').fill('192.168.1.100');
     await page.locator('#cidr-prefix').fill('26');
     let body = await page.locator('body').innerText();
-    check('/26 network and broadcast', body.includes('192.168.1.64') && body.includes('192.168.1.127'), '192.168.1.64 to .127');
+    check(
+        '/26 network and broadcast',
+        body.includes('192.168.1.64') && body.includes('192.168.1.127'),
+        '192.168.1.64 to .127',
+    );
     check('/26 has 62 usable hosts', /(^|\n)62(\n|$)/.test(body));
 
     await page.locator('#ipv4-address').fill('10.0.0.1');

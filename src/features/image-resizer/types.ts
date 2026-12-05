@@ -1,4 +1,3 @@
-
 import { type Crop, type PixelCrop } from 'react-image-crop';
 
 export type ImageFormat = 'png' | 'jpeg' | 'webp';

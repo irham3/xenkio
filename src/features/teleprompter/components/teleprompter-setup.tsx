@@ -88,9 +88,7 @@ export function TeleprompterSetup({
                     <label htmlFor="teleprompter-script" className="text-sm font-semibold text-ink">
                         Script / text
                     </label>
-                    <p className="mt-1 text-sm text-gray-600">
-                        Empty lines separate paragraphs
-                    </p>
+                    <p className="mt-1 text-sm text-gray-600">Empty lines separate paragraphs</p>
                 </div>
                 <textarea
                     id="teleprompter-script"
@@ -101,12 +99,15 @@ export function TeleprompterSetup({
                     className="field min-h-64 resize-y font-mono text-base"
                 />
                 <div className="flex items-center justify-between gap-3 text-xs text-gray-600">
-                    <span>
-                        {wordCount > 0 ? `Speaking time: ${estimateSpeakingTime(config.script)}` : ''}
-                    </span>
+                    <span>{wordCount > 0 ? `Speaking time: ${estimateSpeakingTime(config.script)}` : ''}</span>
                     <span>{wordCount} words</span>
                 </div>
-                <button type="button" onClick={activeTab === 'teleprompter' ? onStartTeleprompter : onStartReading} disabled={!canStart} className="btn-primary w-full">
+                <button
+                    type="button"
+                    onClick={activeTab === 'teleprompter' ? onStartTeleprompter : onStartReading}
+                    disabled={!canStart}
+                    className="btn-primary w-full"
+                >
                     <StartIcon className="h-4 w-4" weight="duotone" />
                     {activeMode.start}
                 </button>
@@ -163,9 +164,7 @@ export function TeleprompterSetup({
                                         checked={config.mirror}
                                         onCheckedChange={(checked) => updateConfig({ mirror: checked })}
                                     />
-                                    <span className="text-sm text-gray-600">
-                                        {config.mirror ? 'On' : 'Off'}
-                                    </span>
+                                    <span className="text-sm text-gray-600">{config.mirror ? 'On' : 'Off'}</span>
                                 </label>
                                 {config.mirror && (
                                     <p className="text-sm text-gray-600">

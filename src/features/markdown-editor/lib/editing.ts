@@ -9,11 +9,12 @@ function editLines(
     value: string,
     selectionStart: number,
     selectionEnd: number,
-    change: (line: string, index: number) => string
+    change: (line: string, index: number) => string,
 ): TextEdit {
     const blockStart = value.substring(0, selectionStart).lastIndexOf('\n') + 1;
     // A selection ending right after a newline does not include the next line.
-    const lastIndex = selectionEnd > selectionStart && value[selectionEnd - 1] === '\n' ? selectionEnd - 1 : selectionEnd;
+    const lastIndex =
+        selectionEnd > selectionStart && value[selectionEnd - 1] === '\n' ? selectionEnd - 1 : selectionEnd;
     const newline = value.indexOf('\n', lastIndex);
     const blockEnd = newline === -1 ? value.length : newline;
 
@@ -46,7 +47,11 @@ export function continueList(value: string, start: number, end: number): TextEdi
 
     if (item && item[0].length === line.length && start === end && /^(?:\n|$)/.test(value.substring(end))) {
         // Enter on an empty item ends the list.
-        return { value: value.substring(0, lineStart) + value.substring(end), selectionStart: lineStart, selectionEnd: lineStart };
+        return {
+            value: value.substring(0, lineStart) + value.substring(end),
+            selectionStart: lineStart,
+            selectionEnd: lineStart,
+        };
     }
 
     let prefix: string;

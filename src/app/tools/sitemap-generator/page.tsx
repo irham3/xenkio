@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Sitemap Generator - Create XML Sitemap Instantly',
-    description: 'Generate valid XML sitemaps for search engines in seconds. Add URLs, set priority and change frequency, then copy or download sitemap.xml locally.',
+    description:
+        'Generate valid XML sitemaps for search engines in seconds. Add URLs, set priority and change frequency, then copy or download sitemap.xml locally.',
     keywords: [
         'sitemap generator',
         'xml sitemap generator',
@@ -40,12 +41,12 @@ export default function SitemapGeneratorPage() {
                 summary="Sitemap Generator turns a base URL and your list of paths into a sitemaps.org 0.9 XML sitemap, built in your browser. It does not crawl your site."
                 questions={[
                     {
-                        question: "How many URLs can one sitemap hold?",
-                        answer: "The protocol allows 50,000 URLs and 50 MB uncompressed per file. The generator warns past either limit but does not split the output.",
+                        question: 'How many URLs can one sitemap hold?',
+                        answer: 'The protocol allows 50,000 URLs and 50 MB uncompressed per file. The generator warns past either limit but does not split the output.',
                     },
                     {
-                        question: "Does Google use priority and change frequency?",
-                        answer: "Google says it ignores priority and changefreq, and uses lastmod when consistently accurate. Set a Last modified date only when you know the real one.",
+                        question: 'Does Google use priority and change frequency?',
+                        answer: 'Google says it ignores priority and changefreq, and uses lastmod when consistently accurate. Set a Last modified date only when you know the real one.',
                     },
                 ]}
             />

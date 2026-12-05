@@ -8,10 +8,13 @@ export default async function flow({ page, context, origin, check }) {
     await context.setOffline(true);
     await page.reload();
 
-    await page.locator('input[type=file]').first().setInputFiles([
-        upload('two.pdf', await makePdf(2, 'Two'), 'application/pdf'),
-        upload('three.pdf', await makePdf(3, 'Three'), 'application/pdf'),
-    ]);
+    await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles([
+            upload('two.pdf', await makePdf(2, 'Two'), 'application/pdf'),
+            upload('three.pdf', await makePdf(3, 'Three'), 'application/pdf'),
+        ]);
     const merge = page.getByRole('button', { name: 'Merge PDF' });
     await merge.waitFor();
     await page.waitForFunction(() => !document.body.innerText.includes('Reading files'), null, { timeout: 15000 });

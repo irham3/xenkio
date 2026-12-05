@@ -162,98 +162,110 @@ export function ScientificCalculator() {
     }, []);
 
     /** Evaluates `source`; on failure keeps it on screen so it can be corrected. */
-    const run = useCallback((source: string): number | null => {
-        try {
-            const value = evaluate(source, angleUnit, answer);
-            const result = formatNumber(value);
-            const entry: HistoryEntry = { id: nextId.current++, expression: source, result };
-            setHistory(prev => [entry, ...prev].slice(0, MAX_HISTORY));
-            setExpression(source);
-            setDisplay(result);
-            setAnswer(value);
-            setIsResult(true);
-            setError(null);
-            return value;
-        } catch (err) {
-            setDisplay(source);
-            setIsResult(false);
-            setError(err instanceof CalcError ? err.message : 'Syntax error');
-            return null;
-        }
-    }, [angleUnit, answer]);
+    const run = useCallback(
+        (source: string): number | null => {
+            try {
+                const value = evaluate(source, angleUnit, answer);
+                const result = formatNumber(value);
+                const entry: HistoryEntry = { id: nextId.current++, expression: source, result };
+                setHistory((prev) => [entry, ...prev].slice(0, MAX_HISTORY));
+                setExpression(source);
+                setDisplay(result);
+                setAnswer(value);
+                setIsResult(true);
+                setError(null);
+                return value;
+            } catch (err) {
+                setDisplay(source);
+                setIsResult(false);
+                setError(err instanceof CalcError ? err.message : 'Syntax error');
+                return null;
+            }
+        },
+        [angleUnit, answer],
+    );
 
-    const handleAction = useCallback((action: string) => {
-        const [type, arg = ''] = action.split(':');
-        const isEmpty = display === '0' && !isResult;
-        const isNumberOnScreen = !isEmpty && PLAIN_NUMBER.test(display);
-        const edit = (next: string) => {
-            setDisplay(next);
-            setIsResult(false);
-            setError(null);
-        };
-        const insert = (text: string) => {
-            const continues = CONTINUES_RESULT.includes(text);
-            let base = (isResult || isEmpty) && !continues ? '' : display;
-            // A negative result must stay one value: (-5)^2, not -5^2.
-            if (isResult && base.startsWith('-') && (text === '^' || text === '!')) base = `(${base})`;
-            edit(base === '' && text === '.' ? '0.' : base + text);
-        };
+    const handleAction = useCallback(
+        (action: string) => {
+            const [type, arg = ''] = action.split(':');
+            const isEmpty = display === '0' && !isResult;
+            const isNumberOnScreen = !isEmpty && PLAIN_NUMBER.test(display);
+            const edit = (next: string) => {
+                setDisplay(next);
+                setIsResult(false);
+                setError(null);
+            };
+            const insert = (text: string) => {
+                const continues = CONTINUES_RESULT.includes(text);
+                let base = (isResult || isEmpty) && !continues ? '' : display;
+                // A negative result must stay one value: (-5)^2, not -5^2.
+                if (isResult && base.startsWith('-') && (text === '^' || text === '!')) base = `(${base})`;
+                edit(base === '' && text === '.' ? '0.' : base + text);
+            };
 
-        if (type === 'clear') {
-            edit('0');
-            setExpression('');
-        } else if (type === 'backspace') {
-            edit(display.replace(LAST_TOKEN, '') || '0');
-        } else if (type === 'evaluate') {
-            run(display);
-        } else if (type === 'input') {
-            insert(arg);
-        } else if (type === 'negate') {
-            if (isEmpty) return;
-            if (PLAIN_NUMBER.test(display)) {
-                setDisplay(display.startsWith('-') ? display.slice(1) : `-${display}`);
-            } else {
-                setDisplay(isNegatedGroup(display) ? display.slice(2, -1) : `-(${display})`);
+            if (type === 'clear') {
+                edit('0');
+                setExpression('');
+            } else if (type === 'backspace') {
+                edit(display.replace(LAST_TOKEN, '') || '0');
+            } else if (type === 'evaluate') {
+                run(display);
+            } else if (type === 'input') {
+                insert(arg);
+            } else if (type === 'negate') {
+                if (isEmpty) return;
+                if (PLAIN_NUMBER.test(display)) {
+                    setDisplay(display.startsWith('-') ? display.slice(1) : `-${display}`);
+                } else {
+                    setDisplay(isNegatedGroup(display) ? display.slice(2, -1) : `-(${display})`);
+                }
+                setError(null);
+            } else if (type === 'func') {
+                if (isNumberOnScreen) run(`${arg}(${display})`);
+                else insert(`${arg}(`);
+            } else if (type === 'postfix') {
+                if (isNumberOnScreen) {
+                    run((display.startsWith('-') ? `(${display})` : display) + arg);
+                } else if (!isEmpty) {
+                    edit(display + arg);
+                }
+            } else if (type === 'reciprocal') {
+                run(`1/(${display})`);
+            } else if (type === 'tenpower') {
+                if (isNumberOnScreen) run(`10^(${display})`);
+                else insert('10^(');
+            } else if (type === 'memory') {
+                if (arg === 'clear') {
+                    setMemory(null);
+                } else if (arg === 'recall') {
+                    if (memory === null) return;
+                    const stored = formatNumber(memory);
+                    const value = memory < 0 ? `(${stored})` : stored;
+                    const joins = !isResult && !isEmpty && /[\d.πes)]$/.test(display);
+                    edit(isResult || isEmpty ? value : display + (joins ? '*' : '') + value);
+                } else {
+                    const value = run(display);
+                    if (value === null) return;
+                    setMemory((memory ?? 0) + (arg === 'add' ? value : -value));
+                }
             }
-            setError(null);
-        } else if (type === 'func') {
-            if (isNumberOnScreen) run(`${arg}(${display})`);
-            else insert(`${arg}(`);
-        } else if (type === 'postfix') {
-            if (isNumberOnScreen) {
-                run((display.startsWith('-') ? `(${display})` : display) + arg);
-            } else if (!isEmpty) {
-                edit(display + arg);
-            }
-        } else if (type === 'reciprocal') {
-            run(`1/(${display})`);
-        } else if (type === 'tenpower') {
-            if (isNumberOnScreen) run(`10^(${display})`);
-            else insert('10^(');
-        } else if (type === 'memory') {
-            if (arg === 'clear') {
-                setMemory(null);
-            } else if (arg === 'recall') {
-                if (memory === null) return;
-                const stored = formatNumber(memory);
-                const value = memory < 0 ? `(${stored})` : stored;
-                const joins = !isResult && !isEmpty && /[\d.πes)]$/.test(display);
-                edit(isResult || isEmpty ? value : display + (joins ? '*' : '') + value);
-            } else {
-                const value = run(display);
-                if (value === null) return;
-                setMemory((memory ?? 0) + (arg === 'add' ? value : -value));
-            }
-        }
-    }, [display, isResult, memory, run]);
+        },
+        [display, isResult, memory, run],
+    );
 
     // Keyboard support
     useEffect(() => {
         const actions: Record<string, string> = {
-            Enter: 'evaluate', '=': 'evaluate',
-            Escape: 'clear', c: 'clear', C: 'clear',
-            Backspace: 'backspace', Delete: 'backspace',
-            e: 'input:e', E: 'input:E', p: 'input:π',
+            Enter: 'evaluate',
+            '=': 'evaluate',
+            Escape: 'clear',
+            c: 'clear',
+            C: 'clear',
+            Backspace: 'backspace',
+            Delete: 'backspace',
+            e: 'input:e',
+            E: 'input:E',
+            p: 'input:π',
         };
         for (const char of '0123456789.+-*/^%!()') actions[char] = `input:${char}`;
 
@@ -296,9 +308,7 @@ export function ScientificCalculator() {
                                         onClick={() => setMode(m)}
                                         className={cn(
                                             'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
-                                            mode === m
-                                                ? 'bg-ink text-white'
-                                                : 'text-gray-400 hover:text-gray-600'
+                                            mode === m ? 'bg-ink text-white' : 'text-gray-400 hover:text-gray-600',
                                         )}
                                     >
                                         {m === 'basic' ? 'Basic' : 'Scientific'}
@@ -316,7 +326,7 @@ export function ScientificCalculator() {
                                                     'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors',
                                                     angleUnit === u
                                                         ? 'bg-primary-50 text-primary-700 border border-primary-200'
-                                                        : 'text-gray-400 hover:text-gray-600'
+                                                        : 'text-gray-400 hover:text-gray-600',
                                                 )}
                                             >
                                                 {u}
@@ -331,12 +341,12 @@ export function ScientificCalculator() {
                                         'relative p-1.5 rounded-lg transition-colors',
                                         showHistory
                                             ? 'bg-primary-50 text-primary-600'
-                                            : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'
+                                            : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100',
                                     )}
                                     title="Toggle history"
                                     aria-label="Toggle history"
                                 >
-                                    <ClockCounterClockwise className="w-4 h-4"  weight="duotone"/>
+                                    <ClockCounterClockwise className="w-4 h-4" weight="duotone" />
                                     {history.length > 0 && (
                                         <span className="absolute -top-1 -right-1 h-5 min-w-5 px-1 bg-ink text-white text-xs font-semibold rounded-full flex items-center justify-center">
                                             {history.length > 9 ? '9+' : history.length}
@@ -353,7 +363,9 @@ export function ScientificCalculator() {
                                     {memory !== null && `M = ${formatNumber(memory)}`}
                                 </span>
                                 {error ? (
-                                    <span role="alert" className="text-right text-error-600">{error}</span>
+                                    <span role="alert" className="text-right text-error-600">
+                                        {error}
+                                    </span>
                                 ) : (
                                     <span className="text-right text-gray-400 truncate">
                                         {expression && `${expression} =`}
@@ -366,8 +378,12 @@ export function ScientificCalculator() {
                                     aria-live="polite"
                                     className={cn(
                                         'flex-1 min-w-0 text-right font-semibold tracking-tight overflow-x-auto whitespace-nowrap scrollbar-none font-mono',
-                                        display.length > 14 ? 'text-2xl' : display.length > 10 ? 'text-3xl' : 'text-4xl',
-                                        error ? 'text-error-600' : 'text-ink'
+                                        display.length > 14
+                                            ? 'text-2xl'
+                                            : display.length > 10
+                                              ? 'text-3xl'
+                                              : 'text-4xl',
+                                        error ? 'text-error-600' : 'text-ink',
                                     )}
                                 >
                                     {display}
@@ -378,12 +394,16 @@ export function ScientificCalculator() {
                                         'p-1.5 rounded-lg transition-colors shrink-0 mb-1',
                                         copiedField === 'display'
                                             ? 'text-success-600 bg-success-50'
-                                            : 'text-gray-300 hover:text-gray-600 hover:bg-gray-50'
+                                            : 'text-gray-300 hover:text-gray-600 hover:bg-gray-50',
                                     )}
                                     title="Copy result"
                                     aria-label="Copy result"
                                 >
-                                    {copiedField === 'display' ? <Check className="w-4 h-4"  weight="duotone"/> : <Copy className="w-4 h-4"  weight="duotone"/>}
+                                    {copiedField === 'display' ? (
+                                        <Check className="w-4 h-4" weight="duotone" />
+                                    ) : (
+                                        <Copy className="w-4 h-4" weight="duotone" />
+                                    )}
                                 </button>
                             </div>
                         </div>
@@ -415,14 +435,13 @@ export function ScientificCalculator() {
                             ))}
                         </div>
                     </div>
-
                 </div>
 
                 {/* History Sidebar | Desktop */}
                 <div
                     className={cn(
                         'hidden lg:block transition-colors duration-300 ease-in-out overflow-hidden shrink-0',
-                        showHistory ? 'w-72 opacity-100' : 'w-0 opacity-0'
+                        showHistory ? 'w-72 opacity-100' : 'w-0 opacity-0',
                     )}
                 >
                     <div className="w-72 sticky top-24 max-h-[calc(100vh-8rem)]">
@@ -441,15 +460,15 @@ export function ScientificCalculator() {
             {/* History Sidebar | Mobile overlay */}
             {showHistory && (
                 <div className="lg:hidden fixed inset-0 z-50">
-                    <div
-                        className="absolute inset-0 bg-black/20"
-                        onClick={() => setShowHistory(false)}
-                    />
+                    <div className="absolute inset-0 bg-black/20" onClick={() => setShowHistory(false)} />
                     <div className="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white animate-in slide-in-from-right duration-200">
                         <HistorySidebar
                             history={history}
                             copiedField={copiedField}
-                            onHistoryClick={(entry) => { onHistoryClick(entry); setShowHistory(false); }}
+                            onHistoryClick={(entry) => {
+                                onHistoryClick(entry);
+                                setShowHistory(false);
+                            }}
                             onCopy={handleCopy}
                             onClear={() => setHistory([])}
                             onClose={() => setShowHistory(false)}
@@ -479,10 +498,7 @@ function CalcBtn({ btn, onAction }: { btn: CalcButton; onAction: (action: string
             // Mouse clicks keep focus off the key, so Enter still means "=".
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onAction(btn.action)}
-            className={cn(
-                baseStyles,
-                variantStyles[btn.variant || 'default']
-            )}
+            className={cn(baseStyles, variantStyles[btn.variant || 'default'])}
         >
             {btn.label}
         </button>
@@ -510,7 +526,7 @@ function HistorySidebar({
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/80 shrink-0">
                 <div className="flex items-center gap-2">
-                    <ClockCounterClockwise className="w-4 h-4 text-gray-600"  weight="duotone"/>
+                    <ClockCounterClockwise className="w-4 h-4 text-gray-600" weight="duotone" />
                     <span className="text-sm font-semibold text-ink">History</span>
                     {history.length > 0 && (
                         <span className="text-xs text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded-full">
@@ -523,7 +539,7 @@ function HistorySidebar({
                     aria-label="Close history"
                     className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                 >
-                    <X className="w-4 h-4"  weight="duotone"/>
+                    <X className="w-4 h-4" weight="duotone" />
                 </button>
             </div>
 
@@ -538,7 +554,9 @@ function HistorySidebar({
                             role="button"
                             tabIndex={0}
                             onClick={() => onHistoryClick(entry)}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onHistoryClick(entry); }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') onHistoryClick(entry);
+                            }}
                             className="flex items-center justify-between p-2.5 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors text-left group cursor-pointer"
                         >
                             <div className="min-w-0 flex-1">
@@ -555,10 +573,14 @@ function HistorySidebar({
                                     'p-1 rounded-md transition-colors shrink-0 ml-1.5',
                                     copiedField === 'h-' + entry.id
                                         ? 'text-success-600 bg-success-50'
-                                        : 'text-gray-300 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-gray-600'
+                                        : 'text-gray-300 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-gray-600',
                                 )}
                             >
-                                {copiedField === 'h-' + entry.id ? <Check className="w-3 h-3"  weight="duotone"/> : <Copy className="w-3 h-3"  weight="duotone"/>}
+                                {copiedField === 'h-' + entry.id ? (
+                                    <Check className="w-3 h-3" weight="duotone" />
+                                ) : (
+                                    <Copy className="w-3 h-3" weight="duotone" />
+                                )}
                             </button>
                         </div>
                     ))
@@ -572,7 +594,7 @@ function HistorySidebar({
                         onClick={onClear}
                         className="w-full flex items-center justify-center gap-1.5 p-2 text-xs font-medium text-gray-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-colors"
                     >
-                        <Trash className="w-3 h-3"  weight="duotone"/>
+                        <Trash className="w-3 h-3" weight="duotone" />
                         Clear history
                     </button>
                 </div>

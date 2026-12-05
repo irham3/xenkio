@@ -74,9 +74,7 @@ function drawList(ctx: CanvasRenderingContext2D, stamp: PDFStamp, width: number)
     ctx.fillText(isChecklist ? stamp.checklistTitle || 'Checklist' : 'Notes', PADDING, y);
     y += (size * LINE_HEIGHT) / 2 + (itemSize * LINE_HEIGHT) / 2;
 
-    const items = isChecklist
-        ? (stamp.checklist ?? [])
-        : [{ text: stamp.notes ?? '', checked: false }];
+    const items = isChecklist ? (stamp.checklist ?? []) : [{ text: stamp.notes ?? '', checked: false }];
 
     setFont(ctx, itemSize);
     for (const item of items) {
@@ -108,9 +106,7 @@ function textLines(stamp: PDFStamp): Line[] {
     if (stamp.type === 'approval') {
         return [
             { text: stamp.label || stamp.status?.toUpperCase() || 'APPROVED', size: size * 1.4, bold: true },
-            ...[stamp.signerName ?? '', date]
-                .filter(Boolean)
-                .map((text) => ({ text, size: size * 0.75, alpha: 0.8 })),
+            ...[stamp.signerName ?? '', date].filter(Boolean).map((text) => ({ text, size: size * 0.75, alpha: 0.8 })),
         ];
     }
     if (stamp.type === 'date') {

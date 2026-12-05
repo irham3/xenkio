@@ -25,10 +25,10 @@ export function JwtDebuggerClient() {
                 <button
                     onClick={() => handleModeChange('encode')}
                     className={cn(
-                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer",
+                        'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
                         options.mode === 'encode'
-                            ? "bg-ink text-white"
-                            : "text-gray-600 hover:text-gray-700 hover:bg-white"
+                            ? 'bg-ink text-white'
+                            : 'text-gray-600 hover:text-gray-700 hover:bg-white',
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />
@@ -37,10 +37,10 @@ export function JwtDebuggerClient() {
                 <button
                     onClick={() => handleModeChange('decode')}
                     className={cn(
-                        "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer",
+                        'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
                         options.mode === 'decode'
-                            ? "bg-ink text-white"
-                            : "text-gray-600 hover:text-gray-700 hover:bg-white"
+                            ? 'bg-ink text-white'
+                            : 'text-gray-600 hover:text-gray-700 hover:bg-white',
                     )}
                 >
                     <FileMagnifyingGlass className="w-4 h-4" />
@@ -50,10 +50,7 @@ export function JwtDebuggerClient() {
 
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
-                    <TokenInputPanel
-                        options={options}
-                        updateOption={updateOption}
-                    />
+                    <TokenInputPanel options={options} updateOption={updateOption} />
                     <DecodedOutputPanel
                         mode={options.mode}
                         result={result}

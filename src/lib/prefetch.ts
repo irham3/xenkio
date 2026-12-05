@@ -38,7 +38,9 @@ export function huggingFaceUrls(repo: string, files: string[], revision = 'main'
 export async function prefetchTransformersRuntime(): Promise<void> {
     const { env } = await import('@huggingface/transformers');
     const base = `https://cdn.jsdelivr.net/npm/@huggingface/transformers@${env.version}/dist/`;
-    await prefetchFiles(['ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'].map((file) => base + file));
+    await prefetchFiles(
+        ['ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'].map((file) => base + file),
+    );
 }
 
 const PARALLEL_DOWNLOADS = 6;

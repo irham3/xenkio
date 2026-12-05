@@ -100,7 +100,7 @@ export function EventTimekeeperClient() {
                         onClick={toggleFocusMode}
                         className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:text-primary-600 hover:border-primary-300 transition-colors bg-white"
                     >
-                        <ArrowsOut className="w-4 h-4"  weight="duotone"/>
+                        <ArrowsOut className="w-4 h-4" weight="duotone" />
                         Presenter focus mode
                     </button>
                 </div>
@@ -113,7 +113,7 @@ export function EventTimekeeperClient() {
                     <div className="panel p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-                                <CalendarBlank className="w-4 h-4 text-primary-500"  weight="duotone"/>
+                                <CalendarBlank className="w-4 h-4 text-primary-500" weight="duotone" />
                                 Schedule
                             </h2>
                             <ImportExport items={items} onImport={importEvents} />

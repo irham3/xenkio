@@ -1,4 +1,3 @@
-
 export type WifiEncryption = 'WPA' | 'WEP' | 'nopass';
 
 export interface WifiConfig {

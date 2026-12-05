@@ -89,7 +89,10 @@ export function PdfViewer({
                             {item.kind === 'shape' && (
                                 <div
                                     className="pointer-events-none h-full w-full"
-                                    style={{ backgroundColor: item.fill, mixBlendMode: item.multiply ? 'multiply' : undefined }}
+                                    style={{
+                                        backgroundColor: item.fill,
+                                        mixBlendMode: item.multiply ? 'multiply' : undefined,
+                                    }}
                                 />
                             )}
                             {item.kind === 'image' && (

@@ -15,5 +15,9 @@ export default async ({ page, context, origin, check }) => {
         page.getByRole('button', { name: 'Download' }).first().click(),
     ]);
     const text = Buffer.concat(await (await download.createReadStream()).toArray()).toString();
-    check('output is smaller and has no comment or metadata', text.length < svg.length && !text.includes('drop me') && !text.includes('metadata'), `${text.length} < ${svg.length}`);
+    check(
+        'output is smaller and has no comment or metadata',
+        text.length < svg.length && !text.includes('drop me') && !text.includes('metadata'),
+        `${text.length} < ${svg.length}`,
+    );
 };

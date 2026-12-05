@@ -21,9 +21,9 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
 
     const formatMoney = (amount: number) => formatCurrency(amount, currency);
     const cannotExport = summary.peopleSummaries.length === 0 || summary.grandTotal === 0;
-    const itemCount = new Set(
-        summary.peopleSummaries.flatMap((ps) => ps.items.map((pi) => pi.item.id))
-    ).size + summary.unassigned.itemCount;
+    const itemCount =
+        new Set(summary.peopleSummaries.flatMap((ps) => ps.items.map((pi) => pi.item.id))).size +
+        summary.unassigned.itemCount;
 
     return (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full">
@@ -64,7 +64,10 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
             <div className="flex-1 overflow-auto p-5">
                 <div className="space-y-4">
                     {summary.unassigned.total > 0 && (
-                        <p role="status" className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-100 rounded-lg p-3">
+                        <p
+                            role="status"
+                            className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-100 rounded-lg p-3"
+                        >
                             {formatMoney(summary.unassigned.total)} is not covered: {summary.unassigned.itemCount}{' '}
                             {summary.unassigned.itemCount === 1 ? 'item has' : 'items have'} nobody assigned.
                         </p>
@@ -94,8 +97,12 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                                         {ps.items.map((pi) => (
                                             <div key={pi.item.id} className="flex justify-between items-center text-xs">
                                                 <div className="flex items-center gap-1.5 truncate pr-2 w-2/3">
-                                                    <span className="text-gray-400 font-medium">1/{pi.item.splitAmong.length}</span>
-                                                    <span className="font-semibold text-gray-700 truncate">{pi.item.name}</span>
+                                                    <span className="text-gray-400 font-medium">
+                                                        1/{pi.item.splitAmong.length}
+                                                    </span>
+                                                    <span className="font-semibold text-gray-700 truncate">
+                                                        {pi.item.name}
+                                                    </span>
                                                 </div>
                                                 <span className="font-mono text-gray-600">
                                                     {formatMoney(pi.shareAmount)}
@@ -148,12 +155,18 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
-                                            <button type="button" aria-label="Total breakdown" className="text-gray-400 hover:text-gray-200">
-                                                <Info className="w-4 h-4"  weight="duotone"/>
+                                            <button
+                                                type="button"
+                                                aria-label="Total breakdown"
+                                                className="text-gray-400 hover:text-gray-200"
+                                            >
+                                                <Info className="w-4 h-4" weight="duotone" />
                                             </button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top" className="text-xs max-w-xs">
-                                            Includes tax ({formatMoney(summary.taxTotal)}) and SVC ({formatMoney(summary.serviceChargeTotal)}), minus discount ({formatMoney(summary.discountTotal)})
+                                            Includes tax ({formatMoney(summary.taxTotal)}) and SVC (
+                                            {formatMoney(summary.serviceChargeTotal)}), minus discount (
+                                            {formatMoney(summary.discountTotal)})
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
@@ -172,11 +185,15 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <p className="text-xs text-gray-400">Transfer to</p>
-                                    <p className="text-sm font-semibold text-primary-400">{paymentInfo.method || 'Not specified'}</p>
+                                    <p className="text-sm font-semibold text-primary-400">
+                                        {paymentInfo.method || 'Not specified'}
+                                    </p>
                                 </div>
                                 <div className="text-right">
                                     <p className="text-xs text-gray-400">Account name</p>
-                                    <p className="text-sm font-semibold text-gray-100">{paymentInfo.accountName || '-'}</p>
+                                    <p className="text-sm font-semibold text-gray-100">
+                                        {paymentInfo.accountName || '-'}
+                                    </p>
                                 </div>
                                 <div className="col-span-2">
                                     <p className="text-xs text-gray-400">Account number</p>

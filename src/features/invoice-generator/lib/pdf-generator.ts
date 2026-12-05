@@ -38,8 +38,7 @@ function createWriter(doc: jsPDF) {
     if (!context) throw new Error('Canvas is not available');
 
     // macOS viewers give the built-in font's euro sign too little room, so digits overlap it without a space.
-    const clean = (text: string) =>
-        text.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/€(?=\d)/g, '€ ');
+    const clean = (text: string) => text.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/€(?=\d)/g, '€ ');
     const canvasFont = (px: number, bold?: boolean) => `${bold ? 'bold ' : ''}${px}px sans-serif`;
     const setFont = ({ size, bold }: TextStyle) => {
         doc.setFont('helvetica', bold ? 'bold' : 'normal');
@@ -68,9 +67,14 @@ function createWriter(doc: jsPDF) {
         const width = canvas.width / CANVAS_PX_PER_MM;
         const shift = style.align === 'right' ? width : style.align === 'center' ? width / 2 : 0;
         doc.addImage(
-            canvas.toDataURL('image/png'), 'PNG',
-            x - shift, y - (px * 1.1) / CANVAS_PX_PER_MM, width, canvas.height / CANVAS_PX_PER_MM,
-            undefined, 'FAST'
+            canvas.toDataURL('image/png'),
+            'PNG',
+            x - shift,
+            y - (px * 1.1) / CANVAS_PX_PER_MM,
+            width,
+            canvas.height / CANVAS_PX_PER_MM,
+            undefined,
+            'FAST',
         );
     };
 
@@ -92,7 +96,7 @@ function createWriter(doc: jsPDF) {
     /** Splits text into lines no wider than maxWidth, breaking long words if needed. */
     const wrap = (text: string, maxWidth: number, style: TextStyle): string[] => {
         const segmenter = new Intl.Segmenter();
-        return text.split(/\r?\n/).flatMap(paragraph => {
+        return text.split(/\r?\n/).flatMap((paragraph) => {
             const lines: string[] = [];
             let line = '';
             for (const word of clean(paragraph).split(' ')) {
@@ -122,12 +126,12 @@ function createWriter(doc: jsPDF) {
 export async function generateInvoicePDF(
     invoiceData: InvoiceData,
     totals: InvoiceTotals,
-    colors: InvoiceColors
+    colors: InvoiceColors,
 ): Promise<void> {
     const { company, client, items, settings, invoiceNumber, issueDate, dueDate, notes } = invoiceData;
     const { currency, template } = settings;
 
-    const headerStyle = TEMPLATE_OPTIONS.find(t => t.value === template)?.preview.headerStyle ?? 'accent';
+    const headerStyle = TEMPLATE_OPTIONS.find((t) => t.value === template)?.preview.headerStyle ?? 'accent';
     const isBand = headerStyle === 'gradient' || headerStyle === 'full';
     const header = HEADER_STYLES[isBand ? 'band' : headerStyle === 'accent' ? 'accent' : 'minimal'];
     const isDarkTheme = template === 'executive-dark';
@@ -173,12 +177,17 @@ export async function generateInvoicePDF(
 
     // Header: logo, title and number on the left, company details on the right
     const companyWidth = contentWidth * 0.45;
-    const nameStyle: TextStyle = { size: header.name, bold: true, color: isBand ? '#FFFFFF' : colors.text, align: 'right' };
+    const nameStyle: TextStyle = {
+        size: header.name,
+        bold: true,
+        color: isBand ? '#FFFFFF' : colors.text,
+        align: 'right',
+    };
     const detailStyle: TextStyle = { ...nameStyle, size: header.detail, bold: false };
     const nameLines = wrap(company.name || 'Your Company', companyWidth, nameStyle);
     const detailLines = [company.address, company.email, company.phone]
         .filter(Boolean)
-        .flatMap(text => wrap(text, companyWidth, detailStyle));
+        .flatMap((text) => wrap(text, companyWidth, detailStyle));
     const companyHeight = nameLines.length * 4.5 + detailLines.length * 3.5 + 3;
     const headerBottom = header.top + Math.max(companyHeight, 18);
 
@@ -201,17 +210,19 @@ export async function generateInvoicePDF(
     const titleColor = isBand ? '#FFFFFF' : highlight;
     draw('INVOICE', titleX, header.top + 7, { size: header.title, bold: true, color: titleColor });
     draw(
-        invoiceNumber || 'INV-00000', titleX, header.top + 13,
+        invoiceNumber || 'INV-00000',
+        titleX,
+        header.top + 13,
         { size: header.detail + 1, color: isBand ? '#FFFFFF' : colors.text },
-        right - companyWidth - 5 - titleX
+        right - companyWidth - 5 - titleX,
     );
 
     let companyY = header.top + 4;
-    nameLines.forEach(text => {
+    nameLines.forEach((text) => {
         draw(text, right, companyY, nameStyle);
         companyY += 4.5;
     });
-    detailLines.forEach(text => {
+    detailLines.forEach((text) => {
         draw(text, right, companyY, detailStyle);
         companyY += 3.5;
     });
@@ -236,11 +247,11 @@ export async function generateInvoicePDF(
     const clientWidth = datesX - MARGIN - 8;
     const clientName: TextStyle = { size: 10, bold: true, color: colors.text };
     const clientLines = [
-        ...wrap(client.name || 'Client Name', clientWidth, clientName).map(text => ({ text, style: clientName })),
+        ...wrap(client.name || 'Client Name', clientWidth, clientName).map((text) => ({ text, style: clientName })),
         ...[client.address, client.email, client.phone ?? '']
             .filter(Boolean)
-            .flatMap(text => wrap(text, clientWidth, body))
-            .map(text => ({ text, style: body })),
+            .flatMap((text) => wrap(text, clientWidth, body))
+            .map((text) => ({ text, style: body })),
     ];
     clientLines.forEach(({ text, style }) => {
         draw(text, MARGIN, y, style);
@@ -292,10 +303,19 @@ export async function generateInvoicePDF(
             chunk.forEach((text, i) => draw(text, MARGIN + 3, y + 5 + i * LINE, body));
             if (first) {
                 draw(String(item.quantity), qtyX, y + 5, { ...body, align: 'center' }, contentWidth * 0.11);
-                draw(formatUnitPrice(item.unitPrice, currency), priceRight, y + 5, { ...body, align: 'right' }, numberWidth);
                 draw(
-                    formatCurrency(calculateItemTotal(item, currency), currency), right - 3, y + 5,
-                    { ...body, bold: true, align: 'right' }, amountWidth
+                    formatUnitPrice(item.unitPrice, currency),
+                    priceRight,
+                    y + 5,
+                    { ...body, align: 'right' },
+                    numberWidth,
+                );
+                draw(
+                    formatCurrency(calculateItemTotal(item, currency), currency),
+                    right - 3,
+                    y + 5,
+                    { ...body, bold: true, align: 'right' },
+                    amountWidth,
                 );
                 first = false;
             }
@@ -334,7 +354,7 @@ export async function generateInvoicePDF(
         if (background) fill(background, MARGIN, y - 3, contentWidth, 7);
         draw(title, MARGIN + 3, y + 1, label);
         y += 4;
-        lines.forEach(content => {
+        lines.forEach((content) => {
             ensureSpace(LINE + 2);
             if (background) fill(background, MARGIN, y, contentWidth, LINE + 0.2);
             draw(content, MARGIN + 3, y + 3, body);

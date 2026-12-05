@@ -41,9 +41,10 @@ export async function computeChecksums(
 export function findHashCandidates(input: string): string[] {
     const lengths = new Set(CHECKSUM_ALGORITHMS.map((a) => a.hexLength));
     const compact = input.replace(/[\s:]/g, '');
-    const tokens = /^[0-9a-f]+$/i.test(compact) && lengths.has(compact.length)
-        ? [compact]
-        : input.split(/[^0-9a-z]+/i).filter((t) => /^[0-9a-f]+$/i.test(t) && lengths.has(t.length));
+    const tokens =
+        /^[0-9a-f]+$/i.test(compact) && lengths.has(compact.length)
+            ? [compact]
+            : input.split(/[^0-9a-z]+/i).filter((t) => /^[0-9a-f]+$/i.test(t) && lengths.has(t.length));
     return tokens.map((t) => t.toLowerCase());
 }
 

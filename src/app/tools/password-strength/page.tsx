@@ -1,4 +1,3 @@
-
 import { Metadata } from 'next';
 import PasswordStrengthClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
@@ -6,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Password Strength Checker',
-    description: 'Analyze your password security instantly. Check entropy, crack time estimation, and get actionable tips to improve your password strength.',
+    description:
+        'Analyze your password security instantly. Check entropy, crack time estimation, and get actionable tips to improve your password strength.',
 };
 
 export default function PasswordStrengthPage() {
@@ -15,17 +15,14 @@ export default function PasswordStrengthPage() {
             slug="password-strength"
             name="Password Strength Checker"
             category="SecurityApplication"
-            features={[
-                "Entropy calculation",
-                "Crack time estimation",
-                "Security tips",
-                "Instant analysis"
-            ]}
+            features={['Entropy calculation', 'Crack time estimation', 'Security tips', 'Instant analysis']}
             tool={<PasswordStrengthClient />}
         >
             <ToolGuide
                 title={'How does the Password Strength Checker work?'}
-                summary={'Password Strength Checker rates a typed password from 0 to 4, scoring anything under 8 characters at most 1. It runs in your browser, so the password is not sent anywhere.'}
+                summary={
+                    'Password Strength Checker rates a typed password from 0 to 4, scoring anything under 8 characters at most 1. It runs in your browser, so the password is not sent anywhere.'
+                }
                 questions={[
                     {
                         question: 'How is the time to crack estimated?',

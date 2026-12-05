@@ -13,13 +13,7 @@ interface ComparisonViewProps {
     getRenderedPage: (side: 'a' | 'b', page: number, signal: AbortSignal) => Promise<RenderedPage | null>;
 }
 
-export function ComparisonView({
-    viewMode,
-    opacity,
-    currentPage,
-    diffPage,
-    getRenderedPage,
-}: ComparisonViewProps) {
+export function ComparisonView({ viewMode, opacity, currentPage, diffPage, getRenderedPage }: ComparisonViewProps) {
     const [pageA, setPageA] = useState<RenderedPage | null>(null);
     const [pageB, setPageB] = useState<RenderedPage | null>(null);
     const [loadedPage, setLoadedPage] = useState<number | null>(null);
@@ -81,7 +75,7 @@ export function ComparisonView({
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-100 text-gray-500">
-                <CircleNotch className="w-10 h-10 animate-spin mb-4 text-primary"  weight="duotone"/>
+                <CircleNotch className="w-10 h-10 animate-spin mb-4 text-primary" weight="duotone" />
                 <p className="text-sm font-medium">Loading page…</p>
             </div>
         );
@@ -171,12 +165,7 @@ export function ComparisonView({
     if (viewMode === 'sidebyside') {
         return (
             <div className="flex flex-col items-center gap-4">
-                <div
-                    className={cn(
-                        'grid gap-4 w-full',
-                        pageA && pageB ? 'grid-cols-2' : 'grid-cols-1'
-                    )}
-                >
+                <div className={cn('grid gap-4 w-full', pageA && pageB ? 'grid-cols-2' : 'grid-cols-1')}>
                     {pageA && (
                         <div className="space-y-2">
                             <p className="text-xs font-semibold text-center text-primary-700 bg-primary-50 py-1 rounded-xl">

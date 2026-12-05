@@ -20,7 +20,7 @@ export function SimpleSplitCalculator() {
     const [serviceChargePercentage, setServiceChargePercentage] = useState(0);
     const [discountAmount, setDiscountAmount] = useState(0);
 
-    const currency = POPULAR_CURRENCIES.find(c => c.code === currencyCode) || POPULAR_CURRENCIES[0];
+    const currency = POPULAR_CURRENCIES.find((c) => c.code === currencyCode) || POPULAR_CURRENCIES[0];
     const money = (value: number) => formatMoney(value, currency);
 
     const subtotalMinor = toMinor(subtotal, currency.decimals);
@@ -28,7 +28,7 @@ export function SimpleSplitCalculator() {
         subtotalMinor,
         toMinor(discountAmount, currency.decimals),
         serviceChargePercentage,
-        taxPercentage
+        taxPercentage,
     );
 
     const people = Math.max(1, numPeople);
@@ -47,23 +47,31 @@ export function SimpleSplitCalculator() {
 
                 <div className="space-y-4">
                     <div>
-                        <label htmlFor="simple-currency" className="text-xs font-semibold text-gray-600 mb-2 block">Currency</label>
+                        <label htmlFor="simple-currency" className="text-xs font-semibold text-gray-600 mb-2 block">
+                            Currency
+                        </label>
                         <select
                             id="simple-currency"
                             value={currencyCode}
                             onChange={(e) => setCurrencyCode(e.target.value)}
                             className="field w-full h-11 px-3 text-sm font-medium"
                         >
-                            {POPULAR_CURRENCIES.map(c => (
-                                <option key={c.code} value={c.code}>{c.code} ({c.symbol}) - {c.name}</option>
+                            {POPULAR_CURRENCIES.map((c) => (
+                                <option key={c.code} value={c.code}>
+                                    {c.code} ({c.symbol}) - {c.name}
+                                </option>
                             ))}
                         </select>
                     </div>
 
                     <div>
-                        <label htmlFor="simple-subtotal" className="text-xs font-semibold text-gray-600 mb-2 block">Total bill / subtotal</label>
+                        <label htmlFor="simple-subtotal" className="text-xs font-semibold text-gray-600 mb-2 block">
+                            Total bill / subtotal
+                        </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">{currency.symbol}</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">
+                                {currency.symbol}
+                            </span>
                             <NumberInput
                                 id="simple-subtotal"
                                 value={subtotal}
@@ -76,9 +84,13 @@ export function SimpleSplitCalculator() {
                     </div>
 
                     <div>
-                        <label htmlFor="simple-people" className="text-xs font-semibold text-gray-600 mb-2 block">Number of people</label>
+                        <label htmlFor="simple-people" className="text-xs font-semibold text-gray-600 mb-2 block">
+                            Number of people
+                        </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Users className="w-5 h-5"  weight="duotone"/></span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                <Users className="w-5 h-5" weight="duotone" />
+                            </span>
                             <NumberInput
                                 id="simple-people"
                                 value={numPeople}
@@ -93,9 +105,13 @@ export function SimpleSplitCalculator() {
 
                     <div className="grid grid-cols-2 gap-4 pt-2">
                         <div>
-                            <label htmlFor="simple-tax" className="text-xs font-semibold text-gray-600 mb-2 block">Tax %</label>
+                            <label htmlFor="simple-tax" className="text-xs font-semibold text-gray-600 mb-2 block">
+                                Tax %
+                            </label>
                             <div className="relative">
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"><Percent className="w-4 h-4" /></span>
+                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                    <Percent className="w-4 h-4" />
+                                </span>
                                 <NumberInput
                                     id="simple-tax"
                                     value={taxPercentage}
@@ -107,9 +123,13 @@ export function SimpleSplitCalculator() {
                             </div>
                         </div>
                         <div>
-                            <label htmlFor="simple-service" className="text-xs font-semibold text-gray-600 mb-2 block">Service charge %</label>
+                            <label htmlFor="simple-service" className="text-xs font-semibold text-gray-600 mb-2 block">
+                                Service charge %
+                            </label>
                             <div className="relative">
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"><Percent className="w-4 h-4" /></span>
+                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                    <Percent className="w-4 h-4" />
+                                </span>
                                 <NumberInput
                                     id="simple-service"
                                     value={serviceChargePercentage}
@@ -123,9 +143,13 @@ export function SimpleSplitCalculator() {
                     </div>
 
                     <div>
-                        <label htmlFor="simple-discount" className="text-xs font-semibold text-gray-600 mb-2 block">Discount amount</label>
+                        <label htmlFor="simple-discount" className="text-xs font-semibold text-gray-600 mb-2 block">
+                            Discount amount
+                        </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">{currency.symbol}</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">
+                                {currency.symbol}
+                            </span>
                             <NumberInput
                                 id="simple-discount"
                                 value={discountAmount}
@@ -175,17 +199,15 @@ export function SimpleSplitCalculator() {
 
                     <div className="pt-6 border-t border-gray-100 flex justify-between items-end">
                         <span className="text-gray-600 font-semibold text-xs">Grand total</span>
-                        <span className="text-3xl font-semibold text-ink tracking-tight">
-                            {money(grandTotal)}
-                        </span>
+                        <span className="text-3xl font-semibold text-ink tracking-tight">{money(grandTotal)}</span>
                     </div>
                 </div>
 
                 <div className="bg-primary-50/50 rounded-2xl p-8 border border-primary-100/50 text-center relative overflow-hidden group">
-
                     <div className="relative z-10">
                         <div className="inline-block px-3 py-1 bg-white rounded-full text-xs font-semibold text-primary-600 border border-primary-100 mb-4">
-                            {high === low ? 'Each person pays' : 'Per person'} ({people} {people === 1 ? 'person' : 'people'})
+                            {high === low ? 'Each person pays' : 'Per person'} ({people}{' '}
+                            {people === 1 ? 'person' : 'people'})
                         </div>
                         <div className="text-4xl sm:text-5xl font-semibold text-primary-600 tracking-tight break-words px-2">
                             {money(high)}

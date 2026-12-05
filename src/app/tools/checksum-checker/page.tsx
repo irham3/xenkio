@@ -35,29 +35,34 @@ export default function ChecksumCheckerPage() {
             ]}
             tool={<ChecksumChecker />}
         >
-      <section>
-        <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-3">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">What a mismatch means</h2>
-              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                <li>The file differs from the one the hash was published for, through corruption or tampering.</li>
-              </ul>
-            </div>
-            <div className="space-y-3">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Which algorithm to use</h2>
-              <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                <li>
-                  <strong className="font-semibold text-ink">SHA-256</strong> is the usual choice for verifying software downloads.
-                </li>
-                <li>
-                  <strong className="font-semibold text-ink">MD5 and CRC32</strong> catch accidental corruption but do not protect against tampering.
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
+                    <div className="grid gap-10 lg:grid-cols-2">
+                        <div className="space-y-3">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">What a mismatch means</h2>
+                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                                <li>
+                                    The file differs from the one the hash was published for, through corruption or
+                                    tampering.
+                                </li>
+                            </ul>
+                        </div>
+                        <div className="space-y-3">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">Which algorithm to use</h2>
+                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                                <li>
+                                    <strong className="font-semibold text-ink">SHA-256</strong> is the usual choice for
+                                    verifying software downloads.
+                                </li>
+                                <li>
+                                    <strong className="font-semibold text-ink">MD5 and CRC32</strong> catch accidental
+                                    corruption but do not protect against tampering.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </ToolPage>
     );
 }

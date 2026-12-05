@@ -1,14 +1,9 @@
+import { Navbar } from '@/components/layout/navbar';
+import { Footer } from '@/components/layout/footer';
+import { LeaveGuard } from '@/components/tools/leave-guard';
+import { ToolShell } from '@/components/tools/tool-shell';
 
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
-import { LeaveGuard } from "@/components/tools/leave-guard";
-import { ToolShell } from "@/components/tools/tool-shell";
-
-export default function ToolsLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
+export default function ToolsLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="min-h-screen flex flex-col font-sans bg-washi">
             <Navbar />

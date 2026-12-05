@@ -19,7 +19,10 @@ export default async function flow({ page, context, origin, check }) {
 
     await page.reload();
     await page.getByRole('button', { name: 'Unlock', exact: true }).click();
-    await page.locator('input[type=file]').first().setInputFiles(upload('locked.pdf', locked, 'application/pdf'));
+    await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles(upload('locked.pdf', locked, 'application/pdf'));
     await page.locator('#password').fill('s3cret-password');
     await page.getByRole('button', { name: 'Unlock PDF' }).click();
     const unlockLink = page.locator('a[download]').first();

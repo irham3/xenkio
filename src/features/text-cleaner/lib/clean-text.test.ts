@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { cleanText, type CleaningOptions } from './clean-text';
 
 const all: CleaningOptions = {
-    trimLines: true, multipleSpaces: true, blankLines: false, duplicateLines: true, trailingNewlines: true, tabs: true,
+    trimLines: true,
+    multipleSpaces: true,
+    blankLines: false,
+    duplicateLines: true,
+    trailingNewlines: true,
+    tabs: true,
 };
 
 describe('cleanText', () => {

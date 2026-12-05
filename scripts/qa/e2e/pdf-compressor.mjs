@@ -9,7 +9,10 @@ export default async function flow({ page, context, origin, check }) {
     await context.setOffline(true);
     await page.reload();
 
-    await page.locator('input[type=file]').first().setInputFiles(upload('bulky.pdf', input, 'application/pdf'));
+    await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles(upload('bulky.pdf', input, 'application/pdf'));
     await page.getByRole('button', { name: 'Compress PDF' }).click();
     const link = page.locator('a[download]').first();
     await link.waitFor({ timeout: 30000 });

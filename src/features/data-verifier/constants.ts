@@ -10,7 +10,7 @@ export const EMPTY_STATE: SavedState = {
     targetText: '',
     sourceInputs: [{ id: 'src-1', name: 'Master Source', content: '' }],
     project: null,
-    hasRun: false
+    hasRun: false,
 };
 
 export const STATUS_LABELS: Record<MatchStatus, string> = {
@@ -19,5 +19,5 @@ export const STATUS_LABELS: Record<MatchStatus, string> = {
     mismatch: 'Mismatch',
     missing_in_source: 'Not in reference',
     missing_in_target: 'Not in target',
-    duplicate: 'Duplicate key'
+    duplicate: 'Duplicate key',
 };

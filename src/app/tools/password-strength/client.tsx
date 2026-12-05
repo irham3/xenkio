@@ -10,14 +10,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export default function PasswordStrengthClient() {
-    const {
-        password,
-        setPassword,
-        isVisible,
-        toggleVisibility,
-        strength,
-        generatePassword
-    } = usePasswordStrength();
+    const { password, setPassword, isVisible, toggleVisibility, strength, generatePassword } = usePasswordStrength();
 
     const handleCopy = async () => {
         if (!password) return;
@@ -50,10 +43,10 @@ export default function PasswordStrengthClient() {
                             size="icon"
                             onClick={toggleVisibility}
                             className="h-9 w-9 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md"
-                            title={isVisible ? "Hide password" : "Show password"}
-                            aria-label={isVisible ? "Hide password" : "Show password"}
+                            title={isVisible ? 'Hide password' : 'Show password'}
+                            aria-label={isVisible ? 'Hide password' : 'Show password'}
                         >
-                            {isVisible ? <EyeSlash size={18}  weight="duotone"/> : <Eye size={18}  weight="duotone"/>}
+                            {isVisible ? <EyeSlash size={18} weight="duotone" /> : <Eye size={18} weight="duotone" />}
                         </Button>
                         <Button
                             variant="ghost"
@@ -63,7 +56,7 @@ export default function PasswordStrengthClient() {
                             className="h-9 w-9 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-md"
                             title="Generate new strong password"
                         >
-                            <ArrowsClockwise size={18}  weight="duotone"/>
+                            <ArrowsClockwise size={18} weight="duotone" />
                         </Button>
                         <Button
                             variant="ghost"
@@ -74,7 +67,7 @@ export default function PasswordStrengthClient() {
                             title="Copy to clipboard"
                             aria-label="Copy to clipboard"
                         >
-                            <Copy size={18}  weight="duotone"/>
+                            <Copy size={18} weight="duotone" />
                         </Button>
                     </div>
                 </div>
@@ -101,7 +94,7 @@ export default function PasswordStrengthClient() {
             <div className="grid md:grid-cols-2 gap-6">
                 <div className="panel p-6">
                     <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <Check className="text-success-600" size={20}  weight="duotone"/>
+                        <Check className="text-success-600" size={20} weight="duotone" />
                         What makes a strong password
                     </h2>
                     <ul className="space-y-3 text-sm text-gray-600">
@@ -126,7 +119,7 @@ export default function PasswordStrengthClient() {
 
                 <div className="panel p-6">
                     <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <X className="text-error-500" size={20}  weight="duotone"/>
+                        <X className="text-error-500" size={20} weight="duotone" />
                         What to avoid
                     </h2>
                     <ul className="space-y-3 text-sm text-gray-600">
@@ -155,13 +148,19 @@ export default function PasswordStrengthClient() {
 
 function RequirementItem({ label, met }: { label: string; met: boolean }) {
     return (
-        <div className={cn(
-            "flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border transition-colors duration-300",
-            met
-                ? "bg-success-50 text-success-700 border-success-500/30"
-                : "bg-gray-50 text-gray-400 border-gray-100"
-        )}>
-            {met ? <Check size={14} strokeWidth={3}  weight="duotone"/> : <div className="w-3.5 h-3.5 rounded-full border-2 border-gray-300" />}
+        <div
+            className={cn(
+                'flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border transition-colors duration-300',
+                met
+                    ? 'bg-success-50 text-success-700 border-success-500/30'
+                    : 'bg-gray-50 text-gray-400 border-gray-100',
+            )}
+        >
+            {met ? (
+                <Check size={14} strokeWidth={3} weight="duotone" />
+            ) : (
+                <div className="w-3.5 h-3.5 rounded-full border-2 border-gray-300" />
+            )}
             {label}
         </div>
     );

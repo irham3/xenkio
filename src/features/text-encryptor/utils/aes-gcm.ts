@@ -14,22 +14,12 @@ export const bytesToBase64 = (bytes: Uint8Array): string => {
     return btoa(binary);
 };
 
-export const base64ToBytes = (text: string) =>
-    Uint8Array.from(atob(text.replace(/\s+/g, '')), (c) => c.charCodeAt(0));
+export const base64ToBytes = (text: string) => Uint8Array.from(atob(text.replace(/\s+/g, '')), (c) => c.charCodeAt(0));
 
-export const derivePbkdf2 = async (
-    passphrase: string,
-    salt: BufferSource,
-    iterations: number,
-    length: number,
-) => {
-    const material = await crypto.subtle.importKey(
-        'raw',
-        new TextEncoder().encode(passphrase),
-        'PBKDF2',
-        false,
-        ['deriveBits'],
-    );
+export const derivePbkdf2 = async (passphrase: string, salt: BufferSource, iterations: number, length: number) => {
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, [
+        'deriveBits',
+    ]);
     const bits = await crypto.subtle.deriveBits(
         { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
         material,
@@ -39,13 +29,10 @@ export const derivePbkdf2 = async (
 };
 
 const deriveAesKey = async (passphrase: string, salt: BufferSource) =>
-    crypto.subtle.importKey(
-        'raw',
-        await derivePbkdf2(passphrase, salt, ITERATIONS, 32),
-        'AES-GCM',
-        false,
-        ['encrypt', 'decrypt'],
-    );
+    crypto.subtle.importKey('raw', await derivePbkdf2(passphrase, salt, ITERATIONS, 32), 'AES-GCM', false, [
+        'encrypt',
+        'decrypt',
+    ]);
 
 export const isAesGcmMessage = (text: string) => text.trim().startsWith(PREFIX);
 

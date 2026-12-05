@@ -18,7 +18,20 @@ const MACROS: Record<string, string> = {
     '@hourly': '0 * * * *',
 };
 
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTH_NAMES = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // Long enough to reach the next February 29, including across a skipped leap year.
 const SEARCH_DAYS = 366 * 9;
@@ -117,15 +130,17 @@ const joinList = (items: string[]) =>
     items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items[0];
 
 function describeList(token: string, unit: string, name: (value: string) => string): string {
-    return joinList(token.split(',').map((part) => {
-        const [base, step] = part.split('/');
-        const [start, end] = base.split('-');
-        const range = base === '*' ? '' : end === undefined ? name(start) : `${name(start)} through ${name(end)}`;
-        if (step === undefined) return range;
-        const every = `every ${step === '1' ? unit : `${step} ${unit}s`}`;
-        if (base === '*') return every;
-        return end === undefined ? `${every} starting at ${name(start)}` : `${every} from ${range}`;
-    }));
+    return joinList(
+        token.split(',').map((part) => {
+            const [base, step] = part.split('/');
+            const [start, end] = base.split('-');
+            const range = base === '*' ? '' : end === undefined ? name(start) : `${name(start)} through ${name(end)}`;
+            if (step === undefined) return range;
+            const every = `every ${step === '1' ? unit : `${step} ${unit}s`}`;
+            if (base === '*') return every;
+            return end === undefined ? `${every} starting at ${name(start)}` : `${every} from ${range}`;
+        }),
+    );
 }
 
 const nameFrom = (names: string[], offset: number) => (value: string) => {
@@ -143,11 +158,12 @@ function describeTime({ tokens: [minute, hour], minutes, hours }: ParsedCron): s
     if (isPlain(minute) && isPlain(hour) && minutes.length === 1 && hours.length <= 6) {
         return `At ${joinList(hours.map((h) => clockTime(h, minutes[0])))}`;
     }
-    const minuteText = minute === '*'
-        ? 'Every minute'
-        : minute.startsWith('*/')
-            ? `Every ${minute.slice(2)} minutes`
-            : `At minute ${describeList(minute, 'minute', String)}`;
+    const minuteText =
+        minute === '*'
+            ? 'Every minute'
+            : minute.startsWith('*/')
+              ? `Every ${minute.slice(2)} minutes`
+              : `At minute ${describeList(minute, 'minute', String)}`;
     if (hour === '*') return minute.startsWith('*') ? minuteText : `${minuteText} of every hour`;
     if (hour.startsWith('*/')) return `${minuteText}, every ${hour.slice(2)} hours`;
     return `${minuteText}, during hour ${describeList(hour, 'hour', String)}`;
@@ -171,5 +187,7 @@ export function describeCron(expression: string): string {
         describeTime(cron),
         dayParts.join(eitherDay ? ' or ' : ' and '),
         month === '*' ? '' : `in ${describeList(month, 'month', nameFrom(MONTH_NAMES, 1))}`,
-    ].filter(Boolean).join(', ');
+    ]
+        .filter(Boolean)
+        .join(', ');
 }

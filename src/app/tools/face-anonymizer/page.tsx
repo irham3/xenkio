@@ -48,8 +48,8 @@ export default function FaceAnonymizerPage() {
                     <div className="space-y-3">
                         <h2 className="text-xl font-semibold tracking-tight text-ink">Blur or pixelate</h2>
                         <p>
-                            Blur looks softer, while pixelate reads as clearly censored. A low intensity can leave a face
-                            recognizable.
+                            Blur looks softer, while pixelate reads as clearly censored. A low intensity can leave a
+                            face recognizable.
                         </p>
                     </div>
                 </div>

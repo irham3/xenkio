@@ -100,11 +100,16 @@ export async function lookupIpInfo(signal: AbortSignal): Promise<IpInfo> {
             signal.throwIfAborted();
         }
     }
-    throw new Error('ipinfo.io and ipwho.is could not be reached or are rate limiting you. A content blocker can also cause this.');
+    throw new Error(
+        'ipinfo.io and ipwho.is could not be reached or are rate limiting you. A content blocker can also cause this.',
+    );
 }
 
 /** Address seen over one protocol, or null when the connection cannot use it. */
-export async function lookupAddress(host: 'api.ipify.org' | 'api6.ipify.org', signal: AbortSignal): Promise<string | null> {
+export async function lookupAddress(
+    host: 'api.ipify.org' | 'api6.ipify.org',
+    signal: AbortSignal,
+): Promise<string | null> {
     try {
         const data = await fetchJson(`https://${host}/?format=json`, signal);
         return isRecord(data) && isIpAddress(data.ip) ? data.ip : null;

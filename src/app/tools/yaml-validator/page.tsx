@@ -39,25 +39,28 @@ export default function YamlValidatorPage() {
         >
             {/* SEO Content */}
             <section>
-              <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                <div className="grid gap-10 lg:grid-cols-2">
-                  <div className="space-y-3">
-                    <h2 className="text-xl font-semibold tracking-tight text-ink">Formatting changes</h2>
-                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                      <li>Formatting does not keep comments, and merge keys are expanded.</li>
-                      <li>Anchors and aliases stay in formatted YAML, and dates stay as written.</li>
-                    </ul>
-                  </div>
-                  <div className="space-y-3">
-                    <h2 className="text-xl font-semibold tracking-tight text-ink">Converting to JSON</h2>
-                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                      <li>A file with several documents becomes a JSON array.</li>
-                      <li>Values JSON cannot hold, such as infinity, NaN or circular aliases, are reported as errors.</li>
-                      <li>Integers beyond 9007199254740991 lose precision unless quoted.</li>
-                    </ul>
-                  </div>
+                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
+                    <div className="grid gap-10 lg:grid-cols-2">
+                        <div className="space-y-3">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">Formatting changes</h2>
+                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                                <li>Formatting does not keep comments, and merge keys are expanded.</li>
+                                <li>Anchors and aliases stay in formatted YAML, and dates stay as written.</li>
+                            </ul>
+                        </div>
+                        <div className="space-y-3">
+                            <h2 className="text-xl font-semibold tracking-tight text-ink">Converting to JSON</h2>
+                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                                <li>A file with several documents becomes a JSON array.</li>
+                                <li>
+                                    Values JSON cannot hold, such as infinity, NaN or circular aliases, are reported as
+                                    errors.
+                                </li>
+                                <li>Integers beyond 9007199254740991 lose precision unless quoted.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
-              </div>
             </section>
         </ToolPage>
     );

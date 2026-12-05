@@ -27,10 +27,12 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
             const icon = event.target.closest('a[href^="/tools/"]')?.querySelector<SVGElement>('svg[data-tool-icon]');
             if (!icon) return;
             // A name may appear only once per page.
-            document.querySelectorAll<HTMLElement | SVGElement>('[data-vt-source], [data-vt-header]').forEach((element) => {
-                element.style.viewTransitionName = 'none';
-                element.removeAttribute('data-vt-source');
-            });
+            document
+                .querySelectorAll<HTMLElement | SVGElement>('[data-vt-source], [data-vt-header]')
+                .forEach((element) => {
+                    element.style.viewTransitionName = 'none';
+                    element.removeAttribute('data-vt-source');
+                });
             icon.style.viewTransitionName = NAME;
             icon.setAttribute('data-vt-source', '');
         };

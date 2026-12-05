@@ -14,11 +14,16 @@ interface HistorySidebarProps {
 export function HistorySidebar({ history }: HistorySidebarProps) {
     const getStrengthColor = (level: string) => {
         switch (level) {
-            case 'strong': return 'bg-success-500';
-            case 'good': return 'bg-primary-500';
-            case 'fair': return 'bg-accent-400';
-            case 'weak': return 'bg-error-500';
-            default: return 'bg-gray-200';
+            case 'strong':
+                return 'bg-success-500';
+            case 'good':
+                return 'bg-primary-500';
+            case 'fair':
+                return 'bg-accent-400';
+            case 'weak':
+                return 'bg-error-500';
+            default:
+                return 'bg-gray-200';
         }
     };
 
@@ -27,7 +32,7 @@ export function HistorySidebar({ history }: HistorySidebarProps) {
             <div className="panel flex flex-col h-[500px] md:h-auto md:min-h-[600px] sticky top-8">
                 <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
                     <h3 className="font-semibold text-gray-700 flex items-center gap-2">
-                        <ClockCounterClockwise className="h-4 w-4"  weight="duotone"/>
+                        <ClockCounterClockwise className="h-4 w-4" weight="duotone" />
                         Recent
                     </h3>
                     <span className="text-xs font-mono text-gray-400">{history.length}/10</span>
@@ -55,14 +60,14 @@ export function HistorySidebar({ history }: HistorySidebarProps) {
                                         </div>
                                         <div className="flex justify-between items-center mt-2">
                                             <div className="flex gap-1">
-                                                {[1, 2, 3, 4].map(i => (
+                                                {[1, 2, 3, 4].map((i) => (
                                                     <div
                                                         key={i}
                                                         className={cn(
-                                                            "w-1.5 h-1.5 rounded-full transition-colors",
+                                                            'w-1.5 h-1.5 rounded-full transition-colors',
                                                             i <= strength.score
                                                                 ? getStrengthColor(strength.level)
-                                                                : "bg-gray-100"
+                                                                : 'bg-gray-100',
                                                         )}
                                                     />
                                                 ))}

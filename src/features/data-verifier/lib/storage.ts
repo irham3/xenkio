@@ -8,7 +8,7 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 export const isString = (value: unknown): value is string => typeof value === 'string';
 
-export const isArrayOf = <T,>(value: unknown, guard: (item: unknown) => item is T): value is T[] =>
+export const isArrayOf = <T>(value: unknown, guard: (item: unknown) => item is T): value is T[] =>
     Array.isArray(value) && value.every(guard);
 
 function readStored<T>(key: string, isValid: (value: unknown) => value is T): T | null {

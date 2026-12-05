@@ -40,7 +40,7 @@ export function useMarkdownEditor(initialValue?: string) {
         past: [],
         present: initialValue ?? SAMPLE_MARKDOWN,
         future: [],
-        editedAt: 0
+        editedAt: 0,
     });
 
     useEffect(() => {
@@ -64,18 +64,16 @@ export function useMarkdownEditor(initialValue?: string) {
 
     // Convert markdown to HTML whenever markdown changes (the sanitiser needs the browser)
     const deferredMarkdown = useDeferredValue(markdown);
-    const html = useMemo(
-        () => (isMounted ? markdownToHtml(deferredMarkdown) : ''),
-        [isMounted, deferredMarkdown]
-    );
+    const html = useMemo(() => (isMounted ? markdownToHtml(deferredMarkdown) : ''), [isMounted, deferredMarkdown]);
 
     const updateMarkdown = useCallback((value: string) => {
         const history = historyRef.current;
         if (value !== history.present) {
             // Consecutive keystrokes share one undo step.
-            const isTyping = history.past.length > 0
-                && Date.now() - history.editedAt < TYPING_PAUSE_MS
-                && Math.abs(value.length - history.present.length) <= 1;
+            const isTyping =
+                history.past.length > 0 &&
+                Date.now() - history.editedAt < TYPING_PAUSE_MS &&
+                Math.abs(value.length - history.present.length) <= 1;
             if (!isTyping) history.past.push(history.present);
             history.present = value;
             history.future = [];

@@ -1,7 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { WarningCircle, Check, Copy, DownloadSimple, FileText, CircleNotch, ChatCircle, PaperPlaneTilt, Trash, UploadSimple, WifiHigh, WifiSlash, X, Play } from '@phosphor-icons/react/dist/ssr';
+import {
+    WarningCircle,
+    Check,
+    Copy,
+    DownloadSimple,
+    FileText,
+    CircleNotch,
+    ChatCircle,
+    PaperPlaneTilt,
+    Trash,
+    UploadSimple,
+    WifiHigh,
+    WifiSlash,
+    X,
+    Play,
+} from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { useP2PShare } from '../hooks/use-p2p-share';
 import { EmptyState } from '@/components/shared';
@@ -9,10 +24,7 @@ import { downloadBlob, formatFileSize, MAX_FILE_BYTES, MAX_TEXT_LENGTH } from '.
 import type { ConnectionStatus, ReceivedItem, Transfer } from '../types';
 
 function StatusBadge({ status }: { status: ConnectionStatus }) {
-    const map: Record<
-        ConnectionStatus,
-        { label: string; className: string }
-    > = {
+    const map: Record<ConnectionStatus, { label: string; className: string }> = {
         off: { label: 'Off', className: 'bg-gray-100 text-gray-500' },
         starting: {
             label: 'Starting...',
@@ -40,33 +52,29 @@ function StatusBadge({ status }: { status: ConnectionStatus }) {
 
     const { label, className } = map[status];
     return (
-        <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${className}`}
-        >
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${className}`}>
             {status === 'starting' || status === 'connecting' || status === 'awaiting' ? (
-                <CircleNotch size={10} className="animate-spin"  weight="duotone"/>
+                <CircleNotch size={10} className="animate-spin" weight="duotone" />
             ) : status === 'connected' ? (
-                <WifiHigh size={10}  weight="duotone"/>
+                <WifiHigh size={10} weight="duotone" />
             ) : status === 'error' ? (
-                <WifiSlash size={10}  weight="duotone"/>
+                <WifiSlash size={10} weight="duotone" />
             ) : null}
             {label}
         </span>
     );
 }
 
-function ReceivedItemCard({ item, onCopy }: {
-    item: ReceivedItem;
-    onCopy: (text: string) => void;
-}) {
+function ReceivedItemCard({ item, onCopy }: { item: ReceivedItem; onCopy: (text: string) => void }) {
     const isText = item.kind === 'text';
     return (
         <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
             <div className="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center shrink-0">
-                {isText
-                    ? <ChatCircle size={15} className="text-gray-500"  weight="duotone"/>
-                    : <FileText size={15} className="text-gray-500"  weight="duotone"/>
-                }
+                {isText ? (
+                    <ChatCircle size={15} className="text-gray-500" weight="duotone" />
+                ) : (
+                    <FileText size={15} className="text-gray-500" weight="duotone" />
+                )}
             </div>
             <div className="flex-1 min-w-0">
                 {item.kind === 'text' ? (
@@ -74,14 +82,12 @@ function ReceivedItemCard({ item, onCopy }: {
                         <p className="text-xs text-gray-400 mb-1">
                             Text · {new Date(item.timestamp).toLocaleTimeString()}
                         </p>
-                        <p className="text-sm text-ink whitespace-pre-wrap break-words">
-                            {item.text}
-                        </p>
+                        <p className="text-sm text-ink whitespace-pre-wrap break-words">{item.text}</p>
                         <button
                             onClick={() => onCopy(item.text)}
                             className="mt-2 flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-700 transition-colors"
                         >
-                            <Copy size={12}  weight="duotone"/>
+                            <Copy size={12} weight="duotone" />
                             Copy text
                         </button>
                     </>
@@ -90,17 +96,13 @@ function ReceivedItemCard({ item, onCopy }: {
                         <p className="text-xs text-gray-400 mb-1">
                             File · {new Date(item.timestamp).toLocaleTimeString()} · integrity verified
                         </p>
-                        <p className="text-sm font-medium text-ink break-all">
-                            {item.name}
-                        </p>
-                        <p className="text-xs text-gray-400">
-                            {formatFileSize(item.blob.size)}
-                        </p>
+                        <p className="text-sm font-medium text-ink break-all">{item.name}</p>
+                        <p className="text-xs text-gray-400">{formatFileSize(item.blob.size)}</p>
                         <button
                             onClick={() => downloadBlob(item.blob, item.name)}
                             className="mt-2 flex items-center gap-1.5 text-xs text-primary-500 hover:text-primary-700 transition-colors font-medium"
                         >
-                            <DownloadSimple size={12}  weight="duotone"/>
+                            <DownloadSimple size={12} weight="duotone" />
                             Download
                         </button>
                     </>
@@ -117,7 +119,11 @@ const STAGE_LABELS: Record<Transfer['stage'], string> = {
     verifying: 'Verifying',
 };
 
-function TransferCard({ transfer, onAccept, onCancel }: {
+function TransferCard({
+    transfer,
+    onAccept,
+    onCancel,
+}: {
     transfer: Transfer;
     onAccept: () => void;
     onCancel: () => void;
@@ -146,9 +152,7 @@ function TransferCard({ transfer, onAccept, onCancel }: {
                     </p>
                 </>
             )}
-            {isRequest && (
-                <p className="text-xs text-gray-500">Accept only files you expect from someone you trust.</p>
-            )}
+            {isRequest && <p className="text-xs text-gray-500">Accept only files you expect from someone you trust.</p>}
             <div className="flex gap-2">
                 {isRequest && (
                     <button
@@ -272,8 +276,9 @@ export function P2PShareTool() {
                     <div className="space-y-4">
                         <p className="text-sm text-gray-600 leading-relaxed">
                             Starting contacts the public PeerJS broker (<strong>0.peerjs.com</strong>) and a Google STUN
-                            server (<strong>stun.l.google.com</strong>). Both see your IP address, as does the person you
-                            connect to. Data travels encrypted between the two browsers, and both must keep this page open.
+                            server (<strong>stun.l.google.com</strong>). Both see your IP address, as does the person
+                            you connect to. Data travels encrypted between the two browsers, and both must keep this
+                            page open.
                         </p>
                         <div className="space-y-2">
                             <label htmlFor="custom-peer-id" className="block text-xs font-medium text-gray-600">
@@ -297,7 +302,7 @@ export function P2PShareTool() {
                             onClick={handleStart}
                             className="flex items-center gap-2 px-5 py-3 bg-ink text-white rounded-xl hover:bg-gray-700 transition text-sm"
                         >
-                            <Play size={16}  weight="duotone"/>
+                            <Play size={16} weight="duotone" />
                             Start sharing
                         </button>
                     </div>
@@ -312,10 +317,7 @@ export function P2PShareTool() {
                                 disabled={!peerId}
                                 className="flex items-center gap-2 px-4 py-3 bg-ink text-white rounded-xl hover:bg-gray-700 disabled:opacity-40 transition shrink-0"
                             >
-                                {idCopied
-                                    ? <Check size={16}  weight="duotone"/>
-                                    : <Copy size={16}  weight="duotone"/>
-                                }
+                                {idCopied ? <Check size={16} weight="duotone" /> : <Copy size={16} weight="duotone" />}
                                 <span className="text-sm">{idCopied ? 'Copied' : 'Copy'}</span>
                             </button>
                         </div>
@@ -331,8 +333,11 @@ export function P2PShareTool() {
 
             {/* Error banner */}
             {error && (
-                <div role="alert" className="flex items-center gap-3 bg-error-50 border border-red-200 rounded-xl px-4 py-3 text-error-600">
-                    <WarningCircle size={16} className="shrink-0"  weight="duotone"/>
+                <div
+                    role="alert"
+                    className="flex items-center gap-3 bg-error-50 border border-red-200 rounded-xl px-4 py-3 text-error-600"
+                >
+                    <WarningCircle size={16} className="shrink-0" weight="duotone" />
                     <span className="text-sm break-words min-w-0">{error}</span>
                 </div>
             )}
@@ -342,8 +347,8 @@ export function P2PShareTool() {
                 <div role="alert" className="panel p-6 space-y-3">
                     <h2 className="font-semibold text-ink">Connection request</h2>
                     <p className="text-sm text-gray-600">
-                        <code className="font-mono text-ink break-all">{remoteId}</code> wants to connect. Accept
-                        only if the person you are sharing with confirms this is their ID.
+                        <code className="font-mono text-ink break-all">{remoteId}</code> wants to connect. Accept only
+                        if the person you are sharing with confirms this is their ID.
                     </p>
                     <div className="flex gap-2">
                         <button
@@ -384,10 +389,11 @@ export function P2PShareTool() {
                             disabled={isReady && !remoteInput.trim()}
                             className="flex items-center justify-center gap-2 px-5 py-3 bg-ink text-white rounded-xl hover:bg-gray-700 disabled:opacity-40 transition whitespace-nowrap text-sm"
                         >
-                            {isDialling
-                                ? <CircleNotch size={16} className="animate-spin"  weight="duotone"/>
-                                : <WifiHigh size={16}  weight="duotone"/>
-                            }
+                            {isDialling ? (
+                                <CircleNotch size={16} className="animate-spin" weight="duotone" />
+                            ) : (
+                                <WifiHigh size={16} weight="duotone" />
+                            )}
                             {isDialling ? 'Cancel' : 'Connect'}
                         </button>
                     </div>
@@ -411,7 +417,7 @@ export function P2PShareTool() {
                             onClick={disconnect}
                             className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-error-600 bg-error-50 border border-red-200 rounded-xl hover:bg-red-100 transition-colors shrink-0"
                         >
-                            <X size={14}  weight="duotone"/>
+                            <X size={14} weight="duotone" />
                             Disconnect
                         </button>
                     </div>
@@ -435,7 +441,7 @@ export function P2PShareTool() {
                             disabled={!textInput.trim()}
                             className="mt-2 flex items-center gap-2 px-5 py-2.5 bg-ink text-white rounded-xl hover:bg-gray-700 disabled:opacity-40 transition text-sm"
                         >
-                            <PaperPlaneTilt size={14}  weight="duotone"/>
+                            <PaperPlaneTilt size={14} weight="duotone" />
                             Send text
                         </button>
                     </div>
@@ -447,8 +453,10 @@ export function P2PShareTool() {
                         <p className="block text-sm font-medium text-gray-700 mb-2">
                             Send file (up to {formatFileSize(MAX_FILE_BYTES)})
                         </p>
-                        <label className={`flex items-center gap-3 px-4 py-4 border-2 border-dashed border-gray-200 rounded-xl transition-colors focus-within:ring-2 focus-within:ring-gray-900 ${transfer ? 'opacity-50' : 'cursor-pointer hover:border-gray-400'}`}>
-                            <UploadSimple size={18} className="text-gray-400"  weight="duotone"/>
+                        <label
+                            className={`flex items-center gap-3 px-4 py-4 border-2 border-dashed border-gray-200 rounded-xl transition-colors focus-within:ring-2 focus-within:ring-gray-900 ${transfer ? 'opacity-50' : 'cursor-pointer hover:border-gray-400'}`}
+                        >
+                            <UploadSimple size={18} className="text-gray-400" weight="duotone" />
                             <span className="text-sm text-gray-500">
                                 {transfer ? 'Finish the current transfer first' : 'Click to select a file to send'}
                             </span>
@@ -488,7 +496,7 @@ export function P2PShareTool() {
                                 onClick={clearReceived}
                                 className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-error-600 transition-colors"
                             >
-                                <Trash size={14}  weight="duotone"/>
+                                <Trash size={14} weight="duotone" />
                                 Clear all
                             </button>
                         )}

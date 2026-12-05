@@ -5,8 +5,16 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Free Barcode Generator',
-    description: 'Generate customizable barcodes in various formats including CODE128, EAN13, and UPC. Download as PNG or SVG instantly.',
-    keywords: ['barcode generator', 'free barcode maker', 'online barcode', 'code128 generator', 'ean13 generator', 'upc generator'],
+    description:
+        'Generate customizable barcodes in various formats including CODE128, EAN13, and UPC. Download as PNG or SVG instantly.',
+    keywords: [
+        'barcode generator',
+        'free barcode maker',
+        'online barcode',
+        'code128 generator',
+        'ean13 generator',
+        'upc generator',
+    ],
 };
 
 export default function BarcodeGeneratorPage() {
@@ -16,10 +24,10 @@ export default function BarcodeGeneratorPage() {
             name="Barcode Generator"
             category="UtilitiesApplication"
             features={[
-                "Support for EAN, UPC, Code128 and more",
-                "Customizable width, height and colors",
-                "PNG and SVG download",
-                "Real-time preview"
+                'Support for EAN, UPC, Code128 and more',
+                'Customizable width, height and colors',
+                'PNG and SVG download',
+                'Real-time preview',
             ]}
             tool={<BarcodeGeneratorClient />}
         >

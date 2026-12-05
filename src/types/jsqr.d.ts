@@ -29,6 +29,6 @@ declare module 'jsqr' {
         data: Uint8ClampedArray,
         width: number,
         height: number,
-        options?: Options
+        options?: Options,
     ): QRCode | null;
 }

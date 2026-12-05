@@ -7,14 +7,19 @@ export const DEFAULT_SETTINGS: CompressionSettings = {
 };
 
 interface LevelProfile {
-    quality: number;        // JPEG quality, 0-1
-    maxImageSide: number;   // Longest side kept for embedded images, in pixels
-    renderScale: number;    // Pixels per PDF point when flattening pages
+    quality: number; // JPEG quality, 0-1
+    maxImageSide: number; // Longest side kept for embedded images, in pixels
+    renderScale: number; // Pixels per PDF point when flattening pages
     description: string;
 }
 
 export const COMPRESSION_LEVELS: Record<CompressionLevel, LevelProfile> = {
     low: { quality: 0.82, maxImageSide: 3000, renderScale: 2, description: 'Best quality, smaller file reduction' },
     medium: { quality: 0.65, maxImageSide: 2000, renderScale: 1.5, description: 'Balanced for everyday use' },
-    high: { quality: 0.45, maxImageSide: 1400, renderScale: 1, description: 'Maximum compression, visibly softer images' },
+    high: {
+        quality: 0.45,
+        maxImageSide: 1400,
+        renderScale: 1,
+        description: 'Maximum compression, visibly softer images',
+    },
 };

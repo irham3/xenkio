@@ -21,22 +21,22 @@ export const metadata: Metadata = {
 };
 
 export default function ComparePdfPage() {
-  return (
-    <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-      <ToolJsonLd
-        slug="compare-pdf"
-        name="Compare PDF"
-        category="UtilitiesApplication"
-        description="Compare two PDF files with visual ghosting overlay and pixel-level diff. Identify layout shifts, small-print changes, and edits instantly."
-        features={[
-            'Visual Ghosting overlay with adjustable opacity',
-            'Pixel-by-pixel red-glow diff view',
-            'Side-by-side comparison',
-            'Multi-page support',
-            'Client-side processing — files never uploaded',
-        ]}
-      />
-      <ComparePdfClient />
-    </div>
-  );
+    return (
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+            <ToolJsonLd
+                slug="compare-pdf"
+                name="Compare PDF"
+                category="UtilitiesApplication"
+                description="Compare two PDF files with visual ghosting overlay and pixel-level diff. Identify layout shifts, small-print changes, and edits instantly."
+                features={[
+                    'Visual Ghosting overlay with adjustable opacity',
+                    'Pixel-by-pixel red-glow diff view',
+                    'Side-by-side comparison',
+                    'Multi-page support',
+                    'Client-side processing — files never uploaded',
+                ]}
+            />
+            <ComparePdfClient />
+        </div>
+    );
 }

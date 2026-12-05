@@ -8,8 +8,11 @@ function timestamp(seconds: number, separator: ',' | '.'): string {
 
 function cues(chunks: TranscriptChunk[], separator: ',' | '.'): string {
     return chunks
-        .filter(chunk => chunk.text)
-        .map((chunk, i) => `${i + 1}\n${timestamp(chunk.start, separator)} --> ${timestamp(chunk.end, separator)}\n${chunk.text}\n`)
+        .filter((chunk) => chunk.text)
+        .map(
+            (chunk, i) =>
+                `${i + 1}\n${timestamp(chunk.start, separator)} --> ${timestamp(chunk.end, separator)}\n${chunk.text}\n`,
+        )
         .join('\n');
 }
 

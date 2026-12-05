@@ -3,7 +3,6 @@ import { ToolGuide } from '@/components/tools/tool-guide';
 import { TimeCalculator } from '@/features/time-calculator/components/time-calculator';
 import { ToolJsonLd } from '@/components/tools/tool-page';
 
-
 export const metadata: Metadata = {
     title: 'Time Calculator: Add and Subtract Time',
     description:
@@ -48,12 +47,12 @@ export default function TimeCalculatorPage() {
                 summary="Time Calculator takes times in hours, minutes and seconds and returns the duration between two of them, or adds or subtracts an amount and shows any day change."
                 questions={[
                     {
-                        question: "How does it handle crossing midnight?",
-                        answer: "An end earlier than the start shows a negative result plus an overnight duration assuming next day: 22:00 to 06:00 gives 08:00:00.",
+                        question: 'How does it handle crossing midnight?',
+                        answer: 'An end earlier than the start shows a negative result plus an overnight duration assuming next day: 22:00 to 06:00 gives 08:00:00.',
                     },
                     {
-                        question: "Does it account for dates or time zones?",
-                        answer: "No. It is plain clock arithmetic, ignoring dates, time zones and daylight saving. Added or subtracted amounts range from 0 to 1,000,000,000.",
+                        question: 'Does it account for dates or time zones?',
+                        answer: 'No. It is plain clock arithmetic, ignoring dates, time zones and daylight saving. Added or subtracted amounts range from 0 to 1,000,000,000.',
                     },
                 ]}
             />

@@ -1,4 +1,3 @@
-
 import { useState, useCallback } from 'react';
 import { ImageToBase64Result } from '../types';
 import { fileToDataUrl, getRawBase64, getImageDimensions } from '../lib/base64-utils';
@@ -22,7 +21,7 @@ export function useImageToBase64() {
                 fileName: file.name,
                 fileSize: file.size,
                 mimeType: file.type,
-                dimensions
+                dimensions,
             });
         } catch (err) {
             console.error('Error converting image to base64:', err);
@@ -42,6 +41,6 @@ export function useImageToBase64() {
         isProcessing,
         error,
         convertImage,
-        clear
+        clear,
     };
 }

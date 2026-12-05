@@ -1,5 +1,9 @@
 // Base64 Encoder works offline: encodes to RFC 4648 text and decodes URL-safe input back.
-const shown = (locator) => locator.waitFor({ timeout: 5000 }).then(() => true, () => false);
+const shown = (locator) =>
+    locator.waitFor({ timeout: 5000 }).then(
+        () => true,
+        () => false,
+    );
 
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/base64-encoder`);

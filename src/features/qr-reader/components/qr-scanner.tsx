@@ -1,10 +1,10 @@
-"use client"
+'use client';
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from 'react';
 import { CameraSlash, CameraRotate, ArrowsClockwise, X, Sliders } from '@phosphor-icons/react/dist/ssr';
-import { decodeFrame, getNativeQrDetector } from "../lib/qr-utils"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { decodeFrame, getNativeQrDetector } from '../lib/qr-utils';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface QrScannerProps {
     onScan: (data: string) => void;
@@ -148,9 +148,9 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
             <video
                 ref={videoRef}
                 className={cn(
-                    "w-full h-full object-cover transition-opacity duration-1000",
-                    status === 'active' ? "opacity-100" : "opacity-0",
-                    facingMode === 'user' && "-scale-x-100"
+                    'w-full h-full object-cover transition-opacity duration-1000',
+                    status === 'active' ? 'opacity-100' : 'opacity-0',
+                    facingMode === 'user' && '-scale-x-100',
                 )}
                 aria-label="Camera preview"
                 playsInline
@@ -160,12 +160,15 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
             <canvas ref={canvasRef} className="hidden" />
 
             {showError ? (
-                <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-6 text-white z-20 bg-ink">
+                <div
+                    role="alert"
+                    className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-6 text-white z-20 bg-ink"
+                >
                     <CameraSlash className="w-10 h-10 text-error-500" />
 
                     <div className="space-y-2 max-w-xs">
                         <h2 className="text-xl font-semibold text-white tracking-tight">
-                            {status === 'denied' ? "Camera access blocked" : "Camera unavailable"}
+                            {status === 'denied' ? 'Camera access blocked' : 'Camera unavailable'}
                         </h2>
                         <p className="text-sm text-gray-400 leading-relaxed">
                             {status === 'denied'
@@ -175,11 +178,8 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                     </div>
 
                     <div className="flex flex-col gap-3 w-full max-w-[240px] pt-2">
-                        <Button
-                            onClick={retry}
-                            className="w-full bg-primary hover:bg-primary-700 cursor-pointer"
-                        >
-                            <Sliders className="w-4 h-4 mr-2"  weight="duotone"/>
+                        <Button onClick={retry} className="w-full bg-primary hover:bg-primary-700 cursor-pointer">
+                            <Sliders className="w-4 h-4 mr-2" weight="duotone" />
                             Try again
                         </Button>
                         <Button
@@ -187,7 +187,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                             onClick={onClose}
                             className="w-full text-gray-400 hover:text-white hover:bg-white/10 h-11 cursor-pointer"
                         >
-                            <X className="w-4 h-4 mr-2"  weight="duotone"/>
+                            <X className="w-4 h-4 mr-2" weight="duotone" />
                             Close scanner
                         </Button>
                     </div>
@@ -214,7 +214,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                                 aria-label="Switch camera"
                                 className="flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors border border-white/10 cursor-pointer"
                             >
-                                <CameraRotate className="w-5 h-5"  weight="duotone"/>
+                                <CameraRotate className="w-5 h-5" weight="duotone" />
                             </button>
                         )}
                         <button
@@ -223,7 +223,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                             aria-label="Close scanner"
                             className="flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors border border-white/10 cursor-pointer"
                         >
-                            <X className="w-5 h-5"  weight="duotone"/>
+                            <X className="w-5 h-5" weight="duotone" />
                         </button>
                     </div>
 
@@ -232,7 +232,10 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                             <div className="flex flex-col items-center gap-6" role="status">
                                 <div className="relative">
                                     <div className="w-16 h-16 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
-                                    <ArrowsClockwise className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary-500"  weight="duotone"/>
+                                    <ArrowsClockwise
+                                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary-500"
+                                        weight="duotone"
+                                    />
                                 </div>
                                 <div className="space-y-1 text-center">
                                     <p className="text-white font-semibold text-lg tracking-tight">Starting camera</p>
@@ -244,5 +247,5 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                 </>
             )}
         </div>
-    )
+    );
 }

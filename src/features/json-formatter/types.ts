@@ -1,4 +1,3 @@
-
 export type IndentType = 'SPACE' | 'TAB';
 export type IndentSize = 2 | 4 | 8;
 

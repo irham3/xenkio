@@ -1,4 +1,3 @@
-
 import { SqlLanguage, KeywordCase, IndentStyle } from './types';
 
 export const SQL_LANGUAGES: { id: SqlLanguage; label: string }[] = [

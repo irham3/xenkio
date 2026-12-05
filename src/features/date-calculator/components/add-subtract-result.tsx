@@ -3,10 +3,7 @@ import { EmptyState } from '@/components/shared';
 import { UNIT_OPTIONS } from '../constants';
 import type { UseDateCalculatorReturn } from '../hooks/use-date-calculator';
 
-type AddSubtractResultProps = Pick<
-    UseDateCalculatorReturn,
-    'addSubtractResult' | 'amount' | 'unit' | 'operation'
->;
+type AddSubtractResultProps = Pick<UseDateCalculatorReturn, 'addSubtractResult' | 'amount' | 'unit' | 'operation'>;
 
 export function AddSubtractResult({ addSubtractResult, amount, unit, operation }: AddSubtractResultProps) {
     const isAddSubtractCalculated = addSubtractResult !== null;
@@ -40,58 +37,39 @@ export function AddSubtractResult({ addSubtractResult, amount, unit, operation }
                     >
                         {addSubtractResult && (
                             <div className="space-y-4">
-                                <h3 className="text-sm font-semibold text-ink">
-                                    Result
-                                </h3>
+                                <h3 className="text-sm font-semibold text-ink">Result</h3>
 
                                 {/* Result Date */}
                                 <div className="p-6 panel">
                                     <div className="text-center space-y-2">
                                         <p className="text-xs text-gray-600 font-medium">
-                                            {amount} {unitLabel}{' '}
-                                            {operation === 'add' ? 'after' : 'before'}
+                                            {amount} {unitLabel} {operation === 'add' ? 'after' : 'before'}
                                         </p>
                                         <p className="text-2xl md:text-3xl font-semibold text-ink tracking-tight">
                                             {addSubtractResult.formattedDate}
                                         </p>
-                                        <p className="text-sm text-gray-600">
-                                            {addSubtractResult.dayOfWeek}
-                                        </p>
+                                        <p className="text-sm text-gray-600">{addSubtractResult.dayOfWeek}</p>
                                     </div>
                                 </div>
 
                                 {/* Additional info */}
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="p-3 bg-white rounded-lg border border-gray-200">
-                                        <p className="text-xs text-gray-600 mb-1">
-                                            ISO week number
-                                        </p>
+                                        <p className="text-xs text-gray-600 mb-1">ISO week number</p>
+                                        <p className="text-lg font-semibold text-ink">{addSubtractResult.weekNumber}</p>
+                                    </div>
+                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                        <p className="text-xs text-gray-600 mb-1">Day of year</p>
+                                        <p className="text-lg font-semibold text-ink">{addSubtractResult.dayOfYear}</p>
+                                    </div>
+                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                        <p className="text-xs text-gray-600 mb-1">Leap year</p>
                                         <p className="text-lg font-semibold text-ink">
-                                            {addSubtractResult.weekNumber}
+                                            {addSubtractResult.isLeapYear ? 'Yes' : 'No'}
                                         </p>
                                     </div>
                                     <div className="p-3 bg-white rounded-lg border border-gray-200">
-                                        <p className="text-xs text-gray-600 mb-1">
-                                            Day of year
-                                        </p>
-                                        <p className="text-lg font-semibold text-ink">
-                                            {addSubtractResult.dayOfYear}
-                                        </p>
-                                    </div>
-                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
-                                        <p className="text-xs text-gray-600 mb-1">
-                                            Leap year
-                                        </p>
-                                        <p className="text-lg font-semibold text-ink">
-                                            {addSubtractResult.isLeapYear
-                                                ? 'Yes'
-                                                : 'No'}
-                                        </p>
-                                    </div>
-                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
-                                        <p className="text-xs text-gray-600 mb-1">
-                                            Days in month
-                                        </p>
+                                        <p className="text-xs text-gray-600 mb-1">Days in month</p>
                                         <p className="text-lg font-semibold text-ink">
                                             {addSubtractResult.daysInMonth}
                                         </p>

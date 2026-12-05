@@ -8,8 +8,23 @@
 import JSZip from 'jszip';
 import { getPdfjs } from '@/lib/pdf-worker';
 import {
-    DRAW, NS, Z_SHAPE, hex2, imageXml, lineArtXml, groupLines, shapeXml, solveAlpha, textBoxXml, tw, whitePageXml, whiteToAlpha,
-    type Box, type Measure, type Shape, type TextItem,
+    DRAW,
+    NS,
+    Z_SHAPE,
+    hex2,
+    imageXml,
+    lineArtXml,
+    groupLines,
+    shapeXml,
+    solveAlpha,
+    textBoxXml,
+    tw,
+    whitePageXml,
+    whiteToAlpha,
+    type Box,
+    type Measure,
+    type Shape,
+    type TextItem,
 } from './layout-xml';
 
 type PdfjsModule = typeof import('pdfjs-dist');
@@ -17,7 +32,10 @@ type Page = import('pdfjs-dist').PDFPageProxy;
 type Viewport = import('pdfjs-dist').PageViewport;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Args = any;
-interface OpList { fnArray: number[]; argsArray: Args[] }
+interface OpList {
+    fnArray: number[];
+    argsArray: Args[];
+}
 type OpFilter = ((index: number) => boolean) | undefined;
 
 export interface LayoutResult {
@@ -55,9 +73,12 @@ const release = (s: Surface) => {
 const canvasBytes = (canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Uint8Array> =>
     new Promise((resolve, reject) => {
         canvas.toBlob(
-            (blob) => (blob ? blob.arrayBuffer().then((b) => resolve(new Uint8Array(b)), reject) : reject(new Error('Could not encode an image.'))),
+            (blob) =>
+                blob
+                    ? blob.arrayBuffer().then((b) => resolve(new Uint8Array(b)), reject)
+                    : reject(new Error('Could not encode an image.')),
             type,
-            quality
+            quality,
         );
     });
 
@@ -67,21 +88,58 @@ function pixelsToPng(rgba: Uint8ClampedArray, width: number, height: number): Pr
     return canvasBytes(s.canvas, 'image/png').finally(() => release(s));
 }
 
-export async function convertLayout(data: Uint8Array, signal: AbortSignal, onProgress: (fraction: number) => void): Promise<LayoutResult> {
+export async function convertLayout(
+    data: Uint8Array,
+    signal: AbortSignal,
+    onProgress: (fraction: number) => void,
+): Promise<LayoutResult> {
     const pdfjs: PdfjsModule = await getPdfjs();
     const { OPS, Util, AnnotationMode } = pdfjs;
     const opIds = (names: (keyof typeof OPS)[]) => new Set(names.map((n) => OPS[n]));
 
     const TEXT_OPS = opIds(['showText', 'showSpacedText', 'nextLineShowText', 'nextLineSetSpacingShowText']);
     const IMAGE_OPS = opIds(['paintInlineImageXObject', 'paintImageXObject', 'paintImageMaskXObject']);
-    const PATH_PAINT = opIds(['stroke', 'closeStroke', 'fill', 'eoFill', 'fillStroke', 'eoFillStroke', 'closeFillStroke', 'closeEOFillStroke']);
+    const PATH_PAINT = opIds([
+        'stroke',
+        'closeStroke',
+        'fill',
+        'eoFill',
+        'fillStroke',
+        'eoFillStroke',
+        'closeFillStroke',
+        'closeEOFillStroke',
+    ]);
     const FILL_OPS = opIds(['fill', 'eoFill', 'fillStroke', 'eoFillStroke', 'closeFillStroke', 'closeEOFillStroke']);
-    const STROKE_OPS = opIds(['stroke', 'closeStroke', 'fillStroke', 'eoFillStroke', 'closeFillStroke', 'closeEOFillStroke']);
+    const STROKE_OPS = opIds([
+        'stroke',
+        'closeStroke',
+        'fillStroke',
+        'eoFillStroke',
+        'closeFillStroke',
+        'closeEOFillStroke',
+    ]);
     const PAINT_OPS = opIds([
-        'stroke', 'closeStroke', 'fill', 'eoFill', 'fillStroke', 'eoFillStroke', 'closeFillStroke', 'closeEOFillStroke', 'shadingFill',
-        'paintInlineImageXObject', 'paintInlineImageXObjectGroup', 'paintImageXObject', 'paintImageXObjectRepeat', 'paintImageMaskXObject',
-        'paintImageMaskXObjectGroup', 'paintImageMaskXObjectRepeat', 'paintSolidColorImageMask',
-        'showText', 'showSpacedText', 'nextLineShowText', 'nextLineSetSpacingShowText',
+        'stroke',
+        'closeStroke',
+        'fill',
+        'eoFill',
+        'fillStroke',
+        'eoFillStroke',
+        'closeFillStroke',
+        'closeEOFillStroke',
+        'shadingFill',
+        'paintInlineImageXObject',
+        'paintInlineImageXObjectGroup',
+        'paintImageXObject',
+        'paintImageXObjectRepeat',
+        'paintImageMaskXObject',
+        'paintImageMaskXObjectGroup',
+        'paintImageMaskXObjectRepeat',
+        'paintSolidColorImageMask',
+        'showText',
+        'showSpacedText',
+        'nextLineShowText',
+        'nextLineSetSpacingShowText',
     ]);
 
     // pdf.js misplaces form widgets when one page is rendered twice, so each render path gets its own document.
@@ -90,7 +148,12 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
     try {
         const [pdfBare, pdfFull] = await Promise.all(tasks.map((t) => t.promise));
 
-        const paint = async (page: Page, viewport: Viewport, filter: OpFilter, background = '#ffffff'): Promise<Surface> => {
+        const paint = async (
+            page: Page,
+            viewport: Viewport,
+            filter: OpFilter,
+            background = '#ffffff',
+        ): Promise<Surface> => {
             const s = newSurface(viewport.width, viewport.height);
             await page.render({
                 canvas: s.canvas,
@@ -121,7 +184,12 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
         };
 
         const corners = (x0: number, y0: number, x1: number, y1: number, m: number[]): number[][] =>
-            [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => {
+            [
+                [x0, y0],
+                [x1, y0],
+                [x0, y1],
+                [x1, y1],
+            ].map(([x, y]) => {
                 const p = [x, y];
                 Util.applyTransform(p, m); // in place
                 return p;
@@ -135,20 +203,31 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
             const add = (index: number, pts: number[][], pad: number) => {
                 const xs = pts.map((q) => q[0]);
                 const ys = pts.map((q) => q[1]);
-                const box = { index, x: Math.min(...xs) - pad, y: Math.min(...ys) - pad, w: Math.max(...xs) - Math.min(...xs) + 2 * pad, h: Math.max(...ys) - Math.min(...ys) + 2 * pad };
+                const box = {
+                    index,
+                    x: Math.min(...xs) - pad,
+                    y: Math.min(...ys) - pad,
+                    w: Math.max(...xs) - Math.min(...xs) + 2 * pad,
+                    h: Math.max(...ys) - Math.min(...ys) + 2 * pad,
+                };
                 if (box.w >= MIN_OBJECT_PT && box.h >= MIN_OBJECT_PT) found.push(box);
             };
             list.fnArray.forEach((fn, i) => {
                 const a = list.argsArray[i];
                 if (fn === OPS.save || fn === OPS.beginGroup) stack.push(ctm);
-                else if (fn === OPS.restore || fn === OPS.endGroup || fn === OPS.paintFormXObjectEnd) ctm = stack.pop() ?? ctm;
+                else if (fn === OPS.restore || fn === OPS.endGroup || fn === OPS.paintFormXObjectEnd)
+                    ctm = stack.pop() ?? ctm;
                 else if (fn === OPS.transform) ctm = Util.transform(ctm, a);
                 else if (fn === OPS.paintFormXObjectBegin) {
                     stack.push(ctm);
                     if (a?.[0]) ctm = Util.transform(ctm, a[0]);
                 } else if (IMAGE_OPS.has(fn)) {
                     add(i, corners(0, 0, 1, 1, Util.transform(view.transform, ctm)), 0);
-                } else if (fn === OPS.constructPath && PATH_PAINT.has(a[0]) && (a[1] as number[][]).reduce((n, d) => n + d.length, 0) >= MIN_COMPLEX_PATH_VALUES) {
+                } else if (
+                    fn === OPS.constructPath &&
+                    PATH_PAINT.has(a[0]) &&
+                    (a[1] as number[][]).reduce((n, d) => n + d.length, 0) >= MIN_COMPLEX_PATH_VALUES
+                ) {
                     const [x0, y0, x1, y1] = a[2];
                     add(i, corners(x0, y0, x1, y1, Util.transform(view.transform, ctm)), 1);
                 }
@@ -156,25 +235,43 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
             return found.length <= MAX_OBJECTS ? found : [];
         };
 
-        const rgb = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.slice(1).toUpperCase() : '000000');
+        const rgb = (v: unknown) =>
+            typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.slice(1).toUpperCase() : '000000';
 
         /** Every ordinary path the page paints, with its colours and stroke style, in page points. */
         const findShapes = (list: OpList, view: Viewport, skip: Set<number>): (Shape & { index: number })[] => {
-            const fresh = () => ({ ctm: [1, 0, 0, 1, 0, 0], fill: '000000', stroke: '000000', lw: 1, dash: null as number[] | null, cap: 0, join: 0, fa: 1, sa: 1, fillPat: false, strokePat: false });
+            const fresh = () => ({
+                ctm: [1, 0, 0, 1, 0, 0],
+                fill: '000000',
+                stroke: '000000',
+                lw: 1,
+                dash: null as number[] | null,
+                cap: 0,
+                join: 0,
+                fa: 1,
+                sa: 1,
+                fillPat: false,
+                strokePat: false,
+            });
             let st = fresh();
             const stack: (typeof st)[] = [];
             const shapes: (Shape & { index: number })[] = [];
             list.fnArray.forEach((fn, i) => {
                 const a = list.argsArray[i];
                 if (fn === OPS.save || fn === OPS.beginGroup) stack.push({ ...st });
-                else if (fn === OPS.restore || fn === OPS.endGroup || fn === OPS.paintFormXObjectEnd) st = stack.pop() ?? st;
+                else if (fn === OPS.restore || fn === OPS.endGroup || fn === OPS.paintFormXObjectEnd)
+                    st = stack.pop() ?? st;
                 else if (fn === OPS.transform) st.ctm = Util.transform(st.ctm, a);
                 else if (fn === OPS.paintFormXObjectBegin) {
                     stack.push({ ...st });
                     if (a?.[0]) st.ctm = Util.transform(st.ctm, a[0]);
-                } else if (fn === OPS.setFillRGBColor) { st.fill = rgb(a[0]); st.fillPat = false; }
-                else if (fn === OPS.setStrokeRGBColor) { st.stroke = rgb(a[0]); st.strokePat = false; }
-                else if (fn === OPS.setFillColorN) st.fillPat = true;
+                } else if (fn === OPS.setFillRGBColor) {
+                    st.fill = rgb(a[0]);
+                    st.fillPat = false;
+                } else if (fn === OPS.setStrokeRGBColor) {
+                    st.stroke = rgb(a[0]);
+                    st.strokePat = false;
+                } else if (fn === OPS.setFillColorN) st.fillPat = true;
                 else if (fn === OPS.setStrokeColorN) st.strokePat = true;
                 else if (fn === OPS.setLineWidth) st.lw = a[0];
                 else if (fn === OPS.setLineCap) st.cap = a[0];
@@ -196,7 +293,14 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
                     for (const d of a[1] as number[][]) {
                         for (let k = 0; k < d.length;) {
                             const op = d[k++];
-                            const n = op === DRAW.curveTo ? 6 : op === DRAW.quadraticCurveTo ? 4 : op === DRAW.closePath ? 0 : 2;
+                            const n =
+                                op === DRAW.curveTo
+                                    ? 6
+                                    : op === DRAW.quadraticCurveTo
+                                      ? 4
+                                      : op === DRAW.closePath
+                                        ? 0
+                                        : 2;
                             const pts: number[][] = [];
                             for (let q = 0; q < n; q += 2) {
                                 const p = [d[k + q], d[k + q + 1]];
@@ -209,8 +313,18 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
                     }
                     const scale = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
                     shapes.push({
-                        index: i, cmds, doFill: FILL_OPS.has(paintOp), doStroke: STROKE_OPS.has(paintOp), fill: st.fill, stroke: st.stroke,
-                        fa: st.fa, sa: st.sa, lw: st.lw * scale, dash: st.dash && st.dash.map((v) => v * scale), cap: st.cap, join: st.join,
+                        index: i,
+                        cmds,
+                        doFill: FILL_OPS.has(paintOp),
+                        doStroke: STROKE_OPS.has(paintOp),
+                        fill: st.fill,
+                        stroke: st.stroke,
+                        fa: st.fa,
+                        sa: st.sa,
+                        lw: st.lw * scale,
+                        dash: st.dash && st.dash.map((v) => v * scale),
+                        cap: st.cap,
+                        join: st.join,
                     });
                 }
             });
@@ -227,7 +341,13 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
         };
 
         /** One object, cropped from its own render; alpha is solved from a white and a black render. */
-        const objectFile = async (page: Page, big: Viewport, scale: number, list: OpList, box: Box & { index: number }) => {
+        const objectFile = async (
+            page: Page,
+            big: Viewport,
+            scale: number,
+            list: OpList,
+            box: Box & { index: number },
+        ) => {
             const filter = objectOnly(list, box.index);
             const onWhite = await paint(page, big, filter, '#ffffff');
             const onBlack = await paint(page, big, filter, '#000000');
@@ -237,12 +357,17 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
                 const w = Math.min(onWhite.canvas.width - x0, Math.ceil(box.w * scale));
                 const h = Math.min(onWhite.canvas.height - y0, Math.ceil(box.h * scale));
                 if (w < 1 || h < 1) return null;
-                const solved = solveAlpha(onWhite.ctx.getImageData(x0, y0, w, h).data, onBlack.ctx.getImageData(x0, y0, w, h).data);
+                const solved = solveAlpha(
+                    onWhite.ctx.getImageData(x0, y0, w, h).data,
+                    onBlack.ctx.getImageData(x0, y0, w, h).data,
+                );
                 if (!solved.seen) return null;
                 const out = newSurface(w, h);
                 out.ctx.putImageData(new ImageData(solved.rgba, w, h), 0, 0);
                 try {
-                    return solved.opaque ? { ext: 'jpg', data: await canvasBytes(out.canvas, 'image/jpeg', 0.9) } : { ext: 'png', data: await canvasBytes(out.canvas, 'image/png') };
+                    return solved.opaque
+                        ? { ext: 'jpg', data: await canvasBytes(out.canvas, 'image/jpeg', 0.9) }
+                        : { ext: 'png', data: await canvasBytes(out.canvas, 'image/png') };
                 } finally {
                     release(out);
                 }
@@ -257,14 +382,18 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
             let name = '';
             try {
                 const font: unknown = page.commonObjs.get(fontName);
-                if (font && typeof font === 'object' && 'name' in font && typeof font.name === 'string') name = font.name;
+                if (font && typeof font === 'object' && 'name' in font && typeof font.name === 'string')
+                    name = font.name;
             } catch {
                 // Not resolved: fall back to the generic family pdf.js reports.
             }
             name = name.replace(/^[A-Z]{6}\+/, '');
             const generic = styles[fontName]?.fontFamily ?? '';
             const mono = /courier|mono|consolas/i.test(name) || generic === 'monospace';
-            const serif = !/sans|arial|helvet/i.test(name) && (/times|serif|georgia|garamond|minion|palatino|cambria|roman/i.test(name) || (!name && generic === 'serif'));
+            const serif =
+                !/sans|arial|helvet/i.test(name) &&
+                (/times|serif|georgia|garamond|minion|palatino|cambria|roman/i.test(name) ||
+                    (!name && generic === 'serif'));
             const narrow = /cn\b|cond|narrow/i.test(name) && !mono && !serif;
             return {
                 family: mono ? 'Courier New' : serif ? 'Times New Roman' : narrow ? 'Arial Narrow' : 'Arial',
@@ -274,7 +403,12 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
         };
 
         /** Ink colour of one item: the pixels that differ most between the with-text and no-text renders. */
-        const inkColor = (withText: ImageData, without: ImageData, box: { x0: number; x1: number; y0: number; y1: number }, scale: number) => {
+        const inkColor = (
+            withText: ImageData,
+            without: ImageData,
+            box: { x0: number; x1: number; y0: number; y1: number },
+            scale: number,
+        ) => {
             const { width } = withText;
             const x0 = Math.max(0, Math.floor(box.x0 * scale));
             const x1 = Math.min(width, Math.ceil(box.x1 * scale));
@@ -285,16 +419,25 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
             for (let y = y0; y < y1; y++) {
                 for (let x = x0; x < x1; x++) {
                     const i = (y * width + x) * 4;
-                    const d = Math.abs(withText.data[i] - without.data[i]) + Math.abs(withText.data[i + 1] - without.data[i + 1]) + Math.abs(withText.data[i + 2] - without.data[i + 2]);
+                    const d =
+                        Math.abs(withText.data[i] - without.data[i]) +
+                        Math.abs(withText.data[i + 1] - without.data[i + 1]) +
+                        Math.abs(withText.data[i + 2] - without.data[i + 2]);
                     if (d > max) max = d;
                     px.push([i, d]);
                 }
             }
             if (max < 60) return '000000';
-            let r = 0, g = 0, b = 0, n = 0;
+            let r = 0,
+                g = 0,
+                b = 0,
+                n = 0;
             for (const [i, d] of px) {
                 if (d < max * 0.8) continue;
-                r += withText.data[i]; g += withText.data[i + 1]; b += withText.data[i + 2]; n++;
+                r += withText.data[i];
+                g += withText.data[i + 1];
+                b += withText.data[i + 2];
+                n++;
             }
             return hex2(r / n) + hex2(g / n) + hex2(b / n);
         };
@@ -305,15 +448,33 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
             for (const a of annotations) {
                 if (a.subtype !== 'Widget') continue;
                 const [x1, y1, x2, y2] = view.convertToViewportRectangle(a.rect);
-                const left = Math.min(x1, x2), right = Math.max(x1, x2), top = Math.min(y1, y2), bottom = Math.max(y1, y2);
+                const left = Math.min(x1, x2),
+                    right = Math.max(x1, x2),
+                    top = Math.min(y1, y2),
+                    bottom = Math.max(y1, y2);
                 const ap = a.defaultAppearanceData;
-                const color = ap?.fontColor ? hex2(ap.fontColor[0]) + hex2(ap.fontColor[1]) + hex2(ap.fontColor[2]) : '000000';
+                const color = ap?.fontColor
+                    ? hex2(ap.fontColor[0]) + hex2(ap.fontColor[1]) + hex2(ap.fontColor[2])
+                    : '000000';
                 let text = '';
-                if (a.fieldType === 'Tx') text = Array.isArray(a.fieldValue) ? a.fieldValue.join(' ') : (a.fieldValue ?? '');
+                if (a.fieldType === 'Tx')
+                    text = Array.isArray(a.fieldValue) ? a.fieldValue.join(' ') : (a.fieldValue ?? '');
                 else if (a.checkBox && a.fieldValue && a.fieldValue !== 'Off') text = '☑';
                 if (!text) continue;
                 const size = ap?.fontSize || Math.min(10, (bottom - top) * 0.7);
-                out.push({ text, x: left + 1, base: bottom - (bottom - top - size * 0.75) / 2 - size * 0.1, size, w: 0, boxW: right - left - 2, align: a.textAlignment ?? 0, color, family: 'Arial', bold: true, italic: false });
+                out.push({
+                    text,
+                    x: left + 1,
+                    base: bottom - (bottom - top - size * 0.75) / 2 - size * 0.1,
+                    size,
+                    w: 0,
+                    boxW: right - left - 2,
+                    align: a.textAlignment ?? 0,
+                    color,
+                    family: 'Arial',
+                    bold: true,
+                    italic: false,
+                });
             }
             return out;
         };
@@ -374,8 +535,21 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
                 if (Math.abs(t[1]) > 0.01 * Math.abs(t[0]) || t[0] < 0) continue; // rotated text is not supported
                 const [x, base] = view.convertToViewportPoint(t[4], t[5]);
                 const size = Math.hypot(t[0], t[1]);
-                const color = inkColor(fullData, noTextData, { x0: x, x1: x + it.width, y0: base - size * 0.85, y1: base + size * 0.25 }, scale);
-                items.push({ text: it.str.replace(/\s+$/, ''), x, base, size, w: it.width, color, ...fontStyle(page, it.fontName, tc.styles) });
+                const color = inkColor(
+                    fullData,
+                    noTextData,
+                    { x0: x, x1: x + it.width, y0: base - size * 0.85, y1: base + size * 0.25 },
+                    scale,
+                );
+                items.push({
+                    text: it.str.replace(/\s+$/, ''),
+                    x,
+                    base,
+                    size,
+                    w: it.width,
+                    color,
+                    ...fontStyle(page, it.fontName, tc.styles),
+                });
             }
             const widgets = widgetItems(await page.getAnnotations({ intent: 'display' }), view);
             for (const w of widgets) w.w = measure(w);
@@ -386,7 +560,9 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
             let pictures = '';
             if (hasArt) {
                 zip.file(`word/media/bg${n}.png`, await pixelsToPng(whiteToAlpha(bareData.data), artW, artH));
-                rels.push(`<Relationship Id="rIdBg${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/bg${n}.png"/>`);
+                rels.push(
+                    `<Relationship Id="rIdBg${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/bg${n}.png"/>`,
+                );
                 pictures += lineArtXml(n, `rIdBg${n}`, view.width, view.height);
             }
             pictures += shapes.map((sh, k) => shapeXml(sh, ++nextId, Z_SHAPE + k)).join('');
@@ -395,14 +571,24 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
                 if (!file) continue;
                 const rid = `rIdImg${n}x${k}`;
                 zip.file(`word/media/img${n}_${k}.${file.ext}`, file.data);
-                rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/img${n}_${k}.${file.ext}"/>`);
+                rels.push(
+                    `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/img${n}_${k}.${file.ext}"/>`,
+                );
                 pictures += imageXml(++nextId, rid, box);
             }
 
-            zip.file(`word/header${n}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${whitePageXml(900 + n, 'rIdWhite', view.width, view.height)}</w:p></w:hdr>`);
-            zip.file(`word/_rels/header${n}.xml.rels`, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdWhite" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/white.png"/></Relationships>');
+            zip.file(
+                `word/header${n}.xml`,
+                `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${whitePageXml(900 + n, 'rIdWhite', view.width, view.height)}</w:p></w:hdr>`,
+            );
+            zip.file(
+                `word/_rels/header${n}.xml.rels`,
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdWhite" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/white.png"/></Relationships>',
+            );
             headers.push(n);
-            rels.push(`<Relationship Id="rIdHdr${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header${n}.xml"/>`);
+            rels.push(
+                `<Relationship Id="rIdHdr${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header${n}.xml"/>`,
+            );
 
             const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rIdHdr${n}"/><w:pgSz w:w="${tw(view.width)}" w:h="${tw(view.height)}"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
             const isLast = n === pageCount;
@@ -418,12 +604,27 @@ export async function convertLayout(data: Uint8Array, signal: AbortSignal, onPro
         const wml = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
         const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
         const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
-        zip.file('[Content_Types].xml', `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${wml}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${wml}.styles+xml"/><Override PartName="/word/settings.xml" ContentType="${wml}.settings+xml"/>${headers.map((n) => `<Override PartName="/word/header${n}.xml" ContentType="${wml}.header+xml"/>`).join('')}</Types>`);
-        zip.file('_rels/.rels', `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel('officeDocument')}" Target="word/document.xml"/></Relationships>`);
-        zip.file('word/_rels/document.xml.rels', `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="${rel('styles')}" Target="styles.xml"/><Relationship Id="rIdSettings" Type="${rel('settings')}" Target="settings.xml"/>${rels.join('')}</Relationships>`);
-        zip.file('word/styles.xml', `${head}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`);
+        zip.file(
+            '[Content_Types].xml',
+            `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${wml}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${wml}.styles+xml"/><Override PartName="/word/settings.xml" ContentType="${wml}.settings+xml"/>${headers.map((n) => `<Override PartName="/word/header${n}.xml" ContentType="${wml}.header+xml"/>`).join('')}</Types>`,
+        );
+        zip.file(
+            '_rels/.rels',
+            `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel('officeDocument')}" Target="word/document.xml"/></Relationships>`,
+        );
+        zip.file(
+            'word/_rels/document.xml.rels',
+            `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="${rel('styles')}" Target="styles.xml"/><Relationship Id="rIdSettings" Type="${rel('settings')}" Target="settings.xml"/>${rels.join('')}</Relationships>`,
+        );
+        zip.file(
+            'word/styles.xml',
+            `${head}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`,
+        );
         zip.file('word/settings.xml', `${head}<w:settings ${W}><w:displayBackgroundShape/></w:settings>`);
-        zip.file('word/document.xml', `${head}<w:document ${NS}><w:background w:color="FFFFFF"/><w:body>${body}</w:body></w:document>`);
+        zip.file(
+            'word/document.xml',
+            `${head}<w:document ${NS}><w:background w:color="FFFFFF"/><w:body>${body}</w:body></w:document>`,
+        );
 
         const blob = await zip.generateAsync({ type: 'blob', mimeType: DOCX_MIME, compression: 'DEFLATE' });
         return { blob, pageCount, picturePages };

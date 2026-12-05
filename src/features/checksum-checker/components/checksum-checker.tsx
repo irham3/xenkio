@@ -69,19 +69,22 @@ export function ChecksumChecker() {
                                 )}
                             >
                                 <input {...getInputProps()} />
-                                <UploadSimple
-                                    className="h-8 w-8 text-primary"
-                                    aria-hidden
-                                />
+                                <UploadSimple className="h-8 w-8 text-primary" aria-hidden />
                                 <p className="text-sm font-medium text-gray-700">
-                                    {isDragActive ? 'Drop file here' : file ? 'Drop another file' : 'Drop any file here'}
+                                    {isDragActive
+                                        ? 'Drop file here'
+                                        : file
+                                          ? 'Drop another file'
+                                          : 'Drop any file here'}
                                 </p>
                             </div>
                             {file && (
                                 <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
                                     <FileIcon className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" aria-hidden />
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-semibold text-ink truncate" title={file.name}>{file.name}</p>
+                                        <p className="text-sm font-semibold text-ink truncate" title={file.name}>
+                                            {file.name}
+                                        </p>
                                         <p className="text-xs text-gray-600 mt-0.5">
                                             {formatFileSize(file.size)}
                                             {file.type ? ` · ${file.type}` : ''}
@@ -155,21 +158,33 @@ export function ChecksumChecker() {
                     <div className="flex items-center justify-between mb-1">
                         <h2 className="text-sm font-semibold text-ink">Computed checksums</h2>
                         {isComputing && (
-                            <span className="text-xs font-medium text-primary-600 tabular-nums">Computing {progress}%</span>
+                            <span className="text-xs font-medium text-primary-600 tabular-nums">
+                                Computing {progress}%
+                            </span>
                         )}
                     </div>
 
                     <div
                         className={cn('h-0.5 rounded-full mb-3 overflow-hidden', isComputing && 'bg-gray-200')}
-                        {...(isComputing && { role: 'progressbar', 'aria-label': 'Hashing progress', 'aria-valuenow': progress })}
+                        {...(isComputing && {
+                            role: 'progressbar',
+                            'aria-label': 'Hashing progress',
+                            'aria-valuenow': progress,
+                        })}
                     >
                         {isComputing && (
-                            <div className="h-full bg-primary-500 transition-[width] duration-200" style={{ width: `${progress}%` }} />
+                            <div
+                                className="h-full bg-primary-500 transition-[width] duration-200"
+                                style={{ width: `${progress}%` }}
+                            />
                         )}
                     </div>
 
                     {error && (
-                        <p role="alert" className="mb-3 text-sm text-error-600 bg-error-50 border border-error-500/30 rounded-lg px-3 py-2">
+                        <p
+                            role="alert"
+                            className="mb-3 text-sm text-error-600 bg-error-50 border border-error-500/30 rounded-lg px-3 py-2"
+                        >
                             {error}
                         </p>
                     )}
@@ -180,9 +195,12 @@ export function ChecksumChecker() {
                         <ul className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                             {CHECKSUM_ALGORITHMS.map(({ id, name }) => {
                                 const hash = checksums?.[id];
-                                const status = verification && verification.status !== 'unrecognized' && verification.algorithm === id
-                                    ? verification.status
-                                    : null;
+                                const status =
+                                    verification &&
+                                    verification.status !== 'unrecognized' &&
+                                    verification.algorithm === id
+                                        ? verification.status
+                                        : null;
 
                                 return (
                                     <li
@@ -193,7 +211,9 @@ export function ChecksumChecker() {
                                             status === 'mismatch' && 'bg-error-50/40',
                                         )}
                                     >
-                                        <span className="w-16 shrink-0 text-xs font-semibold text-gray-600 font-mono">{name}</span>
+                                        <span className="w-16 shrink-0 text-xs font-semibold text-gray-600 font-mono">
+                                            {name}
+                                        </span>
                                         <span className="flex-1 min-w-0 font-mono text-[11px] text-gray-600 break-all leading-relaxed">
                                             {hash ?? (isComputing ? 'Working' : 'Unavailable')}
                                         </span>

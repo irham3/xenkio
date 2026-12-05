@@ -1,4 +1,3 @@
-
 import { WifiQRConfig, WifiEncryption } from './types';
 
 export const DEFAULT_WIFI_QR_CONFIG: WifiQRConfig = {

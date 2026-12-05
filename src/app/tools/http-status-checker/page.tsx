@@ -60,8 +60,8 @@ export default function HttpStatusCheckerPage() {
                         <div className="space-y-3">
                             <h2 className="text-xl font-semibold text-ink">Why results can differ</h2>
                             <p>
-                                The public checker requests the site from third-party servers, so the response can differ
-                                from what your browser receives.
+                                The public checker requests the site from third-party servers, so the response can
+                                differ from what your browser receives.
                             </p>
                         </div>
                     </div>

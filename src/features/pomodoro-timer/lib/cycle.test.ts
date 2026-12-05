@@ -3,8 +3,14 @@ import type { PomodoroSession, TimerSettings } from '../types';
 import { catchUp, pause, remainingMs, start } from './cycle';
 
 const settings: TimerSettings = {
-    pomodoro: 25, shortBreak: 5, longBreak: 15, longBreakEvery: 2,
-    autoStartBreaks: true, autoStartPomodoros: true, soundEnabled: false, notificationsEnabled: false,
+    pomodoro: 25,
+    shortBreak: 5,
+    longBreak: 15,
+    longBreakEvery: 2,
+    autoStartBreaks: true,
+    autoStartPomodoros: true,
+    soundEnabled: false,
+    notificationsEnabled: false,
 };
 const idle: PomodoroSession = { mode: 'pomodoro', status: 'idle', endAt: null, remainingMs: 0, completed: 0, day: '' };
 const t0 = new Date(2026, 0, 1, 9, 0).getTime();
@@ -29,7 +35,8 @@ describe('pomodoro cycle', () => {
 
     it('resumes a paused phase with the exact remainder', () => {
         const paused = pause(running, settings, t0 + 90_500);
-        expect(remainingMs(start(paused, settings, t0 + minutes(40)), settings, t0 + minutes(41)))
-            .toBe(minutes(25) - 150_500);
+        expect(remainingMs(start(paused, settings, t0 + minutes(40)), settings, t0 + minutes(41))).toBe(
+            minutes(25) - 150_500,
+        );
     });
 });

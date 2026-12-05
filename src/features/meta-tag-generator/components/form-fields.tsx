@@ -16,20 +16,40 @@ interface FieldProps {
     aside?: ReactNode;
 }
 
-function FieldShell({ id, label, hint, aside, children }: Pick<FieldProps, 'label' | 'hint' | 'aside'> & { id: string; children: ReactNode }) {
+function FieldShell({
+    id,
+    label,
+    hint,
+    aside,
+    children,
+}: Pick<FieldProps, 'label' | 'hint' | 'aside'> & { id: string; children: ReactNode }) {
     return (
         <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor={id} className={LABEL_CLASS}>{label}</label>
+                <label htmlFor={id} className={LABEL_CLASS}>
+                    {label}
+                </label>
                 {aside}
             </div>
             {children}
-            {hint && <p id={`${id}-hint`} className="text-xs text-gray-600">{hint}</p>}
+            {hint && (
+                <p id={`${id}-hint`} className="text-xs text-gray-600">
+                    {hint}
+                </p>
+            )}
         </div>
     );
 }
 
-export function TextField({ label, value, onChange, placeholder, hint, aside, type = 'text' }: FieldProps & { type?: 'text' | 'url' }) {
+export function TextField({
+    label,
+    value,
+    onChange,
+    placeholder,
+    hint,
+    aside,
+    type = 'text',
+}: FieldProps & { type?: 'text' | 'url' }) {
     const id = useId();
     return (
         <FieldShell id={id} label={label} hint={hint} aside={aside}>
@@ -63,7 +83,13 @@ export function TextAreaField({ label, value, onChange, placeholder, hint, aside
     );
 }
 
-export function SelectField({ label, value, onChange, options, hint }: Omit<FieldProps, 'placeholder' | 'aside'> & { options: ReadonlyArray<{ value: string; label: string }> }) {
+export function SelectField({
+    label,
+    value,
+    onChange,
+    options,
+    hint,
+}: Omit<FieldProps, 'placeholder' | 'aside'> & { options: ReadonlyArray<{ value: string; label: string }> }) {
     const id = useId();
     return (
         <FieldShell id={id} label={label} hint={hint}>
@@ -75,14 +101,26 @@ export function SelectField({ label, value, onChange, options, hint }: Omit<Fiel
                 className={cn(CONTROL_CLASS, 'h-10 cursor-pointer')}
             >
                 {options.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
                 ))}
             </select>
         </FieldShell>
     );
 }
 
-export function CollapsibleCard({ title, icon, defaultOpen = false, children }: { title: string; icon: ReactNode; defaultOpen?: boolean; children: ReactNode }) {
+export function CollapsibleCard({
+    title,
+    icon,
+    defaultOpen = false,
+    children,
+}: {
+    title: string;
+    icon: ReactNode;
+    defaultOpen?: boolean;
+    children: ReactNode;
+}) {
     const [open, setOpen] = useState(defaultOpen);
     const panelId = useId();
     const Caret = open ? CaretUp : CaretDown;

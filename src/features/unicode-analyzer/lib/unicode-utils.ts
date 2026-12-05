@@ -60,33 +60,33 @@ const SPECIAL_CHARS: Record<number, string> = {
     0x0000: 'NULL',
     0x0008: 'Backspace',
     0x0009: 'Horizontal Tab',
-    0x000A: 'Line Feed (LF)',
-    0x000D: 'Carriage Return (CR)',
-    0x001B: 'Escape',
+    0x000a: 'Line Feed (LF)',
+    0x000d: 'Carriage Return (CR)',
+    0x001b: 'Escape',
     0x0020: 'Space',
-    0x00A0: 'Non-Breaking Space',
-    0x00AD: 'Soft Hyphen',
-    0x034F: 'Combining Grapheme Joiner',
-    0x061C: 'Arabic Letter Mark',
-    0x115F: 'Hangul Choseong Filler',
+    0x00a0: 'Non-Breaking Space',
+    0x00ad: 'Soft Hyphen',
+    0x034f: 'Combining Grapheme Joiner',
+    0x061c: 'Arabic Letter Mark',
+    0x115f: 'Hangul Choseong Filler',
     0x1160: 'Hangul Jungseong Filler',
-    0x180E: 'Mongolian Vowel Separator',
+    0x180e: 'Mongolian Vowel Separator',
     0x2002: 'En Space',
     0x2003: 'Em Space',
     0x2009: 'Thin Space',
-    0x200B: 'Zero Width Space',
-    0x200C: 'Zero Width Non-Joiner',
-    0x200D: 'Zero Width Joiner',
-    0x200E: 'Left-to-Right Mark',
-    0x200F: 'Right-to-Left Mark',
+    0x200b: 'Zero Width Space',
+    0x200c: 'Zero Width Non-Joiner',
+    0x200d: 'Zero Width Joiner',
+    0x200e: 'Left-to-Right Mark',
+    0x200f: 'Right-to-Left Mark',
     0x2028: 'Line Separator',
     0x2029: 'Paragraph Separator',
-    0x202A: 'Left-to-Right Embedding',
-    0x202B: 'Right-to-Left Embedding',
-    0x202C: 'Pop Directional Formatting',
-    0x202D: 'Left-to-Right Override',
-    0x202E: 'Right-to-Left Override',
-    0x202F: 'Narrow No-Break Space',
+    0x202a: 'Left-to-Right Embedding',
+    0x202b: 'Right-to-Left Embedding',
+    0x202c: 'Pop Directional Formatting',
+    0x202d: 'Left-to-Right Override',
+    0x202e: 'Right-to-Left Override',
+    0x202f: 'Narrow No-Break Space',
     0x2060: 'Word Joiner',
     0x2061: 'Function Application',
     0x2062: 'Invisible Times',
@@ -96,19 +96,19 @@ const SPECIAL_CHARS: Record<number, string> = {
     0x2067: 'Right-to-Left Isolate',
     0x2068: 'First Strong Isolate',
     0x2069: 'Pop Directional Isolate',
-    0x206A: 'Inhibit Symmetric Swapping',
-    0x206B: 'Activate Symmetric Swapping',
-    0x206C: 'Inhibit Arabic Form Shaping',
-    0x206D: 'Activate Arabic Form Shaping',
-    0x206E: 'National Digit Shapes',
-    0x206F: 'Nominal Digit Shapes',
+    0x206a: 'Inhibit Symmetric Swapping',
+    0x206b: 'Activate Symmetric Swapping',
+    0x206c: 'Inhibit Arabic Form Shaping',
+    0x206d: 'Activate Arabic Form Shaping',
+    0x206e: 'National Digit Shapes',
+    0x206f: 'Nominal Digit Shapes',
     0x3000: 'Ideographic Space',
     0x3164: 'Hangul Filler',
-    0xFE0E: 'Variation Selector-15 (text)',
-    0xFE0F: 'Variation Selector-16 (emoji)',
-    0xFEFF: 'Byte Order Mark / Zero Width No-Break Space',
-    0xFFA0: 'Halfwidth Hangul Filler',
-    0xFFFD: 'Replacement Character',
+    0xfe0e: 'Variation Selector-15 (text)',
+    0xfe0f: 'Variation Selector-16 (emoji)',
+    0xfeff: 'Byte Order Mark / Zero Width No-Break Space',
+    0xffa0: 'Halfwidth Hangul Filler',
+    0xfffd: 'Replacement Character',
 };
 
 // Space, tab and line breaks are expected in any text, so they are not flagged.
@@ -126,7 +126,7 @@ export function getDisplayChar(char: string): { text: string; isPlaceholder: boo
 function toUtf16Units(cp: number): number[] {
     if (cp < 0x10000) return [cp];
     const adjusted = cp - 0x10000;
-    return [0xD800 + (adjusted >> 10), 0xDC00 + (adjusted & 0x3FF)];
+    return [0xd800 + (adjusted >> 10), 0xdc00 + (adjusted & 0x3ff)];
 }
 
 export function formatCodePoint(cp: number): string {
@@ -206,10 +206,26 @@ export function analyzeText(input: string): UnicodeAnalysis {
     };
 
     const normForms: Array<{ form: NormalizationInfo['form']; label: string; description: string }> = [
-        { form: 'NFC', label: 'NFC', description: 'Canonical Decomposition, followed by Canonical Composition. Preferred for web/storage.' },
-        { form: 'NFD', label: 'NFD', description: 'Canonical Decomposition. Splits accented characters into base + combining marks.' },
-        { form: 'NFKC', label: 'NFKC', description: 'Compatibility Decomposition + Canonical Composition. Normalizes lookalikes (ﬁ → fi).' },
-        { form: 'NFKD', label: 'NFKD', description: 'Compatibility Decomposition. Most aggressive: decomposes and removes visual variants.' },
+        {
+            form: 'NFC',
+            label: 'NFC',
+            description: 'Canonical Decomposition, followed by Canonical Composition. Preferred for web/storage.',
+        },
+        {
+            form: 'NFD',
+            label: 'NFD',
+            description: 'Canonical Decomposition. Splits accented characters into base + combining marks.',
+        },
+        {
+            form: 'NFKC',
+            label: 'NFKC',
+            description: 'Compatibility Decomposition + Canonical Composition. Normalizes lookalikes (ﬁ → fi).',
+        },
+        {
+            form: 'NFKD',
+            label: 'NFKD',
+            description: 'Compatibility Decomposition. Most aggressive: decomposes and removes visual variants.',
+        },
     ];
 
     const normalizations: NormalizationInfo[] = normForms.map(({ form, label, description }) => {

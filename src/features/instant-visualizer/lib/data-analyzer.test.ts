@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { ChartType, PivotConfig } from '../types';
 import {
-    analyzeDataset, buildChart, detectDecimal, parseDate, parseNumber, recommendCharts, summarize,
+    analyzeDataset,
+    buildChart,
+    detectDecimal,
+    parseDate,
+    parseNumber,
+    recommendCharts,
+    summarize,
 } from './data-analyzer';
 
 const headers = ['Customer ID', 'Zip', 'Year', 'Date', 'Region', 'Sales', 'Unit Price'];
@@ -47,9 +53,15 @@ describe('number and date parsing', () => {
 
 describe('dataset analysis', () => {
     it('never sums IDs, zip codes or years', () => {
-        expect(analysis.schema.map((c) => c.type)).toEqual(
-            ['text', 'categorical', 'categorical', 'date', 'categorical', 'numeric', 'numeric'],
-        );
+        expect(analysis.schema.map((c) => c.type)).toEqual([
+            'text',
+            'categorical',
+            'categorical',
+            'date',
+            'categorical',
+            'numeric',
+            'numeric',
+        ]);
         expect(analysis.schema[6].defaultAggregation).toBe('avg');
     });
 
@@ -59,9 +71,21 @@ describe('dataset analysis', () => {
 
     it('aggregates by group and by month', () => {
         const average = chart('bar', { groupByColumn: 'Region', valueColumns: ['Sales'], aggregation: 'avg' });
-        expect(average.data).toEqual([{ label: 'S', v0: 12.5 }, { label: 'N', v0: 10 }]);
-        const monthly = chart('line', { groupByColumn: 'Date', valueColumns: ['Sales'], aggregation: 'sum', dateGroup: 'monthly' });
-        expect(monthly.data).toEqual([{ label: 'Jan 2024', v0: -5 }, { label: 'Feb 2024', v0: 10 }, { label: 'Mar 2024', v0: 30 }]);
+        expect(average.data).toEqual([
+            { label: 'S', v0: 12.5 },
+            { label: 'N', v0: 10 },
+        ]);
+        const monthly = chart('line', {
+            groupByColumn: 'Date',
+            valueColumns: ['Sales'],
+            aggregation: 'sum',
+            dateGroup: 'monthly',
+        });
+        expect(monthly.data).toEqual([
+            { label: 'Jan 2024', v0: -5 },
+            { label: 'Feb 2024', v0: 10 },
+            { label: 'Mar 2024', v0: 30 },
+        ]);
         expect(monthly.insight).toMatch(/-5 in Jan 2024, 30 in Mar 2024, up\./);
     });
 
@@ -73,10 +97,15 @@ describe('dataset analysis', () => {
 
     it('filters before aggregating and builds every recommendation', () => {
         const filtered = chart('bar', {
-            groupByColumn: 'Region', valueColumns: ['Region'], aggregation: 'count',
+            groupByColumn: 'Region',
+            valueColumns: ['Region'],
+            aggregation: 'count',
             filters: [{ column: 'Date', operator: 'greater_than', value: '2024-01-15' }],
         });
-        expect(filtered.data).toEqual([{ label: 'N', v0: 1 }, { label: 'S', v0: 1 }]);
+        expect(filtered.data).toEqual([
+            { label: 'N', v0: 1 },
+            { label: 'S', v0: 1 },
+        ]);
         expect(recommendCharts(analysis).every((spec) => buildChart(spec, analysis))).toBe(true);
     });
 });

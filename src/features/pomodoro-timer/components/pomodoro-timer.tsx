@@ -73,16 +73,13 @@ export function PomodoroTimer() {
                     className="flex w-full justify-center"
                 >
                     <TabsList className="grid w-full max-w-sm grid-cols-3">
-                        <TabsTrigger
-                            value="pomodoro" className="h-11 px-2">
+                        <TabsTrigger value="pomodoro" className="h-11 px-2">
                             Pomodoro
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="shortBreak" className="h-11 px-2">
+                        <TabsTrigger value="shortBreak" className="h-11 px-2">
                             Short break
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="longBreak" className="h-11 px-2">
+                        <TabsTrigger value="longBreak" className="h-11 px-2">
                             Long break
                         </TabsTrigger>
                     </TabsList>
@@ -123,14 +120,20 @@ export function PomodoroTimer() {
                         <div
                             role="timer"
                             className={cn(
-                                "font-sans font-semibold tracking-tight tabular-nums text-ink",
-                                clock.length > 5 ? "text-5xl md:text-6xl" : "text-6xl md:text-7xl"
+                                'font-sans font-semibold tracking-tight tabular-nums text-ink',
+                                clock.length > 5 ? 'text-5xl md:text-6xl' : 'text-6xl md:text-7xl',
                             )}
                         >
                             {clock}
                         </div>
-                        <p className={cn("mt-2 font-medium text-sm", isActive ? 'text-primary' : 'text-gray-500')}>
-                            {isActive ? (mode === 'pomodoro' ? 'Focus' : 'Break') : status === 'paused' ? 'Paused' : 'Ready'}
+                        <p className={cn('mt-2 font-medium text-sm', isActive ? 'text-primary' : 'text-gray-500')}>
+                            {isActive
+                                ? mode === 'pomodoro'
+                                    ? 'Focus'
+                                    : 'Break'
+                                : status === 'paused'
+                                  ? 'Paused'
+                                  : 'Ready'}
                         </p>
                     </div>
                 </div>
@@ -145,7 +148,11 @@ export function PomodoroTimer() {
                         aria-pressed={settings.soundEnabled}
                         onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
                     >
-                        {settings.soundEnabled ? <SpeakerHigh className="h-6 w-6" /> : <SpeakerSlash className="h-6 w-6 text-gray-400" />}
+                        {settings.soundEnabled ? (
+                            <SpeakerHigh className="h-6 w-6" />
+                        ) : (
+                            <SpeakerSlash className="h-6 w-6 text-gray-400" />
+                        )}
                     </Button>
 
                     <Button
@@ -154,7 +161,11 @@ export function PomodoroTimer() {
                         onClick={toggleTimer}
                         aria-label={isActive ? 'Pause' : 'Start'}
                     >
-                        {isActive ? <Pause className="h-10 w-10 fill-current"  weight="duotone"/> : <Play className="h-10 w-10 fill-current ml-1"  weight="duotone"/>}
+                        {isActive ? (
+                            <Pause className="h-10 w-10 fill-current" weight="duotone" />
+                        ) : (
+                            <Play className="h-10 w-10 fill-current ml-1" weight="duotone" />
+                        )}
                     </Button>
 
                     <Button
@@ -164,18 +175,23 @@ export function PomodoroTimer() {
                         onClick={resetTimer}
                         aria-label="Reset timer"
                     >
-                        <ArrowCounterClockwise className="h-6 w-6"  weight="duotone"/>
+                        <ArrowCounterClockwise className="h-6 w-6" weight="duotone" />
                     </Button>
                 </div>
             </div>
 
             <div className="text-center text-sm text-gray-500">
                 <p>
-                    Focus sessions completed today: <strong className="font-semibold text-ink tabular-nums">{completed}</strong>
+                    Focus sessions completed today:{' '}
+                    <strong className="font-semibold text-ink tabular-nums">{completed}</strong>
                     {' · '}long break every {settings.longBreakEvery}
                 </p>
                 {completed > 0 && (
-                    <button type="button" onClick={resetCount} className="mt-1 min-h-11 text-xs text-gray-500 underline hover:text-ink">
+                    <button
+                        type="button"
+                        onClick={resetCount}
+                        className="mt-1 min-h-11 text-xs text-gray-500 underline hover:text-ink"
+                    >
                         Reset count
                     </button>
                 )}
@@ -189,7 +205,7 @@ export function PomodoroTimer() {
                     className="w-full flex items-center justify-center text-gray-500 hover:text-ink hover:bg-gray-50 rounded-xl"
                     onClick={() => setShowSettings(!showSettings)}
                 >
-                    <Sliders className="h-4 w-4 mr-2"  weight="duotone"/>
+                    <Sliders className="h-4 w-4 mr-2" weight="duotone" />
                     <span>{showSettings ? 'Hide settings' : 'Configure timer'}</span>
                 </Button>
 
@@ -205,7 +221,12 @@ export function PomodoroTimer() {
                                 <div className="grid grid-cols-3 gap-4">
                                     {DURATION_FIELDS.map(({ key, label }) => (
                                         <div key={key} className="space-y-2">
-                                            <Label htmlFor={`pomodoro-${key}`} className="text-xs font-semibold text-gray-500 ">{label}</Label>
+                                            <Label
+                                                htmlFor={`pomodoro-${key}`}
+                                                className="text-xs font-semibold text-gray-500 "
+                                            >
+                                                {label}
+                                            </Label>
                                             <CommitNumberInput
                                                 id={`pomodoro-${key}`}
                                                 className="text-center font-medium"
@@ -217,13 +238,13 @@ export function PomodoroTimer() {
                                         </div>
                                     ))}
                                 </div>
-                                <p className="text-xs text-gray-400">
-                                    Minutes. A session in progress keeps its length
-                                </p>
+                                <p className="text-xs text-gray-400">Minutes. A session in progress keeps its length</p>
 
                                 <div className="space-y-3 pt-4 border-t border-gray-200">
                                     <div className="flex items-center justify-between gap-4">
-                                        <Label htmlFor="long-break-every" className="text-sm font-medium text-gray-700">Focus sessions per long break</Label>
+                                        <Label htmlFor="long-break-every" className="text-sm font-medium text-gray-700">
+                                            Focus sessions per long break
+                                        </Label>
                                         <CommitNumberInput
                                             id="long-break-every"
                                             className="w-20 text-center font-medium"
@@ -234,7 +255,9 @@ export function PomodoroTimer() {
                                         />
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <Label htmlFor="auto-breaks" className="text-sm font-medium text-gray-700">Auto-start breaks</Label>
+                                        <Label htmlFor="auto-breaks" className="text-sm font-medium text-gray-700">
+                                            Auto-start breaks
+                                        </Label>
                                         <Switch
                                             id="auto-breaks"
                                             checked={settings.autoStartBreaks}
@@ -242,7 +265,9 @@ export function PomodoroTimer() {
                                         />
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <Label htmlFor="auto-pomodoros" className="text-sm font-medium text-gray-700">Auto-start pomodoros</Label>
+                                        <Label htmlFor="auto-pomodoros" className="text-sm font-medium text-gray-700">
+                                            Auto-start pomodoros
+                                        </Label>
                                         <Switch
                                             id="auto-pomodoros"
                                             checked={settings.autoStartPomodoros}
@@ -250,7 +275,9 @@ export function PomodoroTimer() {
                                         />
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <Label htmlFor="notifications" className="text-sm font-medium text-gray-700">Desktop notifications</Label>
+                                        <Label htmlFor="notifications" className="text-sm font-medium text-gray-700">
+                                            Desktop notifications
+                                        </Label>
                                         <Switch
                                             id="notifications"
                                             checked={settings.notificationsEnabled}

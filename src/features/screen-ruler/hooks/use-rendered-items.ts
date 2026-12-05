@@ -1,6 +1,13 @@
 import { useMemo } from 'react';
 import { distanceBetween, formatPixels, getMeasurementLabel } from '../lib/measurement';
-import type { CalibrationReference, CalibrationUnit, Measurement, MeasurementMode, MeasurementShape, Point } from '../lib/measurement';
+import type {
+    CalibrationReference,
+    CalibrationUnit,
+    Measurement,
+    MeasurementMode,
+    MeasurementShape,
+    Point,
+} from '../lib/measurement';
 
 export interface Draft {
     shape: MeasurementMode;
@@ -61,10 +68,10 @@ export function useRenderedItems(
                     draft.shape === 'calibrate'
                         ? formatPixels(distanceBetween(draft.start, draft.end))
                         : getMeasurementLabel(
-                            { shape: draft.shape, start: draft.start, end: draft.end },
-                            unitPerPixel,
-                            unit,
-                        ),
+                              { shape: draft.shape, start: draft.start, end: draft.end },
+                              unitPerPixel,
+                              unit,
+                          ),
                 isDraft: true,
             });
         }

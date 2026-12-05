@@ -41,40 +41,47 @@ export function PdfViewer({
     return (
         <div className="flex flex-col items-center gap-4">
             <div className="h-[70vh] min-h-[480px] w-full">
-                <PageStage pdf={pdf} pageIndex={currentPageIndex} onPageChange={onPageChange} onDeselect={() => onSelectStamp(null)}>
-                    {stamps.filter((s) => s.pageIndex === currentPageIndex).map((stamp) => (
-                        <BoxOverlay
-                            key={stamp.id}
-                            page={pdf.pages[currentPageIndex]}
-                            box={stamp}
-                            label={`${stamp.type} stamp`}
-                            selected={selectedStampId === stamp.id}
-                            minSize={MIN_SIZE}
-                            onChange={(box) => onUpdateStamp(stamp.id, box)}
-                            onSelect={() => onSelectStamp(stamp.id)}
-                            onDeselect={() => onSelectStamp(null)}
-                            onRemove={() => onRemoveStamp(stamp.id)}
-                            action={
-                                <button
-                                    type="button"
-                                    aria-label="Edit stamp content"
-                                    aria-pressed={editingStampId === stamp.id}
-                                    title="Edit content"
-                                    className={cn(
-                                        'relative block rounded-full border p-1.5 shadow-medium transition-colors after:absolute after:-inset-2',
-                                        editingStampId === stamp.id
-                                            ? 'border-primary bg-primary text-white'
-                                            : 'border-gray-200 bg-white hover:bg-primary-50 hover:text-primary'
-                                    )}
-                                    onClick={() => onEditStamp(stamp.id)}
-                                >
-                                    <Pencil className="h-3.5 w-3.5" weight="duotone" />
-                                </button>
-                            }
-                        >
-                            <StampPreview stamp={stamp} />
-                        </BoxOverlay>
-                    ))}
+                <PageStage
+                    pdf={pdf}
+                    pageIndex={currentPageIndex}
+                    onPageChange={onPageChange}
+                    onDeselect={() => onSelectStamp(null)}
+                >
+                    {stamps
+                        .filter((s) => s.pageIndex === currentPageIndex)
+                        .map((stamp) => (
+                            <BoxOverlay
+                                key={stamp.id}
+                                page={pdf.pages[currentPageIndex]}
+                                box={stamp}
+                                label={`${stamp.type} stamp`}
+                                selected={selectedStampId === stamp.id}
+                                minSize={MIN_SIZE}
+                                onChange={(box) => onUpdateStamp(stamp.id, box)}
+                                onSelect={() => onSelectStamp(stamp.id)}
+                                onDeselect={() => onSelectStamp(null)}
+                                onRemove={() => onRemoveStamp(stamp.id)}
+                                action={
+                                    <button
+                                        type="button"
+                                        aria-label="Edit stamp content"
+                                        aria-pressed={editingStampId === stamp.id}
+                                        title="Edit content"
+                                        className={cn(
+                                            'relative block rounded-full border p-1.5 shadow-medium transition-colors after:absolute after:-inset-2',
+                                            editingStampId === stamp.id
+                                                ? 'border-primary bg-primary text-white'
+                                                : 'border-gray-200 bg-white hover:bg-primary-50 hover:text-primary',
+                                        )}
+                                        onClick={() => onEditStamp(stamp.id)}
+                                    >
+                                        <Pencil className="h-3.5 w-3.5" weight="duotone" />
+                                    </button>
+                                }
+                            >
+                                <StampPreview stamp={stamp} />
+                            </BoxOverlay>
+                        ))}
                 </PageStage>
             </div>
 
@@ -92,9 +99,7 @@ export function PdfViewer({
                                 aria-current={i === currentPageIndex ? 'page' : undefined}
                                 className={cn(
                                     'relative flex-shrink-0 w-16 h-20 border-2 rounded overflow-hidden bg-white transition-colors',
-                                    i === currentPageIndex
-                                        ? 'border-primary'
-                                        : 'border-gray-200 hover:border-gray-400'
+                                    i === currentPageIndex ? 'border-primary' : 'border-gray-200 hover:border-gray-400',
                                 )}
                             >
                                 <PageCanvas doc={pdf.doc} pageIndex={i} className="object-contain" />

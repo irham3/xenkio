@@ -3,11 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { SitemapGeneratorConfig, SitemapUrlEntry } from '../types';
-import {
-    buildSitemap,
-    createUrlEntry,
-    getDefaultConfig,
-} from '../lib/sitemap-utils';
+import { buildSitemap, createUrlEntry, getDefaultConfig } from '../lib/sitemap-utils';
 
 const URL_REVOKE_DELAY_MS = 1000;
 

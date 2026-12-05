@@ -18,9 +18,7 @@ export const generateKeyPair = async (
         userIDs: [userId],
         passphrase,
         format: 'armored',
-        ...(keyType === 'RSA'
-            ? { type: 'rsa', rsaBits: 4096 }
-            : { type: 'ecc', curve: 'curve25519Legacy' }),
+        ...(keyType === 'RSA' ? { type: 'rsa', rsaBits: 4096 } : { type: 'ecc', curve: 'curve25519Legacy' }),
     });
     return { publicKey, privateKey };
 };

@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Instant Visualizer',
-    description: 'Paste tabular data from Excel or CSV and instantly get interactive charts, KPI cards, and data insights — no setup needed.',
+    description:
+        'Paste tabular data from Excel or CSV and instantly get interactive charts, KPI cards, and data insights — no setup needed.',
     keywords: [
         'instant visualizer',
         'data dashboard',
@@ -26,12 +27,12 @@ export default function InstantVisualizerPage(): React.ReactElement {
             category="UtilitiesApplication"
             description="Paste tabular data and instantly get interactive charts, KPI cards, and data insights."
             features={[
-                "Auto-detect columns (date, numeric, categorical)",
-                "Smart chart recommendation (line, bar, area, pie, scatter)",
-                "CSV, TSV and Excel file upload",
-                "Interactive KPI cards with summary statistics",
-                "Sortable data table preview",
-                "100% Client-side processing (Privacy focused)"
+                'Auto-detect columns (date, numeric, categorical)',
+                'Smart chart recommendation (line, bar, area, pie, scatter)',
+                'CSV, TSV and Excel file upload',
+                'Interactive KPI cards with summary statistics',
+                'Sortable data table preview',
+                '100% Client-side processing (Privacy focused)',
             ]}
             tool={<InstantVisualizerClient />}
         >

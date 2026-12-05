@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-    buildTreeFromArray, generateBSTInsertSteps, generateBSTSearchSteps, generateInorderSteps,
-    generateRandomTree, invertTreeObj, layoutTree, MAX_NODES, parseArrayInput, rebuildAsBST, toLevelOrderString,
+    buildTreeFromArray,
+    generateBSTInsertSteps,
+    generateBSTSearchSteps,
+    generateInorderSteps,
+    generateRandomTree,
+    invertTreeObj,
+    layoutTree,
+    MAX_NODES,
+    parseArrayInput,
+    rebuildAsBST,
+    toLevelOrderString,
 } from './tree-utils';
 
 const build = (input: string) => buildTreeFromArray(parseArrayInput(input));
@@ -30,7 +39,9 @@ describe('tree utils', () => {
         expect(output(generateInorderSteps(bst))).toEqual([1, 3, 5, 9]);
         expect(generateBSTSearchSteps(bst, 3).at(-1)?.description).toBe('Found 3');
         expect(generateBSTInsertSteps(bst, 3).steps.at(-1)?.description).toBe('3 is already in the tree');
-        expect(toLevelOrderString(generateBSTInsertSteps(bst, 4).newRoot)).toBe('[5, 1, 9, null, 3, null, null, null, 4]');
+        expect(toLevelOrderString(generateBSTInsertSteps(bst, 4).newRoot)).toBe(
+            '[5, 1, 9, null, 3, null, null, null, 4]',
+        );
         expect(toLevelOrderString(bst)).toBe('[5, 1, 9, null, 3]');
     });
 

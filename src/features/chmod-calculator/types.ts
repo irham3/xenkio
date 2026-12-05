@@ -1,23 +1,23 @@
 export interface PermissionBit {
-  read: boolean;
-  write: boolean;
-  execute: boolean;
+    read: boolean;
+    write: boolean;
+    execute: boolean;
 }
 
 export interface ChmodPermissions {
-  owner: PermissionBit;
-  group: PermissionBit;
-  others: PermissionBit;
-  sticky: boolean;
-  setgid: boolean;
-  setuid: boolean;
+    owner: PermissionBit;
+    group: PermissionBit;
+    others: PermissionBit;
+    sticky: boolean;
+    setgid: boolean;
+    setuid: boolean;
 }
 
 export interface ChmodResult {
-  octal: string;
-  symbolic: string;
-  numeric: number;
-  description: string;
+    octal: string;
+    symbolic: string;
+    numeric: number;
+    description: string;
 }
 
 export type PermissionEntity = 'owner' | 'group' | 'others';

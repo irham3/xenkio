@@ -20,15 +20,9 @@ function drawArrow(ctx: CanvasRenderingContext2D, start: Point, end: Point, stro
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(end.x, end.y);
-    ctx.lineTo(
-        end.x - headLen * Math.cos(angle - Math.PI / 6),
-        end.y - headLen * Math.sin(angle - Math.PI / 6),
-    );
+    ctx.lineTo(end.x - headLen * Math.cos(angle - Math.PI / 6), end.y - headLen * Math.sin(angle - Math.PI / 6));
     ctx.moveTo(end.x, end.y);
-    ctx.lineTo(
-        end.x - headLen * Math.cos(angle + Math.PI / 6),
-        end.y - headLen * Math.sin(angle + Math.PI / 6),
-    );
+    ctx.lineTo(end.x - headLen * Math.cos(angle + Math.PI / 6), end.y - headLen * Math.sin(angle + Math.PI / 6));
     ctx.stroke();
 }
 
@@ -95,7 +89,7 @@ export function renderAnnotation(ctx: CanvasRenderingContext2D, ann: Annotation,
             const w = Math.abs(ann.end.x - ann.start.x);
             const h = Math.abs(ann.end.y - ann.start.y);
             if (w < 1 || h < 1) break;
-            
+
             // Pixelate instead of ctx.filter blur: Safari ignores canvas filters and would leave the area readable.
             // Canvas coordinates equal the image's natural pixels.
             const block = Math.max(10, Math.min(w, h) / 4, Math.max(ctx.canvas.width, ctx.canvas.height) / 80);
@@ -126,10 +120,15 @@ export function renderAnnotation(ctx: CanvasRenderingContext2D, ann: Annotation,
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function getBoundingBox(ann: Annotation) {
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let minX = Infinity,
+        minY = Infinity,
+        maxX = -Infinity,
+        maxY = -Infinity;
     const addPt = (x: number, y: number) => {
-        if (x < minX) minX = x; if (x > maxX) maxX = x;
-        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
     };
     switch (ann.type) {
         case 'arrow':
@@ -144,7 +143,7 @@ export function getBoundingBox(ann: Annotation) {
             addPt(ann.center.x + ann.radiusX, ann.center.y + ann.radiusY);
             break;
         case 'freehand':
-            ann.points.forEach(p => addPt(p.x, p.y));
+            ann.points.forEach((p) => addPt(p.x, p.y));
             break;
         case 'text':
             addPt(ann.position.x, ann.position.y - ann.fontSize);

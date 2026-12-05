@@ -1,12 +1,4 @@
-export type AnnotationTool =
-    | 'select'
-    | 'arrow'
-    | 'rectangle'
-    | 'ellipse'
-    | 'line'
-    | 'text'
-    | 'freehand'
-    | 'sensor';
+export type AnnotationTool = 'select' | 'arrow' | 'rectangle' | 'ellipse' | 'line' | 'text' | 'freehand' | 'sensor';
 
 export interface Point {
     x: number;

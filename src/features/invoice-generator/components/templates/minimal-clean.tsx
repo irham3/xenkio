@@ -6,9 +6,24 @@ import { TemplateProps, Logo, BottomSection } from './shared';
 // ═══════════════════════════════════════════════════════════════════
 // 3. MINIMAL CLEAN | Ultra-sparse, no backgrounds, fine lines only
 // ═══════════════════════════════════════════════════════════════════
-export function MinimalClean({ company, client, items, settings, invoiceNumber, issueDate, dueDate, notes, totals, c, currency }: TemplateProps) {
+export function MinimalClean({
+    company,
+    client,
+    items,
+    settings,
+    invoiceNumber,
+    issueDate,
+    dueDate,
+    notes,
+    totals,
+    c,
+    currency,
+}: TemplateProps) {
     return (
-        <div className="min-h-[600px] text-sm border border-gray-100 rounded-lg overflow-hidden p-8" style={{ backgroundColor: c.background, color: c.text }}>
+        <div
+            className="min-h-[600px] text-sm border border-gray-100 rounded-lg overflow-hidden p-8"
+            style={{ backgroundColor: c.background, color: c.text }}
+        >
             {/* Header - invoice number top right, logo + company bottom left */}
             <div className="flex justify-between items-start mb-12">
                 <div className="flex items-center gap-3">
@@ -21,7 +36,9 @@ export function MinimalClean({ company, client, items, settings, invoiceNumber, 
                     </div>
                 </div>
                 <div className="text-right">
-                    <p className="text-3xl font-extralight tracking-tight" style={{ color: c.primary }}>Invoice</p>
+                    <p className="text-3xl font-extralight tracking-tight" style={{ color: c.primary }}>
+                        Invoice
+                    </p>
                     <p className="text-xs opacity-40 mt-1 font-mono">{invoiceNumber || 'INV-00000'}</p>
                 </div>
             </div>
@@ -59,8 +76,12 @@ export function MinimalClean({ company, client, items, settings, invoiceNumber, 
                     <div key={item.id} className="flex py-3 border-b border-gray-100">
                         <span className="flex-1 text-xs">{item.description || 'Item description'}</span>
                         <span className="w-12 text-xs text-center opacity-60">{item.quantity}</span>
-                        <span className="w-20 text-xs text-right opacity-60">{formatUnitPrice(item.unitPrice, currency)}</span>
-                        <span className="w-24 text-xs text-right font-medium">{formatCurrency(calculateItemTotal(item, currency), currency)}</span>
+                        <span className="w-20 text-xs text-right opacity-60">
+                            {formatUnitPrice(item.unitPrice, currency)}
+                        </span>
+                        <span className="w-24 text-xs text-right font-medium">
+                            {formatCurrency(calculateItemTotal(item, currency), currency)}
+                        </span>
                     </div>
                 ))}
             </div>
@@ -85,8 +106,12 @@ export function MinimalClean({ company, client, items, settings, invoiceNumber, 
                         </div>
                     )}
                     <div className="flex justify-between pt-2 mt-1 border-t" style={{ borderColor: c.primary }}>
-                        <span className="font-semibold text-sm" style={{ color: c.primary }}>Total</span>
-                        <span className="font-semibold text-sm" style={{ color: c.primary }}>{formatCurrency(totals.total, currency)}</span>
+                        <span className="font-semibold text-sm" style={{ color: c.primary }}>
+                            Total
+                        </span>
+                        <span className="font-semibold text-sm" style={{ color: c.primary }}>
+                            {formatCurrency(totals.total, currency)}
+                        </span>
                     </div>
                 </div>
             </div>

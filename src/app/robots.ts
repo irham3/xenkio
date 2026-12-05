@@ -1,15 +1,15 @@
-import { MetadataRoute } from "next";
+import { MetadataRoute } from 'next';
 
-export const dynamic = "force-static";
+export const dynamic = 'force-static';
 
-const baseUrl = "https://xenkio.com";
+const baseUrl = 'https://xenkio.com';
 
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    sitemap: `${baseUrl}/sitemap.xml`,
-  };
+    return {
+        rules: {
+            userAgent: '*',
+            allow: '/',
+        },
+        sitemap: `${baseUrl}/sitemap.xml`,
+    };
 }

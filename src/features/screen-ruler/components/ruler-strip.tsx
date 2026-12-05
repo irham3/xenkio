@@ -21,10 +21,7 @@ export function RulerStrip({
         orientation === 'horizontal'
             ? 'linear-gradient(to right, rgba(113,113,122,0.28) 1px, transparent 1px)'
             : 'linear-gradient(to bottom, rgba(113,113,122,0.28) 1px, transparent 1px)';
-    const backgroundSize =
-        orientation === 'horizontal'
-            ? `${minorStep}px 100%`
-            : `100% ${minorStep}px`;
+    const backgroundSize = orientation === 'horizontal' ? `${minorStep}px 100%` : `100% ${minorStep}px`;
 
     return (
         <div

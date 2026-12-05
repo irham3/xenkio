@@ -30,22 +30,50 @@ export function PageStage({
         <div className="flex h-full min-h-0 flex-col overflow-hidden panel bg-washi-deep">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white p-2">
                 <div className="flex items-center gap-1">
-                    <Button type="button" variant="ghost" size="icon" aria-label="Previous page" onClick={() => onPageChange(pageIndex - 1)} disabled={pageIndex === 0}>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Previous page"
+                        onClick={() => onPageChange(pageIndex - 1)}
+                        disabled={pageIndex === 0}
+                    >
                         <CaretLeft className="h-4 w-4" weight="duotone" />
                     </Button>
                     <span className="font-mono text-sm text-gray-600" aria-live="polite">
                         Page {pageIndex + 1} of {total}
                     </span>
-                    <Button type="button" variant="ghost" size="icon" aria-label="Next page" onClick={() => onPageChange(pageIndex + 1)} disabled={pageIndex >= total - 1}>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Next page"
+                        onClick={() => onPageChange(pageIndex + 1)}
+                        disabled={pageIndex >= total - 1}
+                    >
                         <CaretRight className="h-4 w-4" weight="duotone" />
                     </Button>
                 </div>
                 <div className="flex items-center gap-1">
-                    <Button type="button" variant="ghost" size="icon" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - ZOOM_STEP))} disabled={zoom <= MIN_ZOOM}>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Zoom out"
+                        onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - ZOOM_STEP))}
+                        disabled={zoom <= MIN_ZOOM}
+                    >
                         <MagnifyingGlassMinus className="h-4 w-4" weight="duotone" />
                     </Button>
                     <span className="w-12 text-center font-mono text-xs text-gray-600">{Math.round(zoom * 100)}%</span>
-                    <Button type="button" variant="ghost" size="icon" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + ZOOM_STEP))} disabled={zoom >= MAX_ZOOM}>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Zoom in"
+                        onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + ZOOM_STEP))}
+                        disabled={zoom >= MAX_ZOOM}
+                    >
                         <MagnifyingGlassPlus className="h-4 w-4" weight="duotone" />
                     </Button>
                 </div>

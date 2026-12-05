@@ -8,7 +8,8 @@ const MAX_CANVAS_PIXELS = 16_777_216;
 
 function describeLoadError(error: unknown) {
     const name = error instanceof Error ? error.name : '';
-    if (name === 'PasswordException') return new Error('This PDF is password protected. Unlock it first, then convert it.');
+    if (name === 'PasswordException')
+        return new Error('This PDF is password protected. Unlock it first, then convert it.');
     if (name === 'InvalidPDFException') return new Error('This file could not be read as a PDF. It may be damaged.');
     return error;
 }
@@ -17,7 +18,7 @@ export async function convertPdfToImages(
     file: File,
     options: ConversionOptions,
     onProgress: (progress: number) => void,
-    signal: AbortSignal
+    signal: AbortSignal,
 ): Promise<ConversionResult> {
     const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
     const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
@@ -66,7 +67,7 @@ export async function convertPdfToImages(
 
         return { images, zipBlob, zipFileName: `${baseName}-images.zip`, reducedPages };
     } catch (error) {
-        images.forEach(image => URL.revokeObjectURL(image.imageUrl));
+        images.forEach((image) => URL.revokeObjectURL(image.imageUrl));
         throw error;
     } finally {
         await loadingTask.destroy();

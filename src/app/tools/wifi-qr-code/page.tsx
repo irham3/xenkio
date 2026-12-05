@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'WiFi QR Code Generator',
-    description: 'Create QR codes to share WiFi access without typing passwords. Supports WPA, WPA2, WPA3, WEP, and open networks. Free and secure.',
+    description:
+        'Create QR codes to share WiFi access without typing passwords. Supports WPA, WPA2, WPA3, WEP, and open networks. Free and secure.',
     keywords: ['wifi qr code', 'wifi qr generator', 'share wifi', 'wifi password qr', 'qr code wifi', 'wifi sharing'],
 };
 
@@ -16,11 +17,11 @@ export default function WifiQrCodePage() {
             name="WiFi QR Code Generator"
             category="UtilitiesApplication"
             features={[
-                "Share WiFi via QR code",
-                "Supports WPA/WPA2/WPA3, WEP, and open networks",
-                "High resolution download",
-                "Multiple formats (PNG, SVG)",
-                "Free to use"
+                'Share WiFi via QR code',
+                'Supports WPA/WPA2/WPA3, WEP, and open networks',
+                'High resolution download',
+                'Multiple formats (PNG, SVG)',
+                'Free to use',
             ]}
             tool={<WifiQrCodeClient />}
         >
@@ -29,12 +30,12 @@ export default function WifiQrCodePage() {
                 summary="WiFi QR Code Generator turns a network name, security type (WPA/WPA2/WPA3, WEP or open) and password into a scannable join code, downloadable as PNG or SVG."
                 questions={[
                     {
-                        question: "Is my WiFi password sent anywhere?",
-                        answer: "No. The code is built in your browser, and details are not uploaded or saved. Anyone who scans or decodes the image can read the password.",
+                        question: 'Is my WiFi password sent anywhere?',
+                        answer: 'No. The code is built in your browser, and details are not uploaded or saved. Anyone who scans or decodes the image can read the password.',
                     },
                     {
-                        question: "Which error correction level should I choose?",
-                        answer: "Low (7%), Medium (15%, default), Quartile (25%) or High (30%). Higher levels tolerate more damage but make a denser pattern.",
+                        question: 'Which error correction level should I choose?',
+                        answer: 'Low (7%), Medium (15%, default), Quartile (25%) or High (30%). Higher levels tolerate more damage but make a denser pattern.',
                     },
                 ]}
             />

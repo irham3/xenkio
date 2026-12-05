@@ -60,11 +60,7 @@ const STATUS_CLASS_STYLES: Record<
     },
 };
 
-const QUICK_EXAMPLES = [
-    'https://example.com',
-    'http://github.com',
-    'https://example.com/missing-page',
-];
+const QUICK_EXAMPLES = ['https://example.com', 'http://github.com', 'https://example.com/missing-page'];
 
 const METHODS: Record<CheckMethod, { label: string; disclosure: string }> = {
     public: {
@@ -138,7 +134,9 @@ export function HttpStatusCheckerTool() {
             <div className="panel overflow-hidden">
                 <div className="p-6 md:p-8 space-y-5">
                     <div className="space-y-2">
-                        <label htmlFor="status-url" className="text-sm font-semibold text-gray-700">URL to check</label>
+                        <label htmlFor="status-url" className="text-sm font-semibold text-gray-700">
+                            URL to check
+                        </label>
                         <div className="relative flex flex-col sm:flex-row gap-3">
                             <div className="relative flex-1">
                                 <Globe
@@ -191,7 +189,7 @@ export function HttpStatusCheckerTool() {
                                         'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors',
                                         method === option
                                             ? 'bg-ink text-white border-ink'
-                                            : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink'
+                                            : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                     )}
                                 >
                                     {METHODS[option].label}
@@ -202,9 +200,7 @@ export function HttpStatusCheckerTool() {
                     </fieldset>
 
                     <div className="space-y-2">
-                        <p className="text-xs font-semibold text-gray-600">
-                            Quick examples
-                        </p>
+                        <p className="text-xs font-semibold text-gray-600">Quick examples</p>
                         <div className="flex flex-wrap gap-2">
                             {QUICK_EXAMPLES.map((url) => (
                                 <button
@@ -261,12 +257,7 @@ export function HttpStatusCheckerTool() {
 
             {hasResult && result && styles && (
                 <div className="space-y-4">
-                    <div
-                        className={cn(
-                            'panel overflow-hidden',
-                            styles.border
-                        )}
-                    >
+                    <div className={cn('panel overflow-hidden', styles.border)}>
                         <div className={cn('p-6 md:p-8', styles.bg)}>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
                                 <div
@@ -274,7 +265,7 @@ export function HttpStatusCheckerTool() {
                                         'flex-shrink-0 w-24 h-24 rounded-2xl flex items-center justify-center font-semibold text-3xl font-mono border',
                                         styles.bg,
                                         styles.text,
-                                        styles.border
+                                        styles.border,
                                     )}
                                 >
                                     {result.statusCode}
@@ -285,7 +276,7 @@ export function HttpStatusCheckerTool() {
                                         <span
                                             className={cn(
                                                 'text-xs font-semibold px-2.5 py-1 rounded-full',
-                                                styles.badge
+                                                styles.badge,
                                             )}
                                         >
                                             {result.statusClass} - {styles.label}
@@ -297,9 +288,7 @@ export function HttpStatusCheckerTool() {
                                     <h2 className={cn('text-2xl font-semibold', styles.text)}>
                                         {result.statusCode} {result.statusText}
                                     </h2>
-                                    <p className="text-sm text-gray-600 font-mono break-all">
-                                        {result.url}
-                                    </p>
+                                    <p className="text-sm text-gray-600 font-mono break-all">{result.url}</p>
                                 </div>
                             </div>
                         </div>
@@ -333,10 +322,7 @@ export function HttpStatusCheckerTool() {
 
                         <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <ArrowSquareOut
-                                    className="w-3.5 h-3.5 text-primary"
-                                    weight="duotone"
-                                />
+                                <ArrowSquareOut className="w-3.5 h-3.5 text-primary" weight="duotone" />
                                 Final URL
                             </div>
                             <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
@@ -353,9 +339,7 @@ export function HttpStatusCheckerTool() {
                         <div className="panel overflow-hidden">
                             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
                                 <GitBranch className="w-4 h-4 text-primary" weight="duotone" />
-                                <h3 className="text-sm font-semibold text-ink">
-                                    Redirect chain
-                                </h3>
+                                <h3 className="text-sm font-semibold text-ink">Redirect chain</h3>
                             </div>
                             <div className="divide-y divide-gray-100">
                                 {result.redirects.map((redirect, index) => (
@@ -370,13 +354,9 @@ export function HttpStatusCheckerTool() {
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-xs text-gray-600 font-mono break-all">
-                                            {redirect.from}
-                                        </p>
+                                        <p className="text-xs text-gray-600 font-mono break-all">{redirect.from}</p>
                                         {redirect.to && (
-                                            <p className="text-xs text-ink font-mono break-all">
-                                                {redirect.to}
-                                            </p>
+                                            <p className="text-xs text-ink font-mono break-all">{redirect.to}</p>
                                         )}
                                     </div>
                                 ))}
@@ -387,9 +367,7 @@ export function HttpStatusCheckerTool() {
                     <div className="panel overflow-hidden">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
                             <div>
-                                <h3 className="text-sm font-semibold text-ink">
-                                    Response headers
-                                </h3>
+                                <h3 className="text-sm font-semibold text-ink">Response headers</h3>
                                 <p className="text-xs text-gray-600 mt-1">
                                     {result.headers.length} header
                                     {result.headers.length === 1 ? '' : 's'}
@@ -447,10 +425,7 @@ export function HttpStatusCheckerTool() {
                                     key={`${warning}-${index}`}
                                     className="flex items-start gap-2 text-sm text-amber-800"
                                 >
-                                    <Warning
-                                        className="w-4 h-4 mt-0.5 shrink-0"
-                                        weight="duotone"
-                                    />
+                                    <Warning className="w-4 h-4 mt-0.5 shrink-0" weight="duotone" />
                                     <span>{warning}</span>
                                 </div>
                             ))}

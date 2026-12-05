@@ -29,19 +29,19 @@ export default function TeleprompterPage() {
     return (
         <>
             <ToolJsonLd
-              slug="teleprompter"
-              name="Teleprompter Online"
-              category="UtilitiesApplication"
-              description="Online teleprompter with auto-scroll and reading modes. Adjustable font size, perfect for presentations and recording."
-              features={[
-                  'Teleprompter mode with auto-scroll',
-                  'Reading mode with page navigation',
-                  'Adjustable font size',
-                  'Mirror mode for glass teleprompters',
-                  'Full-screen support',
-                  'Color presets',
-                  'Keyboard and swipe navigation',
-              ]}
+                slug="teleprompter"
+                name="Teleprompter Online"
+                category="UtilitiesApplication"
+                description="Online teleprompter with auto-scroll and reading modes. Adjustable font size, perfect for presentations and recording."
+                features={[
+                    'Teleprompter mode with auto-scroll',
+                    'Reading mode with page navigation',
+                    'Adjustable font size',
+                    'Mirror mode for glass teleprompters',
+                    'Full-screen support',
+                    'Color presets',
+                    'Keyboard and swipe navigation',
+                ]}
             />
             <TeleprompterClient />
             <ToolGuide
@@ -49,11 +49,11 @@ export default function TeleprompterPage() {
                 summary="Teleprompter shows your typed or pasted script in large text, either auto-scrolling at ten speeds with optional mirroring for beam splitter glass, or one segment at a time."
                 questions={[
                     {
-                        question: "Which keys control it?",
-                        answer: "Teleprompter mode: Space plays or pauses, up and down change speed, F toggles fullscreen. Reading mode: arrows, Space or Page Up and Down (presentation clickers).",
+                        question: 'Which keys control it?',
+                        answer: 'Teleprompter mode: Space plays or pauses, up and down change speed, F toggles fullscreen. Reading mode: arrows, Space or Page Up and Down (presentation clickers).',
                     },
                     {
-                        question: "Is my script saved?",
+                        question: 'Is my script saved?',
                         answer: "Yes. Script and display settings stay in your browser's local storage, not sent to a server. Clearing site data removes them.",
                     },
                 ]}

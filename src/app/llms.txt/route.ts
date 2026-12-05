@@ -10,10 +10,12 @@ const SITE_URL = 'https://xenkio.com';
 export function GET() {
     const available = TOOLS.filter((tool) => !tool.isComingSoon);
     const sections = CATEGORIES.map((category) => {
-        const links = available.filter((tool) => tool.categoryId === category.id).map((tool) => {
-            const note = usesNetwork(toolSlug(tool)) ? ' (contacts a third-party service or another device)' : '';
-            return `- [${tool.title}](${SITE_URL}${tool.href}): ${tool.description}${note}`;
-        });
+        const links = available
+            .filter((tool) => tool.categoryId === category.id)
+            .map((tool) => {
+                const note = usesNetwork(toolSlug(tool)) ? ' (contacts a third-party service or another device)' : '';
+                return `- [${tool.title}](${SITE_URL}${tool.href}): ${tool.description}${note}`;
+            });
         return links.length ? `## ${category.name}\n\n${links.join('\n')}` : '';
     }).filter(Boolean);
 

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { WarningCircle, CaretDown, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
@@ -49,7 +48,8 @@ export function SqlFormatterTool({
         toast.success('SQL file downloaded');
     };
 
-    const sharedClass = "w-full min-h-[350px] p-4 text-[13px] font-mono leading-relaxed bg-transparent border-0 outline-none resize-none whitespace-pre-wrap break-all";
+    const sharedClass =
+        'w-full min-h-[350px] p-4 text-[13px] font-mono leading-relaxed bg-transparent border-0 outline-none resize-none whitespace-pre-wrap break-all';
 
     return (
         <div className="w-full">
@@ -70,19 +70,23 @@ export function SqlFormatterTool({
                                         Load sample query
                                     </button>
                                 </div>
-                                <div className={cn(
-                                    "relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition",
-                                    validationError ? "border-error-500 focus-within:border-error-500 focus-within:ring-error-500/10" : "border-gray-200"
-                                )}>
+                                <div
+                                    className={cn(
+                                        'relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition',
+                                        validationError
+                                            ? 'border-error-500 focus-within:border-error-500 focus-within:ring-error-500/10'
+                                            : 'border-gray-200',
+                                    )}
+                                >
                                     <textarea
                                         id="sql-input"
                                         value={options.sql}
                                         onChange={(e) => updateOption('sql', e.target.value)}
-                                        placeholder='Paste SQL, e.g. SELECT * FROM users WHERE id = 1'
+                                        placeholder="Paste SQL, e.g. SELECT * FROM users WHERE id = 1"
                                         spellCheck={false}
                                         className={cn(
                                             sharedClass,
-                                            "absolute inset-0 z-10 caret-gray-900 focus:ring-0 text-ink placeholder:text-gray-400"
+                                            'absolute inset-0 z-10 caret-gray-900 focus:ring-0 text-ink placeholder:text-gray-400',
                                         )}
                                     />
                                 </div>
@@ -95,8 +99,13 @@ export function SqlFormatterTool({
                                             exit={{ opacity: 0, y: -10 }}
                                             className="flex items-start gap-2.5 p-3 bg-error-50 rounded-xl border border-error-500/20"
                                         >
-                                            <WarningCircle className="w-4 h-4 text-error-600 shrink-0 mt-0.5"  weight="duotone"/>
-                                            <p className="text-xs text-error-600 leading-normal font-medium">{validationError}</p>
+                                            <WarningCircle
+                                                className="w-4 h-4 text-error-600 shrink-0 mt-0.5"
+                                                weight="duotone"
+                                            />
+                                            <p className="text-xs text-error-600 leading-normal font-medium">
+                                                {validationError}
+                                            </p>
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
@@ -116,10 +125,15 @@ export function SqlFormatterTool({
                                             className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                         >
                                             {SQL_LANGUAGES.map((lang) => (
-                                                <option key={lang.id} value={lang.id}>{lang.label}</option>
+                                                <option key={lang.id} value={lang.id}>
+                                                    {lang.label}
+                                                </option>
                                             ))}
                                         </select>
-                                        <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
+                                        <CaretDown
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                            weight="duotone"
+                                        />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
@@ -134,10 +148,15 @@ export function SqlFormatterTool({
                                             className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                         >
                                             {KEYWORD_CASES.map((kc) => (
-                                                <option key={kc.id} value={kc.id}>{kc.label}</option>
+                                                <option key={kc.id} value={kc.id}>
+                                                    {kc.label}
+                                                </option>
                                             ))}
                                         </select>
-                                        <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
+                                        <CaretDown
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                            weight="duotone"
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -155,10 +174,15 @@ export function SqlFormatterTool({
                                             className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                         >
                                             {INDENT_STYLES.map((style) => (
-                                                <option key={style.id} value={style.id}>{style.label}</option>
+                                                <option key={style.id} value={style.id}>
+                                                    {style.label}
+                                                </option>
                                             ))}
                                         </select>
-                                        <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
+                                        <CaretDown
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                            weight="duotone"
+                                        />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
@@ -175,17 +199,26 @@ export function SqlFormatterTool({
                                             className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                         >
                                             {INDENTATIONS.map((indentation) => (
-                                                <option key={indentation.id} value={indentation.id}>{indentation.label}</option>
+                                                <option key={indentation.id} value={indentation.id}>
+                                                    {indentation.label}
+                                                </option>
                                             ))}
                                         </select>
-                                        <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
+                                        <CaretDown
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                            weight="duotone"
+                                        />
                                     </div>
                                 </div>
                             </div>
 
                             {/* Action Buttons */}
                             <div className="flex gap-3">
-                                <ClearButton onClick={onReset} className="px-6 h-12 border-gray-200" variant="outline" />
+                                <ClearButton
+                                    onClick={onReset}
+                                    className="px-6 h-12 border-gray-200"
+                                    variant="outline"
+                                />
                                 <Button
                                     onClick={onFormat}
                                     disabled={!options.sql.trim() || isFormatting}
@@ -218,12 +251,14 @@ export function SqlFormatterTool({
                         </div>
 
                         <div className="flex-1 relative min-h-[400px]">
-                            <div className={cn(
-                                "w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition duration-300",
-                                result?.isValid && result?.formatted
-                                    ? "bg-white border-gray-200 text-ink"
-                                    : "bg-gray-100/50 border-dashed border-gray-300 text-gray-400 flex flex-col items-center justify-center gap-4"
-                            )}>
+                            <div
+                                className={cn(
+                                    'w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition duration-300',
+                                    result?.isValid && result?.formatted
+                                        ? 'bg-white border-gray-200 text-ink'
+                                        : 'bg-gray-100/50 border-dashed border-gray-300 text-gray-400 flex flex-col items-center justify-center gap-4',
+                                )}
+                            >
                                 {isFormatting ? (
                                     <div className="flex flex-col items-center justify-center h-full gap-3">
                                         <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />
@@ -243,7 +278,7 @@ export function SqlFormatterTool({
                                         onClick={handleDownload}
                                         className="h-9 bg-white/90 border-gray-200 font-semibold hover:bg-white cursor-pointer"
                                     >
-                                        <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
+                                        <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
                                         Save
                                     </Button>
                                     <CopyButton
@@ -260,20 +295,31 @@ export function SqlFormatterTool({
                             <div className="mt-6 grid grid-cols-3 gap-4 border-t border-gray-200 pt-4">
                                 <div className="text-center">
                                     <p className="text-xs text-gray-400 font-semibold mb-1">Original size</p>
-                                    <p className="text-sm font-semibold text-ink">{stats.originalSize.toLocaleString()} bytes</p>
+                                    <p className="text-sm font-semibold text-ink">
+                                        {stats.originalSize.toLocaleString()} bytes
+                                    </p>
                                 </div>
                                 <div className="text-center border-x border-gray-100">
                                     <p className="text-xs text-gray-400 font-semibold mb-1">Formatted size</p>
-                                    <p className="text-sm font-semibold text-gray-700">{stats.formattedSize.toLocaleString()} bytes</p>
+                                    <p className="text-sm font-semibold text-gray-700">
+                                        {stats.formattedSize.toLocaleString()} bytes
+                                    </p>
                                 </div>
                                 <div className="text-center">
                                     <p className="text-xs text-gray-400 font-semibold mb-1">Diff</p>
-                                    <p className={cn(
-                                        "text-sm font-semibold",
-                                        stats.formattedSize > stats.originalSize ? "text-gray-700" : "text-success-600"
-                                    )}>
+                                    <p
+                                        className={cn(
+                                            'text-sm font-semibold',
+                                            stats.formattedSize > stats.originalSize
+                                                ? 'text-gray-700'
+                                                : 'text-success-600',
+                                        )}
+                                    >
                                         {stats.formattedSize > stats.originalSize ? '+' : ''}
-                                        {stats.originalSize > 0 ? ((stats.formattedSize / stats.originalSize - 1) * 100).toFixed(1) : '0.0'}%
+                                        {stats.originalSize > 0
+                                            ? ((stats.formattedSize / stats.originalSize - 1) * 100).toFixed(1)
+                                            : '0.0'}
+                                        %
                                     </p>
                                 </div>
                             </div>

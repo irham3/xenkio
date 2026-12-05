@@ -21,7 +21,7 @@ export function CopyButton({
     variant = 'outline',
     size = 'sm',
     className,
-    showText = true
+    showText = true,
 }: CopyButtonProps) {
     const [copied, setCopied] = useState(false);
 
@@ -41,14 +41,14 @@ export function CopyButton({
         <Button
             variant={variant}
             size={size === 'icon' ? 'icon' : 'sm'}
-            className={cn("gap-2 cursor-pointer", className)}
+            className={cn('gap-2 cursor-pointer', className)}
             onClick={handleCopy}
             disabled={!value}
         >
             {copied ? (
-                <Check className={cn("h-4 w-4", size === 'sm' && "h-3 w-3")}  weight="duotone"/>
+                <Check className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="duotone" />
             ) : (
-                <Copy className={cn("h-4 w-4", size === 'sm' && "h-3 w-3")}  weight="duotone"/>
+                <Copy className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="duotone" />
             )}
             {showText && size !== 'icon' && (copied ? 'Copied!' : label)}
         </Button>

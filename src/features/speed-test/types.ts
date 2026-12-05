@@ -1,10 +1,4 @@
-export type SpeedTestPhase =
-    | 'idle'
-    | 'ping'
-    | 'download'
-    | 'upload'
-    | 'complete'
-    | 'error';
+export type SpeedTestPhase = 'idle' | 'ping' | 'download' | 'upload' | 'complete' | 'error';
 
 export interface SpeedResult {
     ping: number | null;

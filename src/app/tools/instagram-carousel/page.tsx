@@ -1,15 +1,20 @@
-
-
 import type { Metadata } from 'next';
 import { InstagramCarouselClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
-
 export const metadata: Metadata = {
     title: 'Collage Maker | Instagram Carousel Maker',
-    description: 'Make Instagram carousels in your browser with grid, panorama, collage or freeform layouts, exported as JPG slides in a ZIP file.',
-    keywords: ['instagram carousel', 'seamless scroll', 'panorama maker', 'scrl alternative', 'instagram design', 'content creator tools'],
+    description:
+        'Make Instagram carousels in your browser with grid, panorama, collage or freeform layouts, exported as JPG slides in a ZIP file.',
+    keywords: [
+        'instagram carousel',
+        'seamless scroll',
+        'panorama maker',
+        'scrl alternative',
+        'instagram design',
+        'content creator tools',
+    ],
 };
 
 export default function InstagramCarouselPage() {
@@ -20,10 +25,10 @@ export default function InstagramCarouselPage() {
             category="DesignApplication"
             description="Arrange photos across Instagram slides and export each slide as a JPG in a ZIP file."
             features={[
-                "Panoramic canvas up to 20 slides",
-                "Automatic slicing into numbered JPG slides",
-                "Drag to position images, with front and back layer controls",
-                "1080 pixel wide ZIP export"
+                'Panoramic canvas up to 20 slides',
+                'Automatic slicing into numbered JPG slides',
+                'Drag to position images, with front and back layer controls',
+                '1080 pixel wide ZIP export',
             ]}
             tool={<InstagramCarouselClient />}
         >

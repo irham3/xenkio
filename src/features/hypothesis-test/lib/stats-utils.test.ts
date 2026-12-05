@@ -1,8 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
-    chiSquareCritical, chiSquarePvalue, fCritical, fPvalue, normalCritical, normalPvalue,
-    runChiSquareGoodness, runChiSquareIndependence, runOneSampleT, runOneSampleZ, runOneWayAnova, runPairedT,
-    runPearsonCorrelation, runTwoSampleT, tCritical, tPvalue,
+    chiSquareCritical,
+    chiSquarePvalue,
+    fCritical,
+    fPvalue,
+    normalCritical,
+    normalPvalue,
+    runChiSquareGoodness,
+    runChiSquareIndependence,
+    runOneSampleT,
+    runOneSampleZ,
+    runOneWayAnova,
+    runPairedT,
+    runPearsonCorrelation,
+    runTwoSampleT,
+    tCritical,
+    tPvalue,
 } from './stats-utils';
 
 const near = (actual: number, expected: number, tolerance = 1e-6) =>
@@ -62,7 +75,11 @@ describe('test runners', () => {
 
     it('one-way ANOVA', () => {
         const anova = runOneWayAnova(
-            [[6, 8, 4, 5, 3, 4], [8, 12, 9, 11, 6, 8], [13, 9, 11, 8, 7, 12]],
+            [
+                [6, 8, 4, 5, 3, 4],
+                [8, 12, 9, 11, 6, 8],
+                [13, 9, 11, 8, 7, 12],
+            ],
             0.05,
         );
         near(anova.ssb ?? 0, 84);
@@ -75,7 +92,13 @@ describe('test runners', () => {
         const fit = runChiSquareGoodness([10, 20, 30], [20, 20, 20], 0.05);
         near(fit.statistic, 10);
         near(fit.pValue, Math.exp(-5));
-        const table = runChiSquareIndependence([[10, 20], [30, 40]], 0.05);
+        const table = runChiSquareIndependence(
+            [
+                [10, 20],
+                [30, 40],
+            ],
+            0.05,
+        );
         near(table.statistic, 50 / 63);
         near(table.pValue, 0.372998, 1e-5);
     });
@@ -91,9 +114,25 @@ describe('test runners', () => {
     it('refuses degenerate data instead of returning NaN', () => {
         expect(() => runOneSampleT([0.1, 0.1, 0.1], 0, 0.05, 'two-tailed')).toThrow(/zero variance/);
         expect(() => runPairedT([1.1, 2.1, 3.1], [1, 2, 3], 0.05, 'two-tailed')).toThrow(/zero variance/);
-        expect(() => runOneWayAnova([[1, 1], [2, 2]], 0.05)).toThrow(/zero within-group variance/);
+        expect(() =>
+            runOneWayAnova(
+                [
+                    [1, 1],
+                    [2, 2],
+                ],
+                0.05,
+            ),
+        ).toThrow(/zero within-group variance/);
         expect(() => runPearsonCorrelation([1, 1, 1], [1, 2, 3], 0.05, 'two-tailed')).toThrow(/constant/);
         expect(() => runChiSquareGoodness([10, 20], [50, 50], 0.05)).toThrow(/totals must match/);
-        expect(() => runChiSquareIndependence([[0, 0], [1, 2]], 0.05)).toThrow(/above 0/);
+        expect(() =>
+            runChiSquareIndependence(
+                [
+                    [0, 0],
+                    [1, 2],
+                ],
+                0.05,
+            ),
+        ).toThrow(/above 0/);
     });
 });

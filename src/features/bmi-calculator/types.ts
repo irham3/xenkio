@@ -1,9 +1,4 @@
-export type BmiCategory =
-    | 'underweight'
-    | 'normal'
-    | 'overweight'
-    | 'obese'
-    | 'severely-obese';
+export type BmiCategory = 'underweight' | 'normal' | 'overweight' | 'obese' | 'severely-obese';
 
 export type BmiUnit = 'metric' | 'imperial';
 

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
@@ -9,11 +8,16 @@ const STORAGE_KEY = 'xenkio-uuid-history';
 const MAX_HISTORY = 50;
 
 const isUUIDItem = (item: unknown): item is UUIDItem =>
-    typeof item === 'object' && item !== null &&
-    'id' in item && typeof item.id === 'string' &&
-    'value' in item && typeof item.value === 'string' &&
-    'version' in item && typeof item.version === 'string' &&
-    'timestamp' in item && typeof item.timestamp === 'number';
+    typeof item === 'object' &&
+    item !== null &&
+    'id' in item &&
+    typeof item.id === 'string' &&
+    'value' in item &&
+    typeof item.value === 'string' &&
+    'version' in item &&
+    typeof item.version === 'string' &&
+    'timestamp' in item &&
+    typeof item.timestamp === 'number';
 
 function readHistory(): UUIDItem[] {
     try {
@@ -31,7 +35,7 @@ export function useUUIDGenerator() {
         uppercase: false,
         hyphens: true,
         namespace: '6ba7b810-9dad-11d1-80b4-00c04fd430c8', // DNS
-        name: 'xenkio.com'
+        name: 'xenkio.com',
     });
 
     const [uuids, setUuids] = useState<string[]>([]);
@@ -58,18 +62,18 @@ export function useUUIDGenerator() {
         const newUuids = generateUUID(config);
         setUuids(newUuids);
 
-        const newHistoryItems: UUIDItem[] = newUuids.map(val => ({
+        const newHistoryItems: UUIDItem[] = newUuids.map((val) => ({
             id: crypto.randomUUID(),
             value: val,
             version: config.version,
-            timestamp: Date.now()
+            timestamp: Date.now(),
         }));
 
-        setHistory(prev => [...newHistoryItems, ...prev].slice(0, MAX_HISTORY));
+        setHistory((prev) => [...newHistoryItems, ...prev].slice(0, MAX_HISTORY));
     }, [config]);
 
     const updateConfig = (newConfig: Partial<UUIDConfig>) => {
-        setConfig(prev => ({ ...prev, ...newConfig }));
+        setConfig((prev) => ({ ...prev, ...newConfig }));
     };
 
     const clearHistory = () => {
@@ -83,6 +87,6 @@ export function useUUIDGenerator() {
         history,
         generate,
         updateConfig,
-        clearHistory
+        clearHistory,
     };
 }

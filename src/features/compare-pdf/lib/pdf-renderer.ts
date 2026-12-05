@@ -6,9 +6,11 @@ const MAX_CANVAS_PIXELS = 16_777_216;
 
 function describeLoadError(error: unknown) {
     const isEncrypted = error instanceof Error && error.name === 'PasswordException';
-    return new Error(isEncrypted
-        ? 'This PDF is password protected. Unlock it first, then compare it.'
-        : 'This file could not be read as a PDF. It may be damaged.');
+    return new Error(
+        isEncrypted
+            ? 'This PDF is password protected. Unlock it first, then compare it.'
+            : 'This file could not be read as a PDF. It may be damaged.',
+    );
 }
 
 export async function loadPdfInfo(file: File): Promise<PdfInfo> {
@@ -19,7 +21,7 @@ export async function loadPdfInfo(file: File): Promise<PdfInfo> {
         // pdf.js 5.4 shares one page count between all open documents, so getPage fails
         // once a shorter file is loaded. Take every page now, while the count is this file's.
         const pages = await Promise.all(
-            Array.from({ length: document.numPages }, (_, index) => document.getPage(index + 1))
+            Array.from({ length: document.numPages }, (_, index) => document.getPage(index + 1)),
         );
         return {
             pages,
@@ -40,7 +42,7 @@ export async function renderPdfPage(
     pdf: PdfInfo,
     pageNumber: number,
     scale: number,
-    signal: AbortSignal
+    signal: AbortSignal,
 ): Promise<RenderedPage | null> {
     if (pageNumber > pdf.numPages) return null;
     const page = pdf.pages[pageNumber - 1];

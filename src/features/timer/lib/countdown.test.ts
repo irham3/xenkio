@@ -19,7 +19,10 @@ describe('countdown', () => {
 
     it('counts down to a target time and cannot be paused', () => {
         const target = new Date(2026, 0, 1, 12, 0).getTime();
-        const deadline: TimerData = { config: { ...config, mode: 'deadline', duration: 0, deadline: '2026-01-01T12:00' }, session: idle };
+        const deadline: TimerData = {
+            config: { ...config, mode: 'deadline', duration: 0, deadline: '2026-01-01T12:00' },
+            session: idle,
+        };
         expect(remainingMs(startTimer(deadline, target - 5_000), target - 2_000)).toBe(2_000);
         expect(startTimer(deadline, target + 1)).toBe(deadline);
         expect(pauseTimer(startTimer(deadline, target - 5_000), target - 1).session.status).toBe('running');

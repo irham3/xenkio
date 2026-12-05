@@ -13,15 +13,12 @@ export function formatTimeOfDay(totalMinutes: number): string {
 
 export function elapsedMs(session: RunSession, id: string, now: number): number {
     const open =
-        session.activeId === id && session.segmentStartedAt !== null
-            ? Math.max(0, now - session.segmentStartedAt)
-            : 0;
+        session.activeId === id && session.segmentStartedAt !== null ? Math.max(0, now - session.segmentStartedAt) : 0;
     return (session.elapsedMs[id] ?? 0) + open;
 }
 
 function pausedMs(session: RunSession, id: string, now: number): number {
-    const open =
-        session.activeId === id && session.pausedAt !== null ? Math.max(0, now - session.pausedAt) : 0;
+    const open = session.activeId === id && session.pausedAt !== null ? Math.max(0, now - session.pausedAt) : 0;
     return (session.pausedMs[id] ?? 0) + open;
 }
 
@@ -34,9 +31,7 @@ export function switchTo(session: RunSession, id: string | null, now: number): R
         elapsedMs: previous
             ? { ...session.elapsedMs, [previous]: elapsedMs(session, previous, now) }
             : session.elapsedMs,
-        pausedMs: previous
-            ? { ...session.pausedMs, [previous]: pausedMs(session, previous, now) }
-            : session.pausedMs,
+        pausedMs: previous ? { ...session.pausedMs, [previous]: pausedMs(session, previous, now) } : session.pausedMs,
         segmentStartedAt: session.status === 'running' ? now : null,
         pausedAt: session.status === 'paused' ? now : null,
     };
@@ -77,12 +72,7 @@ export function advance(session: RunSession, items: EventItem[], now: number): R
  * the moment the previous one ran out. The last session stays on and counts overtime, and so
  * does a session that was already over time when its current segment began.
  */
-export function catchUp(
-    session: RunSession,
-    items: EventItem[],
-    now: number,
-    autoAdvance: boolean,
-): RunSession {
+export function catchUp(session: RunSession, items: EventItem[], now: number, autoAdvance: boolean): RunSession {
     let current = session;
     while (autoAdvance && current.status === 'running' && current.segmentStartedAt !== null) {
         const index = items.findIndex((item) => item.id === current.activeId);

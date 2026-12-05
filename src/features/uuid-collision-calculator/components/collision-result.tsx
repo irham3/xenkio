@@ -2,27 +2,24 @@
 
 import { cn } from '@/lib/utils';
 import { CollisionResult, RiskLevel } from '../types';
-import {
-    CheckCircle,
-    Info,
-    ShieldWarning,
-    Warning,
-    WarningOctagon,
-} from '@phosphor-icons/react/dist/ssr';
+import { CheckCircle, Info, ShieldWarning, Warning, WarningOctagon } from '@phosphor-icons/react/dist/ssr';
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 
 interface CollisionResultCardProps {
     result: CollisionResult;
 }
 
-const RISK_CONFIG: Record<RiskLevel, {
-    label: string;
-    color: string;
-    bg: string;
-    border: string;
-    barColor: string;
-    Icon: PhosphorIcon;
-}> = {
+const RISK_CONFIG: Record<
+    RiskLevel,
+    {
+        label: string;
+        color: string;
+        bg: string;
+        border: string;
+        barColor: string;
+        Icon: PhosphorIcon;
+    }
+> = {
     negligible: {
         label: 'Negligible',
         color: 'text-success-700',
@@ -86,14 +83,20 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
             <div className={cn('rounded-2xl border-2 p-6', risk.border, risk.bg)}>
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-4" aria-live="polite">
                     <div>
-                        <p className="text-xs font-semibold text-gray-600 mb-1">
-                            Collision probability
-                        </p>
+                        <p className="text-xs font-semibold text-gray-600 mb-1">Collision probability</p>
                         <p className={cn('break-all text-3xl font-semibold tracking-tight', risk.color)}>
                             {result.probabilityPct}
                         </p>
                     </div>
-                    <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold', risk.bg, risk.color, 'border', risk.border)}>
+                    <div
+                        className={cn(
+                            'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold',
+                            risk.bg,
+                            risk.color,
+                            'border',
+                            risk.border,
+                        )}
+                    >
                         <Icon size={13} weight="duotone" />
                         {risk.label} risk
                     </div>
@@ -116,35 +119,19 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
 
             {/* Stats grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <StatCard
-                    label="1-in-a-million risk"
-                    value={result.safeCount1in1million}
-                    accent="success"
-                />
-                <StatCard
-                    label="1% collision risk"
-                    value={result.safeCount1pct}
-                    accent="warning"
-                />
-                <StatCard
-                    label="50% collision risk"
-                    value={result.safeCount50}
-                    accent="error"
-                />
+                <StatCard label="1-in-a-million risk" value={result.safeCount1in1million} accent="success" />
+                <StatCard label="1% collision risk" value={result.safeCount1pct} accent="warning" />
+                <StatCard label="50% collision risk" value={result.safeCount50} accent="error" />
             </div>
 
             {/* Details row */}
             <div className="grid grid-cols-2 gap-3">
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                    <p className="text-xs font-semibold text-gray-600 mb-1">
-                        Bits of entropy
-                    </p>
+                    <p className="text-xs font-semibold text-gray-600 mb-1">Bits of entropy</p>
                     <p className="text-xl font-semibold text-ink">{result.bitsOfEntropy}</p>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                    <p className="text-xs font-semibold text-gray-600 mb-1">
-                        Total space
-                    </p>
+                    <p className="text-xs font-semibold text-gray-600 mb-1">Total space</p>
                     <p className="text-sm font-semibold text-ink font-mono">{result.spaceSize}</p>
                 </div>
             </div>

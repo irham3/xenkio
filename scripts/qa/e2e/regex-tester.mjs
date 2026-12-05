@@ -13,8 +13,20 @@ const flow = async ({ page, context, origin, check }) => {
 
     await page.getByPlaceholder('Enter regex pattern...').fill('(a+)+$');
     await page.getByPlaceholder('Enter text to test against...').fill(`${'a'.repeat(40)}!`);
-    check('stops catastrophic backtracking', await page.getByText(/Stopped after/).waitFor({ timeout: 10_000 }).then(() => true, () => false));
-    check('page stays responsive', await page.evaluate(() => new Promise((resolve) => setTimeout(() => resolve(true), 50))));
+    check(
+        'stops catastrophic backtracking',
+        await page
+            .getByText(/Stopped after/)
+            .waitFor({ timeout: 10_000 })
+            .then(
+                () => true,
+                () => false,
+            ),
+    );
+    check(
+        'page stays responsive',
+        await page.evaluate(() => new Promise((resolve) => setTimeout(() => resolve(true), 50))),
+    );
 };
 
 export default flow;

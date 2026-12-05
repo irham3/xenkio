@@ -38,37 +38,40 @@ export function usePdfReader(): UsePdfReaderReturn {
         pdfDocRef.current = null;
     }, []);
 
-    const handleFileUpload = useCallback(async (uploadedFile: File) => {
-        if (uploadedFile.type !== 'application/pdf' && !uploadedFile.name.toLowerCase().endsWith('.pdf')) {
-            setError('Please upload a valid PDF file.');
-            return;
-        }
-
-        releaseDocument();
-        const loadId = loadIdRef.current;
-        setIsLoading(true);
-        setError(null);
-        setFile(uploadedFile);
-        setPdfDoc(null);
-        setTotalPages(0);
-        setCurrentPage(1);
-
-        try {
-            const doc = await loadPdf(uploadedFile);
-            if (loadId !== loadIdRef.current) {
-                void doc.destroy();
+    const handleFileUpload = useCallback(
+        async (uploadedFile: File) => {
+            if (uploadedFile.type !== 'application/pdf' && !uploadedFile.name.toLowerCase().endsWith('.pdf')) {
+                setError('Please upload a valid PDF file.');
                 return;
             }
-            pdfDocRef.current = doc;
-            setPdfDoc(doc);
-            setTotalPages(doc.numPages);
-        } catch (err) {
-            if (loadId !== loadIdRef.current) return;
-            setError(err instanceof Error ? err.message : 'Failed to load PDF');
-        } finally {
-            if (loadId === loadIdRef.current) setIsLoading(false);
-        }
-    }, [releaseDocument]);
+
+            releaseDocument();
+            const loadId = loadIdRef.current;
+            setIsLoading(true);
+            setError(null);
+            setFile(uploadedFile);
+            setPdfDoc(null);
+            setTotalPages(0);
+            setCurrentPage(1);
+
+            try {
+                const doc = await loadPdf(uploadedFile);
+                if (loadId !== loadIdRef.current) {
+                    void doc.destroy();
+                    return;
+                }
+                pdfDocRef.current = doc;
+                setPdfDoc(doc);
+                setTotalPages(doc.numPages);
+            } catch (err) {
+                if (loadId !== loadIdRef.current) return;
+                setError(err instanceof Error ? err.message : 'Failed to load PDF');
+            } finally {
+                if (loadId === loadIdRef.current) setIsLoading(false);
+            }
+        },
+        [releaseDocument],
+    );
 
     const nextPage = useCallback(() => {
         setCurrentPage((prev) => Math.min(prev + 1, totalPages));
@@ -83,7 +86,7 @@ export function usePdfReader(): UsePdfReaderReturn {
             const clamped = Math.max(1, Math.min(page, totalPages));
             setCurrentPage(clamped);
         },
-        [totalPages]
+        [totalPages],
     );
 
     const setZoom = useCallback((newZoom: number) => {

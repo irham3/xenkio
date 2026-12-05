@@ -1,7 +1,7 @@
-"use client"
+'use client';
 
-import { VideoDownloader } from "@/features/video-downloader/components/video-downloader"
+import { VideoDownloader } from '@/features/video-downloader/components/video-downloader';
 
 export function VideoDownloaderClient() {
-    return <VideoDownloader />
+    return <VideoDownloader />;
 }

@@ -1,9 +1,4 @@
-import {
-    SitemapChangeFrequency,
-    SitemapGeneratorConfig,
-    SitemapPreset,
-    SitemapUrlEntry,
-} from '../types';
+import { SitemapChangeFrequency, SitemapGeneratorConfig, SitemapPreset, SitemapUrlEntry } from '../types';
 
 export const CHANGE_FREQUENCIES: SitemapChangeFrequency[] = [
     'always',
@@ -151,9 +146,11 @@ export function buildSitemap(config: SitemapGeneratorConfig) {
 
     const warnings: string[] = [];
     if (!base) {
-        warnings.push(config.baseUrl.trim()
-            ? 'Base URL must be an absolute http(s) URL.'
-            : 'Enter a base URL to include relative paths.');
+        warnings.push(
+            config.baseUrl.trim()
+                ? 'Base URL must be an absolute http(s) URL.'
+                : 'Enter a base URL to include relative paths.',
+        );
     }
     if (invalid > 0) warnings.push(`${invalid} entry(s) left out: not a valid http(s) URL.`);
     if (duplicates > 0) warnings.push(`${duplicates} duplicate URL(s) left out.`);

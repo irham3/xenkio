@@ -1,5 +1,3 @@
-
-
 import { Metadata } from 'next';
 import { ImageConverterClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
@@ -7,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Image Converter',
-    description: 'Free online image converter. Convert images between JPG, PNG, WebP, and BMP formats. Batch processing and client-side privacy.',
+    description:
+        'Free online image converter. Convert images between JPG, PNG, WebP, and BMP formats. Batch processing and client-side privacy.',
 };
 
 export default function ImageConverterPage() {
@@ -17,10 +16,10 @@ export default function ImageConverterPage() {
             name="Image Converter"
             category="UtilitiesApplication"
             features={[
-                "Convert JPG/PNG/WebP/BMP/ICO",
-                "Batch processing",
-                "Custom quality settings",
-                "Secure client-side conversion"
+                'Convert JPG/PNG/WebP/BMP/ICO',
+                'Batch processing',
+                'Custom quality settings',
+                'Secure client-side conversion',
             ]}
             tool={<ImageConverterClient />}
         >

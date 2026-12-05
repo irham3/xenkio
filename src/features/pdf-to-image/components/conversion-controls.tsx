@@ -24,7 +24,7 @@ export function ConversionControls({
     onConvert,
     isProcessing,
     progress = 0,
-    converted = false
+    converted = false,
 }: ConversionControlsProps) {
     const handleFormatChange = (value: ImageFormat) => {
         onChange({ ...options, format: value });
@@ -41,7 +41,7 @@ export function ConversionControls({
     return (
         <div className="panel space-y-6 p-5">
             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-primary"  weight="duotone"/>
+                <Sliders className="w-5 h-5 text-primary" weight="duotone" />
                 <h2 className="font-semibold text-ink">Conversion settings</h2>
             </div>
 
@@ -70,12 +70,12 @@ export function ConversionControls({
                 </div>
 
                 {/* Quality Slider (JPG only) */}
-                <div className={cn("space-y-3 transition-opacity duration-200", options.format === 'png' && "hidden")}>
+                <div className={cn('space-y-3 transition-opacity duration-200', options.format === 'png' && 'hidden')}>
                     <div className="flex justify-between items-center">
-                        <Label htmlFor="image-quality" className="text-xs font-semibold text-gray-600">Image quality</Label>
-                        <span className="font-mono text-xs text-ink">
-                            {Math.round(options.quality * 100)}%
-                        </span>
+                        <Label htmlFor="image-quality" className="text-xs font-semibold text-gray-600">
+                            Image quality
+                        </Label>
+                        <span className="font-mono text-xs text-ink">{Math.round(options.quality * 100)}%</span>
                     </div>
                     <div className="pt-2">
                         <input
@@ -94,7 +94,9 @@ export function ConversionControls({
 
                 {/* Resolution Selection */}
                 <div className="space-y-3">
-                    <Label htmlFor="resolution" className="text-xs font-semibold text-gray-600">Resolution (DPI)</Label>
+                    <Label htmlFor="resolution" className="text-xs font-semibold text-gray-600">
+                        Resolution (DPI)
+                    </Label>
                     <div className="relative">
                         <select
                             id="resolution"
@@ -110,8 +112,20 @@ export function ConversionControls({
                             <option value={PRINT_SCALE}>Print (300 DPI)</option>
                         </select>
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-600">
-                            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            <svg
+                                width="10"
+                                height="6"
+                                viewBox="0 0 10 6"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M1 1L5 5L9 1"
+                                    stroke="currentColor"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
                             </svg>
                         </div>
                     </div>
@@ -119,7 +133,9 @@ export function ConversionControls({
 
                 {/* Page Selection */}
                 <div className="space-y-3">
-                    <Label htmlFor="page-range" className="text-xs font-semibold text-gray-600">Pages</Label>
+                    <Label htmlFor="page-range" className="text-xs font-semibold text-gray-600">
+                        Pages
+                    </Label>
                     <input
                         id="page-range"
                         type="text"
@@ -138,12 +154,7 @@ export function ConversionControls({
 
                 {/* Action Button */}
                 <div className="pt-4 border-t border-gray-200 space-y-3">
-                    <Button
-                        className="h-12 w-full text-base"
-                        size="lg"
-                        onClick={onConvert}
-                        disabled={isProcessing}
-                    >
+                    <Button className="h-12 w-full text-base" size="lg" onClick={onConvert} disabled={isProcessing}>
                         {isProcessing ? (
                             <>
                                 <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
@@ -151,12 +162,12 @@ export function ConversionControls({
                             </>
                         ) : converted ? (
                             <>
-                                <ArrowCounterClockwise className="mr-2 h-5 w-5"  weight="duotone"/>
+                                <ArrowCounterClockwise className="mr-2 h-5 w-5" weight="duotone" />
                                 Convert again
                             </>
                         ) : (
                             <>
-                                <DownloadSimple className="mr-2 h-5 w-5"  weight="duotone"/>
+                                <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
                                 Convert PDF
                             </>
                         )}

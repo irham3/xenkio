@@ -2,17 +2,8 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
-import {
-    UnitCategory,
-    ConversionHistoryItem,
-    ConversionResult,
-} from '../types';
-import {
-    getCategoryById,
-    getUnitById,
-    generateConversionId,
-    getDefaultUnitsForCategory,
-} from '../lib/unit-utils';
+import { UnitCategory, ConversionHistoryItem, ConversionResult } from '../types';
+import { getCategoryById, getUnitById, generateConversionId, getDefaultUnitsForCategory } from '../lib/unit-utils';
 import { convertValue, formatResult, parseInputValue } from '../lib/convert';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
@@ -30,7 +21,7 @@ export function useUnitConverter() {
     // Use the existing localStorage hook for history
     const [storedHistory, setHistory] = useLocalStorage<ConversionHistoryItem[]>(
         'unit-converter-history',
-        EMPTY_HISTORY
+        EMPTY_HISTORY,
     );
 
     // Stored data can be stale or edited: keep only entries whose units still exist.
@@ -42,10 +33,10 @@ export function useUnitConverter() {
                           Number.isFinite(item?.fromValue) &&
                           Number.isFinite(item.toValue) &&
                           getUnitById(item.category, item.fromUnit) &&
-                          getUnitById(item.category, item.toUnit)
+                          getUnitById(item.category, item.toUnit),
                   )
                 : EMPTY_HISTORY,
-        [storedHistory]
+        [storedHistory],
     );
 
     // Calculate result using useMemo instead of useEffect
@@ -66,15 +57,9 @@ export function useUnitConverter() {
         return Number.isFinite(converted) ? formatResult(converted) : null;
     }, [category, fromUnit, toUnit, inputValue]);
 
-    const currentCategory = useMemo(
-        () => getCategoryById(category),
-        [category]
-    );
+    const currentCategory = useMemo(() => getCategoryById(category), [category]);
 
-    const availableUnits = useMemo(
-        () => currentCategory?.units || [],
-        [currentCategory]
-    );
+    const availableUnits = useMemo(() => currentCategory?.units || [], [currentCategory]);
 
     const allResults = useMemo(() => {
         const numValue = parseInputValue(inputValue);
@@ -106,7 +91,7 @@ export function useUnitConverter() {
                 setInputValue('1');
             }
         },
-        [inputValue]
+        [inputValue],
     );
 
     const handleSwapUnits = useCallback(() => {
@@ -138,7 +123,7 @@ export function useUnitConverter() {
                         item.fromUnit === newItem.fromUnit &&
                         item.toUnit === newItem.toUnit &&
                         item.category === newItem.category
-                    )
+                    ),
             );
             return [newItem, ...filtered].slice(0, MAX_HISTORY_ITEMS);
         });
@@ -148,36 +133,30 @@ export function useUnitConverter() {
         setHistory([]);
     }, [setHistory]);
 
-    const handleHistoryItemClick = useCallback(
-        (item: ConversionHistoryItem) => {
-            setCategory(item.category);
-            setFromUnit(item.fromUnit);
-            setToUnit(item.toUnit);
-            setInputValue(item.fromValue.toString());
-        },
-        []
-    );
+    const handleHistoryItemClick = useCallback((item: ConversionHistoryItem) => {
+        setCategory(item.category);
+        setFromUnit(item.fromUnit);
+        setToUnit(item.toUnit);
+        setInputValue(item.fromValue.toString());
+    }, []);
 
-    const handleCopy = useCallback(
-        async (text: string, field: string) => {
-            try {
-                await navigator.clipboard.writeText(text);
-            } catch {
-                toast.error('Could not copy to the clipboard');
-                return;
-            }
-            setCopiedField(field);
-            setTimeout(() => setCopiedField(null), 2000);
-        },
-        []
-    );
+    const handleCopy = useCallback(async (text: string, field: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            toast.error('Could not copy to the clipboard');
+            return;
+        }
+        setCopiedField(field);
+        setTimeout(() => setCopiedField(null), 2000);
+    }, []);
 
     const getUnitSymbol = useCallback(
         (unitId: string) => {
             const unit = getUnitById(category, unitId);
             return unit?.symbol || unitId;
         },
-        [category]
+        [category],
     );
 
     return {

@@ -13,16 +13,32 @@ describe('invoice money', () => {
     });
 
     it('applies discount first, then tax on the discounted amount', () => {
-        const settings = { ...DEFAULT_SETTINGS, currency: 'USD', discountEnabled: true, discountRate: 10, taxEnabled: true, taxRate: 8.25 };
+        const settings = {
+            ...DEFAULT_SETTINGS,
+            currency: 'USD',
+            discountEnabled: true,
+            discountRate: 10,
+            taxEnabled: true,
+            taxRate: 8.25,
+        };
         expect(calculateTotals([line(3, 19.99), line(1, 0.01)], settings)).toEqual({
-            subtotal: 59.98, discount: 6, tax: 4.45, total: 58.43,
+            subtotal: 59.98,
+            discount: 6,
+            tax: 4.45,
+            total: 58.43,
         });
     });
 
     it('ignores disabled and out-of-range rates', () => {
         const off = { ...DEFAULT_SETTINGS, discountEnabled: false, taxEnabled: false };
         expect(calculateTotals([line(2, 50)], off).total).toBe(100);
-        const wild = { ...DEFAULT_SETTINGS, discountEnabled: true, discountRate: 250, taxEnabled: true, taxRate: Number.NaN };
+        const wild = {
+            ...DEFAULT_SETTINGS,
+            discountEnabled: true,
+            discountRate: 250,
+            taxEnabled: true,
+            taxRate: Number.NaN,
+        };
         expect(calculateTotals([line(2, 50)], wild)).toMatchObject({ discount: 100, tax: 0, total: 0 });
     });
 

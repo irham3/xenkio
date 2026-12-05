@@ -2,7 +2,21 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { ResponsiveContainer } from 'recharts';
-import { Trash, ChartBar, CaretDown, ChartLine as LineChartIcon, ChartPie as PieChartIcon, ChartLine as AreaChartIcon, DownloadSimple, ArrowsOut, ArrowsIn, Lightbulb, FileImage, FileText, Pulse } from '@phosphor-icons/react/dist/ssr';
+import {
+    Trash,
+    ChartBar,
+    CaretDown,
+    ChartLine as LineChartIcon,
+    ChartPie as PieChartIcon,
+    ChartLine as AreaChartIcon,
+    DownloadSimple,
+    ArrowsOut,
+    ArrowsIn,
+    Lightbulb,
+    FileImage,
+    FileText,
+    Pulse,
+} from '@phosphor-icons/react/dist/ssr';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
 import { toSpreadsheetText } from '@/features/data-verifier/lib/table';
@@ -21,7 +35,14 @@ export const CHART_TYPE_ICONS: Record<ChartType, React.ComponentType<{ className
 };
 
 // ─── Chart Card ────────────────────────────────────────────
-export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove }: {
+export function ChartCard({
+    id,
+    config,
+    pivot,
+    onTypeChange,
+    index = 0,
+    onRemove,
+}: {
     id: string;
     config: ChartConfig;
     pivot: PivotConfig;
@@ -47,7 +68,11 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
     const handleExportPNG = async () => {
         if (!chartRef.current) return;
         try {
-            await exportChartPng(chartRef.current, config.title, config.series.map((s, i) => ({ name: s.name, color: CHART_COLORS[i % CHART_COLORS.length] })));
+            await exportChartPng(
+                chartRef.current,
+                config.title,
+                config.series.map((s, i) => ({ name: s.name, color: CHART_COLORS[i % CHART_COLORS.length] })),
+            );
         } catch {
             toast.error('Could not export this chart as an image.');
         }
@@ -63,10 +88,13 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
     };
 
     const cardContent = (
-        <div 
+        <div
             className={`bg-white border border-gray-100 flex flex-col transition-shadow ${isFullscreen ? 'w-full h-full rounded-none px-4 py-6' : 'rounded-xl shadow-soft hover:shadow-soft overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both'}`}
             style={!isFullscreen ? { animationDelay: `${index * 100}ms` } : {}}
-            onMouseLeave={() => { setShowTypeSelector(false); setShowExportMenu(false); }}
+            onMouseLeave={() => {
+                setShowTypeSelector(false);
+                setShowExportMenu(false);
+            }}
         >
             {/* Header */}
             <div className="flex items-center justify-between px-5 pt-4 pb-2 shrink-0">
@@ -76,7 +104,13 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
                     </h3>
                     {pivot.filters && pivot.filters.length > 0 && (
                         <p className="text-xs text-gray-500 mt-0.5 truncate">
-                            Filtered: {pivot.filters.map((f) => `${f.column} ${FILTER_OPERATOR_LABELS[f.operator].toLowerCase()} "${f.value}"`).join(', ')}
+                            Filtered:{' '}
+                            {pivot.filters
+                                .map(
+                                    (f) =>
+                                        `${f.column} ${FILTER_OPERATOR_LABELS[f.operator].toLowerCase()} "${f.value}"`,
+                                )
+                                .join(', ')}
                         </p>
                     )}
                 </div>
@@ -95,7 +129,7 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
                                     const TypeIcon = CHART_TYPE_ICONS[currentType];
                                     return <TypeIcon className="w-4 h-4" />;
                                 })()}
-                                <CaretDown className="w-3 h-3"  weight="duotone"/>
+                                <CaretDown className="w-3 h-3" weight="duotone" />
                             </button>
                             {showTypeSelector && (
                                 <>
@@ -111,7 +145,9 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
                                                         setShowTypeSelector(false);
                                                     }}
                                                     className={`w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs capitalize hover:bg-gray-50 transition-colors ${
-                                                        t === currentType ? 'text-primary-600 font-medium bg-primary-50' : 'text-gray-600'
+                                                        t === currentType
+                                                            ? 'text-primary-600 font-medium bg-primary-50'
+                                                            : 'text-gray-600'
                                                     }`}
                                                 >
                                                     <TypeIcon className="w-3.5 h-3.5" />
@@ -134,24 +170,30 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
                             aria-label="Export options"
                             aria-expanded={showExportMenu}
                         >
-                            <DownloadSimple className="w-4 h-4"  weight="duotone"/>
+                            <DownloadSimple className="w-4 h-4" weight="duotone" />
                         </button>
                         {showExportMenu && (
                             <>
                                 <div className="fixed inset-0 z-10" onClick={() => setShowExportMenu(false)} />
                                 <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-soft z-20 py-1 min-w-35">
                                     <button
-                                        onClick={() => { handleExportPNG(); setShowExportMenu(false); }}
+                                        onClick={() => {
+                                            handleExportPNG();
+                                            setShowExportMenu(false);
+                                        }}
                                         className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 transition-colors"
                                     >
                                         <FileImage className="w-3.5 h-3.5 text-primary-500" />
                                         Save as PNG
                                     </button>
                                     <button
-                                        onClick={() => { handleExportCSV(); setShowExportMenu(false); }}
+                                        onClick={() => {
+                                            handleExportCSV();
+                                            setShowExportMenu(false);
+                                        }}
                                         className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 transition-colors"
                                     >
-                                        <FileText className="w-3.5 h-3.5 text-gray-500"  weight="duotone"/>
+                                        <FileText className="w-3.5 h-3.5 text-gray-500" weight="duotone" />
                                         Export data (CSV)
                                     </button>
                                 </div>
@@ -166,7 +208,11 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
                         title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                         aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                     >
-                        {isFullscreen ? <ArrowsIn className="w-4 h-4"  weight="duotone"/> : <ArrowsOut className="w-4 h-4"  weight="duotone"/>}
+                        {isFullscreen ? (
+                            <ArrowsIn className="w-4 h-4" weight="duotone" />
+                        ) : (
+                            <ArrowsOut className="w-4 h-4" weight="duotone" />
+                        )}
                     </button>
 
                     {/* Remove Chart */}
@@ -176,15 +222,20 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
                         title="Remove chart"
                         aria-label="Remove chart"
                     >
-                        <Trash className="w-4 h-4"  weight="duotone"/>
+                        <Trash className="w-4 h-4" weight="duotone" />
                     </button>
                 </div>
             </div>
 
             {/* Chart Area */}
-            <div className={`px-3 pb-2 relative min-w-0 min-h-0 ${isFullscreen ? 'min-h-100 flex-1' : 'h-70'}`} ref={chartRef}>
+            <div
+                className={`px-3 pb-2 relative min-w-0 min-h-0 ${isFullscreen ? 'min-h-100 flex-1' : 'h-70'}`}
+                ref={chartRef}
+            >
                 {config.data.length === 0 ? (
-                    <p className="h-full flex items-center justify-center text-sm text-gray-500">No rows match this chart.</p>
+                    <p className="h-full flex items-center justify-center text-sm text-gray-500">
+                        No rows match this chart.
+                    </p>
                 ) : (
                     // A positive first size stops recharts warning before the container is measured.
                     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
@@ -199,20 +250,14 @@ export function ChartCard({ id, config, pivot, onTypeChange, index = 0, onRemove
             {config.insight && (
                 <div className="px-5 py-3 bg-gray-50/50 border-t border-gray-100 flex items-start gap-2 shrink-0">
                     <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <p className="text-xs text-gray-600 leading-relaxed">
-                        {config.insight}
-                    </p>
+                    <p className="text-xs text-gray-600 leading-relaxed">{config.insight}</p>
                 </div>
             )}
         </div>
     );
 
     if (isFullscreen) {
-        return (
-            <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-auto p-4 sm:p-8">
-                {cardContent}
-            </div>
-        );
+        return <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-auto p-4 sm:p-8">{cardContent}</div>;
     }
 
     return cardContent;

@@ -1,4 +1,3 @@
-
 import { FaviconSettings } from '../types';
 
 export type IconGroup = 'core' | 'apple' | 'android';
@@ -22,7 +21,7 @@ export async function processIcon(
     originalImage: HTMLImageElement,
     size: number,
     settings: FaviconSettings,
-    forceOpaque = false
+    forceOpaque = false,
 ): Promise<Blob> {
     const canvas = document.createElement('canvas');
     canvas.width = size;
@@ -39,9 +38,8 @@ export async function processIcon(
     }
 
     // iOS renders transparent touch icons on black, so those get a white fallback
-    const background = settings.backgroundColor !== 'transparent'
-        ? settings.backgroundColor
-        : forceOpaque ? '#ffffff' : null;
+    const background =
+        settings.backgroundColor !== 'transparent' ? settings.backgroundColor : forceOpaque ? '#ffffff' : null;
     if (background) {
         ctx.fillStyle = background;
         ctx.fillRect(0, 0, size, size);

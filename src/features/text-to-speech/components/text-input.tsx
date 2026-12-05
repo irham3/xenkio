@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Copy, Trash, Check } from '@phosphor-icons/react/dist/ssr';
-import { toast } from "sonner";
+import { toast } from 'sonner';
 
 interface TextInputProps {
     value: string;
@@ -18,16 +18,16 @@ export function TextInput({ value, onChange, disabled }: TextInputProps) {
         try {
             await navigator.clipboard.writeText(value);
             setCopied(true);
-            toast.success("Text copied to clipboard");
+            toast.success('Text copied to clipboard');
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            toast.error("Failed to copy text");
+            toast.error('Failed to copy text');
         }
     };
 
     const handleClear = () => {
-        onChange("");
-        toast.info("Text cleared");
+        onChange('');
+        toast.info('Text cleared');
     };
 
     return (
@@ -35,17 +35,13 @@ export function TextInput({ value, onChange, disabled }: TextInputProps) {
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-ink">Text</h2>
                 <div className="flex gap-2">
-                    <Button
-                        variant="outline"
-                        onClick={handleCopy}
-                        disabled={!value}
-                    >
+                    <Button variant="outline" onClick={handleCopy} disabled={!value}>
                         {copied ? (
-                            <Check className="h-4 w-4 mr-2"  weight="duotone"/>
+                            <Check className="h-4 w-4 mr-2" weight="duotone" />
                         ) : (
-                            <Copy className="h-4 w-4 mr-2"  weight="duotone"/>
+                            <Copy className="h-4 w-4 mr-2" weight="duotone" />
                         )}
-                        {copied ? "Copied" : "Copy"}
+                        {copied ? 'Copied' : 'Copy'}
                     </Button>
                     <Button
                         variant="ghost"
@@ -53,7 +49,7 @@ export function TextInput({ value, onChange, disabled }: TextInputProps) {
                         disabled={!value}
                         className="text-error-600 hover:bg-error-50 hover:text-error-600"
                     >
-                        <Trash className="h-4 w-4 mr-2"  weight="duotone"/>
+                        <Trash className="h-4 w-4 mr-2" weight="duotone" />
                         Clear
                     </Button>
                 </div>

@@ -113,10 +113,7 @@ export function getHealthyWeightRange(heightM: number): { min: number; max: numb
 }
 
 /** Kilograms to gain or lose to reach the healthy range; null when already in it. */
-export function getWeightGoal(
-    weightKg: number,
-    heightM: number
-): WeightGoal | null {
+export function getWeightGoal(weightKg: number, heightM: number): WeightGoal | null {
     const category = getBmiCategory(calculateBmi(weightKg, heightM));
     if (category === 'normal') return null;
     const { min, max } = getHealthyWeightRange(heightM);

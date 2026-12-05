@@ -77,7 +77,10 @@ export const upload = (name, buffer, mimeType) => ({ name, mimeType, buffer: Buf
 export async function makeBulkyPdf() {
     const pdf = await PDFDocument.create();
     const page = pdf.addPage([300, 200]);
-    page.node.set(pdf.context.obj('Contents'), pdf.context.register(pdf.context.stream('0 0 m 100 100 l S\n'.repeat(20000))));
+    page.node.set(
+        pdf.context.obj('Contents'),
+        pdf.context.register(pdf.context.stream('0 0 m 100 100 l S\n'.repeat(20000))),
+    );
     return Buffer.from(await pdf.save({ useObjectStreams: false }));
 }
 
@@ -88,8 +91,13 @@ export async function warmTool(page, url) {
     await page.evaluate(async () => {
         const assets = await (await fetch('/offline-manifest.json')).json();
         const queue = [...assets];
-        await Promise.all(Array.from({ length: 8 }, async () => {
-            for (let u = queue.pop(); u; u = queue.pop()) await fetch(u).then((r) => r.arrayBuffer()).catch(() => undefined);
-        }));
+        await Promise.all(
+            Array.from({ length: 8 }, async () => {
+                for (let u = queue.pop(); u; u = queue.pop())
+                    await fetch(u)
+                        .then((r) => r.arrayBuffer())
+                        .catch(() => undefined);
+            }),
+        );
     });
 }

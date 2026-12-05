@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-    compositeOver, contrastRatio, formatRatio, hslToRgb, normalizeHex, relativeLuminance, rgbToHsl, rgbToOklch,
+    compositeOver,
+    contrastRatio,
+    formatRatio,
+    hslToRgb,
+    normalizeHex,
+    relativeLuminance,
+    rgbToHsl,
+    rgbToOklch,
 } from './color-utils';
 
 describe('WCAG contrast', () => {

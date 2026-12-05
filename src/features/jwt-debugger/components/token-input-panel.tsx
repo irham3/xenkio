@@ -11,9 +11,7 @@ import { CaretDown, Lock, ArrowsCounterClockwise } from '@phosphor-icons/react/d
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
-import {
-    TooltipProvider,
-} from '@/components/ui/tooltip';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 import { JsonHighlighter } from '@/components/shared/json-highlighter';
 import { STANDARD_CLAIMS } from '../types';
@@ -59,9 +57,8 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
         try {
             const current = JSON.parse(options.payload);
             const iat = Math.floor(Date.now() / 1000);
-            const lifetime = typeof current.exp === 'number' && typeof current.iat === 'number'
-                ? current.exp - current.iat
-                : null;
+            const lifetime =
+                typeof current.exp === 'number' && typeof current.iat === 'number' ? current.exp - current.iat : null;
             const next = { ...current, iat, ...(lifetime === null ? {} : { exp: iat + lifetime }) };
             updateOption('payload', JSON.stringify(next, null, 2));
         } catch {
@@ -69,7 +66,8 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
         }
     };
 
-    const sharedClass = "w-full h-full p-4 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap border-0 outline-none resize-none bg-transparent";
+    const sharedClass =
+        'w-full h-full p-4 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap border-0 outline-none resize-none bg-transparent';
 
     return (
         <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white space-y-6">
@@ -96,20 +94,29 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                         {/* Highlight Layer (Visual) */}
                         <div
                             ref={highlightRef}
-                            className={cn(sharedClass, "absolute inset-0 z-20 text-transparent overflow-hidden pointer-events-none select-none")}
+                            className={cn(
+                                sharedClass,
+                                'absolute inset-0 z-20 text-transparent overflow-hidden pointer-events-none select-none',
+                            )}
                             aria-hidden="true"
                         >
                             {isDecode && options.token ? (
                                 options.token.split('.').map((part, index, array) => (
                                     <span key={index}>
-                                        <span className={cn(
-                                            "font-medium",
-                                            index === 0 && "text-red-500",
-                                            index === 1 && "text-purple-500",
-                                            index === 2 && "text-blue-500",
-                                            index > 2 && "text-gray-600"
-                                        )}>{part}</span>
-                                        {index < array.length - 1 && <span className="text-gray-400 font-semibold">.</span>}
+                                        <span
+                                            className={cn(
+                                                'font-medium',
+                                                index === 0 && 'text-red-500',
+                                                index === 1 && 'text-purple-500',
+                                                index === 2 && 'text-blue-500',
+                                                index > 2 && 'text-gray-600',
+                                            )}
+                                        >
+                                            {part}
+                                        </span>
+                                        {index < array.length - 1 && (
+                                            <span className="text-gray-400 font-semibold">.</span>
+                                        )}
                                     </span>
                                 ))
                             ) : !isDecode && options.payload ? (
@@ -126,11 +133,11 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                             placeholder={isDecode ? 'Paste a JWT' : 'Payload JSON'}
                             className={cn(
                                 sharedClass,
-                                "absolute inset-0 z-10 caret-gray-900 focus:ring-0",
+                                'absolute inset-0 z-10 caret-gray-900 focus:ring-0',
                                 // Hide text if content exists to show highlight layer
-                                ((isDecode && options.token) || (!isDecode && options.payload))
-                                    ? "text-transparent placeholder:text-gray-400"
-                                    : "text-ink placeholder:text-gray-400"
+                                (isDecode && options.token) || (!isDecode && options.payload)
+                                    ? 'text-transparent placeholder:text-gray-400'
+                                    : 'text-ink placeholder:text-gray-400',
                             )}
                             spellCheck={false}
                         />
@@ -163,10 +170,15 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                     className="field w-full appearance-none text-sm font-medium pr-10 cursor-pointer"
                                 >
                                     {JWT_ALGORITHMS.map((alg) => (
-                                        <option key={alg.id} value={alg.id}>{alg.label}</option>
+                                        <option key={alg.id} value={alg.id}>
+                                            {alg.label}
+                                        </option>
                                     ))}
                                 </select>
-                                <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"  weight="duotone"/>
+                                <CaretDown
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                    weight="duotone"
+                                />
                             </div>
                         </div>
                     </div>
@@ -181,7 +193,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                     <>
                         <div className="relative group">
                             <div className="absolute left-3 top-0 bottom-0 flex items-center justify-center text-gray-400 pointer-events-none">
-                                <Lock className="w-4 h-4"  weight="duotone"/>
+                                <Lock className="w-4 h-4" weight="duotone" />
                             </div>
                             <input
                                 id="jwt-key"
@@ -219,9 +231,11 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                         id="jwt-key"
                         value={options.secret}
                         onChange={(e) => updateOption('secret', e.target.value)}
-                        placeholder={isDecode
-                            ? '-----BEGIN PUBLIC KEY----- or a public JWK'
-                            : '-----BEGIN PRIVATE KEY----- or a private JWK'}
+                        placeholder={
+                            isDecode
+                                ? '-----BEGIN PUBLIC KEY----- or a public JWK'
+                                : '-----BEGIN PRIVATE KEY----- or a private JWK'
+                        }
                         spellCheck={false}
                         className="field w-full h-32 text-xs font-mono resize-y"
                     />
@@ -242,4 +256,3 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
         </div>
     );
 }
-

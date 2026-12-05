@@ -20,12 +20,8 @@ function StatCard({ label, value }: { label: string; value: string }) {
             animate={{ opacity: 1, y: 0 }}
             className="rounded-xl border border-gray-200 bg-white p-4"
         >
-            <p className="text-xs font-medium text-gray-600">
-                {label}
-            </p>
-            <p className="text-2xl font-semibold text-ink tracking-tight">
-                {value}
-            </p>
+            <p className="text-xs font-medium text-gray-600">{label}</p>
+            <p className="text-2xl font-semibold text-ink tracking-tight">{value}</p>
         </motion.div>
     );
 }
@@ -45,16 +41,28 @@ const MODE_OPTIONS: { key: TimeCalculatorMode; label: string; icon: typeof Plus 
 
 export function TimeCalculator() {
     const {
-        mode, setMode,
-        startTimeStr, setStartTimeStr,
-        endTimeStr, setEndTimeStr,
-        timeDifference, differenceError, isDifferenceCalculated,
-        baseTimeStr, setBaseTimeStr,
-        amount, setAmount,
-        unit, setUnit,
-        operation, setOperation,
-        addSubtractResult, addSubtractError, isAddSubtractCalculated,
-        resetAll, setNow,
+        mode,
+        setMode,
+        startTimeStr,
+        setStartTimeStr,
+        endTimeStr,
+        setEndTimeStr,
+        timeDifference,
+        differenceError,
+        isDifferenceCalculated,
+        baseTimeStr,
+        setBaseTimeStr,
+        amount,
+        setAmount,
+        unit,
+        setUnit,
+        operation,
+        setOperation,
+        addSubtractResult,
+        addSubtractError,
+        isAddSubtractCalculated,
+        resetAll,
+        setNow,
     } = useTimeCalculator();
 
     return (
@@ -71,9 +79,7 @@ export function TimeCalculator() {
                                 onClick={() => setMode(key)}
                                 className={cn(
                                     'flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-200',
-                                    mode === key
-                                        ? 'bg-ink text-white'
-                                        : 'text-gray-600 hover:text-gray-700'
+                                    mode === key ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700',
                                 )}
                             >
                                 <Icon size={16} weight="duotone" />
@@ -165,9 +171,13 @@ interface DifferencePanelProps {
 }
 
 function DifferencePanel({
-    startTimeStr, setStartTimeStr,
-    endTimeStr, setEndTimeStr,
-    timeDifference, differenceError, isDifferenceCalculated,
+    startTimeStr,
+    setStartTimeStr,
+    endTimeStr,
+    setEndTimeStr,
+    timeDifference,
+    differenceError,
+    isDifferenceCalculated,
     setNow,
 }: DifferencePanelProps) {
     return (
@@ -178,7 +188,9 @@ function DifferencePanel({
                 <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-end">
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="start-time" className="text-sm font-medium text-gray-700">Start time</Label>
+                            <Label htmlFor="start-time" className="text-sm font-medium text-gray-700">
+                                Start time
+                            </Label>
                             <button
                                 type="button"
                                 onClick={() => setNow('start')}
@@ -203,7 +215,9 @@ function DifferencePanel({
 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="end-time" className="text-sm font-medium text-gray-700">End time</Label>
+                            <Label htmlFor="end-time" className="text-sm font-medium text-gray-700">
+                                End time
+                            </Label>
                             <button
                                 type="button"
                                 onClick={() => setNow('end')}
@@ -247,42 +261,28 @@ function DifferencePanel({
                         {/* Main result */}
                         <div className="panel p-6 md:p-8 text-center">
                             <p className="text-sm text-gray-600 mb-2">Time difference</p>
-                            <p aria-live="polite" className="break-all text-4xl md:text-5xl font-semibold text-ink font-mono tracking-tight">
+                            <p
+                                aria-live="polite"
+                                className="break-all text-4xl md:text-5xl font-semibold text-ink font-mono tracking-tight"
+                            >
                                 {timeDifference.formatted}
                             </p>
                             {timeDifference.overnight && (
                                 <p className="text-sm text-amber-700 mt-2 font-medium">
-                                    End is earlier than start; if it is the next day, the difference is {timeDifference.overnight}
+                                    End is earlier than start; if it is the next day, the difference is{' '}
+                                    {timeDifference.overnight}
                                 </p>
                             )}
                         </div>
 
                         {/* Stat cards */}
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                            <StatCard
-                                label="Hours"
-                                value={formatNumber(timeDifference.hours)}
-                            />
-                            <StatCard
-                                label="Minutes"
-                                value={formatNumber(timeDifference.minutes)}
-                            />
-                            <StatCard
-                                label="Seconds"
-                                value={formatNumber(timeDifference.seconds)}
-                            />
-                            <StatCard
-                                label="Total minutes"
-                                value={formatNumber(timeDifference.totalMinutes)}
-                            />
-                            <StatCard
-                                label="Total hours"
-                                value={String(timeDifference.totalHours)}
-                            />
-                            <StatCard
-                                label="Total seconds"
-                                value={formatNumber(timeDifference.totalSeconds)}
-                            />
+                            <StatCard label="Hours" value={formatNumber(timeDifference.hours)} />
+                            <StatCard label="Minutes" value={formatNumber(timeDifference.minutes)} />
+                            <StatCard label="Seconds" value={formatNumber(timeDifference.seconds)} />
+                            <StatCard label="Total minutes" value={formatNumber(timeDifference.totalMinutes)} />
+                            <StatCard label="Total hours" value={String(timeDifference.totalHours)} />
+                            <StatCard label="Total seconds" value={formatNumber(timeDifference.totalSeconds)} />
                         </div>
                     </motion.div>
                 )}
@@ -322,11 +322,17 @@ const UNIT_OPTIONS: { key: TimeUnit; label: string }[] = [
 ];
 
 function AddSubtractPanel({
-    baseTimeStr, setBaseTimeStr,
-    amount, setAmount,
-    unit, setUnit,
-    operation, setOperation,
-    addSubtractResult, addSubtractError, isAddSubtractCalculated,
+    baseTimeStr,
+    setBaseTimeStr,
+    amount,
+    setAmount,
+    unit,
+    setUnit,
+    operation,
+    setOperation,
+    addSubtractResult,
+    addSubtractError,
+    isAddSubtractCalculated,
     setNow,
 }: AddSubtractPanelProps) {
     return (
@@ -338,7 +344,9 @@ function AddSubtractPanel({
                     {/* Base time */}
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="base-time" className="text-sm font-medium text-gray-700">Base time</Label>
+                            <Label htmlFor="base-time" className="text-sm font-medium text-gray-700">
+                                Base time
+                            </Label>
                             <button
                                 type="button"
                                 onClick={() => setNow('base')}
@@ -367,7 +375,7 @@ function AddSubtractPanel({
                                 'flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors',
                                 operation === 'add'
                                     ? 'border-ink bg-ink text-white'
-                                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300',
                             )}
                         >
                             <Plus size={16} />
@@ -381,7 +389,7 @@ function AddSubtractPanel({
                                 'flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors',
                                 operation === 'subtract'
                                     ? 'border-ink bg-ink text-white'
-                                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300',
                             )}
                         >
                             <Minus size={16} />
@@ -392,7 +400,9 @@ function AddSubtractPanel({
                     {/* Amount and unit */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="amount" className="text-sm font-medium text-gray-700">Amount</Label>
+                            <Label htmlFor="amount" className="text-sm font-medium text-gray-700">
+                                Amount
+                            </Label>
                             <Input
                                 id="amount"
                                 type="number"
@@ -405,7 +415,11 @@ function AddSubtractPanel({
                         </div>
                         <div className="space-y-2">
                             <p className="text-sm font-medium leading-none text-gray-700">Unit</p>
-                            <div role="group" aria-label="Unit" className="flex rounded-lg border border-gray-200 overflow-hidden h-12">
+                            <div
+                                role="group"
+                                aria-label="Unit"
+                                className="flex rounded-lg border border-gray-200 overflow-hidden h-12"
+                            >
                                 {UNIT_OPTIONS.map(({ key, label }) => (
                                     <button
                                         key={key}
@@ -416,7 +430,7 @@ function AddSubtractPanel({
                                             'flex-1 text-sm font-medium transition-colors',
                                             unit === key
                                                 ? 'bg-ink text-white'
-                                                : 'bg-white text-gray-600 hover:bg-gray-50'
+                                                : 'bg-white text-gray-600 hover:bg-gray-50',
                                         )}
                                     >
                                         {label}
@@ -450,7 +464,10 @@ function AddSubtractPanel({
                     >
                         <div className="panel p-6 md:p-8 text-center">
                             <p className="text-sm text-gray-600 mb-2">Result</p>
-                            <p aria-live="polite" className="text-4xl md:text-5xl font-semibold text-ink font-mono tracking-tight">
+                            <p
+                                aria-live="polite"
+                                className="text-4xl md:text-5xl font-semibold text-ink font-mono tracking-tight"
+                            >
                                 {addSubtractResult.formatted}
                             </p>
                             {addSubtractResult.dayOffset !== 0 && (
@@ -461,18 +478,9 @@ function AddSubtractPanel({
                         </div>
 
                         <div className="grid grid-cols-3 gap-3">
-                            <StatCard
-                                label="Hours"
-                                value={String(addSubtractResult.result.hours)}
-                            />
-                            <StatCard
-                                label="Minutes"
-                                value={String(addSubtractResult.result.minutes)}
-                            />
-                            <StatCard
-                                label="Seconds"
-                                value={String(addSubtractResult.result.seconds)}
-                            />
+                            <StatCard label="Hours" value={String(addSubtractResult.result.hours)} />
+                            <StatCard label="Minutes" value={String(addSubtractResult.result.minutes)} />
+                            <StatCard label="Seconds" value={String(addSubtractResult.result.seconds)} />
                         </div>
                     </motion.div>
                 )}

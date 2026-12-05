@@ -20,7 +20,11 @@ export function similarity(a: string, b: string): number {
     for (let j = 1; j <= b.length; j++) {
         const current = [j];
         for (let i = 1; i <= a.length; i++) {
-            current[i] = Math.min(current[i - 1] + 1, previous[i] + 1, previous[i - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            current[i] = Math.min(
+                current[i - 1] + 1,
+                previous[i] + 1,
+                previous[i - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+            );
         }
         previous = current;
     }
@@ -84,11 +88,16 @@ export function compareData(project: Project): VerificationRow[] {
         const missingFrom = sources.filter((_, i) => !matches[i]).map((source) => source.name);
         const isDuplicate = (duplicateCounts.get(normalize(data[duplicateKey])) ?? 0) > 1;
         const ambiguous = matches.some((match) => match !== undefined && match.count > 1);
-        const status = mismatched.length > 0 ? 'mismatch'
-            : missingFrom.length > 0 ? 'missing_in_source'
-                : partial.length > 0 ? 'partial'
-                    : isDuplicate || ambiguous ? 'duplicate'
-                        : 'identical';
+        const status =
+            mismatched.length > 0
+                ? 'mismatch'
+                : missingFrom.length > 0
+                  ? 'missing_in_source'
+                  : partial.length > 0
+                    ? 'partial'
+                    : isDuplicate || ambiguous
+                      ? 'duplicate'
+                      : 'identical';
 
         return {
             id: `target-${targetIndex}`,
@@ -118,7 +127,9 @@ export function compareData(project: Project): VerificationRow[] {
                 status: 'missing_in_target',
                 mismatched: [],
                 partial: [],
-                sourceValues: columnMappings.map((m) => (m.sourceId === source.id ? row[m.sourceColumn] ?? '' : null)),
+                sourceValues: columnMappings.map((m) =>
+                    m.sourceId === source.id ? (row[m.sourceColumn] ?? '') : null,
+                ),
                 missingFrom: [],
                 isDuplicate: false,
                 ambiguous: count > 1,
@@ -160,7 +171,9 @@ export function undoChange(project: Project, logIndex: number): Project {
     if (!entry) return project;
     return {
         ...project,
-        targetRows: project.targetRows.map((row, i) => (i === entry.targetIndex ? { ...row, [entry.column]: entry.oldValue } : row)),
+        targetRows: project.targetRows.map((row, i) =>
+            i === entry.targetIndex ? { ...row, [entry.column]: entry.oldValue } : row,
+        ),
         auditLog: project.auditLog.filter((_, i) => i !== logIndex),
     };
 }
@@ -188,7 +201,9 @@ export function guessMappings(project: Pick<Project, 'targetHeaders' | 'sources'
         const name = lettersAndDigits(targetColumn);
         for (const source of project.sources) {
             if (targetColumn === source.targetKey) continue;
-            const sourceColumn = source.headers.find((header) => header !== source.sourceKey && lettersAndDigits(header) === name);
+            const sourceColumn = source.headers.find(
+                (header) => header !== source.sourceKey && lettersAndDigits(header) === name,
+            );
             if (sourceColumn && name !== '') {
                 const mapping: ColumnMapping = { sourceId: source.id, sourceColumn, targetColumn, matchType: 'exact' };
                 return [mapping];

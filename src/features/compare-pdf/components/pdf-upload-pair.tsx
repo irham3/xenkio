@@ -16,14 +16,7 @@ interface SinglePdfDropzoneProps {
     disabled?: boolean;
 }
 
-function SinglePdfDropzone({
-    label,
-    accentClass,
-    pdfInfo,
-    onFileSelect,
-    onClear,
-    disabled,
-}: SinglePdfDropzoneProps) {
+function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear, disabled }: SinglePdfDropzoneProps) {
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop: (accepted: File[]) => {
             if (accepted.length > 0) onFileSelect(accepted[0]);
@@ -47,23 +40,19 @@ function SinglePdfDropzone({
                 <div
                     className={cn(
                         'relative flex min-h-40 items-center gap-3 rounded-2xl border-2 bg-white p-4',
-                        accentClass
+                        accentClass,
                     )}
                 >
-                    <FileText className="size-8 shrink-0 text-primary" weight="duotone"/>
+                    <FileText className="size-8 shrink-0 text-primary" weight="duotone" />
                     <div className="flex-1 min-w-0">
-                        <p
-                            className="font-semibold text-ink truncate text-sm"
-                            title={pdfInfo.name}
-                        >
+                        <p className="font-semibold text-ink truncate text-sm" title={pdfInfo.name}>
                             {pdfInfo.name}
                         </p>
                         <p className="mt-0.5 font-mono text-xs text-gray-600">
-                            {pdfInfo.numPages} page{pdfInfo.numPages !== 1 ? 's' : ''} ·{' '}
-                            {formatSize(pdfInfo.size)}
+                            {pdfInfo.numPages} page{pdfInfo.numPages !== 1 ? 's' : ''} · {formatSize(pdfInfo.size)}
                         </p>
                     </div>
-                    <CheckCircle className="w-5 h-5 text-success-500 shrink-0"  weight="duotone"/>
+                    <CheckCircle className="w-5 h-5 text-success-500 shrink-0" weight="duotone" />
                     <button
                         type="button"
                         onClick={onClear}
@@ -71,22 +60,20 @@ function SinglePdfDropzone({
                         aria-label={`Remove ${pdfInfo.name}`}
                         className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors"
                     >
-                        <X className="w-3.5 h-3.5"  weight="duotone"/>
+                        <X className="w-3.5 h-3.5" weight="duotone" />
                     </button>
                 </div>
             ) : (
                 <div
                     {...getRootProps()}
                     className={cn(
-                    'dropzone flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 p-6',
-                    isDragActive && 'border-primary bg-primary-50'
-                )}
+                        'dropzone flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 p-6',
+                        isDragActive && 'border-primary bg-primary-50',
+                    )}
                 >
                     <input {...getInputProps()} />
-                    <UploadSimple className="size-8 text-primary" weight="duotone"/>
-                    <p className="text-sm font-semibold text-ink">
-                            {isDragActive ? 'Drop PDF here' : 'Select PDF'}
-                        </p>
+                    <UploadSimple className="size-8 text-primary" weight="duotone" />
+                    <p className="text-sm font-semibold text-ink">{isDragActive ? 'Drop PDF here' : 'Select PDF'}</p>
                 </div>
             )}
         </div>
@@ -147,11 +134,7 @@ export function PdfUploadPair({
                 />
             </div>
 
-            <Button
-                onClick={onCompare}
-                disabled={!canCompare}
-                className="h-12 w-full text-base"
-            >
+            <Button onClick={onCompare} disabled={!canCompare} className="h-12 w-full text-base">
                 {isComparing ? 'Comparing…' : 'Compare PDFs'}
             </Button>
         </div>

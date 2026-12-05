@@ -5,7 +5,11 @@ const HISTORY_LIMIT = 20;
 
 type RowPatch = Partial<Pick<DataRow, 'status' | 'comment' | 'value' | 'cells'>>;
 
-export function updateRows(state: DataCheckerState, matches: (row: DataRow, index: number) => boolean, patch: RowPatch): DataCheckerState {
+export function updateRows(
+    state: DataCheckerState,
+    matches: (row: DataRow, index: number) => boolean,
+    patch: RowPatch,
+): DataCheckerState {
     const previous = state.rows.filter(matches);
     if (previous.length === 0) return state;
     return {
@@ -43,7 +47,12 @@ export function nextIndexAfter(rows: DataRow[], current: number): number {
 export function exportMatrix({ headers, rows }: Pick<DataCheckerState, 'headers' | 'rows'>): string[][] {
     return [
         [...(headers ?? ['Data']), 'Status', 'Comment', 'Time Spent (ms)'],
-        ...rows.map((row) => [...(row.cells ?? [row.value]), row.status, row.comment, String(Math.round(row.timeSpentMs ?? 0))]),
+        ...rows.map((row) => [
+            ...(row.cells ?? [row.value]),
+            row.status,
+            row.comment,
+            String(Math.round(row.timeSpentMs ?? 0)),
+        ]),
     ];
 }
 

@@ -1,6 +1,16 @@
 'use client';
 
-import { CaretLeft, CaretRight, MagnifyingGlassPlus, MagnifyingGlassMinus, Hand, CircleNotch, ArrowCounterClockwise, ArrowsOut, ArrowsIn } from '@phosphor-icons/react/dist/ssr';
+import {
+    CaretLeft,
+    CaretRight,
+    MagnifyingGlassPlus,
+    MagnifyingGlassMinus,
+    Hand,
+    CircleNotch,
+    ArrowCounterClockwise,
+    ArrowsOut,
+    ArrowsIn,
+} from '@phosphor-icons/react/dist/ssr';
 
 interface PdfControlsProps {
     currentPage: number;
@@ -52,7 +62,7 @@ export function PdfControls({
                     className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Previous page"
                 >
-                    <CaretLeft className="w-5 h-5"  weight="duotone"/>
+                    <CaretLeft className="w-5 h-5" weight="duotone" />
                 </button>
 
                 <div className="flex items-center gap-1.5 text-sm">
@@ -79,7 +89,7 @@ export function PdfControls({
                     className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Next page"
                 >
-                    <CaretRight className="w-5 h-5"  weight="duotone"/>
+                    <CaretRight className="w-5 h-5" weight="duotone" />
                 </button>
             </div>
 
@@ -91,18 +101,16 @@ export function PdfControls({
                     className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Zoom out"
                 >
-                    <MagnifyingGlassMinus className="w-4 h-4"  weight="duotone"/>
+                    <MagnifyingGlassMinus className="w-4 h-4" weight="duotone" />
                 </button>
-                <span className="w-12 text-center font-mono text-sm text-gray-700">
-                    {Math.round(zoom * 100)}%
-                </span>
+                <span className="w-12 text-center font-mono text-sm text-gray-700">{Math.round(zoom * 100)}%</span>
                 <button
                     onClick={() => onZoomChange(zoom + 0.2)}
                     disabled={zoom >= 3}
                     className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Zoom in"
                 >
-                    <MagnifyingGlassPlus className="w-4 h-4"  weight="duotone"/>
+                    <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
                 </button>
             </div>
 
@@ -113,24 +121,27 @@ export function PdfControls({
                     aria-pressed={isGestureActive}
                     className={`
                         flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors
-                        ${isGestureActive
-                            ? 'bg-ink text-white hover:bg-primary-900'
-                            : 'bg-washi-deep text-gray-700 hover:text-ink'
+                        ${
+                            isGestureActive
+                                ? 'bg-ink text-white hover:bg-primary-900'
+                                : 'bg-washi-deep text-gray-700 hover:text-ink'
                         }
                     `}
-                    aria-label={isGestureLoading ? 'Cancel loading gesture control' : isGestureActive ? 'Disable gesture control' : 'Enable gesture control'}
+                    aria-label={
+                        isGestureLoading
+                            ? 'Cancel loading gesture control'
+                            : isGestureActive
+                              ? 'Disable gesture control'
+                              : 'Enable gesture control'
+                    }
                 >
                     {isGestureLoading ? (
-                        <CircleNotch className="w-4 h-4 animate-spin"  weight="duotone"/>
+                        <CircleNotch className="w-4 h-4 animate-spin" weight="duotone" />
                     ) : (
                         <Hand className="w-4 h-4" />
                     )}
                     <span className="hidden sm:inline">
-                        {isGestureLoading
-                            ? 'Cancel loading'
-                            : isGestureActive
-                                ? 'Gesture on'
-                                : 'Gesture'}
+                        {isGestureLoading ? 'Cancel loading' : isGestureActive ? 'Gesture on' : 'Gesture'}
                     </span>
                 </button>
 
@@ -140,9 +151,9 @@ export function PdfControls({
                     aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
                 >
                     {isFullscreen ? (
-                        <ArrowsIn className="w-4 h-4"  weight="duotone"/>
+                        <ArrowsIn className="w-4 h-4" weight="duotone" />
                     ) : (
-                        <ArrowsOut className="w-4 h-4"  weight="duotone"/>
+                        <ArrowsOut className="w-4 h-4" weight="duotone" />
                     )}
                 </button>
 
@@ -152,7 +163,7 @@ export function PdfControls({
                     aria-label="Close this PDF"
                     title="Close this PDF"
                 >
-                    <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
+                    <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
                 </button>
             </div>
         </div>

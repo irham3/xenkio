@@ -24,7 +24,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-6 border-b border-gray-100 gap-4">
                 <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-500"  weight="duotone"/>
+                    <Sliders className="h-5 w-5 text-primary-500" weight="duotone" />
                     Generator settings
                 </h3>
                 <div className="flex items-center gap-3">
@@ -39,7 +39,10 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                         onClick={onGenerate}
                         className="rounded-full px-8 h-11 bg-ink text-white hover:bg-primary-900 transition-colors group font-semibold flex-1 sm:flex-none cursor-pointer"
                     >
-                        <ArrowsClockwise className={cn("mr-2 h-4 w-4", "group-active:rotate-180 transition-transform duration-500")}  weight="duotone"/>
+                        <ArrowsClockwise
+                            className={cn('mr-2 h-4 w-4', 'group-active:rotate-180 transition-transform duration-500')}
+                            weight="duotone"
+                        />
                         Generate
                     </Button>
                 </div>
@@ -49,7 +52,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                 <div className="space-y-6">
                     <div className="space-y-3">
                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 tracking-tight">
-                            <Cpu className="h-4 w-4 text-primary-400"  weight="duotone"/>
+                            <Cpu className="h-4 w-4 text-primary-400" weight="duotone" />
                             UUID version
                         </label>
                         <div className="grid grid-cols-3 gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-100">
@@ -58,10 +61,10 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                                     key={v}
                                     onClick={() => updateConfig({ version: v })}
                                     className={cn(
-                                        "py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer",
+                                        'py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer',
                                         config.version === v
-                                            ? "bg-ink text-white"
-                                            : "text-gray-600 hover:text-ink hover:bg-gray-100/50"
+                                            ? 'bg-ink text-white'
+                                            : 'text-gray-600 hover:text-ink hover:bg-gray-100/50',
                                     )}
                                 >
                                     {v.toUpperCase()}
@@ -73,7 +76,9 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     <div className="space-y-4">
                         <div className="flex justify-between items-center px-1">
                             <label className="text-sm font-semibold text-gray-700 tracking-tight">Quantity</label>
-                            <span className="text-xs font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">{isNameBased(config.version) ? 1 : config.count}</span>
+                            <span className="text-xs font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">
+                                {isNameBased(config.version) ? 1 : config.count}
+                            </span>
                         </div>
                         <input
                             type="range"
@@ -87,7 +92,9 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                             className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600 disabled:opacity-40 disabled:cursor-not-allowed"
                         />
                         {isNameBased(config.version) && (
-                            <p className="text-xs text-gray-600">The same name and namespace always give the same UUID</p>
+                            <p className="text-xs text-gray-600">
+                                The same name and namespace always give the same UUID
+                            </p>
                         )}
                     </div>
                 </div>
@@ -103,47 +110,55 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                             <button
                                 onClick={() => updateConfig({ uppercase: !config.uppercase })}
                                 className={cn(
-                                    "flex items-center justify-between w-full p-4 rounded-xl border-2 transition-colors text-left group cursor-pointer",
+                                    'flex items-center justify-between w-full p-4 rounded-xl border-2 transition-colors text-left group cursor-pointer',
                                     config.uppercase
-                                        ? "border-primary-500 bg-primary-50/30 text-primary-900"
-                                        : "border-gray-50 bg-gray-50/50 text-gray-600 hover:border-gray-200"
+                                        ? 'border-primary-500 bg-primary-50/30 text-primary-900'
+                                        : 'border-gray-50 bg-gray-50/50 text-gray-600 hover:border-gray-200',
                                 )}
                             >
                                 <div className="flex flex-col">
                                     <span className="text-sm font-semibold">Uppercase</span>
                                     <span className="text-xs font-semibold text-gray-600">ABC-123</span>
                                 </div>
-                                <div className={cn(
-                                    "w-10 h-6 flex items-center rounded-full p-1 transition-colors",
-                                    config.uppercase ? "bg-primary-500" : "bg-gray-200"
-                                )}>
-                                    <div className={cn(
-                                        "bg-white w-4 h-4 rounded-full shadow-sm transform transition-transform",
-                                        config.uppercase ? "translate-x-4" : "translate-x-0"
-                                    )} />
+                                <div
+                                    className={cn(
+                                        'w-10 h-6 flex items-center rounded-full p-1 transition-colors',
+                                        config.uppercase ? 'bg-primary-500' : 'bg-gray-200',
+                                    )}
+                                >
+                                    <div
+                                        className={cn(
+                                            'bg-white w-4 h-4 rounded-full shadow-sm transform transition-transform',
+                                            config.uppercase ? 'translate-x-4' : 'translate-x-0',
+                                        )}
+                                    />
                                 </div>
                             </button>
 
                             <button
                                 onClick={() => updateConfig({ hyphens: !config.hyphens })}
                                 className={cn(
-                                    "flex items-center justify-between w-full p-4 rounded-xl border-2 transition-colors text-left group cursor-pointer",
+                                    'flex items-center justify-between w-full p-4 rounded-xl border-2 transition-colors text-left group cursor-pointer',
                                     config.hyphens
-                                        ? "border-primary-500 bg-primary-50/30 text-primary-900"
-                                        : "border-gray-50 bg-gray-50/50 text-gray-600 hover:border-gray-200"
+                                        ? 'border-primary-500 bg-primary-50/30 text-primary-900'
+                                        : 'border-gray-50 bg-gray-50/50 text-gray-600 hover:border-gray-200',
                                 )}
                             >
                                 <div className="flex flex-col">
                                     <span className="text-sm font-semibold">Hyphens</span>
                                 </div>
-                                <div className={cn(
-                                    "w-10 h-6 flex items-center rounded-full p-1 transition-colors",
-                                    config.hyphens ? "bg-primary-500" : "bg-gray-200"
-                                )}>
-                                    <div className={cn(
-                                        "bg-white w-4 h-4 rounded-full shadow-sm transform transition-transform",
-                                        config.hyphens ? "translate-x-4" : "translate-x-0"
-                                    )} />
+                                <div
+                                    className={cn(
+                                        'w-10 h-6 flex items-center rounded-full p-1 transition-colors',
+                                        config.hyphens ? 'bg-primary-500' : 'bg-gray-200',
+                                    )}
+                                >
+                                    <div
+                                        className={cn(
+                                            'bg-white w-4 h-4 rounded-full shadow-sm transform transition-transform',
+                                            config.hyphens ? 'translate-x-4' : 'translate-x-0',
+                                        )}
+                                    />
                                 </div>
                             </button>
                         </div>
@@ -158,7 +173,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     className="mt-10 border-t border-gray-200 pt-6 space-y-5"
                 >
                     <div className="flex items-center gap-2 text-ink font-semibold text-sm">
-                        <Info className="h-4 w-4 text-primary-500"  weight="duotone"/>
+                        <Info className="h-4 w-4 text-primary-500" weight="duotone" />
                         Namespace source for {config.version.toUpperCase()}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

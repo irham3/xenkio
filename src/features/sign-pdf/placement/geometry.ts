@@ -25,8 +25,7 @@ export interface Size {
     height: number;
 }
 
-const clamp = (value: number, a: number, b: number) =>
-    Math.min(Math.max(value, Math.min(a, b)), Math.max(a, b));
+const clamp = (value: number, a: number, b: number) => Math.min(Math.max(value, Math.min(a, b)), Math.max(a, b));
 
 function rotateVector(x: number, y: number, degrees: number) {
     const radians = (degrees * Math.PI) / 180;

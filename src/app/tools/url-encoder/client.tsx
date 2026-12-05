@@ -1,80 +1,79 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { WarningCircle, FileCode, FileText } from '@phosphor-icons/react/dist/ssr';
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { CopyButton, ClearButton, EmptyState } from '@/components/shared';
 
 const URL_MODES = [
     { id: 'encode', name: 'Encoder' },
-    { id: 'decode', name: 'Decoder' }
+    { id: 'decode', name: 'Decoder' },
 ] as const;
 
 export default function UrlEncoderClient() {
-    const [input, setInput] = useState("");
-    const [output, setOutput] = useState("");
-    const [mode, setMode] = useState<"encode" | "decode">("encode");
+    const [input, setInput] = useState('');
+    const [output, setOutput] = useState('');
+    const [mode, setMode] = useState<'encode' | 'decode'>('encode');
     const [error, setError] = useState<string | null>(null);
     const [isFullUrl, setIsFullUrl] = useState(false);
     const [plusAsSpace, setPlusAsSpace] = useState(false);
 
     const processConversion = () => {
         if (!input) {
-            setOutput("");
+            setOutput('');
             setError(null);
             return;
         }
 
         try {
             setError(null);
-            if (mode === "encode") {
+            if (mode === 'encode') {
                 setOutput(isFullUrl ? encodeURI(input) : encodeURIComponent(input));
             } else {
-                const source = plusAsSpace ? input.replace(/\+/g, " ") : input;
+                const source = plusAsSpace ? input.replace(/\+/g, ' ') : input;
                 setOutput(isFullUrl ? decodeURI(source) : decodeURIComponent(source));
             }
         } catch {
-            setError(mode === "encode"
-                ? "The text contains a broken character (an unpaired surrogate)."
-                : "Invalid escape sequence: every % must be followed by two hex digits forming valid UTF-8.");
-            setOutput("");
+            setError(
+                mode === 'encode'
+                    ? 'The text contains a broken character (an unpaired surrogate).'
+                    : 'Invalid escape sequence: every % must be followed by two hex digits forming valid UTF-8.',
+            );
+            setOutput('');
         }
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const value = e.target.value;
         setInput(value);
-        setOutput("");
+        setOutput('');
         setError(null);
     };
 
     const handleClear = () => {
-        setInput("");
-        setOutput("");
+        setInput('');
+        setOutput('');
         setError(null);
     };
 
-    const setModeAndProcess = (newMode: "encode" | "decode") => {
+    const setModeAndProcess = (newMode: 'encode' | 'decode') => {
         setMode(newMode);
-        setOutput("");
+        setOutput('');
         setError(null);
     };
 
     const toggleOption = (update: (checked: boolean) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
         update(e.target.checked);
-        setOutput("");
+        setOutput('');
         setError(null);
     };
 
     return (
         <div className="w-full">
-            <div
-                className="mb-6 flex w-full items-center gap-1 rounded-full bg-washi-deep p-1"
-                role="tablist"
-            >
+            <div className="mb-6 flex w-full items-center gap-1 rounded-full bg-washi-deep p-1" role="tablist">
                 {URL_MODES.map((m) => (
                     <button
                         key={m.id}
@@ -82,13 +81,15 @@ export default function UrlEncoderClient() {
                         aria-selected={mode === m.id}
                         onClick={() => setModeAndProcess(m.id)}
                         className={cn(
-                            "flex-1 flex items-center justify-center gap-2 min-h-11 px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 cursor-pointer",
-                            mode === m.id
-                                ? "bg-ink text-white"
-                                : "text-gray-700 hover:text-ink"
+                            'flex-1 flex items-center justify-center gap-2 min-h-11 px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 cursor-pointer',
+                            mode === m.id ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
                         )}
                     >
-                        {m.id === 'encode' ? <FileCode className="w-4 h-4"  weight="duotone"/> : <FileText className="w-4 h-4"  weight="duotone"/>}
+                        {m.id === 'encode' ? (
+                            <FileCode className="w-4 h-4" weight="duotone" />
+                        ) : (
+                            <FileText className="w-4 h-4" weight="duotone" />
+                        )}
                         {m.name}
                     </button>
                 ))}
@@ -111,32 +112,39 @@ export default function UrlEncoderClient() {
                                 id="input-text"
                                 value={input}
                                 onChange={handleInputChange}
-                                placeholder={mode === 'encode'
-                                    ? "Type or paste text to encode..."
-                                    : "Paste URL encoded text to decode..."
+                                placeholder={
+                                    mode === 'encode'
+                                        ? 'Type or paste text to encode...'
+                                        : 'Paste URL encoded text to decode...'
                                 }
                                 className="field w-full min-h-75 text-[14px] leading-relaxed resize-none font-mono"
                             />
 
                             <div className="flex flex-col gap-2 text-sm text-gray-600">
                                 <label className="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" checked={isFullUrl} onChange={toggleOption(setIsFullUrl)} className="w-4 h-4 rounded border-gray-300" />
+                                    <input
+                                        type="checkbox"
+                                        checked={isFullUrl}
+                                        onChange={toggleOption(setIsFullUrl)}
+                                        className="w-4 h-4 rounded border-gray-300"
+                                    />
                                     Treat as a full URL (keep : / ? &amp; = #)
                                 </label>
                                 {mode === 'decode' && (
                                     <label className="flex items-center gap-2 cursor-pointer">
-                                        <input type="checkbox" checked={plusAsSpace} onChange={toggleOption(setPlusAsSpace)} className="w-4 h-4 rounded border-gray-300" />
+                                        <input
+                                            type="checkbox"
+                                            checked={plusAsSpace}
+                                            onChange={toggleOption(setPlusAsSpace)}
+                                            className="w-4 h-4 rounded border-gray-300"
+                                        />
                                         Read + as a space (form and query strings)
                                     </label>
                                 )}
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <Button
-                                    onClick={processConversion}
-                                    disabled={!input}
-                                    className="flex-1"
-                                >
+                                <Button onClick={processConversion} disabled={!input} className="flex-1">
                                     {mode === 'encode' ? 'Encode' : 'Decode'}
                                 </Button>
                                 <ClearButton onClick={handleClear} disabled={!input} className="flex-1" />
@@ -166,17 +174,17 @@ export default function UrlEncoderClient() {
                                         exit={{ opacity: 0, y: -5 }}
                                         transition={{ duration: 0.2 }}
                                         className={cn(
-                                            "w-full h-full min-h-75 max-h-150 overflow-auto whitespace-pre-wrap p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300",
+                                            'w-full h-full min-h-75 max-h-150 overflow-auto whitespace-pre-wrap p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300',
                                             error
-                                                ? "bg-error-50 border-error-500/40 text-error-600"
+                                                ? 'bg-error-50 border-error-500/40 text-error-600'
                                                 : output
-                                                    ? "bg-white border-gray-200 text-gray-700 font-mono"
-                                                    : "bg-white/50 border-dashed border-gray-200 text-gray-600 is-empty"
+                                                  ? 'bg-white border-gray-200 text-gray-700 font-mono'
+                                                  : 'bg-white/50 border-dashed border-gray-200 text-gray-600 is-empty',
                                         )}
                                     >
                                         {error ? (
                                             <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
-                                                <WarningCircle className="w-10 h-10 text-error-500"  weight="duotone"/>
+                                                <WarningCircle className="w-10 h-10 text-error-500" weight="duotone" />
                                                 <p className="font-semibold text-sm">Decoding error</p>
                                                 <p className="text-xs text-center max-w-62.5">{error}</p>
                                             </div>

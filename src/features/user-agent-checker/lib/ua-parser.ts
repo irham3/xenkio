@@ -53,7 +53,13 @@ function parseBrowser(ua: string): BrowserInfo {
 }
 
 const WINDOWS_VERSIONS: Record<string, string> = {
-    '10.0': '10 / 11', '6.3': '8.1', '6.2': '8', '6.1': '7', '6.0': 'Vista', '5.1': 'XP', '5.0': '2000',
+    '10.0': '10 / 11',
+    '6.3': '8.1',
+    '6.2': '8',
+    '6.1': '7',
+    '6.0': 'Vista',
+    '5.1': 'XP',
+    '5.0': '2000',
 };
 
 // iPadOS Safari and iPad browsers in desktop mode introduce themselves as a Mac.
@@ -143,7 +149,8 @@ function parseNotes(ua: string, desktopIpad: boolean): string[] {
     else if (/Mac OS X 10[_.]15/.test(ua)) {
         notes.push('Browsers on macOS report 10.15 and Intel on newer systems and Apple silicon too.');
     }
-    if (/Android 10; K\)/.test(ua)) notes.push('The Android version and device model are placeholders sent by this browser.');
+    if (/Android 10; K\)/.test(ua))
+        notes.push('The Android version and device model are placeholders sent by this browser.');
     if (/Windows NT 10\.0/.test(ua)) notes.push('Windows 10 and 11 send the same version number.');
     return notes;
 }

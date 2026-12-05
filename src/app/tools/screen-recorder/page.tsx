@@ -4,7 +4,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Screen Recorder | Free Online, No Upload Required',
-    description: 'Record your screen, window, or browser tab directly in your browser. Include microphone and system audio. No installation, no upload, 100% private.',
+    description:
+        'Record your screen, window, or browser tab directly in your browser. Include microphone and system audio. No installation, no upload, 100% private.',
     keywords: [
         'screen recorder',
         'screen recorder online',
@@ -43,9 +44,15 @@ export default function ScreenRecorderPage() {
                     <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
                         <h2 className="text-xl font-semibold tracking-tight text-ink">Browser limits</h2>
                         <p>Mobile browsers and some older browsers cannot record the screen.</p>
-                        <p>System audio depends on your browser and the source you share, and recording continues without it.</p>
+                        <p>
+                            System audio depends on your browser and the source you share, and recording continues
+                            without it.
+                        </p>
                         <p>If the browser cannot record the format you pick, it saves the other one.</p>
-                        <p>Download the file before you close the page, because the recording is not saved anywhere else.</p>
+                        <p>
+                            Download the file before you close the page, because the recording is not saved anywhere
+                            else.
+                        </p>
                     </div>
                 </div>
             </section>

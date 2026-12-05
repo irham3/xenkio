@@ -25,7 +25,13 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
             <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
                     {isDecode ? 'Decoded result' : 'Generated token'}
-                    {isDecode && <VerificationBadge isVerified={result.isVerified} hasToken={hasToken} verificationError={result.verificationError} />}
+                    {isDecode && (
+                        <VerificationBadge
+                            isVerified={result.isVerified}
+                            hasToken={hasToken}
+                            verificationError={result.verificationError}
+                        />
+                    )}
                 </h3>
             </div>
 
@@ -36,10 +42,10 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                             <p
                                 role="status"
                                 className={cn(
-                                    "text-xs font-semibold rounded-lg border px-3 py-2",
+                                    'text-xs font-semibold rounded-lg border px-3 py-2',
                                     result.timing.isActive
-                                        ? "border-success-500/30 bg-success-50 text-success-700"
-                                        : "border-red-200 bg-error-50 text-error-600"
+                                        ? 'border-success-500/30 bg-success-50 text-success-700'
+                                        : 'border-red-200 bg-error-50 text-error-600',
                                 )}
                             >
                                 {result.timing.message}
@@ -94,30 +100,35 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                         <div className="flex items-center justify-between">
                             <LabelSm text="Signed JWT" color="text-primary-600" />
                             {result.encodedToken && (
-                                <CopyButton
-                                    value={result.encodedToken}
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-6"
-                                />
+                                <CopyButton value={result.encodedToken} size="sm" variant="ghost" className="h-6" />
                             )}
                         </div>
-                        <div className={cn(
-                            "w-full flex-1 p-5 rounded-xl border font-mono text-sm leading-relaxed break-all transition-colors duration-300 overflow-auto",
-                            result.error ? "border-red-200 bg-error-50 text-error-600" : "bg-gray-50 border-gray-200 text-gray-700"
-                        )}>
+                        <div
+                            className={cn(
+                                'w-full flex-1 p-5 rounded-xl border font-mono text-sm leading-relaxed break-all transition-colors duration-300 overflow-auto',
+                                result.error
+                                    ? 'border-red-200 bg-error-50 text-error-600'
+                                    : 'bg-gray-50 border-gray-200 text-gray-700',
+                            )}
+                        >
                             {result.error ? (
                                 <div className="h-full flex flex-col items-center justify-center gap-2">
-                                    <WarningCircle className="w-8 h-8 opacity-20"  weight="duotone"/>
+                                    <WarningCircle className="w-8 h-8 opacity-20" weight="duotone" />
                                     <p className="text-xs font-semibold">{result.error}</p>
                                 </div>
                             ) : result.encodedToken ? (
                                 <div className="space-y-1 break-all">
-                                    <span className="text-red-500 font-medium">{result.encodedToken.split('.')[0]}</span>
+                                    <span className="text-red-500 font-medium">
+                                        {result.encodedToken.split('.')[0]}
+                                    </span>
                                     <span className="text-gray-400 font-semibold mx-px">.</span>
-                                    <span className="text-purple-500 font-medium">{result.encodedToken.split('.')[1]}</span>
+                                    <span className="text-purple-500 font-medium">
+                                        {result.encodedToken.split('.')[1]}
+                                    </span>
                                     <span className="text-gray-400 font-semibold mx-px">.</span>
-                                    <span className="text-blue-500 font-medium">{result.encodedToken.split('.')[2] || ''}</span>
+                                    <span className="text-blue-500 font-medium">
+                                        {result.encodedToken.split('.')[2] || ''}
+                                    </span>
                                 </div>
                             ) : (
                                 <EmptyState className="h-full font-sans">The signed token appears here</EmptyState>
@@ -130,21 +141,29 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
     );
 }
 
-function LabelSm({ text, color }: { text: string, color: string }) {
-    return (
-        <span className={cn("text-xs font-semibold", color)}>
-            {text}
-        </span>
-    );
+function LabelSm({ text, color }: { text: string; color: string }) {
+    return <span className={cn('text-xs font-semibold', color)}>{text}</span>;
 }
 
-function CodeBlock({ content, colorClass, placeholder, className }: { content: Record<string, unknown> | null, colorClass: string, placeholder: string, className?: string }) {
+function CodeBlock({
+    content,
+    colorClass,
+    placeholder,
+    className,
+}: {
+    content: Record<string, unknown> | null;
+    colorClass: string;
+    placeholder: string;
+    className?: string;
+}) {
     return (
-        <div className={cn(
-            "w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-sm whitespace-pre-wrap",
-            content ? colorClass : "bg-gray-50 border-gray-200 flex items-center justify-center",
-            className
-        )}>
+        <div
+            className={cn(
+                'w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-sm whitespace-pre-wrap',
+                content ? colorClass : 'bg-gray-50 border-gray-200 flex items-center justify-center',
+                className,
+            )}
+        >
             {content ? (
                 <TooltipProvider delayDuration={0}>
                     <JsonHighlighter json={JSON.stringify(content, null, 2)} keyTooltips={STANDARD_CLAIMS} />

@@ -1,5 +1,3 @@
-
-
 import { Metadata } from 'next';
 import { FaviconGenerator } from '@/features/favicon-generator/components/favicon-generator';
 import { ToolGuide } from '@/components/tools/tool-guide';
@@ -7,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Favicon Generator',
-    description: 'Free online favicon generator. Turn a PNG, JPG, WebP or SVG logo into favicon.ico, Apple touch and Android Chrome icons. Set radius, padding and background.',
+    description:
+        'Free online favicon generator. Turn a PNG, JPG, WebP or SVG logo into favicon.ico, Apple touch and Android Chrome icons. Set radius, padding and background.',
 };
 
 export default function FaviconGeneratorPage() {
@@ -17,12 +16,12 @@ export default function FaviconGeneratorPage() {
             name="Favicon Generator"
             category="UtilitiesApplication"
             features={[
-                "Convert PNG, JPG, WebP or SVG to ICO",
-                "Generate Apple Touch Icons",
-                "Generate Android Chrome Icons",
-                "Custom border radius and padding",
-                "Download full set as ZIP",
-                "Secure client-side generation"
+                'Convert PNG, JPG, WebP or SVG to ICO',
+                'Generate Apple Touch Icons',
+                'Generate Android Chrome Icons',
+                'Custom border radius and padding',
+                'Download full set as ZIP',
+                'Secure client-side generation',
             ]}
             tool={<FaviconGenerator />}
         >

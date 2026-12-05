@@ -4,7 +4,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Sound Recorder | Free Online, No Upload Required',
-    description: 'Record audio from your microphone directly in your browser. Pause, resume, and download as WebM or MP4. No installation, no upload, 100% private.',
+    description:
+        'Record audio from your microphone directly in your browser. Pause, resume, and download as WebM or MP4. No installation, no upload, 100% private.',
     keywords: [
         'sound recorder',
         'voice recorder online',
@@ -44,7 +45,10 @@ export default function SoundRecorderPage() {
                         <p>Your browser asks for microphone permission when you start.</p>
                         <p>If the browser cannot record the format you pick, it saves the other one.</p>
                         <p>MP4 audio downloads as an .m4a file.</p>
-                        <p>Download the file before you close the page, because the recording is not saved anywhere else.</p>
+                        <p>
+                            Download the file before you close the page, because the recording is not saved anywhere
+                            else.
+                        </p>
                     </div>
                 </div>
             </section>

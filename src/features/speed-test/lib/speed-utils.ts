@@ -64,9 +64,10 @@ async function measurePing(signal: AbortSignal): Promise<number> {
     await res.arrayBuffer();
 
     const entry = performance.getEntriesByName(url).at(-1);
-    const roundTrip = entry instanceof PerformanceResourceTiming && entry.requestStart > 0
-        ? entry.responseStart - entry.requestStart
-        : elapsed;
+    const roundTrip =
+        entry instanceof PerformanceResourceTiming && entry.requestStart > 0
+            ? entry.responseStart - entry.requestStart
+            : elapsed;
     const serverTime = Number(/cfSpeedWorker;dur=([\d.]+)/.exec(res.headers.get('server-timing') ?? '')?.[1] ?? 0);
     return serverTime < roundTrip ? roundTrip - serverTime : roundTrip;
 }
@@ -132,9 +133,11 @@ async function measureThroughput(
     const timer = setTimeout(() => phase.abort(), PHASE_DURATION_MS);
 
     try {
-        await Promise.all(Array.from({ length: streams }, async () => {
-            while (!stop.aborted) await transfer(stop, onBytes);
-        }));
+        await Promise.all(
+            Array.from({ length: streams }, async () => {
+                while (!stop.aborted) await transfer(stop, onBytes);
+            }),
+        );
     } catch (error) {
         // Reaching a limit aborts the requests in flight; anything else is a real failure.
         if (!phase.signal.aborted) {

@@ -75,10 +75,17 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
     ] as const;
 
     return (
-        <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <Dialog
+            open
+            onOpenChange={(open) => {
+                if (!open) onClose();
+            }}
+        >
             <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-2xl">
                 <DialogTitle className="text-base font-semibold text-ink">Add account</DialogTitle>
-                <DialogDescription className="sr-only">Enter a secret key or scan a setup QR code image.</DialogDescription>
+                <DialogDescription className="sr-only">
+                    Enter a secret key or scan a setup QR code image.
+                </DialogDescription>
 
                 <div className="flex items-center gap-1 p-1.5 bg-washi-deep rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
                     {tabs.map(({ id, label, Icon }) => (
@@ -89,9 +96,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                             onClick={() => setTab(id)}
                             className={cn(
                                 'flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
-                                tab === id
-                                    ? 'bg-ink text-white'
-                                    : 'text-gray-600 hover:text-gray-700 hover:bg-white'
+                                tab === id ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700 hover:bg-white',
                             )}
                         >
                             <Icon className="w-3.5 h-3.5" aria-hidden />
@@ -104,7 +109,10 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                     <div className="space-y-3">
                         <button
                             type="button"
-                            onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
+                            onDragOver={(event) => {
+                                event.preventDefault();
+                                setIsDragging(true);
+                            }}
                             onDragLeave={() => setIsDragging(false)}
                             onDrop={(event) => {
                                 event.preventDefault();
@@ -118,7 +126,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                                 'w-full border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors',
                                 isDragging
                                     ? 'border-primary-400 bg-primary-50'
-                                    : 'border-gray-200 hover:border-primary-300 hover:bg-gray-50'
+                                    : 'border-gray-200 hover:border-primary-300 hover:bg-gray-50',
                             )}
                         >
                             <UploadSimple className="w-8 h-8 text-gray-400 mx-auto mb-3" aria-hidden />
@@ -139,14 +147,21 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                             }}
                         />
                         {qrError && (
-                            <p role="alert" className="text-sm text-error-600 bg-error-50 rounded-lg px-3 py-2">{qrError}</p>
+                            <p role="alert" className="text-sm text-error-600 bg-error-50 rounded-lg px-3 py-2">
+                                {qrError}
+                            </p>
                         )}
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label className={LABEL_CLASS}>
-                                <span>Account name <span className="text-error-500" aria-hidden>*</span></span>
+                                <span>
+                                    Account name{' '}
+                                    <span className="text-error-500" aria-hidden>
+                                        *
+                                    </span>
+                                </span>
                                 <input
                                     type="text"
                                     value={form.name}
@@ -169,7 +184,12 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                         </div>
 
                         <label className={LABEL_CLASS}>
-                            <span>Secret key <span className="text-error-500" aria-hidden>*</span></span>
+                            <span>
+                                Secret key{' '}
+                                <span className="text-error-500" aria-hidden>
+                                    *
+                                </span>
+                            </span>
                             <input
                                 type="text"
                                 value={form.secret}
@@ -183,7 +203,11 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                                 required
                             />
                         </label>
-                        {secretError && <p role="alert" className="text-xs text-error-600">{secretError}</p>}
+                        {secretError && (
+                            <p role="alert" className="text-xs text-error-600">
+                                {secretError}
+                            </p>
+                        )}
 
                         <div className="grid grid-cols-3 gap-3">
                             <label className={LABEL_CLASS}>
@@ -196,7 +220,9 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                                     }}
                                     className={cn(INPUT_CLASS, 'cursor-pointer')}
                                 >
-                                    {TOTP_ALGORITHMS.map((algorithm) => <option key={algorithm}>{algorithm}</option>)}
+                                    {TOTP_ALGORITHMS.map((algorithm) => (
+                                        <option key={algorithm}>{algorithm}</option>
+                                    ))}
                                 </select>
                             </label>
                             <label className={LABEL_CLASS}>
@@ -209,7 +235,9 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                                     }}
                                     className={cn(INPUT_CLASS, 'cursor-pointer')}
                                 >
-                                    {TOTP_DIGITS.map((digits) => <option key={digits}>{digits}</option>)}
+                                    {TOTP_DIGITS.map((digits) => (
+                                        <option key={digits}>{digits}</option>
+                                    ))}
                                 </select>
                             </label>
                             <label className={LABEL_CLASS}>

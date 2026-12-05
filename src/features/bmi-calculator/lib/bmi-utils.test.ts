@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-    calculateBmi, cmToFeetInches, getBmiCategory, getMeasurementError, getWeightGoal, inchesToCm, lbsToKg,
+    calculateBmi,
+    cmToFeetInches,
+    getBmiCategory,
+    getMeasurementError,
+    getWeightGoal,
+    inchesToCm,
+    lbsToKg,
 } from './bmi-utils';
 
 describe('bmi utils', () => {

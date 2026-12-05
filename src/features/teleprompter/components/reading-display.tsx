@@ -16,14 +16,7 @@ interface ReadingDisplayProps {
     onFontSizeChange: (delta: number) => void;
 }
 
-export function ReadingDisplay({
-    config,
-    state,
-    onNext,
-    onPrev,
-    onBack,
-    onFontSizeChange,
-}: ReadingDisplayProps) {
+export function ReadingDisplay({ config, state, onNext, onPrev, onBack, onFontSizeChange }: ReadingDisplayProps) {
     const containerRef = useRef<HTMLDivElement>(null);
 
     const { segments, currentSegmentIndex } = state;
@@ -58,7 +51,7 @@ export function ReadingDisplay({
         if (touchStartX.current === null || touchStartY.current === null) return;
         const deltaX = touchStartX.current - e.changedTouches[0].clientX;
         const deltaY = touchStartY.current - e.changedTouches[0].clientY;
-        
+
         // Ensure swipe is mostly horizontal to avoid triggering during vertical scroll
         if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
             if (deltaX > 0 && !isLast) onNext();
@@ -100,16 +93,13 @@ export function ReadingDisplay({
                     className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80"
                     style={{ color: config.textColor, border: `1.5px solid ${config.textColor}44` }}
                 >
-                    <ArrowLeft className="w-4 h-4"  weight="duotone"/>
+                    <ArrowLeft className="w-4 h-4" weight="duotone" />
                     <span className="hidden sm:inline">Setup</span>
                 </button>
 
                 <div className="flex items-center gap-2">
                     {/* Progress */}
-                    <span
-                        className="text-sm font-semibold tabular-nums"
-                        style={{ color: config.textColor }}
-                    >
+                    <span className="text-sm font-semibold tabular-nums" style={{ color: config.textColor }}>
                         {currentSegmentIndex + 1} / {segments.length}
                     </span>
 
@@ -124,7 +114,7 @@ export function ReadingDisplay({
                             className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                         >
-                            <Minus className="w-3.5 h-3.5"  weight="duotone"/>
+                            <Minus className="w-3.5 h-3.5" weight="duotone" />
                         </button>
                         <span
                             className="text-xs font-mono w-10 text-center font-semibold"
@@ -138,7 +128,7 @@ export function ReadingDisplay({
                             className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                         >
-                            <Plus className="w-3.5 h-3.5"  weight="duotone"/>
+                            <Plus className="w-3.5 h-3.5" weight="duotone" />
                         </button>
                     </div>
 
@@ -152,9 +142,9 @@ export function ReadingDisplay({
                             aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                         >
                             {fullscreen.isFullscreen ? (
-                                <ArrowsIn className="w-4 h-4"  weight="duotone"/>
+                                <ArrowsIn className="w-4 h-4" weight="duotone" />
                             ) : (
-                                <ArrowsOut className="w-4 h-4"  weight="duotone"/>
+                                <ArrowsOut className="w-4 h-4" weight="duotone" />
                             )}
                         </button>
                     )}
@@ -174,7 +164,10 @@ export function ReadingDisplay({
             </div>
 
             {/* Text content */}
-            <div key={currentSegmentIndex} className={`flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain overflow-x-hidden px-8 md:px-16 lg:px-32 ${config.mirror ? '-scale-x-100' : ''}`}>
+            <div
+                key={currentSegmentIndex}
+                className={`flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain overflow-x-hidden px-8 md:px-16 lg:px-32 ${config.mirror ? '-scale-x-100' : ''}`}
+            >
                 <div className="m-auto w-full max-w-5xl py-12">
                     <p style={textStyle}>{currentSegment}</p>
                 </div>
@@ -196,7 +189,7 @@ export function ReadingDisplay({
                         border: `2px solid ${config.textColor}44`,
                     }}
                 >
-                    <CaretLeft className="w-5 h-5"  weight="duotone"/>
+                    <CaretLeft className="w-5 h-5" weight="duotone" />
                     <span className="hidden sm:inline">Previous</span>
                 </button>
 
@@ -235,16 +228,13 @@ export function ReadingDisplay({
                     }}
                 >
                     <span className="hidden sm:inline">Next</span>
-                    <CaretRight className="w-5 h-5"  weight="duotone"/>
+                    <CaretRight className="w-5 h-5" weight="duotone" />
                 </button>
             </div>
 
             {/* Keyboard hint */}
             {!fullscreen.isFullscreen && (
-                <p
-                    className="text-center text-xs pb-4 flex-shrink-0"
-                    style={{ color: config.textColor, opacity: 0.4 }}
-                >
+                <p className="text-center text-xs pb-4 flex-shrink-0" style={{ color: config.textColor, opacity: 0.4 }}>
                     ←→ or Space to move, or swipe
                 </p>
             )}

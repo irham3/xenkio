@@ -20,7 +20,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Trash, Buildings, User, Package, Gear, Note, Palette, UploadSimple, X, FileText, Check } from '@phosphor-icons/react/dist/ssr';
+import {
+    Plus,
+    Trash,
+    Buildings,
+    User,
+    Package,
+    Gear,
+    Note,
+    Palette,
+    UploadSimple,
+    X,
+    FileText,
+    Check,
+} from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 
 interface InvoiceFormProps {
@@ -51,14 +64,12 @@ function SectionCard({
     className?: string;
 }) {
     return (
-        <div className={cn("panel overflow-hidden", className)}>
+        <div className={cn('panel overflow-hidden', className)}>
             <div className="flex items-center gap-2.5 border-b border-gray-200 p-4">
-                <Icon className="size-5 text-primary"/>
+                <Icon className="size-5 text-primary" />
                 <h2 className="font-semibold text-ink">{title}</h2>
             </div>
-            <div className="p-4">
-                {children}
-            </div>
+            <div className="p-4">{children}</div>
         </div>
     );
 }
@@ -93,15 +104,7 @@ function NumberInput({
     );
 }
 
-function ColorPicker({
-    value,
-    onChange,
-    label,
-}: {
-    value: string;
-    onChange: (color: string) => void;
-    label: string;
-}) {
+function ColorPicker({ value, onChange, label }: { value: string; onChange: (color: string) => void; label: string }) {
     return (
         <div className="flex items-center gap-3">
             <div className="relative">
@@ -175,46 +178,65 @@ export function InvoiceForm({
                         <button
                             key={template.value}
                             type="button"
-                            aria-pressed={invoiceData.settings.template === template.value && !invoiceData.settings.useCustomColors}
+                            aria-pressed={
+                                invoiceData.settings.template === template.value &&
+                                !invoiceData.settings.useCustomColors
+                            }
                             onClick={() => updateSettings({ template: template.value, useCustomColors: false })}
                             className={cn(
-                                "relative p-3 rounded-xl border-2 transition-colors text-left group cursor-pointer",
-                                invoiceData.settings.template === template.value && !invoiceData.settings.useCustomColors
-                                    ? "border-primary bg-primary-50"
-                                    : "border-gray-200 bg-white hover:border-gray-300"
+                                'relative p-3 rounded-xl border-2 transition-colors text-left group cursor-pointer',
+                                invoiceData.settings.template === template.value &&
+                                    !invoiceData.settings.useCustomColors
+                                    ? 'border-primary bg-primary-50'
+                                    : 'border-gray-200 bg-white hover:border-gray-300',
                             )}
                         >
                             {/* Mini Preview */}
                             <div
                                 className="w-full h-14 rounded-xl mb-2 overflow-hidden flex"
                                 style={{
-                                    background: template.preview.headerStyle === 'gradient'
-                                        ? `linear-gradient(135deg, ${template.colors.primary}, ${template.colors.accent})`
-                                        : template.colors.background,
+                                    background:
+                                        template.preview.headerStyle === 'gradient'
+                                            ? `linear-gradient(135deg, ${template.colors.primary}, ${template.colors.accent})`
+                                            : template.colors.background,
                                 }}
                             >
                                 {template.preview.accentPosition === 'left' && (
-                                    <div className="w-1.5 h-full" style={{ backgroundColor: template.colors.primary }} />
+                                    <div
+                                        className="w-1.5 h-full"
+                                        style={{ backgroundColor: template.colors.primary }}
+                                    />
                                 )}
                                 <div className="flex-1 p-2">
-                                    {template.preview.accentPosition === 'top' && template.preview.headerStyle !== 'gradient' && (
-                                        <div className="h-1 w-full rounded mb-1" style={{ backgroundColor: template.colors.primary }} />
-                                    )}
+                                    {template.preview.accentPosition === 'top' &&
+                                        template.preview.headerStyle !== 'gradient' && (
+                                            <div
+                                                className="h-1 w-full rounded mb-1"
+                                                style={{ backgroundColor: template.colors.primary }}
+                                            />
+                                        )}
                                     {template.preview.headerStyle === 'full' && (
-                                        <div className="h-4 w-full rounded-sm mb-1" style={{ backgroundColor: template.colors.primary }} />
+                                        <div
+                                            className="h-4 w-full rounded-sm mb-1"
+                                            style={{ backgroundColor: template.colors.primary }}
+                                        />
                                     )}
                                     <div className="space-y-0.5">
-                                        <div className="h-0.5 w-8 rounded" style={{ backgroundColor: template.colors.primary, opacity: 0.6 }} />
+                                        <div
+                                            className="h-0.5 w-8 rounded"
+                                            style={{ backgroundColor: template.colors.primary, opacity: 0.6 }}
+                                        />
                                         <div className="h-0.5 w-6 rounded bg-gray-300" />
                                     </div>
                                 </div>
                             </div>
                             <p className="text-xs font-semibold text-ink truncate">{template.label}</p>
-                            {invoiceData.settings.template === template.value && !invoiceData.settings.useCustomColors && (
-                                <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
-                                    <Check className="w-2.5 h-2.5 text-white"  weight="duotone"/>
-                                </div>
-                            )}
+                            {invoiceData.settings.template === template.value &&
+                                !invoiceData.settings.useCustomColors && (
+                                    <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                                        <Check className="w-2.5 h-2.5 text-white" weight="duotone" />
+                                    </div>
+                                )}
                         </button>
                     ))}
                 </div>
@@ -241,7 +263,12 @@ export function InvoiceForm({
                                     {COLOR_PRESETS.map((preset) => (
                                         <button
                                             key={preset.name}
-                                            onClick={() => updateCustomColors({ primary: preset.primary, secondary: preset.secondary })}
+                                            onClick={() =>
+                                                updateCustomColors({
+                                                    primary: preset.primary,
+                                                    secondary: preset.secondary,
+                                                })
+                                            }
                                             className="group relative flex size-11 cursor-pointer items-center justify-center rounded-full"
                                             title={preset.name}
                                             aria-label={`${preset.name} preset`}
@@ -288,53 +315,57 @@ export function InvoiceForm({
             {/* Logo upload */}
             <SectionCard title="Company logo" icon={UploadSimple}>
                 <div onDragOver={(e) => e.preventDefault()} onDrop={handleLogoDrop}>
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoChange}
-                    className="hidden"
-                />
-                {invoiceData.company.logo ? (
-                    <div className="flex items-center gap-4">
-                        <div className="relative">
-                            <Image
-                                src={invoiceData.company.logo}
-                                alt="Company Logo"
-                                width={80}
-                                height={80}
-                                className="panel w-20 h-20 object-contain"
-                                unoptimized/>
-                            <button
-                                onClick={() => setLogo(undefined)}
-                                aria-label="Remove logo"
-                                className="absolute -right-3 -top-3 size-8 bg-error-600 text-white rounded-full flex items-center justify-center hover:bg-error-600 transition-colors cursor-pointer"
-                            >
-                                <X className="w-3.5 h-3.5"  weight="duotone"/>
-                            </button>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleLogoChange}
+                        className="hidden"
+                    />
+                    {invoiceData.company.logo ? (
+                        <div className="flex items-center gap-4">
+                            <div className="relative">
+                                <Image
+                                    src={invoiceData.company.logo}
+                                    alt="Company Logo"
+                                    width={80}
+                                    height={80}
+                                    className="panel w-20 h-20 object-contain"
+                                    unoptimized
+                                />
+                                <button
+                                    onClick={() => setLogo(undefined)}
+                                    aria-label="Remove logo"
+                                    className="absolute -right-3 -top-3 size-8 bg-error-600 text-white rounded-full flex items-center justify-center hover:bg-error-600 transition-colors cursor-pointer"
+                                >
+                                    <X className="w-3.5 h-3.5" weight="duotone" />
+                                </button>
+                            </div>
+                            <div>
+                                <p className="text-sm font-medium text-ink">Logo uploaded</p>
+                                <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="min-h-11 cursor-pointer text-sm text-primary underline-offset-4 hover:underline"
+                                >
+                                    Change logo
+                                </button>
+                            </div>
                         </div>
-                        <div>
-                            <p className="text-sm font-medium text-ink">Logo uploaded</p>
-                            <button
-                                onClick={() => fileInputRef.current?.click()}
-                                className="min-h-11 cursor-pointer text-sm text-primary underline-offset-4 hover:underline"
-                            >
-                                Change logo
-                            </button>
-                        </div>
-                    </div>
-                ) : (
-                    <button
-                        onClick={() => fileInputRef.current?.click()}
-                        className="dropzone group w-full cursor-pointer px-4 py-8"
-                    >
-                        <UploadSimple className="w-8 h-8 mx-auto text-gray-500 group-hover:text-primary mb-2"  weight="duotone"/>
-                        <p className="text-sm font-medium text-gray-600 group-hover:text-primary">
-                            Drop an image or click to upload
-                        </p>
-                        <p className="text-xs text-gray-500 mt-1">PNG, JPG, SVG or WebP up to 2MB</p>
-                    </button>
-                )}
+                    ) : (
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="dropzone group w-full cursor-pointer px-4 py-8"
+                        >
+                            <UploadSimple
+                                className="w-8 h-8 mx-auto text-gray-500 group-hover:text-primary mb-2"
+                                weight="duotone"
+                            />
+                            <p className="text-sm font-medium text-gray-600 group-hover:text-primary">
+                                Drop an image or click to upload
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">PNG, JPG, SVG or WebP up to 2MB</p>
+                        </button>
+                    )}
                 </div>
             </SectionCard>
 
@@ -376,7 +407,9 @@ export function InvoiceForm({
                     </div>
                 </div>
                 {invoiceData.dueDate && invoiceData.dueDate < invoiceData.issueDate && (
-                    <p role="alert" className="mt-3 text-xs text-error-600">The due date is before the issue date.</p>
+                    <p role="alert" className="mt-3 text-xs text-error-600">
+                        The due date is before the issue date.
+                    </p>
                 )}
             </SectionCard>
 
@@ -384,7 +417,9 @@ export function InvoiceForm({
             <SectionCard title="Your company" icon={Buildings}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-company-name`} className="text-sm font-medium text-gray-700">Company name</Label>
+                        <Label htmlFor={`${id}-company-name`} className="text-sm font-medium text-gray-700">
+                            Company name
+                        </Label>
                         <Input
                             id={`${id}-company-name`}
                             value={invoiceData.company.name}
@@ -393,7 +428,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-company-email`} className="text-sm font-medium text-gray-700">Email</Label>
+                        <Label htmlFor={`${id}-company-email`} className="text-sm font-medium text-gray-700">
+                            Email
+                        </Label>
                         <Input
                             id={`${id}-company-email`}
                             type="email"
@@ -403,7 +440,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-company-phone`} className="text-sm font-medium text-gray-700">Phone</Label>
+                        <Label htmlFor={`${id}-company-phone`} className="text-sm font-medium text-gray-700">
+                            Phone
+                        </Label>
                         <Input
                             id={`${id}-company-phone`}
                             value={invoiceData.company.phone}
@@ -412,7 +451,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-company-website`} className="text-sm font-medium text-gray-700">Website</Label>
+                        <Label htmlFor={`${id}-company-website`} className="text-sm font-medium text-gray-700">
+                            Website
+                        </Label>
                         <Input
                             id={`${id}-company-website`}
                             value={invoiceData.company.website || ''}
@@ -421,7 +462,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="sm:col-span-2 space-y-1.5">
-                        <Label htmlFor={`${id}-company-address`} className="text-sm font-medium text-gray-700">Address</Label>
+                        <Label htmlFor={`${id}-company-address`} className="text-sm font-medium text-gray-700">
+                            Address
+                        </Label>
                         <Input
                             id={`${id}-company-address`}
                             value={invoiceData.company.address}
@@ -436,7 +479,9 @@ export function InvoiceForm({
             <SectionCard title="Bill to (client)" icon={User}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-client-name`} className="text-sm font-medium text-gray-700">Client name</Label>
+                        <Label htmlFor={`${id}-client-name`} className="text-sm font-medium text-gray-700">
+                            Client name
+                        </Label>
                         <Input
                             id={`${id}-client-name`}
                             value={invoiceData.client.name}
@@ -445,7 +490,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-client-email`} className="text-sm font-medium text-gray-700">Email</Label>
+                        <Label htmlFor={`${id}-client-email`} className="text-sm font-medium text-gray-700">
+                            Email
+                        </Label>
                         <Input
                             id={`${id}-client-email`}
                             type="email"
@@ -455,7 +502,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-client-phone`} className="text-sm font-medium text-gray-700">Phone</Label>
+                        <Label htmlFor={`${id}-client-phone`} className="text-sm font-medium text-gray-700">
+                            Phone
+                        </Label>
                         <Input
                             id={`${id}-client-phone`}
                             value={invoiceData.client.phone || ''}
@@ -464,7 +513,9 @@ export function InvoiceForm({
                         />
                     </div>
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-client-address`} className="text-sm font-medium text-gray-700">Address</Label>
+                        <Label htmlFor={`${id}-client-address`} className="text-sm font-medium text-gray-700">
+                            Address
+                        </Label>
                         <Input
                             id={`${id}-client-address`}
                             value={invoiceData.client.address}
@@ -490,8 +541,8 @@ export function InvoiceForm({
                         <div
                             key={item.id}
                             className={cn(
-                                "grid grid-cols-12 gap-2 items-end p-3 rounded-xl border border-gray-200",
-                                index % 2 === 0 ? "bg-washi" : "bg-white"
+                                'grid grid-cols-12 gap-2 items-end p-3 rounded-xl border border-gray-200',
+                                index % 2 === 0 ? 'bg-washi' : 'bg-white',
                             )}
                         >
                             <div className="col-span-12 sm:col-span-5 space-y-1">
@@ -540,17 +591,13 @@ export function InvoiceForm({
                                     disabled={invoiceData.items.length <= 1}
                                     className="text-gray-600 hover:bg-error-50 hover:text-error-600 disabled:opacity-30"
                                 >
-                                    <Trash className="w-4 h-4"  weight="duotone"/>
+                                    <Trash className="w-4 h-4" weight="duotone" />
                                 </Button>
                             </div>
                         </div>
                     ))}
-                    <Button
-                        variant="outline"
-                                                onClick={addItem}
-                        className="mt-2 w-full border-dashed"
-                    >
-                        <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
+                    <Button variant="outline" onClick={addItem} className="mt-2 w-full border-dashed">
+                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
                         Add item
                     </Button>
                 </div>
@@ -562,7 +609,9 @@ export function InvoiceForm({
                     {/* Currency & Tax & Discount */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div className="space-y-1.5">
-                            <Label htmlFor={`${id}-currency`} className="text-sm font-medium text-gray-700">Currency</Label>
+                            <Label htmlFor={`${id}-currency`} className="text-sm font-medium text-gray-700">
+                                Currency
+                            </Label>
                             <select
                                 id={`${id}-currency`}
                                 value={invoiceData.settings.currency}
@@ -578,7 +627,9 @@ export function InvoiceForm({
                         </div>
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor={`${id}-tax`} className="text-sm font-medium text-gray-700">Tax rate</Label>
+                                <Label htmlFor={`${id}-tax`} className="text-sm font-medium text-gray-700">
+                                    Tax rate
+                                </Label>
                                 <Switch
                                     aria-label="Apply tax"
                                     checked={invoiceData.settings.taxEnabled}
@@ -600,7 +651,9 @@ export function InvoiceForm({
                         </div>
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor={`${id}-discount`} className="text-sm font-medium text-gray-700">Discount</Label>
+                                <Label htmlFor={`${id}-discount`} className="text-sm font-medium text-gray-700">
+                                    Discount
+                                </Label>
                                 <Switch
                                     aria-label="Apply discount"
                                     checked={invoiceData.settings.discountEnabled}

@@ -185,8 +185,7 @@ export function useHtmlViewer() {
         setState((prev) => {
             const newFiles = prev.files.filter((f) => f.id !== id);
             if (newFiles.length === 0) return prev;
-            const newActiveId =
-                prev.activeFileId === id ? newFiles[newFiles.length - 1].id : prev.activeFileId;
+            const newActiveId = prev.activeFileId === id ? newFiles[newFiles.length - 1].id : prev.activeFileId;
             return { ...prev, files: newFiles, activeFileId: newActiveId };
         });
     }, []);

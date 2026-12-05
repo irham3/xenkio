@@ -13,12 +13,15 @@ export function useYamlValidator() {
 
     const [result, setResult] = useState<YamlValidationResult | null>(null);
 
-    const setMode = useCallback((mode: YamlValidatorMode) => {
-        // Pressing the open tab again must not wipe a result that nothing would rebuild.
-        if (mode === state.mode) return;
-        setState((prev) => ({ ...prev, mode }));
-        setResult(null);
-    }, [state.mode]);
+    const setMode = useCallback(
+        (mode: YamlValidatorMode) => {
+            // Pressing the open tab again must not wipe a result that nothing would rebuild.
+            if (mode === state.mode) return;
+            setState((prev) => ({ ...prev, mode }));
+            setResult(null);
+        },
+        [state.mode],
+    );
 
     const setInput = useCallback((input: string) => {
         setState((prev) => ({ ...prev, input }));

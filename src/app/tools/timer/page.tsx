@@ -5,7 +5,8 @@ import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Event Timer & Countdown',
-    description: 'A countdown timer for a fixed duration or a target date and time, with presets, an alarm sound, fullscreen display, and progress that survives a reload.',
+    description:
+        'A countdown timer for a fixed duration or a target date and time, with presets, an alarm sound, fullscreen display, and progress that survives a reload.',
 };
 
 export default function TimerPage() {
@@ -15,12 +16,12 @@ export default function TimerPage() {
             name="Event Timer & Countdown"
             category="UtilitiesApplication"
             features={[
-                "Countdown timer",
-                "Countdown to a date and time",
-                "Alarm sound",
-                "Fullscreen display",
-                "Visual progress",
-                "Presets"
+                'Countdown timer',
+                'Countdown to a date and time',
+                'Alarm sound',
+                'Fullscreen display',
+                'Visual progress',
+                'Presets',
             ]}
             tool={<TimerClient />}
         >
@@ -29,17 +30,15 @@ export default function TimerPage() {
                 summary="Timer counts down a duration up to 99:59:59 or to a chosen date and time, with an optional alarm. A running countdown is kept in your browser across reloads."
                 questions={[
                     {
-                        question: "Will the alarm ring if I switch tabs?",
-                        answer: "Keep the tab open to hear it. After a reload, click or press a key once so the browser allows sound again.",
+                        question: 'Will the alarm ring if I switch tabs?',
+                        answer: 'Keep the tab open to hear it. After a reload, click or press a key once so the browser allows sound again.',
                     },
                     {
-                        question: "Can I pause or keep the screen awake?",
-                        answer: "Only duration mode can pause. A screen wake lock is requested where supported, but the browser can refuse it, for example in battery saver mode.",
+                        question: 'Can I pause or keep the screen awake?',
+                        answer: 'Only duration mode can pause. A screen wake lock is requested where supported, but the browser can refuse it, for example in battery saver mode.',
                     },
                 ]}
             />
         </ToolPage>
     );
 }
-
-

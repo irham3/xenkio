@@ -64,9 +64,7 @@ function ipv6ToReverseName(address: string): string | null {
     const compressed = parseHostname(`[${address}]`)?.slice(1, -1);
     if (!compressed) return null;
     const [head, tail] = compressed.split('::').map((part) => (part ? part.split(':') : []));
-    const groups = tail
-        ? [...head, ...Array<string>(8 - head.length - tail.length).fill('0'), ...tail]
-        : head;
+    const groups = tail ? [...head, ...Array<string>(8 - head.length - tail.length).fill('0'), ...tail] : head;
     const nibbles = groups.map((group) => group.padStart(4, '0')).join('');
     return `${[...nibbles].reverse().join('.')}.ip6.arpa`;
 }
@@ -85,9 +83,7 @@ export function toQueryName(input: string, type: DnsRecordType): string {
     const host = authority.replace(/:\d*$/, '').replace(/\.$/, '');
 
     if (ipv6 || isIpv4(host)) {
-        const reverseName = ipv6
-            ? ipv6ToReverseName(ipv6)
-            : `${host.split('.').reverse().join('.')}.in-addr.arpa`;
+        const reverseName = ipv6 ? ipv6ToReverseName(ipv6) : `${host.split('.').reverse().join('.')}.in-addr.arpa`;
         if (!reverseName) throw new Error('That is not a valid IP address.');
         if (type !== 'PTR') throw new Error('That is an IP address. Choose PTR for a reverse lookup.');
         return reverseName;
@@ -95,11 +91,12 @@ export function toQueryName(input: string, type: DnsRecordType): string {
 
     const ascii = parseHostname(host);
     const labels = ascii?.split('.') ?? [];
-    const isDomain = ascii !== null
-        && ascii.length <= 253
-        && labels.length >= 2
-        && labels.every((label) => LABEL_REGEX.test(label))
-        && !/^\d+$/.test(labels[labels.length - 1]);
+    const isDomain =
+        ascii !== null &&
+        ascii.length <= 253 &&
+        labels.length >= 2 &&
+        labels.every((label) => LABEL_REGEX.test(label)) &&
+        !/^\d+$/.test(labels[labels.length - 1]);
 
     if (!isDomain) throw new Error('Enter a valid domain name, for example example.com.');
     return ascii;
@@ -110,11 +107,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isDnsRecord(value: unknown): value is DnsRecord {
-    return isRecord(value)
-        && typeof value.name === 'string'
-        && typeof value.type === 'number'
-        && typeof value.TTL === 'number'
-        && typeof value.data === 'string';
+    return (
+        isRecord(value) &&
+        typeof value.name === 'string' &&
+        typeof value.type === 'number' &&
+        typeof value.TTL === 'number' &&
+        typeof value.data === 'string'
+    );
 }
 
 export function parseDnsResponse(data: unknown): DnsResponse | null {
@@ -167,6 +166,6 @@ export async function queryDns(name: string, type: DnsRecordType, signal: AbortS
     }
 
     return result.Answer.map((record) =>
-        getTypeName(record.type) === 'TXT' ? { ...record, data: joinTxtChunks(record.data) } : record
+        getTypeName(record.type) === 'TXT' ? { ...record, data: joinTxtChunks(record.data) } : record,
     );
 }

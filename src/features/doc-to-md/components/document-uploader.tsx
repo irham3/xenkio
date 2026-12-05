@@ -1,16 +1,16 @@
-"use client"
+'use client';
 
 import { UploadSimple, FileText, Gear } from '@phosphor-icons/react/dist/ssr';
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-import { LoadingStrategy } from "../types"
+import { LoadingStrategy } from '../types';
 
 interface DocumentUploaderProps {
-    isDragActive: boolean
-    openDialog: () => void
-    strategy: LoadingStrategy
-    onStrategyChange: (strategy: LoadingStrategy) => void
+    isDragActive: boolean;
+    openDialog: () => void;
+    strategy: LoadingStrategy;
+    onStrategyChange: (strategy: LoadingStrategy) => void;
 }
 
 export function DocumentUploader({ isDragActive, openDialog, strategy, onStrategyChange }: DocumentUploaderProps) {
@@ -18,13 +18,13 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
         <div className="w-full space-y-4">
             <div
                 onClick={openDialog}
-                className={cn("dropzone cursor-pointer px-6 py-12", isDragActive && "border-primary bg-primary-50")}
+                className={cn('dropzone cursor-pointer px-6 py-12', isDragActive && 'border-primary bg-primary-50')}
             >
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <UploadSimple className="size-10 text-primary" weight="duotone"/>
+                    <UploadSimple className="size-10 text-primary" weight="duotone" />
                     <div className="space-y-2">
                         <h2 className="text-lg font-semibold text-ink">
-                            {isDragActive ? "Drop your document here" : "Select document to convert"}
+                            {isDragActive ? 'Drop your document here' : 'Select document to convert'}
                         </h2>
                         <p className="text-sm text-gray-600">
                             PDF, DOCX, XLSX, PPTX, HTML, CSV and more, up to 50 MB each
@@ -32,7 +32,7 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                     </div>
                     {/* The click bubbles to the drop area, which opens the file dialog once. */}
                     <Button size="lg" type="button">
-                        <FileText className="w-4 h-4 mr-2"  weight="duotone"/>
+                        <FileText className="w-4 h-4 mr-2" weight="duotone" />
                         Choose file
                     </Button>
                 </div>
@@ -44,13 +44,13 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                     <div>
                         <h2 className="text-sm font-semibold text-ink">Dependency loading strategy</h2>
                         <p className="text-xs text-gray-600">
-                            {strategy === 'preload' 
-                                ? "Downloads MarkItDown up front, needed for EPUB and ZIP" 
-                                : "Downloads a small parser per format when needed"}
+                            {strategy === 'preload'
+                                ? 'Downloads MarkItDown up front, needed for EPUB and ZIP'
+                                : 'Downloads a small parser per format when needed'}
                         </p>
                     </div>
                 </div>
-                <select 
+                <select
                     aria-label="Dependency loading strategy"
                     value={strategy}
                     onChange={(e) => onStrategyChange(e.target.value === 'lazy' ? 'lazy' : 'preload')}
@@ -61,5 +61,5 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                 </select>
             </div>
         </div>
-    )
+    );
 }

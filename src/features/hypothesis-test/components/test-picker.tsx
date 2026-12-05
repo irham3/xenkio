@@ -14,11 +14,14 @@ export function TestPicker({ testType, updateConfig }: TestPickerProps) {
     return (
         <div className="panel p-5">
             <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                <Flask className="w-4 h-4 text-primary-500"  weight="duotone"/>
+                <Flask className="w-4 h-4 text-primary-500" weight="duotone" />
                 Select hypothesis test type
             </h2>
             <Tabs
-                value={TEST_CATEGORIES.find((c) => c.tests.some((t) => t.id === testType))?.label ?? TEST_CATEGORIES[0].label}
+                value={
+                    TEST_CATEGORIES.find((c) => c.tests.some((t) => t.id === testType))?.label ??
+                    TEST_CATEGORIES[0].label
+                }
                 onValueChange={(label) => {
                     const category = TEST_CATEGORIES.find((c) => c.label === label);
                     if (category) updateConfig({ testType: category.tests[0].id });
@@ -26,11 +29,7 @@ export function TestPicker({ testType, updateConfig }: TestPickerProps) {
             >
                 <TabsList className="grid grid-cols-2 sm:grid-cols-4 w-full mb-4 h-auto gap-1 rounded-3xl sm:rounded-full">
                     {TEST_CATEGORIES.map((cat) => (
-                        <TabsTrigger
-                            key={cat.label}
-                            value={cat.label}
-                            className="text-xs py-1.5"
-                        >
+                        <TabsTrigger key={cat.label} value={cat.label} className="text-xs py-1.5">
                             {cat.label}
                         </TabsTrigger>
                     ))}

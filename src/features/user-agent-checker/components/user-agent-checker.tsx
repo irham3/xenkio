@@ -37,12 +37,8 @@ function InfoCard({ icon, label, value, sub }: InfoCardProps) {
                 {label}
             </div>
             <div>
-                <p className="font-semibold text-ink text-sm leading-snug break-words">
-                    {value || '—'}
-                </p>
-                {sub && (
-                    <p className="text-xs text-gray-600 mt-0.5 break-words">{sub}</p>
-                )}
+                <p className="font-semibold text-ink text-sm leading-snug break-words">{value || '—'}</p>
+                {sub && <p className="text-xs text-gray-600 mt-0.5 break-words">{sub}</p>}
             </div>
         </div>
     );
@@ -71,8 +67,10 @@ export function UserAgentChecker() {
     const DeviceTypeIcon = parsed?.isMobile
         ? DeviceMobile
         : parsed?.isTablet
-            ? DeviceTablet
-            : parsed?.isBot ? Robot : Desktop;
+          ? DeviceTablet
+          : parsed?.isBot
+            ? Robot
+            : Desktop;
 
     const getDeviceTypeColor = (): string => {
         if (!parsed) return 'bg-gray-100 text-gray-600';
@@ -104,10 +102,12 @@ export function UserAgentChecker() {
                                     {parsed.browser.version && (
                                         <p className="text-sm text-gray-600">v{parsed.browser.version}</p>
                                     )}
-                                    <div className={cn(
-                                        'mt-2 inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border',
-                                        getDeviceTypeColor()
-                                    )}>
+                                    <div
+                                        className={cn(
+                                            'mt-2 inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border',
+                                            getDeviceTypeColor(),
+                                        )}
+                                    >
                                         {parsed.device.type}
                                     </div>
                                 </div>
@@ -151,13 +151,17 @@ export function UserAgentChecker() {
                                         'gap-2 transition-colors',
                                         copied
                                             ? 'bg-success-500 hover:bg-success-600 text-white'
-                                            : 'bg-ink hover:bg-primary-900 text-white'
+                                            : 'bg-ink hover:bg-primary-900 text-white',
                                     )}
                                 >
                                     {copied ? (
-                                        <><Check className="w-4 h-4" /> Copied</>
+                                        <>
+                                            <Check className="w-4 h-4" /> Copied
+                                        </>
                                     ) : (
-                                        <><Copy className="w-4 h-4" /> Copy UA</>
+                                        <>
+                                            <Copy className="w-4 h-4" /> Copy UA
+                                        </>
                                     )}
                                 </Button>
                                 {isCustomMode && (
@@ -184,7 +188,7 @@ export function UserAgentChecker() {
                     <button
                         type="button"
                         aria-expanded={showRaw}
-                        onClick={() => setShowRaw(v => !v)}
+                        onClick={() => setShowRaw((v) => !v)}
                         className="w-full flex items-center justify-between px-6 py-3 text-xs font-medium text-gray-600 hover:text-gray-600 hover:bg-gray-50 transition-colors"
                     >
                         <span className="flex items-center gap-1.5">

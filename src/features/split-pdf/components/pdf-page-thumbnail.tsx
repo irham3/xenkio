@@ -1,21 +1,21 @@
-"use client"
+'use client';
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef } from 'react';
 import { FileText, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
-import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
-import { cn } from "@/lib/utils"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
+import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
+import { cn } from '@/lib/utils';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 
-const GRID_WIDTH = 240
-const ZOOM_WIDTH = 900
+const GRID_WIDTH = 240;
+const ZOOM_WIDTH = 900;
 
 interface PdfPageThumbnailProps {
-    pdfDocument?: PDFDocumentProxy
-    pageNumber: number
+    pdfDocument?: PDFDocumentProxy;
+    pageNumber: number;
 }
 
 export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailProps) {
-    if (!pdfDocument) return <PreviewUnavailable />
+    if (!pdfDocument) return <PreviewUnavailable />;
 
     return (
         <HoverCard openDelay={300} closeDelay={0}>
@@ -24,7 +24,11 @@ export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailPr
                     <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={GRID_WIDTH} />
                 </div>
             </HoverCardTrigger>
-            <HoverCardContent side="right" align="center" className="w-[min(600px,90vw)] p-2 bg-white rounded-xl shadow-lift border-gray-200 z-50">
+            <HoverCardContent
+                side="right"
+                align="center"
+                className="w-[min(600px,90vw)] p-2 bg-white rounded-xl shadow-lift border-gray-200 z-50"
+            >
                 <div className="w-full aspect-3/4 bg-gray-50 rounded-xl overflow-hidden relative">
                     <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={ZOOM_WIDTH} />
                     <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/70 text-white text-xs rounded">
@@ -33,7 +37,7 @@ export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailPr
                 </div>
             </HoverCardContent>
         </HoverCard>
-    )
+    );
 }
 
 function PreviewUnavailable() {
@@ -41,68 +45,68 @@ function PreviewUnavailable() {
         <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-xl">
             <FileText className="w-10 h-10 text-gray-300" weight="duotone" aria-label="Preview unavailable" />
         </div>
-    )
+    );
 }
 
 interface PdfCanvasProps {
-    pdfDocument: PDFDocumentProxy
-    pageNumber: number
-    width: number
+    pdfDocument: PDFDocumentProxy;
+    pageNumber: number;
+    width: number;
 }
 
 function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
-    const canvasRef = useRef<HTMLCanvasElement>(null)
-    const [isVisible, setIsVisible] = useState(false)
-    const [isLoading, setIsLoading] = useState(true)
-    const [hasError, setHasError] = useState(false)
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const [isVisible, setIsVisible] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const [hasError, setHasError] = useState(false);
 
     // Long documents would otherwise rasterise every page at once.
     useEffect(() => {
-        const canvas = canvasRef.current
-        if (!canvas) return
+        const canvas = canvasRef.current;
+        if (!canvas) return;
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (!entry.isIntersecting) return
-                setIsVisible(true)
-                observer.disconnect()
+                if (!entry.isIntersecting) return;
+                setIsVisible(true);
+                observer.disconnect();
             },
-            { rootMargin: "200px" }
-        )
-        observer.observe(canvas)
-        return () => observer.disconnect()
-    }, [])
+            { rootMargin: '200px' },
+        );
+        observer.observe(canvas);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
-        const canvas = canvasRef.current
-        if (!isVisible || !canvas) return
-        let isCancelled = false
-        let renderTask: RenderTask | undefined
+        const canvas = canvasRef.current;
+        if (!isVisible || !canvas) return;
+        let isCancelled = false;
+        let renderTask: RenderTask | undefined;
 
         const render = async () => {
-            const page = await pdfDocument.getPage(pageNumber)
-            if (isCancelled) return
-            const base = page.getViewport({ scale: 1 })
-            const viewport = page.getViewport({ scale: width / base.width })
-            canvas.width = viewport.width
-            canvas.height = viewport.height
-            renderTask = page.render({ canvas, viewport })
-            await renderTask.promise
-            if (!isCancelled) setIsLoading(false)
-        }
+            const page = await pdfDocument.getPage(pageNumber);
+            if (isCancelled) return;
+            const base = page.getViewport({ scale: 1 });
+            const viewport = page.getViewport({ scale: width / base.width });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            renderTask = page.render({ canvas, viewport });
+            await renderTask.promise;
+            if (!isCancelled) setIsLoading(false);
+        };
 
         render().catch((error: unknown) => {
-            if (isCancelled) return
-            console.error(`Failed to render PDF page ${pageNumber}:`, error)
-            setHasError(true)
-        })
+            if (isCancelled) return;
+            console.error(`Failed to render PDF page ${pageNumber}:`, error);
+            setHasError(true);
+        });
 
         return () => {
-            isCancelled = true
-            renderTask?.cancel()
-        }
-    }, [isVisible, pdfDocument, pageNumber, width])
+            isCancelled = true;
+            renderTask?.cancel();
+        };
+    }, [isVisible, pdfDocument, pageNumber, width]);
 
-    if (hasError) return <PreviewUnavailable />
+    if (hasError) return <PreviewUnavailable />;
 
     return (
         <div className="relative w-full h-full">
@@ -116,10 +120,10 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
                 role="img"
                 aria-label={`Page ${pageNumber}`}
                 className={cn(
-                    "w-full h-full object-contain rounded-xl bg-white shadow-sm transition-opacity duration-300",
-                    isLoading ? "opacity-0" : "opacity-100"
+                    'w-full h-full object-contain rounded-xl bg-white shadow-sm transition-opacity duration-300',
+                    isLoading ? 'opacity-0' : 'opacity-100',
                 )}
             />
         </div>
-    )
+    );
 }

@@ -1,9 +1,12 @@
-
 import { z } from 'zod';
 
 const FeedbackSchema = z.object({
     email: z.string().trim().email({ message: 'Invalid email address' }).optional().or(z.literal('')),
-    feedback: z.string().trim().min(2, { message: 'Feedback is too short' }).max(2000, { message: 'Feedback is too long (max 2000 characters)' }),
+    feedback: z
+        .string()
+        .trim()
+        .min(2, { message: 'Feedback is too short' })
+        .max(2000, { message: 'Feedback is too long (max 2000 characters)' }),
     honeypot: z.string().max(0).optional(), // Must be empty
 });
 
@@ -18,7 +21,7 @@ export type FeedbackState = {
 };
 
 export async function submitFeedback(prevState: FeedbackState, formData: FormData): Promise<FeedbackState> {
-    // Basic rate limit check could go here if using a KV store, 
+    // Basic rate limit check could go here if using a KV store,
     // for now we stick to schema and honeypot.
 
     const validatedFields = FeedbackSchema.safeParse({
@@ -44,7 +47,9 @@ export async function submitFeedback(prevState: FeedbackState, formData: FormDat
     }
 
     const { email, feedback } = validatedFields.data;
-    const feedbackApiUrl = process.env.NEXT_PUBLIC_FEEDBACK_API_URL || "https://script.google.com/macros/s/AKfycbzdmM5hqbYkIJGCZWSrZJ6iQE-rDguR4RZdfPetELEUzSZYVVtVS-d0lKPqKob1FMI9/exec";
+    const feedbackApiUrl =
+        process.env.NEXT_PUBLIC_FEEDBACK_API_URL ||
+        'https://script.google.com/macros/s/AKfycbzdmM5hqbYkIJGCZWSrZJ6iQE-rDguR4RZdfPetELEUzSZYVVtVS-d0lKPqKob1FMI9/exec';
 
     if (!feedbackApiUrl) {
         console.error('Feedback API URL is not defined');
@@ -64,7 +69,7 @@ export async function submitFeedback(prevState: FeedbackState, formData: FormDat
                 email,
                 feedback,
                 timestamp: new Date().toISOString(),
-                source: 'xenkio_web'
+                source: 'xenkio_web',
             }),
         });
 

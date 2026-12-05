@@ -37,8 +37,8 @@ export function SplitDiffView({ changes }: SplitDiffViewProps) {
                             <span
                                 key={index}
                                 className={cn(
-                                    item.type === 'removed' && "bg-error-500/15 text-red-800 px-0.5 rounded",
-                                    item.type === 'unchanged' && "text-gray-700"
+                                    item.type === 'removed' && 'bg-error-500/15 text-red-800 px-0.5 rounded',
+                                    item.type === 'unchanged' && 'text-gray-700',
                                 )}
                             >
                                 {item.value}
@@ -60,8 +60,8 @@ export function SplitDiffView({ changes }: SplitDiffViewProps) {
                             <span
                                 key={index}
                                 className={cn(
-                                    item.type === 'added' && "bg-success-100 text-success-700 px-0.5 rounded",
-                                    item.type === 'unchanged' && "text-gray-700"
+                                    item.type === 'added' && 'bg-success-100 text-success-700 px-0.5 rounded',
+                                    item.type === 'unchanged' && 'text-gray-700',
                                 )}
                             >
                                 {item.value}

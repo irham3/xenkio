@@ -1,14 +1,12 @@
-
 import { Metadata } from 'next';
 import ImageCropper from '@/features/image-cropper/components/image-cropper';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
-
-
 export const metadata: Metadata = {
     title: 'Image Crop & Rotate | Free Online Photo Tool',
-    description: 'Crop and rotate JPG, PNG or WebP images online with a free-form crop box, aspect ratio presets, zoom and rotation controls.',
+    description:
+        'Crop and rotate JPG, PNG or WebP images online with a free-form crop box, aspect ratio presets, zoom and rotation controls.',
     keywords: ['image crop', 'image rotate', 'crop image', 'rotate image', 'photo editor', 'crop jpg', 'crop png'],
 };
 
@@ -20,11 +18,11 @@ export default function ImageCropperPage() {
             category="MultimediaApplication"
             description="Crop and rotate PNG, JPG and WebP images in the browser with aspect ratio presets."
             features={[
-              'Free and preset aspect ratios',
-              'Zoom from 0.1x to 3x',
-              'Quarter turn buttons and a straighten slider',
-              'Live crop preview',
-              'Download in the source format',
+                'Free and preset aspect ratios',
+                'Zoom from 0.1x to 3x',
+                'Quarter turn buttons and a straighten slider',
+                'Live crop preview',
+                'Download in the source format',
             ]}
             tool={<ImageCropper />}
         >

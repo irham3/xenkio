@@ -13,13 +13,15 @@ type Parse<T> = (this: PDFObjectParser, ref?: PDFRef) => T;
 interface CryptoFactory {
     algorithm: number;
     encryptMetadata: boolean;
-    createCipherTransform(objectNumber: number, generation: number): {
+    createCipherTransform(
+        objectNumber: number,
+        generation: number,
+    ): {
         decryptBytes(bytes: Uint8Array): Uint8Array;
     };
 }
 
-const getFactory = (parser: PDFObjectParser): CryptoFactory | undefined =>
-    Reflect.get(parser, 'cryptoFactory');
+const getFactory = (parser: PDFObjectParser): CryptoFactory | undefined => Reflect.get(parser, 'cryptoFactory');
 
 function isStoredInClear(dict: PDFDict, factory: CryptoFactory) {
     const type = dict.get(PDFName.of('Type'));
@@ -40,10 +42,8 @@ export function installDecryptionFix() {
         const raw = parseString.call(this);
         const factory = getFactory(this);
         if (!factory || !ref) return raw;
-        const bytes = factory
-            .createCipherTransform(ref.objectNumber, ref.generationNumber)
-            .decryptBytes(raw.asBytes());
-        return PDFHexString.of(Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(''));
+        const bytes = factory.createCipherTransform(ref.objectNumber, ref.generationNumber).decryptBytes(raw.asBytes());
+        return PDFHexString.of(Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(''));
     };
 
     const fixedParseDictOrStream: Parse<PDFDict | PDFRawStream> = function (ref) {

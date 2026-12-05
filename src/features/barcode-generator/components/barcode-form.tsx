@@ -49,10 +49,7 @@ export function BarcodeForm({ config, onChange }: BarcodeFormProps) {
             {/* Barcode Format */}
             <div className="space-y-2">
                 <Label htmlFor="barcode-format">Format</Label>
-                <Select
-                    value={config.format}
-                    onValueChange={(val: BarcodeFormat) => onChange({ format: val })}
-                >
+                <Select value={config.format} onValueChange={(val: BarcodeFormat) => onChange({ format: val })}>
                     <SelectTrigger id="barcode-format">
                         <SelectValue placeholder="Select format" />
                     </SelectTrigger>
@@ -71,9 +68,7 @@ export function BarcodeForm({ config, onChange }: BarcodeFormProps) {
                 <Checkbox
                     id="display-value"
                     checked={config.displayValue}
-                    onCheckedChange={(checked) =>
-                        onChange({ displayValue: checked === true })
-                    }
+                    onCheckedChange={(checked) => onChange({ displayValue: checked === true })}
                 />
                 <Label htmlFor="display-value">Show text (value)</Label>
             </div>

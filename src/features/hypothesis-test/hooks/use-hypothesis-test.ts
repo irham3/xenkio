@@ -1,11 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import {
-    TestType,
-    HypothesisTestResult,
-    HypothesisTestConfig,
-} from '../types';
+import { TestType, HypothesisTestResult, HypothesisTestConfig } from '../types';
 import {
     runOneSampleT,
     runTwoSampleT,
@@ -177,30 +173,54 @@ export const TEST_CATEGORIES: TestCategory[] = [
     {
         label: 't-Test',
         tests: [
-            { id: 'one-sample-t', label: 'One-Sample t-Test', description: 'Compare sample mean with a hypothesized value' },
+            {
+                id: 'one-sample-t',
+                label: 'One-Sample t-Test',
+                description: 'Compare sample mean with a hypothesized value',
+            },
             { id: 'two-sample-t', label: 'Two-Sample t-Test', description: 'Compare means of two independent groups' },
-            { id: 'paired-t', label: 'Paired t-Test', description: 'Compare two measurements on the same subject (before–after)' },
+            {
+                id: 'paired-t',
+                label: 'Paired t-Test',
+                description: 'Compare two measurements on the same subject (before–after)',
+            },
         ],
     },
     {
         label: 'Z-Test',
         tests: [
             { id: 'one-sample-z', label: 'One-Sample Z-Test', description: 'Test mean with known population variance' },
-            { id: 'two-sample-z', label: 'Two-Sample Z-Test', description: 'Compare two means with known population variances' },
+            {
+                id: 'two-sample-z',
+                label: 'Two-Sample Z-Test',
+                description: 'Compare two means with known population variances',
+            },
         ],
     },
     {
         label: 'Chi-Square',
         tests: [
-            { id: 'chi-square-goodness', label: 'Chi-Square Goodness-of-Fit', description: 'Test if data distribution matches expectations' },
-            { id: 'chi-square-independence', label: 'Chi-Square Test of Independence', description: 'Test relationship between two categorical variables' },
+            {
+                id: 'chi-square-goodness',
+                label: 'Chi-Square Goodness-of-Fit',
+                description: 'Test if data distribution matches expectations',
+            },
+            {
+                id: 'chi-square-independence',
+                label: 'Chi-Square Test of Independence',
+                description: 'Test relationship between two categorical variables',
+            },
         ],
     },
     {
         label: 'ANOVA & Correlation',
         tests: [
             { id: 'one-way-anova', label: 'One-Way ANOVA', description: 'Compare means of three or more groups' },
-            { id: 'pearson-correlation', label: 'Pearson Correlation', description: 'Test strength of linear relationship between two variables' },
+            {
+                id: 'pearson-correlation',
+                label: 'Pearson Correlation',
+                description: 'Test strength of linear relationship between two variables',
+            },
         ],
     },
 ];

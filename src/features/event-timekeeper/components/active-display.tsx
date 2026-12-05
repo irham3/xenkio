@@ -44,7 +44,9 @@ function useWallClock(): string {
     useEffect(() => {
         const update = () => {
             const now = new Date();
-            setTime(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`);
+            setTime(
+                `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`,
+            );
         };
         update();
         const interval = setInterval(update, 1000);
@@ -82,13 +84,17 @@ export function ActiveDisplay({
     const delayMin = activeEvent?.delayMinutes ?? 0;
 
     return (
-        <div className={cn(
-            "rounded-2xl border p-6 md:p-8 shadow-sm transition-colors duration-500 relative",
-            activeEvent ? getTimerBg(remainingSeconds, warningThreshold, criticalThreshold) : "bg-white border-gray-200"
-        )}>
+        <div
+            className={cn(
+                'rounded-2xl border p-6 md:p-8 shadow-sm transition-colors duration-500 relative',
+                activeEvent
+                    ? getTimerBg(remainingSeconds, warningThreshold, criticalThreshold)
+                    : 'bg-white border-gray-200',
+            )}
+        >
             {/* Wall Clock — always visible top-right */}
             <div className="absolute top-4 right-4 flex items-center gap-1.5 text-gray-400">
-                <Clock className="w-3.5 h-3.5"  weight="duotone"/>
+                <Clock className="w-3.5 h-3.5" weight="duotone" />
                 <span className="text-sm font-mono">{wallClock}</span>
             </div>
 
@@ -117,7 +123,9 @@ export function ActiveDisplay({
                         <p className="text-sm text-gray-600">{activeEvent.presenter}</p>
                     )}
                     {activeEvent.notes && (
-                        <p className="text-sm text-gray-600 mt-2 max-w-xl mx-auto whitespace-pre-line">{activeEvent.notes}</p>
+                        <p className="text-sm text-gray-600 mt-2 max-w-xl mx-auto whitespace-pre-line">
+                            {activeEvent.notes}
+                        </p>
                     )}
                     {/* Show actual time vs planned */}
                     {delayMin !== 0 && (
@@ -141,7 +149,10 @@ export function ActiveDisplay({
                             <Warning className="w-4 h-4" weight="duotone" />
                             Overtime
                         </p>
-                        <div role="timer" className="text-6xl md:text-8xl font-mono font-semibold text-error-500 tracking-tight motion-safe:animate-pulse">
+                        <div
+                            role="timer"
+                            className="text-6xl md:text-8xl font-mono font-semibold text-error-500 tracking-tight motion-safe:animate-pulse"
+                        >
                             +{formatClock(overtimeSeconds)}
                         </div>
                     </div>
@@ -149,9 +160,11 @@ export function ActiveDisplay({
                     <div
                         role="timer"
                         className={cn(
-                            "text-6xl md:text-8xl font-mono font-semibold tracking-tight transition-colors duration-500",
-                            activeEvent ? getTimerColor(remainingSeconds, warningThreshold, criticalThreshold) : "text-gray-300",
-                            isPaused && "opacity-60"
+                            'text-6xl md:text-8xl font-mono font-semibold tracking-tight transition-colors duration-500',
+                            activeEvent
+                                ? getTimerColor(remainingSeconds, warningThreshold, criticalThreshold)
+                                : 'text-gray-300',
+                            isPaused && 'opacity-60',
                         )}
                     >
                         {formatClock(remainingSeconds)}
@@ -164,11 +177,14 @@ export function ActiveDisplay({
                         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                             <div
                                 className={cn(
-                                    "h-full rounded-full transition-[width] duration-1000 ease-linear",
-                                    isOvertime ? "bg-error-500" :
-                                        remainingSeconds <= criticalThreshold * 60 ? "bg-error-500" :
-                                            remainingSeconds <= warningThreshold * 60 ? "bg-amber-400" :
-                                                "bg-success-500"
+                                    'h-full rounded-full transition-[width] duration-1000 ease-linear',
+                                    isOvertime
+                                        ? 'bg-error-500'
+                                        : remainingSeconds <= criticalThreshold * 60
+                                          ? 'bg-error-500'
+                                          : remainingSeconds <= warningThreshold * 60
+                                            ? 'bg-amber-400'
+                                            : 'bg-success-500',
                                 )}
                                 style={{ width: `${Math.min(progress, 100)}%` }}
                             />
@@ -189,7 +205,7 @@ export function ActiveDisplay({
                         onClick={onStart}
                         className="flex items-center gap-2 px-10 py-4 rounded-full bg-ink hover:bg-primary-900 font-semibold text-white text-lg transition-colors"
                     >
-                        <Play className="w-6 h-6 fill-current"  weight="duotone"/>
+                        <Play className="w-6 h-6 fill-current" weight="duotone" />
                         {isFinished ? 'Restart' : 'Start'}
                     </button>
                 ) : (
@@ -200,7 +216,7 @@ export function ActiveDisplay({
                             title="Previous session (P)"
                             aria-label="Previous session"
                         >
-                            <SkipBack className="w-6 h-6"  weight="duotone"/>
+                            <SkipBack className="w-6 h-6" weight="duotone" />
                         </button>
 
                         {isPaused ? (
@@ -208,7 +224,7 @@ export function ActiveDisplay({
                                 onClick={onResume}
                                 className="flex items-center gap-2 px-10 py-4 rounded-full bg-ink hover:bg-primary-900 font-semibold text-white text-lg transition-colors"
                             >
-                                <Play className="w-6 h-6 fill-current"  weight="duotone"/>
+                                <Play className="w-6 h-6 fill-current" weight="duotone" />
                                 Resume
                             </button>
                         ) : (
@@ -216,7 +232,7 @@ export function ActiveDisplay({
                                 onClick={onPause}
                                 className="flex items-center gap-2 px-10 py-4 rounded-full bg-ink hover:bg-primary-900 font-semibold text-white text-lg transition-colors"
                             >
-                                <Pause className="w-6 h-6 fill-current"  weight="duotone"/>
+                                <Pause className="w-6 h-6 fill-current" weight="duotone" />
                                 Pause
                             </button>
                         )}
@@ -227,7 +243,7 @@ export function ActiveDisplay({
                             title="Next session"
                         >
                             Next
-                            <SkipForward className="w-6 h-6"  weight="duotone"/>
+                            <SkipForward className="w-6 h-6" weight="duotone" />
                         </button>
 
                         <button
@@ -236,7 +252,7 @@ export function ActiveDisplay({
                             title="Stop all"
                             aria-label="Stop and reset the schedule"
                         >
-                            <Square className="w-6 h-6 fill-current"  weight="duotone"/>
+                            <Square className="w-6 h-6 fill-current" weight="duotone" />
                         </button>
                     </>
                 )}
@@ -246,8 +262,10 @@ export function ActiveDisplay({
             {nextEvent && isRunning && (
                 <div className="mt-6 pt-4 border-t border-gray-100">
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
-                        <SkipForward className="w-3.5 h-3.5"  weight="duotone"/>
-                        <span>Next: <strong className="text-gray-600">{nextEvent.title}</strong></span>
+                        <SkipForward className="w-3.5 h-3.5" weight="duotone" />
+                        <span>
+                            Next: <strong className="text-gray-600">{nextEvent.title}</strong>
+                        </span>
                         {nextEvent.presenter && nextEvent.presenter !== '-' && (
                             <span className="text-gray-300">· {nextEvent.presenter}</span>
                         )}

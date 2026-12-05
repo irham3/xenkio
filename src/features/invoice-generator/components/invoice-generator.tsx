@@ -69,22 +69,19 @@ export function InvoiceGenerator() {
                             aria-expanded={showMobilePreview}
                             className="btn-secondary cursor-pointer text-sm lg:hidden"
                         >
-                            <Eye className="w-4 h-4"  weight="duotone"/>
+                            <Eye className="w-4 h-4" weight="duotone" />
                             Preview
-                            <CaretDown className={cn("w-4 h-4 transition-transform", showMobilePreview && "rotate-180")}  weight="duotone"/>
+                            <CaretDown
+                                className={cn('w-4 h-4 transition-transform', showMobilePreview && 'rotate-180')}
+                                weight="duotone"
+                            />
                         </button>
-                        <Button
-                            onClick={handleDownloadPDF}
-                            disabled={isGenerating}
-                        >
-                            <DownloadSimple className="w-4 h-4 mr-2"  weight="duotone"/>
+                        <Button onClick={handleDownloadPDF} disabled={isGenerating}>
+                            <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
                             {isGenerating ? 'Generating...' : 'Download PDF'}
                         </Button>
-                        <Button
-                            onClick={handleReset}
-                            variant="outline"
-                        >
-                            <ArrowCounterClockwise className="w-4 h-4 mr-2"  weight="duotone"/>
+                        <Button onClick={handleReset} variant="outline">
+                            <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="duotone" />
                             Reset
                         </Button>
                     </div>
@@ -96,11 +93,7 @@ export function InvoiceGenerator() {
                 <div className="mb-4 rounded-2xl border border-gray-200 bg-washi-deep p-3 lg:hidden">
                     <h2 className="mb-3 font-semibold text-ink">Live preview</h2>
                     <div className="overflow-auto max-h-[60vh]">
-                        <InvoicePreview
-                            invoiceData={invoiceData}
-                            totals={totals}
-                            activeColors={activeColors}
-                        />
+                        <InvoicePreview invoiceData={invoiceData} totals={totals} activeColors={activeColors} />
                     </div>
                 </div>
             )}
@@ -134,7 +127,9 @@ export function InvoiceGenerator() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h2 className="font-semibold text-ink">Live preview</h2>
-                                        <p className="text-xs text-gray-600 mt-0.5">The PDF uses a simpler layout with the same details</p>
+                                        <p className="text-xs text-gray-600 mt-0.5">
+                                            The PDF uses a simpler layout with the same details
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -154,7 +149,9 @@ export function InvoiceGenerator() {
 
             <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-8">
                 <h2 className="text-xl font-semibold tracking-tight text-ink">Text in the PDF</h2>
-                <p className="text-sm text-gray-600">Latin text stays searchable, while other scripts are added as images.</p>
+                <p className="text-sm text-gray-600">
+                    Latin text stays searchable, while other scripts are added as images.
+                </p>
             </section>
         </div>
     );

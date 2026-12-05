@@ -32,19 +32,22 @@ export function HypothesisTestTool() {
             {/* ── Action buttons ── */}
             <div className="flex gap-3 justify-end">
                 <Button variant="outline" onClick={form.handleReset} className="gap-2">
-                    <ArrowCounterClockwise className="w-4 h-4"  weight="duotone"/>
+                    <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
                     Reset
                 </Button>
                 <Button onClick={calculate} className="gap-2 px-6">
-                    <Flask className="w-4 h-4"  weight="duotone"/>
+                    <Flask className="w-4 h-4" weight="duotone" />
                     Calculate
                 </Button>
             </div>
 
             {/* ── Error ── */}
             {error && (
-                <div role="alert" className="flex items-start gap-3 bg-error-50 border border-red-200 rounded-xl p-4 text-sm text-error-600">
-                    <WarningCircle className="w-4 h-4 mt-0.5 shrink-0"  weight="duotone"/>
+                <div
+                    role="alert"
+                    className="flex items-start gap-3 bg-error-50 border border-red-200 rounded-xl p-4 text-sm text-error-600"
+                >
+                    <WarningCircle className="w-4 h-4 mt-0.5 shrink-0" weight="duotone" />
                     <span>{error}</span>
                 </div>
             )}

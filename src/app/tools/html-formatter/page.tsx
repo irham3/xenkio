@@ -2,42 +2,48 @@ import { Metadata } from 'next';
 import { HtmlFormatter } from '@/features/html-formatter/components/html-formatter';
 import { ToolPage } from '@/components/tools/tool-page';
 
-
-
 export const metadata: Metadata = {
-  title: 'HTML Formatter & Beautifier',
-  description: 'Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation and attribute wrapping. No signup required.',
-  keywords: ['html formatter', 'html beautifier', 'html prettifier', 'format html online', 'beautify html', 'html minifier', 'html code formatter', 'pretty print html', 'html indentation'],
+    title: 'HTML Formatter & Beautifier',
+    description:
+        'Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation and attribute wrapping. No signup required.',
+    keywords: [
+        'html formatter',
+        'html beautifier',
+        'html prettifier',
+        'format html online',
+        'beautify html',
+        'html minifier',
+        'html code formatter',
+        'pretty print html',
+        'html indentation',
+    ],
 };
 
 export default function HtmlFormatterPage() {
-  return (
-    <ToolPage
-      slug="html-formatter"
-      name="HTML Formatter"
-      category="UtilitiesApplication"
-      description="Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation."
-      features={[
-        "Beautify HTML",
-        "Minify HTML",
-        "Custom indentation",
-        "Attribute wrapping"
-      ]}
-      tool={<HtmlFormatter />}
-    >
-      {/* SEO Content */}
-      <section>
-        <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-          <div className="space-y-3 border-t border-gray-200 pt-12 [&>*]:max-w-2xl">
-            <h2 className="text-xl font-semibold tracking-tight text-ink">What stays unchanged</h2>
-            <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
-              <li>Minify removes comments and collapses whitespace.</li>
-              <li>It leaves the contents of pre, code, textarea, script and style elements as written.</li>
-              <li>The tag warning only finds unclosed or unmatched tags; it is not a full validator.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-    </ToolPage>
-  );
+    return (
+        <ToolPage
+            slug="html-formatter"
+            name="HTML Formatter"
+            category="UtilitiesApplication"
+            description="Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation."
+            features={['Beautify HTML', 'Minify HTML', 'Custom indentation', 'Attribute wrapping']}
+            tool={<HtmlFormatter />}
+        >
+            {/* SEO Content */}
+            <section>
+                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
+                    <div className="space-y-3 border-t border-gray-200 pt-12 [&>*]:max-w-2xl">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">What stays unchanged</h2>
+                        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
+                            <li>Minify removes comments and collapses whitespace.</li>
+                            <li>
+                                It leaves the contents of pre, code, textarea, script and style elements as written.
+                            </li>
+                            <li>The tag warning only finds unclosed or unmatched tags; it is not a full validator.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </ToolPage>
+    );
 }

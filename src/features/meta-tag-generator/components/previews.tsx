@@ -62,8 +62,15 @@ function TwitterPreview({ config, domain }: { config: MetaTagConfig; domain: str
     const isSummary = config.twitterCard === 'summary';
 
     return (
-        <div className={cn('rounded-xl border border-gray-200 overflow-hidden bg-white', isSummary && 'flex items-center')}>
-            <div className={cn('relative bg-gray-100 shrink-0', isSummary ? 'w-28 self-stretch min-h-28' : 'aspect-2/1')}>
+        <div
+            className={cn(
+                'rounded-xl border border-gray-200 overflow-hidden bg-white',
+                isSummary && 'flex items-center',
+            )}
+        >
+            <div
+                className={cn('relative bg-gray-100 shrink-0', isSummary ? 'w-28 self-stretch min-h-28' : 'aspect-2/1')}
+            >
                 <RemoteImage
                     key={social.twitterImage}
                     src={social.twitterImage}
@@ -103,7 +110,11 @@ export function Previews({ config }: { config: MetaTagConfig }) {
                 <h3 className={headingClass}>Facebook / LinkedIn preview</h3>
                 <div className="rounded-xl border border-gray-200 overflow-hidden bg-white">
                     <div className="relative aspect-[1.91/1] bg-gray-100">
-                        <RemoteImage key={social.ogImage} src={social.ogImage} alt={social.ogImageAlt || 'Open Graph image preview'} />
+                        <RemoteImage
+                            key={social.ogImage}
+                            src={social.ogImage}
+                            alt={social.ogImageAlt || 'Open Graph image preview'}
+                        />
                     </div>
                     <CardText
                         domain={domain}

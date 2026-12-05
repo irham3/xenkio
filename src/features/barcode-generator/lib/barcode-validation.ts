@@ -1,8 +1,18 @@
 import { BarcodeConfig, BarcodeFormat } from '../types';
 
 const NUMERIC_FORMATS: ReadonlySet<BarcodeFormat> = new Set([
-    'CODE128C', 'EAN13', 'EAN8', 'UPC', 'ITF14', 'ITF',
-    'MSI', 'MSI10', 'MSI11', 'MSI1010', 'MSI1110', 'pharmacode',
+    'CODE128C',
+    'EAN13',
+    'EAN8',
+    'UPC',
+    'ITF14',
+    'ITF',
+    'MSI',
+    'MSI10',
+    'MSI11',
+    'MSI1010',
+    'MSI1110',
+    'pharmacode',
 ]);
 
 const DIGITS = /^\d+$/;
@@ -52,7 +62,9 @@ export function getBarcodeError(format: BarcodeFormat, value: string): string | 
         case 'ITF':
         case 'CODE128C':
             if (!DIGITS.test(value)) return `${format} accepts digits only (0-9).`;
-            return value.length % 2 === 0 ? null : `${format} needs an even number of digits (current: ${value.length}).`;
+            return value.length % 2 === 0
+                ? null
+                : `${format} needs an even number of digits (current: ${value.length}).`;
         case 'MSI':
         case 'MSI10':
         case 'MSI11':
@@ -61,13 +73,17 @@ export function getBarcodeError(format: BarcodeFormat, value: string): string | 
             return DIGITS.test(value) ? null : 'MSI accepts digits only (0-9).';
         case 'pharmacode': {
             const n = Number(value);
-            return DIGITS.test(value) && n >= 3 && n <= 131070 ? null : 'Pharmacode must be a whole number from 3 to 131070.';
+            return DIGITS.test(value) && n >= 3 && n <= 131070
+                ? null
+                : 'Pharmacode must be a whole number from 3 to 131070.';
         }
         case 'CODE39':
         case 'CODE93':
             return /^[0-9A-Za-z\-. $/+%]+$/.test(value) ? null : `${format} supports A-Z, 0-9, space and - . $ / + %.`;
         case 'codabar':
-            return /^[A-Da-d]?[0-9\-$:./+]+[A-Da-d]?$/.test(value) ? null : 'Codabar supports 0-9 and - $ : . / +, with optional A-D start/stop letters.';
+            return /^[A-Da-d]?[0-9\-$:./+]+[A-Da-d]?$/.test(value)
+                ? null
+                : 'Codabar supports 0-9 and - $ : . / +, with optional A-D start/stop letters.';
         case 'CODE128A':
             return /^[ -_]+$/.test(value) ? null : 'CODE128A supports uppercase letters, digits and symbols only.';
         case 'CODE128':

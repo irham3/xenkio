@@ -1,7 +1,15 @@
 'use client';
 
 import { useDropzone } from 'react-dropzone';
-import { UploadSimple, X, Sliders, DownloadSimple, File as PhosphorFile, ArrowRight, Plus } from '@phosphor-icons/react/dist/ssr';
+import {
+    UploadSimple,
+    X,
+    Sliders,
+    DownloadSimple,
+    File as PhosphorFile,
+    ArrowRight,
+    Plus,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -40,21 +48,22 @@ export function PDFCompressor() {
                     {!file ? (
                         <div
                             {...getRootProps()}
-                            className={cn("dropzone cursor-pointer px-6 py-12", isDragActive && "border-primary bg-primary-50")}
+                            className={cn(
+                                'dropzone cursor-pointer px-6 py-12',
+                                isDragActive && 'border-primary bg-primary-50',
+                            )}
                         >
                             <input {...getInputProps()} />
                             <div className="flex flex-col items-center justify-center text-center gap-4">
-                                <UploadSimple className="size-10 text-primary" weight="duotone"/>
+                                <UploadSimple className="size-10 text-primary" weight="duotone" />
                                 <div className="space-y-2">
                                     <p className="text-lg font-semibold text-ink">
-                                        {isDragActive ? "Drop your PDF here" : "Select PDF file"}
+                                        {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
                                     </p>
-                                    <p className="text-gray-600">
-                                        or drag and drop one PDF here
-                                    </p>
+                                    <p className="text-gray-600">or drag and drop one PDF here</p>
                                 </div>
                                 <Button size="lg" type="button">
-                                    <Plus className="w-4 h-4 mr-2"  weight="duotone"/>
+                                    <Plus className="w-4 h-4 mr-2" weight="duotone" />
                                     Select PDF file
                                 </Button>
                             </div>
@@ -84,14 +93,17 @@ export function PDFCompressor() {
                                         aria-label="Remove file"
                                         className="text-gray-500 hover:text-error-600 hover:bg-error-50 shrink-0"
                                     >
-                                        <X className="w-5 h-5"  weight="duotone"/>
+                                        <X className="w-5 h-5" weight="duotone" />
                                     </Button>
                                 </div>
                             </div>
 
                             {/* Results */}
                             {result && !result.url && (
-                                <div role="status" className="bg-amber-50 border border-amber-100 rounded-xl p-5 space-y-1">
+                                <div
+                                    role="status"
+                                    className="bg-amber-50 border border-amber-100 rounded-xl p-5 space-y-1"
+                                >
                                     <p className="font-semibold text-amber-900">No smaller version found</p>
                                     <p className="text-sm text-amber-800">
                                         Keep your original.
@@ -105,30 +117,22 @@ export function PDFCompressor() {
                                 <div className="space-y-6">
                                     <div role="status" className="grid grid-cols-2 gap-4">
                                         <div className="bg-success-50 border border-success-100 rounded-xl p-5">
-                                            <p className="text-success-700 text-xs font-medium mb-1">
-                                                New size
-                                            </p>
+                                            <p className="text-success-700 text-xs font-medium mb-1">New size</p>
                                             <p className="font-mono text-2xl font-semibold text-ink">
                                                 {formatSize(result.compressedSize)}
                                             </p>
                                         </div>
                                         <div className="bg-primary-50 border border-primary-100 rounded-xl p-5">
-                                            <p className="text-primary-700 text-xs font-medium mb-1">
-                                                Saved
-                                            </p>
+                                            <p className="text-primary-700 text-xs font-medium mb-1">Saved</p>
                                             <p className="font-mono text-2xl font-semibold text-ink">
                                                 {savedLabel(result)}
                                             </p>
                                         </div>
                                     </div>
 
-                                    <Button
-                                        asChild
-                                        size="lg"
-                                        className="w-full h-12"
-                                    >
+                                    <Button asChild size="lg" className="w-full h-12">
                                         <a href={result.url} download={`compressed-${file.name}`}>
-                                            <DownloadSimple className="mr-2 h-5 w-5"  weight="duotone"/>
+                                            <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
                                             Download compressed PDF
                                         </a>
                                     </Button>
@@ -151,7 +155,7 @@ export function PDFCompressor() {
                                             </>
                                         ) : (
                                             <>
-                                                <ArrowRight className="mr-2 h-5 w-5"  weight="duotone"/>
+                                                <ArrowRight className="mr-2 h-5 w-5" weight="duotone" />
                                                 Compress PDF
                                             </>
                                         )}
@@ -181,7 +185,7 @@ export function PDFCompressor() {
                 <div className="lg:col-span-1">
                     <div className="panel space-y-6 p-5">
                         <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                            <Sliders className="w-4 h-4 text-primary"  weight="duotone"/>
+                            <Sliders className="w-4 h-4 text-primary" weight="duotone" />
                             <h2 className="font-semibold text-ink">Settings</h2>
                         </div>
 
@@ -189,9 +193,7 @@ export function PDFCompressor() {
                             {/* Compression level */}
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <p className="text-sm font-medium text-gray-700">
-                                        Compression level
-                                    </p>
+                                    <p className="text-sm font-medium text-gray-700">Compression level</p>
                                     <span className="text-xs font-medium text-primary capitalize">
                                         {settings.level}
                                     </span>
@@ -219,12 +221,13 @@ export function PDFCompressor() {
                             <div className="space-y-4 pt-4 border-t border-gray-200">
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="space-y-0.5">
-                                        <Label htmlFor="pdf-remove-metadata" className="text-sm font-medium text-gray-700">
+                                        <Label
+                                            htmlFor="pdf-remove-metadata"
+                                            className="text-sm font-medium text-gray-700"
+                                        >
                                             Remove metadata
                                         </Label>
-                                        <p className="text-xs text-gray-600">
-                                            Strip author, creation date, etc.
-                                        </p>
+                                        <p className="text-xs text-gray-600">Strip author, creation date, etc.</p>
                                     </div>
                                     <Switch
                                         id="pdf-remove-metadata"
@@ -251,7 +254,6 @@ export function PDFCompressor() {
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>

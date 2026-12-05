@@ -402,7 +402,13 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                         label="Box"
                         onPick={(fill) => editor.updateItem(only.id, { fill }, `fill:${only.id}`)}
                     />
-                    {!only.multiply && (
+                    {only.redact && (
+                        <p className="text-sm text-gray-600">
+                            Redaction. What is under it is removed from the saved file, and the page is saved as a
+                            picture.
+                        </p>
+                    )}
+                    {!only.multiply && !only.redact && (
                         <p className="text-sm text-gray-600">
                             Hides on screen only. The text underneath stays in the file.
                         </p>
@@ -485,6 +491,29 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
 
             {editor.canErase && <EraseOption editor={editor} />}
 
+            {editor.cropMode && (
+                <section className="space-y-2">
+                    <h3 className="text-sm font-medium text-gray-700">Crop page</h3>
+                    <p className="text-sm leading-relaxed text-gray-600">
+                        Drag on the page to choose the area to keep.
+                    </p>
+                    {editor.crop && (
+                        <div className="grid grid-cols-2 gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => editor.setCrop(editor.pageKey, null)}
+                            >
+                                Remove crop
+                            </Button>
+                            <Button type="button" variant="outline" onClick={editor.cropAll}>
+                                All pages
+                            </Button>
+                        </div>
+                    )}
+                </section>
+            )}
+
             {editor.markup && (
                 <p className="text-sm leading-relaxed text-gray-600">
                     Click a line of text to mark it. Click the tool again to stop.
@@ -498,7 +527,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                 </p>
             )}
 
-            {!editor.textMode && !editor.drawMode && !editor.markup && chosen.length === 0 && (
+            {!editor.textMode && !editor.drawMode && !editor.markup && !editor.cropMode && chosen.length === 0 && (
                 <p className="text-sm leading-relaxed text-gray-600">
                     Select something to change it. Double-click the page to add text, or right-click for more actions.
                 </p>

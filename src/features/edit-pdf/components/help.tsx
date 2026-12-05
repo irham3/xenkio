@@ -35,6 +35,10 @@ export function Help() {
                 Text in a picture or a scan is not found by search.
             </p>
             <p>
+                <strong className="font-medium text-ink">Redact</strong> removes what is under the box from the saved
+                file. The pages with redactions are saved as pictures, so their text cannot be selected or searched.
+            </p>
+            <p>
                 <strong className="font-medium text-ink">Boxes</strong> hide what is under them on screen only, unless
                 Erase the original is on.
             </p>

@@ -13,7 +13,7 @@ import {
 } from 'pdf-lib';
 import { boxToPdf, pointToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
 import type { PDFPageProxy } from 'pdfjs-dist';
-import type { EditItem, FigureItem, FontFamily, InkItem, NoteItem, PageRef, TextItem } from '../types';
+import type { Crop, EditItem, FigureItem, FontFamily, InkItem, NoteItem, PageRef, TextItem } from '../types';
 import { arrowHead } from './figure';
 import { fillForm, type FormValue } from './forms';
 import { pageInfoOf, rotatedInfo } from './rotate';
@@ -83,7 +83,15 @@ function drawText(page: PDFPage, info: PageInfo, font: PDFFont, item: TextItem) 
             height,
             rotation: box.rotation,
         });
-        page.drawText(line, { x, y, size, font, color: color(item.color), rotate: degrees(rotate) });
+        page.drawText(line, {
+            x,
+            y,
+            size,
+            font,
+            color: color(item.color),
+            rotate: degrees(rotate),
+            opacity: item.opacity,
+        });
 
         // Lines are drawn along the text, so they turn with the box.
         const width = font.widthOfTextAtSize(line, size);
@@ -202,6 +210,12 @@ const MAX_FLAT_PIXELS = 12_000_000;
 export const hidesContent = (item: EditItem) =>
     (item.kind === 'text' && item.cover !== undefined) || (item.kind === 'shape' && !item.multiply);
 
+/** A redaction always removes what is under it, whether or not Erase the original is on. */
+export const isRedaction = (item: EditItem) => item.kind === 'shape' && item.redact === true;
+
+const needsFlattening = (items: EditItem[], erase: boolean) =>
+    items.some(isRedaction) || (erase && items.some(hidesContent));
+
 /**
  * The page as a picture with everything that hides content painted in, so what was under it is gone
  * from the picture. `view` is the page as displayed, in points.
@@ -250,12 +264,14 @@ export async function exportEdited(
     erase = false,
     /** What the user typed into the form fields, by field name. */
     formValues: Record<string, FormValue> = {},
+    /** The part of each page to keep, by page key, in view-space points. */
+    crops: Record<number, Crop> = {},
 ): Promise<Uint8Array> {
     const output = await PDFDocument.load(await sources[0].file.arrayBuffer());
     fillForm(output, formValues);
     // Form fields do not survive being copied into a new file, so they become part of the pages first.
     // Pages that are saved as pictures show the file as it was opened, without what was typed in.
-    if (erase && items.some(hidesContent) && output.getForm().getFields().length > 0) output.getForm().flatten();
+    if (needsFlattening(items, erase) && output.getForm().getFields().length > 0) output.getForm().flatten();
     const original = output.getPages();
     const loaded = new Map<number, Promise<PDFDocument>>();
     const sourceDoc = (source: number) => {
@@ -270,7 +286,7 @@ export async function exportEdited(
     const flat = new Set<number>();
     for (const ref of refs) {
         const own = items.filter((item) => item.pageIndex === ref.key);
-        if (erase && !ref.blank && own.some(hidesContent)) {
+        if (!ref.blank && needsFlattening(own, erase)) {
             const view = rotatedInfo(pageInfoOf(sources, ref), rotations[ref.key] ?? 0);
             const source = await sources[ref.source].doc.getPage(ref.index + 1);
             const picture = await output.embedPng(await flattenPage(source, view, rotations[ref.key] ?? 0, own));
@@ -337,7 +353,11 @@ export async function exportEdited(
                 drawText(page, info, font, item);
             } else {
                 const { rotate, ...rect } = boxToPdf(info, item.box);
-                page.drawImage(await embed(renderTextImage(item)), { ...rect, rotate: degrees(rotate) });
+                page.drawImage(await embed(renderTextImage(item)), {
+                    ...rect,
+                    rotate: degrees(rotate),
+                    opacity: item.opacity,
+                });
             }
         } else if (item.kind === 'shape') {
             if (flat.has(item.pageIndex) && !item.multiply) continue;
@@ -364,6 +384,16 @@ export async function exportEdited(
         const extra = flat.has(key) ? 0 : (rotations[key] ?? 0);
         const page = pageOf.get(key)!.page;
         if (extra) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
+    }
+
+    for (const { key } of refs) {
+        const crop = crops[key];
+        if (!crop) continue;
+        const info = infoOf(key);
+        const corners = [pointToPdf(info, crop.x, crop.y), pointToPdf(info, crop.x + crop.width, crop.y + crop.height)];
+        const [left, right] = [Math.min(...corners.map((c) => c.x)), Math.max(...corners.map((c) => c.x))];
+        const [bottom, top] = [Math.min(...corners.map((c) => c.y)), Math.max(...corners.map((c) => c.y))];
+        pageOf.get(key)!.page.setCropBox(left, bottom, right - left, top - bottom);
     }
 
     const untouched = pages.length === original.length && pages.every((page, i) => page === original[i]);

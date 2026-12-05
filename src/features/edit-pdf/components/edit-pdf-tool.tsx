@@ -234,7 +234,7 @@ export function EditPdfTool() {
                 onPickImage={() => imageInput.current?.click()}
                 onPickPdf={() => pdfInput.current?.click()}
             />
-            {editor.find.open && <FindBar find={editor.find} />}
+            {editor.find.open && <FindBar find={editor.find} onRedact={editor.redactMatches} />}
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
                 <aside className="hidden w-36 shrink-0 border-r border-gray-200 bg-surface lg:block">
                     <PageStrip
@@ -263,6 +263,10 @@ export function EditPdfTool() {
                         runs={editor.runs}
                         textMode={editor.textMode}
                         markup={editor.markup}
+                        crop={editor.crop}
+                        cropMode={editor.cropMode}
+                        stamps={editor.stampPreview}
+                        onCrop={editor.cropTo}
                         fields={editor.forms.fields}
                         formValues={editor.forms.values}
                         matches={editor.find.matches}

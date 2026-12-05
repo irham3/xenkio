@@ -6,17 +6,28 @@ export const LINE_HEIGHT = 1.2;
 export const BASELINE = 0.946;
 export const MIN_SIZE = 6;
 export const MAX_SIZE = 120;
-export const FONT_STACKS: Record<FontFamily, string> = {
+const STANDARD_STACKS = {
     sans: 'Helvetica, Arial, sans-serif',
     serif: '"Times New Roman", Times, serif',
     mono: '"Courier New", Courier, monospace',
-};
+} as const;
+
+export const isCustom = (family: FontFamily): family is `custom:${string}` => family.startsWith('custom:');
+
+/** The CSS family name a custom font is registered under. */
+export const customFace = (family: `custom:${string}`) => `xenkio-${family.slice(7)}`;
+
+export const fontStack = (family: FontFamily) =>
+    isCustom(family) ? `"${customFace(family)}", sans-serif` : STANDARD_STACKS[family];
+
+export const decorationOf = ({ underline, strike }: Pick<TextItem, 'underline' | 'strike'>) =>
+    [underline && 'underline', strike && 'line-through'].filter(Boolean).join(' ') || 'none';
 
 type FontStyle = Pick<TextItem, 'family' | 'bold' | 'italic'>;
 
 /** A CSS font shorthand for the preview, the measuring canvas and the image fallback. */
 export function cssFont({ family, bold, italic }: FontStyle, size: number) {
-    return `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${size}px ${FONT_STACKS[family]}`;
+    return `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${size}px ${fontStack(family)}`;
 }
 
 let measuring: CanvasRenderingContext2D | null = null;
@@ -44,8 +55,12 @@ export function renderTextImage({
     size,
     color,
     box,
+    underline,
+    strike,
     ...style
-}: Pick<TextItem, 'text' | 'size' | 'color' | 'family' | 'bold' | 'italic'> & { box: PlacedBox }) {
+}: Pick<TextItem, 'text' | 'size' | 'color' | 'family' | 'bold' | 'italic' | 'underline' | 'strike'> & {
+    box: PlacedBox;
+}) {
     const scale = 3;
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(box.width * scale);
@@ -54,6 +69,12 @@ export function renderTextImage({
     if (!ctx) throw new Error('Canvas is not available in this browser.');
     ctx.font = cssFont(style, size * scale);
     ctx.fillStyle = color;
-    text.split('\n').forEach((line, i) => ctx.fillText(line, 0, (i * LINE_HEIGHT + BASELINE) * size * scale));
+    text.split('\n').forEach((line, i) => {
+        const base = (i * LINE_HEIGHT + BASELINE) * size * scale;
+        ctx.fillText(line, 0, base);
+        const width = ctx.measureText(line).width;
+        ctx.fillRect(0, base + 0.12 * size * scale, underline ? width : 0, 0.06 * size * scale);
+        ctx.fillRect(0, base - 0.3 * size * scale, strike ? width : 0, 0.06 * size * scale);
+    });
     return canvas.toDataURL('image/png');
 }

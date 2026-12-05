@@ -26,6 +26,8 @@ export default function EditPdfPage() {
         description: 'Edit text, draw, highlight, and rotate or rearrange the pages of a PDF in your browser.',
         featureList: [
             'Add text',
+            'Fonts, sizes and styles',
+            'Erase the original text',
             'Edit existing text',
             'Add images',
             'Highlight',
@@ -49,13 +51,14 @@ export default function EditPdfPage() {
                 <h2 className="text-xl font-semibold tracking-tight text-ink">What it can and cannot change</h2>
                 <p className="text-sm leading-relaxed text-gray-600">
                     You can add new text, images and shapes on top of a page, and change a line of text that is already
-                    there. A changed line is drawn over the old one, so the old text stays in the file. Text inside a
-                    picture or scan can be found with &ldquo;Find text in pictures&rdquo; and changed the same way. That
-                    one step downloads language data the first time you use a language; the file itself is never
-                    uploaded.
+                    there. A changed line is drawn over the old one. Turn on &ldquo;Erase the original&rdquo; to remove
+                    the old text from the file; the pages with changes are then saved as pictures. Text inside a picture
+                    or scan can be found with &ldquo;Find text in pictures&rdquo; and changed the same way. That one
+                    step downloads language data the first time you use a language; the file itself is never uploaded.
                 </p>
                 <p className="text-sm leading-relaxed text-gray-600">
-                    A box placed over something hides it from view only. Do not use it to remove private details.
+                    A box placed over something hides it from view only, unless &ldquo;Erase the original&rdquo; is on.
+                    Check the downloaded file before you share it.
                 </p>
             </section>
         </div>

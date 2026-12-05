@@ -11,7 +11,7 @@ import {
 import type { EditItem, PageRef, TextItem, TextRun } from '../types';
 import { runArea } from '../lib/runs';
 import { DrawLayer } from './draw-layer';
-import { FONT_STACKS, LINE_HEIGHT, MAX_SIZE, MIN_SIZE } from '../lib/text';
+import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, decorationOf, fontStack } from '../lib/text';
 
 const MIN_BOX = { width: 8, height: 8 };
 const LABELS = { text: 'Text', shape: 'Shape', image: 'Image', ink: 'Drawing' } as const;
@@ -289,7 +289,8 @@ function TextBody({
 }) {
     const style = {
         color: item.color,
-        fontFamily: FONT_STACKS[item.family],
+        fontFamily: fontStack(item.family),
+        textDecoration: decorationOf(item),
         fontWeight: item.bold ? 700 : 400,
         fontStyle: item.italic ? 'italic' : 'normal',
         fontSize: `${(item.size / page.width) * 100}cqw`,

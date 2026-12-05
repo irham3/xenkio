@@ -1,22 +1,26 @@
-import { useState } from 'react';
-import { Copy, Trash, TextB, TextItalic } from '@phosphor-icons/react/dist/ssr';
+import { useRef, useState, type ReactNode } from 'react';
+import {
+    Copy,
+    Minus,
+    Plus,
+    TextB,
+    TextItalic,
+    TextStrikethrough,
+    TextUnderline,
+    Trash,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
 import type { useEditPdf } from '../hooks/use-edit-pdf';
-import { PEN_WIDTHS, TEXT_COLORS, type FontFamily, type TextItem } from '../types';
-import { MAX_SIZE, MIN_SIZE } from '../lib/text';
+import { PEN_WIDTHS, STANDARD_FONTS, TEXT_COLORS, type TextItem } from '../types';
+import { MAX_SIZE, MIN_SIZE, isCustom } from '../lib/text';
+import { canListSystemFonts } from '../hooks/use-edit-pdf';
 import { InfoDialog } from './info-dialog';
 
 type Editor = ReturnType<typeof useEditPdf>;
-
-const FAMILIES: { value: FontFamily; label: string }[] = [
-    { value: 'sans', label: 'Sans' },
-    { value: 'serif', label: 'Serif' },
-    { value: 'mono', label: 'Mono' },
-];
 
 function Swatches({ value, label, onPick }: { value: string; label: string; onPick: (color: string) => void }) {
     return (
@@ -46,62 +50,263 @@ function Swatches({ value, label, onPick }: { value: string; label: string; onPi
     );
 }
 
+const SIZE_PRESETS = [8, 10, 12, 14, 18, 24, 36, 48, 72];
+const UPLOAD = '__upload';
+const SYSTEM = '__system';
+
+/** `Calibri-Bold` or `TimesNewRomanPS` as words. */
+const readable = (name: string) =>
+    name
+        .replace(/[-_,]/g, ' ')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/(MT|PS)\b/g, '')
+        .trim();
+
+function StyleButton({
+    label,
+    active,
+    disabled,
+    title,
+    onClick,
+    children,
+}: {
+    label: string;
+    active: boolean;
+    disabled?: boolean;
+    title?: string;
+    onClick: () => void;
+    children: ReactNode;
+}) {
+    return (
+        <Button
+            type="button"
+            size="icon"
+            variant={active ? 'default' : 'outline'}
+            aria-label={label}
+            aria-pressed={active}
+            disabled={disabled}
+            title={title ?? label}
+            onClick={onClick}
+        >
+            {children}
+        </Button>
+    );
+}
+
 function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
+    const fontInput = useRef<HTMLInputElement>(null);
+    const custom = isCustom(item.family);
+    const match = item.detectedFont ? editor.matchSystemFont(item.detectedFont) : -1;
+
+    const choose = async (value: string) => {
+        if (value === UPLOAD) return fontInput.current?.click();
+        if (value === SYSTEM) return void editor.showSystemFonts();
+        const family = await editor.resolveFont(value);
+        if (family) editor.updateText(item, { family });
+    };
+
     return (
         <section className="space-y-3">
             <h3 className="text-sm font-medium text-gray-700">Text</h3>
             <Button type="button" variant="outline" className="w-full" onClick={() => editor.setEditingId(item.id)}>
                 Edit text
             </Button>
+
             <div className="space-y-1.5">
-                <Label htmlFor="edit-pdf-size">Size (pt)</Label>
-                <Input
-                    id="edit-pdf-size"
-                    type="number"
-                    min={MIN_SIZE}
-                    max={MAX_SIZE}
-                    value={Math.round(item.size * 10) / 10}
-                    onChange={(e) => {
-                        const size = Number(e.target.value);
-                        if (size > 0) editor.updateText(item, { size });
+                <Label htmlFor="edit-pdf-font">Font</Label>
+                <select
+                    id="edit-pdf-font"
+                    value={item.family}
+                    onChange={(e) => void choose(e.target.value)}
+                    className="field w-full text-sm"
+                >
+                    <optgroup label="PDF fonts">
+                        {STANDARD_FONTS.map(({ value, label }) => (
+                            <option key={value} value={value}>
+                                {label}
+                            </option>
+                        ))}
+                    </optgroup>
+                    {editor.customFonts.length > 0 && (
+                        <optgroup label="Added fonts">
+                            {editor.customFonts.map((font) => (
+                                <option key={font.id} value={`custom:${font.id}`}>
+                                    {font.name}
+                                </option>
+                            ))}
+                        </optgroup>
+                    )}
+                    {editor.systemFonts.length > 0 && (
+                        <optgroup label="On this computer">
+                            {editor.systemFonts.map((font, i) => (
+                                <option key={font.fullName} value={`system:${i}`}>
+                                    {font.fullName}
+                                </option>
+                            ))}
+                        </optgroup>
+                    )}
+                    <optgroup label="More">
+                        <option value={UPLOAD}>Add a font file...</option>
+                        {canListSystemFonts() && editor.systemFonts.length === 0 && (
+                            <option value={SYSTEM}>Show fonts on this computer...</option>
+                        )}
+                    </optgroup>
+                </select>
+                {item.detectedFont && (
+                    <p className="text-xs text-gray-600">
+                        The PDF uses {readable(item.detectedFont)}.
+                        {match >= 0 ? (
+                            <Button
+                                type="button"
+                                variant="link"
+                                className="ml-1 h-auto p-0 text-xs"
+                                onClick={() => void choose(`system:${match}`)}
+                            >
+                                Use it
+                            </Button>
+                        ) : !custom && canListSystemFonts() && editor.systemFonts.length === 0 ? (
+                            <Button
+                                type="button"
+                                variant="link"
+                                className="ml-1 h-auto p-0 text-xs"
+                                onClick={() => void editor.showSystemFonts()}
+                            >
+                                Look for it on this computer
+                            </Button>
+                        ) : null}
+                    </p>
+                )}
+                <input
+                    ref={fontInput}
+                    type="file"
+                    accept=".ttf,.otf,.woff,.woff2"
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-label="Choose a font file"
+                    onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        const family = file && (await editor.addFontFile(file));
+                        if (family) editor.updateText(item, { family });
                     }}
                 />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-                {FAMILIES.map(({ value, label }) => (
+
+            <div className="space-y-1.5">
+                <Label htmlFor="edit-pdf-size">Size (pt)</Label>
+                <div className="flex items-center gap-1.5">
                     <Button
-                        key={value}
                         type="button"
-                        size="sm"
-                        variant={item.family === value ? 'default' : 'outline'}
-                        aria-pressed={item.family === value}
-                        onClick={() => editor.updateText(item, { family: value })}
+                        size="icon"
+                        variant="outline"
+                        aria-label="Smaller"
+                        onClick={() => editor.updateText(item, { size: Math.max(MIN_SIZE, Math.round(item.size) - 1) })}
                     >
-                        {label}
+                        <Minus className="size-4" weight="bold" />
                     </Button>
-                ))}
-                <Button
-                    type="button"
-                    size="icon"
-                    variant={item.bold ? 'default' : 'outline'}
-                    aria-label="Bold"
-                    aria-pressed={item.bold}
+                    <Input
+                        id="edit-pdf-size"
+                        type="number"
+                        list="edit-pdf-sizes"
+                        min={MIN_SIZE}
+                        max={MAX_SIZE}
+                        className="text-center"
+                        value={Math.round(item.size * 10) / 10}
+                        onChange={(e) => {
+                            const size = Number(e.target.value);
+                            if (size > 0) editor.updateText(item, { size });
+                        }}
+                    />
+                    <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        aria-label="Larger"
+                        onClick={() => editor.updateText(item, { size: Math.min(MAX_SIZE, Math.round(item.size) + 1) })}
+                    >
+                        <Plus className="size-4" weight="bold" />
+                    </Button>
+                    <datalist id="edit-pdf-sizes">
+                        {SIZE_PRESETS.map((size) => (
+                            <option key={size} value={size} />
+                        ))}
+                    </datalist>
+                </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+                <StyleButton
+                    label="Bold"
+                    active={item.bold}
+                    disabled={custom}
+                    title={custom ? 'Added fonts have one style. Add the bold file as its own font.' : 'Bold'}
                     onClick={() => editor.updateText(item, { bold: !item.bold })}
                 >
                     <TextB className="size-4" weight="duotone" />
-                </Button>
-                <Button
-                    type="button"
-                    size="icon"
-                    variant={item.italic ? 'default' : 'outline'}
-                    aria-label="Italic"
-                    aria-pressed={item.italic}
+                </StyleButton>
+                <StyleButton
+                    label="Italic"
+                    active={item.italic}
+                    disabled={custom}
+                    title={custom ? 'Added fonts have one style. Add the italic file as its own font.' : 'Italic'}
                     onClick={() => editor.updateText(item, { italic: !item.italic })}
                 >
                     <TextItalic className="size-4" weight="duotone" />
-                </Button>
+                </StyleButton>
+                <StyleButton
+                    label="Underline"
+                    active={Boolean(item.underline)}
+                    onClick={() => editor.updateText(item, { underline: !item.underline })}
+                >
+                    <TextUnderline className="size-4" weight="duotone" />
+                </StyleButton>
+                <StyleButton
+                    label="Strikethrough"
+                    active={Boolean(item.strike)}
+                    onClick={() => editor.updateText(item, { strike: !item.strike })}
+                >
+                    <TextStrikethrough className="size-4" weight="duotone" />
+                </StyleButton>
             </div>
             <Swatches value={item.color} label="Text" onPick={(color) => editor.updateText(item, { color })} />
+        </section>
+    );
+}
+
+function EraseOption({ editor }: { editor: Editor }) {
+    return (
+        <section className="space-y-2 border-t border-gray-200 pt-4">
+            <div className="flex items-start justify-between gap-2">
+                <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
+                    <input
+                        type="checkbox"
+                        className="mt-0.5 size-5 shrink-0 accent-primary"
+                        checked={editor.eraseOriginal}
+                        onChange={(e) => editor.setEraseOriginal(e.target.checked)}
+                    />
+                    <span>Erase the original from the file</span>
+                </label>
+                <InfoDialog title="Erase the original" label="About erasing the original">
+                    <p>
+                        Without this, a changed line or a solid box only covers what is under it. The old text is still
+                        in the file and can be copied.
+                    </p>
+                    <p>
+                        With it on, every page that has a changed line or a solid box is saved as a picture with those
+                        spots painted over, and the file is rebuilt so the old text is not kept anywhere. Your new text
+                        is still real text.
+                    </p>
+                    <p>
+                        The other text on those pages becomes part of the picture, so it can no longer be selected or
+                        searched, and links and form fields on them are lost.
+                    </p>
+                </InfoDialog>
+            </div>
+            <p className="text-xs text-gray-600">
+                {editor.eraseOriginal
+                    ? 'Pages with changes become pictures.'
+                    : 'Off: old text stays in the file under the cover.'}
+            </p>
         </section>
     );
 }
@@ -227,6 +432,8 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                     </div>
                 </section>
             )}
+
+            {editor.canErase && <EraseOption editor={editor} />}
 
             {!editor.textMode && !editor.drawMode && chosen.length === 0 && (
                 <p className="text-sm leading-relaxed text-gray-600">

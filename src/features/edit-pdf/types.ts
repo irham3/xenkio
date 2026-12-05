@@ -18,7 +18,14 @@ interface ItemBase {
     box: PlacedBox;
 }
 
-export type FontFamily = 'sans' | 'serif' | 'mono';
+/** The three built-in PDF fonts, or a font the user added (`custom:` and its id). */
+export type FontFamily = 'sans' | 'serif' | 'mono' | `custom:${string}`;
+
+export const STANDARD_FONTS = [
+    { value: 'sans', label: 'Helvetica' },
+    { value: 'serif', label: 'Times' },
+    { value: 'mono', label: 'Courier' },
+] as const satisfies readonly { value: FontFamily; label: string }[];
 
 /** The area of the page an edit hides, in view-space points. */
 export interface Cover {
@@ -38,6 +45,10 @@ export interface TextItem extends ItemBase {
     family: FontFamily;
     bold: boolean;
     italic: boolean;
+    underline?: boolean;
+    strike?: boolean;
+    /** The font name found in the PDF for a line of existing text. */
+    detectedFont?: string;
     /** Set when this replaces text that was already on the page; removing the item brings the original back. */
     cover?: Cover;
     /** Which run of the page this replaces, so it is not offered for editing twice. */
@@ -54,6 +65,8 @@ export interface TextRun {
     width: number;
     size: number;
     family: FontFamily;
+    /** The font the PDF names for this line, such as `Calibri-Bold`. */
+    fontName?: string;
     bold: boolean;
     italic: boolean;
     /** Set for text read from a picture: the area to hide, which is not derived from the font size. */

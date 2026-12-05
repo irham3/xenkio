@@ -18,14 +18,15 @@ import {
     PEN_WIDTHS,
     SHAPE_PRESETS,
     type EditItem,
+    type FontFamily,
     type PageRef,
     type ShapePreset,
     type TextItem,
     type TextRun,
 } from '../types';
 import { pageInfoOf, rotateItem, rotatedInfo } from '../lib/rotate';
-import { exportEdited } from '../lib/export';
-import { MAX_SIZE, MIN_SIZE, measureText, BASELINE } from '../lib/text';
+import { exportEdited, hidesContent } from '../lib/export';
+import { MAX_SIZE, MIN_SIZE, measureText, BASELINE, customFace } from '../lib/text';
 import { extractRuns, runArea } from '../lib/runs';
 import { extractImageRuns } from '../lib/image-text';
 import { sampleColors } from '../lib/sample';
@@ -47,6 +48,30 @@ const IMAGE_WIDTH = 160;
 const PASTE_STEP = 12;
 const PLAIN = { family: 'sans', bold: false, italic: false } as const;
 
+/** A font the user added: kept as bytes for the PDF and registered with the browser for the preview. */
+export interface CustomFont {
+    id: string;
+    name: string;
+    data: ArrayBuffer;
+}
+
+/** A font installed on this computer, from the Local Font Access API (Chromium browsers). */
+interface SystemFont {
+    fullName: string;
+    blob: () => Promise<Blob>;
+}
+
+const MAX_FONT_BYTES = 15 * 1024 * 1024;
+const FONT_FILE = /\.(ttf|otf|woff2?)$/i;
+
+/** Tells the user what went wrong and gives back the null a failed step returns. */
+const fail = (message: string): null => {
+    toast.error(message);
+    return null;
+};
+
+export const canListSystemFonts = () => typeof window !== 'undefined' && 'queryLocalFonts' in window;
+
 interface RunState {
     /** The turn the lines were read at; they are read again when it changes. */
     rotation: number;
@@ -65,12 +90,17 @@ export function useEditPdf() {
     const [extras, setExtras] = useState<LoadedPdf[]>([]);
     const extrasRef = useRef<LoadedPdf[]>([]);
     const [isSaving, setIsSaving] = useState(false);
+    const [eraseOriginal, setEraseOriginal] = useState(false);
     const [textMode, setTextMode] = useState(false);
     const [runState, setRunState] = useState<Record<number, RunState>>({});
     const [isScanning, setIsScanning] = useState(false);
     const [drawMode, setDrawMode] = useState(false);
     const [penColor, setPenColor] = useState('#000000');
     const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS[1].value);
+    const [customFonts, setCustomFonts] = useState<CustomFont[]>([]);
+    const [systemFonts, setSystemFonts] = useState<SystemFont[]>([]);
+    const faces = useRef<FontFace[]>([]);
+    const fontIds = useRef(new Map<string, string>());
     const clipboard = useRef<EditItem[]>([]);
     const pastes = useRef(0);
     const [canPaste, setCanPaste] = useState(false);
@@ -146,6 +176,10 @@ export function useEditPdf() {
         setRawKey(0);
         clipboard.current = [];
         setCanPaste(false);
+        faces.current.forEach((face) => document.fonts.delete(face));
+        faces.current = [];
+        fontIds.current.clear();
+        setCustomFonts([]);
     }, []);
     useEffect(
         () => () => {
@@ -244,7 +278,12 @@ export function useEditPdf() {
 
     /** Changing the text or size re-measures the box, keeping its top-left corner on the page. */
     const updateText = useCallback(
-        (item: TextItem, patch: Partial<Pick<TextItem, 'text' | 'size' | 'color' | 'family' | 'bold' | 'italic'>>) => {
+        (
+            item: TextItem,
+            patch: Partial<
+                Pick<TextItem, 'text' | 'size' | 'color' | 'family' | 'bold' | 'italic' | 'underline' | 'strike'>
+            >,
+        ) => {
             const next = { ...item, ...patch, size: clamp(patch.size ?? item.size, MIN_SIZE, MAX_SIZE) };
             const { width, height } = measureText(next.text, next.size, next);
             updateItem(
@@ -447,6 +486,7 @@ export function useEditPdf() {
                 ...style,
                 cover: { ...area, fill: background },
                 source: run.id,
+                detectedFont: run.fontName,
                 box: { x: run.x, y: run.baseline - BASELINE * run.size, width, height, rotation: 0 },
             });
             setEditingId(id);
@@ -557,17 +597,120 @@ export function useEditPdf() {
         if (!pdf) return;
         setIsSaving(true);
         try {
-            downloadPdf(await exportEdited(sources, items, refs, rotations), `edited_${pdf.file.name}`);
+            downloadPdf(
+                await exportEdited(
+                    sources,
+                    items,
+                    refs,
+                    rotations,
+                    Object.fromEntries(customFonts.map((font) => [font.id, font.data])),
+                    eraseOriginal,
+                ),
+                `edited_${pdf.file.name}`,
+            );
         } catch (cause) {
             console.error(cause);
             toast.error('Failed to save the PDF.');
         } finally {
             setIsSaving(false);
         }
-    }, [pdf, sources, items, refs, rotations]);
+    }, [pdf, sources, items, refs, rotations, customFonts, eraseOriginal]);
+
+    // ---- fonts ----
+    /** Registers font bytes with the browser, so they can be measured and shown, and keeps them for saving. */
+    const registerFont = useCallback(async (name: string, data: ArrayBuffer): Promise<FontFamily> => {
+        const known = fontIds.current.get(name);
+        if (known) return `custom:${known}`;
+        const id = uuidv4();
+        const face = new FontFace(customFace(`custom:${id}`), data.slice(0));
+        await face.load();
+        document.fonts.add(face);
+        faces.current.push(face);
+        fontIds.current.set(name, id);
+        setCustomFonts((all) => [...all, { id, name, data }]);
+        return `custom:${id}`;
+    }, []);
+
+    /** Reads a font file. Returns its family, or null after telling the user why not. */
+    const addFontFile = useCallback(
+        async (file: File): Promise<FontFamily | null> => {
+            if (!FONT_FILE.test(file.name)) return fail('Choose a .ttf, .otf or .woff font file.');
+            if (file.size > MAX_FONT_BYTES) return fail('This font file is over 15MB.');
+            try {
+                return await registerFont(file.name.replace(FONT_FILE, ''), await file.arrayBuffer());
+            } catch (cause) {
+                console.error(cause);
+                toast.error('This font file could not be read.');
+                return null;
+            }
+        },
+        [registerFont],
+    );
+
+    /** Asks the browser, once, for the fonts installed on this computer. */
+    const showSystemFonts = useCallback(async () => {
+        const query = (window as Window & { queryLocalFonts?: () => Promise<SystemFont[]> }).queryLocalFonts;
+        if (!query) return;
+        try {
+            const found = await query.call(window);
+            setSystemFonts([...found].sort((a, b) => a.fullName.localeCompare(b.fullName)));
+        } catch (cause) {
+            console.error(cause);
+            toast.error('The fonts on this computer were not shared.');
+        }
+    }, []);
+
+    /** Turns a font menu choice into a family; a computer font is read when it is first picked. */
+    const resolveFont = useCallback(
+        async (choice: string): Promise<FontFamily | null> => {
+            if (!choice.startsWith('system:')) return choice as FontFamily;
+            const font = systemFonts[Number(choice.slice(7))];
+            try {
+                const blob = await font.blob();
+                if (blob.size > MAX_FONT_BYTES) return fail('This font file is over 15MB.');
+                return await registerFont(font.fullName, await blob.arrayBuffer());
+            } catch (cause) {
+                console.error(cause);
+                toast.error('This font could not be read.');
+                return null;
+            }
+        },
+        [systemFonts, registerFont],
+    );
+
+    /** The font of this computer that has the name the PDF gave a line, if the fonts were shared. */
+    const matchSystemFont = useCallback(
+        (name: string | undefined) => {
+            const plain = (value: string) =>
+                value
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]/g, '')
+                    .replace(/(mt|ps)/g, '');
+            const wanted = name ? plain(name.replace(/[-,]?(regular|roman)$/i, '')) : '';
+            return wanted
+                ? systemFonts.findIndex((font) => plain(font.fullName.replace(/ regular$/i, '')) === wanted)
+                : -1;
+        },
+        [systemFonts],
+    );
+
+    /** Content that "Erase the original" would act on. */
+    const canErase = useMemo(
+        () => items.some((item) => refs.some((ref) => ref.key === item.pageIndex) && hidesContent(item)),
+        [items, refs],
+    );
 
     return {
         pdf,
+        eraseOriginal,
+        setEraseOriginal,
+        canErase,
+        matchSystemFont,
+        customFonts,
+        systemFonts,
+        addFontFile,
+        showSystemFonts,
+        resolveFont,
         sources,
         error,
         isLoading,

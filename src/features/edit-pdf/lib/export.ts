@@ -1,3 +1,4 @@
+import fontkit from '@pdf-lib/fontkit';
 import {
     PDFDocument,
     StandardFonts,
@@ -10,16 +11,20 @@ import {
     type PDFPage,
 } from 'pdf-lib';
 import { boxToPdf, pointToPdf, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
+import type { PDFPageProxy } from 'pdfjs-dist';
 import type { EditItem, FontFamily, InkItem, PageRef, TextItem } from '../types';
 import { pageInfoOf, rotatedInfo } from './rotate';
-import { BASELINE, LINE_HEIGHT, renderTextImage } from './text';
+import { BASELINE, LINE_HEIGHT, isCustom, renderTextImage } from './text';
 
 function color(hex: string) {
     const n = parseInt(hex.slice(1), 16);
     return rgb((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 
-const STANDARD_FONTS: Record<FontFamily, [StandardFonts, StandardFonts, StandardFonts, StandardFonts]> = {
+const STANDARD_FONTS: Record<
+    Exclude<FontFamily, `custom:${string}`>,
+    [StandardFonts, StandardFonts, StandardFonts, StandardFonts]
+> = {
     sans: [
         StandardFonts.Helvetica,
         StandardFonts.HelveticaBold,
@@ -41,7 +46,7 @@ const STANDARD_FONTS: Record<FontFamily, [StandardFonts, StandardFonts, Standard
 };
 
 const standardFont = ({ family, bold, italic }: Pick<TextItem, 'family' | 'bold' | 'italic'>) =>
-    STANDARD_FONTS[family][(bold ? 1 : 0) + (italic ? 2 : 0)];
+    STANDARD_FONTS[family as keyof typeof STANDARD_FONTS][(bold ? 1 : 0) + (italic ? 2 : 0)];
 
 function canEncode(font: PDFFont, text: string) {
     try {
@@ -76,6 +81,22 @@ function drawText(page: PDFPage, info: PageInfo, font: PDFFont, item: TextItem) 
             rotation: box.rotation,
         });
         page.drawText(line, { x, y, size, font, color: color(item.color), rotate: degrees(rotate) });
+
+        // Lines are drawn along the text, so they turn with the box.
+        const width = font.widthOfTextAtSize(line, size);
+        const decorate = (fromTop: number) => {
+            const dy = i * LINE_HEIGHT * size + fromTop * size - box.height / 2;
+            const start = inBox(box, -box.width / 2, dy);
+            const end = inBox(box, -box.width / 2 + width, dy);
+            page.drawLine({
+                start: pointToPdf(info, start.x, start.y),
+                end: pointToPdf(info, end.x, end.y),
+                thickness: Math.max(0.5, size * 0.06),
+                color: color(item.color),
+            });
+        };
+        if (item.underline) decorate(BASELINE + 0.12);
+        if (item.strike) decorate(BASELINE - 0.3);
     });
 }
 
@@ -98,6 +119,46 @@ function drawInk(page: PDFPage, info: PageInfo, item: InkItem) {
     }
 }
 
+const FLAT_SCALE = 2;
+const MAX_FLAT_PIXELS = 12_000_000;
+
+/** Edits that hide what is under them: a changed line of text, and a solid box. */
+export const hidesContent = (item: EditItem) =>
+    (item.kind === 'text' && item.cover !== undefined) || (item.kind === 'shape' && !item.multiply);
+
+/**
+ * The page as a picture with everything that hides content painted in, so what was under it is gone
+ * from the picture. `view` is the page as displayed, in points.
+ */
+async function flattenPage(page: PDFPageProxy, view: PageInfo, turn: number, items: EditItem[]) {
+    const scale = Math.min(FLAT_SCALE, Math.sqrt(MAX_FLAT_PIXELS / (view.width * view.height)));
+    const viewport = page.getViewport({ scale, rotation: (page.rotate + turn) % 360 });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    await page.render({ canvas, viewport }).promise;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas is not available in this browser.');
+    for (const item of items) {
+        if (item.kind === 'text' && item.cover) {
+            const { x, y, width, height, fill } = item.cover;
+            ctx.fillStyle = fill;
+            ctx.fillRect(x * scale, y * scale, width * scale, height * scale);
+        } else if (item.kind === 'shape' && !item.multiply) {
+            const { x, y, width, height, rotation } = item.box;
+            ctx.save();
+            ctx.translate((x + width / 2) * scale, (y + height / 2) * scale);
+            ctx.rotate((rotation * Math.PI) / 180);
+            ctx.fillStyle = item.fill;
+            ctx.fillRect((-width / 2) * scale, (-height / 2) * scale, width * scale, height * scale);
+            ctx.restore();
+        }
+    }
+    const url = canvas.toDataURL('image/png');
+    canvas.width = 0;
+    return url;
+}
+
 /**
  * Draws every edit onto its page, then builds the page list in order. Pages of the open file are
  * reused in place so form fields survive; blank pages, repeats and pages of other files are added.
@@ -107,6 +168,10 @@ export async function exportEdited(
     items: EditItem[],
     refs: PageRef[],
     rotations: Record<number, number>,
+    /** Bytes of the fonts the user added, by id. */
+    customFonts: Record<string, ArrayBuffer>,
+    /** Turn pages that hide content into pictures, so the hidden content is gone from the file. */
+    erase = false,
 ): Promise<Uint8Array> {
     const output = await PDFDocument.load(await sources[0].file.arrayBuffer());
     const original = output.getPages();
@@ -119,8 +184,19 @@ export async function exportEdited(
 
     const used = new Set<number>();
     const pages: PDFPage[] = [];
+    /** Pages rebuilt as a picture; edits on them are placed like on a blank page. */
+    const flat = new Set<number>();
     for (const ref of refs) {
-        if (ref.blank) {
+        const own = items.filter((item) => item.pageIndex === ref.key);
+        if (erase && !ref.blank && own.some(hidesContent)) {
+            const view = rotatedInfo(pageInfoOf(sources, ref), rotations[ref.key] ?? 0);
+            const source = await sources[ref.source].doc.getPage(ref.index + 1);
+            const picture = await output.embedPng(await flattenPage(source, view, rotations[ref.key] ?? 0, own));
+            const page = output.addPage([view.width, view.height]);
+            page.drawImage(picture, { x: 0, y: 0, width: view.width, height: view.height });
+            flat.add(ref.key);
+            pages.push(page);
+        } else if (ref.blank) {
             pages.push(output.addPage([ref.blank.width, ref.blank.height]));
         } else if (ref.source === 0 && !used.has(ref.index)) {
             used.add(ref.index);
@@ -132,11 +208,19 @@ export async function exportEdited(
     }
     const pageOf = new Map(refs.map((ref, i) => [ref.key, { page: pages[i], ref }]));
 
-    const fonts = new Map<StandardFonts, Promise<PDFFont>>();
+    const fonts = new Map<string, Promise<PDFFont>>();
     const fontFor = (item: TextItem) => {
-        const name = standardFont(item);
-        const font = fonts.get(name) ?? output.embedFont(name);
-        fonts.set(name, font);
+        const key = isCustom(item.family) ? item.family : standardFont(item);
+        let font = fonts.get(key);
+        if (!font) {
+            if (isCustom(item.family)) {
+                output.registerFontkit(fontkit);
+                font = output.embedFont(customFonts[item.family.slice(7)], { subset: true });
+            } else {
+                font = output.embedFont(standardFont(item));
+            }
+            fonts.set(key, font);
+        }
         return font;
     };
     const images = new Map<string, Promise<PDFImage>>();
@@ -146,12 +230,15 @@ export async function exportEdited(
         return image;
     };
 
-    const infoOf = (key: number) => rotatedInfo(pageInfoOf(sources, pageOf.get(key)!.ref), rotations[key] ?? 0);
+    const infoOf = (key: number) => {
+        const view = rotatedInfo(pageInfoOf(sources, pageOf.get(key)!.ref), rotations[key] ?? 0);
+        return flat.has(key) ? { ...view, transform: [1, 0, 0, -1, 0, view.height] } : view;
+    };
     const kept = items.filter((item) => pageOf.has(item.pageIndex));
 
     // Covers go first so they never hide anything added on top of them.
     for (const item of kept) {
-        if (item.kind !== 'text' || !item.cover) continue;
+        if (item.kind !== 'text' || !item.cover || flat.has(item.pageIndex)) continue;
         const { rotate, ...rect } = boxToPdf(infoOf(item.pageIndex), { ...item.cover, rotation: 0 });
         pageOf
             .get(item.pageIndex)!
@@ -164,13 +251,14 @@ export async function exportEdited(
 
         if (item.kind === 'text') {
             const font = await fontFor(item);
-            if (item.text.split('\n').every((line) => canEncode(font, line))) {
+            if (isCustom(item.family) || item.text.split('\n').every((line) => canEncode(font, line))) {
                 drawText(page, info, font, item);
             } else {
                 const { rotate, ...rect } = boxToPdf(info, item.box);
                 page.drawImage(await embed(renderTextImage(item)), { ...rect, rotate: degrees(rotate) });
             }
         } else if (item.kind === 'shape') {
+            if (flat.has(item.pageIndex) && !item.multiply) continue;
             const { rotate, ...rect } = boxToPdf(info, item.box);
             page.drawRectangle({
                 ...rect,
@@ -187,7 +275,7 @@ export async function exportEdited(
     }
 
     for (const { key } of refs) {
-        const extra = rotations[key] ?? 0;
+        const extra = flat.has(key) ? 0 : (rotations[key] ?? 0);
         const page = pageOf.get(key)!.page;
         if (extra) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
     }
@@ -197,5 +285,10 @@ export async function exportEdited(
         for (let i = output.getPageCount() - 1; i >= 0; i--) output.removePage(i);
         for (const page of pages) output.addPage(page);
     }
-    return output.save();
+    if (flat.size === 0) return output.save();
+    // Pages that were dropped are still stored in the file until it is written out again, so copy
+    // only the pages that are used into a new file.
+    const clean = await PDFDocument.create();
+    for (const page of await clean.copyPages(output, output.getPageIndices())) clean.addPage(page);
+    return clean.save();
 }

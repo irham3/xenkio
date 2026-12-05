@@ -1,8 +1,19 @@
 import type { PlacedBox } from '@/features/sign-pdf/placement';
 
+/** One page of the result. Pages of the file keep their own index as key; added pages get new keys. */
+export interface PageRef {
+    key: number;
+    /** 0 is the open file, higher numbers are PDFs added later. */
+    source: number;
+    /** Page index inside that source. */
+    index: number;
+    /** Set for a blank page, in points. */
+    blank?: { width: number; height: number };
+}
+
 interface ItemBase {
     id: string;
-    /** Index in the original file, so reordering pages never moves an edit. */
+    /** Key of the page this sits on, so reordering pages never moves an edit. */
     pageIndex: number;
     box: PlacedBox;
 }

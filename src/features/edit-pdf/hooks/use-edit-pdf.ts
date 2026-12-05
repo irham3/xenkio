@@ -1,51 +1,128 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
-import { boxAt, downloadPdf, keepOnPage, usePdfFile, type PageInfo } from '@/features/sign-pdf/placement';
+import {
+    PdfError,
+    boxAt,
+    downloadPdf,
+    keepOnPage,
+    openPdf,
+    usePdfFile,
+    type LoadedPdf,
+    type PageInfo,
+    type PlacedBox,
+} from '@/features/sign-pdf/placement';
 import { imageFileToSignature } from '@/features/sign-pdf/lib/signature-image';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { PEN_WIDTHS, SHAPE_PRESETS, type EditItem, type ShapePreset, type TextItem, type TextRun } from '../types';
-import { rotateItem, rotatedInfo } from '../lib/rotate';
+import {
+    PEN_WIDTHS,
+    SHAPE_PRESETS,
+    type EditItem,
+    type PageRef,
+    type ShapePreset,
+    type TextItem,
+    type TextRun,
+} from '../types';
+import { pageInfoOf, rotateItem, rotatedInfo } from '../lib/rotate';
 import { exportEdited } from '../lib/export';
 import { MAX_SIZE, MIN_SIZE, measureText, BASELINE } from '../lib/text';
 import { extractRuns, runArea } from '../lib/runs';
 import { extractImageRuns } from '../lib/image-text';
 import { sampleColors } from '../lib/sample';
+import { bounds, cloneItems } from '../lib/clipboard';
+import { commit, createHistory, redo, undo, type History } from '../lib/history';
 
+/** Everything undo and redo cover. An empty `pages` means the file's pages are untouched. */
+interface Doc {
+    items: EditItem[];
+    pages: PageRef[];
+    /** Extra clockwise degrees per page key. */
+    rotations: Record<number, number>;
+}
+
+const EMPTY: Doc = { items: [], pages: [], rotations: {} };
 const DEFAULT_TEXT = 'Text';
 const DEFAULT_SIZE = 14;
 const IMAGE_WIDTH = 160;
+const PASTE_STEP = 12;
 const PLAIN = { family: 'sans', bold: false, italic: false } as const;
+
+interface RunState {
+    /** The turn the lines were read at; they are read again when it changes. */
+    rotation: number;
+    list: TextRun[];
+    scanned: boolean;
+}
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 export function useEditPdf() {
     const { pdf, error, isLoading, load, close } = usePdfFile();
-    const [items, setItems] = useState<EditItem[]>([]);
-    const [selectedId, setSelectedId] = useState<string | null>(null);
-    const [order, setOrder] = useState<number[]>([]);
-    const [pageIndex, setPageIndex] = useState(0);
+    const [history, setHistory] = useState<History<Doc>>(() => createHistory(EMPTY));
+    const [selection, setSelection] = useState<string[]>([]);
+    const [editingId, setEditingId] = useState<string | null>(null);
+    const [rawKey, setRawKey] = useState(0);
+    const [extras, setExtras] = useState<LoadedPdf[]>([]);
+    const extrasRef = useRef<LoadedPdf[]>([]);
     const [isSaving, setIsSaving] = useState(false);
     const [textMode, setTextMode] = useState(false);
-    const [runs, setRuns] = useState<Record<number, TextRun[]>>({});
+    const [runState, setRunState] = useState<Record<number, RunState>>({});
     const [isScanning, setIsScanning] = useState(false);
-    const [scanned, setScanned] = useState<number[]>([]);
-    /** Extra clockwise degrees per original page. */
-    const [rotations, setRotations] = useState<Record<number, number>>({});
     const [drawMode, setDrawMode] = useState(false);
     const [penColor, setPenColor] = useState('#000000');
     const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS[1].value);
+    const clipboard = useRef<EditItem[]>([]);
+    const pastes = useRef(0);
+    const [canPaste, setCanPaste] = useState(false);
     useLeaveGuard(isSaving || isScanning);
 
-    // Text is read once per page, the first time the page is open in text mode.
+    const doc = history.present;
+    const { items, rotations } = doc;
+    const base = useMemo<PageRef[]>(() => pdf?.pages.map((_, i) => ({ key: i, source: 0, index: i })) ?? [], [pdf]);
+    const refs = doc.pages.length > 0 ? doc.pages : base;
+    const sources = useMemo(() => (pdf ? [pdf, ...extras] : []), [pdf, extras]);
+    const pageKey = refs.some((ref) => ref.key === rawKey) ? rawKey : (refs[0]?.key ?? 0);
+    const position = refs.findIndex((ref) => ref.key === pageKey);
+    const currentRef = refs[position] as PageRef | undefined;
+
+    /** Every page as displayed, with any turns applied, by key. */
+    const pages = useMemo(
+        () =>
+            Object.fromEntries(
+                refs.map((ref) => [ref.key, rotatedInfo(pageInfoOf(sources, ref), rotations[ref.key] ?? 0)]),
+            ) as Record<number, PageInfo>,
+        [refs, sources, rotations],
+    );
+
+    const selectedIds = useMemo(
+        () => selection.filter((id) => items.some((item) => item.id === id && item.pageIndex === pageKey)),
+        [selection, items, pageKey],
+    );
+
+    const edit = useCallback((change: (d: Doc) => Doc, key?: string) => {
+        setHistory((h) => commit(h, change(h.present), key));
+    }, []);
+
+    const nextKey = useCallback(
+        (d: Doc) => Math.max(base.length, ...(d.pages.length ? d.pages : base).map((ref) => ref.key + 1)),
+        [base],
+    );
+
+    // Text is read once per page and turn, the first time the page is open in text mode.
+    const turn = rotations[pageKey] ?? 0;
+    const current = runState[pageKey]?.rotation === turn ? runState[pageKey] : undefined;
     useEffect(() => {
-        if (!pdf || !textMode || runs[pageIndex]) return;
+        if (!currentRef || !textMode || current) return;
+        const { key } = currentRef;
+        const set = (list: TextRun[]) =>
+            setRunState((all) => ({ ...all, [key]: { rotation: turn, list, scanned: false } }));
+        if (currentRef.blank) return set([]);
         let cancelled = false;
-        pdf.doc
-            .getPage(pageIndex + 1)
-            .then((page) => extractRuns(page, pageIndex, rotations[pageIndex] ?? 0))
+        sources[currentRef.source].doc
+            .getPage(currentRef.index + 1)
+            .then((page) => extractRuns(page, key, turn))
             .then((found) => {
-                if (!cancelled) setRuns((all) => ({ ...all, [pageIndex]: found }));
+                if (!cancelled) set(found);
             })
             .catch((cause: unknown) => {
                 console.error(cause);
@@ -54,80 +131,80 @@ export function useEditPdf() {
         return () => {
             cancelled = true;
         };
-    }, [pdf, textMode, pageIndex, runs, rotations]);
+    }, [currentRef, sources, textMode, turn, current]);
 
     const clear = useCallback(() => {
-        setRuns({});
-        setScanned([]);
-        setRotations({});
+        extrasRef.current.forEach((extra) => extra.close());
+        extrasRef.current = [];
+        setExtras([]);
+        setRunState({});
         setTextMode(false);
         setDrawMode(false);
-        setItems([]);
-        setSelectedId(null);
-        setOrder([]);
-        setPageIndex(0);
+        setHistory(createHistory(EMPTY));
+        setSelection([]);
+        setEditingId(null);
+        setRawKey(0);
+        clipboard.current = [];
+        setCanPaste(false);
     }, []);
+    useEffect(
+        () => () => {
+            extrasRef.current.forEach((extra) => extra.close());
+        },
+        [],
+    );
 
     const openFile = useCallback((file: File) => load(file, clear), [load, clear]);
-    // An empty order means the pages are untouched.
-    const pageOrder = useMemo(
-        () => (pdf && order.length > 0 ? order : (pdf?.pages.map((_, i) => i) ?? [])),
-        [pdf, order],
-    );
-
-    /** The pages as shown, with any turns applied. */
-    const pages = useMemo(
-        () => pdf?.pages.map((info, i) => rotatedInfo(info, rotations[i] ?? 0)) ?? [],
-        [pdf, rotations],
-    );
-
     const reset = useCallback(() => {
         clear();
         close();
     }, [clear, close]);
 
-    const add = useCallback((item: EditItem) => {
-        setItems((all) => [...all, item]);
-        setSelectedId(item.id);
-    }, []);
+    // ---- items ----
+    const add = useCallback(
+        (item: EditItem) => {
+            edit((d) => ({ ...d, items: [...d.items, item] }));
+            setSelection([item.id]);
+        },
+        [edit],
+    );
 
     /** A box in the middle of the current page, nudged so new ones do not stack exactly. */
     const centre = useCallback(
-        (page: PageInfo, size: { width: number; height: number }) => {
-            const offset = items.filter((i) => i.pageIndex === pageIndex).length * 14;
-            return boxAt(page, size, page.width / 2 + offset, page.height / 2 + offset);
+        (size: { width: number; height: number }, at?: { x: number; y: number }) => {
+            const page = pages[pageKey];
+            const offset = at ? 0 : items.filter((i) => i.pageIndex === pageKey).length * 14;
+            return boxAt(page, size, (at?.x ?? page.width / 2) + offset, (at?.y ?? page.height / 2) + offset);
         },
-        [pageIndex, items],
+        [pages, pageKey, items],
     );
 
-    const addText = useCallback(() => {
-        if (!pdf) return;
-        add({
-            id: uuidv4(),
-            kind: 'text',
-            pageIndex,
-            text: DEFAULT_TEXT,
-            size: DEFAULT_SIZE,
-            color: '#000000',
-            ...PLAIN,
-            box: centre(pages[pageIndex], measureText(DEFAULT_TEXT, DEFAULT_SIZE, PLAIN)),
-        });
-    }, [pdf, pages, pageIndex, add, centre]);
+    const addText = useCallback(
+        (at?: { x: number; y: number }) => {
+            if (!pdf) return;
+            const id = uuidv4();
+            add({
+                id,
+                kind: 'text',
+                pageIndex: pageKey,
+                text: DEFAULT_TEXT,
+                size: DEFAULT_SIZE,
+                color: '#000000',
+                ...PLAIN,
+                box: centre(measureText(DEFAULT_TEXT, DEFAULT_SIZE, PLAIN), at),
+            });
+            setEditingId(id);
+        },
+        [pdf, pageKey, add, centre],
+    );
 
     const addShape = useCallback(
         (preset: ShapePreset) => {
             if (!pdf) return;
             const { fill, multiply, width, height } = SHAPE_PRESETS[preset];
-            add({
-                id: uuidv4(),
-                kind: 'shape',
-                pageIndex,
-                fill,
-                multiply,
-                box: centre(pages[pageIndex], { width, height }),
-            });
+            add({ id: uuidv4(), kind: 'shape', pageIndex: pageKey, fill, multiply, box: centre({ width, height }) });
         },
-        [pdf, pages, pageIndex, add, centre],
+        [pdf, pageKey, add, centre],
     );
 
     const addImage = useCallback(
@@ -140,105 +217,161 @@ export function useEditPdf() {
                 add({
                     id: uuidv4(),
                     kind: 'image',
-                    pageIndex,
+                    pageIndex: pageKey,
                     ...image,
-                    box: centre(pages[pageIndex], { width: IMAGE_WIDTH, height: IMAGE_WIDTH / aspect }),
+                    box: centre({ width: IMAGE_WIDTH, height: IMAGE_WIDTH / aspect }),
                 });
             } catch (cause) {
                 console.error(cause);
                 toast.error('This image could not be read.');
             }
         },
-        [pdf, pages, pageIndex, add, centre],
+        [pdf, pageKey, add, centre],
     );
 
-    const updateItem = useCallback((id: string, patch: Partial<EditItem>) => {
-        setItems((all) => all.map((item) => (item.id === id ? ({ ...item, ...patch } as EditItem) : item)));
-    }, []);
+    const updateItem = useCallback(
+        (id: string, patch: Partial<EditItem>, key?: string) => {
+            edit(
+                (d) => ({
+                    ...d,
+                    items: d.items.map((item) => (item.id === id ? ({ ...item, ...patch } as EditItem) : item)),
+                }),
+                key,
+            );
+        },
+        [edit],
+    );
 
     /** Changing the text or size re-measures the box, keeping its top-left corner on the page. */
     const updateText = useCallback(
         (item: TextItem, patch: Partial<Pick<TextItem, 'text' | 'size' | 'color' | 'family' | 'bold' | 'italic'>>) => {
-            if (!pdf) return;
             const next = { ...item, ...patch, size: clamp(patch.size ?? item.size, MIN_SIZE, MAX_SIZE) };
             const { width, height } = measureText(next.text, next.size, next);
-            updateItem(item.id, {
-                ...next,
-                box: keepOnPage(pages[item.pageIndex], { ...item.box, width, height }),
-            });
+            updateItem(
+                item.id,
+                { ...next, box: keepOnPage(pages[item.pageIndex], { ...item.box, width, height }) },
+                `text:${item.id}`,
+            );
         },
-        [pdf, pages, updateItem],
+        [pages, updateItem],
     );
 
-    /** Reads the current page as a picture to find text that is part of an image. */
-    const scanImages = useCallback(
-        async (languages: string) => {
-            if (!pdf || !runs[pageIndex]) return;
-            setIsScanning(true);
-            try {
-                const page = await pdf.doc.getPage(pageIndex + 1);
-                const found = await extractImageRuns(
-                    page,
-                    pageIndex,
-                    languages,
-                    runs[pageIndex],
-                    rotations[pageIndex] ?? 0,
-                );
-                setRuns((all) => ({ ...all, [pageIndex]: [...(all[pageIndex] ?? []), ...found] }));
-                setScanned((done) => [...done, pageIndex]);
-                if (found.length === 0) toast.info('No more text was found on this page.');
-            } catch (cause) {
-                console.error(cause);
-                toast.error('Could not read text from the page. Check your connection and try again.');
-            } finally {
-                setIsScanning(false);
+    const resizeItem = useCallback(
+        (id: string, box: PlacedBox) => updateItem(id, { box }, `resize:${id}`),
+        [updateItem],
+    );
+
+    const moveItems = useCallback(
+        (ids: string[], dx: number, dy: number) => {
+            edit(
+                (d) => ({
+                    ...d,
+                    items: d.items.map((item) =>
+                        ids.includes(item.id)
+                            ? {
+                                  ...item,
+                                  box: keepOnPage(pages[item.pageIndex], {
+                                      ...item.box,
+                                      x: item.box.x + dx,
+                                      y: item.box.y + dy,
+                                  }),
+                              }
+                            : item,
+                    ),
+                }),
+                `move:${ids.join()}`,
+            );
+        },
+        [edit, pages],
+    );
+
+    const removeItems = useCallback(
+        (ids: string[]) => {
+            if (ids.length === 0) return;
+            edit((d) => ({ ...d, items: d.items.filter((item) => !ids.includes(item.id)) }));
+            setSelection((all) => all.filter((id) => !ids.includes(id)));
+        },
+        [edit],
+    );
+    const removeSelected = useCallback(() => removeItems(selectedIds), [removeItems, selectedIds]);
+
+    /** Ends inline editing; a new text left empty is dropped. */
+    const endEditing = useCallback(() => {
+        const item = items.find((i) => i.id === editingId);
+        setEditingId(null);
+        if (item?.kind === 'text' && !item.cover && item.text.trim() === '') removeItems([item.id]);
+    }, [items, editingId, removeItems]);
+
+    const select = useCallback((ids: string[], additive = false) => {
+        setSelection((all) => (additive ? [...new Set([...all, ...ids])] : ids));
+    }, []);
+
+    const toggle = useCallback((id: string) => {
+        setSelection((all) => (all.includes(id) ? all.filter((x) => x !== id) : [...all, id]));
+    }, []);
+
+    const selectAll = useCallback(() => {
+        setSelection(items.filter((item) => item.pageIndex === pageKey).map((item) => item.id));
+    }, [items, pageKey]);
+
+    /** Keeps the selection for pasting. Returns the text to put on the system clipboard, or null when nothing is selected. */
+    const copy = useCallback(() => {
+        const chosen = items.filter((item) => selectedIds.includes(item.id));
+        if (chosen.length === 0) return null;
+        clipboard.current = chosen;
+        pastes.current = 0;
+        setCanPaste(true);
+        return chosen.flatMap((item) => (item.kind === 'text' ? [item.text] : [])).join('\n');
+    }, [items, selectedIds]);
+
+    const put = useCallback(
+        (source: EditItem[], dx: number, dy: number) => {
+            const copies = cloneItems(source, pageKey, pages[pageKey], dx, dy);
+            edit((d) => ({ ...d, items: [...d.items, ...copies] }));
+            setSelection(copies.map((item) => item.id));
+        },
+        [edit, pageKey, pages],
+    );
+
+    const paste = useCallback(
+        (at?: { x: number; y: number }) => {
+            const source = clipboard.current;
+            if (source.length === 0) return false;
+            if (at) {
+                const area = bounds(source);
+                put(source, at.x - area.x, at.y - area.y);
+            } else {
+                const offset = source.every((item) => item.pageIndex === pageKey) ? ++pastes.current * PASTE_STEP : 0;
+                put(source, offset, offset);
             }
+            return true;
         },
-        [pdf, pageIndex, runs, rotations],
+        [put, pageKey],
     );
 
-    /** Hides a line of the page and puts the same text in its place, ready to change. */
-    const editRun = useCallback(
-        (run: TextRun) => {
-            if (!pdf) return;
-            const page = pages[pageIndex];
-            const area = runArea(run);
-            const canvas = document.querySelector<HTMLCanvasElement>(`canvas[aria-label="Page ${pageIndex + 1}"]`);
-            const { background, ink } = canvas
-                ? sampleColors(canvas, page, area)
-                : { background: '#ffffff', ink: '#000000' };
-            const style = { family: run.family, bold: run.bold, italic: run.italic };
-            const { width, height } = measureText(run.text, run.size, style);
-            add({
-                id: uuidv4(),
-                kind: 'text',
-                pageIndex,
-                text: run.text,
-                size: run.size,
-                color: ink,
-                ...style,
-                cover: { ...area, fill: background },
-                source: run.id,
-                box: { x: run.x, y: run.baseline - BASELINE * run.size, width, height, rotation: 0 },
+    const cut = useCallback(() => {
+        const text = copy();
+        if (text !== null) removeSelected();
+        return text;
+    }, [copy, removeSelected]);
+
+    const duplicate = useCallback(() => {
+        const chosen = items.filter((item) => selectedIds.includes(item.id));
+        if (chosen.length > 0) put(chosen, PASTE_STEP, PASTE_STEP);
+    }, [items, selectedIds, put]);
+
+    /** Moves the selection to the top or bottom of the stack on its page. */
+    const arrange = useCallback(
+        (toFront: boolean) => {
+            edit((d) => {
+                const chosen = d.items.filter((item) => selectedIds.includes(item.id));
+                const rest = d.items.filter((item) => !selectedIds.includes(item.id));
+                return { ...d, items: toFront ? [...rest, ...chosen] : [...chosen, ...rest] };
             });
         },
-        [pdf, pages, pageIndex, add],
+        [edit, selectedIds],
     );
 
-    /** Turns a page a quarter clockwise; its edits turn with it and its text lines are read again. */
-    const rotatePage = useCallback(
-        (source: number) => {
-            const height = pages[source].height;
-            setRotations((all) => ({ ...all, [source]: ((all[source] ?? 0) + 90) % 360 }));
-            setItems((all) => all.map((item) => (item.pageIndex === source ? rotateItem(item, height) : item)));
-            setRuns((all) => Object.fromEntries(Object.entries(all).filter(([key]) => Number(key) !== source)));
-            setScanned((done) => done.filter((index) => index !== source));
-            setSelectedId(null);
-        },
-        [pages],
-    );
-
-    /** Keeps a finished stroke as an item whose box wraps it, so it can be moved and resized. */
     const addInk = useCallback(
         (stroke: [number, number][]) => {
             const xs = stroke.map(([x]) => x);
@@ -256,7 +389,7 @@ export function useEditPdf() {
             add({
                 id: uuidv4(),
                 kind: 'ink',
-                pageIndex,
+                pageIndex: pageKey,
                 points,
                 width: penWidth,
                 color: penColor,
@@ -265,88 +398,237 @@ export function useEditPdf() {
                 box: { x: left, y: top, width, height, rotation: 0 },
             });
         },
-        [pageIndex, penWidth, penColor, add],
+        [pageKey, penWidth, penColor, add],
     );
 
-    const removeItem = useCallback((id: string) => {
-        setItems((all) => all.filter((item) => item.id !== id));
-        setSelectedId((current) => (current === id ? null : current));
-    }, []);
-
-    const movePage = useCallback(
-        (position: number, delta: -1 | 1) => {
-            const target = position + delta;
-            if (target < 0 || target >= pageOrder.length) return;
-            const next = [...pageOrder];
-            [next[position], next[target]] = [next[target], next[position]];
-            setOrder(next);
+    // ---- text already on the page ----
+    /** Reads the current page as a picture to find text that is part of an image. */
+    const scanImages = useCallback(
+        async (languages: string) => {
+            if (!currentRef || !current) return;
+            setIsScanning(true);
+            try {
+                const page = await sources[currentRef.source].doc.getPage(currentRef.index + 1);
+                const found = await extractImageRuns(page, pageKey, languages, current.list, turn);
+                setRunState((all) => ({
+                    ...all,
+                    [pageKey]: { rotation: turn, list: [...current.list, ...found], scanned: true },
+                }));
+                if (found.length === 0) toast.info('No more text was found on this page.');
+            } catch (cause) {
+                console.error(cause);
+                toast.error('Could not read text from the page. Check your connection and try again.');
+            } finally {
+                setIsScanning(false);
+            }
         },
-        [pageOrder],
+        [currentRef, current, sources, pageKey, turn],
+    );
+
+    /** Hides a line of the page and puts the same text in its place, ready to type over. */
+    const editRun = useCallback(
+        (run: TextRun) => {
+            const page = pages[pageKey];
+            const area = runArea(run);
+            const canvas = document.querySelector<HTMLCanvasElement>('[data-page-stage] canvas');
+            const { background, ink } = canvas
+                ? sampleColors(canvas, page, area)
+                : { background: '#ffffff', ink: '#000000' };
+            const style = { family: run.family, bold: run.bold, italic: run.italic };
+            const { width, height } = measureText(run.text, run.size, style);
+            const id = uuidv4();
+            add({
+                id,
+                kind: 'text',
+                pageIndex: pageKey,
+                text: run.text,
+                size: run.size,
+                color: ink,
+                ...style,
+                cover: { ...area, fill: background },
+                source: run.id,
+                box: { x: run.x, y: run.baseline - BASELINE * run.size, width, height, rotation: 0 },
+            });
+            setEditingId(id);
+        },
+        [pages, pageKey, add],
+    );
+
+    // ---- pages ----
+    const rotatePage = useCallback(
+        (key: number) => {
+            const height = pages[key].height;
+            edit((d) => ({
+                ...d,
+                rotations: { ...d.rotations, [key]: ((d.rotations[key] ?? 0) + 90) % 360 },
+                items: d.items.map((item) => (item.pageIndex === key ? rotateItem(item, height) : item)),
+            }));
+        },
+        [pages, edit],
+    );
+
+    const insertRefs = useCallback(
+        (make: (first: number, d: Doc) => { added: PageRef[]; items?: EditItem[]; rotations?: Doc['rotations'] }) => {
+            const { added, items: extra = [], rotations: turns = {} } = make(nextKey(doc), doc);
+            const where = position + 1;
+            edit((d) => {
+                const all = d.pages.length ? d.pages : base;
+                return {
+                    items: [...d.items, ...extra],
+                    pages: [...all.slice(0, where), ...added, ...all.slice(where)],
+                    rotations: { ...d.rotations, ...turns },
+                };
+            });
+            setRawKey(added[0].key);
+        },
+        [doc, edit, nextKey, base, position],
+    );
+
+    const addBlankPage = useCallback(() => {
+        const { width, height } = pages[pageKey];
+        insertRefs((key) => ({ added: [{ key, source: 0, index: 0, blank: { width, height } }] }));
+    }, [insertRefs, pages, pageKey]);
+
+    const duplicatePage = useCallback(
+        (key: number) => {
+            const ref = refs.find((r) => r.key === key);
+            if (!ref) return;
+            insertRefs((next, d) => ({
+                added: [{ ...ref, key: next }],
+                rotations: { [next]: d.rotations[key] ?? 0 },
+                items: d.items
+                    .filter((item) => item.pageIndex === key)
+                    .map((item) => ({ ...item, id: uuidv4(), pageIndex: next })),
+            }));
+        },
+        [insertRefs, refs],
+    );
+
+    const addPagesFrom = useCallback(
+        async (file: File) => {
+            try {
+                const extra = await openPdf(file);
+                const source = extrasRef.current.length + 1;
+                extrasRef.current = [...extrasRef.current, extra];
+                setExtras(extrasRef.current);
+                insertRefs((first) => ({ added: extra.pages.map((_, i) => ({ key: first + i, source, index: i })) }));
+                toast.success(`Added ${extra.pages.length} page${extra.pages.length === 1 ? '' : 's'}.`);
+            } catch (cause) {
+                console.error(cause);
+                toast.error(cause instanceof PdfError ? cause.message : 'This PDF could not be added.');
+            }
+        },
+        [insertRefs],
     );
 
     const removePage = useCallback(
-        (source: number) => {
-            if (pageOrder.length <= 1) return;
-            const position = pageOrder.indexOf(source);
-            const next = pageOrder.filter((index) => index !== source);
-            setOrder(next);
-            setSelectedId(null);
-            if (source === pageIndex) setPageIndex(next[Math.min(position, next.length - 1)]);
+        (key: number) => {
+            if (refs.length <= 1) return;
+            const at = refs.findIndex((ref) => ref.key === key);
+            const left = refs.filter((ref) => ref.key !== key);
+            edit((d) => ({
+                ...d,
+                pages: (d.pages.length ? d.pages : base).filter((ref) => ref.key !== key),
+                items: d.items.filter((item) => item.pageIndex !== key),
+            }));
+            if (key === pageKey) setRawKey(left[Math.min(at, left.length - 1)].key);
         },
-        [pageOrder, pageIndex],
+        [refs, base, edit, pageKey],
+    );
+
+    const movePage = useCallback(
+        (from: number, delta: -1 | 1) => {
+            const to = from + delta;
+            if (to < 0 || to >= refs.length) return;
+            const next = [...refs];
+            [next[from], next[to]] = [next[to], next[from]];
+            edit((d) => ({ ...d, pages: next }));
+        },
+        [refs, edit],
+    );
+
+    /** Goes to the nth page (1 is the first), clamped to the pages that exist. */
+    const goToPosition = useCallback(
+        (n: number) => setRawKey(refs[clamp(Math.round(n) - 1, 0, refs.length - 1)].key),
+        [refs],
     );
 
     const download = useCallback(async () => {
         if (!pdf) return;
         setIsSaving(true);
         try {
-            downloadPdf(await exportEdited(pdf, items, pageOrder, rotations), `edited_${pdf.file.name}`);
+            downloadPdf(await exportEdited(sources, items, refs, rotations), `edited_${pdf.file.name}`);
         } catch (cause) {
             console.error(cause);
             toast.error('Failed to save the PDF.');
         } finally {
             setIsSaving(false);
         }
-    }, [pdf, items, pageOrder, rotations]);
+    }, [pdf, sources, items, refs, rotations]);
 
     return {
         pdf,
+        sources,
         error,
         isLoading,
         isSaving,
         items,
-        selectedId,
-        pageOrder,
-        pageIndex,
-        textMode,
-        runs: runs[pageIndex],
+        selectedIds,
+        editingId,
+        refs,
+        pageKey,
+        position,
+        currentRef,
         pages,
         rotations,
+        textMode,
+        runs: current?.list,
+        scanned: current?.scanned ?? false,
+        isScanning,
         drawMode,
         penColor,
         penWidth,
+        canUndo: history.past.length > 0,
+        canRedo: history.future.length > 0,
+        canPaste,
+        setTextMode,
         setDrawMode,
         setPenColor,
         setPenWidth,
-        rotatePage,
-        addInk,
-        isScanning,
-        scanned: scanned.includes(pageIndex),
-        scanImages,
-        setTextMode,
-        editRun,
+        setEditingId,
+        undo: () => setHistory(undo),
+        redo: () => setHistory(redo),
         openFile,
         reset,
         addText,
         addShape,
         addImage,
+        addInk,
         updateItem,
         updateText,
-        removeItem,
-        movePage,
+        resizeItem,
+        moveItems,
+        removeItems,
+        removeSelected,
+        endEditing,
+        select,
+        toggle,
+        selectAll,
+        copy,
+        cut,
+        paste,
+        duplicate,
+        arrange,
+        scanImages,
+        editRun,
+        rotatePage,
+        addBlankPage,
+        duplicatePage,
+        addPagesFrom,
         removePage,
-        selectItem: setSelectedId,
-        setPageIndex,
+        movePage,
+        goToPosition,
+        setPageKey: setRawKey,
         download,
     };
 }

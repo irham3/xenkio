@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArrowsOut, X } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { keepOnPage, resizeBox, type PlacedBox, type Size } from './geometry';
@@ -18,9 +18,13 @@ interface BoxOverlayProps {
     minSize: Size;
     keepAspect?: boolean;
     onChange: (box: PlacedBox) => void;
-    onSelect: () => void;
+    /** `additive` is set when a modifier key was held, to add to a selection. */
+    onSelect: (additive?: boolean) => void;
     onDeselect: () => void;
     onRemove: () => void;
+    /** Double click or Enter. */
+    onActivate?: () => void;
+    onContextMenu?: (e: MouseEvent) => void;
     /** Extra control shown at the top-left corner while selected. */
     action?: ReactNode;
     children: ReactNode;
@@ -48,11 +52,15 @@ export function BoxOverlay({
     onSelect,
     onDeselect,
     onRemove,
+    onActivate,
+    onContextMenu,
     action,
     children,
 }: BoxOverlayProps) {
     const elementRef = useRef<HTMLDivElement>(null);
     const gesture = useRef<Gesture | null>(null);
+    // A pointer press selects by itself; only keyboard focus should select here.
+    const pressed = useRef(false);
 
     const start = (mode: Gesture['mode'], e: PointerEvent<HTMLElement>) => {
         const element = elementRef.current;
@@ -60,8 +68,10 @@ export function BoxOverlay({
         if (!element || !overlay || e.button !== 0 || gesture.current) return;
         e.stopPropagation();
         e.preventDefault();
+        pressed.current = true;
         element.focus({ preventScroll: true });
-        onSelect();
+        pressed.current = false;
+        onSelect(e.shiftKey || e.metaKey || e.ctrlKey);
         element.setPointerCapture(e.pointerId);
         gesture.current = {
             pointerId: e.pointerId,
@@ -104,6 +114,8 @@ export function BoxOverlay({
             const dx = w * Math.cos(radians) - h * Math.sin(radians);
             const dy = w * Math.sin(radians) + h * Math.cos(radians);
             onChange(resizeBox(page, box, dx, dy, minSize, keepAspect));
+        } else if (e.key === 'Enter' && onActivate) {
+            onActivate();
         } else if (e.key === 'Delete' || e.key === 'Backspace') {
             onRemove();
         } else if (e.key === 'Escape') {
@@ -139,7 +151,11 @@ export function BoxOverlay({
             onPointerUp={end}
             onPointerCancel={end}
             onLostPointerCapture={end}
-            onFocus={onSelect}
+            onFocus={() => {
+                if (!pressed.current) onSelect();
+            }}
+            onDoubleClick={onActivate}
+            onContextMenu={onContextMenu}
             onKeyDown={handleKey}
         >
             {children}

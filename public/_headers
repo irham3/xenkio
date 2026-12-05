@@ -12,10 +12,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), camera=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
-/tools/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+# No Cache-Control on pages: Cloudflare Pages merges every matching rule, so a value here would be
+# appended to the immutable one below. Pages and __next.*.txt payloads keep the default
+# (max-age=0, must-revalidate), so a deploy is picked up on the next visit.
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable

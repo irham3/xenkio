@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xenkio-cache-v5';
+const CACHE_NAME = 'xenkio-cache-v6';
 // Engines (wasm, workers) and model weights served by third-party hosts. They are saved the first
 // time a tool loads them, so the tool keeps working with no connection. Kept across app updates.
 const ENGINE_CACHE = 'xenkio-engines-v1';
@@ -17,8 +17,9 @@ const ENGINE_HOSTS = [
 
 const STATIC_DESTINATIONS = ['style', 'script', 'image', 'font', 'worker'];
 
-async function fetchAndStore(event) {
-    const response = await fetch(event.request);
+async function fetchAndStore(event, revalidate) {
+    // 'no-cache' skips the browser's own copy, so a page or RSC payload never points at old chunks.
+    const response = await fetch(event.request, revalidate ? { cache: 'no-cache' } : undefined);
     if (response.status === 200) {
         const copy = response.clone();
         event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)));
@@ -127,7 +128,7 @@ self.addEventListener('fetch', (event) => {
 
     // Pages and data (Network First): fresh when online, the last visited copy when not.
     event.respondWith(
-        fetchAndStore(event).catch(async () => {
+        fetchAndStore(event, true).catch(async () => {
             const cached = await caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' });
             if (cached) return cached;
             if (event.request.mode === 'navigate') {

@@ -405,7 +405,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                     {only.redact && (
                         <p className="text-sm text-gray-600">
                             Redaction. What is under it is removed from the saved file, and the page is saved as a
-                            picture.
+                            picture. Anything you added under it is removed too.
                         </p>
                     )}
                     {!only.multiply && !only.redact && (
@@ -495,7 +495,8 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                 <section className="space-y-2">
                     <h3 className="text-sm font-medium text-gray-700">Crop page</h3>
                     <p className="text-sm leading-relaxed text-gray-600">
-                        Drag on the page to choose the area to keep.
+                        Drag on the page to choose the area to keep. The rest is hidden, not removed from the file.
+                        Redact it if it must be gone.
                     </p>
                     {editor.crop && (
                         <div className="grid grid-cols-2 gap-2">

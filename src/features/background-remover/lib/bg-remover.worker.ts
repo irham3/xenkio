@@ -1,5 +1,6 @@
 import type { BgModelId, WorkerRequest, WorkerResponse } from '../types';
 import { BG_MODELS } from '../constants';
+import { fitWithin } from './fit-size';
 
 type Remover = (image: Blob) => Promise<Blob>;
 
@@ -60,6 +61,19 @@ async function createRemover(modelId: BgModelId): Promise<Remover> {
     };
 }
 
+async function shrinkIfLarge(blob: Blob): Promise<Blob> {
+    const bitmap = await createImageBitmap(blob);
+    const size = fitWithin(bitmap.width, bitmap.height);
+    if (!size) {
+        bitmap.close();
+        return blob;
+    }
+    const canvas = new OffscreenCanvas(size.width, size.height);
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, size.width, size.height);
+    bitmap.close();
+    return canvas.convertToBlob({ type: 'image/png' });
+}
+
 function getRemover(modelId: BgModelId): Promise<Remover> {
     let remover = removers.get(modelId);
     if (!remover) {
@@ -90,7 +104,7 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
     queue = queue.then(async () => {
         try {
             const remove = await getRemover(modelId);
-            post({ type: 'complete', id, result: await remove(image) });
+            post({ type: 'complete', id, result: await remove(await shrinkIfLarge(image)) });
         } catch (error) {
             post({
                 type: 'process-error',

@@ -81,24 +81,24 @@ export function useBackgroundRemover() {
         [setImageState],
     );
 
-    useEffect(() => {
-        let worker: Worker | undefined;
-        let disposed = false;
+    const createWorker = useCallback(() => {
         // The worker starts after the offline cache is active, so its downloads are saved too.
         workerRef.current = whenCachingReady().then(() => {
-            worker = new Worker(new URL('../lib/bg-remover.worker.ts', import.meta.url), { type: 'module' });
+            const worker = new Worker(new URL('../lib/bg-remover.worker.ts', import.meta.url), { type: 'module' });
             worker.onmessage = handleWorkerMessage;
             worker.onerror = () => {
                 setModelStatus((prev) => ({ ...prev, isLoading: false, error: 'The background worker crashed' }));
             };
-            if (disposed) worker.terminate();
             return worker;
         });
-        return () => {
-            disposed = true;
-            worker?.terminate();
-        };
     }, [handleWorkerMessage]);
+
+    useEffect(() => {
+        createWorker();
+        return () => {
+            void workerRef.current?.then((worker) => worker.terminate());
+        };
+    }, [createWorker]);
 
     useEffect(() => () => imagesRef.current.forEach(revokeUrls), []);
 
@@ -140,6 +140,23 @@ export function useBackgroundRemover() {
         [send, setImageState],
     );
 
+    // An ONNX run cannot be interrupted, so stop the worker and start a fresh one. The model reloads from
+    // the browser cache, and every other image still in progress goes back to waiting and is sent again.
+    const cancelImage = useCallback(
+        (imageId: string) => {
+            void workerRef.current?.then((worker) => worker.terminate());
+            createWorker();
+            setModelStatus((prev) => ({ ...INITIAL_STATUS, modelId: prev.modelId }));
+            setImages((prev) =>
+                prev.map((img) => {
+                    if (img.id === imageId) return { ...img, status: 'cancelled' };
+                    return img.status === 'processing' ? { ...img, status: 'idle' } : img;
+                }),
+            );
+        },
+        [createWorker],
+    );
+
     const removeImage = useCallback((imageId: string) => {
         const removed = imagesRef.current.find((img) => img.id === imageId);
         if (removed) revokeUrls(removed);
@@ -175,6 +192,7 @@ export function useBackgroundRemover() {
         selectModel,
         addImages,
         processImage,
+        cancelImage,
         removeImage,
         reset,
         downloadResult,

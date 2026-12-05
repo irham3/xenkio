@@ -31,6 +31,7 @@ export function BackgroundRemover() {
         selectModel,
         addImages,
         processImage,
+        cancelImage,
         removeImage,
         downloadResult,
         updateImageResult,
@@ -66,7 +67,7 @@ export function BackgroundRemover() {
         accept: {
             'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
         },
-        maxSize: 10 * 1024 * 1024, // 10MB limit
+        maxSize: 50 * 1024 * 1024, // Photos with a side over 4096 px are shrunk in the worker.
     });
 
     const handleProcess = (id: string) => {
@@ -135,7 +136,7 @@ export function BackgroundRemover() {
                     onClick={() => selectModel(id)}
                     className={cn(
                         'min-h-9 rounded-full px-4 text-sm font-medium transition-colors disabled:opacity-50',
-                        modelStatus.modelId === id ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
+                        modelStatus.modelId === id ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
                     )}
                 >
                     {BG_MODELS[id].label}
@@ -171,12 +172,18 @@ export function BackgroundRemover() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple weight="duotone" className="h-8 w-8 text-primary" />
+                        <UploadSimple weight="duotone" className="h-8 w-8 text-brand" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop image here' : 'Select an image'}
                             </p>
-                            <p className="text-gray-600">JPG, PNG or WebP up to 10MB</p>
+                            <p className="text-gray-600">JPG, PNG or WebP up to 50MB</p>
+                            <p className="text-xs text-gray-500">
+                                Photos over 4096 px on the long side are processed at reduced size.
+                            </p>
+                            <p className="text-xs text-gray-500">
+                                Standard model: BRIA RMBG-1.4, released for non-commercial use (license bria-rmbg-1.4).
+                            </p>
                         </div>
                         <Button size="lg" className="mt-4 pointer-events-none">
                             <Plus weight="duotone" className="w-4 h-4 mr-2" />
@@ -262,7 +269,7 @@ export function BackgroundRemover() {
                                             unoptimized
                                         />
                                         {img.status === 'done' && (
-                                            <div className="absolute right-0 bottom-0 bg-success-600 text-white p-0.5 rounded-tl-md">
+                                            <div className="absolute right-0 bottom-0 bg-affirm text-white p-0.5 rounded-tl-md">
                                                 <CheckCircle weight="duotone" className="w-3 h-3" />
                                             </div>
                                         )}
@@ -283,6 +290,7 @@ export function BackgroundRemover() {
                                             {img.status === 'done' && <span className="text-success-700">Ready</span>}
                                             {img.status === 'error' && <span className="text-error-600">Failed</span>}
                                             {img.status === 'idle' && <span>Waiting…</span>}
+                                            {img.status === 'cancelled' && <span>Cancelled</span>}
                                         </div>
                                     </div>
                                     <Button
@@ -308,7 +316,7 @@ export function BackgroundRemover() {
                     {activeImage ? (
                         <>
                             {/* Toolbar */}
-                            <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-white z-10 shrink-0">
+                            <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-surface z-10 shrink-0">
                                 <div className="flex items-center gap-2">
                                     <Stack weight="duotone" className="w-4 h-4 text-primary-600" />
                                     <span className="font-medium text-ink text-sm">Preview</span>
@@ -331,9 +339,12 @@ export function BackgroundRemover() {
                                         </div>
                                     )}
                                     {(activeImage.status === 'error' ||
+                                        activeImage.status === 'cancelled' ||
                                         (activeImage.status === 'idle' && !modelStatus.isLoading)) && (
                                         <Button onClick={() => handleProcess(activeImage.id)}>
-                                            {activeImage.status === 'error' ? 'Try again' : 'Remove background'}
+                                            {activeImage.status === 'error' || activeImage.status === 'cancelled'
+                                                ? 'Try again'
+                                                : 'Remove background'}
                                         </Button>
                                     )}
                                 </div>
@@ -341,7 +352,7 @@ export function BackgroundRemover() {
 
                             {/* Canvas Wrapper */}
                             <div className="flex-1 bg-gray-50/50 relative flex items-center justify-center p-6 overflow-hidden">
-                                <div className="relative w-full h-full lg:max-h-[calc(100vh-350px)] rounded-xl border border-gray-200 bg-white flex items-center justify-center overflow-hidden">
+                                <div className="relative w-full h-full lg:max-h-[calc(100vh-350px)] rounded-xl border border-gray-200 bg-surface flex items-center justify-center overflow-hidden">
                                     {/* Transparency Grid Pattern */}
                                     <div
                                         className="absolute inset-0 opacity-40 pointer-events-none z-0"
@@ -370,12 +381,20 @@ export function BackgroundRemover() {
                                                 unoptimized
                                             />
                                             {activeImage.status === 'processing' && (
-                                                <div className="absolute inset-0 bg-white/60 flex flex-col items-center justify-center z-20">
+                                                <div className="absolute inset-0 bg-surface/60 flex flex-col items-center justify-center z-20">
                                                     <div className="flex flex-col items-center panel p-6">
                                                         <div className="relative mb-4">
                                                             <div className="w-16 h-16 border-4 border-primary-100 border-t-primary-600 rounded-full animate-spin" />
                                                         </div>
                                                         <p className="font-semibold text-ink">Removing background...</p>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="mt-4"
+                                                            onClick={() => cancelImage(activeImage.id)}
+                                                        >
+                                                            Cancel
+                                                        </Button>
                                                     </div>
                                                 </div>
                                             )}

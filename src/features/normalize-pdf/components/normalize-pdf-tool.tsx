@@ -1,58 +1,51 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { 
-    UploadSimple, 
-    Plus, 
-    DownloadSimple, 
-    ArrowCounterClockwise, 
-    SpinnerGap, 
-    FileText, 
-    ArrowsOut, 
-    Check, 
+import {
+    UploadSimple,
+    Plus,
+    DownloadSimple,
+    ArrowCounterClockwise,
+    SpinnerGap,
+    FileText,
+    ArrowsOut,
     CaretDown,
-    Layout
+    CaretLeft,
+    CaretRight,
+    Layout,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useNormalizePdf } from '../hooks/use-normalize-pdf';
-import { PdfFile, PageDimensions, NormalizeMode, NormalizeOptions } from '../types';
+import {
+    SIZE_PRESETS,
+    buildNormalizedFilename,
+    computePlacement,
+    formatBytes,
+    isValidPdfFile,
+    resolveTargetDimensions,
+} from '../lib/normalize-utils';
+import type { NormalizeMode, PageOrientation, PdfFile } from '../types';
 import { getPdfjs } from '@/lib/pdf-worker';
 
-// ============================================================================
-// Paper size presets (dimensions in PDF points: 1 inch = 72 points)
-// ============================================================================
-interface SizePreset {
-    id: string;
-    label: string;
-    width: number;
-    height: number;
-}
-
-const SIZE_PRESETS: SizePreset[] = [
-    { id: 'a4', label: 'A4 (210×297 mm)', width: 595.28, height: 841.89 },
-    { id: 'a3', label: 'A3 (297×420 mm)', width: 841.89, height: 1190.55 },
-    { id: 'a5', label: 'A5 (148×210 mm)', width: 419.53, height: 595.28 },
-    { id: 'letter', label: 'US Letter (8.5×11")', width: 612, height: 792 },
-    { id: 'legal', label: 'US Legal (8.5×14")', width: 612, height: 1008 },
-    { id: 'f4', label: 'F4 / Folio (215×330 mm)', width: 609.45, height: 935.43 },
+const SCALING_MODES: { id: NormalizeMode; label: string; hint: string }[] = [
+    { id: 'fit', label: 'Fit', hint: 'Scales content to fit inside the page while keeping aspect ratio.' },
+    { id: 'fill', label: 'Fill', hint: 'Scales content to cover the entire page (may crop edges).' },
+    { id: 'center', label: 'Center', hint: 'Centers original size content without scaling.' },
+    { id: 'stretch', label: 'Stretch', hint: 'Stretches content to fill the exact page dimensions.' },
 ];
 
-// ============================================================================
-// PDF Page Canvas (renders a PDF page onto a canvas)
-// ============================================================================
 interface PdfCanvasProps {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     pdfDocument?: any;
     arrayBuffer: ArrayBuffer;
     pageNumber: number;
     scale: number;
-    onDimensionsReady?: (width: number, height: number) => void;
 }
 
-function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsReady }: PdfCanvasProps) {
+function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale }: PdfCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const renderTaskRef = useRef<{ cancel: () => void } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -69,6 +62,11 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsRe
                 renderTaskRef.current = null;
             }
 
+            await Promise.resolve();
+            if (isCancelled) return;
+            setIsLoading(true);
+            setHasError(false);
+
             try {
                 let pdf = pdfDocument;
                 if (!pdf) {
@@ -84,14 +82,10 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsRe
                 const context = canvas.getContext('2d');
                 if (!context) return;
 
-                const viewport = page.getViewport({ scale });
+                const safeScale = Math.max(0.1, Math.min(scale, 4));
+                const viewport = page.getViewport({ scale: safeScale });
                 canvas.width = viewport.width;
                 canvas.height = viewport.height;
-
-                if (onDimensionsReady) {
-                    const originalViewport = page.getViewport({ scale: 1 });
-                    onDimensionsReady(originalViewport.width, originalViewport.height);
-                }
 
                 const renderTask = page.render({
                     canvasContext: context,
@@ -123,12 +117,12 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsRe
                 renderTaskRef.current = null;
             }
         };
-    }, [pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsReady]);
+    }, [pdfDocument, arrayBuffer, pageNumber, scale]);
 
     if (hasError) {
         return (
-            <div className="w-full h-full flex items-center justify-center bg-red-50 rounded-lg">
-                <FileText className="w-10 h-10 text-red-300" weight="duotone" />
+            <div className="w-full h-full flex items-center justify-center bg-red-50">
+                <FileText className="w-8 h-8 text-red-400" weight="duotone" />
             </div>
         );
     }
@@ -136,14 +130,14 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsRe
     return (
         <div className="relative w-full h-full">
             {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-lg z-10">
-                    <SpinnerGap className="w-6 h-6 text-primary-500 animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-10">
+                    <SpinnerGap className="w-5 h-5 text-primary-500 animate-spin" />
                 </div>
             )}
             <canvas
                 ref={canvasRef}
                 className={cn(
-                    'w-full h-full object-contain rounded-lg bg-white transition-opacity duration-300',
+                    'w-full h-full block bg-white transition-opacity duration-200',
                     isLoading ? 'opacity-0' : 'opacity-100'
                 )}
             />
@@ -151,20 +145,85 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale, onDimensionsRe
     );
 }
 
-// ============================================================================
-// Main Normalize PDF Tool Component
-// ============================================================================
+interface LazyThumbnailProps {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    pdfDocument?: any;
+    arrayBuffer: ArrayBuffer;
+    pageNumber: number;
+    isActive: boolean;
+    onSelect: () => void;
+}
+
+function LazyThumbnail({ pdfDocument, arrayBuffer, pageNumber, isActive, onSelect }: LazyThumbnailProps) {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        const el = buttonRef.current;
+        if (!el) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    setIsVisible(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '200px' }
+        );
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <button
+            ref={buttonRef}
+            type="button"
+            onClick={onSelect}
+            aria-label={`Preview page ${pageNumber}`}
+            aria-pressed={isActive}
+            className={cn(
+                'relative shrink-0 w-20 h-28 rounded-xl overflow-hidden border-2 bg-white transition-colors',
+                isActive ? 'border-primary-500 ring-2 ring-primary-100' : 'border-gray-200 hover:border-primary-300'
+            )}
+        >
+            {isVisible ? (
+                <PdfCanvas pdfDocument={pdfDocument} arrayBuffer={arrayBuffer} pageNumber={pageNumber} scale={0.3} />
+            ) : (
+                <div className="w-full h-full bg-gray-50 flex items-center justify-center text-xs text-gray-400 font-mono">
+                    {pageNumber}
+                </div>
+            )}
+            <span className="absolute inset-x-0 bottom-0 bg-ink/70 py-0.5 text-center text-[11px] font-mono font-medium text-white">
+                {pageNumber}
+            </span>
+        </button>
+    );
+}
+
 export default function NormalizePdfTool() {
-    const { loadPdf, getPageDimensions, normalizePdf, isProcessing } = useNormalizePdf();
+    const { loadPdf, destroyPdf, normalizePdf, isProcessing } = useNormalizePdf();
     const [pdfFile, setPdfFile] = useState<PdfFile | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageDimensions, setPageDimensions] = useState<PageDimensions[]>([]);
     const [selectedSize, setSelectedSize] = useState<string>('a4');
+    const [orientation, setOrientation] = useState<PageOrientation>('portrait');
     const [mode, setMode] = useState<NormalizeMode>('fit');
+    const [isLoadingFile, setIsLoadingFile] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
+    const pdfFileRef = useRef<PdfFile | null>(null);
     const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
 
-    // Observe container size
+    useEffect(() => {
+        pdfFileRef.current = pdfFile;
+    }, [pdfFile]);
+
+    useEffect(() => {
+        return () => {
+            destroyPdf(pdfFileRef.current);
+        };
+    }, [destroyPdf]);
+
     useEffect(() => {
         if (!containerRef.current) return;
 
@@ -182,27 +241,32 @@ export default function NormalizePdfTool() {
         return () => observer.disconnect();
     }, [pdfFile]);
 
-    const onDrop = useCallback(async (acceptedFiles: File[]) => {
-        const file = acceptedFiles[0];
-        if (!file) return;
+    const onDrop = useCallback(
+        async (acceptedFiles: File[]) => {
+            const file = acceptedFiles[0];
+            if (!file) return;
 
-        if (file.type !== 'application/pdf') {
-            toast.error('Please upload a valid PDF file');
-            return;
-        }
+            if (!isValidPdfFile(file)) {
+                toast.error('Please upload a valid PDF file');
+                return;
+            }
 
-        try {
-            const loaded = await loadPdf(file);
-            setPdfFile(loaded);
-            setCurrentPage(1);
-
-            const dims = await getPageDimensions(loaded);
-            setPageDimensions(dims);
-        } catch (err) {
-            console.error(err);
-            toast.error('Failed to load PDF');
-        }
-    }, [loadPdf, getPageDimensions]);
+            setIsLoadingFile(true);
+            try {
+                const loaded = await loadPdf(file);
+                destroyPdf(pdfFileRef.current);
+                setPdfFile(loaded);
+                setCurrentPage(1);
+            } catch (err) {
+                console.error(err);
+                const message = err instanceof Error ? err.message : 'Failed to load PDF';
+                toast.error(message);
+            } finally {
+                setIsLoadingFile(false);
+            }
+        },
+        [loadPdf, destroyPdf]
+    );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -210,87 +274,121 @@ export default function NormalizePdfTool() {
         multiple: false,
     });
 
+    const targetDims = useMemo(
+        () => resolveTargetDimensions(selectedSize, orientation),
+        [selectedSize, orientation]
+    );
+
     const handleDownload = useCallback(async () => {
         if (!pdfFile) return;
 
-        const preset = SIZE_PRESETS.find(p => p.id === selectedSize) || SIZE_PRESETS[0];
-        const options: NormalizeOptions = {
-            targetSize: { width: preset.width, height: preset.height },
-            mode,
-            maintainAspectRatio: true
-        };
-
         try {
-            const blob = await normalizePdf(pdfFile, options);
+            const blob = await normalizePdf(pdfFile, {
+                targetSize: targetDims,
+                mode,
+            });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${pdfFile.name.replace('.pdf', '')}-normalized.pdf`;
+            a.download = buildNormalizedFilename(pdfFile.name);
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            toast.success('Normalized PDF downloaded successfully!');
+            toast.success('Normalized PDF downloaded');
         } catch (error) {
             console.error('Normalization failed:', error);
             toast.error('Failed to normalize PDF. Please try again.');
         }
-    }, [pdfFile, selectedSize, mode, normalizePdf]);
+    }, [pdfFile, targetDims, mode, normalizePdf]);
 
     const handleReset = useCallback(() => {
+        destroyPdf(pdfFileRef.current);
         setPdfFile(null);
         setCurrentPage(1);
-        setPageDimensions([]);
         setSelectedSize('a4');
+        setOrientation('portrait');
         setMode('fit');
-    }, []);
+    }, [destroyPdf]);
 
-    // Calculate render scale based on container size
-    const currentDims = pageDimensions[currentPage - 1];
-    let renderScale = 1;
-    if (currentDims && containerSize.width > 0 && containerSize.height > 0) {
-        const scaleW = containerSize.width / currentDims.width;
-        const scaleH = containerSize.height / currentDims.height;
-        renderScale = Math.min(scaleW, scaleH);
-    }
+    const currentDims = pdfFile?.pageDimensions[currentPage - 1];
+
+    // Calculate target paper frame size in CSS pixels inside the preview stage
+    const frameLayout = useMemo(() => {
+        if (containerSize.width <= 0 || containerSize.height <= 0) {
+            return { frameWidth: 0, frameHeight: 0, placement: { x: 0, y: 0, width: 0, height: 0 }, canvasScale: 1 };
+        }
+
+        const padding = 48;
+        const availW = Math.max(120, containerSize.width - padding);
+        const availH = Math.max(120, containerSize.height - padding);
+        const frameScale = Math.min(availW / targetDims.width, availH / targetDims.height);
+
+        const frameWidth = targetDims.width * frameScale;
+        const frameHeight = targetDims.height * frameScale;
+
+        const srcW = currentDims?.width ?? targetDims.width;
+        const srcH = currentDims?.height ?? targetDims.height;
+
+        const placement = computePlacement(
+            srcW * frameScale,
+            srcH * frameScale,
+            frameWidth,
+            frameHeight,
+            mode
+        );
+
+        const canvasScale = Math.max(0.5, (placement.width / Math.max(1, srcW)) * 2);
+
+        return { frameWidth, frameHeight, placement, canvasScale };
+    }, [containerSize, targetDims, currentDims, mode]);
 
     if (!pdfFile) {
         return (
-            <div className="py-12">
+            <div className="space-y-12">
                 <div className="w-full max-w-4xl mx-auto">
                     <div
                         {...getRootProps()}
                         className={cn(
-                            'relative border-2 border-dashed rounded-2xl p-16 transition-all duration-300 cursor-pointer',
+                            'dropzone relative border-2 border-dashed rounded-2xl p-12 sm:p-16 cursor-pointer bg-white',
                             isDragActive
                                 ? 'border-primary-500 bg-primary-50'
                                 : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50'
                         )}
                     >
                         <input {...getInputProps()} />
-                        <div className="flex flex-col items-center justify-center text-center space-y-6">
+                        <div className="flex flex-col items-center justify-center text-center space-y-5">
                             <div
                                 className={cn(
-                                    'w-20 h-20 rounded-2xl flex items-center justify-center transition-all',
+                                    'w-16 h-16 rounded-2xl flex items-center justify-center transition-colors',
                                     isDragActive ? 'bg-primary-100' : 'bg-gray-100'
                                 )}
                             >
-                                <UploadSimple
-                                    className={cn(
-                                        'w-10 h-10 transition-colors',
-                                        isDragActive ? 'text-primary-600' : 'text-gray-400'
-                                    )}
-                                    weight="duotone" />
+                                {isLoadingFile ? (
+                                    <SpinnerGap className="w-8 h-8 text-primary-600 animate-spin" />
+                                ) : (
+                                    <UploadSimple
+                                        className={cn(
+                                            'w-8 h-8 transition-colors',
+                                            isDragActive ? 'text-primary-600' : 'text-gray-500'
+                                        )}
+                                        weight="duotone"
+                                    />
+                                )}
                             </div>
-                            <div className="space-y-2">
-                                <p className="text-xl font-semibold text-gray-900">
-                                    {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
+                            <div className="space-y-1.5">
+                                <p className="text-lg font-semibold text-ink">
+                                    {isLoadingFile
+                                        ? 'Reading PDF...'
+                                        : isDragActive
+                                          ? 'Drop your PDF here'
+                                          : 'Select PDF file'}
                                 </p>
-                                <p className="text-gray-500">
-                                    or drag and drop PDF file here to normalize page sizes
+                                <p className="text-sm text-gray-600">
+                                    Drag and drop a PDF here, or click to browse (max 150 MB, processed locally)
                                 </p>
                             </div>
-                            <Button size="lg" className="mt-4" type="button">
+                            <Button size="lg" type="button" disabled={isLoadingFile}>
                                 <Plus className="w-4 h-4 mr-2" weight="duotone" />
                                 Select PDF file
                             </Button>
@@ -298,32 +396,32 @@ export default function NormalizePdfTool() {
                     </div>
                 </div>
 
-                <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto px-4 text-center">
-                    <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-                            <ArrowsOut className="w-6 h-6" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto text-center">
+                    <div className="panel p-6 space-y-3">
+                        <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
+                            <ArrowsOut className="w-5 h-5" weight="duotone" />
                         </div>
-                        <h3 className="text-lg font-semibold text-gray-900">Uniform Page Size</h3>
+                        <h2 className="text-base font-semibold text-ink">Uniform Page Size</h2>
                         <p className="text-gray-600 text-sm leading-relaxed">
-                            Convert all pages to a standard size like A4, Letter, or F4. Ideal for inconsistent scans.
+                            Convert all pages to A4, A3, A5, Letter, Legal, or F4. Ideal for uneven scanned documents.
                         </p>
                     </div>
-                    <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-                            <Layout className="w-6 h-6" weight="duotone" />
+                    <div className="panel p-6 space-y-3">
+                        <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
+                            <Layout className="w-5 h-5" weight="duotone" />
                         </div>
-                        <h3 className="text-lg font-semibold text-gray-900">Smart Scaling</h3>
+                        <h2 className="text-base font-semibold text-ink">Live Scaling Preview</h2>
                         <p className="text-gray-600 text-sm leading-relaxed">
-                            Automatically fit, fill, or center original content within the new page dimensions.
+                            Preview Fit, Fill, Center, and Stretch placement in real time before downloading.
                         </p>
                     </div>
-                    <div className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto text-primary-600 mb-4">
-                            <FileText className="w-6 h-6" weight="duotone" />
+                    <div className="panel p-6 space-y-3">
+                        <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
+                            <FileText className="w-5 h-5" weight="duotone" />
                         </div>
-                        <h3 className="text-lg font-semibold text-gray-900">Batch Processing</h3>
+                        <h2 className="text-base font-semibold text-ink">100% Browser-Based</h2>
                         <p className="text-gray-600 text-sm leading-relaxed">
-                            Apply settings to all pages at once for a professional, consistent document layout.
+                            Pages are normalized locally in your browser. Your documents are never uploaded anywhere.
                         </p>
                     </div>
                 </div>
@@ -331,65 +429,86 @@ export default function NormalizePdfTool() {
         );
     }
 
-    return (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 py-4">
-            {/* Sidebar Controls */}
-            <div className="lg:col-span-1 space-y-6">
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-soft space-y-6">
-                    <div className="space-y-4">
-                        <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wider">Output Settings</h3>
-                        
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-gray-700">Target Page Size</label>
-                            <div className="relative">
-                                <select
-                                    value={selectedSize}
-                                    onChange={(e) => setSelectedSize(e.target.value)}
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-700 hover:border-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400 transition-all cursor-pointer"
-                                >
-                                    {SIZE_PRESETS.map((p) => (
-                                        <option key={p.id} value={p.id}>{p.label}</option>
-                                    ))}
-                                </select>
-                                <CaretDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" weight="duotone" />
-                            </div>
-                        </div>
+    const activeModeHint = SCALING_MODES.find((m) => m.id === mode)?.hint;
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-gray-700">Content Scaling</label>
-                            <div className="grid grid-cols-2 gap-2">
-                                {(['fit', 'fill', 'center', 'stretch'] as NormalizeMode[]).map((m) => (
-                                    <button
-                                        key={m}
-                                        type="button"
-                                        onClick={() => setMode(m)}
-                                        className={cn(
-                                            'px-3 py-2 text-xs font-medium rounded-lg border transition-all capitalize',
-                                            mode === m
-                                                ? 'bg-primary-50 border-primary-500 text-primary-700 shadow-xs'
-                                                : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
-                                        )}
-                                    >
-                                        {m}
-                                    </button>
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            {/* Sidebar Controls */}
+            <div className="lg:col-span-1 space-y-5">
+                <div className="panel p-5 space-y-5">
+                    <h2 className="text-sm font-semibold text-ink">Output settings</h2>
+
+                    <div className="space-y-2">
+                        <label htmlFor="target-page-size" className="text-sm font-medium text-gray-700 block">
+                            Target page size
+                        </label>
+                        <div className="relative">
+                            <select
+                                id="target-page-size"
+                                value={selectedSize}
+                                onChange={(e) => setSelectedSize(e.target.value)}
+                                className="field w-full appearance-none pr-9 cursor-pointer"
+                            >
+                                {SIZE_PRESETS.map((p) => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.label}
+                                    </option>
                                 ))}
-                            </div>
-                            <p className="text-[10px] text-gray-500 mt-1">
-                                {mode === 'fit' && 'Scales content to fit inside the page while keeping aspect ratio.'}
-                                {mode === 'fill' && 'Scales content to cover the entire page (may crop edges).'}
-                                {mode === 'center' && 'Centers original size content without scaling.'}
-                                {mode === 'stretch' && 'Stretches content to fill the exact page dimensions.'}
-                            </p>
+                            </select>
+                            <CaretDown
+                                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                weight="duotone"
+                            />
                         </div>
                     </div>
 
-                    <div className="pt-6 border-t border-gray-100 flex flex-col gap-3">
-                        <Button 
-                            className="w-full shadow-lg shadow-primary-500/20" 
-                            size="lg"
-                            onClick={handleDownload}
-                            disabled={isProcessing}
-                        >
+                    <div className="space-y-2">
+                        <span className="text-sm font-medium text-gray-700 block">Orientation</span>
+                        <div className="grid grid-cols-2 gap-2">
+                            {(['portrait', 'landscape'] as PageOrientation[]).map((dir) => (
+                                <button
+                                    key={dir}
+                                    type="button"
+                                    aria-pressed={orientation === dir}
+                                    onClick={() => setOrientation(dir)}
+                                    className={cn(
+                                        'px-3 py-2 text-xs font-medium rounded-xl border transition-colors capitalize min-h-[40px]',
+                                        orientation === dir
+                                            ? 'bg-primary-50 border-primary-500 text-primary-700'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
+                                    )}
+                                >
+                                    {dir}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <span className="text-sm font-medium text-gray-700 block">Content scaling</span>
+                        <div className="grid grid-cols-2 gap-2">
+                            {SCALING_MODES.map((m) => (
+                                <button
+                                    key={m.id}
+                                    type="button"
+                                    aria-pressed={mode === m.id}
+                                    onClick={() => setMode(m.id)}
+                                    className={cn(
+                                        'px-3 py-2 text-xs font-medium rounded-xl border transition-colors min-h-[40px]',
+                                        mode === m.id
+                                            ? 'bg-primary-50 border-primary-500 text-primary-700'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
+                                    )}
+                                >
+                                    {m.label}
+                                </button>
+                            ))}
+                        </div>
+                        {activeModeHint && <p className="text-xs text-gray-500 leading-relaxed">{activeModeHint}</p>}
+                    </div>
+
+                    <div className="pt-4 border-t border-gray-200 flex flex-col gap-2.5">
+                        <Button className="w-full" size="lg" onClick={handleDownload} disabled={isProcessing}>
                             {isProcessing ? (
                                 <>
                                     <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
@@ -398,118 +517,129 @@ export default function NormalizePdfTool() {
                             ) : (
                                 <>
                                     <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                                    Normalize & Download
+                                    Normalize &amp; Download
                                 </>
                             )}
                         </Button>
-                        <Button 
-                            variant="outline" 
-                            className="w-full" 
-                            onClick={handleReset}
-                            disabled={isProcessing}
-                        >
+                        <Button variant="outline" className="w-full" onClick={handleReset} disabled={isProcessing}>
                             <ArrowCounterClockwise className="w-4 h-4 mr-2" />
                             Reset
                         </Button>
                     </div>
                 </div>
 
-                {/* Info Card */}
-                <div className="bg-primary-50 p-6 rounded-2xl border border-primary-100 space-y-3">
-                    <h4 className="text-sm font-bold text-primary-900 flex items-center gap-2">
-                        <FileText className="w-4 h-4" />
-                        File Information
-                    </h4>
-                    <div className="space-y-1.5">
-                        <div className="flex justify-between text-xs">
-                            <span className="text-primary-700">Filename:</span>
-                            <span className="text-primary-900 font-medium truncate ml-4">{pdfFile.name}</span>
+                {/* File Info Card */}
+                <div className="panel p-5 space-y-3">
+                    <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-primary-600" weight="duotone" />
+                        File information
+                    </h3>
+                    <dl className="space-y-2 text-xs">
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-gray-600 shrink-0">Filename</dt>
+                            <dd className="text-ink font-medium truncate">{pdfFile.name}</dd>
                         </div>
-                        <div className="flex justify-between text-xs">
-                            <span className="text-primary-700">Total Pages:</span>
-                            <span className="text-primary-900 font-medium">{pdfFile.pageCount}</span>
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-gray-600">File size</dt>
+                            <dd className="text-ink font-mono">{formatBytes(pdfFile.size)}</dd>
                         </div>
-                        <div className="flex justify-between text-xs">
-                            <span className="text-primary-700">Current Size:</span>
-                            <span className="text-primary-900 font-medium">
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-gray-600">Total pages</dt>
+                            <dd className="text-ink font-mono">{pdfFile.pageCount}</dd>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-gray-600">Original page</dt>
+                            <dd className="text-ink font-mono">
                                 {Math.round(currentDims?.width || 0)} × {Math.round(currentDims?.height || 0)} pts
-                            </span>
+                            </dd>
                         </div>
-                    </div>
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-gray-600">Target output</dt>
+                            <dd className="text-primary-700 font-mono font-medium">
+                                {Math.round(targetDims.width)} × {Math.round(targetDims.height)} pts
+                            </dd>
+                        </div>
+                    </dl>
                 </div>
             </div>
 
-            {/* Preview Area */}
+            {/* Live Preview Area */}
             <div className="lg:col-span-3 space-y-4">
-                <div 
+                <div
                     ref={containerRef}
-                    className="relative bg-gray-100 rounded-3xl border border-gray-200 overflow-hidden min-h-[600px] flex items-center justify-center p-8"
+                    className="relative bg-gray-100 rounded-2xl border border-gray-200 overflow-hidden min-h-[520px] flex items-center justify-center p-6"
                 >
-                    <div 
-                        className="bg-white shadow-2xl transition-all duration-300 relative"
+                    <div
+                        className="bg-white border border-gray-300 shadow-sm relative overflow-hidden"
                         style={{
-                            width: currentDims ? currentDims.width * renderScale : 0,
-                            height: currentDims ? currentDims.height * renderScale : 0,
+                            width: frameLayout.frameWidth,
+                            height: frameLayout.frameHeight,
                         }}
                     >
-                        <PdfCanvas
-                            pdfDocument={pdfFile.pdfDocument}
-                            arrayBuffer={pdfFile.arrayBuffer}
-                            pageNumber={currentPage}
-                            scale={renderScale * 2} // Render higher quality for preview
-                        />
-                        
-                        {/* Page Indicator */}
-                        <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-white/80 backdrop-blur-md px-4 py-2 rounded-full border border-white/50 shadow-sm">
-                            <button
-                                type="button"
-                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                                disabled={currentPage === 1}
-                                className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                            </button>
-                            <span className="text-sm font-semibold text-gray-700 min-w-[60px] text-center">
-                                Page {currentPage} of {pdfFile.pageCount}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => setCurrentPage(p => Math.min(pdfFile.pageCount, p + 1))}
-                                disabled={currentPage === pdfFile.pageCount}
-                                className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Thumbnails strip */}
-                <div className="flex gap-3 overflow-x-auto pb-4 px-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-                    {Array.from({ length: pdfFile.pageCount }).map((_, i) => (
-                        <button
-                            key={i}
-                            type="button"
-                            onClick={() => setCurrentPage(i + 1)}
-                            className={cn(
-                                'relative shrink-0 w-20 h-28 rounded-xl overflow-hidden border-2 transition-all duration-200',
-                                currentPage === i + 1
-                                    ? 'border-primary-500 shadow-lg shadow-primary-500/20 ring-2 ring-primary-100'
-                                    : 'border-white hover:border-primary-200'
-                            )}
+                        <div
+                            className="absolute"
+                            style={{
+                                left: frameLayout.placement.x,
+                                top: frameLayout.placement.y,
+                                width: frameLayout.placement.width,
+                                height: frameLayout.placement.height,
+                            }}
                         >
                             <PdfCanvas
                                 pdfDocument={pdfFile.pdfDocument}
                                 arrayBuffer={pdfFile.arrayBuffer}
-                                pageNumber={i + 1}
-                                scale={0.3}
+                                pageNumber={currentPage}
+                                scale={frameLayout.canvasScale}
                             />
-                            <div className="absolute inset-x-0 bottom-0 bg-black/40 p-1 text-center">
-                                <span className="text-[10px] text-white font-bold">{i + 1}</span>
-                            </div>
-                        </button>
-                    ))}
+                        </div>
+                    </div>
                 </div>
+
+                {/* Page Navigation Toolbar */}
+                <div className="flex items-center justify-between gap-4 px-1">
+                    <span className="text-xs text-gray-500">
+                        Live preview reflects target page size, orientation, and scaling
+                    </span>
+                    <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1.5">
+                        <button
+                            type="button"
+                            aria-label="Previous page"
+                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                            disabled={currentPage === 1}
+                            className="p-1.5 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
+                        >
+                            <CaretLeft className="w-4 h-4 text-ink" />
+                        </button>
+                        <span className="text-xs font-mono font-medium text-ink min-w-[84px] text-center">
+                            Page {currentPage} / {pdfFile.pageCount}
+                        </span>
+                        <button
+                            type="button"
+                            aria-label="Next page"
+                            onClick={() => setCurrentPage((p) => Math.min(pdfFile.pageCount, p + 1))}
+                            disabled={currentPage === pdfFile.pageCount}
+                            className="p-1.5 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
+                        >
+                            <CaretRight className="w-4 h-4 text-ink" />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Lazy Thumbnails Strip */}
+                {pdfFile.pageCount > 1 && (
+                    <div className="flex gap-3 overflow-x-auto pb-2 px-1">
+                        {Array.from({ length: pdfFile.pageCount }).map((_, i) => (
+                            <LazyThumbnail
+                                key={i}
+                                pdfDocument={pdfFile.pdfDocument}
+                                arrayBuffer={pdfFile.arrayBuffer}
+                                pageNumber={i + 1}
+                                isActive={currentPage === i + 1}
+                                onSelect={() => setCurrentPage(i + 1)}
+                            />
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );

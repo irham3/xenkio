@@ -1,18 +1,35 @@
 import { useState, useCallback } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { getPdfjs } from '@/lib/pdf-worker';
-import { PdfFile, PageDimensions, NormalizeOptions } from '../types';
+import { computePlacement, MAX_PDF_FILE_SIZE_BYTES } from '../lib/normalize-utils';
+import type { NormalizeOptions, PageDimensions, PdfFile } from '../types';
 
 export function useNormalizePdf() {
     const [isProcessing, setIsProcessing] = useState(false);
 
     const loadPdf = useCallback(async (file: File): Promise<PdfFile> => {
+        if (file.size > MAX_PDF_FILE_SIZE_BYTES) {
+            throw new Error('PDF file exceeds the 150 MB browser processing limit.');
+        }
+
         const arrayBuffer = await file.arrayBuffer();
 
-        // Load with pdf-lib for manipulation
-        const pdfDoc = await PDFDocument.load(arrayBuffer);
+        let pdfDoc: PDFDocument;
+        try {
+            pdfDoc = await PDFDocument.load(arrayBuffer);
+        } catch (error) {
+            const message = error instanceof Error ? error.message.toLowerCase() : '';
+            if (message.includes('encrypt') || message.includes('password')) {
+                throw new Error('This PDF is password-protected. Please unlock it first.');
+            }
+            throw new Error('Could not read this PDF file. It may be corrupted.');
+        }
 
-        // Load with pdf.js for rendering
+        const pageDimensions: PageDimensions[] = pdfDoc.getPages().map((page) => {
+            const { width, height } = page.getSize();
+            return { width, height };
+        });
+
         let pdfjsDoc;
         try {
             const pdfjsLib = await getPdfjs();
@@ -27,78 +44,41 @@ export function useNormalizePdf() {
             name: file.name,
             size: file.size,
             pageCount: pdfDoc.getPageCount(),
+            pageDimensions,
             arrayBuffer,
             pdfDocument: pdfjsDoc,
         };
     }, []);
 
-    const getPageDimensions = useCallback(async (pdfFile: PdfFile): Promise<PageDimensions[]> => {
-        const pdfDoc = await PDFDocument.load(pdfFile.arrayBuffer);
-        const pages = pdfDoc.getPages();
-
-        return pages.map((page) => {
-            const { width, height } = page.getSize();
-            return { width, height };
-        });
+    const destroyPdf = useCallback((pdfFile: PdfFile | null) => {
+        if (pdfFile?.pdfDocument && typeof pdfFile.pdfDocument.destroy === 'function') {
+            pdfFile.pdfDocument.destroy().catch(() => {});
+        }
     }, []);
 
-    const normalizePdf = useCallback(async (
-        pdfFile: PdfFile,
-        options: NormalizeOptions
-    ): Promise<Blob> => {
+    const normalizePdf = useCallback(async (pdfFile: PdfFile, options: NormalizeOptions): Promise<Blob> => {
         setIsProcessing(true);
 
         try {
             const srcDoc = await PDFDocument.load(pdfFile.arrayBuffer);
             const dstDoc = await PDFDocument.create();
-            
-            const srcPages = await dstDoc.copyPages(srcDoc, srcDoc.getPageIndices());
+
+            const srcPages = srcDoc.getPages();
+            const embeddedPages = await dstDoc.embedPages(srcPages);
             const { width: targetWidth, height: targetHeight } = options.targetSize;
 
-            for (let i = 0; i < srcPages.length; i++) {
-                const srcPage = srcPages[i];
-                const { width: srcWidth, height: srcHeight } = srcPage.getSize();
-                
-                // Create a new page with the target size
-                const newPage = dstDoc.addPage([targetWidth, targetHeight]);
-                
-                // Embed the original page
-                const embeddedPage = await dstDoc.embedPage(srcPage);
-                
-                let drawWidth = srcWidth;
-                let drawHeight = srcHeight;
-                let x = 0;
-                let y = 0;
+            for (let i = 0; i < embeddedPages.length; i++) {
+                const embeddedPage = embeddedPages[i];
+                const { width: srcWidth, height: srcHeight } = srcPages[i].getSize();
 
-                if (options.mode === 'fit') {
-                    const scale = Math.min(targetWidth / srcWidth, targetHeight / srcHeight);
-                    drawWidth = srcWidth * scale;
-                    drawHeight = srcHeight * scale;
-                    x = (targetWidth - drawWidth) / 2;
-                    y = (targetHeight - drawHeight) / 2;
-                } else if (options.mode === 'fill') {
-                    const scale = Math.max(targetWidth / srcWidth, targetHeight / srcHeight);
-                    drawWidth = srcWidth * scale;
-                    drawHeight = srcHeight * scale;
-                    x = (targetWidth - drawWidth) / 2;
-                    y = (targetHeight - drawHeight) / 2;
-                } else if (options.mode === 'stretch') {
-                    drawWidth = targetWidth;
-                    drawHeight = targetHeight;
-                    x = 0;
-                    y = 0;
-                } else if (options.mode === 'center') {
-                    drawWidth = srcWidth;
-                    drawHeight = srcHeight;
-                    x = (targetWidth - drawWidth) / 2;
-                    y = (targetHeight - drawHeight) / 2;
-                }
+                const newPage = dstDoc.addPage([targetWidth, targetHeight]);
+                const placement = computePlacement(srcWidth, srcHeight, targetWidth, targetHeight, options.mode);
 
                 newPage.drawPage(embeddedPage, {
-                    x,
-                    y,
-                    width: drawWidth,
-                    height: drawHeight,
+                    x: placement.x,
+                    y: placement.y,
+                    width: placement.width,
+                    height: placement.height,
                 });
             }
 
@@ -111,7 +91,7 @@ export function useNormalizePdf() {
 
     return {
         loadPdf,
-        getPageDimensions,
+        destroyPdf,
         normalizePdf,
         isProcessing,
     };

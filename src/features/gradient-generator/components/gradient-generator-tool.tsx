@@ -317,7 +317,7 @@ export function GradientGeneratorTool() {
                     variant="outline"
                     onClick={() => setIsFullScreen(false)}
                     autoFocus
-                    className="absolute top-4 right-4 bg-white/90 hover:bg-white"
+                    className="absolute top-4 right-4 bg-surface/90 hover:bg-surface"
                 >
                     <CornersIn className="w-4 h-4 mr-2" />
                     Exit full screen
@@ -335,7 +335,7 @@ export function GradientGeneratorTool() {
                     <Button
                         variant="outline"
                         onClick={() => setIsFullScreen(true)}
-                        className="absolute top-3 right-3 bg-white/90 hover:bg-white"
+                        className="absolute top-3 right-3 bg-surface/90 hover:bg-surface"
                         aria-label="Show gradient full screen"
                     >
                         <ArrowsOut className="w-4 h-4" weight="duotone" />
@@ -344,7 +344,7 @@ export function GradientGeneratorTool() {
 
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* LEFT PANEL: Controls */}
-                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-6">
                             {/* Gradient Type */}
                             <div className="space-y-2">
@@ -358,7 +358,7 @@ export function GradientGeneratorTool() {
                                             className={cn(
                                                 'min-h-11 px-4 py-2 text-sm font-medium rounded-full border transition-colors duration-200',
                                                 state.type === value
-                                                    ? 'bg-ink text-white border-ink'
+                                                    ? 'bg-solid text-white border-ink'
                                                     : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                             )}
                                         >
@@ -390,7 +390,7 @@ export function GradientGeneratorTool() {
                                                 className={cn(
                                                     'min-h-11 px-3 text-xs rounded-full border transition-colors',
                                                     state.angle === a
-                                                        ? 'bg-ink text-white border-ink'
+                                                        ? 'bg-solid text-white border-ink'
                                                         : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                                 )}
                                             >
@@ -414,7 +414,7 @@ export function GradientGeneratorTool() {
                                                 className={cn(
                                                     'min-h-11 px-4 py-2 text-sm font-medium rounded-full border capitalize transition-colors duration-200',
                                                     state.radialShape === shape
-                                                        ? 'bg-ink text-white border-ink'
+                                                        ? 'bg-solid text-white border-ink'
                                                         : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                                 )}
                                             >
@@ -503,7 +503,7 @@ export function GradientGeneratorTool() {
                                         <div
                                             key={stop.id}
                                             style={{ order: stopRanks.get(stop.id) }}
-                                            className="shrink-0 flex flex-wrap items-center gap-2 p-2 bg-white rounded-lg border border-gray-200"
+                                            className="shrink-0 flex flex-wrap items-center gap-2 p-2 bg-surface rounded-lg border border-gray-200"
                                         >
                                             <ColorField
                                                 label={`Color of stop ${index + 1}`}
@@ -534,7 +534,7 @@ export function GradientGeneratorTool() {
                                                     'p-1.5 rounded-md transition-colors shrink-0',
                                                     state.colorStops.length <= 2
                                                         ? 'text-gray-300 cursor-not-allowed'
-                                                        : 'text-gray-600 hover:text-error-500 hover:bg-error-50',
+                                                        : 'text-gray-600 hover:text-error-600 hover:bg-error-50',
                                                 )}
                                                 aria-label={`Remove stop ${index + 1}`}
                                             >
@@ -565,10 +565,10 @@ export function GradientGeneratorTool() {
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>
                                 </div>
-                                <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
+                                <div className="theme-fixed bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
                                     <span className="text-primary-400">background</span>
                                     <span className="text-gray-400">: </span>
-                                    <span className="text-success-500 break-all">{gradientCss}</span>
+                                    <span className="text-success-600 break-all">{gradientCss}</span>
                                     <span className="text-gray-400">;</span>
                                 </div>
                             </div>

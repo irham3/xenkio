@@ -14,7 +14,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-500" weight="duotone" />
+                    <Sliders className="h-5 w-5 text-primary-700" weight="duotone" />
                     Customize
                 </h3>
 
@@ -23,7 +23,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                         onClick={() => updateConfig({ type: 'random' })}
                         className={cn(
                             'px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 cursor-pointer',
-                            config.type === 'random' ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700',
+                            config.type === 'random' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
                         <Lock className="h-4 w-4" weight="duotone" />
@@ -33,7 +33,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                         onClick={() => updateConfig({ type: 'memorable' })}
                         className={cn(
                             'px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 cursor-pointer',
-                            config.type === 'memorable' ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700',
+                            config.type === 'memorable' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
                         <Brain className="h-4 w-4" />
@@ -89,7 +89,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                         'relative flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-colors duration-200 cursor-pointer text-center h-24',
                                         option.state
                                             ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
-                                            : 'border-gray-200 hover:border-gray-300 bg-white text-gray-600',
+                                            : 'border-gray-200 hover:border-gray-300 bg-surface text-gray-600',
                                     )}
                                 >
                                     <input
@@ -101,7 +101,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                         className="absolute top-3 right-3 w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500 transition-colors"
                                     />
                                     <span className="text-xl font-semibold mb-1">{option.label}</span>
-                                    <span className="text-xs font-medium opacity-80">{option.sub}</span>
+                                    <span className="text-xs font-medium">{option.sub}</span>
                                 </label>
                             ))}
                         </div>
@@ -116,7 +116,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                 >
                                     <div
                                         className={cn(
-                                            'bg-white w-4 h-4 rounded-full transform duration-300 ease-in-out',
+                                            'bg-surface w-4 h-4 rounded-full transform duration-300 ease-in-out',
                                             config.excludeAmbiguous ? 'translate-x-4' : '',
                                         )}
                                     ></div>
@@ -190,7 +190,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                         'flex items-center gap-3 p-3 rounded-xl border-2 transition-colors cursor-pointer h-10',
                                         config.capitalize
                                             ? 'border-primary-500 bg-primary-50 text-primary-700'
-                                            : 'border-gray-200 hover:border-gray-300 bg-white text-gray-600',
+                                            : 'border-gray-200 hover:border-gray-300 bg-surface text-gray-600',
                                     )}
                                 >
                                     <input

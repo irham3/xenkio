@@ -169,7 +169,7 @@ function CopyButton({
                 'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 copied
                     ? 'border-success-500 bg-success-50 text-success-700'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700',
+                    : 'border-gray-200 bg-surface text-gray-600 hover:bg-gray-50 hover:text-gray-700',
             )}
         >
             {copied ? (
@@ -212,7 +212,7 @@ function InputField({
                     aria-invalid={isInvalid}
                     placeholder="0"
                     className={cn(
-                        'h-14 bg-gray-50 text-lg font-semibold text-ink placeholder:text-gray-300 focus:bg-white',
+                        'h-14 bg-gray-50 text-lg font-semibold text-ink placeholder:text-gray-300 focus:bg-surface',
                         unit && 'pr-12',
                         isInvalid && 'border-error-500 focus-visible:ring-error-500',
                     )}
@@ -445,7 +445,7 @@ export function PercentageCalculator() {
                                                 'rounded-xl border p-3 text-left transition-colors',
                                                 activeMode === mode.id
                                                     ? 'border-primary-200 bg-primary-50 text-primary-900'
-                                                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50',
+                                                    : 'border-gray-200 bg-surface text-gray-600 hover:bg-gray-50',
                                             )}
                                         >
                                             <span className="block text-sm font-semibold">{mode.title}</span>
@@ -554,7 +554,7 @@ export function PercentageCalculator() {
                                                 className={cn(
                                                     'inline-flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold capitalize transition-colors',
                                                     state.adjustmentDirection === direction
-                                                        ? 'bg-ink text-white'
+                                                        ? 'bg-solid text-white'
                                                         : 'text-gray-600 hover:text-gray-700',
                                                 )}
                                             >
@@ -622,7 +622,7 @@ export function PercentageCalculator() {
                                 </div>
                             </div>
 
-                            <div className="mt-auto rounded-xl border border-gray-200 bg-white p-4">
+                            <div className="mt-auto rounded-xl border border-gray-200 bg-surface p-4">
                                 <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
                                     <Percent className="h-4 w-4 text-primary-600" weight="duotone" />
                                     Common calculations

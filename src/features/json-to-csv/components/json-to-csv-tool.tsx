@@ -230,7 +230,7 @@ export function JsonToCsvTool() {
                                 if (delimiter) setOptions((prev) => ({ ...prev, delimiter }));
                             }}
                         >
-                            <SelectTrigger id="delimiter" className="w-[130px] h-11 text-sm bg-white border-gray-300">
+                            <SelectTrigger id="delimiter" className="w-[130px] h-11 text-sm bg-surface border-gray-300">
                                 <SelectValue placeholder="Select" />
                             </SelectTrigger>
                             <SelectContent>
@@ -364,7 +364,7 @@ export function JsonToCsvTool() {
                     <div className="flex-1 relative" onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
                         {isDragging && (
                             <div className="absolute inset-0 z-20 bg-primary-50/90 flex flex-col items-center justify-center border-2 border-dashed border-primary-300 m-2 rounded-lg animate-in fade-in zoom-in duration-200">
-                                <UploadSimple className="w-12 h-12 text-primary-500 mb-2" weight="duotone" />
+                                <UploadSimple className="w-12 h-12 text-primary-700 mb-2" weight="duotone" />
                                 <p className="text-lg font-semibold text-primary-700">Drop JSON file here</p>
                             </div>
                         )}
@@ -434,7 +434,7 @@ export function JsonToCsvTool() {
                             </div>
                         </div>
 
-                        <div className="flex-1 relative bg-white overflow-hidden">
+                        <div className="flex-1 relative bg-surface overflow-hidden">
                             <TabsContent
                                 value="csv"
                                 className="absolute inset-0 m-0 p-0 h-full w-full data-[state=inactive]:hidden"
@@ -448,7 +448,7 @@ export function JsonToCsvTool() {
 
                             <TabsContent
                                 value="table"
-                                className="absolute inset-0 m-0 p-0 h-full w-full overflow-auto data-[state=inactive]:hidden bg-white"
+                                className="absolute inset-0 m-0 p-0 h-full w-full overflow-auto data-[state=inactive]:hidden bg-surface"
                             >
                                 {tableData && tableData.headers.length > 0 ? (
                                     <div className="w-full h-full overflow-auto">

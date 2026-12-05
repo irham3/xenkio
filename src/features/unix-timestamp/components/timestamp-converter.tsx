@@ -118,7 +118,7 @@ export function TimestampConverter() {
                         variant="outline"
                         onClick={() => handleCopy(liveTimestamp.toString(), 'live')}
                         className={cn(
-                            'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white',
+                            'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface',
                             copiedField === 'live' && 'text-success-600 border-success-500 bg-success-50',
                         )}
                     >
@@ -138,7 +138,7 @@ export function TimestampConverter() {
                     onClick={() => setActiveTab('timestamp-to-date')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200',
-                        activeTab === 'timestamp-to-date' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'timestamp-to-date' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <Clock className="w-4 h-4" weight="duotone" />
@@ -148,7 +148,7 @@ export function TimestampConverter() {
                     onClick={() => setActiveTab('date-to-timestamp')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200',
-                        activeTab === 'date-to-timestamp' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'date-to-timestamp' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <Calendar className="w-4 h-4" weight="duotone" />
@@ -160,7 +160,7 @@ export function TimestampConverter() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* LEFT PANEL: Inputs */}
-                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <AnimatePresence mode="wait">
                             {activeTab === 'timestamp-to-date' ? (
                                 <motion.div
@@ -197,12 +197,12 @@ export function TimestampConverter() {
                                                 placeholder={
                                                     options.unit === 'seconds' ? '1706620800' : '1706620800000'
                                                 }
-                                                className="font-mono text-base pr-20 bg-gray-50 focus:bg-white h-12"
+                                                className="font-mono text-base pr-20 bg-gray-50 focus:bg-surface h-12"
                                             />
                                             <Button
                                                 size="sm"
                                                 onClick={setToNow}
-                                                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-11 px-3 text-xs gap-1.5 bg-ink hover:bg-primary-900"
+                                                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-11 px-3 text-xs gap-1.5 bg-solid hover:bg-solid-hover"
                                             >
                                                 Now
                                             </Button>
@@ -239,7 +239,7 @@ export function TimestampConverter() {
                                                 value={timezone}
                                                 aria-label="Timezone"
                                                 onChange={(e) => updateOption('timezone', e.target.value)}
-                                                className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
+                                                className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-3 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
                                             >
                                                 {timeZones.map((zone) => (
                                                     <option key={zone} value={zone}>
@@ -285,7 +285,7 @@ export function TimestampConverter() {
                                                 /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(dateInput) ? dateInput : ''
                                             }
                                             onChange={(e) => setDateInput(e.target.value)}
-                                            className="bg-gray-50 focus:bg-white h-12 text-base"
+                                            className="bg-gray-50 focus:bg-surface h-12 text-base"
                                         />
                                         <p className="text-xs text-gray-500">
                                             Times without a zone are read as local time; a date alone is read as UTC
@@ -303,7 +303,7 @@ export function TimestampConverter() {
                                             value={dateInput}
                                             onChange={(e) => setDateInput(e.target.value)}
                                             placeholder="2026-01-30T14:30:00Z"
-                                            className="font-mono text-sm bg-gray-50 focus:bg-white"
+                                            className="font-mono text-sm bg-gray-50 focus:bg-surface"
                                         />
                                     </div>
 
@@ -388,7 +388,7 @@ export function TimestampConverter() {
                                             <div className="grid gap-3">
                                                 {/* Timestamps */}
                                                 <div className="grid grid-cols-2 gap-3">
-                                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                                    <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                         <div className="flex items-center justify-between mb-1">
                                                             <span className="text-xs text-gray-500 font-semibold">
                                                                 Seconds
@@ -404,7 +404,7 @@ export function TimestampConverter() {
                                                             {result.timestamp}
                                                         </p>
                                                     </div>
-                                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                                    <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                         <div className="flex items-center justify-between mb-1">
                                                             <span className="text-xs text-gray-500 font-semibold">
                                                                 Milliseconds
@@ -423,7 +423,7 @@ export function TimestampConverter() {
                                                 </div>
 
                                                 {/* ISO 8601 */}
-                                                <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                                <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                     <div className="flex items-center justify-between mb-1">
                                                         <span className="text-xs text-gray-500 font-semibold">
                                                             ISO 8601
@@ -439,7 +439,7 @@ export function TimestampConverter() {
                                                 </div>
 
                                                 {/* UTC String */}
-                                                <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                                <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                     <div className="flex items-center justify-between mb-1">
                                                         <span className="text-xs text-gray-500 font-semibold">
                                                             UTC string
@@ -455,7 +455,7 @@ export function TimestampConverter() {
                                                 </div>
 
                                                 {/* Full Formatted */}
-                                                <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                                <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                     <div className="flex items-center justify-between mb-1">
                                                         <span className="text-xs text-gray-500 font-semibold">
                                                             {timezone}
@@ -518,8 +518,7 @@ export function TimestampConverter() {
                                                     }
                                                     className={cn(
                                                         'gap-2',
-                                                        copiedField === 'result-seconds' &&
-                                                            'bg-success-600 hover:bg-success-700',
+                                                        copiedField === 'result-seconds' && 'bg-affirm hover:bg-affirm',
                                                     )}
                                                 >
                                                     {copiedField === 'result-seconds' ? (
@@ -533,7 +532,7 @@ export function TimestampConverter() {
 
                                             {/* Both Formats */}
                                             <div className="grid grid-cols-2 gap-3">
-                                                <div className="p-4 bg-white rounded-lg border border-gray-200">
+                                                <div className="p-4 bg-surface rounded-lg border border-gray-200">
                                                     <div className="flex items-center justify-between mb-2">
                                                         <span className="text-xs text-gray-500 font-semibold">
                                                             Seconds
@@ -549,7 +548,7 @@ export function TimestampConverter() {
                                                         {dateResult.timestamp}
                                                     </p>
                                                 </div>
-                                                <div className="p-4 bg-white rounded-lg border border-gray-200">
+                                                <div className="p-4 bg-surface rounded-lg border border-gray-200">
                                                     <div className="flex items-center justify-between mb-2">
                                                         <span className="text-xs text-gray-500 font-semibold">
                                                             Milliseconds

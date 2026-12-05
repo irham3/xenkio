@@ -32,10 +32,10 @@ export function CorporateGreen({
                         <Logo src={company.logo} size={40} className="rounded" />
                         <p className="font-semibold text-lg">{company.name || 'Your Company'}</p>
                     </div>
-                    {company.address && <p className="text-xs opacity-60">{company.address}</p>}
+                    {company.address && <p className="text-xs opacity-75">{company.address}</p>}
                     <div className="flex gap-4 mt-1">
-                        {company.email && <p className="text-xs opacity-60">{company.email}</p>}
-                        {company.phone && <p className="text-xs opacity-60">{company.phone}</p>}
+                        {company.email && <p className="text-xs opacity-75">{company.email}</p>}
+                        {company.phone && <p className="text-xs opacity-75">{company.phone}</p>}
                     </div>
                 </div>
                 {/* Invoice detail card */}
@@ -65,10 +65,10 @@ export function CorporateGreen({
                         Bill to
                     </h3>
                     <p className="font-semibold">{client.name || 'Client Name'}</p>
-                    {client.address && <p className="text-xs opacity-60">{client.address}</p>}
+                    {client.address && <p className="text-xs opacity-75">{client.address}</p>}
                     <div className="flex gap-4">
-                        {client.email && <p className="text-xs opacity-60">{client.email}</p>}
-                        {client.phone && <p className="text-xs opacity-60">{client.phone}</p>}
+                        {client.email && <p className="text-xs opacity-75">{client.email}</p>}
+                        {client.phone && <p className="text-xs opacity-75">{client.phone}</p>}
                     </div>
                 </div>
 
@@ -135,7 +135,7 @@ export function CorporateGreen({
                         style={{ backgroundColor: `${c.primary}08`, border: `1px solid ${c.primary}20` }}
                     >
                         <div className="flex justify-between py-1 text-xs">
-                            <span className="opacity-60">Subtotal</span>
+                            <span className="opacity-75">Subtotal</span>
                             <span>{formatCurrency(totals.subtotal, currency)}</span>
                         </div>
                         {settings.discountEnabled && totals.discount > 0 && (
@@ -146,7 +146,7 @@ export function CorporateGreen({
                         )}
                         {settings.taxEnabled && totals.tax > 0 && (
                             <div className="flex justify-between py-1 text-xs">
-                                <span className="opacity-60">Tax ({settings.taxRate}%)</span>
+                                <span className="opacity-75">Tax ({settings.taxRate}%)</span>
                                 <span>{formatCurrency(totals.tax, currency)}</span>
                             </div>
                         )}

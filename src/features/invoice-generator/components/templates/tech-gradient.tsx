@@ -48,9 +48,9 @@ export function TechGradient({
                 <div className="p-4 border-r border-gray-200">
                     <p className="text-xs opacity-30 mb-1">Bill to</p>
                     <p className="font-semibold text-xs">{client.name || 'Client Name'}</p>
-                    {client.address && <p className="text-xs opacity-50">{client.address}</p>}
-                    {client.email && <p className="text-xs opacity-50">{client.email}</p>}
-                    {client.phone && <p className="text-xs opacity-50">{client.phone}</p>}
+                    {client.address && <p className="text-xs opacity-70">{client.address}</p>}
+                    {client.email && <p className="text-xs opacity-70">{client.email}</p>}
+                    {client.phone && <p className="text-xs opacity-70">{client.phone}</p>}
                 </div>
                 <div className="p-4 border-r border-gray-200">
                     <p className="text-xs opacity-30 mb-1">Issue date</p>
@@ -91,7 +91,7 @@ export function TechGradient({
                                         borderBottom: '1px solid #f3f4f6',
                                     }}
                                 >
-                                    <td className="py-2.5 px-3 text-xs font-mono opacity-40">
+                                    <td className="py-2.5 px-3 text-xs font-mono opacity-75">
                                         {String(i + 1).padStart(2, '0')}
                                     </td>
                                     <td className="py-2.5 px-3 text-xs wrap-anywhere">

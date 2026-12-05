@@ -153,7 +153,7 @@ interface StatPillProps {
 
 function StatPill({ icon, label, value, ratingLabel, ratingColor, ratingBg }: StatPillProps) {
     return (
-        <div className="flex items-center gap-4 bg-white rounded-xl border border-gray-200 p-4">
+        <div className="flex items-center gap-4 bg-surface rounded-xl border border-gray-200 p-4">
             <div className="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center shrink-0">{icon}</div>
             <div className="flex-1 min-w-0">
                 <p className="text-xs text-gray-600 font-medium">{label}</p>
@@ -199,7 +199,7 @@ export function SpeedTest() {
                             className={cn(
                                 'text-sm font-semibold transition-colors',
                                 isRunning
-                                    ? 'text-primary'
+                                    ? 'text-brand'
                                     : isDone
                                       ? 'text-success-600'
                                       : isError
@@ -281,7 +281,7 @@ export function SpeedTest() {
                             role="alert"
                             className="flex items-start gap-3 bg-error-50 border border-error-500/20 rounded-xl p-4 max-w-md mx-auto"
                         >
-                            <Warning className="w-5 h-5 text-error-500 shrink-0 mt-0.5" weight="duotone" />
+                            <Warning className="w-5 h-5 text-error-600 shrink-0 mt-0.5" weight="duotone" />
                             <p className="text-sm text-error-600">{state.error}</p>
                         </div>
                     )}
@@ -298,7 +298,7 @@ export function SpeedTest() {
                             <Button
                                 onClick={runTest}
                                 size="lg"
-                                className="gap-2 px-10 bg-ink hover:bg-primary-900 text-white rounded-full text-base font-semibold transition-colors"
+                                className="gap-2 px-10 bg-solid hover:bg-solid-hover text-white rounded-full text-base font-semibold transition-colors"
                             >
                                 <Play className="w-5 h-5" weight="duotone" />
                                 Start test
@@ -331,7 +331,7 @@ export function SpeedTest() {
             {(isDone || isRunning) && (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <StatPill
-                        icon={<WifiHigh className="w-5 h-5 text-primary" weight="duotone" />}
+                        icon={<WifiHigh className="w-5 h-5 text-brand" weight="duotone" />}
                         label="Ping"
                         value={result.ping !== null ? `${result.ping} ms` : '—'}
                         ratingLabel={pingRating.label}
@@ -339,7 +339,7 @@ export function SpeedTest() {
                         ratingBg={pingRating.bgColor}
                     />
                     <StatPill
-                        icon={<Pulse className="w-5 h-5 text-primary" weight="duotone" />}
+                        icon={<Pulse className="w-5 h-5 text-brand" weight="duotone" />}
                         label="Jitter"
                         value={result.jitter !== null ? `${result.jitter} ms` : '—'}
                         ratingLabel={jitterRating.label}
@@ -347,7 +347,7 @@ export function SpeedTest() {
                         ratingBg={jitterRating.bgColor}
                     />
                     <StatPill
-                        icon={<DownloadSimple className="w-5 h-5 text-primary" weight="duotone" />}
+                        icon={<DownloadSimple className="w-5 h-5 text-brand" weight="duotone" />}
                         label="Download"
                         value={formatSpeed(result.download)}
                         ratingLabel={downloadRating.label}
@@ -355,7 +355,7 @@ export function SpeedTest() {
                         ratingBg={downloadRating.bgColor}
                     />
                     <StatPill
-                        icon={<UploadSimple className="w-5 h-5 text-primary" weight="duotone" />}
+                        icon={<UploadSimple className="w-5 h-5 text-brand" weight="duotone" />}
                         label="Upload"
                         value={formatSpeed(result.upload)}
                         ratingLabel={uploadRating.label}

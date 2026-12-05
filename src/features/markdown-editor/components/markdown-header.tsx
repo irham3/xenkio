@@ -44,7 +44,7 @@ export function MarkdownHeader({
                             onClick={() => setViewMode(mode.id)}
                             className={cn(
                                 'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition cursor-pointer',
-                                viewMode === mode.id ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                                viewMode === mode.id ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                             )}
                         >
                             <mode.icon className="w-3.5 h-3.5" />
@@ -55,9 +55,9 @@ export function MarkdownHeader({
 
                 <div className="hidden sm:flex items-center gap-3 px-3 text-xs text-gray-500 font-medium tabular-nums">
                     <span>{formattedWords} words</span>
-                    <span className="text-gray-300">•</span>
+                    <span className="text-gray-400">•</span>
                     <span>{formattedChars} chars</span>
-                    <span className="text-gray-300">•</span>
+                    <span className="text-gray-400">•</span>
                     <span>{formattedLines} lines</span>
                 </div>
             </div>

@@ -39,29 +39,29 @@ export function ExecutiveDark({
                             From
                         </h3>
                         <p className="font-semibold text-sm">{company.name || 'Your Company'}</p>
-                        {company.address && <p className="text-xs opacity-60 mt-0.5">{company.address}</p>}
-                        {company.email && <p className="text-xs opacity-60">{company.email}</p>}
-                        {company.phone && <p className="text-xs opacity-60">{company.phone}</p>}
+                        {company.address && <p className="text-xs opacity-75 mt-0.5">{company.address}</p>}
+                        {company.email && <p className="text-xs opacity-75">{company.email}</p>}
+                        {company.phone && <p className="text-xs opacity-75">{company.phone}</p>}
                     </div>
                     <div className="p-3 rounded-lg" style={{ backgroundColor: c.secondary }}>
                         <h3 className="text-xs font-semibold mb-2" style={{ color: c.accent }}>
                             Bill to
                         </h3>
                         <p className="font-semibold text-sm">{client.name || 'Client Name'}</p>
-                        {client.address && <p className="text-xs opacity-60 mt-0.5">{client.address}</p>}
-                        {client.email && <p className="text-xs opacity-60">{client.email}</p>}
-                        {client.phone && <p className="text-xs opacity-60">{client.phone}</p>}
+                        {client.address && <p className="text-xs opacity-75 mt-0.5">{client.address}</p>}
+                        {client.email && <p className="text-xs opacity-75">{client.email}</p>}
+                        {client.phone && <p className="text-xs opacity-75">{client.phone}</p>}
                     </div>
                 </div>
 
                 {/* Dates row */}
                 <div className="flex gap-4 mb-6">
                     <div className="flex-1 p-2.5 rounded-md text-center" style={{ backgroundColor: c.secondary }}>
-                        <p className="text-xs opacity-50">Issue date</p>
+                        <p className="text-xs opacity-70">Issue date</p>
                         <p className="text-xs font-semibold mt-0.5">{formatDisplayDate(issueDate, 'short')}</p>
                     </div>
                     <div className="flex-1 p-2.5 rounded-md text-center" style={{ backgroundColor: c.secondary }}>
-                        <p className="text-xs opacity-50">Due date</p>
+                        <p className="text-xs opacity-70">Due date</p>
                         <p className="text-xs font-semibold mt-0.5">{formatDisplayDate(dueDate, 'short')}</p>
                     </div>
                     <div
@@ -76,10 +76,10 @@ export function ExecutiveDark({
                 {/* Items as card rows */}
                 <div className="space-y-2 mb-6">
                     <div className="grid grid-cols-12 gap-2 px-2 py-1">
-                        <span className="col-span-6 text-xs font-semibold opacity-40">Description</span>
-                        <span className="col-span-2 text-xs font-semibold opacity-40 text-center">Qty</span>
-                        <span className="col-span-2 text-xs font-semibold opacity-40 text-right">Price</span>
-                        <span className="col-span-2 text-xs font-semibold opacity-40 text-right">Amount</span>
+                        <span className="col-span-6 text-xs font-semibold opacity-75">Description</span>
+                        <span className="col-span-2 text-xs font-semibold opacity-75 text-center">Qty</span>
+                        <span className="col-span-2 text-xs font-semibold opacity-75 text-right">Price</span>
+                        <span className="col-span-2 text-xs font-semibold opacity-75 text-right">Amount</span>
                     </div>
                     {items.map((item) => (
                         <div

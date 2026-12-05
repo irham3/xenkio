@@ -118,7 +118,7 @@ export function TextAffixerTool() {
                             type="button"
                             aria-pressed={mode === 'lines'}
                             onClick={() => setMode('lines')}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
                             <TextT className="h-3.5 w-3.5" weight="duotone" />
                             Each line
@@ -127,7 +127,7 @@ export function TextAffixerTool() {
                             type="button"
                             aria-pressed={mode === 'whole'}
                             onClick={() => setMode('whole')}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
                             <BracketsCurly className="h-3.5 w-3.5" weight="duotone" />
                             Whole text

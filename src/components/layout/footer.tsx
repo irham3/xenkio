@@ -38,7 +38,7 @@ export function Footer() {
     ];
 
     return (
-        <footer className="mt-auto bg-ai text-primary-100" style={{ clipPath: TORN }}>
+        <footer className="theme-fixed mt-auto bg-ai text-primary-100" style={{ clipPath: TORN }}>
             <ScrollReveal className="mx-auto flex max-w-[74rem] flex-col gap-12 px-4 pb-10 pt-24 sm:px-8">
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                     <p
@@ -61,7 +61,7 @@ export function Footer() {
                                 href={REPO_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-primary-100"
+                                className="flex h-11 items-center gap-2 rounded-full bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-primary-100"
                             >
                                 <GithubLogo aria-hidden="true" weight="fill" className="size-5" />
                                 Star on GitHub

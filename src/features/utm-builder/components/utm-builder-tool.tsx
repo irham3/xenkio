@@ -66,7 +66,7 @@ export function UTMBuilderTool() {
                             onClick={() => applyPreset(preset.params)}
                             className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors cursor-pointer text-left group"
                         >
-                            <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
+                            <span className="text-sm font-semibold text-ink block group-hover:text-brand transition-colors">
                                 {preset.label}
                             </span>
                         </button>
@@ -77,7 +77,7 @@ export function UTMBuilderTool() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="panel p-6 md:p-8 space-y-5 min-w-0">
                     <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                        <Link className="h-5 w-5 text-primary" />
+                        <Link className="h-5 w-5 text-brand" />
                         UTM configuration
                     </h2>
 
@@ -129,7 +129,7 @@ export function UTMBuilderTool() {
                             </div>
                         </div>
 
-                        <div className="bg-ink rounded-xl p-4 overflow-auto min-h-[140px]">
+                        <div className="theme-fixed bg-ink rounded-xl p-4 overflow-auto min-h-[140px]">
                             <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap break-all leading-relaxed select-all">
                                 {fullUrl || 'The tagged URL appears here'}
                             </pre>
@@ -140,7 +140,7 @@ export function UTMBuilderTool() {
                             disabled={!fullUrl}
                             className={cn(
                                 'w-full mt-4 h-11 rounded-xl font-semibold text-sm cursor-pointer',
-                                'bg-ink hover:bg-primary-900 text-white transition-colors',
+                                'bg-solid hover:bg-solid-hover text-white transition-colors',
                             )}
                         >
                             <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />

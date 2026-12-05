@@ -32,10 +32,10 @@ export function ClassicFormal({
                             <Logo src={company.logo} size={48} className="rounded" />
                             <div>
                                 <p className="font-semibold text-lg">{company.name || 'Your Company'}</p>
-                                {company.address && <p className="text-xs opacity-60">{company.address}</p>}
+                                {company.address && <p className="text-xs opacity-75">{company.address}</p>}
                                 <div className="flex gap-3">
-                                    {company.email && <p className="text-xs opacity-60">{company.email}</p>}
-                                    {company.phone && <p className="text-xs opacity-60">{company.phone}</p>}
+                                    {company.email && <p className="text-xs opacity-75">{company.email}</p>}
+                                    {company.phone && <p className="text-xs opacity-75">{company.phone}</p>}
                                 </div>
                             </div>
                         </div>
@@ -57,9 +57,9 @@ export function ClassicFormal({
                             Bill to
                         </h3>
                         <p className="font-semibold">{client.name || 'Client Name'}</p>
-                        {client.address && <p className="text-xs opacity-60">{client.address}</p>}
-                        {client.email && <p className="text-xs opacity-60">{client.email}</p>}
-                        {client.phone && <p className="text-xs opacity-60">{client.phone}</p>}
+                        {client.address && <p className="text-xs opacity-75">{client.address}</p>}
+                        {client.email && <p className="text-xs opacity-75">{client.email}</p>}
+                        {client.phone && <p className="text-xs opacity-75">{client.phone}</p>}
                     </div>
                     <div className="p-3 border rounded" style={{ borderColor: `${c.primary}40` }}>
                         <div className="space-y-2">
@@ -126,7 +126,7 @@ export function ClassicFormal({
                             {items.map((item, i) => (
                                 <tr key={item.id} style={{ borderBottom: `1px solid ${c.primary}15` }}>
                                     <td
-                                        className="py-2 px-3 text-xs text-center opacity-50"
+                                        className="py-2 px-3 text-xs text-center opacity-70"
                                         style={{ borderRight: `1px solid ${c.primary}10` }}
                                     >
                                         {i + 1}
@@ -162,7 +162,7 @@ export function ClassicFormal({
                 <div className="flex justify-end mb-5">
                     <div className="w-60 border rounded p-3" style={{ borderColor: `${c.primary}40` }}>
                         <div className="flex justify-between py-1 text-xs">
-                            <span className="opacity-60">Subtotal</span>
+                            <span className="opacity-75">Subtotal</span>
                             <span>{formatCurrency(totals.subtotal, currency)}</span>
                         </div>
                         {settings.discountEnabled && totals.discount > 0 && (
@@ -173,7 +173,7 @@ export function ClassicFormal({
                         )}
                         {settings.taxEnabled && totals.tax > 0 && (
                             <div className="flex justify-between py-1 text-xs">
-                                <span className="opacity-60">Tax ({settings.taxRate}%)</span>
+                                <span className="opacity-75">Tax ({settings.taxRate}%)</span>
                                 <span>{formatCurrency(totals.tax, currency)}</span>
                             </div>
                         )}

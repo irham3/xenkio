@@ -156,7 +156,7 @@ export function VideoCompressor() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center text-center space-y-4">
-                        <UploadSimple className="w-8 h-8 text-primary" weight="duotone" />
+                        <UploadSimple className="w-8 h-8 text-brand" weight="duotone" />
                         <div className="space-y-1">
                             <p className="text-lg font-medium text-ink">
                                 {isDragActive ? 'Drop your video here' : 'Drop a video file or click to browse'}

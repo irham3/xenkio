@@ -72,7 +72,7 @@ export function HmacGenerator() {
                     <div className="grid md:grid-cols-2 gap-6">
                         <div className="space-y-3">
                             <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <ShieldCheck size={16} className="text-primary-500" weight="duotone" /> Algorithm
+                                <ShieldCheck size={16} className="text-primary-700" weight="duotone" /> Algorithm
                             </Label>
                             <Select
                                 value={algorithm}
@@ -95,7 +95,7 @@ export function HmacGenerator() {
 
                         <div className="space-y-3">
                             <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <KeyReturn size={16} className="text-primary-500" /> Secret key
+                                <KeyReturn size={16} className="text-primary-700" /> Secret key
                             </Label>
                             <div className="relative group">
                                 <Input
@@ -130,7 +130,7 @@ export function HmacGenerator() {
                                             className={cn(
                                                 'px-3 py-1 font-medium rounded-md transition-colors cursor-pointer',
                                                 keyEncoding === encoding
-                                                    ? 'bg-ink text-white'
+                                                    ? 'bg-solid text-white'
                                                     : 'text-gray-600 hover:text-gray-700',
                                             )}
                                         >
@@ -145,7 +145,7 @@ export function HmacGenerator() {
                     {/* Message Input */}
                     <div className="space-y-3">
                         <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <FileCode size={16} className="text-primary-500" weight="duotone" /> Message payload
+                            <FileCode size={16} className="text-primary-700" weight="duotone" /> Message payload
                         </Label>
                         <Textarea
                             value={message}
@@ -169,7 +169,7 @@ export function HmacGenerator() {
                                         className={cn(
                                             'px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer',
                                             format === option
-                                                ? 'bg-ink text-white'
+                                                ? 'bg-solid text-white'
                                                 : 'text-gray-600 hover:text-gray-700',
                                         )}
                                     >
@@ -194,7 +194,7 @@ export function HmacGenerator() {
                                     <Button
                                         size="icon"
                                         variant="secondary"
-                                        className="h-8 w-8 bg-white shadow-xs hover:bg-gray-50 text-gray-600"
+                                        className="h-8 w-8 bg-surface shadow-xs hover:bg-gray-50 text-gray-600"
                                         onClick={handleCopy}
                                         title="Copy result"
                                     >
@@ -232,7 +232,7 @@ export function HmacGenerator() {
                         <Button
                             variant="ghost"
                             onClick={reset}
-                            className="text-gray-600 hover:text-error-500 hover:bg-error-50"
+                            className="text-gray-600 hover:text-error-600 hover:bg-error-50"
                         >
                             <ArrowCounterClockwise size={16} className="mr-2" weight="duotone" /> Reset all
                         </Button>

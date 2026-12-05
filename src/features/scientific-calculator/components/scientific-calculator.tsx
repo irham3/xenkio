@@ -308,7 +308,7 @@ export function ScientificCalculator() {
                                         onClick={() => setMode(m)}
                                         className={cn(
                                             'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
-                                            mode === m ? 'bg-ink text-white' : 'text-gray-400 hover:text-gray-600',
+                                            mode === m ? 'bg-solid text-white' : 'text-gray-400 hover:text-gray-600',
                                         )}
                                     >
                                         {m === 'basic' ? 'Basic' : 'Scientific'}
@@ -348,7 +348,7 @@ export function ScientificCalculator() {
                                 >
                                     <ClockCounterClockwise className="w-4 h-4" weight="duotone" />
                                     {history.length > 0 && (
-                                        <span className="absolute -top-1 -right-1 h-5 min-w-5 px-1 bg-ink text-white text-xs font-semibold rounded-full flex items-center justify-center">
+                                        <span className="absolute -top-1 -right-1 h-5 min-w-5 px-1 bg-solid text-white text-xs font-semibold rounded-full flex items-center justify-center">
                                             {history.length > 9 ? '9+' : history.length}
                                         </span>
                                     )}
@@ -461,7 +461,7 @@ export function ScientificCalculator() {
             {showHistory && (
                 <div className="lg:hidden fixed inset-0 z-50">
                     <div className="absolute inset-0 bg-black/20" onClick={() => setShowHistory(false)} />
-                    <div className="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white animate-in slide-in-from-right duration-200">
+                    <div className="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-surface animate-in slide-in-from-right duration-200">
                         <HistorySidebar
                             history={history}
                             copiedField={copiedField}
@@ -488,7 +488,7 @@ function CalcBtn({ btn, onAction }: { btn: CalcButton; onAction: (action: string
         default: 'bg-gray-50 hover:bg-gray-100 text-ink text-lg h-14',
         op: 'bg-primary-50 hover:bg-primary-100 text-primary-700 text-lg font-semibold h-14',
         func: 'bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-semibold h-11',
-        equal: 'bg-ink hover:bg-primary-900 text-white text-lg font-semibold h-14 shadow-sm',
+        equal: 'bg-solid hover:bg-solid-hover text-white text-lg font-semibold h-14 shadow-sm',
         clear: 'bg-gray-100 hover:bg-gray-200 text-gray-600 text-lg h-14',
         danger: 'bg-error-50 hover:bg-error-500/20 text-error-600 text-sm font-semibold h-14',
     };
@@ -522,7 +522,7 @@ function HistorySidebar({
     onClose: () => void;
 }) {
     return (
-        <div className="h-full flex flex-col bg-white rounded-2xl lg:border lg:border-gray-200 lg:shadow-sm overflow-hidden">
+        <div className="h-full flex flex-col bg-surface rounded-2xl lg:border lg:border-gray-200 lg:shadow-sm overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/80 shrink-0">
                 <div className="flex items-center gap-2">

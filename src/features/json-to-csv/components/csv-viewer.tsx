@@ -83,7 +83,7 @@ export function CsvViewer({ value, delimiter, className, readOnly = true, placeh
         'absolute inset-0 p-4 font-mono text-sm leading-relaxed whitespace-pre border-0 outline-none w-full h-full text-left overflow-auto';
 
     return (
-        <div className={cn('relative w-full h-full bg-white rounded-md overflow-hidden group', className)}>
+        <div className={cn('relative w-full h-full bg-surface rounded-md overflow-hidden group', className)}>
             {/* Syntax Highlighting Layer (Bottom) */}
             <div
                 ref={preRef}

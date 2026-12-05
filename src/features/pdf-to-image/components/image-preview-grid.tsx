@@ -47,7 +47,7 @@ export function ImagePreviewGrid({ images }: ImagePreviewGridProps) {
                             <Button
                                 size="icon"
                                 variant="secondary"
-                                className="bg-white text-ink hover:bg-washi-deep"
+                                className="bg-surface text-ink hover:bg-washi-deep"
                                 onClick={() => setSelectedImage(image)}
                                 title="View full size"
                                 aria-label={`View page ${image.pageNumber} full size`}

@@ -89,7 +89,7 @@ export function ChartCard({
 
     const cardContent = (
         <div
-            className={`bg-white border border-gray-100 flex flex-col transition-shadow ${isFullscreen ? 'w-full h-full rounded-none px-4 py-6' : 'rounded-xl shadow-soft hover:shadow-soft overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both'}`}
+            className={`bg-surface border border-gray-100 flex flex-col transition-shadow ${isFullscreen ? 'w-full h-full rounded-none px-4 py-6' : 'rounded-xl shadow-soft hover:shadow-soft overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both'}`}
             style={!isFullscreen ? { animationDelay: `${index * 100}ms` } : {}}
             onMouseLeave={() => {
                 setShowTypeSelector(false);
@@ -134,7 +134,7 @@ export function ChartCard({
                             {showTypeSelector && (
                                 <>
                                     <div className="fixed inset-0 z-10" onClick={() => setShowTypeSelector(false)} />
-                                    <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-soft z-20 py-1 min-w-30">
+                                    <div className="absolute right-0 top-full mt-1 bg-surface border border-gray-200 rounded-lg shadow-soft z-20 py-1 min-w-30">
                                         {config.allowedTypes.map((t) => {
                                             const TypeIcon = CHART_TYPE_ICONS[t];
                                             return (
@@ -175,7 +175,7 @@ export function ChartCard({
                         {showExportMenu && (
                             <>
                                 <div className="fixed inset-0 z-10" onClick={() => setShowExportMenu(false)} />
-                                <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-soft z-20 py-1 min-w-35">
+                                <div className="absolute right-0 top-full mt-1 bg-surface border border-gray-200 rounded-lg shadow-soft z-20 py-1 min-w-35">
                                     <button
                                         onClick={() => {
                                             handleExportPNG();
@@ -183,7 +183,7 @@ export function ChartCard({
                                         }}
                                         className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 transition-colors"
                                     >
-                                        <FileImage className="w-3.5 h-3.5 text-primary-500" />
+                                        <FileImage className="w-3.5 h-3.5 text-primary-700" />
                                         Save as PNG
                                     </button>
                                     <button
@@ -249,7 +249,7 @@ export function ChartCard({
             {/* Narrative Insight */}
             {config.insight && (
                 <div className="px-5 py-3 bg-gray-50/50 border-t border-gray-100 flex items-start gap-2 shrink-0">
-                    <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <Lightbulb className="w-4 h-4 text-brand shrink-0 mt-0.5" />
                     <p className="text-xs text-gray-600 leading-relaxed">{config.insight}</p>
                 </div>
             )}
@@ -257,7 +257,9 @@ export function ChartCard({
     );
 
     if (isFullscreen) {
-        return <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-auto p-4 sm:p-8">{cardContent}</div>;
+        return (
+            <div className="fixed inset-0 z-50 bg-surface flex flex-col overflow-auto p-4 sm:p-8">{cardContent}</div>
+        );
     }
 
     return cardContent;

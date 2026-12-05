@@ -27,7 +27,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
         <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in zoom-in-95 duration-500">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold tracking-tight text-ink flex items-center gap-3">
-                    <Gear className="w-6 h-6 text-primary" weight="duotone" /> Verifier configuration
+                    <Gear className="w-6 h-6 text-brand" weight="duotone" /> Verifier configuration
                 </h2>
                 <Button
                     variant="ghost"
@@ -63,7 +63,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                     value={project.duplicateKey}
                                     onValueChange={(val) => setProject((p) => ({ ...p, duplicateKey: val }))}
                                 >
-                                    <SelectTrigger className="bg-white border-gray-200 h-11 rounded-xl">
+                                    <SelectTrigger className="bg-surface border-gray-200 h-11 rounded-xl">
                                         <SelectValue placeholder="Select ID column" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -118,7 +118,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                             value={src.sourceKey}
                                             onValueChange={(v) => updateSource(src.id, { sourceKey: v })}
                                         >
-                                            <SelectTrigger className="h-11 bg-white text-xs rounded-xl">
+                                            <SelectTrigger className="h-11 bg-surface text-xs rounded-xl">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -139,7 +139,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                             value={src.targetKey}
                                             onValueChange={(v) => updateSource(src.id, { targetKey: v })}
                                         >
-                                            <SelectTrigger className="h-11 bg-white text-xs rounded-xl">
+                                            <SelectTrigger className="h-11 bg-surface text-xs rounded-xl">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -183,7 +183,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                     value={m.targetColumn}
                                     onValueChange={(v) => updateMapping(i, { targetColumn: v })}
                                 >
-                                    <SelectTrigger className="h-11 bg-white font-semibold rounded-xl">
+                                    <SelectTrigger className="h-11 bg-surface font-semibold rounded-xl">
                                         <SelectValue placeholder="Target" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -207,7 +207,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                         updateMapping(i, { sourceId: v, sourceColumn: newSrc?.headers[0] || '' });
                                     }}
                                 >
-                                    <SelectTrigger className="h-11 bg-white font-semibold rounded-xl">
+                                    <SelectTrigger className="h-11 bg-surface font-semibold rounded-xl">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -225,7 +225,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                     value={m.sourceColumn}
                                     onValueChange={(v) => updateMapping(i, { sourceColumn: v })}
                                 >
-                                    <SelectTrigger className="h-11 bg-white font-semibold rounded-xl">
+                                    <SelectTrigger className="h-11 bg-surface font-semibold rounded-xl">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -245,7 +245,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                     value={m.matchType}
                                     onValueChange={(v) => updateMapping(i, { matchType: toMatchType(v) })}
                                 >
-                                    <SelectTrigger className="h-11 bg-white rounded-xl">
+                                    <SelectTrigger className="h-11 bg-surface rounded-xl">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>

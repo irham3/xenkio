@@ -48,7 +48,7 @@ const COLOR_FIELDS = [
 ] as const;
 
 const CHIP =
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white';
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white';
 
 const MODES = [
     {
@@ -139,7 +139,7 @@ export function TeleprompterSetup({
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                             <div className="space-y-3">
                                 <p className="text-sm font-semibold text-ink">
-                                    Scroll speed <span className="font-mono text-primary">{config.scrollSpeed}</span>
+                                    Scroll speed <span className="font-mono text-brand">{config.scrollSpeed}</span>
                                 </p>
                                 <Slider
                                     aria-label="Scroll speed"
@@ -183,7 +183,7 @@ export function TeleprompterSetup({
                                         type="button"
                                         aria-pressed={config.segmentType === opt.value}
                                         onClick={() => updateConfig({ segmentType: opt.value })}
-                                        className="rounded-xl border border-gray-300 bg-white px-4 py-3 text-left transition-colors hover:bg-washi-deep aria-pressed:border-primary aria-pressed:bg-primary-50"
+                                        className="rounded-xl border border-gray-300 bg-surface px-4 py-3 text-left transition-colors hover:bg-washi-deep aria-pressed:border-primary aria-pressed:bg-primary-50"
                                     >
                                         <span className="block text-sm font-semibold text-ink">{opt.label}</span>
                                         <span className="mt-0.5 block text-xs text-gray-600">{opt.desc}</span>
@@ -211,7 +211,7 @@ function SharedDisplaySettings({
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div className="space-y-3">
                     <p className="text-sm font-semibold text-ink">
-                        Font size <span className="font-mono text-primary">{config.fontSize}px</span>
+                        Font size <span className="font-mono text-brand">{config.fontSize}px</span>
                     </p>
                     <Slider
                         aria-label="Font size"
@@ -230,7 +230,7 @@ function SharedDisplaySettings({
 
                 <div className="space-y-3">
                     <p className="text-sm font-semibold text-ink">
-                        Line spacing <span className="font-mono text-primary">{config.lineSpacing.toFixed(1)}x</span>
+                        Line spacing <span className="font-mono text-brand">{config.lineSpacing.toFixed(1)}x</span>
                     </p>
                     <Slider
                         aria-label="Line spacing"
@@ -295,7 +295,7 @@ function SharedDisplaySettings({
                                 aria-label={field.label}
                                 value={config[field.key]}
                                 onChange={(e) => updateConfig({ [field.key]: e.target.value })}
-                                className="h-11 w-11 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                className="h-11 w-11 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                             />
                             <span className="font-mono text-sm text-gray-600">{config[field.key]}</span>
                         </label>

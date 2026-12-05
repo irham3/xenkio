@@ -35,7 +35,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                             onClick={() => setActiveTab(tab.id)}
                             className={cn(
                                 'flex-1 flex min-h-10 items-center justify-center gap-2 rounded-full px-2 text-sm font-medium transition-colors',
-                                activeTab === tab.id ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink',
+                                activeTab === tab.id ? 'bg-solid text-white' : 'text-gray-600 hover:text-ink',
                             )}
                         >
                             <Icon className="w-4 h-4" />
@@ -63,7 +63,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                 className={cn(
                                                     'min-h-11 rounded-full px-3 text-sm font-medium transition-colors',
                                                     config.dotStyle === style
-                                                        ? 'bg-ink text-white'
+                                                        ? 'bg-solid text-white'
                                                         : 'bg-washi-deep text-ink hover:bg-primary-100',
                                                 )}
                                             >
@@ -83,7 +83,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                 className={cn(
                                                     'min-h-11 rounded-full px-3 text-sm font-medium transition-colors',
                                                     config.cornerStyle === style
-                                                        ? 'bg-ink text-white'
+                                                        ? 'bg-solid text-white'
                                                         : 'bg-washi-deep text-ink hover:bg-primary-100',
                                                 )}
                                             >
@@ -143,7 +143,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                                 },
                                                             })
                                                         }
-                                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                                     />
                                                     <input
                                                         type="text"
@@ -174,7 +174,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                                 },
                                                             })
                                                         }
-                                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                                     />
                                                     <input
                                                         type="text"
@@ -219,7 +219,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                     type="color"
                                                     value={config.bgColor}
                                                     onChange={(e) => onChange({ bgColor: e.target.value })}
-                                                    className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                                    className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                                 />
                                                 <input
                                                     type="text"
@@ -239,7 +239,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                     type="color"
                                                     value={config.fgColor}
                                                     onChange={(e) => onChange({ fgColor: e.target.value })}
-                                                    className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                                    className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                                 />
                                                 <input
                                                     type="text"
@@ -256,7 +256,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                     type="color"
                                                     value={config.bgColor}
                                                     onChange={(e) => onChange({ bgColor: e.target.value })}
-                                                    className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                                    className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                                 />
                                                 <input
                                                     type="text"
@@ -297,7 +297,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                         type="color"
                                                         value={config.cornerColor}
                                                         onChange={(e) => onChange({ cornerColor: e.target.value })}
-                                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                                     />
                                                     <input
                                                         type="text"
@@ -316,7 +316,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                         type="color"
                                                         value={config.cornerDotColor}
                                                         onChange={(e) => onChange({ cornerDotColor: e.target.value })}
-                                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                                     />
                                                     <input
                                                         type="text"
@@ -354,7 +354,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                             className={cn(
                                                 'min-h-11 rounded-full px-3 text-sm font-medium transition-colors',
                                                 config.frame?.style === style
-                                                    ? 'bg-ink text-white'
+                                                    ? 'bg-solid text-white'
                                                     : 'bg-washi-deep text-ink hover:bg-primary-100',
                                             )}
                                         >
@@ -394,7 +394,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                                         frame: { ...config.frame!, color: e.target.value },
                                                     })
                                                 }
-                                                className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                                className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                             />
                                             <input
                                                 type="text"

@@ -18,7 +18,7 @@ export function ConfirmDialog({ title, confirmLabel, onConfirm, onClose, childre
                 if (!open) onClose();
             }}
         >
-            <DialogContent className="max-w-sm bg-white rounded-2xl">
+            <DialogContent className="max-w-sm bg-surface rounded-2xl">
                 <DialogTitle className="text-base font-semibold text-ink">{title}</DialogTitle>
                 <DialogDescription className="text-sm text-gray-600 break-words">{children}</DialogDescription>
                 <div className="flex items-center gap-3">
@@ -31,7 +31,7 @@ export function ConfirmDialog({ title, confirmLabel, onConfirm, onClose, childre
                             onConfirm();
                             onClose();
                         }}
-                        className="flex-1 px-4 py-2.5 text-sm font-semibold rounded-full transition-colors cursor-pointer bg-error-500 text-white hover:bg-error-600"
+                        className="flex-1 px-4 py-2.5 text-sm font-semibold rounded-full transition-colors cursor-pointer bg-error-500 text-white hover:bg-danger"
                     >
                         {confirmLabel}
                     </button>

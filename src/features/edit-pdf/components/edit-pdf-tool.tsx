@@ -98,7 +98,7 @@ export function EditPdfTool() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="size-10 text-primary" weight="duotone" />
+                        <UploadSimple className="size-10 text-brand" weight="duotone" />
                         <div className="space-y-2">
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
@@ -236,7 +236,7 @@ export function EditPdfTool() {
             />
             {editor.find.open && <FindBar find={editor.find} />}
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-                <aside className="hidden w-36 shrink-0 border-r border-gray-200 bg-white lg:block">
+                <aside className="hidden w-36 shrink-0 border-r border-gray-200 bg-surface lg:block">
                     <PageStrip
                         sources={editor.sources}
                         refs={editor.refs}
@@ -290,7 +290,7 @@ export function EditPdfTool() {
                         }}
                     />
                 </div>
-                <aside className="max-h-48 shrink-0 border-t border-gray-200 bg-white lg:max-h-none lg:w-64 lg:border-l lg:border-t-0">
+                <aside className="max-h-48 shrink-0 border-t border-gray-200 bg-surface lg:max-h-none lg:w-64 lg:border-l lg:border-t-0">
                     <PropertiesPanel editor={editor} />
                 </aside>
             </div>

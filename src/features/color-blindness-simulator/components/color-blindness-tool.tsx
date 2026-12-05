@@ -191,7 +191,7 @@ export function ColorBlindnessTool() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center text-center space-y-6">
-                        <UploadSimple className="w-10 h-10 text-primary" weight="duotone" />
+                        <UploadSimple className="w-10 h-10 text-brand" weight="duotone" />
                         <div className="space-y-2">
                             <h3 className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop your image here' : 'Upload an image'}
@@ -202,7 +202,7 @@ export function ColorBlindnessTool() {
                         </div>
                         <Button
                             size="lg"
-                            className="mt-4 rounded-xl px-8 bg-ink hover:bg-primary-900 transition-colors cursor-pointer"
+                            className="mt-4 rounded-xl px-8 bg-solid hover:bg-solid-hover transition-colors cursor-pointer"
                             type="button"
                         >
                             <Eye className="w-4 h-4 mr-2" weight="duotone" />
@@ -247,7 +247,7 @@ export function ColorBlindnessTool() {
                                     className={cn(
                                         'min-h-11 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left cursor-pointer',
                                         selectedType === type.id
-                                            ? 'bg-ink text-white'
+                                            ? 'bg-solid text-white'
                                             : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200',
                                     )}
                                 >
@@ -268,7 +268,7 @@ export function ColorBlindnessTool() {
                     {/* Info Banner */}
                     {currentSimulation && (
                         <div className="flex items-start gap-3 bg-primary-50 border border-primary-100 rounded-xl px-4 py-3">
-                            <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" weight="duotone" />
+                            <Info className="w-4 h-4 text-brand mt-0.5 shrink-0" weight="duotone" />
                             <div>
                                 <p className="text-sm font-semibold text-primary-900">{currentSimulation.label}</p>
                                 <p className="text-xs text-primary-800 mt-0.5">

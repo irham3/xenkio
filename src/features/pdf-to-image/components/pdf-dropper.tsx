@@ -29,7 +29,7 @@ export function PdfDropper({ onFileSelect }: PdfDropperProps) {
                 <input {...getInputProps()} />
 
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <FileText className="size-10 text-primary" weight="duotone" aria-hidden="true" />
+                    <FileText className="size-10 text-brand" weight="duotone" aria-hidden="true" />
 
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">

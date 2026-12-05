@@ -201,7 +201,7 @@ export function InstantVisualizerContent(): React.ReactElement {
             {/* Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-500">
                 <div className="flex items-center gap-2">
-                    <ChartBar className="w-5 h-5 text-primary-500" weight="duotone" />
+                    <ChartBar className="w-5 h-5 text-primary-700" weight="duotone" />
                     <h2 className="text-base font-semibold text-ink">Dashboard</h2>
                     <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
                         {analysis.rows.length} rows
@@ -237,7 +237,7 @@ export function InstantVisualizerContent(): React.ReactElement {
             <dialog
                 ref={clearDialogRef}
                 aria-labelledby="clear-dashboard-title"
-                className="m-auto w-full max-w-sm rounded-2xl bg-white p-0 shadow-soft overscroll-contain backdrop:bg-gray-900/40 "
+                className="m-auto w-full max-w-sm rounded-2xl bg-surface p-0 shadow-soft overscroll-contain backdrop:bg-gray-900/40 "
             >
                 <div className="p-6">
                     <h2 id="clear-dashboard-title" className="text-lg font-semibold text-ink mb-2">
@@ -256,7 +256,7 @@ export function InstantVisualizerContent(): React.ReactElement {
                     </button>
                     <button
                         onClick={handleClear}
-                        className="min-h-11 px-5 py-2 rounded-full bg-error-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors"
+                        className="min-h-11 px-5 py-2 rounded-full bg-danger text-white text-sm font-semibold hover:bg-danger transition-colors"
                     >
                         Yes, clear data
                     </button>

@@ -53,7 +53,7 @@ export function PeopleManager({ people, onAddPerson, onRemovePerson }: PeopleMan
                 <Button
                     onClick={handleAdd}
                     disabled={!nameInput.trim()}
-                    className="h-10 px-4 bg-ink hover:bg-primary-900 text-white shadow-sm"
+                    className="h-10 px-4 bg-solid hover:bg-solid-hover text-white shadow-sm"
                 >
                     <UserPlus className="w-4 h-4 mr-1.5" />
                     Add
@@ -70,7 +70,7 @@ export function PeopleManager({ people, onAddPerson, onRemovePerson }: PeopleMan
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.9, width: 0, margin: 0, padding: 0 }}
                                 transition={{ duration: 0.2 }}
-                                className="flex items-center gap-2 bg-white border border-gray-200 rounded-full pl-1.5 pr-3 py-1.5 shadow-sm"
+                                className="flex items-center gap-2 bg-surface border border-gray-200 rounded-full pl-1.5 pr-3 py-1.5 shadow-sm"
                             >
                                 <div
                                     className={cn(

@@ -56,7 +56,7 @@ export function CompareControls({
                             onClick={() => onViewModeChange(id)}
                             className={cn(
                                 'flex min-h-11 items-center gap-3 rounded-full px-4 text-left text-sm font-medium transition-colors',
-                                viewMode === id ? 'bg-ink text-white' : 'bg-washi-deep text-gray-700 hover:text-ink',
+                                viewMode === id ? 'bg-solid text-white' : 'bg-washi-deep text-gray-700 hover:text-ink',
                             )}
                         >
                             <Icon className="w-4 h-4 shrink-0" />

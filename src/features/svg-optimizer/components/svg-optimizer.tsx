@@ -108,7 +108,7 @@ export function SvgOptimizer() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     {/* LEFT PANEL: Input & Options */}
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white flex flex-col gap-5">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface flex flex-col gap-5">
                         {/* SVG Input */}
                         <div className="space-y-2">
                             <div className="flex items-baseline justify-between">
@@ -143,7 +143,7 @@ export function SvgOptimizer() {
                                 }}
                                 placeholder="Paste SVG code or drop a file here"
                                 spellCheck={false}
-                                className="w-full min-h-[220px] lg:min-h-[280px] p-4 text-[13px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400"
+                                className="w-full min-h-[220px] lg:min-h-[280px] p-4 text-[13px] font-mono leading-relaxed bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-none placeholder:text-gray-400"
                             />
                         </div>
 
@@ -185,12 +185,12 @@ export function SvgOptimizer() {
                                     onClick={toggleMultipass}
                                     className={cn(
                                         'relative inline-flex h-5 w-9 shrink-0 items-center after:absolute after:-inset-3 rounded-full transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2',
-                                        multipass ? 'bg-primary-600' : 'bg-gray-200',
+                                        multipass ? 'bg-solid' : 'bg-gray-200',
                                     )}
                                 >
                                     <span
                                         className={cn(
-                                            'inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-sm',
+                                            'inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform shadow-sm',
                                             multipass ? 'translate-x-4' : 'translate-x-1',
                                         )}
                                     />
@@ -277,7 +277,7 @@ export function SvgOptimizer() {
                             <Button
                                 onClick={optimize}
                                 disabled={isProcessing || !svg.trim()}
-                                className="flex-1 bg-ink hover:bg-primary-900 text-white"
+                                className="flex-1 bg-solid hover:bg-solid-hover text-white"
                             >
                                 {isProcessing ? 'Optimizing...' : 'Optimize SVG'}
                             </Button>
@@ -305,7 +305,7 @@ export function SvgOptimizer() {
                                         className={cn(
                                             'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition duration-200',
                                             previewTab === 'code'
-                                                ? 'bg-ink text-white'
+                                                ? 'bg-solid text-white'
                                                 : 'text-gray-700 hover:text-ink',
                                         )}
                                     >
@@ -318,7 +318,7 @@ export function SvgOptimizer() {
                                         className={cn(
                                             'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition duration-200',
                                             previewTab === 'preview'
-                                                ? 'bg-ink text-white'
+                                                ? 'bg-solid text-white'
                                                 : 'text-gray-700 hover:text-ink',
                                         )}
                                     >
@@ -367,14 +367,14 @@ export function SvgOptimizer() {
                                                     failure
                                                         ? 'bg-error-50 border-error-500/20 text-error-600'
                                                         : success
-                                                          ? 'bg-white border-gray-200 text-gray-700 shadow-sm pt-14'
-                                                          : 'bg-white/50 border-dashed border-gray-200 text-gray-500',
+                                                          ? 'bg-surface border-gray-200 text-gray-700 shadow-sm pt-14'
+                                                          : 'bg-surface/50 border-dashed border-gray-200 text-gray-500',
                                                 )}
                                             >
                                                 {failure ? (
                                                     <div className="flex flex-col items-center justify-center h-full gap-2 whitespace-normal">
                                                         <WarningCircle
-                                                            className="w-8 h-8 text-error-500 mb-2"
+                                                            className="w-8 h-8 text-error-600 mb-2"
                                                             aria-hidden
                                                         />
                                                         <p className="font-semibold font-sans">Optimization failed</p>
@@ -397,7 +397,7 @@ export function SvgOptimizer() {
                                                         size="sm"
                                                         variant="outline"
                                                         onClick={handleDownload}
-                                                        className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition"
+                                                        className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-gray-50 transition"
                                                     >
                                                         <DownloadSimple className="w-3.5 h-3.5" />
                                                         Download
@@ -407,7 +407,7 @@ export function SvgOptimizer() {
                                                         variant="outline"
                                                         onClick={handleCopy}
                                                         className={cn(
-                                                            'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
+                                                            'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
                                                             copied &&
                                                                 'text-success-600 border-success-500 bg-success-50',
                                                         )}
@@ -431,7 +431,7 @@ export function SvgOptimizer() {
                                             transition={{ duration: 0.15 }}
                                             className="h-full"
                                         >
-                                            <div className="w-full min-h-[280px] rounded-xl border border-gray-200 bg-white overflow-hidden">
+                                            <div className="w-full min-h-[280px] rounded-xl border border-gray-200 bg-surface overflow-hidden">
                                                 {success ? (
                                                     <div className="grid grid-cols-2 h-full divide-x divide-gray-100">
                                                         <div className="p-4 flex flex-col items-center gap-3">

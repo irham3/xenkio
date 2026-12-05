@@ -166,7 +166,7 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
                                     }}
                                     className={cn(
                                         'px-5 min-h-11 py-1.5 rounded-full text-xs font-semibold transition',
-                                        filter === 'all' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                                        filter === 'all' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                                     )}
                                 >
                                     All
@@ -179,7 +179,9 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
                                     }}
                                     className={cn(
                                         'px-5 min-h-11 py-1.5 rounded-full text-xs font-semibold transition',
-                                        filter === 'issues_only' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                                        filter === 'issues_only'
+                                            ? 'bg-solid text-white'
+                                            : 'text-gray-700 hover:bg-surface',
                                     )}
                                 >
                                     Issues

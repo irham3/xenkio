@@ -116,7 +116,7 @@ export function DocToMdClient() {
             {isDragActive && files.length > 0 && (
                 <div className="absolute inset-0 z-50 rounded-3xl border-2 border-dashed border-primary bg-primary-50/90 flex items-center justify-center">
                     <div className="panel px-6 py-4 flex items-center space-x-3">
-                        <svg className="h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="h-8 w-8 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
@@ -154,7 +154,7 @@ export function DocToMdClient() {
                     href="https://github.com/microsoft/markitdown"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    className="font-semibold text-brand underline-offset-4 hover:underline"
                 >
                     Microsoft MarkItDown
                 </a>

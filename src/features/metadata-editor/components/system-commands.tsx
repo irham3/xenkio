@@ -100,7 +100,7 @@ export function SystemCommands({
                     <pre
                         tabIndex={0}
                         aria-label="Command to run"
-                        className="overflow-x-auto rounded-xl bg-ink p-4 font-mono text-xs leading-relaxed text-white"
+                        className="overflow-x-auto rounded-xl bg-solid p-4 font-mono text-xs leading-relaxed text-white"
                     >
                         <code>{commands}</code>
                     </pre>

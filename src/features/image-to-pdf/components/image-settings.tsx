@@ -54,14 +54,14 @@ export function ImageSettings({
     return (
         <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:col-span-1">
             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-primary" weight="duotone" />
+                <Sliders className="w-5 h-5 text-brand" weight="duotone" />
                 <h2 className="font-semibold text-ink">Settings</h2>
             </div>
 
             {/* File Info */}
             <div className="space-y-1 rounded-xl bg-washi-deep p-3">
                 <div className="flex items-center gap-2 text-ink">
-                    <FileImage className="w-4 h-4 text-primary" />
+                    <FileImage className="w-4 h-4 text-brand" />
                     <span className="text-sm font-medium truncate">
                         {images.length === 1 ? images[0].name : 'Multiple images'}
                     </span>
@@ -167,7 +167,7 @@ export function ImageSettings({
                                         className={cn(
                                             'flex min-h-14 flex-col items-center justify-end gap-1 p-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer',
                                             options.orientation === value
-                                                ? 'border-primary bg-primary-50 text-primary'
+                                                ? 'border-primary bg-primary-50 text-brand'
                                                 : 'border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50',
                                         )}
                                     >

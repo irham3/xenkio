@@ -33,7 +33,7 @@ export default function MorseCodeClient() {
                             stop();
                             updateOption('mode', mode.id);
                         }}
-                        className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-ink transition-colors aria-selected:bg-ink aria-selected:text-white sm:flex-none"
+                        className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-ink transition-colors aria-selected:bg-solid aria-selected:text-white sm:flex-none"
                     >
                         {mode.id === 'encode' ? (
                             <FileCode className="w-4 h-4" weight="duotone" />

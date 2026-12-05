@@ -28,7 +28,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
 
     // Calculate contrast ratios
     const contrasts = [
-        { name: 'white', ratio: contrastRatio(color.hex, '#FFFFFF'), dot: 'bg-white border-black/10' },
+        { name: 'white', ratio: contrastRatio(color.hex, '#FFFFFF'), dot: 'bg-surface border-black/10' },
         { name: 'black', ratio: contrastRatio(color.hex, '#000000'), dot: 'bg-black border-white/10' },
     ];
 
@@ -66,11 +66,11 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
 
     return (
         <div
-            className="group relative min-w-0 flex-1 flex flex-col items-center justify-center min-h-30 md:min-h-0 transition duration-500 ease-in-out hover:flex-2"
+            className="theme-fixed group relative min-w-0 flex-1 flex flex-col items-center justify-center min-h-30 md:min-h-0 transition duration-500 ease-in-out hover:flex-2"
             style={{ backgroundColor: color.hex }}
         >
             {/* Overlay for visual depth */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity bg-white pointer-events-none" />
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity bg-surface pointer-events-none" />
 
             {/* Main Controls */}
             <div
@@ -178,7 +178,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                     <div
                         className={cn(
                             'h-1 w-0 group-hover/hex:w-full transition duration-300 rounded-full',
-                            isWhite ? 'bg-white' : 'bg-black',
+                            isWhite ? 'bg-surface' : 'bg-black',
                         )}
                     />
                 </div>
@@ -200,7 +200,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                 </div>
                                 <span
                                     className={cn(
-                                        'text-xs px-1 rounded bg-white',
+                                        'text-xs px-1 rounded bg-surface',
                                         ratio >= 4.5 ? 'text-success-700' : 'text-red-700',
                                     )}
                                 >
@@ -220,7 +220,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                 )}
             >
                 {color.locked && <Lock className="w-4 h-4 mb-2 opacity-60" weight="duotone" />}
-                <span className="text-sm font-semibold opacity-40">{color.hex}</span>
+                <span className="text-sm font-semibold">{color.hex}</span>
             </div>
         </div>
     );

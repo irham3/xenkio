@@ -39,11 +39,11 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
             {pdfInfo ? (
                 <div
                     className={cn(
-                        'relative flex min-h-40 items-center gap-3 rounded-2xl border-2 bg-white p-4',
+                        'relative flex min-h-40 items-center gap-3 rounded-2xl border-2 bg-surface p-4',
                         accentClass,
                     )}
                 >
-                    <FileText className="size-8 shrink-0 text-primary" weight="duotone" />
+                    <FileText className="size-8 shrink-0 text-brand" weight="duotone" />
                     <div className="flex-1 min-w-0">
                         <p className="font-semibold text-ink truncate text-sm" title={pdfInfo.name}>
                             {pdfInfo.name}
@@ -52,7 +52,7 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
                             {pdfInfo.numPages} page{pdfInfo.numPages !== 1 ? 's' : ''} · {formatSize(pdfInfo.size)}
                         </p>
                     </div>
-                    <CheckCircle className="w-5 h-5 text-success-500 shrink-0" weight="duotone" />
+                    <CheckCircle className="w-5 h-5 text-success-600 shrink-0" weight="duotone" />
                     <button
                         type="button"
                         onClick={onClear}
@@ -72,7 +72,7 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
                     )}
                 >
                     <input {...getInputProps()} />
-                    <UploadSimple className="size-8 text-primary" weight="duotone" />
+                    <UploadSimple className="size-8 text-brand" weight="duotone" />
                     <p className="text-sm font-semibold text-ink">{isDragActive ? 'Drop PDF here' : 'Select PDF'}</p>
                 </div>
             )}

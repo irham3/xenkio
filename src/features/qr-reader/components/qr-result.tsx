@@ -115,7 +115,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                                                         </span>
                                                     </div>
                                                 </TooltipTrigger>
-                                                <TooltipContent className="bg-ink border-ink text-white p-3 rounded-xl">
+                                                <TooltipContent className="bg-solid border-ink text-white p-3 rounded-xl">
                                                     <div className="space-y-1">
                                                         <p className="font-semibold text-xs text-gray-300">
                                                             File details
@@ -176,8 +176,8 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                                     className={cn(
                                         'border border-gray-200 cursor-pointer',
                                         copied
-                                            ? 'bg-success-600 text-white border-success-600 hover:bg-success-700 hover:text-white'
-                                            : 'bg-white hover:bg-washi-deep text-ink',
+                                            ? 'bg-affirm text-white border-success-600 hover:bg-affirm hover:text-white'
+                                            : 'bg-surface hover:bg-washi-deep text-ink',
                                     )}
                                 >
                                     {copied ? (
@@ -189,7 +189,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                                 </Button>
                             </div>
 
-                            <div className="w-full min-h-50 max-h-80 p-6 pt-16 rounded-xl bg-ink font-mono text-sm leading-relaxed text-gray-100 break-all overflow-auto scrollbar-themed">
+                            <div className="w-full min-h-50 max-h-80 p-6 pt-16 rounded-xl theme-fixed bg-ink font-mono text-sm leading-relaxed text-gray-100 break-all overflow-auto scrollbar-themed">
                                 {result.data}
                             </div>
                         </div>

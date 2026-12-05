@@ -128,7 +128,7 @@ export function ProtectUnlockForm() {
                             aria-pressed={action === mode}
                             disabled={isProcessing}
                             onClick={() => changeAction(mode)}
-                            className="flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold text-gray-700 transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
                             {mode === 'protect' ? (
                                 <Lock className="size-4" weight="duotone" />
@@ -156,9 +156,9 @@ export function ProtectUnlockForm() {
                         >
                             <input {...getInputProps()} />
                             {action === 'protect' ? (
-                                <ShieldCheck className="size-10 text-primary" weight="duotone" />
+                                <ShieldCheck className="size-10 text-brand" weight="duotone" />
                             ) : (
-                                <FileText className="size-10 text-primary" weight="duotone" />
+                                <FileText className="size-10 text-brand" weight="duotone" />
                             )}
                             <div className="space-y-1">
                                 <h2 className="text-lg font-semibold text-ink">Drop your PDF here</h2>
@@ -180,7 +180,7 @@ export function ProtectUnlockForm() {
                     >
                         <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-4">
                             <div className="flex min-w-0 items-center gap-3">
-                                <FileIcon className="size-8 shrink-0 text-primary" weight="duotone" />
+                                <FileIcon className="size-8 shrink-0 text-brand" weight="duotone" />
                                 <div className="min-w-0">
                                     <p className="truncate font-semibold text-ink">{file.name}</p>
                                     <p className="font-mono text-xs text-gray-600">PDF, {formatSize(file.size)}</p>
@@ -272,7 +272,7 @@ export function ProtectUnlockForm() {
                                     <div className="space-y-4">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center space-x-2">
-                                                <ShieldCheck className="size-5 text-primary" weight="duotone" />
+                                                <ShieldCheck className="size-5 text-brand" weight="duotone" />
                                                 <Label htmlFor="advanced" className="text-base font-semibold text-ink">
                                                     Advanced options
                                                 </Label>

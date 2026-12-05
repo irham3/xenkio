@@ -21,7 +21,7 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                 className={cn('dropzone cursor-pointer px-6 py-12', isDragActive && 'border-primary bg-primary-50')}
             >
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <UploadSimple className="size-10 text-primary" weight="duotone" />
+                    <UploadSimple className="size-10 text-brand" weight="duotone" />
                     <div className="space-y-2">
                         <h2 className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your document here' : 'Select document to convert'}

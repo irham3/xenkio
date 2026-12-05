@@ -210,7 +210,7 @@ export default function ImageCropper() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="h-8 w-8 text-primary" weight="duotone" />
+                        <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop your image here' : 'Select an image to crop'}
@@ -231,7 +231,7 @@ export default function ImageCropper() {
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-4">
             {/* Editor Area */}
             <div className="min-w-0 lg:col-span-3 space-y-4">
-                <div className="relative min-h-80 lg:min-h-125 bg-ink rounded-2xl flex items-center justify-center overflow-hidden">
+                <div className="relative min-h-80 lg:min-h-125 theme-fixed bg-ink rounded-2xl flex items-center justify-center overflow-hidden">
                     <div className="relative w-full h-full p-4 sm:p-8 flex items-center justify-center">
                         <ReactCrop
                             crop={crop}

@@ -13,9 +13,9 @@ export function EmptyState({
     isCapturing: boolean;
 }) {
     return (
-        <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
+        <div className="border border-gray-200 rounded-xl bg-surface overflow-hidden">
             <div className="p-8 md:p-12 flex flex-col items-center text-center">
-                <Ruler className="mb-4 h-8 w-8 text-primary" weight="duotone" />
+                <Ruler className="mb-4 h-8 w-8 text-brand" weight="duotone" />
                 <h2 className="text-lg font-semibold text-ink mb-1">Measure a screen object</h2>
                 <p className="text-sm text-gray-600 mb-8 max-w-md">Any image file, or paste with Ctrl+V or Command+V</p>
 

@@ -55,7 +55,7 @@ export function GestureOverlay({
                         `}
                         >
                             <span
-                                className={`w-1.5 h-1.5 rounded-full ${isHandDetected ? 'bg-white' : 'bg-white/40'}`}
+                                className={`w-1.5 h-1.5 rounded-full ${isHandDetected ? 'bg-surface' : 'bg-surface/40'}`}
                             />
                             {isHandDetected ? 'Detected' : 'No hand'}
                         </div>
@@ -93,7 +93,7 @@ export function GestureOverlay({
                     </div>
                 )}
 
-                <div className="flex items-center gap-2 px-3 py-2 bg-white rounded-2xl shadow-lift border border-gray-200 transition-colors duration-300">
+                <div className="flex items-center gap-2 px-3 py-2 bg-surface rounded-2xl shadow-lift border border-gray-200 transition-colors duration-300">
                     {isModelLoading ? (
                         <>
                             <div className="w-5 h-5 rounded-xl bg-amber-50 flex items-center justify-center animate-spin">
@@ -108,7 +108,7 @@ export function GestureOverlay({
                                     className={`w-5 h-5 rounded-xl flex items-center justify-center transition-colors duration-300 ${isHandDetected ? 'bg-primary-100' : 'bg-gray-100'}`}
                                 >
                                     <VideoCamera
-                                        className={`w-3 h-3 transition-colors ${isHandDetected ? 'text-primary' : 'text-gray-500'}`}
+                                        className={`w-3 h-3 transition-colors ${isHandDetected ? 'text-brand' : 'text-gray-500'}`}
                                         weight="duotone"
                                     />
                                 </div>
@@ -129,7 +129,7 @@ export function GestureOverlay({
                                     ml-1 flex size-11 items-center justify-center rounded-full transition-colors
                                     ${
                                         showCamera
-                                            ? 'bg-ink text-white hover:bg-primary-900'
+                                            ? 'bg-solid text-white hover:bg-solid-hover'
                                             : 'bg-washi-deep text-gray-700 hover:text-ink'
                                     }
                                 `}
@@ -154,7 +154,7 @@ export function GestureOverlay({
                         <div
                             className={`
                                 flex flex-col items-center gap-4 px-12 py-10 rounded-3xl
-                                bg-ink/90 text-white shadow-lift
+                                bg-solid/90 text-white shadow-lift
                             `}
                         >
                             <div className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center mb-2">

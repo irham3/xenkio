@@ -140,7 +140,7 @@ export function ManualControls({
                     </label>
                     <Button
                         size="sm"
-                        className="h-9 gap-2 bg-primary hover:bg-primary-700 text-white border-0"
+                        className="h-9 gap-2 bg-primary hover:bg-solid-hover text-white border-0"
                         onClick={onApplySelection}
                         disabled={!hasSelection}
                     >

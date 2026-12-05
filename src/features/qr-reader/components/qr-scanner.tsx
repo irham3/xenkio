@@ -144,7 +144,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
     const showError = status === 'denied' || status === 'error';
 
     return (
-        <div className="relative w-full max-w-lg mx-auto aspect-square overflow-hidden rounded-3xl bg-ink">
+        <div className="relative w-full max-w-lg mx-auto aspect-square overflow-hidden rounded-3xl theme-fixed bg-ink">
             <video
                 ref={videoRef}
                 className={cn(
@@ -162,9 +162,9 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
             {showError ? (
                 <div
                     role="alert"
-                    className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-6 text-white z-20 bg-ink"
+                    className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-6 text-white z-20 bg-solid"
                 >
-                    <CameraSlash className="w-10 h-10 text-error-500" />
+                    <CameraSlash className="w-10 h-10 text-error-600" />
 
                     <div className="space-y-2 max-w-xs">
                         <h2 className="text-xl font-semibold text-white tracking-tight">
@@ -178,7 +178,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                     </div>
 
                     <div className="flex flex-col gap-3 w-full max-w-[240px] pt-2">
-                        <Button onClick={retry} className="w-full bg-primary hover:bg-primary-700 cursor-pointer">
+                        <Button onClick={retry} className="w-full bg-primary hover:bg-solid-hover cursor-pointer">
                             <Sliders className="w-4 h-4 mr-2" weight="duotone" />
                             Try again
                         </Button>
@@ -228,12 +228,12 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                     </div>
 
                     {status === 'loading' && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-ink z-10 transition-colors duration-500">
+                        <div className="absolute inset-0 flex items-center justify-center theme-fixed bg-ink z-10 transition-colors duration-500">
                             <div className="flex flex-col items-center gap-6" role="status">
                                 <div className="relative">
                                     <div className="w-16 h-16 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
                                     <ArrowsClockwise
-                                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary-500"
+                                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary-700"
                                         weight="duotone"
                                     />
                                 </div>

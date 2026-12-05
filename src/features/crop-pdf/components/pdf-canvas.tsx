@@ -57,7 +57,7 @@ export function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
     if (hasError) {
         return (
             <div className="w-full h-full flex items-center justify-center bg-error-50 rounded-xl">
-                <FileText className="w-10 h-10 text-error-500" weight="duotone" />
+                <FileText className="w-10 h-10 text-error-600" weight="duotone" />
             </div>
         );
     }
@@ -66,13 +66,13 @@ export function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
         <div className="relative w-full h-full">
             {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-xl z-10">
-                    <SpinnerGap className="w-6 h-6 text-primary animate-spin" />
+                    <SpinnerGap className="w-6 h-6 text-brand animate-spin" />
                 </div>
             )}
             <canvas
                 ref={canvasRef}
                 className={cn(
-                    'w-full h-full object-contain rounded-xl bg-white transition-opacity duration-300',
+                    'w-full h-full object-contain rounded-xl bg-surface transition-opacity duration-300',
                     isLoading ? 'opacity-0' : 'opacity-100',
                 )}
             />

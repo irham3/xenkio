@@ -26,7 +26,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
         summary.unassigned.itemCount;
 
     return (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full">
             <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-wrap gap-4 items-center justify-between">
                 <div>
                     <h3 className="font-semibold text-ink flex items-center gap-2">
@@ -146,7 +146,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
 
             {/* Global Bill Footer */}
             {summary.grandTotal > 0 && (
-                <div className="bg-ink text-white p-5">
+                <div className="theme-fixed bg-ink text-white p-5">
                     <div className="flex justify-between items-end border-b border-gray-800 pb-4 mb-4">
                         <div>
                             <p className="text-xs text-gray-400 font-medium mb-1">Grand total</p>

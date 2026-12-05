@@ -49,7 +49,7 @@ export function MyIpAddress() {
                 <div className="p-6 md:p-8">
                     <div className="flex flex-col items-center text-center space-y-4">
                         <div className="flex items-center gap-2 text-sm font-medium text-gray-600">
-                            <ShareNetwork className="w-4 h-4 text-primary" weight="duotone" />
+                            <ShareNetwork className="w-4 h-4 text-brand" weight="duotone" />
                             Your public IP address
                         </div>
 
@@ -61,7 +61,7 @@ export function MyIpAddress() {
                                     <strong>api6.ipify.org</strong>. Each of them sees your IP address and basic browser
                                     details.
                                 </p>
-                                <Button onClick={lookup} className="gap-2 bg-ink hover:bg-primary-900 text-white">
+                                <Button onClick={lookup} className="gap-2 bg-solid hover:bg-solid-hover text-white">
                                     <Globe className="w-4 h-4" weight="duotone" />
                                     Show my IP address
                                 </Button>
@@ -95,7 +95,7 @@ export function MyIpAddress() {
 
                                 {location && (
                                     <p className="text-sm text-gray-600 flex items-center gap-1.5">
-                                        <MapPin className="w-3.5 h-3.5 text-primary shrink-0" weight="duotone" />
+                                        <MapPin className="w-3.5 h-3.5 text-brand shrink-0" weight="duotone" />
                                         {location}
                                     </p>
                                 )}
@@ -113,8 +113,8 @@ export function MyIpAddress() {
                                         className={cn(
                                             'gap-2 transition-colors',
                                             copied
-                                                ? 'bg-success-500 hover:bg-success-600 text-white border-success-500'
-                                                : 'bg-ink hover:bg-primary-900 text-white',
+                                                ? 'bg-success-500 hover:bg-affirm text-white border-success-500'
+                                                : 'bg-solid hover:bg-solid-hover text-white',
                                         )}
                                     >
                                         {copied ? (
@@ -149,9 +149,9 @@ export function MyIpAddress() {
             {state.status === 'success' && state.info && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {/* Location */}
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                    <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <MapPin className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                            <MapPin className="w-3.5 h-3.5 text-brand" weight="duotone" />
                             Location
                         </div>
                         <p className="font-semibold text-ink text-sm leading-snug">
@@ -168,9 +168,9 @@ export function MyIpAddress() {
                     </div>
 
                     {/* ISP / Organization */}
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                    <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <Buildings className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                            <Buildings className="w-3.5 h-3.5 text-brand" weight="duotone" />
                             ISP / organization
                         </div>
                         <p className="font-semibold text-ink text-sm leading-snug">{isp || state.info.org || '—'}</p>
@@ -178,9 +178,9 @@ export function MyIpAddress() {
                     </div>
 
                     {/* Hostname */}
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                    <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <Globe className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                            <Globe className="w-3.5 h-3.5 text-brand" weight="duotone" />
                             Hostname
                         </div>
                         <p className="font-semibold text-ink text-sm leading-snug break-all">
@@ -189,9 +189,9 @@ export function MyIpAddress() {
                     </div>
 
                     {/* Timezone */}
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+                    <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <Clock className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                            <Clock className="w-3.5 h-3.5 text-brand" weight="duotone" />
                             Timezone
                         </div>
                         <p className="font-semibold text-ink text-sm leading-snug">{state.info.timezone || '—'}</p>
@@ -219,7 +219,7 @@ export function MyIpAddress() {
             {isLoading && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
+                        <div key={i} className="bg-surface rounded-xl border border-gray-200 p-5 space-y-3">
                             <div className="h-3 bg-gray-100 rounded animate-pulse w-2/3" />
                             <div className="h-5 bg-gray-100 rounded animate-pulse" />
                             <div className="h-3 bg-gray-100 rounded animate-pulse w-4/5" />

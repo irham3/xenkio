@@ -97,7 +97,7 @@ export default function DiffCheckerClient() {
                 <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100 bg-gray-50/50">
                     <div className="flex flex-wrap items-center gap-2">
                         {/* View Mode Toggle */}
-                        <div className="flex items-center gap-1 p-1 bg-white rounded-lg border border-gray-200">
+                        <div className="flex items-center gap-1 p-1 bg-surface rounded-lg border border-gray-200">
                             {VIEW_MODES.map((mode) => (
                                 <button
                                     key={mode.id}
@@ -128,7 +128,7 @@ export default function DiffCheckerClient() {
                                     if (type) updateDiffType(type.id);
                                 }}
                                 aria-label="Comparison unit"
-                                className="min-h-11 appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-xl pl-3 pr-8 py-2 outline-none transition hover:bg-gray-50 cursor-pointer"
+                                className="min-h-11 appearance-none bg-surface border border-gray-200 text-gray-700 text-xs font-medium rounded-xl pl-3 pr-8 py-2 outline-none transition hover:bg-gray-50 cursor-pointer"
                             >
                                 {DIFF_TYPES.map((type) => (
                                     <option key={type.id} value={type.id}>
@@ -149,7 +149,7 @@ export default function DiffCheckerClient() {
                                 'px-3 min-h-11 py-1.5 text-xs font-medium rounded-full transition border',
                                 showAdvanced
                                     ? 'bg-primary-50 text-primary-700 border-primary-200'
-                                    : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50',
+                                    : 'bg-surface text-gray-500 border-gray-200 hover:bg-gray-50',
                             )}
                         >
                             Options
@@ -240,7 +240,7 @@ export default function DiffCheckerClient() {
                                 value={options.originalText}
                                 onChange={(e) => updateOption('originalText', e.target.value)}
                                 placeholder="Paste original text here..."
-                                className="w-full min-h-50 p-3 text-[14px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-y placeholder:text-gray-400"
+                                className="w-full min-h-50 p-3 text-[14px] font-mono leading-relaxed bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-y placeholder:text-gray-400"
                             />
                         </div>
                     </div>
@@ -270,7 +270,7 @@ export default function DiffCheckerClient() {
                                 value={options.modifiedText}
                                 onChange={(e) => updateOption('modifiedText', e.target.value)}
                                 placeholder="Paste modified text here..."
-                                className="w-full min-h-50 p-3 text-[14px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-y placeholder:text-gray-400"
+                                className="w-full min-h-50 p-3 text-[14px] font-mono leading-relaxed bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-y placeholder:text-gray-400"
                             />
                         </div>
                     </div>
@@ -281,7 +281,7 @@ export default function DiffCheckerClient() {
                     <Button
                         onClick={compare}
                         disabled={isComparing || !canCompare}
-                        className="w-full bg-ink hover:bg-primary-900 text-white transition h-11"
+                        className="w-full bg-solid hover:bg-solid-hover text-white transition h-11"
                     >
                         {isComparing ? 'Comparing...' : 'Compare differences'}
                     </Button>
@@ -325,7 +325,7 @@ export default function DiffCheckerClient() {
                                         variant="outline"
                                         onClick={handleCopyDiff}
                                         className={cn(
-                                            'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
+                                            'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
                                             copied && 'text-success-600 border-success-500 bg-success-50',
                                         )}
                                     >
@@ -341,7 +341,7 @@ export default function DiffCheckerClient() {
                         )}
 
                         {/* Diff Output */}
-                        <div className="p-4 bg-white">
+                        <div className="p-4 bg-surface">
                             {isComparing ? (
                                 <div className="flex flex-col items-center justify-center py-12 opacity-60">
                                     <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />

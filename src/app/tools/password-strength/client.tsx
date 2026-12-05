@@ -119,7 +119,7 @@ export default function PasswordStrengthClient() {
 
                 <div className="panel p-6">
                     <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <X className="text-error-500" size={20} weight="duotone" />
+                        <X className="text-error-600" size={20} weight="duotone" />
                         What to avoid
                     </h2>
                     <ul className="space-y-3 text-sm text-gray-600">

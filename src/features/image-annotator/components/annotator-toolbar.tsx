@@ -43,8 +43,8 @@ export function AnnotatorToolbar({
                     className={cn(
                         'w-11 h-11 rounded-xl flex items-center justify-center border transition cursor-pointer',
                         activeTool === t.id
-                            ? 'bg-ink border-ink text-white'
-                            : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300',
+                            ? 'bg-solid border-ink text-white'
+                            : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300',
                     )}
                 >
                     <t.icon className="w-4 h-4" />
@@ -60,7 +60,7 @@ export function AnnotatorToolbar({
                 aria-label="Undo"
                 onClick={onUndo}
                 disabled={!canUndo}
-                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
             >
                 <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
             </button>
@@ -72,7 +72,7 @@ export function AnnotatorToolbar({
                 aria-label="Redo"
                 onClick={onRedo}
                 disabled={!canRedo}
-                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
             >
                 <ArrowClockwise className="w-4 h-4" weight="duotone" />
             </button>
@@ -83,7 +83,7 @@ export function AnnotatorToolbar({
                 title="Zoom in"
                 aria-label="Zoom in"
                 onClick={onZoomIn}
-                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
+                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
             >
                 <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
             </button>
@@ -94,7 +94,7 @@ export function AnnotatorToolbar({
                 title="Zoom out"
                 aria-label="Zoom out"
                 onClick={onZoomOut}
-                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
+                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
             >
                 <MagnifyingGlassMinus className="w-4 h-4" weight="duotone" />
             </button>

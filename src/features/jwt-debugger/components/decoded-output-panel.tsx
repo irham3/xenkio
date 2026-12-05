@@ -118,7 +118,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                                 </div>
                             ) : result.encodedToken ? (
                                 <div className="space-y-1 break-all">
-                                    <span className="text-red-500 font-medium">
+                                    <span className="text-red-700 font-medium">
                                         {result.encodedToken.split('.')[0]}
                                     </span>
                                     <span className="text-gray-400 font-semibold mx-px">.</span>

@@ -61,7 +61,7 @@ export function ImageEditor({
                 {...getRootProps()}
                 className={`dropzone flex min-h-80 cursor-pointer flex-col items-center justify-center p-8 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
             >
-                <UploadSimple className="mb-4 h-8 w-8 text-primary" weight="duotone" />
+                <UploadSimple className="mb-4 h-8 w-8 text-brand" weight="duotone" />
                 <p className="text-lg font-semibold text-ink mb-1">
                     {isDragActive ? 'Drop the image here' : 'Upload or drop an image'}
                 </p>

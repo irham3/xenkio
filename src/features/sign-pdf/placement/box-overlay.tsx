@@ -165,7 +165,7 @@ export function BoxOverlay({
                         type="button"
                         aria-label={`Remove ${label}`}
                         title="Remove"
-                        className="absolute -right-3 -top-3 z-20 rounded-full border border-gray-300 bg-white p-1.5 shadow-medium transition-colors after:absolute after:-inset-2 hover:bg-error-50 hover:text-error-600"
+                        className="absolute -right-3 -top-3 z-20 rounded-full border border-gray-300 bg-surface p-1.5 shadow-medium transition-colors after:absolute after:-inset-2 hover:bg-error-50 hover:text-error-600"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={onRemove}
                     >
@@ -178,10 +178,10 @@ export function BoxOverlay({
                     )}
                     <div
                         aria-hidden="true"
-                        className="absolute -bottom-3 -right-3 z-20 flex h-6 w-6 cursor-se-resize touch-none items-center justify-center rounded-full border-2 border-primary bg-white shadow-sm"
+                        className="absolute -bottom-3 -right-3 z-20 flex h-6 w-6 cursor-se-resize touch-none items-center justify-center rounded-full border-2 border-primary bg-surface shadow-sm"
                         onPointerDown={(e) => start('resize', e)}
                     >
-                        <ArrowsOut className="h-3 w-3 rotate-90 text-primary" weight="duotone" />
+                        <ArrowsOut className="h-3 w-3 rotate-90 text-brand" weight="duotone" />
                     </div>
                 </>
             )}

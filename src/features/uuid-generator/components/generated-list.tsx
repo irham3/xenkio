@@ -40,7 +40,7 @@ export function GeneratedList({ uuids }: GeneratedListProps) {
                                             value={uuid}
                                             size="icon"
                                             variant="outline"
-                                            className="h-12 w-12 rounded-xl bg-white border-gray-200 shadow-medium hover:border-primary-500 hover:text-primary-600"
+                                            className="h-12 w-12 rounded-xl bg-surface border-gray-200 shadow-medium hover:border-primary-500 hover:text-primary-600"
                                             showText={false}
                                         />
                                     </div>

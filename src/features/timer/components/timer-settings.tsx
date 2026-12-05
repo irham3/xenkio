@@ -38,7 +38,7 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
     const tabClass = (active: boolean) =>
         cn(
             'flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-sm font-medium transition',
-            active ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
+            active ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
         );
 
     return (

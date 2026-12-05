@@ -40,7 +40,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
             case 'good':
                 return 'text-primary-600';
             case 'fair':
-                return 'text-accent-500';
+                return 'text-accent-600';
             case 'weak':
                 return 'text-error-600';
             default:
@@ -78,7 +78,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                     <Button
                         size="lg"
                         onClick={onGenerate}
-                        className="rounded-xl px-6 h-12 bg-white text-gray-700 border-2 border-gray-200 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors shadow-sm cursor-pointer"
+                        className="rounded-xl px-6 h-12 bg-surface text-gray-700 border-2 border-gray-200 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors shadow-sm cursor-pointer"
                     >
                         <ArrowsClockwise className="mr-2 h-5 w-5" weight="duotone" />
                         Regenerate
@@ -103,7 +103,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                         {strength.level} password ({strength.bits} bits)
                     </span>
                     {strength.feedback.length > 0 && (
-                        <span className="text-xs text-error-500 flex items-center gap-1">
+                        <span className="text-xs text-error-600 flex items-center gap-1">
                             <ShieldWarning className="h-3 w-3" weight="duotone" />
                             {strength.feedback[0]}
                         </span>

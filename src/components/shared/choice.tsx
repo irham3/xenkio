@@ -21,7 +21,7 @@ export function Choice<T extends string>({
                 {options.map(([option, label]) => (
                     <label
                         key={option}
-                        className="flex min-h-11 cursor-pointer items-center rounded-full bg-washi-deep px-5 text-sm font-medium text-ink has-checked:bg-ink has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                        className="flex min-h-11 cursor-pointer items-center rounded-full bg-washi-deep px-5 text-sm font-medium text-ink has-checked:bg-solid has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
                     >
                         <input
                             type="radio"

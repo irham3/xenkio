@@ -53,7 +53,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="h-11 w-11 hover:text-primary"
+                                        className="h-11 w-11 hover:text-brand"
                                         aria-label="Send to back"
                                         onClick={() => onLayerChange('back')}
                                     >
@@ -67,7 +67,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="h-11 w-11 hover:text-primary"
+                                        className="h-11 w-11 hover:text-brand"
                                         aria-label="Bring to front"
                                         onClick={() => onLayerChange('front')}
                                     >
@@ -162,7 +162,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-11 w-11 border border-gray-200 bg-white"
+                        className="h-11 w-11 border border-gray-200 bg-surface"
                         aria-label="Move up"
                         onClick={() => onChange({ y: image.y - 1 })}
                     >
@@ -172,7 +172,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-11 w-11 border border-gray-200 bg-white"
+                        className="h-11 w-11 border border-gray-200 bg-surface"
                         aria-label="Move left"
                         onClick={() => onChange({ x: image.x - 1 })}
                     >
@@ -181,7 +181,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-11 w-11 border border-gray-200 bg-white"
+                        className="h-11 w-11 border border-gray-200 bg-surface"
                         aria-label="Move down"
                         onClick={() => onChange({ y: image.y + 1 })}
                     >
@@ -190,7 +190,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-11 w-11 border border-gray-200 bg-white"
+                        className="h-11 w-11 border border-gray-200 bg-surface"
                         aria-label="Move right"
                         onClick={() => onChange({ x: image.x + 1 })}
                     >

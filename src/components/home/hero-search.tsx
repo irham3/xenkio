@@ -65,7 +65,7 @@ export function HeroSearch() {
                     </svg>
                 </motion.span>
             ))}
-            <div className="flex flex-col gap-4 rounded-[1.875rem] bg-white p-4 shadow-lift sm:p-7">
+            <div className="flex flex-col gap-4 rounded-[1.875rem] bg-surface p-4 shadow-lift sm:p-7">
                 <form
                     role="search"
                     className="relative"
@@ -79,7 +79,7 @@ export function HeroSearch() {
                     }}
                 >
                     <div className="flex h-[4.25rem] items-center gap-3 rounded-2xl border-2 border-primary-200 pl-4 pr-2 focus-within:border-primary sm:pl-5">
-                        <MagnifyingGlass aria-hidden="true" weight="bold" className="size-6 shrink-0 text-primary" />
+                        <MagnifyingGlass aria-hidden="true" weight="bold" className="size-6 shrink-0 text-brand" />
                         <input
                             type="search"
                             role="combobox"
@@ -103,7 +103,7 @@ export function HeroSearch() {
                         />
                         <button
                             type="submit"
-                            className="hidden h-13 rounded-2xl bg-ink px-7 font-semibold text-white transition-colors hover:bg-primary-900 sm:block"
+                            className="hidden h-13 rounded-2xl bg-solid px-7 font-semibold text-white transition-colors hover:bg-solid-hover sm:block"
                         >
                             Search
                         </button>
@@ -118,7 +118,7 @@ export function HeroSearch() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -6 }}
                                 transition={{ duration: 0.16 }}
-                                className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 text-left shadow-lift"
+                                className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-gray-200 bg-surface p-2 text-left shadow-lift"
                             >
                                 {results.map((tool, index) => (
                                     <li

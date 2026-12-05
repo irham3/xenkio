@@ -49,7 +49,7 @@ export default function UUIDCollisionClient() {
             <div className="lg:col-span-2 space-y-8">
                 <div className="panel p-6 md:p-8 space-y-8">
                     <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                        <Hash className="h-5 w-5 text-primary-500" weight="duotone" />
+                        <Hash className="h-5 w-5 text-primary-700" weight="duotone" />
                         Configuration
                     </h2>
 

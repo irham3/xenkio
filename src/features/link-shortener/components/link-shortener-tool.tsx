@@ -39,14 +39,14 @@ export function LinkShortenerTool() {
             {/* Main Input Card */}
             <div className="panel p-6 md:p-8 space-y-6">
                 <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Scissors className="h-5 w-5 text-primary" weight="duotone" />
+                    <Scissors className="h-5 w-5 text-brand" weight="duotone" />
                     Shorten a URL
                 </h2>
 
                 {/* URL Input */}
                 <div className="space-y-2">
                     <label htmlFor="long-url" className="text-xs font-semibold text-gray-600">
-                        Long URL <span className="text-error-500">*</span>
+                        Long URL <span className="text-error-600">*</span>
                     </label>
                     <div className="flex gap-2">
                         <input
@@ -105,7 +105,7 @@ export function LinkShortenerTool() {
                         disabled={isLoading || !state.url.trim()}
                         className={cn(
                             'h-11 px-6 rounded-xl font-semibold text-sm cursor-pointer flex-1 sm:flex-none',
-                            'bg-ink hover:bg-primary-900 text-white transition-colors',
+                            'bg-solid hover:bg-solid-hover text-white transition-colors',
                         )}
                     >
                         {isLoading ? (
@@ -144,7 +144,7 @@ export function LinkShortenerTool() {
                             <CheckCircle className="h-4 w-4 shrink-0" weight="duotone" />
                             <span className="text-sm font-semibold">Link ready</span>
                         </div>
-                        <div className="flex items-center gap-2 bg-white rounded-lg border border-success-100 px-3 py-2">
+                        <div className="flex items-center gap-2 bg-surface rounded-lg border border-success-100 px-3 py-2">
                             <Link className="h-4 w-4 text-success-600 shrink-0" />
                             <a
                                 href={state.result}
@@ -165,7 +165,7 @@ export function LinkShortenerTool() {
                 <div className="panel p-6 md:p-8 space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                            <Clock className="h-5 w-5 text-primary" weight="duotone" />
+                            <Clock className="h-5 w-5 text-brand" weight="duotone" />
                             History
                             <span className="text-sm font-normal text-gray-600">({state.history.length})</span>
                         </h2>
@@ -191,7 +191,7 @@ export function LinkShortenerTool() {
                                             href={item.shortUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-sm font-semibold font-mono text-primary hover:underline"
+                                            className="text-sm font-semibold font-mono text-brand hover:underline"
                                         >
                                             {item.shortUrl}
                                         </a>

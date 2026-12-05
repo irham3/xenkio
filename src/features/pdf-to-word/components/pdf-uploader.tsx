@@ -20,7 +20,7 @@ export function PdfUploader({ isDragActive, getRootProps, getInputProps }: PdfUp
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <UploadSimple className="size-10 text-primary" weight="duotone" aria-hidden="true" />
+                    <UploadSimple className="size-10 text-brand" weight="duotone" aria-hidden="true" />
                     <div className="space-y-2">
                         <h2 className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your PDF here' : 'Select PDF file to convert'}

@@ -132,7 +132,7 @@ function SizeSelect({ label, value, onChange }: { label: string; value: number; 
             <select
                 value={value}
                 onChange={(e) => onChange(Number(e.target.value))}
-                className="border border-gray-200 rounded px-1 py-0.5 text-xs bg-white cursor-pointer"
+                className="border border-gray-200 rounded px-1 py-0.5 text-xs bg-surface cursor-pointer"
             >
                 {SIZE_OPTIONS.map((s) => (
                     <option key={s} value={s}>
@@ -211,7 +211,7 @@ function MatrixGrid({
                                         if (onPaste(r, c, e.clipboardData.getData('text'))) e.preventDefault();
                                     }}
                                     className={cn(
-                                        'text-center text-sm font-mono border border-gray-200 rounded-md bg-white',
+                                        'text-center text-sm font-mono border border-gray-200 rounded-md bg-surface',
                                         'focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400',
                                         'transition-colors hover:border-gray-300 aria-invalid:border-red-400 aria-invalid:bg-error-50',
                                         cols <= 3 ? 'w-14 h-10' : cols === 4 ? 'w-12 h-10' : 'w-11 h-9',
@@ -305,7 +305,7 @@ export function MatrixCalculator() {
                                 'flex flex-col items-center gap-1.5 px-3 py-3 rounded-xl border text-center transition-colors text-xs',
                                 operation === op.id
                                     ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
-                                    : 'border-gray-200 bg-white text-gray-600 hover:border-primary-200 hover:bg-primary-50/50',
+                                    : 'border-gray-200 bg-surface text-gray-600 hover:border-primary-200 hover:bg-primary-50/50',
                             )}
                         >
                             <span
@@ -354,7 +354,7 @@ export function MatrixCalculator() {
                                     const n = Number(e.target.value);
                                     updateSize('A', { rows: n, cols: n });
                                 }}
-                                className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white cursor-pointer"
+                                className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-surface cursor-pointer"
                             >
                                 {SIZE_OPTIONS.map((s) => (
                                     <option key={s} value={s}>

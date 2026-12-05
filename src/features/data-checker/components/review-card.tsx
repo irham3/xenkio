@@ -269,7 +269,7 @@ export function ReviewCard({
                     'relative rounded-2xl border-2 transition duration-300 overflow-hidden',
                     currentRow.status === 'valid' && 'border-success-500/50 bg-success-50/30',
                     currentRow.status === 'invalid' && 'border-error-500/50 bg-error-50/30',
-                    currentRow.status === 'unchecked' && 'border-gray-200 bg-white',
+                    currentRow.status === 'unchecked' && 'border-gray-200 bg-surface',
                 )}
             >
                 {/* Status badge (if already checked) */}
@@ -316,7 +316,7 @@ export function ReviewCard({
                                         }
                                         onKeyDown={handleEditKeyDown}
                                         className={cn(
-                                            'font-semibold text-ink leading-relaxed bg-white border-2 border-primary-300 rounded-xl px-4 py-2 outline-none focus:ring-4 focus:ring-primary-100 transition w-full',
+                                            'font-semibold text-ink leading-relaxed bg-surface border-2 border-primary-300 rounded-xl px-4 py-2 outline-none focus:ring-4 focus:ring-primary-100 transition w-full',
                                             currentRow.cells ? 'text-base' : 'text-2xl md:text-3xl',
                                         )}
                                     />
@@ -362,14 +362,14 @@ export function ReviewCard({
 
                     {patternWarning && !isEditingValue && (
                         <div className="mt-4 flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200/50 rounded-lg">
-                            <Warning className="w-4 h-4 text-amber-500 shrink-0" weight="duotone" />
+                            <Warning className="w-4 h-4 text-amber-700 shrink-0" weight="duotone" />
                             <p className="text-xs font-medium text-amber-700">{patternWarning}</p>
                         </div>
                     )}
 
                     {currentRow.comment && !isEditingValue && (
                         <div className="mt-4 flex items-start gap-2 px-3 py-2 bg-error-50 border border-error-500/30 rounded-lg">
-                            <XCircle className="w-4 h-4 text-error-500 mt-0.5 shrink-0" weight="duotone" />
+                            <XCircle className="w-4 h-4 text-error-600 mt-0.5 shrink-0" weight="duotone" />
                             <p className="text-sm text-error-600">{currentRow.comment}</p>
                         </div>
                     )}
@@ -384,13 +384,13 @@ export function ReviewCard({
                                 onClick={handleMarkValid}
                                 className={cn(
                                     'w-full flex items-center justify-center gap-3 py-5 rounded-full text-lg font-semibold transition duration-200 active:scale-[0.98]',
-                                    'bg-success-700 hover:bg-success-700/90 text-white shadow-soft hover:shadow-soft',
+                                    'bg-affirm hover:bg-affirm/90 text-white shadow-soft hover:shadow-soft',
                                     'focus-visible:ring-4 focus-visible:ring-success-500/50',
                                 )}
                             >
                                 <CheckCircle className="w-6 h-6" weight="duotone" />
                                 Valid
-                                <kbd className="ml-2 px-2 py-0.5 bg-success-700/50 rounded text-xs font-mono opacity-70">
+                                <kbd className="ml-2 px-2 py-0.5 bg-affirm/50 rounded text-xs font-mono opacity-70">
                                     Enter / Space
                                 </kbd>
                             </button>
@@ -400,7 +400,7 @@ export function ReviewCard({
                                 onClick={() => setIsCommentMode(true)}
                                 className={cn(
                                     'w-full flex items-center justify-center gap-3 py-4 rounded-full text-base font-semibold transition duration-200 active:scale-[0.98]',
-                                    'bg-white hover:bg-error-50 text-error-600 border-2 border-error-500/30 hover:border-error-500/50',
+                                    'bg-surface hover:bg-error-50 text-error-600 border-2 border-error-500/30 hover:border-error-500/50',
                                     'focus-visible:ring-4 focus-visible:ring-error-500/30',
                                 )}
                             >
@@ -421,7 +421,7 @@ export function ReviewCard({
                                     aria-label="Comment"
                                     placeholder="What's wrong with this data? (optional)"
                                     rows={2}
-                                    className="w-full px-4 py-3 text-sm bg-white border-2 border-error-500/30 rounded-xl outline-none focus:ring-2 focus:ring-error-500/50 focus:border-error-500/50 transition resize-none placeholder:text-gray-400"
+                                    className="w-full px-4 py-3 text-sm bg-surface border-2 border-error-500/30 rounded-xl outline-none focus:ring-2 focus:ring-error-500/50 focus:border-error-500/50 transition resize-none placeholder:text-gray-400"
                                 />
                             </div>
 
@@ -434,7 +434,7 @@ export function ReviewCard({
                                             playErrorSound();
                                             onMarkInvalid(commentText.trim() ? `${tag}: ${commentText.trim()}` : tag);
                                         }}
-                                        className="min-h-11 px-3 py-1 text-xs font-semibold bg-white border border-error-50 text-error-600 hover:bg-error-600 hover:text-white rounded-full transition"
+                                        className="min-h-11 px-3 py-1 text-xs font-semibold bg-surface border border-error-50 text-error-600 hover:bg-danger hover:text-white rounded-full transition"
                                     >
                                         + {tag}
                                     </button>
@@ -443,11 +443,11 @@ export function ReviewCard({
                             <div className="flex gap-2">
                                 <button
                                     onClick={handleInvalidSubmit}
-                                    className="flex-1 flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-error-600 hover:bg-error-600/90 text-white transition duration-200 active:scale-[0.98] shadow-soft"
+                                    className="flex-1 flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-danger hover:bg-danger/90 text-white transition duration-200 active:scale-[0.98] shadow-soft"
                                 >
                                     <XCircle className="w-5 h-5" weight="duotone" />
                                     Mark invalid
-                                    <kbd className="ml-1 px-2 py-0.5 bg-error-600/50 rounded text-xs font-mono opacity-70">
+                                    <kbd className="ml-1 px-2 py-0.5 bg-danger/50 rounded text-xs font-mono opacity-70">
                                         Enter
                                     </kbd>
                                 </button>
@@ -471,37 +471,37 @@ export function ReviewCard({
                 <div className="flex items-center justify-center gap-4 mt-4">
                     <p className="text-xs text-gray-400 text-center flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
                         <span>
-                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">
+                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
                                 Enter/Space/V
                             </kbd>{' '}
                             Valid
                         </span>
                         <span>
-                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">
+                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
                                 X
                             </kbd>{' '}
                             Invalid
                         </span>
                         <span>
-                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">
+                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
                                 Ctrl+Shift+Enter
                             </kbd>{' '}
                             Valid all
                         </span>
                         <span>
-                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">
+                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
                                 E
                             </kbd>{' '}
                             Edit
                         </span>
                         <span>
-                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">
+                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
                                 Ctrl+Z
                             </kbd>{' '}
                             Undo
                         </span>
                         <span>
-                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-xs font-mono">
+                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
                                 ←→
                             </kbd>{' '}
                             Navigate

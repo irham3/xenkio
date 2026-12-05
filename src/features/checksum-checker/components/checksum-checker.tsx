@@ -55,7 +55,7 @@ export function ChecksumChecker() {
     return (
         <div className="panel overflow-hidden">
             <div className="grid lg:grid-cols-5 gap-0">
-                <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                     <div className="space-y-5">
                         <div className="space-y-2">
                             <h2 className="text-sm font-semibold text-ink">File</h2>
@@ -69,7 +69,7 @@ export function ChecksumChecker() {
                                 )}
                             >
                                 <input {...getInputProps()} />
-                                <UploadSimple className="h-8 w-8 text-primary" aria-hidden />
+                                <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
                                 <p className="text-sm font-medium text-gray-700">
                                     {isDragActive
                                         ? 'Drop file here'
@@ -106,7 +106,7 @@ export function ChecksumChecker() {
                                 spellCheck={false}
                                 rows={3}
                                 className={cn(
-                                    'font-mono text-xs bg-white',
+                                    'font-mono text-xs bg-surface',
                                     verification && (isMatch ? 'border-success-500' : 'border-error-500'),
                                 )}
                             />
@@ -192,7 +192,7 @@ export function ChecksumChecker() {
                     {!file ? (
                         <EmptyState>Choose a file to compute its checksums</EmptyState>
                     ) : (
-                        <ul className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                        <ul className="bg-surface rounded-xl border border-gray-200 overflow-hidden">
                             {CHECKSUM_ALGORITHMS.map(({ id, name }) => {
                                 const hash = checksums?.[id];
                                 const status =

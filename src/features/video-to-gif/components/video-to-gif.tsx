@@ -264,7 +264,7 @@ export function VideoToGif() {
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
                         {ffmpegError ? (
                             <>
-                                <WarningCircle className="w-10 h-10 text-error-500" weight="duotone" />
+                                <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
                                 <p className="text-error-600 text-sm">{ffmpegError}</p>
                                 <button
                                     type="button"
@@ -314,7 +314,7 @@ export function VideoToGif() {
                 >
                     <input {...getInputProps()} id="video-upload" />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="w-8 h-8 text-primary" weight="duotone" />
+                        <UploadSimple className="w-8 h-8 text-brand" weight="duotone" />
                         <div className="space-y-1.5">
                             <p className="text-base font-semibold text-gray-700">
                                 {isDragActive ? 'Drop your video here' : 'Drop a video or click to browse'}
@@ -335,7 +335,7 @@ export function VideoToGif() {
                 {/* Video Preview | 3 cols */}
                 <div className="min-w-0 lg:col-span-3 panel overflow-hidden">
                     {/* Video */}
-                    <div className="relative bg-ink aspect-video">
+                    <div className="relative theme-fixed bg-ink aspect-video">
                         <video
                             ref={videoRef}
                             src={video.url}
@@ -466,7 +466,7 @@ export function VideoToGif() {
                                             'p-2.5 rounded-xl text-left transition-colors border',
                                             activePreset === i
                                                 ? 'bg-primary-50 border-primary ring-1 ring-primary'
-                                                : 'bg-white border-gray-300 hover:bg-washi-deep',
+                                                : 'bg-surface border-gray-300 hover:bg-washi-deep',
                                         )}
                                     >
                                         <p
@@ -635,7 +635,10 @@ export function VideoToGif() {
                     </div>
 
                     {/* GIF Preview */}
-                    <div className="bg-ink flex items-center justify-center p-4" style={{ maxHeight: '400px' }}>
+                    <div
+                        className="theme-fixed bg-ink flex items-center justify-center p-4"
+                        style={{ maxHeight: '400px' }}
+                    >
                         <Image
                             src={result.url}
                             alt="Converted GIF preview"

@@ -27,14 +27,14 @@ export function PdfUploader({ isDragActive, isLoading, getRootProps, getInputPro
                 {isLoading && (
                     <div
                         role="status"
-                        className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-2xl bg-white/90 text-gray-700"
+                        className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-2xl bg-surface/90 text-gray-700"
                     >
-                        <SpinnerGap className="w-6 h-6 animate-spin text-primary" />
+                        <SpinnerGap className="w-6 h-6 animate-spin text-brand" />
                         Reading PDF...
                     </div>
                 )}
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <UploadSimple className="size-10 text-primary" weight="duotone" />
+                    <UploadSimple className="size-10 text-brand" weight="duotone" />
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}

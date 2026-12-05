@@ -73,7 +73,7 @@ export default function ComparePdfClient() {
                                     exit={{ opacity: 0, height: 0 }}
                                     className="panel mt-4 p-5 flex flex-col items-center gap-3"
                                 >
-                                    <CircleNotch className="w-8 h-8 text-primary animate-spin" weight="duotone" />
+                                    <CircleNotch className="w-8 h-8 text-brand animate-spin" weight="duotone" />
                                     <p className="text-sm font-medium text-gray-700">Comparing PDFs: {progress}%</p>
                                     <div
                                         role="progressbar"
@@ -193,7 +193,7 @@ export default function ComparePdfClient() {
                                                 aria-current={p.pageNumber === currentPage ? 'page' : undefined}
                                                 className={`size-11 rounded-xl font-mono text-xs font-semibold transition-colors ${
                                                     p.pageNumber === currentPage
-                                                        ? 'bg-ink text-white'
+                                                        ? 'bg-solid text-white'
                                                         : p.onlyIn !== null || p.diffPercentage > 5
                                                           ? 'bg-error-50 text-error-600 hover:bg-error-50'
                                                           : p.diffPercentage > 0

@@ -39,7 +39,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                     ${
                         config.size === key
                             ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm ring-1 ring-primary-200'
-                            : 'border-gray-200 bg-white hover:border-primary-300 hover:bg-gray-50 text-gray-600'
+                            : 'border-gray-200 bg-surface hover:border-primary-300 hover:bg-gray-50 text-gray-600'
                     }
                 `}
                             >
@@ -138,7 +138,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                 <div className="space-y-4 pt-2 border-t border-gray-200">
                     <div className="flex justify-between items-center">
                         <Label className="text-xs font-semibold text-gray-600">Canvas length</Label>
-                        <div className="flex items-center gap-1 bg-white border border-gray-200 p-1 rounded-lg shadow-sm">
+                        <div className="flex items-center gap-1 bg-surface border border-gray-200 p-1 rounded-lg shadow-sm">
                             <Button
                                 variant="ghost"
                                 size="sm"

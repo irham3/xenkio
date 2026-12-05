@@ -20,8 +20,8 @@ export default function HashGeneratorClient() {
                     className={cn(
                         'flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200',
                         activeTab === 'generate'
-                            ? 'bg-ink text-white'
-                            : 'text-gray-600 hover:text-gray-700 hover:bg-white',
+                            ? 'bg-solid text-white'
+                            : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                     )}
                 >
                     Generate
@@ -31,8 +31,8 @@ export default function HashGeneratorClient() {
                     className={cn(
                         'flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200',
                         activeTab === 'verify'
-                            ? 'bg-ink text-white'
-                            : 'text-gray-600 hover:text-gray-700 hover:bg-white',
+                            ? 'bg-solid text-white'
+                            : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                     )}
                 >
                     Verify

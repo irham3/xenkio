@@ -153,7 +153,7 @@ export function ColorPaletteGeneratorTool() {
                             <Button
                                 size="lg"
                                 onClick={handleGenerate}
-                                className="font-semibold px-6 h-12 bg-ink hover:bg-primary-900 text-white rounded-xl transition"
+                                className="font-semibold px-6 h-12 bg-solid hover:bg-solid-hover text-white rounded-xl transition"
                             >
                                 <ArrowsClockwise className="w-4 h-4 mr-2" weight="duotone" />
                                 Generate
@@ -165,7 +165,7 @@ export function ColorPaletteGeneratorTool() {
                         <div className="flex-1 md:w-48 space-y-1">
                             <div className="flex items-center justify-between px-1">
                                 <span className="text-xs font-semibold text-gray-600">Colors</span>
-                                <span className="text-xs font-semibold text-primary bg-primary-50 px-2 py-0.5 rounded-full">
+                                <span className="text-xs font-semibold text-brand bg-primary-50 px-2 py-0.5 rounded-full">
                                     {colorCount}
                                 </span>
                             </div>
@@ -262,7 +262,7 @@ export function ColorPaletteGeneratorTool() {
                 </div>
 
                 {/* Canvas Area */}
-                <div className="flex-1 w-full relative bg-white rounded-3xl border-8 border-white overflow-hidden flex flex-col md:flex-row transition-colors duration-700 shrink-0">
+                <div className="flex-1 w-full relative bg-surface rounded-3xl border-8 border-white overflow-hidden flex flex-col md:flex-row transition-colors duration-700 shrink-0">
                     {colors.map((color) => (
                         <PaletteStrip
                             key={color.id}
@@ -289,7 +289,7 @@ export function ColorPaletteGeneratorTool() {
                         onClick={() => setSidebarFilter('all')}
                         className={cn(
                             'min-h-11 flex-1 text-xs font-semibold rounded-full transition-colors',
-                            sidebarFilter !== 'seed' ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
+                            sidebarFilter !== 'seed' ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
                         )}
                     >
                         Library
@@ -298,7 +298,7 @@ export function ColorPaletteGeneratorTool() {
                         onClick={() => setSidebarFilter('seed')}
                         className={cn(
                             'min-h-11 flex-1 text-xs font-semibold rounded-full transition-colors',
-                            sidebarFilter === 'seed' ? 'bg-ink text-white' : 'text-gray-700 hover:text-ink',
+                            sidebarFilter === 'seed' ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
                         )}
                     >
                         Seed box
@@ -318,7 +318,7 @@ export function ColorPaletteGeneratorTool() {
                             >
                                 <SelectTrigger
                                     aria-label="Palette size"
-                                    className="w-24 h-7 text-xs bg-white border-gray-200"
+                                    className="w-24 h-7 text-xs bg-surface border-gray-200"
                                 >
                                     <SelectValue placeholder="Size" />
                                 </SelectTrigger>
@@ -358,7 +358,7 @@ export function ColorPaletteGeneratorTool() {
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <div className="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center">
-                                        <Info className="w-3.5 h-3.5 text-primary" weight="duotone" />
+                                        <Info className="w-3.5 h-3.5 text-brand" weight="duotone" />
                                     </div>
                                     <h3 className="text-xs font-semibold text-ink">Seed colors</h3>
                                 </div>
@@ -369,7 +369,7 @@ export function ColorPaletteGeneratorTool() {
                                         className="sr-only peer"
                                         aria-label="Add a seed color"
                                     />
-                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary rounded-lg hover:bg-primary-100 transition-colors border border-primary-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-brand rounded-lg hover:bg-primary-100 transition-colors border border-primary-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
                                         <ArrowsClockwise className="w-3 h-3 rotate-45" weight="duotone" />
                                         <span className="text-xs font-semibold">Add color</span>
                                     </div>
@@ -392,7 +392,7 @@ export function ColorPaletteGeneratorTool() {
                                             <button
                                                 onClick={() => toggleLock(c.id)}
                                                 aria-label={`Unlock ${c.hex}`}
-                                                className="w-4 h-4 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center hover:bg-error-600 hover:text-white transition-colors"
+                                                className="w-4 h-4 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center hover:bg-danger hover:text-white transition-colors"
                                             >
                                                 <X className="w-2.5 h-2.5" weight="bold" />
                                             </button>
@@ -428,7 +428,7 @@ export function ColorPaletteGeneratorTool() {
                         </div>
 
                         <Button
-                            className="w-full h-11 font-semibold bg-ink hover:bg-primary-900 text-white rounded-xl transition"
+                            className="w-full h-11 font-semibold bg-solid hover:bg-solid-hover text-white rounded-xl transition"
                             onClick={handleGenerate}
                         >
                             Match & complete

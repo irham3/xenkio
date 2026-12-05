@@ -56,16 +56,16 @@ export function CreativePurple({
                     <div>
                         <p className="text-xs opacity-30 mb-1">From</p>
                         <p className="font-semibold text-sm">{company.name || 'Your Company'}</p>
-                        {company.address && <p className="text-xs opacity-50">{company.address}</p>}
-                        {company.email && <p className="text-xs opacity-50">{company.email}</p>}
-                        {company.phone && <p className="text-xs opacity-50">{company.phone}</p>}
+                        {company.address && <p className="text-xs opacity-70">{company.address}</p>}
+                        {company.email && <p className="text-xs opacity-70">{company.email}</p>}
+                        {company.phone && <p className="text-xs opacity-70">{company.phone}</p>}
                     </div>
                     <div>
                         <p className="text-xs opacity-30 mb-1">To</p>
                         <p className="font-semibold text-sm">{client.name || 'Client Name'}</p>
-                        {client.address && <p className="text-xs opacity-50">{client.address}</p>}
-                        {client.email && <p className="text-xs opacity-50">{client.email}</p>}
-                        {client.phone && <p className="text-xs opacity-50">{client.phone}</p>}
+                        {client.address && <p className="text-xs opacity-70">{client.address}</p>}
+                        {client.email && <p className="text-xs opacity-70">{client.email}</p>}
+                        {client.phone && <p className="text-xs opacity-70">{client.phone}</p>}
                     </div>
                 </div>
 
@@ -79,7 +79,7 @@ export function CreativePurple({
                         >
                             <div className="flex-1">
                                 <p className="text-xs font-medium">{item.description || 'Item description'}</p>
-                                <p className="text-xs opacity-40 mt-0.5">
+                                <p className="text-xs opacity-75 mt-0.5">
                                     {item.quantity} × {formatUnitPrice(item.unitPrice, currency)}
                                 </p>
                             </div>

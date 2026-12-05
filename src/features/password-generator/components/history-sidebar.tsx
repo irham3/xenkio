@@ -51,7 +51,7 @@ export function HistorySidebar({ history }: HistorySidebarProps) {
                                         initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         transition={{ delay: index * 0.05 }}
-                                        className="p-3 bg-white rounded-xl border border-gray-100 hover:border-primary-200 transition-colors group relative"
+                                        className="p-3 bg-surface rounded-xl border border-gray-100 hover:border-primary-200 transition-colors group relative"
                                     >
                                         <div className="flex justify-between items-center mb-1">
                                             <div className="font-mono text-xs text-gray-600 break-all line-clamp-2 font-medium bg-gray-50 px-2 py-1 rounded w-full mr-2">

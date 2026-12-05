@@ -38,7 +38,7 @@ export function UploadSignature({ onSave }: { onSave: (image: SignatureImage) =>
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center justify-center text-center space-y-4">
-                    <ImageIcon className="size-8 text-primary" weight="duotone" aria-hidden="true" />
+                    <ImageIcon className="size-8 text-brand" weight="duotone" aria-hidden="true" />
                     <div className="space-y-1">
                         <p className="text-sm font-semibold text-ink">
                             {isDragActive ? 'Drop your image here' : 'Upload your signature'}

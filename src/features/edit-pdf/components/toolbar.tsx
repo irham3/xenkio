@@ -99,7 +99,7 @@ function PageInput({ position, total, onGo }: { position: number; total: number;
                 inputMode="numeric"
                 aria-label="Go to page"
                 title="Type a page number and press Enter"
-                className="h-9 w-14 rounded-full border border-gray-300 bg-white text-center text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                className="h-9 w-14 rounded-full border border-gray-300 bg-surface text-center text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
                 value={draft ?? String(position + 1)}
                 onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => setDraft(e.target.value.replace(/\D/g, ''))}
@@ -131,7 +131,7 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
         <div
             role="toolbar"
             aria-label="Editing tools"
-            className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-white px-2 py-1.5"
+            className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-surface px-2 py-1.5"
         >
             <Tool label="Undo" hint="Ctrl+Z" disabled={!editor.canUndo} onClick={editor.undo}>
                 <ArrowArcLeft className={icon} weight="duotone" />

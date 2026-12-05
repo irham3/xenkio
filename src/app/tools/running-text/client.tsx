@@ -11,7 +11,7 @@ export default function RunningTextClient() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Preview + Display */}
             <div className="min-w-0 space-y-3 lg:col-span-2 lg:sticky lg:top-24 lg:self-start">
-                <div className="overflow-hidden rounded-[1.25rem] bg-ink">
+                <div className="overflow-hidden rounded-[1.25rem] theme-fixed bg-ink">
                     <RunningTextDisplay config={config} playback={playback} />
                 </div>
                 <p className="text-sm text-gray-600 text-center">Space pauses, F toggles fullscreen, Esc exits</p>

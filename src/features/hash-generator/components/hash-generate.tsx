@@ -35,7 +35,7 @@ export function HashGenerate() {
         <div className="panel overflow-hidden">
             <div className="grid lg:grid-cols-5 gap-0">
                 {/* LEFT PANEL: Inputs & Options */}
-                <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                     <div className="space-y-5">
                         {/* Text Input */}
                         <div className="space-y-2">
@@ -106,7 +106,7 @@ export function HashGenerate() {
                                             <span>4 (fast)</span>
                                             <span
                                                 className={
-                                                    (options.cost ?? 10) > 12 ? 'text-amber-500 font-medium' : ''
+                                                    (options.cost ?? 10) > 12 ? 'text-amber-700 font-medium' : ''
                                                 }
                                             >
                                                 {options.cost && options.cost > 14 ? 'Very slow' : '12 (standard)'}
@@ -126,7 +126,7 @@ export function HashGenerate() {
                                             type="number"
                                             value={Number.isFinite(options.memory) ? options.memory : ''}
                                             onChange={(e) => updateOption('memory', parseInt(e.target.value, 10))}
-                                            className="h-9 bg-gray-50 focus:bg-white"
+                                            className="h-9 bg-gray-50 focus:bg-surface"
                                         />
                                     </div>
                                     <div className="space-y-1">
@@ -135,7 +135,7 @@ export function HashGenerate() {
                                             type="number"
                                             value={Number.isFinite(options.iterations) ? options.iterations : ''}
                                             onChange={(e) => updateOption('iterations', parseInt(e.target.value, 10))}
-                                            className="h-9 bg-gray-50 focus:bg-white"
+                                            className="h-9 bg-gray-50 focus:bg-surface"
                                         />
                                     </div>
                                 </div>
@@ -159,7 +159,7 @@ export function HashGenerate() {
                                                 ? 'At least 8 bytes, random if empty...'
                                                 : 'Added before the text...'
                                         }
-                                        className="bg-gray-50 focus:bg-white"
+                                        className="bg-gray-50 focus:bg-surface"
                                     />
                                 </div>
                             )}
@@ -169,7 +169,7 @@ export function HashGenerate() {
                             <Button
                                 onClick={generate}
                                 disabled={isGenerating || !options.text}
-                                className="flex-1 bg-ink hover:bg-primary-900 text-white shadow-sm transition-colors"
+                                className="flex-1 bg-solid hover:bg-solid-hover text-white shadow-sm transition-colors"
                             >
                                 {isGenerating ? (
                                     <>
@@ -212,12 +212,12 @@ export function HashGenerate() {
                                 className={cn(
                                     'w-full min-h-30 p-5 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300',
                                     isGenerating
-                                        ? 'bg-white border-primary-200 text-gray-400'
+                                        ? 'bg-surface border-primary-200 text-gray-400'
                                         : result?.error
                                           ? 'bg-error-50 border-red-200 text-error-600'
                                           : result?.hash
-                                            ? 'bg-white border-gray-200 text-gray-700 shadow-sm'
-                                            : 'bg-white/50 border-dashed border-gray-200 text-gray-400',
+                                            ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                            : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                 )}
                             >
                                 {isGenerating ? (
@@ -229,7 +229,7 @@ export function HashGenerate() {
                                     </div>
                                 ) : result?.error ? (
                                     <div className="flex flex-col items-center justify-center h-full gap-2">
-                                        <ShieldSlash className="w-8 h-8 text-error-500 mb-2" />
+                                        <ShieldSlash className="w-8 h-8 text-error-600 mb-2" />
                                         <p className="font-semibold">Generation failed</p>
                                         <p className="text-xs opacity-80">{result.error}</p>
                                     </div>
@@ -248,7 +248,7 @@ export function HashGenerate() {
                                         variant="outline"
                                         onClick={handleCopy}
                                         className={cn(
-                                            'h-8 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-colors',
+                                            'h-8 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-colors',
                                             copied && 'text-success-600 border-success-500 bg-success-50',
                                         )}
                                     >

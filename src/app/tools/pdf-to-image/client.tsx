@@ -78,7 +78,7 @@ export default function PdfToImageClient() {
                             {/* File Info Card */}
                             <div className="panel flex items-center justify-between gap-4 p-4">
                                 <div className="flex items-center gap-4 min-w-0">
-                                    <FileText className="size-8 shrink-0 text-primary" weight="duotone" />
+                                    <FileText className="size-8 shrink-0 text-brand" weight="duotone" />
                                     <div className="min-w-0">
                                         <h2 className="font-semibold text-ink truncate pr-2" title={file.name}>
                                             {file.name}
@@ -135,7 +135,7 @@ export default function PdfToImageClient() {
                                             exit={{ opacity: 0 }}
                                             className="h-75 flex flex-col items-center justify-center text-center p-8 rounded-xl"
                                         >
-                                            <SpinnerGap className="mb-4 size-8 animate-spin text-primary" />
+                                            <SpinnerGap className="mb-4 size-8 animate-spin text-brand" />
                                             <h3 className="text-lg font-semibold text-ink">Converting PDF...</h3>
                                         </motion.div>
                                     ) : status === 'completed' && result ? (

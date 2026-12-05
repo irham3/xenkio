@@ -74,7 +74,7 @@ export interface InvoiceTotals {
 }
 
 export const DEFAULT_COLORS: InvoiceColors = {
-    primary: '#0284C7',
+    primary: '#0369A1',
     secondary: '#0EA5E9',
     accent: '#38BDF8',
     text: '#1E293B',
@@ -128,7 +128,7 @@ export const TEMPLATE_OPTIONS: TemplateOption[] = [
         label: 'Modern Blue',
         description: 'Clean professional look with sky blue accents',
         colors: {
-            primary: '#0284C7',
+            primary: '#0369A1',
             secondary: '#0EA5E9',
             accent: '#38BDF8',
             text: '#1E293B',
@@ -231,7 +231,7 @@ export const TEMPLATE_OPTIONS: TemplateOption[] = [
 
 // Color presets for quick selection
 export const COLOR_PRESETS = [
-    { name: 'Ocean Blue', primary: '#0284C7', secondary: '#0EA5E9' },
+    { name: 'Ocean Blue', primary: '#0369A1', secondary: '#0EA5E9' },
     { name: 'Forest Green', primary: '#059669', secondary: '#10B981' },
     { name: 'Royal Purple', primary: '#7C3AED', secondary: '#8B5CF6' },
     { name: 'Sunset Orange', primary: '#EA580C', secondary: '#F97316' },

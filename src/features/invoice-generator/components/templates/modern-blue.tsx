@@ -35,14 +35,14 @@ export function ModernBlue({
                             <div className="text-2xl font-semibold tracking-tight" style={{ color: c.primary }}>
                                 INVOICE
                             </div>
-                            <p className="text-xs mt-0.5 opacity-50">{invoiceNumber || 'INV-00000'}</p>
+                            <p className="text-xs mt-0.5 opacity-70">{invoiceNumber || 'INV-00000'}</p>
                         </div>
                     </div>
                     <div className="text-right">
                         <p className="font-semibold text-base">{company.name || 'Your Company'}</p>
-                        {company.address && <p className="text-xs opacity-60">{company.address}</p>}
-                        {company.email && <p className="text-xs opacity-60">{company.email}</p>}
-                        {company.phone && <p className="text-xs opacity-60">{company.phone}</p>}
+                        {company.address && <p className="text-xs opacity-75">{company.address}</p>}
+                        {company.email && <p className="text-xs opacity-75">{company.email}</p>}
+                        {company.phone && <p className="text-xs opacity-75">{company.phone}</p>}
                     </div>
                 </div>
 
@@ -53,17 +53,17 @@ export function ModernBlue({
                             Bill to
                         </h3>
                         <p className="font-semibold">{client.name || 'Client Name'}</p>
-                        {client.address && <p className="text-xs opacity-60">{client.address}</p>}
-                        {client.email && <p className="text-xs opacity-60">{client.email}</p>}
-                        {client.phone && <p className="text-xs opacity-60">{client.phone}</p>}
+                        {client.address && <p className="text-xs opacity-75">{client.address}</p>}
+                        {client.email && <p className="text-xs opacity-75">{client.email}</p>}
+                        {client.phone && <p className="text-xs opacity-75">{client.phone}</p>}
                     </div>
                     <div className="text-right space-y-1">
                         <div>
-                            <span className="text-xs font-semibold opacity-50 block">Issue date</span>
+                            <span className="text-xs font-semibold opacity-70 block">Issue date</span>
                             <span className="text-xs font-medium">{formatDisplayDate(issueDate)}</span>
                         </div>
                         <div>
-                            <span className="text-xs font-semibold opacity-50 block">Due date</span>
+                            <span className="text-xs font-semibold opacity-70 block">Due date</span>
                             <span className="text-xs font-medium">{formatDisplayDate(dueDate)}</span>
                         </div>
                     </div>

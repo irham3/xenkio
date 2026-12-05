@@ -212,7 +212,7 @@ function CssLine({ line }: { line: string }) {
         <>
             <span className="text-primary-400">{line.slice(0, colon)}</span>
             <span className="text-gray-600">: </span>
-            <span className="text-success-500">{line.slice(colon + 2, -1)}</span>
+            <span className="text-success-600">{line.slice(colon + 2, -1)}</span>
             <span className="text-gray-600">;</span>
         </>
     );
@@ -241,7 +241,7 @@ function OptionButtons<T extends string>({
                     className={cn(
                         'min-h-11 px-3 text-xs rounded-full border transition-colors font-medium',
                         value === opt.value
-                            ? 'bg-ink text-white border-ink'
+                            ? 'bg-solid text-white border-ink'
                             : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                     )}
                 >
@@ -403,7 +403,7 @@ export function FlexboxGenerator() {
 
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* LEFT PANEL: Container Controls */}
-                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-5">
                             {/* Direction */}
                             <div className="space-y-2">
@@ -499,7 +499,7 @@ export function FlexboxGenerator() {
                                         <button
                                             key={preset.name}
                                             onClick={() => applyPreset(preset)}
-                                            className="px-2.5 py-2 text-xs rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors bg-white text-gray-700 font-medium text-center"
+                                            className="px-2.5 py-2 text-xs rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors bg-surface text-gray-700 font-medium text-center"
                                         >
                                             {preset.name}
                                         </button>
@@ -527,7 +527,7 @@ export function FlexboxGenerator() {
                                                 'flex items-center justify-between pr-2.5 rounded-lg border transition-colors',
                                                 item.id === selectedItem
                                                     ? 'bg-primary-50 border-primary-300'
-                                                    : 'bg-white border-gray-200 hover:border-gray-300',
+                                                    : 'bg-surface border-gray-200 hover:border-gray-300',
                                             )}
                                         >
                                             <button
@@ -549,7 +549,7 @@ export function FlexboxGenerator() {
                                                     'p-1 rounded-md transition-colors',
                                                     items.length <= 1
                                                         ? 'text-gray-300 cursor-not-allowed'
-                                                        : 'text-gray-600 hover:text-error-500 hover:bg-error-50',
+                                                        : 'text-gray-600 hover:text-error-600 hover:bg-error-50',
                                                 )}
                                                 aria-label={`Remove item ${index + 1}`}
                                             >
@@ -561,7 +561,7 @@ export function FlexboxGenerator() {
 
                                 {/* Selected Item Properties */}
                                 {selectedItemData && (
-                                    <div className="p-3 bg-white rounded-lg border border-primary-200 space-y-3">
+                                    <div className="p-3 bg-surface rounded-lg border border-primary-200 space-y-3">
                                         <span className="text-xs font-semibold text-primary-800">
                                             Item {items.findIndex((i) => i.id === selectedItem) + 1} properties
                                         </span>
@@ -648,7 +648,7 @@ export function FlexboxGenerator() {
                                                             className={cn(
                                                                 'min-h-11 px-3 text-xs rounded-full border transition-colors',
                                                                 selectedItemData.flexBasis === basis
-                                                                    ? 'bg-ink text-white border-ink'
+                                                                    ? 'bg-solid text-white border-ink'
                                                                     : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                                             )}
                                                         >
@@ -693,7 +693,7 @@ export function FlexboxGenerator() {
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>
                                 </div>
-                                <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre">
+                                <div className="theme-fixed bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre">
                                     {fullCss.split('\n').map((line, i) => (
                                         <Fragment key={i}>
                                             <CssLine line={line} />

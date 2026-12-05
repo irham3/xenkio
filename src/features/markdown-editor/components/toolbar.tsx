@@ -249,7 +249,7 @@ export const Toolbar = ({
                     {showTools && (
                         <>
                             <div className="fixed inset-0 z-10" onClick={() => setShowTools(false)} />
-                            <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-soft z-20 overflow-hidden py-1 animate-in fade-in slide-in-from-top-2 duration-200">
+                            <div className="absolute right-0 top-full mt-1 w-48 bg-surface border border-gray-200 rounded-xl shadow-soft z-20 overflow-hidden py-1 animate-in fade-in slide-in-from-top-2 duration-200">
                                 <button
                                     onClick={() => {
                                         transformText((t) => t.toUpperCase());

@@ -172,7 +172,7 @@ export function ImageCompressor() {
                     )}
                 >
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="h-8 w-8 text-primary" weight="duotone" />
+                        <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop images now' : 'Click to upload or drag and drop'}
@@ -245,7 +245,7 @@ export function ImageCompressor() {
                                                     <span className="text-error-600 text-xs">Failed</span>
                                                 )}
                                                 {img.status === 'compressing' && (
-                                                    <span className="text-primary-500 text-xs">Compressing...</span>
+                                                    <span className="text-primary-700 text-xs">Compressing...</span>
                                                 )}
                                             </div>
                                         </div>
@@ -280,7 +280,7 @@ export function ImageCompressor() {
                                                     e.stopPropagation();
                                                     removeImage(img.id);
                                                 }}
-                                                className="text-gray-500 hover:text-error-500 hover:bg-error-50"
+                                                className="text-gray-500 hover:text-error-600 hover:bg-error-50"
                                                 aria-label={`Remove ${img.originalFile.name}`}
                                             >
                                                 <X className="w-4 h-4" weight="duotone" />

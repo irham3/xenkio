@@ -99,7 +99,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                             <li key={entry.id} data-reveal="">
                                 <Link
                                     href={entry.href}
-                                    className="flex min-h-16 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-3.5 text-[0.9375rem] font-medium text-ink transition-shadow hover:shadow-lift"
+                                    className="flex min-h-16 items-center gap-3 rounded-2xl border border-gray-200 bg-surface px-3.5 text-[0.9375rem] font-medium text-ink transition-shadow hover:shadow-lift"
                                 >
                                     <ToolIcon slug={toolSlug(entry)} categoryId={entry.categoryId} size={36} />
                                     {entry.title}

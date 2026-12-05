@@ -6,6 +6,7 @@ import '@/lib/polyfills';
 import { Providers } from './providers';
 import { PwaRegister } from '@/components/pwa-register';
 import { REPO_URL } from '@/data/site';
+import { THEME_SCRIPT } from '@/lib/theme-script';
 
 // Self-hosted at build time by next/font; no runtime font CDN.
 const fontSans = Gabarito({ subsets: ['latin', 'latin-ext'], variable: '--font-gabarito', display: 'swap' });
@@ -53,7 +54,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-    themeColor: '#0284C7',
+    themeColor: [
+        { media: '(prefers-color-scheme: light)', color: '#0284C7' },
+        { media: '(prefers-color-scheme: dark)', color: '#0B141D' },
+    ],
     width: 'device-width',
     initialScale: 1,
 };
@@ -88,6 +92,7 @@ export default function RootLayout({
     return (
         <html lang="en" suppressHydrationWarning className={`${fontSans.variable} ${fontMono.variable}`}>
             <head>
+                <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
                 <link rel="preconnect" href="https://static.cloudflareinsights.com" />
             </head>
             <body suppressHydrationWarning>

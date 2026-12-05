@@ -149,11 +149,11 @@ export function SignatureCanvas({
     };
 
     const toolClass = (active: boolean) =>
-        cn('size-11', active && 'border-ink bg-ink text-white hover:bg-primary-900 hover:text-white');
+        cn('size-11', active && 'border-ink bg-solid text-white hover:bg-solid-hover hover:text-white');
 
     return (
         <div className="space-y-4">
-            <div className="relative w-full rounded-xl border border-gray-300 bg-white overflow-hidden select-none">
+            <div className="relative w-full rounded-xl border border-gray-300 bg-surface overflow-hidden select-none">
                 {/* Checkerboard background */}
                 <div
                     className="absolute inset-0 opacity-[0.03] pointer-events-none"

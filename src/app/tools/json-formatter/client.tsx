@@ -50,7 +50,7 @@ export default function JsonFormatterClient() {
                     onClick={() => setActiveTab('format')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                        activeTab === 'format' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'format' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <BracketsCurly className="w-4 h-4" weight="duotone" />
@@ -61,7 +61,7 @@ export default function JsonFormatterClient() {
                     onClick={() => setActiveTab('minify')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                        activeTab === 'minify' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'minify' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CornersIn className="w-4 h-4" />
@@ -72,7 +72,7 @@ export default function JsonFormatterClient() {
                     onClick={() => setActiveTab('graph')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                        activeTab === 'graph' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'graph' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <Graph className="w-4 h-4" weight="duotone" />
@@ -83,7 +83,7 @@ export default function JsonFormatterClient() {
                     onClick={() => setActiveTab('typescript')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                        activeTab === 'typescript' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'typescript' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />

@@ -71,7 +71,7 @@ export function FaviconGenerator() {
                 <div className="order-2 lg:order-1 lg:col-span-4 lg:row-span-2 space-y-6">
                     <Card className="p-6">
                         <div className="flex items-center gap-2 mb-6">
-                            <Sliders weight="duotone" className="w-5 h-5 text-primary" />
+                            <Sliders weight="duotone" className="w-5 h-5 text-brand" />
                             <h2 className="text-lg font-semibold text-ink">Customization</h2>
                         </div>
 
@@ -215,7 +215,7 @@ export function FaviconGenerator() {
                             )}
                         >
                             <input {...getInputProps()} aria-label="Upload logo" />
-                            <UploadSimple weight="duotone" className="mb-4 h-8 w-8 text-primary" />
+                            <UploadSimple weight="duotone" className="mb-4 h-8 w-8 text-brand" />
                             <p className="text-xl font-semibold text-ink mb-2">Upload your logo</p>
                             <p className="text-sm text-gray-600">PNG, JPG, WebP or SVG</p>
                         </div>
@@ -224,7 +224,7 @@ export function FaviconGenerator() {
                             {/* Toolbar */}
                             <div className="p-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-3">
-                                    <PhosphorImage weight="duotone" className="w-5 h-5 text-primary" />
+                                    <PhosphorImage weight="duotone" className="w-5 h-5 text-brand" />
                                     <span className="font-medium text-ink truncate max-w-50">{file.name}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -280,7 +280,7 @@ export function FaviconGenerator() {
                                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
                                             {result.files.map((f) => (
                                                 <div key={f.name} className="flex flex-col items-center gap-3">
-                                                    <div className="w-24 h-24 bg-white rounded-xl shadow-soft border border-gray-200 flex items-center justify-center p-2 group hover:border-primary/30 transition-colors">
+                                                    <div className="w-24 h-24 bg-surface rounded-xl shadow-soft border border-gray-200 flex items-center justify-center p-2 group hover:border-primary/30 transition-colors">
                                                         <div className="relative overflow-hidden w-full h-full flex items-center justify-center">
                                                             <Image
                                                                 src={f.url}
@@ -310,7 +310,7 @@ export function FaviconGenerator() {
                             {/* Footer Action */}
                             {result && (
                                 <div className="p-6 border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4">
-                                    <div className="flex items-center gap-2 text-primary font-medium">
+                                    <div className="flex items-center gap-2 text-brand font-medium">
                                         <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center">
                                             <Check weight="duotone" className="w-3 h-3" />
                                         </div>

@@ -80,7 +80,7 @@ export function RobotsTxtGenerator() {
                             onClick={() => applyPreset(preset.config)}
                             className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors cursor-pointer text-left group"
                         >
-                            <span className="text-sm font-semibold text-ink block group-hover:text-primary transition-colors">
+                            <span className="text-sm font-semibold text-ink block group-hover:text-brand transition-colors">
                                 {preset.label}
                             </span>
                             <span className="text-xs text-gray-600 mt-1 block leading-snug">{preset.description}</span>
@@ -96,13 +96,13 @@ export function RobotsTxtGenerator() {
                     <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <Robot className="h-5 w-5 text-primary" weight="duotone" />
+                                <Robot className="h-5 w-5 text-brand" weight="duotone" />
                                 User-agent rules
                             </h3>
                             <Button
                                 onClick={addRule}
                                 variant="outline"
-                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
+                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-brand hover:border-primary-200 cursor-pointer"
                             >
                                 <Plus className="h-4 w-4 mr-1" weight="duotone" />
                                 Add rule
@@ -128,7 +128,7 @@ export function RobotsTxtGenerator() {
                                                 className="flex flex-1 min-w-0 items-center justify-between gap-3 p-4 cursor-pointer text-left hover:bg-gray-100 transition-colors"
                                             >
                                                 <span className="flex min-w-0 items-center gap-3">
-                                                    <span className="text-xs font-semibold text-primary bg-primary-50 px-2 py-1 rounded-lg">
+                                                    <span className="text-xs font-semibold text-brand bg-primary-50 px-2 py-1 rounded-lg">
                                                         UA
                                                     </span>
                                                     <span className="font-semibold text-sm text-ink font-mono truncate">
@@ -195,7 +195,7 @@ export function RobotsTxtGenerator() {
                                                             type="button"
                                                             aria-label="Add Disallow path"
                                                             onClick={() => addPathToRule(rule.id, 'disallow')}
-                                                            className="text-xs font-medium text-gray-600 hover:text-primary transition-colors cursor-pointer flex items-center gap-1"
+                                                            className="text-xs font-medium text-gray-600 hover:text-brand transition-colors cursor-pointer flex items-center gap-1"
                                                         >
                                                             <Plus className="h-3 w-3" weight="duotone" />
                                                             Add
@@ -251,7 +251,7 @@ export function RobotsTxtGenerator() {
                                                             type="button"
                                                             aria-label="Add Allow path"
                                                             onClick={() => addPathToRule(rule.id, 'allow')}
-                                                            className="text-xs font-medium text-gray-600 hover:text-primary transition-colors cursor-pointer flex items-center gap-1"
+                                                            className="text-xs font-medium text-gray-600 hover:text-brand transition-colors cursor-pointer flex items-center gap-1"
                                                         >
                                                             <Plus className="h-3 w-3" weight="duotone" />
                                                             Add
@@ -335,13 +335,13 @@ export function RobotsTxtGenerator() {
                     <div className="panel p-6 md:p-8">
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <Globe className="h-5 w-5 text-primary" weight="duotone" />
+                                <Globe className="h-5 w-5 text-brand" weight="duotone" />
                                 Sitemaps
                             </h3>
                             <Button
                                 onClick={addSitemap}
                                 variant="outline"
-                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-primary hover:border-primary-200 cursor-pointer"
+                                className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-brand hover:border-primary-200 cursor-pointer"
                             >
                                 <Plus className="h-4 w-4 mr-1" weight="duotone" />
                                 Add
@@ -391,7 +391,7 @@ export function RobotsTxtGenerator() {
                         </div>
 
                         {/* Output preview */}
-                        <div className="bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]">
+                        <div className="theme-fixed bg-ink rounded-xl p-5 overflow-auto max-h-[60vh]">
                             <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap wrap-anywhere leading-relaxed select-all">
                                 {output}
                             </pre>
@@ -416,7 +416,7 @@ export function RobotsTxtGenerator() {
                             onClick={downloadFile}
                             className={cn(
                                 'w-full mt-4 h-12 rounded-xl font-semibold text-base cursor-pointer',
-                                'bg-ink hover:bg-primary-900 text-white transition-colors',
+                                'bg-solid hover:bg-solid-hover text-white transition-colors',
                             )}
                         >
                             <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />

@@ -103,7 +103,7 @@ export function ScreenRecorder() {
                                 className={cn(
                                     'flex-1 flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
                                     settings.includeAudio
-                                        ? 'bg-ink text-white'
+                                        ? 'bg-solid text-white'
                                         : 'bg-washi-deep text-ink hover:bg-primary-100',
                                 )}
                             >
@@ -122,7 +122,7 @@ export function ScreenRecorder() {
                                 className={cn(
                                     'flex-1 flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
                                     settings.includeSystemAudio
-                                        ? 'bg-ink text-white'
+                                        ? 'bg-solid text-white'
                                         : 'bg-washi-deep text-ink hover:bg-primary-100',
                                 )}
                             >
@@ -138,7 +138,7 @@ export function ScreenRecorder() {
                             disabled={status === 'starting'}
                             className="btn-primary w-full max-w-sm"
                         >
-                            <Record className="w-4 h-4 text-error-500" weight="fill" />
+                            <Record className="w-4 h-4 text-error-600" weight="fill" />
                             {status === 'starting' ? 'Waiting for permission' : 'Start recording'}
                         </button>
 
@@ -177,7 +177,7 @@ export function ScreenRecorder() {
                                                 className={cn(
                                                     'flex-1 min-h-11 rounded-full px-3 text-sm font-medium transition-colors',
                                                     settings.format === opt.value
-                                                        ? 'bg-ink text-white'
+                                                        ? 'bg-solid text-white'
                                                         : 'bg-washi-deep text-ink hover:bg-primary-100',
                                                 )}
                                             >
@@ -204,7 +204,7 @@ export function ScreenRecorder() {
                                                 className={cn(
                                                     'flex-1 min-h-11 rounded-2xl px-3 py-1.5 text-center text-sm transition-colors',
                                                     settings.quality === opt.value
-                                                        ? 'bg-ink text-white'
+                                                        ? 'bg-solid text-white'
                                                         : 'bg-washi-deep text-ink hover:bg-primary-100',
                                                 )}
                                             >
@@ -224,7 +224,7 @@ export function ScreenRecorder() {
                 {/* Error */}
                 {error && (
                     <div role="alert" className="flex items-start gap-3 p-4 rounded-xl bg-error-50">
-                        <WarningCircle className="w-5 h-5 text-error-500 mt-0.5 shrink-0" />
+                        <WarningCircle className="w-5 h-5 text-error-600 mt-0.5 shrink-0" />
                         <p className="text-sm text-error-600">{error}</p>
                     </div>
                 )}
@@ -298,7 +298,7 @@ export function ScreenRecorder() {
 
                 {/* Video preview */}
                 <div className="panel overflow-hidden">
-                    <div className="bg-ink relative">
+                    <div className="theme-fixed bg-ink relative">
                         <video src={result.url} controls className="w-full max-h-[480px] object-contain" />
                     </div>
 

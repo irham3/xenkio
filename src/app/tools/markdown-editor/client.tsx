@@ -230,7 +230,7 @@ export function MarkdownEditorClient({
     return (
         <>
             {isFullscreen && (
-                <div className="fixed inset-0 z-50 bg-white flex flex-col">
+                <div className="fixed inset-0 z-50 bg-surface flex flex-col">
                     <MarkdownHeader
                         viewMode={viewMode}
                         setViewMode={setViewMode}

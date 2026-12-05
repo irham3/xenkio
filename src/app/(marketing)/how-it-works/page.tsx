@@ -32,7 +32,7 @@ export default function HowItWorksPage() {
     const networkTools = TOOLS.filter((tool) => usesNetwork(toolSlug(tool)));
 
     return (
-        <div className="flex min-h-screen flex-col bg-white">
+        <div className="flex min-h-screen flex-col bg-surface">
             <Navbar />
             <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-12 px-4 py-16 sm:px-6">
                 <div className="flex flex-col gap-4">

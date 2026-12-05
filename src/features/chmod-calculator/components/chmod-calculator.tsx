@@ -84,8 +84,8 @@ function PermissionRow({ entity, label, sublabel, permissions, onToggle }: Permi
                             className={cn(
                                 'flex-1 min-h-11 min-w-0 rounded-full text-xs font-semibold border transition-colors select-none',
                                 active
-                                    ? 'bg-ink border-ink text-white'
-                                    : 'bg-white border-gray-300 text-gray-600 hover:bg-washi-deep',
+                                    ? 'bg-solid border-ink text-white'
+                                    : 'bg-surface border-gray-300 text-gray-600 hover:bg-washi-deep',
                             )}
                         >
                             {type.charAt(0).toUpperCase() + type.slice(1)}
@@ -117,7 +117,7 @@ function SpecialBitRow({ label, description, active, onToggle }: SpecialBitRowPr
                 'flex min-h-11 items-center gap-3 w-full px-3 py-2 rounded-xl border text-left transition-colors',
                 active
                     ? 'bg-primary-50 border-primary-300 text-primary-700'
-                    : 'bg-white border-gray-200 text-gray-500 hover:border-gray-300',
+                    : 'bg-surface border-gray-200 text-gray-500 hover:border-gray-300',
             )}
         >
             <div
@@ -301,7 +301,7 @@ export function ChmodCalculator() {
             </div>
 
             {/* Results Card */}
-            <div className="bg-ink rounded-2xl p-5 text-white">
+            <div className="theme-fixed bg-ink rounded-2xl p-5 text-white">
                 <p className="text-xs font-semibold text-gray-400 mb-4">Result</p>
                 <div className="grid sm:grid-cols-3 gap-4">
                     {/* Octal */}
@@ -341,7 +341,7 @@ export function ChmodCalculator() {
                         key={command}
                         className="mt-3 rounded-xl bg-white/10 p-3 flex items-center justify-between gap-3"
                     >
-                        <code className="min-w-0 break-all text-sm font-mono text-success-500">{command}</code>
+                        <code className="min-w-0 break-all text-sm font-mono text-success-600">{command}</code>
                         <CopyButton text={command} />
                     </div>
                 ))}

@@ -55,7 +55,7 @@ function CharBadge({ char, isSpecial }: { char: string; isSpecial: boolean }) {
             className={cn(
                 'inline-flex items-center justify-center min-w-8 h-7 px-0.5 border rounded font-mono select-none',
                 display.isPlaceholder ? 'text-xs' : 'text-sm',
-                isSpecial ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-white border-gray-200 text-ink',
+                isSpecial ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-surface border-gray-200 text-ink',
             )}
         >
             {display.text}
@@ -76,7 +76,7 @@ function StatCard({
 }) {
     const colorMap = {
         default: 'text-ink',
-        blue: 'text-primary',
+        blue: 'text-brand',
         green: 'text-success-700',
         amber: 'text-amber-700',
     };
@@ -97,7 +97,7 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                 className={cn(
                     'border-b border-gray-100 hover:bg-washi transition-colors cursor-pointer',
                     info.isSpecial && 'bg-amber-50/30 hover:bg-amber-50/60',
-                    idx % 2 === 0 && !info.isSpecial && 'bg-white',
+                    idx % 2 === 0 && !info.isSpecial && 'bg-surface',
                 )}
                 onClick={() => setExpanded((v) => !v)}
             >
@@ -127,7 +127,7 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                 </td>
                 <td className="whitespace-nowrap px-1 py-0 text-right">
                     {info.isSpecial ? (
-                        <Warning className="w-3.5 h-3.5 text-amber-500 inline" aria-label="Special character" />
+                        <Warning className="w-3.5 h-3.5 text-amber-700 inline" aria-label="Special character" />
                     ) : (
                         <span className="w-3.5 h-3.5 inline-block" />
                     )}
@@ -327,7 +327,7 @@ export function UnicodeAnalyzerTool() {
                                 type="button"
                                 aria-pressed={activeTab === tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className="min-h-11 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                                className="min-h-11 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                             >
                                 {tab.label}
                             </button>
@@ -352,7 +352,7 @@ export function UnicodeAnalyzerTool() {
                             {/* NFC status */}
                             {!analysis.isAlreadyNFC && (
                                 <div className="flex items-start gap-3 rounded-xl border border-primary-200 bg-primary-50 p-3.5">
-                                    <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                                    <Info className="w-4 h-4 text-brand mt-0.5 shrink-0" />
                                     <p className="text-sm text-primary-900">
                                         Text is <strong>not in NFC form</strong>; see the Normalization tab
                                     </p>
@@ -490,7 +490,7 @@ export function UnicodeAnalyzerTool() {
                                         <button
                                             type="button"
                                             onClick={() => setRowLimit((limit) => limit + TABLE_PAGE_SIZE)}
-                                            className="min-h-11 rounded-full px-4 text-sm font-medium text-primary hover:bg-washi-deep"
+                                            className="min-h-11 rounded-full px-4 text-sm font-medium text-brand hover:bg-washi-deep"
                                         >
                                             Show more ({rowLimit.toLocaleString()} of{' '}
                                             {filteredChars.length.toLocaleString()} shown)

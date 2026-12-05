@@ -158,7 +158,7 @@ export function BorderRadiusGeneratorTool() {
 
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* LEFT PANEL: Controls */}
-                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-6">
                             {/* Unit Selection */}
                             <div className="space-y-2">
@@ -172,7 +172,7 @@ export function BorderRadiusGeneratorTool() {
                                             className={cn(
                                                 'min-h-11 px-4 py-2 text-sm font-medium rounded-full border transition-colors duration-200',
                                                 state.unit === u
-                                                    ? 'bg-ink text-white border-ink'
+                                                    ? 'bg-solid text-white border-ink'
                                                     : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
                                             )}
                                         >
@@ -192,7 +192,7 @@ export function BorderRadiusGeneratorTool() {
                                         aria-pressed={state.elliptical}
                                         className={cn(
                                             'h-11 text-xs transition-colors',
-                                            state.elliptical && 'text-primary border-primary-300 bg-primary-50',
+                                            state.elliptical && 'text-brand border-primary-300 bg-primary-50',
                                         )}
                                     >
                                         Elliptical
@@ -203,7 +203,7 @@ export function BorderRadiusGeneratorTool() {
                                         aria-pressed={state.linked}
                                         className={cn(
                                             'h-11 text-xs gap-1.5 transition-colors',
-                                            state.linked && 'text-primary border-primary-300 bg-primary-50',
+                                            state.linked && 'text-brand border-primary-300 bg-primary-50',
                                         )}
                                     >
                                         {state.linked ? (
@@ -274,7 +274,7 @@ export function BorderRadiusGeneratorTool() {
                                     label="Preview color"
                                     value={state.previewColor}
                                     onChange={(previewColor) => setState((prev) => ({ ...prev, previewColor }))}
-                                    inputClassName="w-28 bg-white"
+                                    inputClassName="w-28 bg-surface"
                                 />
                                 <div className="flex flex-wrap gap-2">
                                     {PREVIEW_COLORS.map((color) => (
@@ -333,10 +333,10 @@ export function BorderRadiusGeneratorTool() {
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>
                                 </div>
-                                <div className="bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
+                                <div className="theme-fixed bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
                                     <span className="text-primary-400">border-radius</span>
                                     <span className="text-gray-400">: </span>
-                                    <span className="text-success-500 break-all">{borderRadiusCss}</span>
+                                    <span className="text-success-600 break-all">{borderRadiusCss}</span>
                                     <span className="text-gray-400">;</span>
                                 </div>
                             </div>
@@ -349,7 +349,7 @@ export function BorderRadiusGeneratorTool() {
                                         <button
                                             key={preset.name}
                                             onClick={() => applyPreset(preset)}
-                                            className="group relative min-w-0 flex flex-col items-center gap-1.5 p-2 rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors bg-white"
+                                            className="group relative min-w-0 flex flex-col items-center gap-1.5 p-2 rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors bg-surface"
                                             title={preset.name}
                                         >
                                             <div

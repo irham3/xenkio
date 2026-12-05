@@ -8,118 +8,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { WarningCircle, CheckCircle, XCircle, CaretDown, CaretUp, Info, ArrowCounterClockwise, Flask, ClipboardText, Table } from '@phosphor-icons/react/dist/ssr';
+import { WarningCircle, CheckCircle, XCircle, CaretDown, CaretUp, Info, ArrowCounterClockwise, Flask } from '@phosphor-icons/react/dist/ssr';
 import { useHypothesisTest, TEST_CATEGORIES } from '../hooks/use-hypothesis-test';
-import type { AlternativeHypothesis, DescriptiveStats } from '../types';
-import { splitCells } from '../lib/parse';
-import {
-    DataTableEditor,
-    formDataToText,
-    toGrid,
-    createEmptyFormData,
-} from './data-table-editor';
-
-// ── Helpers ────────────────────────────────────────────────────────────────
-
-function fmt(n: number, d = 4): string {
-    if (!Number.isFinite(n)) return Number.isNaN(n) ? '—' : n > 0 ? '∞' : '-∞';
-    // Small values such as p = 1e-12 must not read as 0.0000.
-    return n !== 0 && Math.abs(n) < 10 ** -d ? n.toExponential(d) : n.toFixed(d);
-}
-
-const ALTERNATIVES: AlternativeHypothesis[] = ['two-tailed', 'right-tailed', 'left-tailed'];
-
-/** Cells of pasted text for the form view; text that cannot be read is shown as typed. */
-function readCells(text: string): string[][] {
-    try {
-        return splitCells(text);
-    } catch {
-        return text.split('\n').map((line) => line.split('\t'));
-    }
-}
-
-/** Rows for a two-column form: from two lists, or from two columns in the first field. */
-function pairRows(first: string, second: string): string[][] {
-    if (second.trim() === '') return readCells(first);
-    const a = readCells(first).flat();
-    const b = readCells(second).flat();
-    return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i] ?? '', b[i] ?? '']);
-}
-
-type InputMode = 'paste' | 'form';
-
-// ── Descriptive Stats Table ────────────────────────────────────────────────
-
-function DescStats({ stats, labels }: { stats: DescriptiveStats[]; labels: string[] }) {
-    return (
-        <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-                <thead>
-                    <tr className="bg-gray-50">
-                        <th className="text-left px-3 py-2 font-semibold text-gray-600 border border-gray-200">Group</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">n</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">Mean</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">SD</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">SE</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">Min</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">Max</th>
-                        <th className="text-right px-3 py-2 font-semibold text-gray-600 border border-gray-200">Median</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {stats.map((s, i) => (
-                        <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
-                            <td className="px-3 py-2 font-medium text-gray-700 border border-gray-200">{labels[i]}</td>
-                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{s.n}</td>
-                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.mean)}</td>
-                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.std)}</td>
-                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.se)}</td>
-                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.min)}</td>
-                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.max)}</td>
-                            <td className="text-right px-3 py-2 text-gray-600 border border-gray-200">{fmt(s.median)}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-// ── Paste Mode Hints ──
-
-const PASTE_HINT = 'Paste directly from Excel, Google Sheets, or type manually.\nSeparate numbers with spaces, commas, tabs, or enter.';
-const PASTE_HINT_COLS = 'Paste directly from Excel (2 columns, tab-separated).\nOr type one pair per line, for example: 12, 15';
-
-// ── Input Mode Toggle ──────────────────────────────────────────────────────
-
-function InputModeToggle({ mode, onModeChange }: { mode: InputMode; onModeChange: (m: InputMode) => void }) {
-    return (
-        <div className="inline-flex items-center rounded-full bg-washi-deep p-0.5 [&_button]:min-h-11 [&_button]:rounded-full">
-            <button
-                onClick={() => onModeChange('form')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    mode === 'form'
-                        ? 'bg-ink text-white'
-                        : 'text-gray-600 hover:text-gray-700'
-                }`}
-            >
-                <Table className="w-3.5 h-3.5"  weight="duotone"/>
-                Form
-            </button>
-            <button
-                onClick={() => onModeChange('paste')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    mode === 'paste'
-                        ? 'bg-ink text-white'
-                        : 'text-gray-600 hover:text-gray-700'
-                }`}
-            >
-                <ClipboardText className="w-3.5 h-3.5"  weight="duotone"/>
-                Paste
-            </button>
-        </div>
-    );
-}
+import { DataTableEditor, formDataToText, toGrid, createEmptyFormData } from './data-table-editor';
+import { InputMode, readCells, pairRows, fmt } from '../lib/input';
+import { PASTE_HINT_COLS, PASTE_HINT, ALTERNATIVES } from '../constants';
+import { InputModeToggle } from './input-mode-toggle';
+import { DescStats } from './desc-stats';
 
 // ── Main Component ─────────────────────────────────────────────────────────
 

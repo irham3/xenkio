@@ -4,114 +4,25 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { ArrowRight, DownloadSimple, CheckCircle, Info, Gear, Plus, Trash, ArrowsLeftRight, Key, Database, Table, ArrowCounterClockwise, ClockCounterClockwise, MagnifyingGlass, Checks, X, Clipboard } from '@phosphor-icons/react/dist/ssr';
-import type { VerificationRow, ColumnMapping, MatchType, MatchStatus, DataSource, Project, SavedState, SourceInput } from '../types';
+import type { VerificationRow, ColumnMapping, DataSource, Project, SourceInput } from '../types';
 import { compareData, applyFixes, undoChange, guessKeys, guessMappings } from '../lib/data-utils';
 import { parseTable, toSpreadsheetText } from '../lib/table';
 import { usePersistentState } from '../lib/storage';
 import { isSavedState, projectFromLegacy } from '../lib/saved-state';
-import { FileImport, useFileImport } from './file-import';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { saveAs } from 'file-saver';
 import { Checkbox } from '@/components/ui/checkbox';
 import { EmptyState } from '@/components/shared';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-const STORAGE_KEY = 'xenkio_data_verifier_v2';
-const LEGACY_STORAGE_KEY = 'xenkio_data_verifier_full_state';
-const ROWS_PER_PAGE = 50;
-const EMPTY_STATE: SavedState = {
-    targetText: '',
-    sourceInputs: [{ id: 'src-1', name: 'Master Source', content: '' }],
-    project: null,
-    hasRun: false
-};
-const STATUS_LABELS: Record<MatchStatus, string> = {
-    identical: 'Verified',
-    partial: 'Partial match',
-    mismatch: 'Mismatch',
-    missing_in_source: 'Not in reference',
-    missing_in_target: 'Not in target',
-    duplicate: 'Duplicate key'
-};
-
-const canFix = (r: VerificationRow) => r.targetIndex !== null && r.mismatched.length + r.partial.length > 0;
-
-const toMatchType = (value: string): MatchType => (value === 'contains' || value === 'fuzzy' ? value : 'exact');
-
-// Filter Logic Helper
-const resultsMatchFilter = (r: VerificationRow, term: string, filterType: string) => {
-    if (filterType === 'issues_only' && r.status === 'identical') return false;
-    if (!term) return true;
-    const lowerTerm = term.toLowerCase();
-    return [r.label, ...Object.values(r.data)].some(val => val.toLowerCase().includes(lowerTerm));
-};
-
-// Paste box with file upload
-function TableInput({ value, onChange, placeholder, label, className }: {
-    value: string;
-    onChange: (value: string) => void;
-    placeholder: string;
-    label: string;
-    className: string;
-}) {
-    const fileImport = useFileImport(onChange);
-    return (
-        <div className="space-y-2">
-            <div className="flex justify-end">
-                <FileImport controller={fileImport} />
-            </div>
-            <textarea
-                aria-label={label}
-                className={cn("field p-4 font-mono text-sm", className)}
-                placeholder={placeholder}
-                value={value}
-                spellCheck={false}
-                onChange={e => onChange(e.target.value)}
-            />
-        </div>
-    );
-}
-
-// Component for highlighting character differences
-const DiffHighlight = ({ sVal, tVal }: { sVal: string, tVal: string }) => {
-    if (!sVal || !tVal || sVal === tVal) return <span>{tVal}</span>;
-
-    // Smart and simple diff using common prefix/suffix
-    let start = 0;
-    while (start < sVal.length && start < tVal.length && sVal[start] === tVal[start]) {
-        start++;
-    }
-
-    let endS = sVal.length - 1;
-    let endT = tVal.length - 1;
-    while (endS >= start && endT >= start && sVal[endS] === tVal[endT]) {
-        endS--;
-        endT--;
-    }
-
-    const prefix = tVal.substring(0, start);
-    const middle = tVal.substring(start, endT + 1);
-    const suffix = tVal.substring(endT + 1);
-
-    return (
-        <span className="inline-flex flex-wrap">
-            <span>{prefix}</span>
-            {middle && <span className="bg-error-500/30 text-red-900 border-b-2 border-error-500 rounded-sm">{middle}</span>}
-            <span>{suffix}</span>
-        </span>
-    );
-};
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { STORAGE_KEY, EMPTY_STATE, LEGACY_STORAGE_KEY, STATUS_LABELS, ROWS_PER_PAGE } from '../constants';
+import { resultsMatchFilter, canFix, toMatchType } from '../lib/results';
+import { TableInput } from './table-input';
+import { DiffHighlight } from './diff-highlight';
 
 export function DataVerifierContent() {
     const [saved, setSaved] = usePersistentState(STORAGE_KEY, EMPTY_STATE, isSavedState);

@@ -1,100 +1,16 @@
 'use client';
 
 import { motion, AnimatePresence } from 'motion/react';
-import { Calendar, CalendarDots, Clock, ArrowRight, Plus, Minus, ArrowsLeftRight, Briefcase, Sun, Hash, CaretDown } from '@phosphor-icons/react/dist/ssr';
+import { Calendar, CalendarDots, Clock, ArrowRight, Plus, Minus, Briefcase, Sun, Hash, CaretDown } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { EmptyState } from '@/components/shared';
 import { useDateCalculator } from '../hooks/use-date-calculator';
 import { formatNumber, parseDateString, addDays, toDateString, MAX_AMOUNT } from '../lib/date-utils';
 import { cn } from '@/lib/utils';
-import type { DateUnit } from '../types';
-
-const UNIT_OPTIONS: { value: DateUnit; label: string; singular: string }[] = [
-    { value: 'days', label: 'Days', singular: 'day' },
-    { value: 'weekdays', label: 'Weekdays (Mon to Fri)', singular: 'weekday' },
-    { value: 'weeks', label: 'Weeks', singular: 'week' },
-    { value: 'months', label: 'Months', singular: 'month' },
-    { value: 'years', label: 'Years', singular: 'year' },
-];
-
-/* ------------------------------------------------------------------ */
-/*  Reusable sub-components                                           */
-/* ------------------------------------------------------------------ */
-
-interface StatCardProps {
-    label: string;
-    value: string;
-    sublabel?: string;
-    icon: React.ReactNode;
-    color: string;
-    bgColor: string;
-}
-
-function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProps) {
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={cn(
-                'relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4',
-                'transition-shadow duration-200 hover:shadow-soft'
-            )}
-        >
-            <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-600">
-                        {label}
-                    </p>
-                    <p className="text-2xl font-semibold text-ink tracking-tight">
-                        {value}
-                    </p>
-                    {sublabel && (
-                        <p className="text-xs text-gray-600">{sublabel}</p>
-                    )}
-                </div>
-                <div className={cn('p-2 rounded-lg', bgColor)}>
-                    <div className={color}>{icon}</div>
-                </div>
-            </div>
-        </motion.div>
-    );
-}
-
-interface DetailRowProps {
-    icon: React.ReactNode;
-    label: string;
-    value: string;
-    color?: string;
-}
-
-function DetailRow({ icon, label, value, color = 'text-gray-600' }: DetailRowProps) {
-    return (
-        <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
-            <div className="flex items-center gap-3">
-                <div
-                    className={cn(
-                        'w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center',
-                        color
-                    )}
-                >
-                    {icon}
-                </div>
-                <span className="text-sm text-gray-600">{label}</span>
-            </div>
-            <span className="text-sm font-semibold text-ink">{value}</span>
-        </div>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Mode tabs                                                         */
-/* ------------------------------------------------------------------ */
-
-const MODE_OPTIONS = [
-    { key: 'difference' as const, label: 'Date difference', icon: ArrowsLeftRight },
-    { key: 'add-subtract' as const, label: 'Add / Subtract', icon: Plus },
-];
+import { UNIT_OPTIONS, MODE_OPTIONS } from '../constants';
+import { StatCard } from './stat-card';
+import { DetailRow } from './detail-row';
 
 /* ------------------------------------------------------------------ */
 /*  Main component                                                    */

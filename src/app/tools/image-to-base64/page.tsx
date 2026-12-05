@@ -1,6 +1,7 @@
 
 import { Metadata } from 'next';
 import ImageToBase64Client from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Image to Base64 Converter | Free Online Tool',
@@ -9,39 +10,21 @@ export const metadata: Metadata = {
 };
 
 export default function ImageToBase64Page() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Image to Base64 Converter",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Convert images to Base64 encoded strings instantly. Free online tool with support for various image formats.",
-        "featureList": [
-            "Convert PNG to Base64",
-            "Convert JPG to Base64",
-            "Convert SVG to Base64",
-            "Generate HTML img snippets",
-            "Generate CSS background-image code"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ImageToBase64Client />
-            </section>
-
+        <ToolPage
+            slug="image-to-base64"
+            name="Image to Base64 Converter"
+            category="MultimediaApplication"
+            description="Convert images to Base64 encoded strings instantly. Free online tool with support for various image formats."
+            features={[
+                "Convert PNG to Base64",
+                "Convert JPG to Base64",
+                "Convert SVG to Base64",
+                "Generate HTML img snippets",
+                "Generate CSS background-image code"
+            ]}
+            tool={<ImageToBase64Client />}
+        >
             <section className="border-t border-gray-200 py-12">
                 <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8">
                     <div className="max-w-2xl space-y-3">
@@ -54,6 +37,6 @@ export default function ImageToBase64Page() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

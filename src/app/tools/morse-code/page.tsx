@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import MorseCodeClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Morse Code Encoder & Decoder | Free Online Tool',
@@ -8,38 +9,21 @@ export const metadata: Metadata = {
 };
 
 export default function MorseCodePage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Morse Code Encoder & Decoder",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Convert text to Morse code or decode Morse code back to text instantly. Free online Morse code translator.",
-    "featureList": [
-      "Encode text to Morse code",
-      "Decode Morse code to text",
-      "Real-time conversion",
-      "Support for letters, numbers, and punctuation",
-      "Audio playback of Morse code"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <MorseCodeClient />
-      </section>
-
+    <ToolPage
+      slug="morse-code"
+      name="Morse Code Encoder & Decoder"
+      category="UtilitiesApplication"
+      description="Convert text to Morse code or decode Morse code back to text instantly. Free online Morse code translator."
+      features={[
+        "Encode text to Morse code",
+        "Decode Morse code to text",
+        "Real-time conversion",
+        "Support for letters, numbers, and punctuation",
+        "Audio playback of Morse code"
+      ]}
+      tool={<MorseCodeClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -54,6 +38,6 @@ export default function MorseCodePage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

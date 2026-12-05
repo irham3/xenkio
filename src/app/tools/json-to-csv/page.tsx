@@ -1,12 +1,10 @@
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { JsonToCsvClient } from './client';
 import { JsonToCsvContent } from '@/features/json-to-csv';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
-const SLUG = 'json-to-csv';
 
 export const metadata: Metadata = {
     title: 'JSON to CSV Converter - Free Online Tool',
@@ -15,41 +13,22 @@ export const metadata: Metadata = {
 };
 
 export default function JsonToCsvPage() {
-    const tool = TOOLS.find(t => t.slug === SLUG);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "JSON to CSV Converter",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Flatten nested JSON objects",
-            "Table Preview Mode",
-            "Comma, semicolon, tab or pipe delimiter",
-            "Drag & Drop File Upload",
-            "Client-side processing (secure)",
-            "Download CSV",
-            "Copy to Clipboard"
-        ]
-    };
-
     return (
         <>
             <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                <ToolJsonLd
+                    slug="json-to-csv"
+                    name={"JSON to CSV Converter"}
+                    category="DeveloperApplication"
+                    features={[
+                        "Flatten nested JSON objects",
+                        "Table Preview Mode",
+                        "Comma, semicolon, tab or pipe delimiter",
+                        "Drag & Drop File Upload",
+                        "Client-side processing (secure)",
+                        "Download CSV",
+                        "Copy to Clipboard"
+                    ]}
                 />
 
 

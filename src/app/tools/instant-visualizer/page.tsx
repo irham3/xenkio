@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import InstantVisualizerClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Instant Visualizer',
@@ -18,40 +19,22 @@ export const metadata: Metadata = {
 };
 
 export default function InstantVisualizerPage(): React.ReactElement {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Instant Visualizer",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Paste tabular data and instantly get interactive charts, KPI cards, and data insights.",
-        "featureList": [
-            "Auto-detect columns (date, numeric, categorical)",
-            "Smart chart recommendation (line, bar, area, pie, scatter)",
-            "CSV, TSV and Excel file upload",
-            "Interactive KPI cards with summary statistics",
-            "Sortable data table preview",
-            "100% Client-side processing (Privacy focused)"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-                <InstantVisualizerClient />
-            </section>
+        <ToolPage
+            slug="instant-visualizer"
+            name="Instant Visualizer"
+            category="UtilitiesApplication"
+            description="Paste tabular data and instantly get interactive charts, KPI cards, and data insights."
+            features={[
+                "Auto-detect columns (date, numeric, categorical)",
+                "Smart chart recommendation (line, bar, area, pie, scatter)",
+                "CSV, TSV and Excel file upload",
+                "Interactive KPI cards with summary statistics",
+                "Sortable data table preview",
+                "100% Client-side processing (Privacy focused)"
+            ]}
+            tool={<InstantVisualizerClient />}
+        >
             <ToolGuide
                 title="What does Instant Visualizer do?"
                 summary="Instant Visualizer reads a pasted table or a CSV, TSV or spreadsheet file with a header row, detects column types, and builds summary cards, charts and a sortable preview in your browser."
@@ -66,6 +49,6 @@ export default function InstantVisualizerPage(): React.ReactElement {
                     },
                 ]}
             />
-        </div>
+        </ToolPage>
     );
 }

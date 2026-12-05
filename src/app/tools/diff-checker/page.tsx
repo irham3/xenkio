@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import DiffCheckerClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Diff Checker | Online Text Comparison Tool',
@@ -8,39 +9,20 @@ export const metadata: Metadata = {
 };
 
 export default function DiffCheckerPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Diff Checker",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Compare two texts and highlight differences instantly. Supports character, word, and line-by-line comparison.",
-    "featureList": [
-      "Compare text/code",
-      "Split/Unified view",
-      "Ignore case/whitespace",
-      "Highlight differences"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-        <DiffCheckerClient />
-      </section>
-
+    <ToolPage
+      slug="diff-checker"
+      name="Diff Checker"
+      category="UtilitiesApplication"
+      description="Compare two texts and highlight differences instantly. Supports character, word, and line-by-line comparison."
+      features={[
+        "Compare text/code",
+        "Split/Unified view",
+        "Ignore case/whitespace",
+        "Highlight differences"
+      ]}
+      tool={<DiffCheckerClient />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -57,6 +39,6 @@ export default function DiffCheckerPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

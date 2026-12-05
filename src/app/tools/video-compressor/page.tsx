@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { VideoCompressorClient } from './client'
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Video Compressor',
@@ -8,33 +9,21 @@ export const metadata: Metadata = {
     keywords: 'video compressor, compress video, reduce video size, mp4 compressor, online video compressor, free video compressor',
 }
 
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Video Compressor",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "description": metadata.description,
-    "featureList": [
-        "MP4, WebM, MOV, MKV and AVI input up to 500MB",
-        "H.264 MP4 output",
-        "Quality presets and resolution options",
-        "Copy, re-encode or remove audio",
-        "Processing in the browser",
-    ]
-};
-
 export default function VideoCompressorPage() {
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            <ToolJsonLd
+              slug="video-compressor"
+              name={"Video Compressor"}
+              category="MultimediaApplication"
+              description={metadata.description ?? undefined}
+              features={[
+                  "MP4, WebM, MOV, MKV and AVI input up to 500MB",
+                  "H.264 MP4 output",
+                  "Quality presets and resolution options",
+                  "Copy, re-encode or remove audio",
+                  "Processing in the browser",
+              ]}
             />
             <VideoCompressorClient />
             <ToolGuide

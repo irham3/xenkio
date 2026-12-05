@@ -1,9 +1,8 @@
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import PasswordStrengthClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Password Strength Checker',
@@ -11,42 +10,19 @@ export const metadata: Metadata = {
 };
 
 export default function PasswordStrengthPage() {
-    const tool = TOOLS.find(t => t.slug === 'password-strength');
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Password Strength Checker",
-        "applicationCategory": "SecurityApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Entropy calculation",
-            "Crack time estimation",
-            "Security tips",
-            "Instant analysis"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                <PasswordStrengthClient />
-            </div>
+        <ToolPage
+            slug="password-strength"
+            name="Password Strength Checker"
+            category="SecurityApplication"
+            features={[
+                "Entropy calculation",
+                "Crack time estimation",
+                "Security tips",
+                "Instant analysis"
+            ]}
+            tool={<PasswordStrengthClient />}
+        >
             <ToolGuide
                 title={'How does the Password Strength Checker work?'}
                 summary={'Password Strength Checker rates a typed password from 0 to 4, scoring anything under 8 characters at most 1. It runs in your browser, so the password is not sent anywhere.'}
@@ -61,6 +37,6 @@ export default function PasswordStrengthPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

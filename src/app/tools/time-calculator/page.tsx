@@ -1,10 +1,8 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { TimeCalculatorClient } from './client';
-import { notFound } from 'next/navigation';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
-const slug = 'time-calculator';
 
 export const metadata: Metadata = {
     title: 'Time Calculator: Add and Subtract Time',
@@ -23,40 +21,21 @@ export const metadata: Metadata = {
 };
 
 export default function TimeCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Time Calculator',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Time difference in hours, minutes, and seconds',
-            'Add or subtract hours, minutes, seconds',
-            'Total seconds, minutes, hours between times',
-            'Next-day and previous-day tracking',
-            'Overnight difference when the end is before the start',
-            'Instant results, no server needed',
-        ],
-    };
-
     return (
         <>
             <div>
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                <ToolJsonLd
+                    slug="time-calculator"
+                    name="Time Calculator"
+                    category="UtilitiesApplication"
+                    features={[
+                        'Time difference in hours, minutes, and seconds',
+                        'Add or subtract hours, minutes, seconds',
+                        'Total seconds, minutes, hours between times',
+                        'Next-day and previous-day tracking',
+                        'Overnight difference when the end is before the start',
+                        'Instant results, no server needed',
+                    ]}
                 />
 
                 {/* Tool Section */}

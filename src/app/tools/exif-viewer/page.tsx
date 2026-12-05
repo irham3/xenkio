@@ -1,6 +1,7 @@
 import { ExifViewerClient } from "./client"
 import { Metadata } from "next"
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: "EXIF Viewer",
@@ -8,38 +9,22 @@ export const metadata: Metadata = {
 }
 
 export default function ExifViewerPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "EXIF Viewer",
-    applicationCategory: "UtilitiesApplication",
-    operatingSystem: "Any",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-    description:
-      "View EXIF metadata from photos: camera model, settings, GPS location, date and more. Photos are read in your browser and never uploaded.",
-    featureList: [
-      "View EXIF metadata",
-      "Camera & lens info",
-      "GPS location",
-      "Capture settings (ISO, aperture, shutter speed)",
-      "Export as JSON",
-      "Client-side only",
-    ],
-  }
-
   return (
-    <>
-      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <ExifViewerClient />
-      </div>
+    <ToolPage
+      slug="exif-viewer"
+      name="EXIF Viewer"
+      category="UtilitiesApplication"
+      description="View EXIF metadata from photos: camera model, settings, GPS location, date and more. Photos are read in your browser and never uploaded."
+      features={[
+        "View EXIF metadata",
+        "Camera & lens info",
+        "GPS location",
+        "Capture settings (ISO, aperture, shutter speed)",
+        "Export as JSON",
+        "Client-side only",
+      ]}
+      tool={<ExifViewerClient />}
+    >
       <ToolGuide
           title="What does the EXIF Viewer show?"
           summary="EXIF Viewer reads metadata from a JPEG, TIFF, HEIC, AVIF or PNG photo in your browser, groups camera, capture, date and GPS tags, and exports them as JSON."
@@ -54,6 +39,6 @@ export default function ExifViewerPage() {
               },
           ]}
       />
-    </>
-  )
+    </ToolPage>
+  );
 }

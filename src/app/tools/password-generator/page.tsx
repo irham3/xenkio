@@ -1,12 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import PasswordGeneratorClient from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'password-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Strong Password Generator',
@@ -15,44 +12,20 @@ export const metadata: Metadata = {
 };
 
 export default function PasswordGeneratorPage() {
-  const tool = TOOLS.find(t => t.slug === slug);
-
-  if (!tool) {
-    notFound();
-  }
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Password Generator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": tool.description,
-    "featureList": [
-      "Adjustable length",
-      "Include/exclude characters",
-      "Cryptographically secure random generation",
-      "Memorable word passphrases",
-      "One-click copy"
-    ]
-  };
-
   return (
-    <>
-      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-
-        {/* Feature UI (Client Component) */}
-        <PasswordGeneratorClient />
-      </div>
+    <ToolPage
+      slug="password-generator"
+      name="Password Generator"
+      category="UtilitiesApplication"
+      features={[
+        "Adjustable length",
+        "Include/exclude characters",
+        "Cryptographically secure random generation",
+        "Memorable word passphrases",
+        "One-click copy"
+      ]}
+      tool={<PasswordGeneratorClient />}
+    >
       <ToolGuide
           title={'What does the Strong Password Generator create?'}
           summary={'Strong Password Generator creates random passwords of 6 to 128 characters, or passphrases of 3 to 10 English words, using the browser Web Crypto API on your device.'}
@@ -67,6 +40,6 @@ export default function PasswordGeneratorPage() {
               },
           ]}
       />
-    </>
+    </ToolPage>
   );
 }

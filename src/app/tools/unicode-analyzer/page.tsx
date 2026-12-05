@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import UnicodeAnalyzerClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Unicode Analyzer: Code Points and UTF-8',
@@ -8,42 +9,23 @@ export const metadata: Metadata = {
 };
 
 export default function UnicodeAnalyzerPage() {
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Unicode Analyzer',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description:
-            'Analyze any text character by character. View Unicode code points, UTF-8 bytes, character categories, blocks, and normalization forms.',
-        featureList: [
-            'Unicode code point inspection',
-            'UTF-8 and UTF-16 byte breakdown',
-            'Character category detection',
-            'Unicode block identification',
-            'Text normalization (NFC/NFD/NFKC/NFKD)',
-            'Invisible and special character detection',
-            'Code point list export',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <UnicodeAnalyzerClient />
-            </section>
-
+        <ToolPage
+            slug="unicode-analyzer"
+            name="Unicode Analyzer"
+            category="UtilitiesApplication"
+            description="Analyze any text character by character. View Unicode code points, UTF-8 bytes, character categories, blocks, and normalization forms."
+            features={[
+                'Unicode code point inspection',
+                'UTF-8 and UTF-16 byte breakdown',
+                'Character category detection',
+                'Unicode block identification',
+                'Text normalization (NFC/NFD/NFKC/NFKD)',
+                'Invisible and special character detection',
+                'Code point list export',
+            ]}
+            tool={<UnicodeAnalyzerClient />}
+        >
             {/* SEO Content */}
             <section>
               <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -67,6 +49,6 @@ export default function UnicodeAnalyzerPage() {
                 </div>
               </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

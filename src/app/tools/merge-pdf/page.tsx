@@ -1,12 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { MergePdfClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'merge-pdf';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Merge PDF Online Free',
@@ -15,41 +12,19 @@ export const metadata: Metadata = {
 };
 
 export default function MergePdfPage() {
-  const tool = TOOLS.find(t => t.slug === slug);
-
-  if (!tool) {
-    notFound();
-  }
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Merge PDF",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": tool.description,
-    "featureList": [
-      "Combine multiple PDFs",
-      "Drag and drop reordering",
-      "Secure client-side processing",
-      "Fast and free"
-    ]
-  };
-
   return (
-    <>
-      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <MergePdfClient />
-      </div>
+    <ToolPage
+      slug="merge-pdf"
+      name="Merge PDF"
+      category="UtilitiesApplication"
+      features={[
+        "Combine multiple PDFs",
+        "Drag and drop reordering",
+        "Secure client-side processing",
+        "Fast and free"
+      ]}
+      tool={<MergePdfClient />}
+    >
       <ToolGuide
           title={'What does the Merge PDF tool do?'}
           summary={'Merge PDF joins two or more PDF files into one in the order you arrange, with per-file rotation and optional A4, Letter or Legal page size, in your browser.'}
@@ -64,6 +39,6 @@ export default function MergePdfPage() {
               },
           ]}
       />
-    </>
+    </ToolPage>
   );
 }

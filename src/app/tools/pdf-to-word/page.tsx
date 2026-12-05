@@ -1,12 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import { PdfToWordClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'pdf-to-word';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'PDF to Word Converter Online Free',
@@ -15,41 +12,19 @@ export const metadata: Metadata = {
 };
 
 export default function PdfToWordPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "PDF to Word",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Convert PDF to DOCX",
-            "Keep bold, italic, font sizes and tables",
-            "OCR for scanned pages",
-            "Client-side conversion"
-        ]
-    };
-
   return (
-    <>
-      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <PdfToWordClient />
-      </div>
+      <ToolPage
+          slug="pdf-to-word"
+          name="PDF to Word"
+          category="UtilitiesApplication"
+          features={[
+              "Convert PDF to DOCX",
+              "Keep bold, italic, font sizes and tables",
+              "OCR for scanned pages",
+              "Client-side conversion"
+          ]}
+          tool={<PdfToWordClient />}
+      >
       <ToolGuide
           title={'What does the PDF to Word converter keep?'}
           summary={'PDF to Word turns one PDF into an editable DOCX, keeping text, bold, italic, fonts, tables, page size and most images. It runs in your browser without uploading the file.'}
@@ -64,6 +39,6 @@ export default function PdfToWordPage() {
               },
           ]}
       />
-    </>
+      </ToolPage>
   );
 }

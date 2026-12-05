@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { TOOLS } from '@/data/tools';
 import { PercentageCalculatorClient } from './client';
-
-const slug = 'percentage-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Percentage Calculator: Percent Of and Change',
@@ -22,45 +19,21 @@ export const metadata: Metadata = {
 };
 
 export default function PercentageCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Percentage Calculator',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Find what a percentage of a number equals',
-            'Find what percent one number is of another',
-            'Calculate percentage increase or decrease',
-            'Add or subtract a percentage from a value',
-            'Find the whole value from a part and its percentage',
-            'Copy results instantly',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <PercentageCalculatorClient />
-            </section>
-
+        <ToolPage
+            slug="percentage-calculator"
+            name="Percentage Calculator"
+            category="UtilitiesApplication"
+            features={[
+                'Find what a percentage of a number equals',
+                'Find what percent one number is of another',
+                'Calculate percentage increase or decrease',
+                'Add or subtract a percentage from a value',
+                'Find the whole value from a part and its percentage',
+                'Copy results instantly',
+            ]}
+            tool={<PercentageCalculatorClient />}
+        >
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
                     <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
@@ -71,6 +44,6 @@ export default function PercentageCalculatorPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

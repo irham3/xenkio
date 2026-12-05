@@ -1,10 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { SplitPdfClient } from './client';
-import { notFound } from 'next/navigation';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Split PDF Online Free - Extract Pages from PDF',
@@ -13,41 +12,19 @@ export const metadata: Metadata = {
 };
 
 export default function SplitPdfPage() {
-    const tool = TOOLS.find(t => t.href === '/tools/split-pdf');
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Split PDF",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Split PDF by page ranges",
-            "Extract specific pages",
-            "Instant download",
-            "Secure processing"
-        ]
-    };
-
   return (
-      <>
-          <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            <SplitPdfClient />
-          </div>
+      <ToolPage
+          slug="split-pdf"
+          name="Split PDF"
+          category="UtilitiesApplication"
+          features={[
+              "Split PDF by page ranges",
+              "Extract specific pages",
+              "Instant download",
+              "Secure processing"
+          ]}
+          tool={<SplitPdfClient />}
+      >
           <ToolGuide
               title="What does the Split PDF tool do?"
               summary="Split PDF saves pages from one PDF as new documents, chosen by thumbnails, ranges such as 1-5, 8, 11-, or a size limit. Several results download as a ZIP."
@@ -62,6 +39,6 @@ export default function SplitPdfPage() {
                   },
               ]}
           />
-      </>
+      </ToolPage>
   );
 }

@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { notFound } from 'next/navigation';
 import TreeVisualizerClient from './client';
-
-const slug = 'tree-visualizer';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Binary Tree and BST Visualizer',
@@ -24,45 +21,21 @@ export const metadata: Metadata = {
 };
 
 export default function TreeVisualizerPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Tree Visualizer',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Array to Binary Tree generation',
-            'Inorder Traversal Animation',
-            'Preorder Traversal Animation',
-            'Postorder Traversal Animation',
-            'Breadth-First Search (BFS) Animation',
-            'Export Tree as SVG or PNG'
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-
-                <TreeVisualizerClient />
-            </div>
+        <ToolPage
+            slug="tree-visualizer"
+            name="Tree Visualizer"
+            category="DeveloperApplication"
+            features={[
+                'Array to Binary Tree generation',
+                'Inorder Traversal Animation',
+                'Preorder Traversal Animation',
+                'Postorder Traversal Animation',
+                'Breadth-First Search (BFS) Animation',
+                'Export Tree as SVG or PNG'
+            ]}
+            tool={<TreeVisualizerClient />}
+        >
             <ToolGuide
                 title="What does the Tree Visualizer show?"
                 summary="Tree Visualizer draws binary trees from a level-order array or binary search tree insertions, animates pre-order, in-order, post-order and level-order traversals, and exports SVG or PNG."
@@ -77,6 +50,6 @@ export default function TreeVisualizerPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

@@ -1,9 +1,8 @@
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { SteganographyClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Image Steganography - Hide Text in Images Secretly',
@@ -12,42 +11,19 @@ export const metadata: Metadata = {
 };
 
 export default function SteganographyPage() {
-    const tool = TOOLS.find(t => t.slug === 'image-steganography');
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Image Steganography",
-        "applicationCategory": "SecurityApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Hide text in PNG, JPG or WebP images up to 5 MB",
-            "lsb algorithm (Least Significant Bit)",
-            "Client-side processing",
-            "Lossless PNG output"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                <SteganographyClient />
-            </div>
+        <ToolPage
+            slug="image-steganography"
+            name="Image Steganography"
+            category="SecurityApplication"
+            features={[
+                "Hide text in PNG, JPG or WebP images up to 5 MB",
+                "lsb algorithm (Least Significant Bit)",
+                "Client-side processing",
+                "Lossless PNG output"
+            ]}
+            tool={<SteganographyClient />}
+        >
             <ToolGuide
                 title="How does Image Steganography hide a message?"
                 summary="Image Steganography hides text in the lowest color bits of a PNG, JPG or WebP image up to 5 MB, saves a nearly identical PNG, and reads messages back in your browser."
@@ -62,6 +38,6 @@ export default function SteganographyPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

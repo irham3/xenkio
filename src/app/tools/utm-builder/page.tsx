@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { notFound } from 'next/navigation';
 import UTMBuilderClient from './client';
-
-const slug = 'utm-builder';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'UTM Builder: Campaign Tracking URLs',
@@ -20,44 +17,20 @@ export const metadata: Metadata = {
 };
 
 export default function UTMBuilderPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        'name': 'UTM Builder',
-        'applicationCategory': 'DeveloperApplication',
-        'operatingSystem': 'Any',
-        'offers': {
-            '@type': 'Offer',
-            'price': '0',
-            'priceCurrency': 'USD',
-        },
-        'description': tool.description,
-        'featureList': [
-            'Generate complete UTM tracking URLs',
-            'Add utm_source, utm_medium, utm_campaign, utm_term, utm_content, and utm_id',
-            'Quick presets for common campaign channels',
-            'Instant URL and query preview',
-            'Copy and download result',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-
-                <UTMBuilderClient />
-            </div>
+        <ToolPage
+            slug="utm-builder"
+            name="UTM Builder"
+            category="DeveloperApplication"
+            features={[
+                'Generate complete UTM tracking URLs',
+                'Add utm_source, utm_medium, utm_campaign, utm_term, utm_content, and utm_id',
+                'Quick presets for common campaign channels',
+                'Instant URL and query preview',
+                'Copy and download result',
+            ]}
+            tool={<UTMBuilderClient />}
+        >
             <ToolGuide
                 title="What does the UTM Builder do?"
                 summary="UTM Builder takes a base URL, source, medium, campaign and optional term, content and ID, and assembles an encoded tracking link to copy or download as text."
@@ -72,6 +45,6 @@ export default function UTMBuilderPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

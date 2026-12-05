@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
 import { FaceAnonymizerClient } from './client';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
-
-const slug = 'face-anonymizer';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Face Anonymizer',
@@ -23,44 +20,22 @@ export const metadata: Metadata = {
 };
 
 export default function FaceAnonymizerPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-    if (!tool) notFound();
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Face Anonymizer',
-        applicationCategory: 'MultimediaApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description:
-            'Automatically detect and anonymize faces in photos. Apply blur or pixelate effect to all faces or only selected ones. 100% free and private.',
-        featureList: [
-            'Automatic face detection',
-            'Blur effect with adjustable intensity',
-            'Pixelate effect with adjustable block size',
-            'Apply to all or selected faces',
-            '100% client-side — no server upload',
-            'Full-resolution PNG download',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <FaceAnonymizerClient />
-            </section>
-
+        <ToolPage
+            slug="face-anonymizer"
+            name="Face Anonymizer"
+            category="MultimediaApplication"
+            description="Automatically detect and anonymize faces in photos. Apply blur or pixelate effect to all faces or only selected ones. 100% free and private."
+            features={[
+                'Automatic face detection',
+                'Blur effect with adjustable intensity',
+                'Pixelate effect with adjustable block size',
+                'Apply to all or selected faces',
+                '100% client-side — no server upload',
+                'Full-resolution PNG download',
+            ]}
+            tool={<FaceAnonymizerClient />}
+        >
             <section className="border-t border-gray-200 py-12">
                 <div className="mx-auto grid w-full max-w-[74rem] gap-8 px-4 text-sm leading-relaxed text-gray-600 sm:px-8 md:grid-cols-2">
                     <div className="space-y-3">
@@ -79,6 +54,6 @@ export default function FaceAnonymizerPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

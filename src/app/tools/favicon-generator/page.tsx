@@ -1,12 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import { FaviconGeneratorClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'favicon-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Favicon Generator',
@@ -14,44 +11,21 @@ export const metadata: Metadata = {
 };
 
 export default function FaviconGeneratorPage() {
-    const tool = TOOLS.find(t => t.href.includes(slug));
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Favicon Generator",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Convert PNG, JPG, WebP or SVG to ICO",
-            "Generate Apple Touch Icons",
-            "Generate Android Chrome Icons",
-            "Custom border radius and padding",
-            "Download full set as ZIP",
-            "Secure client-side generation"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                {/* Feature UI (Client Component) */}
-                <FaviconGeneratorClient />
-            </div>
+        <ToolPage
+            slug="favicon-generator"
+            name="Favicon Generator"
+            category="UtilitiesApplication"
+            features={[
+                "Convert PNG, JPG, WebP or SVG to ICO",
+                "Generate Apple Touch Icons",
+                "Generate Android Chrome Icons",
+                "Custom border radius and padding",
+                "Download full set as ZIP",
+                "Secure client-side generation"
+            ]}
+            tool={<FaviconGeneratorClient />}
+        >
             <ToolGuide
                 title="What files does the Favicon Generator create?"
                 summary="Favicon Generator takes a PNG, JPG, WebP or SVG logo and draws, in your browser, a ZIP of PNG and ICO icons, a site.webmanifest and an HTML snippet."
@@ -66,6 +40,6 @@ export default function FaviconGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

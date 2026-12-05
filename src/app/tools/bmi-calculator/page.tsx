@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { BmiCalculatorClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'bmi-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'BMI Calculator: Body Mass Index',
@@ -22,46 +19,21 @@ export const metadata: Metadata = {
 };
 
 export default function BmiCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'BMI Calculator',
-        applicationCategory: 'HealthApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Metric and imperial unit support',
-            'Live BMI calculation',
-            'BMI category and health risk assessment',
-            'Visual BMI gauge',
-            'Healthy weight range for your height',
-            'Weight to gain/lose to reach healthy BMI',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <BmiCalculatorClient />
-            </section>
+        <ToolPage
+            slug="bmi-calculator"
+            name="BMI Calculator"
+            category="HealthApplication"
+            features={[
+                'Metric and imperial unit support',
+                'Live BMI calculation',
+                'BMI category and health risk assessment',
+                'Visual BMI gauge',
+                'Healthy weight range for your height',
+                'Weight to gain/lose to reach healthy BMI',
+            ]}
+            tool={<BmiCalculatorClient />}
+        >
             <ToolGuide
                 title="What does the BMI Calculator tell you?"
                 summary="BMI Calculator takes an adult height and weight in metric or imperial units and returns body mass index to one decimal place, its category and a healthy weight range."
@@ -76,6 +48,6 @@ export default function BmiCalculatorPage() {
                     },
                 ]}
             />
-        </div>
+        </ToolPage>
     );
 }

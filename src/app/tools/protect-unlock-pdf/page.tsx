@@ -1,12 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import { ProtectUnlockClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'protect-unlock-pdf';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Protect & Unlock PDF',
@@ -15,40 +12,18 @@ export const metadata: Metadata = {
 };
 
 export default function ProtectUnlockPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Protect & Unlock PDF",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Encrypt PDF",
-            "Remove PDF Password",
-            "Secure client-side processing"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                <ProtectUnlockClient />
-            </div>
+        <ToolPage
+            slug="protect-unlock-pdf"
+            name="Protect & Unlock PDF"
+            category="UtilitiesApplication"
+            features={[
+                "Encrypt PDF",
+                "Remove PDF Password",
+                "Secure client-side processing"
+            ]}
+            tool={<ProtectUnlockClient />}
+        >
             <ToolGuide
                 title={'What does Protect & Unlock PDF do?'}
                 summary={'Protect & Unlock PDF encrypts one PDF with AES-128 and your chosen password, or saves an unprotected copy of an encrypted PDF whose password you know, in your browser.'}
@@ -63,6 +38,6 @@ export default function ProtectUnlockPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

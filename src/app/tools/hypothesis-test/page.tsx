@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import HypothesisTestClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'hypothesis-test';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Statistical Hypothesis Test',
@@ -27,48 +24,25 @@ export const metadata: Metadata = {
 };
 
 export default function HypothesisTestPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Hypothesis Test Calculator',
-        applicationCategory: 'EducationApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'One-Sample & Two-Sample t-Test',
-            'Paired t-Test',
-            'One-Sample & Two-Sample Z-Test',
-            'Chi-Square Goodness-of-Fit',
-            'Chi-Square Test of Independence',
-            'One-Way ANOVA',
-            'Pearson Correlation',
-            'Paste data directly from Excel',
-            'Automatic descriptive statistics',
-            'Effect sizes and confidence intervals',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                <HypothesisTestClient />
-            </div>
+        <ToolPage
+            slug="hypothesis-test"
+            name="Hypothesis Test Calculator"
+            category="EducationApplication"
+            features={[
+                'One-Sample & Two-Sample t-Test',
+                'Paired t-Test',
+                'One-Sample & Two-Sample Z-Test',
+                'Chi-Square Goodness-of-Fit',
+                'Chi-Square Test of Independence',
+                'One-Way ANOVA',
+                'Pearson Correlation',
+                'Paste data directly from Excel',
+                'Automatic descriptive statistics',
+                'Effect sizes and confidence intervals',
+            ]}
+            tool={<HypothesisTestClient />}
+        >
             <ToolGuide
                 title="Which tests does the Hypothesis Test calculator run?"
                 summary="Hypothesis Test calculator runs t-tests, z-tests, chi-square tests, one-way ANOVA or Pearson correlation on typed or pasted numbers, returning statistic, p-value, critical value and decision in your browser."
@@ -83,6 +57,6 @@ export default function HypothesisTestPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

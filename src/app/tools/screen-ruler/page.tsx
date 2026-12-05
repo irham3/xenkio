@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import { ScreenRulerClient } from './client';
-
-const slug = 'screen-ruler';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Screen Ruler: Measure Objects in Screenshots',
@@ -22,48 +19,22 @@ export const metadata: Metadata = {
 };
 
 export default function ScreenRulerPage() {
-    const tool = TOOLS.find((item) => item.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Screen Ruler',
-        applicationCategory: 'DesignApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Capture a screen, window, or browser tab',
-            'Upload or paste screenshots and images',
-            'Measure straight-line distance in pixels',
-            'Measure object width, height, and area with boxes',
-            'Calibrate measurements to millimeters, centimeters, or inches',
-            'Export the image with measurement overlays',
-            'No server upload, all processing happens in the browser',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ScreenRulerClient />
-            </section>
-
+        <ToolPage
+            slug="screen-ruler"
+            name="Screen Ruler"
+            category="DesignApplication"
+            features={[
+                'Capture a screen, window, or browser tab',
+                'Upload or paste screenshots and images',
+                'Measure straight-line distance in pixels',
+                'Measure object width, height, and area with boxes',
+                'Calibrate measurements to millimeters, centimeters, or inches',
+                'Export the image with measurement overlays',
+                'No server upload, all processing happens in the browser',
+            ]}
+            tool={<ScreenRulerClient />}
+        >
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
@@ -75,6 +46,6 @@ export default function ScreenRulerPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

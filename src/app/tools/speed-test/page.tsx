@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import SpeedTestClient from './client';
-
-const slug = 'speed-test';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Internet Speed Test — Check Download, Upload & Ping',
@@ -26,47 +23,21 @@ export const metadata: Metadata = {
 };
 
 export default function SpeedTestPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Internet Speed Test',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Real-time download speed measurement',
-            'Real-time upload speed measurement',
-            'Ping (latency) measurement',
-            'Jitter measurement',
-            'Speed quality ratings',
-            'No installation or sign-up required',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <SpeedTestClient />
-            </section>
-
+        <ToolPage
+            slug="speed-test"
+            name="Internet Speed Test"
+            category="UtilitiesApplication"
+            features={[
+                'Real-time download speed measurement',
+                'Real-time upload speed measurement',
+                'Ping (latency) measurement',
+                'Jitter measurement',
+                'Speed quality ratings',
+                'No installation or sign-up required',
+            ]}
+            tool={<SpeedTestClient />}
+        >
             {/* SEO Content */}
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
@@ -96,6 +67,6 @@ export default function SpeedTestPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

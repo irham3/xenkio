@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { WifiQrCodeClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'wifi-qr-code';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'WiFi QR Code Generator',
@@ -13,42 +10,20 @@ export const metadata: Metadata = {
 };
 
 export default function WifiQrCodePage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "WiFi QR Code Generator",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Share WiFi via QR code",
-            "Supports WPA/WPA2/WPA3, WEP, and open networks",
-            "High resolution download",
-            "Multiple formats (PNG, SVG)",
-            "Free to use"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-                <WifiQrCodeClient />
-            </div>
+        <ToolPage
+            slug="wifi-qr-code"
+            name="WiFi QR Code Generator"
+            category="UtilitiesApplication"
+            features={[
+                "Share WiFi via QR code",
+                "Supports WPA/WPA2/WPA3, WEP, and open networks",
+                "High resolution download",
+                "Multiple formats (PNG, SVG)",
+                "Free to use"
+            ]}
+            tool={<WifiQrCodeClient />}
+        >
             <ToolGuide
                 title="What does the WiFi QR Code Generator do?"
                 summary="WiFi QR Code Generator turns a network name, security type (WPA/WPA2/WPA3, WEP or open) and password into a scannable join code, downloadable as PNG or SVG."
@@ -63,6 +38,6 @@ export default function WifiQrCodePage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import BoxShadowClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Box Shadow Generator',
@@ -8,40 +9,22 @@ export const metadata: Metadata = {
 };
 
 export default function BoxShadowPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Box Shadow Generator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Create beautiful CSS box shadows with a visual editor. Multiple layers, inset shadows, color and opacity controls, and presets.",
-    "featureList": [
-      "Multiple shadow layers",
-      "Inset shadow support",
-      "Color and opacity controls",
-      "Shadow presets",
-      "Live preview",
-      "CSS code export"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <BoxShadowClient />
-      </section>
-
+    <ToolPage
+      slug="box-shadow"
+      name="Box Shadow Generator"
+      category="UtilitiesApplication"
+      description="Create beautiful CSS box shadows with a visual editor. Multiple layers, inset shadows, color and opacity controls, and presets."
+      features={[
+        "Multiple shadow layers",
+        "Inset shadow support",
+        "Color and opacity controls",
+        "Shadow presets",
+        "Live preview",
+        "CSS code export"
+      ]}
+      tool={<BoxShadowClient />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -59,6 +42,6 @@ export default function BoxShadowPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

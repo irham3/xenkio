@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { DiscountCalculatorClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'discount-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Discount Calculator | How Much After Discount?',
@@ -23,48 +20,22 @@ export const metadata: Metadata = {
 };
 
 export default function DiscountCalculatorPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Discount Calculator',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Calculate price after discount',
-            'Percentage or fixed amount off',
-            'Stacked / additional discount',
-            'Tax calculation on discounted price',
-            'Full price breakdown',
-            'Copy results to clipboard',
-            'Quick discount presets',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <DiscountCalculatorClient />
-            </section>
-
+        <ToolPage
+            slug="discount-calculator"
+            name="Discount Calculator"
+            category="UtilitiesApplication"
+            features={[
+                'Calculate price after discount',
+                'Percentage or fixed amount off',
+                'Stacked / additional discount',
+                'Tax calculation on discounted price',
+                'Full price breakdown',
+                'Copy results to clipboard',
+                'Quick discount presets',
+            ]}
+            tool={<DiscountCalculatorClient />}
+        >
             {/* SEO Content */}
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
@@ -87,6 +58,6 @@ export default function DiscountCalculatorPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

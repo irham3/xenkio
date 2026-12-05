@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import FlexboxGeneratorClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'CSS Flexbox Generator',
@@ -8,43 +9,25 @@ export const metadata: Metadata = {
 };
 
 export default function FlexboxGeneratorPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "CSS Flexbox Generator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Create CSS flexbox layouts visually with a live preview editor. Configure container and item properties with instant CSS code export.",
-    "featureList": [
-      "Flex direction control",
-      "Flex wrap options",
-      "Justify content alignment",
-      "Align items control",
-      "Gap spacing",
-      "Individual item properties",
-      "Layout presets",
-      "Live preview",
-      "CSS code export"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <FlexboxGeneratorClient />
-      </section>
-
+    <ToolPage
+      slug="flexbox-generator"
+      name="CSS Flexbox Generator"
+      category="UtilitiesApplication"
+      description="Create CSS flexbox layouts visually with a live preview editor. Configure container and item properties with instant CSS code export."
+      features={[
+        "Flex direction control",
+        "Flex wrap options",
+        "Justify content alignment",
+        "Align items control",
+        "Gap spacing",
+        "Individual item properties",
+        "Layout presets",
+        "Live preview",
+        "CSS code export"
+      ]}
+      tool={<FlexboxGeneratorClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
@@ -65,6 +48,6 @@ export default function FlexboxGeneratorPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

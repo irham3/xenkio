@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import HtmlFormatterClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 
 
@@ -10,39 +11,20 @@ export const metadata: Metadata = {
 };
 
 export default function HtmlFormatterPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "HTML Formatter",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation.",
-    "featureList": [
-      "Beautify HTML",
-      "Minify HTML",
-      "Custom indentation",
-      "Attribute wrapping"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-        <HtmlFormatterClient />
-      </section>
-
+    <ToolPage
+      slug="html-formatter"
+      name="HTML Formatter"
+      category="UtilitiesApplication"
+      description="Format, beautify, and minify HTML code instantly. Free online tool with customizable indentation."
+      features={[
+        "Beautify HTML",
+        "Minify HTML",
+        "Custom indentation",
+        "Attribute wrapping"
+      ]}
+      tool={<HtmlFormatterClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
@@ -56,6 +38,6 @@ export default function HtmlFormatterPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

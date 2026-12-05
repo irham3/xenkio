@@ -1,39 +1,28 @@
 import { Metadata } from 'next';
 import SplitBillClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Advanced Split Bill Calculator',
     description: 'Split bills unfairly but accurately. Calculate individual shares including tax, service charge, and discounts. Export to PDF and share receipts.',
 };
 
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Split Bill Calculator",
-    "applicationCategory": "FinanceApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "description": metadata.description,
-    "featureList": [
-        "Split by item or evenly",
-        "Tax, service charge and discount",
-        "8 currencies",
-        "PDF receipt export",
-        "Share summary as text",
-    ]
-};
-
 export default function SplitBillPage() {
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            <ToolJsonLd
+              slug="split-bill"
+              name={"Split Bill Calculator"}
+              category="FinanceApplication"
+              description={metadata.description ?? undefined}
+              features={[
+                  "Split by item or evenly",
+                  "Tax, service charge and discount",
+                  "8 currencies",
+                  "PDF receipt export",
+                  "Share summary as text",
+              ]}
             />
             <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
                 <SplitBillClient />

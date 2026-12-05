@@ -1,12 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { MarkdownEditorClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'markdown-editor';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Markdown Editor Online Free - Live Preview & Export',
@@ -15,47 +12,22 @@ export const metadata: Metadata = {
 };
 
 export default function MarkdownEditorPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Markdown Editor",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Live markdown preview",
-            "GitHub Flavored Markdown support",
-            "Export to HTML and Markdown",
-            "Split view editing",
-            "Word and character count",
-            "Sanitised HTML preview and export",
-            "Draft autosaved in your browser"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-
-                {/* Feature UI (Client Component) */}
-                <MarkdownEditorClient />
-            </div>
+        <ToolPage
+            slug="markdown-editor"
+            name="Markdown Editor"
+            category="UtilitiesApplication"
+            features={[
+                "Live markdown preview",
+                "GitHub Flavored Markdown support",
+                "Export to HTML and Markdown",
+                "Split view editing",
+                "Word and character count",
+                "Sanitised HTML preview and export",
+                "Draft autosaved in your browser"
+            ]}
+            tool={<MarkdownEditorClient />}
+        >
             <ToolGuide
                 title="What does the Markdown Editor export?"
                 summary="Markdown Editor renders a live GitHub Flavored Markdown preview of your text and downloads document.md or a styled document.html. Rendering happens in your browser, where the draft is saved automatically."
@@ -70,6 +42,6 @@ export default function MarkdownEditorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import CrontabGeneratorClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'crontab-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Crontab Generator & Parser',
@@ -22,46 +19,21 @@ export const metadata: Metadata = {
 };
 
 export default function CrontabGeneratorPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        'name': 'Crontab Generator & Parser',
-        'applicationCategory': 'DeveloperApplication',
-        'operatingSystem': 'Any',
-        'offers': {
-            '@type': 'Offer',
-            'price': '0',
-            'priceCurrency': 'USD',
-        },
-        'description': tool.description,
-        'featureList': [
-            'Visual cron expression builder',
-            'Cron expression parser to human-readable',
-            'Quick presets for common schedules',
-            'Next execution time preview',
-            'Standard 5-field cron format',
-            'Real-time validation',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-
-                {/* Feature UI (Client Component) */}
-                <CrontabGeneratorClient />
-            </div>
+        <ToolPage
+            slug="crontab-generator"
+            name="Crontab Generator & Parser"
+            category="DeveloperApplication"
+            features={[
+                'Visual cron expression builder',
+                'Cron expression parser to human-readable',
+                'Quick presets for common schedules',
+                'Next execution time preview',
+                'Standard 5-field cron format',
+                'Real-time validation',
+            ]}
+            tool={<CrontabGeneratorClient />}
+        >
             <ToolGuide
                 title="What does the Crontab Generator do?"
                 summary="Crontab Generator builds or parses five-field cron expressions and shows a plain English description and the next five run times in local time or UTC. Confirm your server's time zone."
@@ -76,6 +48,6 @@ export default function CrontabGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

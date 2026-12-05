@@ -1,10 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { CropPdfClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Crop PDF Online Free - Trim PDF Pages',
@@ -13,42 +12,20 @@ export const metadata: Metadata = {
 };
 
 export default function CropPdfPage() {
-    const tool = TOOLS.find(t => t.href === '/tools/crop-pdf');
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Crop PDF",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Visual PDF crop editor",
-            "Crop all pages or individually",
-            "Hide margins and headers",
-            "Instant download",
-            "100% local processing"
-        ]
-    };
-
   return (
-    <>
-      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <CropPdfClient />
-      </div>
+      <ToolPage
+          slug="crop-pdf"
+          name="Crop PDF"
+          category="UtilitiesApplication"
+          features={[
+              "Visual PDF crop editor",
+              "Crop all pages or individually",
+              "Hide margins and headers",
+              "Instant download",
+              "100% local processing"
+          ]}
+          tool={<CropPdfClient />}
+      >
       <ToolGuide
           title="How does Crop PDF trim pages?"
           summary="Crop PDF opens one PDF, lets you drag a crop box per page or one for all pages, and downloads a new file with those page boundaries. It runs in your browser."
@@ -63,6 +40,6 @@ export default function CropPdfPage() {
               },
           ]}
       />
-    </>
+      </ToolPage>
   );
 }

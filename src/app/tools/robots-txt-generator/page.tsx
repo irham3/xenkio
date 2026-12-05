@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import RobotsTxtGeneratorClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'robots-txt-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Robots.txt Generator - Create robots.txt Instantly',
@@ -23,47 +20,23 @@ export const metadata: Metadata = {
 };
 
 export default function RobotsTxtGeneratorPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        'name': 'Robots.txt Generator',
-        'applicationCategory': 'DeveloperApplication',
-        'operatingSystem': 'Any',
-        'offers': {
-            '@type': 'Offer',
-            'price': '0',
-            'priceCurrency': 'USD',
-        },
-        'description': tool.description,
-        'featureList': [
-            'Visual robots.txt builder',
-            'Quick presets (WordPress, E-Commerce, Block AI Bots)',
-            'Rule checks for sitemap URLs and user-agents',
-            'Multiple user-agent rule support',
-            'Sitemap URL management',
-            'Common user-agent autocomplete',
-            'Instant download as robots.txt file',
-            'Real-time preview',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                {/* Feature UI (Client Component) */}
-                <RobotsTxtGeneratorClient />
-            </div>
+        <ToolPage
+            slug="robots-txt-generator"
+            name="Robots.txt Generator"
+            category="DeveloperApplication"
+            features={[
+                'Visual robots.txt builder',
+                'Quick presets (WordPress, E-Commerce, Block AI Bots)',
+                'Rule checks for sitemap URLs and user-agents',
+                'Multiple user-agent rule support',
+                'Sitemap URL management',
+                'Common user-agent autocomplete',
+                'Instant download as robots.txt file',
+                'Real-time preview',
+            ]}
+            tool={<RobotsTxtGeneratorClient />}
+        >
             <ToolGuide
                 title="What does the Robots.txt Generator output?"
                 summary="Robots.txt Generator turns your user-agents, Allow and Disallow paths, optional crawl delay and sitemap URLs into a robots.txt file to copy or download, entirely in your browser."
@@ -78,6 +51,6 @@ export default function RobotsTxtGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

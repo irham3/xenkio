@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import SvgOptimizerClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'SVG Optimizer | Free Online SVGO Tool',
@@ -18,41 +19,21 @@ export const metadata: Metadata = {
 };
 
 export default function SvgOptimizerPage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'SVG Optimizer',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    description:
-      'Optimize and compress SVG files using SVGO. Remove metadata, comments, and redundant data.',
-    featureList: [
-      'SVGO-powered optimization',
-      'Multipass optimization',
-      'Configurable plugins',
-      'Before/after preview',
-      'Client-side only',
-    ],
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-        <SvgOptimizerClient />
-      </section>
-
+    <ToolPage
+      slug="svg-optimizer"
+      name="SVG Optimizer"
+      category="UtilitiesApplication"
+      description="Optimize and compress SVG files using SVGO. Remove metadata, comments, and redundant data."
+      features={[
+        'SVGO-powered optimization',
+        'Multipass optimization',
+        'Configurable plugins',
+        'Before/after preview',
+        'Client-side only',
+      ]}
+      tool={<SvgOptimizerClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
@@ -64,6 +45,6 @@ export default function SvgOptimizerPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

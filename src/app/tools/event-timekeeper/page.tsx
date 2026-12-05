@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { EventTimekeeperClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'event-timekeeper';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Event Timekeeper',
@@ -12,46 +9,22 @@ export const metadata: Metadata = {
 };
 
 export default function EventTimekeeperPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Event Timekeeper",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Event schedule management",
-            "Real-time countdown timer",
-            "Presenter focus mode",
-            "Drag-and-drop reordering",
-            "Excel and CSV import",
-            "Visual time alerts",
-            "Auto-advance sessions",
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                {/* Feature UI (Client Component) */}
-                <EventTimekeeperClient />
-            </div>
+        <ToolPage
+            slug="event-timekeeper"
+            name="Event Timekeeper"
+            category="UtilitiesApplication"
+            features={[
+                "Event schedule management",
+                "Real-time countdown timer",
+                "Presenter focus mode",
+                "Drag-and-drop reordering",
+                "Excel and CSV import",
+                "Visual time alerts",
+                "Auto-advance sessions",
+            ]}
+            tool={<EventTimekeeperClient />}
+        >
             <ToolGuide
                 title="How does the Event Timekeeper run a schedule?"
                 summary="Event Timekeeper takes sessions typed, pasted or imported from files, counts down each one and updates planned and actual times."
@@ -66,6 +39,6 @@ export default function EventTimekeeperPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

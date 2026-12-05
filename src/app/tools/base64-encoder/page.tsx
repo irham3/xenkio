@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Base64EncoderClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Base64 Encoder & Decoder | Free Online Tool',
@@ -8,38 +9,20 @@ export const metadata: Metadata = {
 };
 
 export default function Base64EncoderPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Base64 Encoder & Decoder",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Encode text to Base64 or decode Base64 strings instantly. Free online Base64 converter with UTF-8 support.",
-    "featureList": [
-      "Encode to Base64",
-      "Decode from Base64",
-      "UTF-8 support",
-      "Real-time conversion"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <Base64EncoderClient />
-      </section>
-
+    <ToolPage
+      slug="base64-encoder"
+      name="Base64 Encoder & Decoder"
+      category="UtilitiesApplication"
+      description="Encode text to Base64 or decode Base64 strings instantly. Free online Base64 converter with UTF-8 support."
+      features={[
+        "Encode to Base64",
+        "Decode from Base64",
+        "UTF-8 support",
+        "Real-time conversion"
+      ]}
+      tool={<Base64EncoderClient />}
+    >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -54,6 +37,6 @@ export default function Base64EncoderPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

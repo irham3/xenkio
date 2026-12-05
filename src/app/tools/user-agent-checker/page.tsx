@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import UserAgentCheckerClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'User Agent Checker: What Is My User Agent?',
@@ -19,44 +20,24 @@ export const metadata: Metadata = {
 };
 
 export default function UserAgentCheckerPage() {
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'User Agent Checker',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description:
-            'Detect and parse browser user agent strings. Identify browser name, version, operating system, device type, rendering engine, and CPU architecture.',
-        featureList: [
-            'Auto-detect current browser user agent',
-            'Browser name and version detection',
-            'Operating system identification',
-            'Device type (Desktop, Mobile, Tablet, Bot)',
-            'Rendering engine detection',
-            'CPU architecture detection',
-            'Custom UA string parser',
-            'One-click copy',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <UserAgentCheckerClient />
-            </section>
-
+        <ToolPage
+            slug="user-agent-checker"
+            name="User Agent Checker"
+            category="UtilitiesApplication"
+            description="Detect and parse browser user agent strings. Identify browser name, version, operating system, device type, rendering engine, and CPU architecture."
+            features={[
+                'Auto-detect current browser user agent',
+                'Browser name and version detection',
+                'Operating system identification',
+                'Device type (Desktop, Mobile, Tablet, Bot)',
+                'Rendering engine detection',
+                'CPU architecture detection',
+                'Custom UA string parser',
+                'One-click copy',
+            ]}
+            tool={<UserAgentCheckerClient />}
+        >
             {/* SEO Content */}
             <section>
               <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -79,6 +60,6 @@ export default function UserAgentCheckerPage() {
                 </div>
               </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

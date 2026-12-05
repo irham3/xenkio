@@ -3,6 +3,7 @@ import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { notFound } from 'next/navigation';
 import TeleprompterClient from './client';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 const slug = 'teleprompter';
 
@@ -25,35 +26,22 @@ export default function TeleprompterPage() {
     const tool = TOOLS.find((t) => t.slug === slug);
     if (!tool) notFound();
 
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Teleprompter Online',
-        applicationCategory: 'UtilitiesApplication',
-        description:
-            'Online teleprompter with auto-scroll and reading modes. Adjustable font size, perfect for presentations and recording.',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        featureList: [
-            'Teleprompter mode with auto-scroll',
-            'Reading mode with page navigation',
-            'Adjustable font size',
-            'Mirror mode for glass teleprompters',
-            'Full-screen support',
-            'Color presets',
-            'Keyboard and swipe navigation',
-        ],
-    };
-
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            <ToolJsonLd
+              slug="teleprompter"
+              name="Teleprompter Online"
+              category="UtilitiesApplication"
+              description="Online teleprompter with auto-scroll and reading modes. Adjustable font size, perfect for presentations and recording."
+              features={[
+                  'Teleprompter mode with auto-scroll',
+                  'Reading mode with page navigation',
+                  'Adjustable font size',
+                  'Mirror mode for glass teleprompters',
+                  'Full-screen support',
+                  'Color presets',
+                  'Keyboard and swipe navigation',
+              ]}
             />
             <TeleprompterClient />
             <ToolGuide

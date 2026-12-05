@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import KeyframeAnimationGeneratorClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'CSS Keyframe Animation Generator',
@@ -20,43 +21,23 @@ export const metadata: Metadata = {
 };
 
 export default function KeyframeAnimationGeneratorPage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'CSS Keyframe Animation Generator',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    description:
-      'Create CSS keyframe animations visually with live preview. Define keyframes, set animation properties, and export ready-to-use @keyframes CSS code.',
-    featureList: [
-      'Visual keyframe editor',
-      'Live animation preview',
-      '8 preset animations',
-      'Easing function selector',
-      'Duration and delay controls',
-      'Direction and fill mode settings',
-      'Instant CSS code export',
-    ],
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <KeyframeAnimationGeneratorClient />
-      </section>
-
+    <ToolPage
+      slug="keyframe-animation-generator"
+      name="CSS Keyframe Animation Generator"
+      category="UtilitiesApplication"
+      description="Create CSS keyframe animations visually with live preview. Define keyframes, set animation properties, and export ready-to-use @keyframes CSS code."
+      features={[
+        'Visual keyframe editor',
+        'Live animation preview',
+        '8 preset animations',
+        'Easing function selector',
+        'Duration and delay controls',
+        'Direction and fill mode settings',
+        'Instant CSS code export',
+      ]}
+      tool={<KeyframeAnimationGeneratorClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
@@ -78,6 +59,6 @@ export default function KeyframeAnimationGeneratorPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

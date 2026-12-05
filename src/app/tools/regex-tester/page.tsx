@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import RegexTesterClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Regex Tester and Debugger Online',
@@ -8,39 +9,20 @@ export const metadata: Metadata = {
 };
 
 export default function RegexTesterPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Regex Tester",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Test and debug regular expressions with live matching and detailed match information.",
-    "featureList": [
-      "Live regex matching",
-      "Match highlighting",
-      "JavaScript regex flags",
-      "Capture groups and replacement preview"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-        <RegexTesterClient />
-      </section>
-
+    <ToolPage
+      slug="regex-tester"
+      name="Regex Tester"
+      category="UtilitiesApplication"
+      description="Test and debug regular expressions with live matching and detailed match information."
+      features={[
+        "Live regex matching",
+        "Match highlighting",
+        "JavaScript regex flags",
+        "Capture groups and replacement preview"
+      ]}
+      tool={<RegexTesterClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
@@ -62,6 +44,6 @@ export default function RegexTesterPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

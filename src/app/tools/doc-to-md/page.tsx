@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import { DocToMdClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'doc-to-md';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Document to Markdown Converter Online',
@@ -13,42 +10,20 @@ export const metadata: Metadata = {
 };
 
 export default function DocToMdPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Document to Markdown",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Convert PDF to Markdown",
-            "Convert Word to Markdown",
-            "Convert Excel to Markdown",
-            "Convert PPTX to Markdown",
-            "100% Client-side conversion"
-        ]
-    };
-
   return (
-    <>
-      <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <DocToMdClient />
-      </div>
+      <ToolPage
+          slug="doc-to-md"
+          name="Document to Markdown"
+          category="UtilitiesApplication"
+          features={[
+              "Convert PDF to Markdown",
+              "Convert Word to Markdown",
+              "Convert Excel to Markdown",
+              "Convert PPTX to Markdown",
+              "100% Client-side conversion"
+          ]}
+          tool={<DocToMdClient />}
+      >
       <ToolGuide
           title="Which files does Document to Markdown convert?"
           summary="Document to Markdown converts PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, RTF and plain text into Markdown in your browser, up to 50 files of 50 MB each."
@@ -63,6 +38,6 @@ export default function DocToMdPage() {
               },
           ]}
       />
-    </>
+      </ToolPage>
   );
 }

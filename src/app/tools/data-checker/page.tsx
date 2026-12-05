@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import DataCheckerClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Data Checker | Manual Data Validation Tool Online',
@@ -8,42 +9,23 @@ export const metadata: Metadata = {
 };
 
 export default function DataCheckerPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Data Checker",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Validate your data manually row-by-row. Mark valid/invalid, add comments, and export results as CSV.",
-        "featureList": [
-            "Manual row-by-row validation",
-            "Mark rows as valid or invalid",
-            "Add comments to rows",
-            "CSV, TSV and Excel import",
-            "CSV export",
-            "Keyboard shortcuts for speed",
-            "Progress tracking"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-                <DataCheckerClient />
-            </section>
-
+        <ToolPage
+            slug="data-checker"
+            name="Data Checker"
+            category="UtilitiesApplication"
+            description="Validate your data manually row-by-row. Mark valid/invalid, add comments, and export results as CSV."
+            features={[
+                "Manual row-by-row validation",
+                "Mark rows as valid or invalid",
+                "Add comments to rows",
+                "CSV, TSV and Excel import",
+                "CSV export",
+                "Keyboard shortcuts for speed",
+                "Progress tracking"
+            ]}
+            tool={<DataCheckerClient />}
+        >
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
@@ -61,6 +43,6 @@ export default function DataCheckerPage() {
           </div>
         </div>
       </section>
-        </div>
+        </ToolPage>
     );
 }

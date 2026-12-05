@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import { ToolGuide } from "@/components/tools/tool-guide"
 import { MetadataEditorClient } from "./client"
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 const description =
     "Edit or remove PDF and Office metadata, strip EXIF from JPEG, and get commands for file dates and Where from. Files stay on your device."
@@ -11,26 +12,21 @@ export const metadata: Metadata = {
 }
 
 export default function MetadataEditorPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        name: "Metadata Editor",
-        applicationCategory: "UtilitiesApplication",
-        operatingSystem: "Any",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        description,
-        featureList: [
-            "Edit PDF, DOCX, XLSX and PPTX properties",
-            "Remove document metadata",
-            "Remove EXIF, XMP and IPTC from JPEG",
-            "macOS and Windows commands for file dates and download origin",
-        ],
-    }
-
     return (
         <>
             <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+                <ToolJsonLd
+                    slug="metadata-editor"
+                    name={"Metadata Editor"}
+                    category="UtilitiesApplication"
+                    description={description}
+                    features={[
+                        "Edit PDF, DOCX, XLSX and PPTX properties",
+                        "Remove document metadata",
+                        "Remove EXIF, XMP and IPTC from JPEG",
+                        "macOS and Windows commands for file dates and download origin",
+                    ]}
+                />
                 <MetadataEditorClient />
             </div>
             <ToolGuide

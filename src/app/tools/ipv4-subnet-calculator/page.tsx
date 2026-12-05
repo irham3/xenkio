@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { TOOLS } from '@/data/tools';
 import Ipv4SubnetCalculatorClient from './client';
-
-const slug = 'ipv4-subnet-calculator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'IPv4 Subnet Calculator for CIDR and Netmasks',
@@ -24,46 +21,21 @@ export const metadata: Metadata = {
 };
 
 export default function Ipv4SubnetCalculatorPage() {
-    const tool = TOOLS.find((item) => item.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'IPv4 Subnet Calculator',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Convert CIDR prefix to subnet mask',
-            'Calculate network and broadcast addresses',
-            'Find first and last usable host addresses',
-            'Calculate total and usable host counts',
-            'Show wildcard masks for network rules',
-            'Display binary IPv4 breakdowns',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <Ipv4SubnetCalculatorClient />
-            </section>
-
+        <ToolPage
+            slug="ipv4-subnet-calculator"
+            name="IPv4 Subnet Calculator"
+            category="DeveloperApplication"
+            features={[
+                'Convert CIDR prefix to subnet mask',
+                'Calculate network and broadcast addresses',
+                'Find first and last usable host addresses',
+                'Calculate total and usable host counts',
+                'Show wildcard masks for network rules',
+                'Display binary IPv4 breakdowns',
+            ]}
+            tool={<Ipv4SubnetCalculatorClient />}
+        >
             <section>
                 <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
                     <div className="space-y-4">
@@ -78,6 +50,6 @@ export default function Ipv4SubnetCalculatorPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

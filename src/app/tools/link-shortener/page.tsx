@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
-import { notFound } from 'next/navigation';
 import LinkShortenerClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'link-shortener';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Link Shortener - Create Short URLs Instantly',
@@ -21,44 +18,21 @@ export const metadata: Metadata = {
 };
 
 export default function LinkShortenerPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        'name': 'Link Shortener',
-        'applicationCategory': 'UtilitiesApplication',
-        'operatingSystem': 'Any',
-        'offers': {
-            '@type': 'Offer',
-            'price': '0',
-            'priceCurrency': 'USD',
-        },
-        'description': tool.description,
-        'featureList': [
-            'Shorten long URLs into compact links',
-            'Optional custom alias support',
-            'Short links created and hosted by v.gd',
-            'Link history stored locally in your browser',
-            'One-click copy for shortened links',
-        ],
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-
-                <LinkShortenerClient />
-            </div>
+        <ToolPage
+            slug="link-shortener"
+            name="Link Shortener"
+            category="UtilitiesApplication"
+            features={[
+                'Shorten long URLs into compact links',
+                'Optional custom alias support',
+                'Short links created and hosted by v.gd',
+                'Link history stored locally in your browser',
+                'One-click copy for shortened links',
+            ]}
+            tool={<LinkShortenerClient />}
+            toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
+        >
             <ToolGuide
                 title="How does the Link Shortener work?"
                 summary="Link Shortener sends a long http or https URL to the v.gd service and returns a short link, with an optional alias of 5 to 30 letters, numbers or underscores."
@@ -73,6 +47,6 @@ export default function LinkShortenerPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

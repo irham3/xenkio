@@ -1,6 +1,7 @@
 
 import { Metadata } from 'next';
 import QrReaderClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 
 
@@ -11,38 +12,20 @@ export const metadata: Metadata = {
 };
 
 export default function QrReaderPage() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "QR Code Reader Online",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": "Scan and decode QR codes instantly using your camera or by uploading images. Free online utility tool.",
-        "featureList": [
-            "Camera QR code scanning",
-            "Upload QR image for decoding",
-            "URL detection and navigation",
-            "Local browser-based processing"
-        ]
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <QrReaderClient />
-            </section>
-
+        <ToolPage
+            slug="qr-code-reader"
+            name="QR Code Reader Online"
+            category="UtilitiesApplication"
+            description="Scan and decode QR codes instantly using your camera or by uploading images. Free online utility tool."
+            features={[
+                "Camera QR code scanning",
+                "Upload QR image for decoding",
+                "URL detection and navigation",
+                "Local browser-based processing"
+            ]}
+            tool={<QrReaderClient />}
+        >
             <section className="border-t border-gray-200 py-12">
                 <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8">
                     <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
@@ -53,7 +36,7 @@ export default function QrReaderPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }
 

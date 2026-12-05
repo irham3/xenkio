@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import GlassmorphismGeneratorClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Glassmorphism Generator',
@@ -8,41 +9,23 @@ export const metadata: Metadata = {
 };
 
 export default function GlassmorphismGeneratorPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Glassmorphism Generator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Create beautiful glassmorphism effects with live preview. Adjust blur, opacity, saturation, and border radius with instant CSS code export.",
-    "featureList": [
-      "Adjustable blur and opacity",
-      "Backdrop filter saturation control",
-      "Border opacity and radius controls",
-      "Multiple background presets",
-      "Glass effect presets",
-      "Live preview",
-      "CSS code export"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <GlassmorphismGeneratorClient />
-      </section>
-
+    <ToolPage
+      slug="glassmorphism-generator"
+      name="Glassmorphism Generator"
+      category="UtilitiesApplication"
+      description="Create beautiful glassmorphism effects with live preview. Adjust blur, opacity, saturation, and border radius with instant CSS code export."
+      features={[
+        "Adjustable blur and opacity",
+        "Backdrop filter saturation control",
+        "Border opacity and radius controls",
+        "Multiple background presets",
+        "Glass effect presets",
+        "Live preview",
+        "CSS code export"
+      ]}
+      tool={<GlassmorphismGeneratorClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
@@ -56,6 +39,6 @@ export default function GlassmorphismGeneratorPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

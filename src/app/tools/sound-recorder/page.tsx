@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { SoundRecorderClient } from './client';
-import { notFound } from 'next/navigation';
-
-const slug = 'sound-recorder';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Sound Recorder | Free Online, No Upload Required',
@@ -23,48 +20,22 @@ export const metadata: Metadata = {
 };
 
 export default function SoundRecorderPage() {
-    const tool = TOOLS.find((t) => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Sound Recorder',
-        applicationCategory: 'MultimediaApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description: tool.description,
-        featureList: [
-            'Record audio from microphone',
-            'Live audio level meter',
-            'Pause and resume recording',
-            'WebM (Opus) and MP4 (AAC) output formats',
-            'Instant audio playback before download',
-            'No server upload | 100% client-side',
-            'No watermarks, no sign-up',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is safe
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            {/* Tool Section */}
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <SoundRecorderClient />
-            </section>
-
+        <ToolPage
+            slug="sound-recorder"
+            name="Sound Recorder"
+            category="MultimediaApplication"
+            features={[
+                'Record audio from microphone',
+                'Live audio level meter',
+                'Pause and resume recording',
+                'WebM (Opus) and MP4 (AAC) output formats',
+                'Instant audio playback before download',
+                'No server upload | 100% client-side',
+                'No watermarks, no sign-up',
+            ]}
+            tool={<SoundRecorderClient />}
+        >
             {/* SEO Content */}
             <section className="border-t border-gray-200">
                 <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
@@ -77,6 +48,6 @@ export default function SoundRecorderPage() {
                     </div>
                 </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

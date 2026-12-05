@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import DuplicateRemoverClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'Duplicate Line Remover',
@@ -8,38 +9,21 @@ export const metadata: Metadata = {
 };
 
 export default function DuplicateRemoverPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Duplicate Line Remover",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Remove duplicate lines from text instantly with customizable options.",
-    "featureList": [
-      "Remove duplicate lines",
-      "Case sensitive matching",
-      "Trim whitespace",
-      "Remove empty lines",
-      "Sort output"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-        <DuplicateRemoverClient />
-      </section>
-
+    <ToolPage
+      slug="duplicate-remover"
+      name="Duplicate Line Remover"
+      category="UtilitiesApplication"
+      description="Remove duplicate lines from text instantly with customizable options."
+      features={[
+        "Remove duplicate lines",
+        "Case sensitive matching",
+        "Trim whitespace",
+        "Remove empty lines",
+        "Sort output"
+      ]}
+      tool={<DuplicateRemoverClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -54,6 +38,6 @@ export default function DuplicateRemoverPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

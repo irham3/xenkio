@@ -2,12 +2,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { notFound } from 'next/navigation';
 import UUIDGeneratorClient from './client';
-
-const slug = 'uuid-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'UUID/GUID Generator: v4, v7 and More',
@@ -25,44 +22,20 @@ export const metadata: Metadata = {
 };
 
 export default function UUIDGeneratorPage() {
-    const tool = TOOLS.find(t => t.slug === slug || t.id === '21');
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "UUID Generator",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "UUID v1, v3, v4, v5, v6 and v7",
-            "Bulk generation (up to 50)",
-            "Uppercase formatting",
-            "Raw (no-hyphen) format",
-            "History tracking"
-        ]
-    };
-
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
-
-                {/* Feature UI (Client Component) */}
-                <UUIDGeneratorClient />
-            </div>
+        <ToolPage
+            slug="uuid-generator"
+            name="UUID Generator"
+            category="DeveloperApplication"
+            features={[
+                "UUID v1, v3, v4, v5, v6 and v7",
+                "Bulk generation (up to 50)",
+                "Uppercase formatting",
+                "Raw (no-hyphen) format",
+                "History tracking"
+            ]}
+            tool={<UUIDGeneratorClient />}
+        >
             <ToolGuide
                 title="What does the UUID Generator create?"
                 summary="UUID Generator creates version 1, 3, 4, 5, 6 and 7 UUIDs in your browser: batches up to 50, or one repeatable v3 or v5 value from a namespace and name."
@@ -77,6 +50,6 @@ export default function UUIDGeneratorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

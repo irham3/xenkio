@@ -1,38 +1,27 @@
 import { Metadata } from "next";
 import TextToSpeechClient from "./client";
 import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolJsonLd } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: "Free Text to Speech Converter | Online TTS Tool",
     description: "Read typed or pasted text aloud with your browser's voices. Pick a language and voice, set speed and pitch, then play, pause or stop.",
 };
 
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Text to Speech",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "description": metadata.description,
-    "featureList": [
-        "Browser speech voices",
-        "Language and voice selection",
-        "Speed and pitch controls",
-        "Play, pause, resume and stop",
-    ]
-};
-
 export default function TextToSpeechPage() {
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            <ToolJsonLd
+              slug="text-to-speech"
+              name={"Text to Speech"}
+              category="UtilitiesApplication"
+              description={metadata.description ?? undefined}
+              features={[
+                  "Browser speech voices",
+                  "Language and voice selection",
+                  "Speed and pitch controls",
+                  "Play, pause, resume and stop",
+              ]}
             />
             <TextToSpeechClient />
             <ToolGuide

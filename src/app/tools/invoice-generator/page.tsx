@@ -1,12 +1,9 @@
 
 
 import { Metadata } from 'next';
-import { TOOLS } from '@/data/tools';
 import { InvoiceGeneratorClient } from './client';
-import { notFound } from 'next/navigation';
 import { ToolGuide } from '@/components/tools/tool-guide';
-
-const slug = 'invoice-generator';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Free Invoice Generator',
@@ -15,43 +12,21 @@ export const metadata: Metadata = {
 };
 
 export default function InvoiceGeneratorPage() {
-    const tool = TOOLS.find(t => t.slug === slug);
-
-    if (!tool) {
-        notFound();
-    }
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Invoice Generator",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "description": tool.description,
-        "featureList": [
-            "Professional invoice templates",
-            "Add multiple items/services",
-            "Automatic tax calculation",
-            "Discount support",
-            "PDF download",
-            "Multiple currencies"
-        ]
-    };
-
   return (
-    <>
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          />
-          <InvoiceGeneratorClient />
-        </div>
+      <ToolPage
+          slug="invoice-generator"
+          name="Invoice Generator"
+          category="BusinessApplication"
+          features={[
+              "Professional invoice templates",
+              "Add multiple items/services",
+              "Automatic tax calculation",
+              "Discount support",
+              "PDF download",
+              "Multiple currencies"
+          ]}
+          tool={<InvoiceGeneratorClient />}
+      >
         <ToolGuide
             title="What does the Invoice Generator make?"
             summary="Invoice Generator turns business, client and line item details into an A4 PDF with subtotal, discount, tax and total, built in your browser without an account."
@@ -66,6 +41,6 @@ export default function InvoiceGeneratorPage() {
                 },
             ]}
         />
-    </>
+      </ToolPage>
   );
 }

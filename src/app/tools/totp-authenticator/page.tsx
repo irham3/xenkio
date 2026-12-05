@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { TotpAuthenticatorClient } from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: '2FA TOTP Authenticator',
@@ -8,41 +9,23 @@ export const metadata: Metadata = {
 };
 
 export default function TotpAuthenticatorPage() {
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: '2FA TOTP Authenticator',
-        applicationCategory: 'SecurityApplication',
-        operatingSystem: 'Any',
-        offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-        },
-        description:
-            'Generate and manage TOTP 2FA codes from secret keys or QR codes. Supports SHA1/SHA256/SHA512 and 6 to 8 digit codes. All processing is done locally.',
-        featureList: [
-            'TOTP Code Generation',
-            'QR Code Scanning',
-            'Multiple Accounts',
-            'SHA1 / SHA256 / SHA512 Support',
-            '6 to 8 Digit Codes',
-            'Export & Import Accounts',
-            'Secure Client-Side Only',
-        ],
-    };
-
     return (
-        <div>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <TotpAuthenticatorClient />
-            </section>
-
+        <ToolPage
+            slug="totp-authenticator"
+            name="2FA TOTP Authenticator"
+            category="SecurityApplication"
+            description="Generate and manage TOTP 2FA codes from secret keys or QR codes. Supports SHA1/SHA256/SHA512 and 6 to 8 digit codes. All processing is done locally."
+            features={[
+                'TOTP Code Generation',
+                'QR Code Scanning',
+                'Multiple Accounts',
+                'SHA1 / SHA256 / SHA512 Support',
+                '6 to 8 Digit Codes',
+                'Export & Import Accounts',
+                'Secure Client-Side Only',
+            ]}
+            tool={<TotpAuthenticatorClient />}
+        >
             {/* SEO Content */}
             <section>
               <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
@@ -66,6 +49,6 @@ export default function TotpAuthenticatorPage() {
                 </div>
               </div>
             </section>
-        </div>
+        </ToolPage>
     );
 }

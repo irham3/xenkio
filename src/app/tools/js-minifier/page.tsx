@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import JsMinifierClient from './client';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
   title: 'JavaScript Minifier & Beautifier',
@@ -8,39 +9,20 @@ export const metadata: Metadata = {
 };
 
 export default function JsMinifierPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "JavaScript Minifier",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Minify and beautify JavaScript code instantly. Free online tool that removes comments and whitespace.",
-    "featureList": [
-      "Minify JavaScript",
-      "Beautify JavaScript",
-      "Remove comments",
-      "Compression statistics"
-    ]
-  };
-
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-
-      {/* Tool Section */}
-      <section className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-8">
-        <JsMinifierClient />
-      </section>
-
+    <ToolPage
+      slug="js-minifier"
+      name="JavaScript Minifier"
+      category="UtilitiesApplication"
+      description="Minify and beautify JavaScript code instantly. Free online tool that removes comments and whitespace."
+      features={[
+        "Minify JavaScript",
+        "Beautify JavaScript",
+        "Remove comments",
+        "Compression statistics"
+      ]}
+      tool={<JsMinifierClient />}
+    >
       {/* SEO Content */}
       <section>
         <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
@@ -56,6 +38,6 @@ export default function JsMinifierPage() {
           </div>
         </div>
       </section>
-    </div>
+    </ToolPage>
   );
 }

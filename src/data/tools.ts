@@ -87,6 +87,16 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
+        id: '163',
+        title: 'Edit PDF',
+        description: 'Add text, images and highlights to a PDF, then reorder or delete pages.',
+        icon: 'FilePlus',
+        href: '/tools/edit-pdf',
+        slug: 'edit-pdf',
+        categoryId: 'documents',
+        isNew: true,
+    },
+    {
         id: '67',
         title: 'Sign PDF',
         description: 'Draw, type or upload a signature and place it on your PDF in the browser.',

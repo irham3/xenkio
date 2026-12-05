@@ -1,0 +1,40 @@
+import { Metadata } from 'next';
+import EditPdfClient from './client';
+
+export const metadata: Metadata = {
+    title: 'Edit PDF | Free Online PDF Editor',
+    description:
+        'Add text, images and highlights to a PDF, cover parts of a page, and reorder or delete pages. Runs in your browser, nothing is uploaded.',
+    keywords: ['edit pdf', 'pdf editor', 'add text to pdf', 'highlight pdf', 'reorder pdf pages', 'free online pdf editor'],
+};
+
+export default function EditPdfPage() {
+    const jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Edit PDF',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Any',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description: 'Add text, images and highlights to a PDF and rearrange its pages in your browser.',
+        featureList: ['Add text', 'Add images', 'Highlight', 'Cover with a box', 'Reorder pages', 'Delete pages'],
+    };
+
+    return (
+        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <EditPdfClient />
+
+            <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-10 [&>*]:max-w-2xl">
+                <h2 className="text-xl font-semibold tracking-tight text-ink">What it can and cannot change</h2>
+                <p className="text-sm leading-relaxed text-gray-600">
+                    You add new text, images and shapes on top of a page. The text already in the PDF stays as it is, and
+                    so does text inside a scanned image.
+                </p>
+                <p className="text-sm leading-relaxed text-gray-600">
+                    A box placed over something hides it from view only. Do not use it to remove private details.
+                </p>
+            </section>
+        </div>
+    );
+}

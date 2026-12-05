@@ -14,29 +14,34 @@ export function PageStage({
     pageIndex,
     onPageChange,
     onDeselect,
+    order,
     children,
 }: {
     pdf: LoadedPdf;
     pageIndex: number;
     onPageChange: (index: number) => void;
     onDeselect: () => void;
+    /** Source page indexes in display order, when pages were reordered or removed. */
+    order?: number[];
     children: ReactNode;
 }) {
     const [zoom, setZoom] = useState(1);
     const page = pdf.pages[pageIndex];
-    const total = pdf.pages.length;
+    const total = order?.length ?? pdf.pages.length;
+    const position = order ? order.indexOf(pageIndex) : pageIndex;
+    const goTo = (target: number) => onPageChange(order ? order[target] : target);
 
     return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden panel bg-washi-deep">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white p-2">
                 <div className="flex items-center gap-1">
-                    <Button type="button" variant="ghost" size="icon" aria-label="Previous page" onClick={() => onPageChange(pageIndex - 1)} disabled={pageIndex === 0}>
+                    <Button type="button" variant="ghost" size="icon" aria-label="Previous page" onClick={() => goTo(position - 1)} disabled={position === 0}>
                         <CaretLeft className="h-4 w-4" weight="duotone" />
                     </Button>
                     <span className="font-mono text-sm text-gray-600" aria-live="polite">
-                        Page {pageIndex + 1} of {total}
+                        Page {position + 1} of {total}
                     </span>
-                    <Button type="button" variant="ghost" size="icon" aria-label="Next page" onClick={() => onPageChange(pageIndex + 1)} disabled={pageIndex >= total - 1}>
+                    <Button type="button" variant="ghost" size="icon" aria-label="Next page" onClick={() => goTo(position + 1)} disabled={position >= total - 1}>
                         <CaretRight className="h-4 w-4" weight="duotone" />
                     </Button>
                 </div>

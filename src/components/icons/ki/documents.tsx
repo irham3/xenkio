@@ -101,6 +101,13 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M19 30.500H29M19 35.500H29M27 27L21 39" w={2.4} c={k} />
         </>
     ),
+    'edit-pdf': (k) => (
+        <>
+            <Sheet x={11} y={7} w={24} h={32} o={0.4} />
+            <Line d="M16 16H28M16 22H25" c={k} />
+            <Shape d="M26 38L40 24L44 28L30 42L25 43Z" />
+        </>
+    ),
     'stamp-pdf': () => (
         <>
             <Dot x={24} y={12} r={7} />

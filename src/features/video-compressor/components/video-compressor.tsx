@@ -243,7 +243,7 @@ export function VideoCompressor() {
             {file && !result && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* File Info + Compress Button */}
-                    <div className="col-span-1 md:col-span-2 space-y-6">
+                    <div className="col-span-1 md:col-span-2 space-y-6 md:sticky md:top-24 md:self-start">
                         {/* File Card */}
                         <div className="panel p-6 flex items-center gap-4">
                             <div className="p-3 rounded-xl bg-gray-100 shrink-0">
@@ -342,7 +342,7 @@ export function VideoCompressor() {
                     </div>
 
                     {/* Settings Panel */}
-                    <div className="col-span-1 panel p-6 space-y-6 h-fit md:sticky md:top-24">
+                    <div className="col-span-1 panel p-6 space-y-6 h-fit">
                         <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
                             <Sliders className="w-5 h-5 text-primary-600" weight="duotone" />
                             <h2 className="font-semibold text-lg">Settings</h2>

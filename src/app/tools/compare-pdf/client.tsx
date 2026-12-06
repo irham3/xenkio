@@ -156,7 +156,7 @@ export default function ComparePdfClient() {
                         </div>
 
                         {/* Sidebar controls */}
-                        <div className="panel w-full shrink-0 p-5 lg:sticky lg:top-24 lg:w-70">
+                        <div className="panel w-full shrink-0 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:w-70">
                             <h2 className="mb-4 font-semibold text-ink">Comparison settings</h2>
                             <CompareControls
                                 viewMode={viewMode}

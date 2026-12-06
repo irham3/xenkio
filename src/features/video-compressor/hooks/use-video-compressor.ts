@@ -17,6 +17,7 @@ import { CompressionSettings, CompressionResult } from '../types';
 import { VideoInput } from '../lib/inputs';
 import { MIN_VIDEO_KBPS, planOutput, type OutputPlan } from '../lib/plan';
 import { probeVideo } from '../lib/probe';
+import { useWakeLock } from './use-wake-lock';
 
 class CancelledError extends Error {
     constructor() {
@@ -59,6 +60,7 @@ export function useVideoCompressor() {
     // Stop a running encode when the user leaves the page
     useEffect(() => cancel, [cancel]);
     useLeaveGuard(isCompressing, cancel);
+    useWakeLock(isCompressing);
 
     /**
      * One WebCodecs transcode pass (hardware accelerated where the device has it). With a file handle the output is

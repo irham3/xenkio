@@ -54,21 +54,21 @@ export function AddSubtractResult({ addSubtractResult, amount, unit, operation }
 
                                 {/* Additional info */}
                                 <div className="grid grid-cols-2 gap-3">
-                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                    <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                         <p className="text-xs text-gray-600 mb-1">ISO week number</p>
                                         <p className="text-lg font-semibold text-ink">{addSubtractResult.weekNumber}</p>
                                     </div>
-                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                    <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                         <p className="text-xs text-gray-600 mb-1">Day of year</p>
                                         <p className="text-lg font-semibold text-ink">{addSubtractResult.dayOfYear}</p>
                                     </div>
-                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                    <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                         <p className="text-xs text-gray-600 mb-1">Leap year</p>
                                         <p className="text-lg font-semibold text-ink">
                                             {addSubtractResult.isLeapYear ? 'Yes' : 'No'}
                                         </p>
                                     </div>
-                                    <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                    <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                         <p className="text-xs text-gray-600 mb-1">Days in month</p>
                                         <p className="text-lg font-semibold text-ink">
                                             {addSubtractResult.daysInMonth}

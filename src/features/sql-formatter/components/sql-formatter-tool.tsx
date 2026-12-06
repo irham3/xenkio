@@ -56,7 +56,7 @@ export function SqlFormatterTool({
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     {/* Input Panel */}
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-5">
                             <div className="space-y-2">
                                 <div className="flex items-baseline justify-between">
@@ -72,7 +72,7 @@ export function SqlFormatterTool({
                                 </div>
                                 <div
                                     className={cn(
-                                        'relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-white transition',
+                                        'relative w-full h-[350px] bg-gray-50 border rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 focus-within:bg-surface transition',
                                         validationError
                                             ? 'border-error-500 focus-within:border-error-500 focus-within:ring-error-500/10'
                                             : 'border-gray-200',
@@ -122,7 +122,7 @@ export function SqlFormatterTool({
                                                 const language = SQL_LANGUAGES.find((l) => l.id === e.target.value);
                                                 if (language) updateOption('language', language.id);
                                             }}
-                                            className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
+                                            className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                         >
                                             {SQL_LANGUAGES.map((lang) => (
                                                 <option key={lang.id} value={lang.id}>
@@ -145,7 +145,7 @@ export function SqlFormatterTool({
                                                 const keywordCase = KEYWORD_CASES.find((k) => k.id === e.target.value);
                                                 if (keywordCase) updateOption('keywordCase', keywordCase.id);
                                             }}
-                                            className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
+                                            className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                         >
                                             {KEYWORD_CASES.map((kc) => (
                                                 <option key={kc.id} value={kc.id}>
@@ -171,7 +171,7 @@ export function SqlFormatterTool({
                                                 const style = INDENT_STYLES.find((s) => s.id === e.target.value);
                                                 if (style) updateOption('indentStyle', style.id);
                                             }}
-                                            className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
+                                            className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                         >
                                             {INDENT_STYLES.map((style) => (
                                                 <option key={style.id} value={style.id}>
@@ -196,7 +196,7 @@ export function SqlFormatterTool({
                                                 updateOption('useTabs', indentation.useTabs);
                                                 updateOption('tabWidth', indentation.tabWidth);
                                             }}
-                                            className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
+                                            className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm font-medium rounded-[0.875rem] focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 block p-3 pr-10 outline-none transition cursor-pointer hover:bg-gray-100"
                                         >
                                             {INDENTATIONS.map((indentation) => (
                                                 <option key={indentation.id} value={indentation.id}>
@@ -222,7 +222,7 @@ export function SqlFormatterTool({
                                 <Button
                                     onClick={onFormat}
                                     disabled={!options.sql.trim() || isFormatting}
-                                    className="flex-1 h-12 bg-ink hover:bg-primary-900 text-white font-semibold cursor-pointer"
+                                    className="flex-1 h-12 bg-solid hover:bg-solid-hover text-white font-semibold cursor-pointer"
                                 >
                                     Format SQL
                                 </Button>
@@ -255,7 +255,7 @@ export function SqlFormatterTool({
                                 className={cn(
                                     'w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition duration-300',
                                     result?.isValid && result?.formatted
-                                        ? 'bg-white border-gray-200 text-ink'
+                                        ? 'bg-surface border-gray-200 text-ink'
                                         : 'bg-gray-100/50 border-dashed border-gray-300 text-gray-400 flex flex-col items-center justify-center gap-4',
                                 )}
                             >
@@ -276,7 +276,7 @@ export function SqlFormatterTool({
                                         size="sm"
                                         variant="outline"
                                         onClick={handleDownload}
-                                        className="h-9 bg-white/90 border-gray-200 font-semibold hover:bg-white cursor-pointer"
+                                        className="h-9 bg-surface/90 border-gray-200 font-semibold hover:bg-surface cursor-pointer"
                                     >
                                         <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
                                         Save

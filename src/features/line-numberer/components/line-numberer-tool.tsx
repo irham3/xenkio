@@ -201,7 +201,7 @@ export function LineNumbererTool() {
                                         type="button"
                                         aria-pressed={selectedFormat === format.id}
                                         onClick={() => setSelectedFormat(format.id)}
-                                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                                     >
                                         <span>{format.label}</span>
                                         <span

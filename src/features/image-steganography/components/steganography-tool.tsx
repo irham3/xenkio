@@ -88,7 +88,7 @@ export function SteganographyTool() {
     return (
         <div className="max-w-5xl mx-auto space-y-8 p-6">
             <div className="panel overflow-hidden relative min-h-[600px] flex flex-col">
-                <div className="border-b border-gray-100 bg-white/50 p-4 sticky top-0 z-10">
+                <div className="border-b border-gray-100 bg-surface/50 p-4 sticky top-0 z-10">
                     <Tabs
                         value={mode}
                         onValueChange={(v) => {
@@ -146,7 +146,7 @@ export function SteganographyTool() {
                                     </div>
                                 ) : (
                                     <div className="text-center space-y-2">
-                                        <PhosphorImage weight="duotone" className="mx-auto h-8 w-8 text-primary" />
+                                        <PhosphorImage weight="duotone" className="mx-auto h-8 w-8 text-brand" />
                                         <p className="text-sm font-medium text-gray-700">
                                             Drag and drop or <span className="text-primary-600">click to upload</span>
                                         </p>
@@ -210,14 +210,14 @@ export function SteganographyTool() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={reset}
-                                    className="text-gray-400 hover:text-error-500 h-8"
+                                    className="text-gray-400 hover:text-error-600 h-8"
                                 >
                                     <ArrowsCounterClockwise weight="duotone" size={14} className="mr-1.5" /> Start over
                                 </Button>
                             )}
                         </div>
 
-                        <div className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-white/50 relative overflow-hidden">
+                        <div className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-surface/50 relative overflow-hidden">
                             {/* Placeholder State */}
                             {!outputImageUrl && !decodedMessage && <EmptyState>The result appears here</EmptyState>}
 
@@ -251,14 +251,14 @@ export function SteganographyTool() {
                             {/* Decode Result */}
                             {mode === 'decode' && decodedMessage && (
                                 <div className="w-full h-full p-6 flex flex-col animate-in fade-in zoom-in-95 duration-500">
-                                    <div className="flex-1 bg-white rounded-xl border border-gray-200 p-6 shadow-inner overflow-auto relative group">
+                                    <div className="flex-1 bg-surface rounded-xl border border-gray-200 p-6 shadow-inner overflow-auto relative group">
                                         <p className="font-mono text-sm text-ink whitespace-pre-wrap leading-relaxed">
                                             {decodedMessage}
                                         </p>
                                         <Button
                                             size="icon"
                                             variant="ghost"
-                                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity bg-white/80"
+                                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity bg-surface/80"
                                             onClick={handleCopy}
                                             aria-label="Copy message"
                                         >

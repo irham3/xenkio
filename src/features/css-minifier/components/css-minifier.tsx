@@ -71,7 +71,7 @@ export function CssMinifier() {
                     }}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200',
-                        activeTab === 'minify' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'minify' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CornersIn className="w-4 h-4" />
@@ -85,7 +85,7 @@ export function CssMinifier() {
                     }}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200',
-                        activeTab === 'beautify' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'beautify' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />
@@ -97,7 +97,7 @@ export function CssMinifier() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     {/* LEFT PANEL: Input & Options */}
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-5">
                             {/* CSS Input */}
                             <div className="space-y-2">
@@ -124,7 +124,7 @@ export function CssMinifier() {
                                     onChange={(e) => updateOption('css', e.target.value)}
                                     placeholder="Paste your CSS code here..."
                                     spellCheck={false}
-                                    className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400"
+                                    className="w-full min-h-50 lg:min-h-70 p-4 text-[13px] font-mono leading-relaxed bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-none placeholder:text-gray-400"
                                 />
                             </div>
 
@@ -149,7 +149,7 @@ export function CssMinifier() {
                                                             );
                                                             if (size) updateOption('indentSize', size.id);
                                                         }}
-                                                        className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
+                                                        className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
                                                     >
                                                         {INDENT_SIZES.map((size) => (
                                                             <option key={size.id} value={size.id}>
@@ -173,7 +173,7 @@ export function CssMinifier() {
                                 <Button
                                     onClick={handleAction}
                                     disabled={isProcessing || !options.css.trim()}
-                                    className="flex-1 bg-ink hover:bg-primary-900 text-white transition"
+                                    className="flex-1 bg-solid hover:bg-solid-hover text-white transition"
                                 >
                                     {isProcessing
                                         ? activeTab === 'minify'
@@ -232,12 +232,12 @@ export function CssMinifier() {
                                     className={cn(
                                         'w-full h-full min-h-70 p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition duration-300 whitespace-pre',
                                         isProcessing
-                                            ? 'bg-white border-primary-200 text-gray-400'
+                                            ? 'bg-surface border-primary-200 text-gray-400'
                                             : result?.error
                                               ? 'bg-error-50 border-error-500/30 text-error-600'
                                               : result?.output
-                                                ? 'bg-white border-gray-200 text-gray-700 shadow-sm'
-                                                : 'bg-white/50 border-dashed border-gray-200 text-gray-400',
+                                                ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                                : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                     )}
                                 >
                                     {isProcessing ? (
@@ -249,7 +249,7 @@ export function CssMinifier() {
                                         </div>
                                     ) : result?.error ? (
                                         <div className="flex flex-col items-center justify-center h-full gap-2">
-                                            <WarningCircle className="w-8 h-8 text-error-500 mb-2" weight="duotone" />
+                                            <WarningCircle className="w-8 h-8 text-error-600 mb-2" weight="duotone" />
                                             <p className="font-semibold font-sans">Processing failed</p>
                                             <p className="text-xs opacity-80 font-sans">{result.error}</p>
                                         </div>
@@ -271,7 +271,7 @@ export function CssMinifier() {
                                             size="sm"
                                             variant="outline"
                                             onClick={handleDownload}
-                                            className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition"
+                                            className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-gray-50 transition"
                                         >
                                             <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
                                             Download
@@ -281,7 +281,7 @@ export function CssMinifier() {
                                             variant="outline"
                                             onClick={handleCopy}
                                             className={cn(
-                                                'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
+                                                'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
                                                 copied && 'text-success-600 border-success-500 bg-success-50',
                                             )}
                                         >

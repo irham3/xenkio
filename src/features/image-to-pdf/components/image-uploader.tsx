@@ -24,7 +24,7 @@ export function ImageUploader({ isDragActive, getRootProps, getInputProps, descr
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <ImageIcon className="size-10 text-primary" weight="duotone" aria-hidden="true" />
+                    <ImageIcon className="size-10 text-brand" weight="duotone" aria-hidden="true" />
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your images here' : 'Select image files'}

@@ -60,7 +60,7 @@ export function JsonOutputPanel({ options, result, stats, isFormatting, activeTa
                     className={cn(
                         'w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition duration-300',
                         result?.isValid && result?.formatted
-                            ? 'bg-white border-gray-200 text-ink'
+                            ? 'bg-surface border-gray-200 text-ink'
                             : 'bg-gray-100/50 border-dashed border-gray-300 text-gray-400 flex flex-col items-center justify-center gap-4',
                     )}
                 >
@@ -82,7 +82,7 @@ export function JsonOutputPanel({ options, result, stats, isFormatting, activeTa
                 </div>
 
                 {activeTab === 'graph' && (
-                    <div className="absolute inset-0 bg-white z-20 overflow-hidden rounded-xl border border-gray-200">
+                    <div className="absolute inset-0 bg-surface z-20 overflow-hidden rounded-xl border border-gray-200">
                         {tree ? (
                             <JsonGraphView data={tree} />
                         ) : (
@@ -92,7 +92,7 @@ export function JsonOutputPanel({ options, result, stats, isFormatting, activeTa
                 )}
 
                 {activeTab === 'typescript' && (
-                    <div className="absolute inset-0 bg-white z-20 flex flex-col rounded-xl border border-gray-200">
+                    <div className="absolute inset-0 bg-surface z-20 flex flex-col rounded-xl border border-gray-200">
                         <div className="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
                             <span className="text-xs font-semibold text-gray-500 ">
                                 Generated TypeScript interfaces
@@ -105,7 +105,7 @@ export function JsonOutputPanel({ options, result, stats, isFormatting, activeTa
                                 label="Copy code"
                             />
                         </div>
-                        <pre className="flex-1 overflow-auto p-4 font-mono text-[13px] leading-relaxed text-primary-800 bg-white select-all">
+                        <pre className="flex-1 overflow-auto p-4 font-mono text-[13px] leading-relaxed text-primary-800 bg-surface select-all">
                             <code>{typeScript}</code>
                         </pre>
                     </div>
@@ -117,7 +117,7 @@ export function JsonOutputPanel({ options, result, stats, isFormatting, activeTa
                             size="sm"
                             variant="outline"
                             onClick={onDownload}
-                            className="h-9 bg-white/90 border-gray-200 font-semibold hover:bg-white cursor-pointer"
+                            className="h-9 bg-surface/90 border-gray-200 font-semibold hover:bg-surface cursor-pointer"
                         >
                             <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
                             Save

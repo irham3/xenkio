@@ -67,7 +67,7 @@ export function SignPdfTool() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center text-center gap-4">
-                        <UploadSimple className="size-10 text-primary" weight="duotone" />
+                        <UploadSimple className="size-10 text-brand" weight="duotone" />
                         <div className="space-y-2">
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
@@ -218,7 +218,7 @@ export function SignPdfTool() {
                                             selectSignature(sig.id);
                                         }}
                                     >
-                                        <span className="w-12 h-8 bg-white border rounded flex items-center justify-center p-1 shrink-0">
+                                        <span className="w-12 h-8 bg-surface border rounded flex items-center justify-center p-1 shrink-0">
                                             <Image
                                                 src={sig.dataUrl}
                                                 alt=""
@@ -237,7 +237,7 @@ export function SignPdfTool() {
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="size-11 text-gray-600 hover:text-primary hover:bg-primary-50"
+                                            className="size-11 text-gray-600 hover:text-brand hover:bg-primary-50"
                                             onClick={() => {
                                                 setEditingId(sig.id);
                                                 setActiveTab(sig.type);

@@ -61,7 +61,7 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
                             className={cn(
                                 'min-h-11 rounded-full px-3 text-sm font-medium transition-colors',
                                 wifi.encryption === option.value
-                                    ? 'bg-ink text-white'
+                                    ? 'bg-solid text-white'
                                     : 'bg-washi-deep text-ink hover:bg-primary-100',
                             )}
                         >

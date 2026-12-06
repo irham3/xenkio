@@ -23,7 +23,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
             aria-labelledby="gesture-guide-title"
             className="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent p-0 backdrop:bg-black/60"
         >
-            <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-white shadow-lift">
+            <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-surface shadow-lift">
                 {/* Close button */}
                 <button
                     onClick={onClose}
@@ -141,7 +141,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                             <div className="text-center">
                                 <div className="flex items-center justify-center gap-1.5 mb-1">
                                     <span className="text-sm font-semibold text-ink">Swipe right</span>
-                                    <CaretRight className="w-4 h-4 text-primary" weight="duotone" />
+                                    <CaretRight className="w-4 h-4 text-brand" weight="duotone" />
                                 </div>
                                 <p className="text-xs text-gray-600 leading-snug">Next page</p>
                             </div>
@@ -241,7 +241,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                             </div>
                             <div className="text-center">
                                 <div className="flex items-center justify-center gap-1.5 mb-1">
-                                    <CaretLeft className="w-4 h-4 text-primary" weight="duotone" />
+                                    <CaretLeft className="w-4 h-4 text-brand" weight="duotone" />
                                     <span className="text-sm font-semibold text-ink">Swipe left</span>
                                 </div>
                                 <p className="text-xs text-gray-600 leading-snug">Previous page</p>
@@ -334,7 +334,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
 function TipCard({ icon: TipIcon, title, description }: { icon: Icon; title: string; description: string }) {
     return (
         <div className="flex flex-col items-center text-center p-3 rounded-xl bg-gray-50 border border-gray-200">
-            <TipIcon className="w-5 h-5 mb-1.5 text-primary" weight="duotone" />
+            <TipIcon className="w-5 h-5 mb-1.5 text-brand" weight="duotone" />
             <h3 className="text-xs font-semibold text-ink mb-0.5">{title}</h3>
             <p className="text-xs text-gray-600 leading-snug">{description}</p>
         </div>

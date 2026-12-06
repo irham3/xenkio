@@ -68,7 +68,7 @@ export function HtmlFormatter() {
                     onClick={() => handleTab('format')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200',
-                        activeTab === 'format' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'format' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CodeSimple className="w-4 h-4" />
@@ -79,7 +79,7 @@ export function HtmlFormatter() {
                     onClick={() => handleTab('minify')}
                     className={cn(
                         'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition duration-200',
-                        activeTab === 'minify' ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                        activeTab === 'minify' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
                     <CornersIn className="w-4 h-4" />
@@ -91,7 +91,7 @@ export function HtmlFormatter() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     {/* LEFT PANEL: Input & Options */}
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-5">
                             {/* HTML Input */}
                             <div className="space-y-2">
@@ -119,14 +119,14 @@ export function HtmlFormatter() {
                                     placeholder="Paste your HTML code here..."
                                     spellCheck={false}
                                     className={cn(
-                                        'w-full min-h-[200px] lg:min-h-[280px] p-4 text-[13px] font-mono leading-relaxed bg-white border rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400',
+                                        'w-full min-h-[200px] lg:min-h-[280px] p-4 text-[13px] font-mono leading-relaxed bg-surface border rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-none placeholder:text-gray-400',
                                         validationError ? 'border-amber-300 focus:border-amber-400' : 'border-gray-200',
                                     )}
                                 />
                                 {validationError && (
                                     <div className="flex items-start gap-2 p-2 bg-amber-50 rounded-lg border border-amber-200">
                                         <WarningCircle
-                                            className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5"
+                                            className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5"
                                             weight="duotone"
                                         />
                                         <p className="text-xs text-amber-700">{validationError}</p>
@@ -157,7 +157,7 @@ export function HtmlFormatter() {
                                                                 );
                                                                 if (type) updateOption('indentType', type.id);
                                                             }}
-                                                            className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
+                                                            className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
                                                         >
                                                             {INDENT_TYPES.map((type) => (
                                                                 <option key={type.id} value={type.id}>
@@ -182,7 +182,7 @@ export function HtmlFormatter() {
                                                                 );
                                                                 if (size) updateOption('indentSize', size.id);
                                                             }}
-                                                            className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
+                                                            className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
                                                         >
                                                             {INDENT_SIZES.map((size) => (
                                                                 <option key={size.id} value={size.id}>
@@ -238,7 +238,7 @@ export function HtmlFormatter() {
                                                                         if (length)
                                                                             updateOption('wrapLineLength', length.id);
                                                                     }}
-                                                                    className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
+                                                                    className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
                                                                 >
                                                                     {WRAP_LINE_LENGTHS.map((length) => (
                                                                         <option key={length.id} value={length.id}>
@@ -269,7 +269,7 @@ export function HtmlFormatter() {
                                                                         if (mode)
                                                                             updateOption('wrapAttributes', mode.id);
                                                                     }}
-                                                                    className="w-full appearance-none bg-white border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
+                                                                    className="w-full appearance-none bg-surface border border-gray-300 text-ink text-sm rounded-[0.875rem] focus:ring-primary-500 focus:border-primary-500 block p-2.5 pr-10 outline-none transition hover:bg-gray-100 cursor-pointer"
                                                                 >
                                                                     {WRAP_ATTRIBUTES_OPTIONS.map((option) => (
                                                                         <option key={option.id} value={option.id}>
@@ -312,13 +312,13 @@ export function HtmlFormatter() {
                                                                 className={cn(
                                                                     'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
                                                                     options.preserveNewlines
-                                                                        ? 'bg-primary-600'
+                                                                        ? 'bg-solid'
                                                                         : 'bg-gray-300',
                                                                 )}
                                                             >
                                                                 <span
                                                                     className={cn(
-                                                                        'inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-sm',
+                                                                        'inline-block h-4 w-4 transform rounded-full bg-surface transition-transform shadow-sm',
                                                                         options.preserveNewlines
                                                                             ? 'translate-x-6'
                                                                             : 'translate-x-1',
@@ -339,7 +339,7 @@ export function HtmlFormatter() {
                                 <Button
                                     onClick={() => handleTab(activeTab)}
                                     disabled={!options.html.trim()}
-                                    className="flex-1 bg-ink hover:bg-primary-900 text-white transition"
+                                    className="flex-1 bg-solid hover:bg-solid-hover text-white transition"
                                 >
                                     {activeTab === 'format' ? (
                                         <CodeSimple className="w-4 h-4 mr-2" weight="duotone" />
@@ -397,13 +397,13 @@ export function HtmlFormatter() {
                                         result?.error
                                             ? 'bg-error-50 border-red-200 text-error-600'
                                             : result?.formatted
-                                              ? 'bg-white border-gray-200 text-gray-700 shadow-sm'
-                                              : 'bg-white/50 border-dashed border-gray-200 text-gray-400',
+                                              ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                              : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                     )}
                                 >
                                     {result?.error ? (
                                         <div className="flex flex-col items-center justify-center h-full gap-2">
-                                            <WarningCircle className="w-8 h-8 text-error-500 mb-2" weight="duotone" />
+                                            <WarningCircle className="w-8 h-8 text-error-600 mb-2" weight="duotone" />
                                             <p className="font-semibold font-sans">Formatting failed</p>
                                             <p className="text-xs opacity-80 font-sans">{result.error}</p>
                                         </div>
@@ -421,7 +421,7 @@ export function HtmlFormatter() {
                                             size="sm"
                                             variant="outline"
                                             onClick={handleDownload}
-                                            className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-gray-50 transition"
+                                            className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-gray-50 transition"
                                         >
                                             <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
                                             Download
@@ -431,7 +431,7 @@ export function HtmlFormatter() {
                                             variant="outline"
                                             onClick={handleCopy}
                                             className={cn(
-                                                'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
+                                                'h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition',
                                                 copied && 'text-success-600 border-success-500 bg-success-50',
                                             )}
                                         >

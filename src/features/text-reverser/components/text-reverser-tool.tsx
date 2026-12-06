@@ -101,7 +101,7 @@ export function TextReverserTool() {
                                 aria-label={m.label}
                                 aria-pressed={mode === m.id}
                                 title={m.label}
-                                className="inline-flex min-h-11 items-center min-w-11 justify-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                                className="inline-flex min-h-11 items-center min-w-11 justify-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                             >
                                 {m.icon}
                                 <span className="hidden sm:inline">{m.label}</span>

@@ -39,7 +39,7 @@ export function TimerControls({ status, canStart, canPause, onStart, onPause, on
             <button
                 type="button"
                 onClick={onReset}
-                className="flex items-center justify-center w-14 h-14 rounded-full border border-gray-300 bg-white text-gray-600 hover:bg-washi-deep hover:text-ink transition-colors"
+                className="flex items-center justify-center w-14 h-14 rounded-full border border-gray-300 bg-surface text-gray-600 hover:bg-washi-deep hover:text-ink transition-colors"
                 title="Reset timer (R)"
                 aria-label="Reset timer"
             >

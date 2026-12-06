@@ -26,7 +26,7 @@ export function RulerStrip({
     return (
         <div
             className={cn(
-                'relative bg-white text-xs font-medium text-gray-600 select-none',
+                'relative bg-surface text-xs font-medium text-gray-600 select-none',
                 orientation === 'horizontal' ? 'h-7 border-b border-gray-200' : 'w-9 border-r border-gray-200',
             )}
             style={{

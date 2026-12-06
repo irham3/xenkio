@@ -123,7 +123,7 @@ export default function DataCheckerClient() {
                                         'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border',
                                         showList
                                             ? 'bg-primary-50 text-primary-700 border-primary-200'
-                                            : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50',
+                                            : 'bg-surface text-gray-500 border-gray-200 hover:bg-gray-50',
                                     )}
                                 >
                                     <List className="w-3.5 h-3.5" weight="duotone" />
@@ -188,7 +188,7 @@ export default function DataCheckerClient() {
                                         htmlFor="data-input"
                                         className="text-sm font-semibold text-ink flex items-center gap-2"
                                     >
-                                        <FileXls className="w-4 h-4 text-primary-500" weight="duotone" />
+                                        <FileXls className="w-4 h-4 text-primary-700" weight="duotone" />
                                         Enter your data
                                     </Label>
                                     <div className="flex items-center gap-2">
@@ -328,7 +328,7 @@ export default function DataCheckerClient() {
                                         <div className="flex flex-col gap-3 w-full max-w-xs">
                                             <button
                                                 onClick={handleExportCSV}
-                                                className="w-full flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-ink hover:bg-primary-900 text-white transition duration-200 active:scale-[0.98]"
+                                                className="w-full flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-solid hover:bg-solid-hover text-white transition duration-200 active:scale-[0.98]"
                                             >
                                                 <DownloadSimple className="w-5 h-5" weight="duotone" />
                                                 Export results as CSV

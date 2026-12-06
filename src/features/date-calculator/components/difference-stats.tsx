@@ -61,7 +61,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
             {/* Detailed breakdown */}
             <div className="panel p-5">
                 <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                    <Hash className="w-4 h-4 text-primary-500" />
+                    <Hash className="w-4 h-4 text-primary-700" />
                     Detailed breakdown
                 </h3>
                 <div>
@@ -69,19 +69,19 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                         icon={<Calendar className="w-4 h-4" weight="duotone" />}
                         label="Total days"
                         value={formatNumber(dateDifference.totalDays)}
-                        color="text-primary-500"
+                        color="text-primary-700"
                     />
                     <DetailRow
                         icon={<CalendarDots className="w-4 h-4" />}
                         label="Total weeks"
                         value={`${formatNumber(dateDifference.totalWeeks)} weeks, ${dateDifference.totalDays % 7} days`}
-                        color="text-primary-500"
+                        color="text-primary-700"
                     />
                     <DetailRow
                         icon={<Clock className="w-4 h-4" weight="duotone" />}
                         label="Total seconds"
                         value={formatNumber(dateDifference.totalSeconds)}
-                        color="text-primary-500"
+                        color="text-primary-700"
                     />
                 </div>
             </div>

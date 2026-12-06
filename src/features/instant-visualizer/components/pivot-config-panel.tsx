@@ -102,7 +102,7 @@ export function PivotConfigPanel({
         <div className="panel overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 bg-gray-50">
                 <div className="flex items-center gap-2">
-                    <Gear className="w-4 h-4 text-primary-500" weight="duotone" />
+                    <Gear className="w-4 h-4 text-primary-700" weight="duotone" />
                     <h3 className="text-sm font-semibold text-gray-700">Custom chart builder</h3>
                 </div>
                 <button
@@ -150,8 +150,8 @@ export function PivotConfigPanel({
                                     onClick={() => setDateGroup(mode)}
                                     className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border capitalize ${
                                         dateGroup === mode
-                                            ? 'bg-ink border-ink text-white'
-                                            : 'bg-white border-gray-300 text-gray-600 hover:bg-washi-deep'
+                                            ? 'bg-solid border-ink text-white'
+                                            : 'bg-surface border-gray-300 text-gray-600 hover:bg-washi-deep'
                                     }`}
                                 >
                                     {mode}
@@ -177,8 +177,8 @@ export function PivotConfigPanel({
                                     onClick={() => toggleValueCol(col.name)}
                                     className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${
                                         isSelected
-                                            ? 'bg-ink border-ink text-white'
-                                            : 'bg-white border-gray-300 text-gray-600 hover:bg-washi-deep'
+                                            ? 'bg-solid border-ink text-white'
+                                            : 'bg-surface border-gray-300 text-gray-600 hover:bg-washi-deep'
                                     }`}
                                 >
                                     {isSelected && <Check className="w-3 h-3 inline mr-1" weight="duotone" />}
@@ -208,8 +208,8 @@ export function PivotConfigPanel({
                                 onClick={() => setAggregation(key)}
                                 className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${
                                     aggregation === key
-                                        ? 'bg-ink border-ink text-white'
-                                        : 'bg-white border-gray-300 text-gray-600 hover:bg-washi-deep'
+                                        ? 'bg-solid border-ink text-white'
+                                        : 'bg-surface border-gray-300 text-gray-600 hover:bg-washi-deep'
                                 }`}
                             >
                                 {AGG_LABELS[key]}
@@ -234,8 +234,8 @@ export function PivotConfigPanel({
                                     onClick={() => setChartType(t)}
                                     className={`flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border capitalize ${
                                         chartType === t
-                                            ? 'bg-ink border-ink text-white'
-                                            : 'bg-white border-gray-300 text-gray-600 hover:bg-washi-deep'
+                                            ? 'bg-solid border-ink text-white'
+                                            : 'bg-surface border-gray-300 text-gray-600 hover:bg-washi-deep'
                                     }`}
                                 >
                                     <TypeIcon className="w-3.5 h-3.5" />
@@ -345,7 +345,7 @@ export function PivotConfigPanel({
                     <button
                         onClick={handleApply}
                         disabled={!groupBy || valueCols.length === 0}
-                        className="flex-1 flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-ink text-white text-sm font-semibold hover:bg-primary-900 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex-1 flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-solid text-white text-sm font-semibold hover:bg-solid-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <Check className="w-4 h-4" weight="duotone" />
                         Create chart

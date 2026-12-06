@@ -12,7 +12,8 @@ import {
     type PageInfo,
     type PlacedBox,
 } from '@/features/sign-pdf/placement';
-import { imageFileToSignature } from '@/features/sign-pdf/lib/signature-image';
+import { imageFileToSignature, type SignatureImage } from '@/features/sign-pdf/lib/signature-image';
+import { processPdfSecurity } from '@/features/protect-unlock-pdf/lib/pdf-security';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import {
     PEN_WIDTHS,
@@ -21,14 +22,25 @@ import {
     type FontFamily,
     type PageRef,
     type ShapePreset,
+    type MarkupKind,
+    type Crop,
+    NOTE_SIZE,
+    type FigureKind,
+    FIGURES,
     type TextItem,
     type TextRun,
 } from '../types';
 import { pageInfoOf, rotateItem, rotatedInfo } from '../lib/rotate';
-import { exportEdited, hidesContent } from '../lib/export';
+import { exportEdited, hidesContent, isRedaction } from '../lib/export';
+import { cropFromDrag, rotateCrop } from '../lib/crop';
+import { NO_STAMPS, stampItems, type Stamps } from '../lib/stamps';
+import { unsavable } from '../lib/forms';
+import { useFind } from './use-find';
+import { useForms } from './use-forms';
 import { MAX_SIZE, MIN_SIZE, measureText, BASELINE, customFace } from '../lib/text';
 import { extractRuns, runArea } from '../lib/runs';
 import { extractImageRuns } from '../lib/image-text';
+import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
 import { sampleColors } from '../lib/sample';
 import { bounds, cloneItems } from '../lib/clipboard';
 import { commit, createHistory, redo, undo, type History } from '../lib/history';
@@ -39,9 +51,11 @@ interface Doc {
     pages: PageRef[];
     /** Extra clockwise degrees per page key. */
     rotations: Record<number, number>;
+    /** The part of each page to keep, by page key. */
+    crops: Record<number, Crop>;
 }
 
-const EMPTY: Doc = { items: [], pages: [], rotations: {} };
+const EMPTY: Doc = { items: [], pages: [], rotations: {}, crops: {} };
 const DEFAULT_TEXT = 'Text';
 const DEFAULT_SIZE = 14;
 const IMAGE_WIDTH = 160;
@@ -63,6 +77,18 @@ interface SystemFont {
 
 const MAX_FONT_BYTES = 15 * 1024 * 1024;
 const FONT_FILE = /\.(ttf|otf|woff2?)$/i;
+
+/** The saved file with a password to open it. Everything else stays allowed. */
+async function protectBytes(bytes: Uint8Array, password: string) {
+    const file = new File([new Uint8Array(bytes)], 'edited.pdf', { type: 'application/pdf' });
+    const blob = await processPdfSecurity(file, {
+        action: 'protect',
+        password,
+        ownerPassword: '',
+        permissions: { printing: true, modifying: true, copying: true, annotating: true },
+    });
+    return new Uint8Array(await blob.arrayBuffer());
+}
 
 /** Tells the user what went wrong and gives back the null a failed step returns. */
 const fail = (message: string): null => {
@@ -91,10 +117,15 @@ export function useEditPdf() {
     const extrasRef = useRef<LoadedPdf[]>([]);
     const [isSaving, setIsSaving] = useState(false);
     const [eraseOriginal, setEraseOriginal] = useState(false);
-    const [textMode, setTextMode] = useState(false);
+    const [textMode, setTextMode] = useState(true);
     const [runState, setRunState] = useState<Record<number, RunState>>({});
     const [isScanning, setIsScanning] = useState(false);
+    const autoScanned = useRef(new Set<number>());
     const [drawMode, setDrawMode] = useState(false);
+    const [markup, setMarkup] = useState<MarkupKind | null>(null);
+    const [cropMode, setCropMode] = useState(false);
+    const [stamps, setStamps] = useState<Stamps>(NO_STAMPS);
+    const [password, setPassword] = useState('');
     const [penColor, setPenColor] = useState('#000000');
     const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS[1].value);
     const [customFonts, setCustomFonts] = useState<CustomFont[]>([]);
@@ -142,7 +173,7 @@ export function useEditPdf() {
     const turn = rotations[pageKey] ?? 0;
     const current = runState[pageKey]?.rotation === turn ? runState[pageKey] : undefined;
     useEffect(() => {
-        if (!currentRef || !textMode || current) return;
+        if (!currentRef || !(textMode || markup) || current) return;
         const { key } = currentRef;
         const set = (list: TextRun[]) =>
             setRunState((all) => ({ ...all, [key]: { rotation: turn, list, scanned: false } }));
@@ -161,15 +192,27 @@ export function useEditPdf() {
         return () => {
             cancelled = true;
         };
-    }, [currentRef, sources, textMode, turn, current]);
+    }, [currentRef, sources, textMode, markup, turn, current]);
+
+    const forms = useForms(sources, currentRef, turn);
+    const find = useFind({ sources, refs, rotations, goTo: setRawKey });
+    const { reset: resetForms } = forms;
+    const { reset: resetFind } = find;
 
     const clear = useCallback(() => {
         extrasRef.current.forEach((extra) => extra.close());
         extrasRef.current = [];
         setExtras([]);
         setRunState({});
-        setTextMode(false);
+        autoScanned.current.clear();
+        setTextMode(true);
         setDrawMode(false);
+        setMarkup(null);
+        setCropMode(false);
+        setStamps(NO_STAMPS);
+        setPassword('');
+        resetForms();
+        resetFind();
         setHistory(createHistory(EMPTY));
         setSelection([]);
         setEditingId(null);
@@ -180,7 +223,7 @@ export function useEditPdf() {
         faces.current = [];
         fontIds.current.clear();
         setCustomFonts([]);
-    }, []);
+    }, [resetForms, resetFind]);
     useEffect(
         () => () => {
             extrasRef.current.forEach((extra) => extra.close());
@@ -240,6 +283,144 @@ export function useEditPdf() {
         },
         [pdf, pageKey, add, centre],
     );
+
+    const addFigure = useCallback(
+        (figure: FigureKind) => {
+            if (!pdf) return;
+            const { width, height } = FIGURES[figure];
+            add({
+                id: uuidv4(),
+                kind: 'figure',
+                pageIndex: pageKey,
+                figure,
+                color: '#dc2626',
+                width: 3,
+                box: centre({ width, height }),
+            });
+        },
+        [pdf, pageKey, add, centre],
+    );
+
+    const addNote = useCallback(() => {
+        if (!pdf) return;
+        add({
+            id: uuidv4(),
+            kind: 'note',
+            pageIndex: pageKey,
+            text: '',
+            box: centre({ width: NOTE_SIZE, height: NOTE_SIZE }),
+        });
+    }, [pdf, pageKey, add, centre]);
+
+    /** Marks a whole line of the page: a highlight, an underline or a strikethrough. */
+    const markRun = useCallback(
+        (run: TextRun) => {
+            if (!markup) return;
+            const base = { id: uuidv4(), pageIndex: pageKey, box: { ...runArea(run), rotation: 0 } };
+            if (markup === 'highlight') add({ ...base, kind: 'shape', fill: '#fde047', multiply: true });
+            else add({ ...base, kind: 'figure', figure: markup, color: '#dc2626', width: 1.5 });
+        },
+        [markup, pageKey, add],
+    );
+
+    /** A black box that removes what is under it from the saved file. */
+    const addRedaction = useCallback(() => {
+        if (!pdf) return;
+        add({
+            id: uuidv4(),
+            kind: 'shape',
+            pageIndex: pageKey,
+            fill: '#000000',
+            multiply: false,
+            redact: true,
+            box: centre({ width: 140, height: 24 }),
+        });
+    }, [pdf, pageKey, add, centre]);
+
+    /** Redacts every search hit at once. */
+    const redactMatches = useCallback(() => {
+        const found = find.matches;
+        if (found.length === 0) return;
+        const boxes: EditItem[] = found.map((m) => ({
+            id: uuidv4(),
+            kind: 'shape',
+            pageIndex: m.pageKey,
+            fill: '#000000',
+            multiply: false,
+            redact: true,
+            box: { x: m.x - 1, y: m.y, width: m.width + 2, height: m.height, rotation: 0 },
+        }));
+        edit((d) => ({ ...d, items: [...d.items, ...boxes] }));
+        toast.success(`Redacted ${boxes.length} match${boxes.length === 1 ? '' : 'es'}.`);
+    }, [find.matches, edit]);
+
+    const setCrop = useCallback(
+        (key: number, crop: Crop | null) =>
+            edit((d) => {
+                const rest = Object.fromEntries(Object.entries(d.crops).filter(([k]) => Number(k) !== key));
+                return { ...d, crops: crop ? { ...rest, [key]: crop } : rest };
+            }),
+        [edit],
+    );
+
+    /** Crops the page on screen to the rectangle between two corners. */
+    const cropTo = useCallback(
+        (a: { x: number; y: number }, b: { x: number; y: number }) => {
+            const crop = cropFromDrag(a, b, pages[pageKey]);
+            if (crop) setCrop(pageKey, crop);
+        },
+        [pages, pageKey, setCrop],
+    );
+
+    /** Gives every page the same crop, as far as it fits. */
+    const cropAll = useCallback(() => {
+        const crop = doc.crops[pageKey];
+        if (!crop) return;
+        edit((d) => ({
+            ...d,
+            crops: Object.fromEntries(
+                refs.map((ref) => {
+                    const page = pages[ref.key];
+                    return [
+                        ref.key,
+                        cropFromDrag(
+                            { x: crop.x, y: crop.y },
+                            { x: crop.x + crop.width, y: crop.y + crop.height },
+                            page,
+                        ) ?? crop,
+                    ];
+                }),
+            ),
+        }));
+    }, [doc.crops, pageKey, refs, pages, edit]);
+
+    /** A signature the user made in the dialog, placed like a picture. */
+    const addSignature = useCallback(
+        (image: SignatureImage) => {
+            if (!pdf) return;
+            const aspect = image.imageWidth / image.imageHeight;
+            add({
+                id: uuidv4(),
+                kind: 'image',
+                pageIndex: pageKey,
+                ...image,
+                box: centre({ width: IMAGE_WIDTH, height: IMAGE_WIDTH / aspect }),
+            });
+        },
+        [pdf, pageKey, add, centre],
+    );
+
+    /** A clickable area, ready for an address. */
+    const addLink = useCallback(() => {
+        if (!pdf) return;
+        add({
+            id: uuidv4(),
+            kind: 'link',
+            pageIndex: pageKey,
+            target: { type: 'url', url: '' },
+            box: centre({ width: 120, height: 24 }),
+        });
+    }, [pdf, pageKey, add, centre]);
 
     const addImage = useCallback(
         async (file: File) => {
@@ -464,6 +645,14 @@ export function useEditPdf() {
         [currentRef, current, sources, pageKey, turn],
     );
 
+    // A page with no text layer is a scan: read it once without waiting for a click.
+    useEffect(() => {
+        if (!textMode || !current || current.scanned || current.list.length > 0 || isScanning) return;
+        if (autoScanned.current.has(pageKey)) return;
+        autoScanned.current.add(pageKey);
+        void scanImages(OCR_LANGUAGES[0].value);
+    }, [textMode, current, isScanning, pageKey, scanImages]);
+
     /** Hides a line of the page and puts the same text in its place, ready to type over. */
     const editRun = useCallback(
         (run: TextRun) => {
@@ -502,14 +691,20 @@ export function useEditPdf() {
                 ...d,
                 rotations: { ...d.rotations, [key]: ((d.rotations[key] ?? 0) + 90) % 360 },
                 items: d.items.map((item) => (item.pageIndex === key ? rotateItem(item, height) : item)),
+                crops: d.crops[key] ? { ...d.crops, [key]: rotateCrop(d.crops[key], height) } : d.crops,
             }));
         },
         [pages, edit],
     );
 
     const insertRefs = useCallback(
-        (make: (first: number, d: Doc) => { added: PageRef[]; items?: EditItem[]; rotations?: Doc['rotations'] }) => {
-            const { added, items: extra = [], rotations: turns = {} } = make(nextKey(doc), doc);
+        (
+            make: (
+                first: number,
+                d: Doc,
+            ) => { added: PageRef[]; items?: EditItem[]; rotations?: Doc['rotations']; crops?: Doc['crops'] },
+        ) => {
+            const { added, items: extra = [], rotations: turns = {}, crops: cut = {} } = make(nextKey(doc), doc);
             const where = position + 1;
             edit((d) => {
                 const all = d.pages.length ? d.pages : base;
@@ -517,6 +712,7 @@ export function useEditPdf() {
                     items: [...d.items, ...extra],
                     pages: [...all.slice(0, where), ...added, ...all.slice(where)],
                     rotations: { ...d.rotations, ...turns },
+                    crops: { ...d.crops, ...cut },
                 };
             });
             setRawKey(added[0].key);
@@ -536,6 +732,7 @@ export function useEditPdf() {
             insertRefs((next, d) => ({
                 added: [{ ...ref, key: next }],
                 rotations: { [next]: d.rotations[key] ?? 0 },
+                crops: d.crops[key] ? { [next]: d.crops[key] } : {},
                 items: d.items
                     .filter((item) => item.pageIndex === key)
                     .map((item) => ({ ...item, id: uuidv4(), pageIndex: next })),
@@ -595,26 +792,42 @@ export function useEditPdf() {
 
     const download = useCallback(async () => {
         if (!pdf) return;
+        const skipped = unsavable(forms.values);
+        if (skipped.length > 0)
+            toast.warning('Some form text has characters a PDF form cannot hold. Those fields stay as they were.');
         setIsSaving(true);
         try {
-            downloadPdf(
-                await exportEdited(
-                    sources,
-                    items,
-                    refs,
-                    rotations,
-                    Object.fromEntries(customFonts.map((font) => [font.id, font.data])),
-                    eraseOriginal,
-                ),
-                `edited_${pdf.file.name}`,
+            const bytes = await exportEdited(
+                sources,
+                [...items, ...stampItems(refs, pages, stamps)],
+                refs,
+                rotations,
+                Object.fromEntries(customFonts.map((font) => [font.id, font.data])),
+                eraseOriginal,
+                forms.values,
+                doc.crops,
             );
+            downloadPdf(password ? await protectBytes(bytes, password) : bytes, `edited_${pdf.file.name}`);
         } catch (cause) {
             console.error(cause);
-            toast.error('Failed to save the PDF.');
+            toast.error(password && cause instanceof Error ? cause.message : 'Failed to save the PDF.');
         } finally {
             setIsSaving(false);
         }
-    }, [pdf, sources, items, refs, rotations, customFonts, eraseOriginal]);
+    }, [
+        pdf,
+        sources,
+        items,
+        refs,
+        pages,
+        rotations,
+        customFonts,
+        eraseOriginal,
+        forms.values,
+        doc.crops,
+        stamps,
+        password,
+    ]);
 
     // ---- fonts ----
     /** Registers font bytes with the browser, so they can be measured and shown, and keeps them for saving. */
@@ -696,7 +909,10 @@ export function useEditPdf() {
 
     /** Content that "Erase the original" would act on. */
     const canErase = useMemo(
-        () => items.some((item) => refs.some((ref) => ref.key === item.pageIndex) && hidesContent(item)),
+        () =>
+            items.some(
+                (item) => refs.some((ref) => ref.key === item.pageIndex) && hidesContent(item) && !isRedaction(item),
+            ),
         [items, refs],
     );
 
@@ -745,6 +961,29 @@ export function useEditPdf() {
         reset,
         addText,
         addShape,
+        addFigure,
+        addNote,
+        addSignature,
+        addLink,
+        password,
+        setPassword,
+        addRedaction,
+        redactMatches,
+        crop: doc.crops[pageKey],
+        crops: doc.crops,
+        cropMode,
+        setCropMode,
+        cropTo,
+        setCrop,
+        cropAll,
+        stamps,
+        setStamps,
+        stampPreview: stampItems(refs, pages, stamps, pageKey),
+        markRun,
+        markup,
+        setMarkup,
+        find,
+        forms,
         addImage,
         addInk,
         updateItem,

@@ -291,7 +291,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
                 />
             )}
 
-            <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-washi p-4 pt-10 [&>svg]:h-auto [&>svg]:max-w-full">
+            <div className="theme-fixed relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-washi p-4 pt-10 [&>svg]:h-auto [&>svg]:max-w-full">
                 {/* Scannability Status Badge */}
                 <div className="absolute top-2 right-2 z-10" aria-live="polite">
                     {scanStatus === 'checking' ? (

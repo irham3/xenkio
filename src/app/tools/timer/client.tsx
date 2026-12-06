@@ -86,7 +86,7 @@ export function TimerClient() {
                 <div
                     ref={displayRef}
                     className={cn(
-                        'bg-white p-8 overflow-hidden',
+                        'bg-surface p-8 overflow-hidden',
                         isFullscreen ? 'flex flex-col justify-center overflow-y-auto' : 'panel relative',
                         isPseudo && 'fixed inset-0 z-[100]',
                     )}

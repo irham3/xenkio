@@ -117,7 +117,7 @@ export function CarouselPreview({
 
     return (
         <div
-            className="flex flex-col h-full bg-ink rounded-2xl overflow-hidden"
+            className="flex flex-col h-full theme-fixed bg-ink rounded-2xl overflow-hidden"
             onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
             onMouseUp={handleEnd}
             onMouseLeave={handleEnd}
@@ -176,7 +176,7 @@ export function CarouselPreview({
 
                 <div
                     ref={containerRef}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] transition duration-300 ease-out origin-center bg-white"
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] transition duration-300 ease-out origin-center bg-surface"
                     style={{
                         width: totalWidth * zoom,
                         height: height * zoom,
@@ -242,7 +242,7 @@ export function CarouselPreview({
                                                 <div
                                                     key={idx}
                                                     className={cn(
-                                                        'absolute w-3.5 h-3.5 bg-white border-2 border-primary-500 rounded-full shadow-sm z-50 cursor-nwse-resize hover:bg-primary-50 transition',
+                                                        'absolute w-3.5 h-3.5 bg-surface border-2 border-primary-500 rounded-full shadow-sm z-50 cursor-nwse-resize hover:bg-primary-50 transition',
                                                         pos,
                                                     )}
                                                     onMouseDown={(e) => handleStart(e, img.id, 'resize')}
@@ -252,7 +252,7 @@ export function CarouselPreview({
 
                                             {/* Rotate Handle */}
                                             <div
-                                                className="absolute -top-10 left-1/2 -translate-x-1/2 w-8 h-8 bg-white border border-gray-200 rounded-full shadow-medium z-50 flex items-center justify-center cursor-ew-resize hover:border-primary-500 hover:text-primary-600 transition text-gray-500"
+                                                className="absolute -top-10 left-1/2 -translate-x-1/2 w-8 h-8 bg-surface border border-gray-200 rounded-full shadow-medium z-50 flex items-center justify-center cursor-ew-resize hover:border-primary-500 hover:text-primary-600 transition text-gray-500"
                                                 onMouseDown={(e) => handleStart(e, img.id, 'rotate')}
                                                 onTouchStart={(e) => handleStart(e, img.id, 'rotate')}
                                             >
@@ -266,7 +266,7 @@ export function CarouselPreview({
                                             <button
                                                 type="button"
                                                 aria-label="Delete image"
-                                                className="absolute -top-3 -right-3 bg-error-500 text-white w-6 h-6 flex items-center justify-center rounded-full shadow-medium hover:bg-error-600 transition z-50"
+                                                className="absolute -top-3 -right-3 bg-error-500 text-white w-6 h-6 flex items-center justify-center rounded-full shadow-medium hover:bg-danger transition z-50"
                                                 onClick={(e) => handleDelete(img.id, e)}
                                                 onMouseDown={(e) => e.stopPropagation()}
                                                 onTouchStart={(e) => e.stopPropagation()}

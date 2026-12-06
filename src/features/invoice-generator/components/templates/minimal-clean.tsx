@@ -30,16 +30,16 @@ export function MinimalClean({
                     <Logo src={company.logo} size={36} className="rounded" />
                     <div>
                         <p className="font-semibold text-sm">{company.name || 'Your Company'}</p>
-                        {company.address && <p className="text-xs opacity-40">{company.address}</p>}
-                        {company.email && <p className="text-xs opacity-40">{company.email}</p>}
-                        {company.phone && <p className="text-xs opacity-40">{company.phone}</p>}
+                        {company.address && <p className="text-xs opacity-75">{company.address}</p>}
+                        {company.email && <p className="text-xs opacity-75">{company.email}</p>}
+                        {company.phone && <p className="text-xs opacity-75">{company.phone}</p>}
                     </div>
                 </div>
                 <div className="text-right">
                     <p className="text-3xl font-extralight tracking-tight" style={{ color: c.primary }}>
                         Invoice
                     </p>
-                    <p className="text-xs opacity-40 mt-1 font-mono">{invoiceNumber || 'INV-00000'}</p>
+                    <p className="text-xs opacity-75 mt-1 font-mono">{invoiceNumber || 'INV-00000'}</p>
                 </div>
             </div>
 
@@ -48,9 +48,9 @@ export function MinimalClean({
                 <div className="col-span-2">
                     <p className="text-xs opacity-30 mb-2">Billed to</p>
                     <p className="font-semibold">{client.name || 'Client Name'}</p>
-                    {client.address && <p className="text-xs opacity-50">{client.address}</p>}
-                    {client.email && <p className="text-xs opacity-50">{client.email}</p>}
-                    {client.phone && <p className="text-xs opacity-50">{client.phone}</p>}
+                    {client.address && <p className="text-xs opacity-70">{client.address}</p>}
+                    {client.email && <p className="text-xs opacity-70">{client.email}</p>}
+                    {client.phone && <p className="text-xs opacity-70">{client.phone}</p>}
                 </div>
                 <div className="space-y-3 text-right">
                     <div>
@@ -67,16 +67,16 @@ export function MinimalClean({
             {/* Items - borderless, just thin lines */}
             <div className="mb-8">
                 <div className="flex py-2 border-b" style={{ borderColor: c.primary }}>
-                    <span className="flex-1 text-xs font-semibold opacity-40">Item</span>
-                    <span className="w-12 text-xs font-semibold opacity-40 text-center">Qty</span>
-                    <span className="w-20 text-xs font-semibold opacity-40 text-right">Rate</span>
-                    <span className="w-24 text-xs font-semibold opacity-40 text-right">Amount</span>
+                    <span className="flex-1 text-xs font-semibold opacity-75">Item</span>
+                    <span className="w-12 text-xs font-semibold opacity-75 text-center">Qty</span>
+                    <span className="w-20 text-xs font-semibold opacity-75 text-right">Rate</span>
+                    <span className="w-24 text-xs font-semibold opacity-75 text-right">Amount</span>
                 </div>
                 {items.map((item) => (
                     <div key={item.id} className="flex py-3 border-b border-gray-100">
                         <span className="flex-1 text-xs">{item.description || 'Item description'}</span>
-                        <span className="w-12 text-xs text-center opacity-60">{item.quantity}</span>
-                        <span className="w-20 text-xs text-right opacity-60">
+                        <span className="w-12 text-xs text-center opacity-75">{item.quantity}</span>
+                        <span className="w-20 text-xs text-right opacity-75">
                             {formatUnitPrice(item.unitPrice, currency)}
                         </span>
                         <span className="w-24 text-xs text-right font-medium">
@@ -90,7 +90,7 @@ export function MinimalClean({
             <div className="flex justify-end mb-8">
                 <div className="w-48 space-y-1">
                     <div className="flex justify-between text-xs">
-                        <span className="opacity-40">Subtotal</span>
+                        <span className="opacity-75">Subtotal</span>
                         <span>{formatCurrency(totals.subtotal, currency)}</span>
                     </div>
                     {settings.discountEnabled && totals.discount > 0 && (
@@ -101,7 +101,7 @@ export function MinimalClean({
                     )}
                     {settings.taxEnabled && totals.tax > 0 && (
                         <div className="flex justify-between text-xs">
-                            <span className="opacity-40">Tax ({settings.taxRate}%)</span>
+                            <span className="opacity-75">Tax ({settings.taxRate}%)</span>
                             <span>{formatCurrency(totals.tax, currency)}</span>
                         </div>
                     )}

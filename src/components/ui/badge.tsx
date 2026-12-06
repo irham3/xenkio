@@ -12,7 +12,7 @@ export function Badge({ className, variant = 'default', ...props }: BadgeProps) 
                 {
                     'bg-primary-100 text-primary-700': variant === 'default',
                     'bg-gray-100 text-gray-700': variant === 'secondary',
-                    'border border-gray-200 text-gray-700 bg-white': variant === 'outline',
+                    'border border-gray-200 text-gray-700 bg-surface': variant === 'outline',
                     'bg-success-100 text-success-700': variant === 'success',
                     'bg-red-100 text-red-700': variant === 'error',
                     'bg-amber-100 text-amber-700': variant === 'warning',

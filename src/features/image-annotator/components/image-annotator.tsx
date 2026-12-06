@@ -144,7 +144,7 @@ export default function ImageAnnotator() {
                         type="color"
                         value={activeColor}
                         onChange={(e) => setActiveColor(e.target.value)}
-                        className="w-full h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
+                        className="w-full h-11 rounded-xl cursor-pointer border border-gray-300 bg-surface p-1"
                         title="Custom color"
                         aria-label="Custom color"
                     />
@@ -216,7 +216,7 @@ export default function ImageAnnotator() {
                             >
                                 <span
                                     className={cn(
-                                        'absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform',
+                                        'absolute top-0.5 w-4 h-4 rounded-full bg-surface shadow transition-transform',
                                         fillShape ? 'translate-x-5' : 'translate-x-0.5',
                                     )}
                                 />

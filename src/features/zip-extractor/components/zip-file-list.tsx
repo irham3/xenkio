@@ -71,7 +71,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
 
                     <div className="group relative flex flex-1 md:max-w-md">
                         <MagnifyingGlass
-                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-primary transition-colors"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-brand transition-colors"
                             weight="duotone"
                         />
                         <input
@@ -123,14 +123,14 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                                     key={file.path}
                                     className={cn(
                                         'group/file flex items-center justify-between gap-3 px-4 py-2 transition-colors hover:bg-washi-deep',
-                                        file.isDirectory ? 'bg-washi' : 'bg-white',
+                                        file.isDirectory ? 'bg-washi' : 'bg-surface',
                                     )}
                                 >
                                     <div className="flex min-w-0 items-center gap-3">
                                         {file.isDirectory ? (
                                             <Folder className="size-6 shrink-0 text-amber-600" weight="duotone" />
                                         ) : (
-                                            <File className="size-6 shrink-0 text-primary" weight="duotone" />
+                                            <File className="size-6 shrink-0 text-brand" weight="duotone" />
                                         )}
                                         <div className="min-w-0">
                                             <p
@@ -157,7 +157,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                                             onClick={() => onDownload([file])}
                                             disabled={progress !== null}
                                             aria-label={`Download ${file.name}`}
-                                            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-primary-50 hover:text-primary disabled:cursor-wait md:opacity-0 md:group-hover/file:opacity-100 md:focus-visible:opacity-100"
+                                            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-primary-50 hover:text-brand disabled:cursor-wait md:opacity-0 md:group-hover/file:opacity-100 md:focus-visible:opacity-100"
                                             title="Download this file"
                                         >
                                             <DownloadSimple className="w-4 h-4" weight="duotone" />
@@ -171,7 +171,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                         {filteredFiles.length > limit && (
                             <button
                                 onClick={() => setLimit(limit + PAGE_SIZE)}
-                                className="w-full p-4 text-sm font-semibold text-primary hover:bg-washi-deep cursor-pointer"
+                                className="w-full p-4 text-sm font-semibold text-brand hover:bg-washi-deep cursor-pointer"
                             >
                                 Show more ({filteredFiles.length - limit} hidden)
                             </button>

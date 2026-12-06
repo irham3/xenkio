@@ -122,7 +122,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                 transition={{ duration: 0.2 }}
                 className="fixed left-1/2 top-[20%] -translate-x-1/2 w-full max-w-2xl px-4 z-50"
             >
-                <div className="bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col">
+                <div className="bg-surface rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col">
                     {/* Search Header */}
                     <div className="flex items-center px-4 py-4 border-b border-gray-100">
                         <MagnifyingGlass className="w-5 h-5 text-gray-500 mr-3" weight="duotone" />
@@ -200,7 +200,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                             </span>
                                         ) : (
                                             selectedIndex === index && (
-                                                <ArrowRight className="w-4 h-4 text-primary-500" weight="duotone" />
+                                                <ArrowRight className="w-4 h-4 text-primary-700" weight="duotone" />
                                             )
                                         )}
                                     </motion.button>
@@ -218,20 +218,20 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                     <div className="px-4 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-600">
                         <div className="flex gap-4">
                             <span className="flex items-center gap-1">
-                                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">
+                                <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-[10px] font-sans">
                                     ↑↓
                                 </kbd>
                                 to navigate
                             </span>
                             <span className="flex items-center gap-1">
-                                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">
+                                <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-[10px] font-sans">
                                     ↵
                                 </kbd>
                                 to select
                             </span>
                         </div>
                         <span className="flex items-center gap-1">
-                            <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-sans">
+                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-[10px] font-sans">
                                 esc
                             </kbd>
                             to close

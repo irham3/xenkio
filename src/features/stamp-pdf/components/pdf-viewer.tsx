@@ -71,7 +71,7 @@ export function PdfViewer({
                                             'relative block rounded-full border p-1.5 shadow-medium transition-colors after:absolute after:-inset-2',
                                             editingStampId === stamp.id
                                                 ? 'border-primary bg-primary text-white'
-                                                : 'border-gray-200 bg-white hover:bg-primary-50 hover:text-primary',
+                                                : 'border-gray-200 bg-surface hover:bg-primary-50 hover:text-brand',
                                         )}
                                         onClick={() => onEditStamp(stamp.id)}
                                     >
@@ -98,7 +98,7 @@ export function PdfViewer({
                                 aria-label={`Go to page ${i + 1}`}
                                 aria-current={i === currentPageIndex ? 'page' : undefined}
                                 className={cn(
-                                    'relative flex-shrink-0 w-16 h-20 border-2 rounded overflow-hidden bg-white transition-colors',
+                                    'relative flex-shrink-0 w-16 h-20 border-2 rounded overflow-hidden bg-surface transition-colors',
                                     i === currentPageIndex ? 'border-primary' : 'border-gray-200 hover:border-gray-400',
                                 )}
                             >

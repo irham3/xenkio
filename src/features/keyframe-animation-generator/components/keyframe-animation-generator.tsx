@@ -192,7 +192,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                             title={preset.description}
                             className={cn(
                                 'text-left px-3 py-2 rounded-md text-xs font-medium border transition-colors',
-                                'border-gray-200 bg-white text-gray-700',
+                                'border-gray-200 bg-surface text-gray-700',
                                 'hover:border-gray-400 hover:bg-gray-50',
                             )}
                         >
@@ -487,7 +487,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                         'flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors',
                                         isPlaying
                                             ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                                            : 'bg-ink text-white hover:bg-gray-800',
+                                            : 'bg-solid text-white hover:bg-solid-hover',
                                     )}
                                 >
                                     {isPlaying ? (
@@ -511,7 +511,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                         <div className="relative h-56 overflow-hidden flex items-center justify-center bg-[linear-gradient(45deg,#f9fafb_25%,transparent_25%),linear-gradient(-45deg,#f9fafb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#f9fafb_75%),linear-gradient(-45deg,transparent_75%,#f9fafb_75%)] bg-[length:20px_20px] bg-[0_0,0_10px,10px_-10px,-10px_0px]">
                             <div
                                 key={animKey}
-                                className="w-20 h-20 bg-ink rounded-lg flex items-center justify-center text-white text-xs font-medium select-none"
+                                className="w-20 h-20 bg-solid rounded-lg flex items-center justify-center text-white text-xs font-medium select-none"
                                 style={previewStyle}
                             >
                                 Preview
@@ -554,7 +554,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                 {copied ? 'Copied' : 'Copy CSS'}
                             </Button>
                         </div>
-                        <pre className="p-4 text-xs text-gray-700 bg-white overflow-x-auto leading-relaxed font-mono max-h-72 overflow-y-auto whitespace-pre-wrap">
+                        <pre className="p-4 text-xs text-gray-700 bg-surface overflow-x-auto leading-relaxed font-mono max-h-72 overflow-y-auto whitespace-pre-wrap">
                             {generatedCSS}
                         </pre>
                     </div>

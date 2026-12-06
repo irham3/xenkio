@@ -27,7 +27,7 @@ export function Shelves() {
                             <li
                                 key={category.id}
                                 data-reveal=""
-                                className="flex flex-col rounded-[0.375rem_1.625rem_1.625rem_1.625rem] border border-gray-200 bg-white p-6 shadow-soft"
+                                className="flex flex-col rounded-[0.375rem_1.625rem_1.625rem_1.625rem] border border-gray-200 bg-surface p-6 shadow-soft"
                             >
                                 <span
                                     aria-hidden="true"
@@ -67,7 +67,7 @@ export function Shelves() {
                 </ul>
                 <Link
                     href="/tools"
-                    className="flex h-13 items-center self-center rounded-full bg-ink px-8 font-semibold text-white transition-colors hover:bg-primary-900"
+                    className="flex h-13 items-center self-center rounded-full bg-solid px-8 font-semibold text-white transition-colors hover:bg-solid-hover"
                 >
                     Show all {TOOLS.length} tools
                 </Link>

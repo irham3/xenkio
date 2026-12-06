@@ -11,7 +11,7 @@ export function InputModeToggle({ mode, onModeChange }: { mode: InputMode; onMod
             <button
                 onClick={() => onModeChange('form')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    mode === 'form' ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700'
+                    mode === 'form' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700'
                 }`}
             >
                 <Table className="w-3.5 h-3.5" weight="duotone" />
@@ -20,7 +20,7 @@ export function InputModeToggle({ mode, onModeChange }: { mode: InputMode; onMod
             <button
                 onClick={() => onModeChange('paste')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    mode === 'paste' ? 'bg-ink text-white' : 'text-gray-600 hover:text-gray-700'
+                    mode === 'paste' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700'
                 }`}
             >
                 <ClipboardText className="w-3.5 h-3.5" weight="duotone" />

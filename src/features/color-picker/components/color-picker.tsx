@@ -100,7 +100,7 @@ export function ColorPicker() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* LEFT PANEL: Color Selection */}
-                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-6">
                             {/* Color Preview with Native Picker */}
                             <div className="space-y-3">
@@ -111,7 +111,7 @@ export function ColorPicker() {
                                         style={{ backgroundColor: color.hex }}
                                     />
                                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 bg-black/10">
-                                        <div className="flex items-center gap-2 px-3 py-1.5 bg-white/90 rounded-full">
+                                        <div className="flex items-center gap-2 px-3 py-1.5 bg-surface/90 rounded-full">
                                             <Palette className="w-4 h-4" />
                                             <span className="text-sm font-medium">Click to pick</span>
                                         </div>
@@ -144,7 +144,7 @@ export function ColorPicker() {
                                         aria-label="HEX code"
                                         spellCheck={false}
                                         placeholder="#000000"
-                                        className="font-mono text-sm uppercase bg-gray-50 focus:bg-white"
+                                        className="font-mono text-sm uppercase bg-gray-50 focus:bg-surface"
                                         maxLength={7}
                                     />
                                     <Button
@@ -259,7 +259,7 @@ export function ColorPicker() {
                                                         Math.min(255, Math.max(0, parseInt(e.target.value) || 0)),
                                                     )
                                                 }
-                                                className="h-9 bg-white text-center font-mono text-sm"
+                                                className="h-9 bg-surface text-center font-mono text-sm"
                                             />
                                         </div>
                                     ))}
@@ -329,7 +329,7 @@ export function ColorPicker() {
                                                     Math.min(360, Math.max(0, parseFloat(e.target.value) || 0)),
                                                 )
                                             }
-                                            className="h-9 bg-white text-center font-mono text-sm"
+                                            className="h-9 bg-surface text-center font-mono text-sm"
                                         />
                                     </div>
                                     <div className="space-y-1">
@@ -347,7 +347,7 @@ export function ColorPicker() {
                                                     Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)),
                                                 )
                                             }
-                                            className="h-9 bg-white text-center font-mono text-sm"
+                                            className="h-9 bg-surface text-center font-mono text-sm"
                                         />
                                     </div>
                                     <div className="space-y-1">
@@ -365,7 +365,7 @@ export function ColorPicker() {
                                                     Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)),
                                                 )
                                             }
-                                            className="h-9 bg-white text-center font-mono text-sm"
+                                            className="h-9 bg-surface text-center font-mono text-sm"
                                         />
                                     </div>
                                 </div>

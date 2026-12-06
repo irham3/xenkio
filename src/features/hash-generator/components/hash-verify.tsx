@@ -56,7 +56,7 @@ export function HashVerify() {
         <div className="panel overflow-hidden">
             <div className="grid lg:grid-cols-5 gap-0">
                 {/* LEFT PANEL: Inputs */}
-                <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                     <div className="space-y-5">
                         {/* Verify Text Input */}
                         <div className="space-y-2">
@@ -117,7 +117,7 @@ export function HashVerify() {
                                 }}
                                 placeholder="Paste hash here..."
                                 className={cn(
-                                    'bg-gray-50 focus:bg-white font-mono text-sm',
+                                    'bg-gray-50 focus:bg-surface font-mono text-sm',
                                     verifyHash &&
                                         isMatch !== null &&
                                         (isMatch
@@ -131,7 +131,7 @@ export function HashVerify() {
                             <Button
                                 onClick={handleVerify}
                                 disabled={isVerifying || !verifyText || !verifyHash}
-                                className="flex-1 bg-ink hover:bg-primary-900 text-white shadow-sm transition-colors"
+                                className="flex-1 bg-solid hover:bg-solid-hover text-white shadow-sm transition-colors"
                             >
                                 {isVerifying ? (
                                     <>
@@ -162,7 +162,7 @@ export function HashVerify() {
                     <div className="flex flex-col h-full justify-center">
                         {isVerifying ? (
                             <div className="flex flex-col items-center justify-center p-8 opacity-60">
-                                <CircleNotch className="mb-4 h-8 w-8 animate-spin text-primary" weight="duotone" />
+                                <CircleNotch className="mb-4 h-8 w-8 animate-spin text-brand" weight="duotone" />
                                 <h3 className="text-sm font-semibold text-ink">Verifying...</h3>
                             </div>
                         ) : isMatch !== null ? (
@@ -170,7 +170,7 @@ export function HashVerify() {
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 className={cn(
-                                    'p-8 rounded-2xl border-2 text-center transition-colors duration-300 bg-white shadow-sm mx-auto w-full max-w-sm',
+                                    'p-8 rounded-2xl border-2 text-center transition-colors duration-300 bg-surface shadow-sm mx-auto w-full max-w-sm',
                                     isMatch
                                         ? 'border-success-500 ring-4 ring-success-50'
                                         : 'border-red-200 ring-4 ring-error-50',

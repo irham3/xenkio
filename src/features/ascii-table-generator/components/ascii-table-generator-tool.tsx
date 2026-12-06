@@ -126,7 +126,7 @@ export function AsciiTableGeneratorTool() {
                                     onClick={() => setStyle(option.value)}
                                     title={option.hint}
                                     aria-pressed={style === option.value}
-                                    className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                                    className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                                 >
                                     {option.label}
                                 </button>
@@ -141,7 +141,7 @@ export function AsciiTableGeneratorTool() {
                                     onClick={() => setDelimiter(option.value)}
                                     title={option.hint}
                                     aria-pressed={delimiter === option.value}
-                                    className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                                    className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                                 >
                                     {option.label}
                                 </button>
@@ -156,7 +156,7 @@ export function AsciiTableGeneratorTool() {
                                     onClick={() => setAlign(option.value)}
                                     title={option.hint}
                                     aria-pressed={align === option.value}
-                                    className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                                    className="inline-flex min-h-11 items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                                 >
                                     {option.label}
                                 </button>
@@ -236,7 +236,7 @@ export function AsciiTableGeneratorTool() {
                     <div className="min-w-0 p-4 sm:p-5">
                         <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
-                                <GridFour className="w-4 h-4 text-primary" weight="duotone" />
+                                <GridFour className="w-4 h-4 text-brand" weight="duotone" />
                                 <label htmlFor="ascii-table-output" className="text-sm font-semibold text-ink">
                                     Table output
                                 </label>
@@ -294,7 +294,7 @@ export function AsciiTableGeneratorTool() {
 
 function Stat({ label, value }: { label: string; value: number }) {
     return (
-        <div className="flex flex-col-reverse gap-0.5 bg-white px-4 py-3">
+        <div className="flex flex-col-reverse gap-0.5 bg-surface px-4 py-3">
             <dt className="text-xs text-gray-600">{label}</dt>
             <dd className="text-2xl font-semibold tabular-nums text-ink">{value.toLocaleString('en-US')}</dd>
         </div>

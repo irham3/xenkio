@@ -53,7 +53,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             {...attributes}
             {...listeners}
             className={cn(
-                'relative aspect-3/4 rounded-xl border-2 bg-white cursor-move transition group touch-none overflow-hidden hover:shadow-md',
+                'relative aspect-3/4 rounded-xl border-2 bg-surface cursor-move transition group touch-none overflow-hidden hover:shadow-md',
                 isDragging
                     ? 'border-primary-500 ring-2 ring-primary-200 shadow-medium scale-105'
                     : 'border-gray-200 hover:border-primary-300',

@@ -165,7 +165,7 @@ export function SimpleSplitCalculator() {
 
             <div aria-live="polite" className="panel p-8 lg:sticky lg:top-6">
                 <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-50">
-                    <span className="w-2 h-6 bg-primary-600 rounded-full" />
+                    <span className="w-2 h-6 bg-solid rounded-full" />
                     <h3 className="text-lg font-semibold text-ink tracking-tight">Summary breakdown</h3>
                 </div>
 
@@ -205,7 +205,7 @@ export function SimpleSplitCalculator() {
 
                 <div className="bg-primary-50/50 rounded-2xl p-8 border border-primary-100/50 text-center relative overflow-hidden group">
                     <div className="relative z-10">
-                        <div className="inline-block px-3 py-1 bg-white rounded-full text-xs font-semibold text-primary-600 border border-primary-100 mb-4">
+                        <div className="inline-block px-3 py-1 bg-surface rounded-full text-xs font-semibold text-primary-600 border border-primary-100 mb-4">
                             {high === low ? 'Each person pays' : 'Per person'} ({people}{' '}
                             {people === 1 ? 'person' : 'people'})
                         </div>

@@ -88,8 +88,8 @@ export function SymmetricPanel() {
                             className={cn(
                                 'flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer',
                                 symMode === 'encrypt'
-                                    ? 'bg-ink text-white'
-                                    : 'text-gray-600 hover:text-gray-700 hover:bg-white',
+                                    ? 'bg-solid text-white'
+                                    : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                             )}
                         >
                             <Lock className="w-4 h-4" weight="duotone" /> Encrypt
@@ -102,8 +102,8 @@ export function SymmetricPanel() {
                             className={cn(
                                 'flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer',
                                 symMode === 'decrypt'
-                                    ? 'bg-ink text-white'
-                                    : 'text-gray-600 hover:text-gray-700 hover:bg-white',
+                                    ? 'bg-solid text-white'
+                                    : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                             )}
                         >
                             <LockOpen className="w-4 h-4" weight="duotone" /> Decrypt
@@ -118,7 +118,7 @@ export function SymmetricPanel() {
                             value={encryptFormat}
                             onValueChange={(v) => setEncryptFormat(v === 'pgp' ? 'pgp' : 'aes')}
                         >
-                            <SelectTrigger className="h-[52px] bg-white border-gray-200 focus:ring-primary-500 rounded-xl px-4">
+                            <SelectTrigger className="h-[52px] bg-surface border-gray-200 focus:ring-primary-500 rounded-xl px-4">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -137,7 +137,7 @@ export function SymmetricPanel() {
                                     setLegacyAlgorithm(LEGACY_ALGORITHMS.find((a) => a === v) ?? 'AES')
                                 }
                             >
-                                <SelectTrigger className="h-[52px] bg-white border-gray-200 focus:ring-primary-500 rounded-xl px-4">
+                                <SelectTrigger className="h-[52px] bg-surface border-gray-200 focus:ring-primary-500 rounded-xl px-4">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -176,21 +176,21 @@ export function SymmetricPanel() {
                                 ? 'Type your plain text message here...'
                                 : 'Paste the encrypted text here...'
                         }
-                        className="min-h-[200px] font-mono text-sm bg-gray-50/50 border-gray-200 focus:ring-primary-500 focus:bg-white transition-colors rounded-xl resize-none p-4"
+                        className="min-h-[200px] font-mono text-sm bg-gray-50/50 border-gray-200 focus:ring-primary-500 focus:bg-surface transition-colors rounded-xl resize-none p-4"
                     />
                 </div>
 
                 <div className="space-y-6">
                     <div className="space-y-4">
                         <Label className="flex items-center gap-2 text-sm font-semibold text-ink">
-                            <Key className="w-4 h-4 text-primary-500" /> Secret passphrase
+                            <Key className="w-4 h-4 text-primary-700" /> Secret passphrase
                         </Label>
                         <div className="relative">
                             <Input
                                 type={showSymKey ? 'text' : 'password'}
                                 value={symKey}
                                 onChange={(e) => setSymKey(e.target.value)}
-                                className="pr-10 bg-white border-gray-200 h-11 rounded-lg"
+                                className="pr-10 bg-surface border-gray-200 h-11 rounded-lg"
                                 placeholder="Enter strong password..."
                             />
                             <button
@@ -213,7 +213,7 @@ export function SymmetricPanel() {
                                     type="number"
                                     value={rc4Drop}
                                     onChange={(e) => setRc4Drop(Number(e.target.value))}
-                                    className="bg-white mt-1"
+                                    className="bg-surface mt-1"
                                 />
                             </div>
                         )}
@@ -224,7 +224,7 @@ export function SymmetricPanel() {
                         disabled={isSymLoading}
                         className={cn(
                             'w-full h-12 text-base font-semibold transition-colors cursor-pointer',
-                            'bg-ink hover:bg-primary-900 text-white',
+                            'bg-solid hover:bg-solid-hover text-white',
                         )}
                     >
                         {isSymLoading ? (

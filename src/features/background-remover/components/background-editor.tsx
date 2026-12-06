@@ -62,7 +62,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
     } = useBackgroundEditor({ originalUrl, resultUrl, onSave });
 
     return (
-        <div className="fixed inset-0 z-50 bg-ink flex flex-col select-none">
+        <div className="fixed inset-0 z-50 theme-fixed bg-ink flex flex-col select-none">
             {/* Custom Brush Cursor Overlay */}
             {showCursor && activeTab === 'manual' && tool === 'brush' && (
                 <div
@@ -92,7 +92,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                 {/* Canvas Container */}
                 <div
                     ref={containerRef}
-                    className="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8 bg-ink relative"
+                    className="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8 theme-fixed bg-ink relative"
                     onWheel={handleWheel}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}

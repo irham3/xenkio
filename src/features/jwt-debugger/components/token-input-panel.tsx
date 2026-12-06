@@ -70,7 +70,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
         'w-full h-full p-4 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap border-0 outline-none resize-none bg-transparent';
 
     return (
-        <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white space-y-6">
+        <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface space-y-6">
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <Label className="text-sm font-semibold text-ink tracking-tight">
@@ -106,7 +106,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                         <span
                                             className={cn(
                                                 'font-medium',
-                                                index === 0 && 'text-red-500',
+                                                index === 0 && 'text-red-700',
                                                 index === 1 && 'text-purple-500',
                                                 index === 2 && 'text-blue-500',
                                                 index > 2 && 'text-gray-600',
@@ -150,7 +150,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                     value={isDecode ? options.token : options.payload}
                                     size="sm"
                                     variant="outline"
-                                    className="h-7 px-2 text-xs bg-white/80 border-gray-200 hover:bg-white shadow-sm"
+                                    className="h-7 px-2 text-xs bg-surface/80 border-gray-200 hover:bg-surface shadow-sm"
                                 />
                             </div>
                         )}
@@ -246,7 +246,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                 <div className="pt-2">
                     <Button
                         onClick={handleReSign}
-                        className="w-full h-11 bg-ink hover:bg-primary-900 text-white font-semibold shadow-sm transition-colors"
+                        className="w-full h-11 bg-solid hover:bg-solid-hover text-white font-semibold shadow-sm transition-colors"
                     >
                         <ArrowsCounterClockwise className="w-4 h-4 mr-2" />
                         Re-sign token

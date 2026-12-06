@@ -32,7 +32,7 @@ export function PasteImportModal({ isOpen, onClose, onImport }: PasteImportModal
             <DialogContent className="sm:max-w-150">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <ClipboardText className="w-5 h-5 text-primary-500" weight="duotone" />
+                        <ClipboardText className="w-5 h-5 text-primary-700" weight="duotone" />
                         Paste schedule
                     </DialogTitle>
                 </DialogHeader>
@@ -40,7 +40,7 @@ export function PasteImportModal({ isOpen, onClose, onImport }: PasteImportModal
                 <div className="space-y-4 py-4">
                     <div className="bg-primary-50 border border-primary-100 rounded-lg p-3 text-xs text-primary-800">
                         <p className="mb-2">Paste spreadsheet rows as title, presenter, duration (minutes), notes</p>
-                        <pre className="bg-white/50 p-2 rounded border border-primary-200 font-mono overflow-x-auto">
+                        <pre className="bg-surface/50 p-2 rounded border border-primary-200 font-mono overflow-x-auto">
                             {`Opening Ceremony\tMC\t10\tWelcome speech
 Keynote Session\tJohn Doe\t45\tFuture of Tech
 Coffee Break\t-\t15\tNetworking time`}
@@ -66,7 +66,7 @@ Coffee Break\t-\t15\tNetworking time`}
                     <button
                         onClick={handleImport}
                         disabled={!text.trim()}
-                        className="px-6 py-2 text-sm font-medium text-white bg-ink rounded-full hover:bg-primary-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+                        className="px-6 py-2 text-sm font-medium text-white bg-solid rounded-full hover:bg-solid-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
                     >
                         Import sessions
                     </button>

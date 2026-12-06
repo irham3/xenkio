@@ -24,7 +24,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-6 border-b border-gray-100 gap-4">
                 <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-500" weight="duotone" />
+                    <Sliders className="h-5 w-5 text-primary-700" weight="duotone" />
                     Generator settings
                 </h3>
                 <div className="flex items-center gap-3">
@@ -37,7 +37,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     )}
                     <Button
                         onClick={onGenerate}
-                        className="rounded-full px-8 h-11 bg-ink text-white hover:bg-primary-900 transition-colors group font-semibold flex-1 sm:flex-none cursor-pointer"
+                        className="rounded-full px-8 h-11 bg-solid text-white hover:bg-solid-hover transition-colors group font-semibold flex-1 sm:flex-none cursor-pointer"
                     >
                         <ArrowsClockwise
                             className={cn('mr-2 h-4 w-4', 'group-active:rotate-180 transition-transform duration-500')}
@@ -63,7 +63,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                                     className={cn(
                                         'py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer',
                                         config.version === v
-                                            ? 'bg-ink text-white'
+                                            ? 'bg-solid text-white'
                                             : 'text-gray-600 hover:text-ink hover:bg-gray-100/50',
                                     )}
                                 >
@@ -128,7 +128,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                                 >
                                     <div
                                         className={cn(
-                                            'bg-white w-4 h-4 rounded-full shadow-sm transform transition-transform',
+                                            'bg-surface w-4 h-4 rounded-full shadow-sm transform transition-transform',
                                             config.uppercase ? 'translate-x-4' : 'translate-x-0',
                                         )}
                                     />
@@ -155,7 +155,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                                 >
                                     <div
                                         className={cn(
-                                            'bg-white w-4 h-4 rounded-full shadow-sm transform transition-transform',
+                                            'bg-surface w-4 h-4 rounded-full shadow-sm transform transition-transform',
                                             config.hyphens ? 'translate-x-4' : 'translate-x-0',
                                         )}
                                     />
@@ -173,7 +173,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     className="mt-10 border-t border-gray-200 pt-6 space-y-5"
                 >
                     <div className="flex items-center gap-2 text-ink font-semibold text-sm">
-                        <Info className="h-4 w-4 text-primary-500" weight="duotone" />
+                        <Info className="h-4 w-4 text-primary-700" weight="duotone" />
                         Namespace source for {config.version.toUpperCase()}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

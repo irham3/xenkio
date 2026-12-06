@@ -82,7 +82,7 @@ export function PdfViewer({ pdfDoc, currentPage, zoom, isFullscreen }: PdfViewer
                     ref={canvasRef}
                     role="img"
                     aria-label={`Page ${currentPage}`}
-                    className="rounded-sm bg-white shadow-medium"
+                    className="rounded-sm theme-fixed bg-white shadow-medium"
                     style={{ display: 'block' }}
                 />
             </div>

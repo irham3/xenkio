@@ -294,7 +294,7 @@ export default function CropPdfTool() {
                     >
                         <input {...getInputProps()} />
                         <div className="flex flex-col items-center justify-center text-center gap-4">
-                            <UploadSimple className="size-10 text-primary" weight="duotone" />
+                            <UploadSimple className="size-10 text-brand" weight="duotone" />
                             <p className="text-lg font-semibold text-ink">
                                 {isLoadingFile
                                     ? 'Opening PDF...'
@@ -329,7 +329,7 @@ export default function CropPdfTool() {
                     <div className="flex items-center gap-1 rounded-full bg-washi-deep p-1">
                         <button
                             type="button"
-                            className="min-h-11 rounded-full px-4 text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="min-h-11 rounded-full px-4 text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                             aria-pressed={cropMode === 'all'}
                             onClick={() => setCropMode('all')}
                         >
@@ -337,7 +337,7 @@ export default function CropPdfTool() {
                         </button>
                         <button
                             type="button"
-                            className="min-h-11 rounded-full px-4 text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="min-h-11 rounded-full px-4 text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                             aria-pressed={cropMode === 'individual'}
                             onClick={() => setCropMode('individual')}
                         >
@@ -483,7 +483,7 @@ export default function CropPdfTool() {
 
                     {/* Navigation bar for pages */}
                     {pdfFile.pageCount > 1 && (
-                        <div className="flex items-center justify-center gap-4 py-3 bg-white border-t border-gray-200">
+                        <div className="flex items-center justify-center gap-4 py-3 bg-surface border-t border-gray-200">
                             <Button
                                 variant="outline"
                                 size="icon"

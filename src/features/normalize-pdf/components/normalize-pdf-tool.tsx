@@ -131,13 +131,13 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale }: PdfCanvasPro
         <div className="relative w-full h-full">
             {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-10">
-                    <SpinnerGap className="w-5 h-5 text-primary-500 animate-spin" />
+                    <SpinnerGap className="w-5 h-5 text-primary-700 animate-spin" />
                 </div>
             )}
             <canvas
                 ref={canvasRef}
                 className={cn(
-                    'w-full h-full block bg-white transition-opacity duration-200',
+                    'w-full h-full block theme-fixed bg-white transition-opacity duration-200',
                     isLoading ? 'opacity-0' : 'opacity-100',
                 )}
             />
@@ -184,7 +184,7 @@ function LazyThumbnail({ pdfDocument, arrayBuffer, pageNumber, isActive, onSelec
             aria-label={`Preview page ${pageNumber}`}
             aria-pressed={isActive}
             className={cn(
-                'relative shrink-0 w-20 h-28 rounded-xl overflow-hidden border-2 bg-white transition-colors',
+                'relative shrink-0 w-20 h-28 rounded-xl overflow-hidden border-2 theme-fixed bg-white transition-colors',
                 isActive ? 'border-primary-500 ring-2 ring-primary-100' : 'border-gray-200 hover:border-primary-300',
             )}
         >
@@ -195,7 +195,7 @@ function LazyThumbnail({ pdfDocument, arrayBuffer, pageNumber, isActive, onSelec
                     {pageNumber}
                 </div>
             )}
-            <span className="absolute inset-x-0 bottom-0 bg-ink/70 py-0.5 text-center text-[11px] font-mono font-medium text-white">
+            <span className="absolute inset-x-0 bottom-0 bg-solid/70 py-0.5 text-center text-[11px] font-mono font-medium text-white">
                 {pageNumber}
             </span>
         </button>
@@ -341,7 +341,7 @@ export default function NormalizePdfTool() {
                     <div
                         {...getRootProps()}
                         className={cn(
-                            'dropzone relative border-2 border-dashed rounded-2xl p-12 sm:p-16 cursor-pointer bg-white',
+                            'dropzone relative border-2 border-dashed rounded-2xl p-12 sm:p-16 cursor-pointer bg-surface',
                             isDragActive
                                 ? 'border-primary-500 bg-primary-50'
                                 : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50',
@@ -466,7 +466,7 @@ export default function NormalizePdfTool() {
                                         'px-3 py-2 text-xs font-medium rounded-xl border transition-colors capitalize min-h-[40px]',
                                         orientation === dir
                                             ? 'bg-primary-50 border-primary-500 text-primary-700'
-                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300',
+                                            : 'bg-surface border-gray-200 text-gray-600 hover:border-gray-300',
                                     )}
                                 >
                                     {dir}
@@ -488,7 +488,7 @@ export default function NormalizePdfTool() {
                                         'px-3 py-2 text-xs font-medium rounded-xl border transition-colors min-h-[40px]',
                                         mode === m.id
                                             ? 'bg-primary-50 border-primary-500 text-primary-700'
-                                            : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300',
+                                            : 'bg-surface border-gray-200 text-gray-600 hover:border-gray-300',
                                     )}
                                 >
                                     {m.label}
@@ -561,7 +561,7 @@ export default function NormalizePdfTool() {
                     className="relative bg-gray-100 rounded-2xl border border-gray-200 overflow-hidden min-h-[520px] flex items-center justify-center p-6"
                 >
                     <div
-                        className="bg-white border border-gray-300 shadow-sm relative overflow-hidden"
+                        className="theme-fixed bg-white border border-gray-300 shadow-sm relative overflow-hidden"
                         style={{
                             width: frameLayout.frameWidth,
                             height: frameLayout.frameHeight,
@@ -591,7 +591,7 @@ export default function NormalizePdfTool() {
                     <span className="text-xs text-gray-500">
                         Live preview reflects target page size, orientation, and scaling
                     </span>
-                    <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1.5">
+                    <div className="flex items-center gap-2 bg-surface border border-gray-200 rounded-full px-3 py-1.5">
                         <button
                             type="button"
                             aria-label="Previous page"

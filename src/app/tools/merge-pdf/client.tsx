@@ -260,7 +260,7 @@ export function MergePdfClient() {
                                     className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] dropzone p-4 cursor-pointer flex flex-col items-center justify-center text-center min-h-50"
                                     onClick={open}
                                 >
-                                    <Plus className="mb-2 size-7 text-primary" weight="duotone" />
+                                    <Plus className="mb-2 size-7 text-brand" weight="duotone" />
                                     <span className="text-sm font-medium text-ink">Add PDF</span>
                                 </motion.button>
                             </div>
@@ -281,7 +281,7 @@ export function MergePdfClient() {
 
                         {isDragActive && (
                             <div className="absolute inset-0 flex items-center justify-center bg-primary-50/90 rounded-2xl z-20">
-                                <p className="text-lg font-semibold text-primary">Drop PDFs here to add</p>
+                                <p className="text-lg font-semibold text-brand">Drop PDFs here to add</p>
                             </div>
                         )}
                     </div>

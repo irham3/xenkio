@@ -14,7 +14,7 @@ export function TestPicker({ testType, updateConfig }: TestPickerProps) {
     return (
         <div className="panel p-5">
             <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                <Flask className="w-4 h-4 text-primary-500" weight="duotone" />
+                <Flask className="w-4 h-4 text-primary-700" weight="duotone" />
                 Select hypothesis test type
             </h2>
             <Tabs
@@ -45,7 +45,7 @@ export function TestPicker({ testType, updateConfig }: TestPickerProps) {
                                     className={`text-left p-3 rounded-xl border-2 transition-colors ${
                                         testType === t.id
                                             ? 'border-primary-500 bg-primary-50'
-                                            : 'border-gray-200 bg-white hover:border-primary-200 hover:bg-primary-50/40'
+                                            : 'border-gray-200 bg-surface hover:border-primary-200 hover:bg-primary-50/40'
                                     }`}
                                 >
                                     <div className="font-medium text-sm text-ink">{t.label}</div>

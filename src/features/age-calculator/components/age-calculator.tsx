@@ -24,7 +24,7 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             className={cn(
-                'relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4',
+                'relative overflow-hidden rounded-xl border border-gray-200 bg-surface p-4',
                 'transition-shadow duration-200 hover:shadow-soft',
             )}
         >
@@ -91,7 +91,7 @@ export function AgeCalculator() {
                                         min="1900-01-01"
                                         aria-invalid={error !== null}
                                         aria-describedby={error ? 'age-error' : undefined}
-                                        className="h-14 text-lg font-semibold bg-gray-50 focus:bg-white border-gray-200 cursor-pointer"
+                                        className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 cursor-pointer"
                                     />
                                 </div>
                                 {error && (
@@ -110,7 +110,7 @@ export function AgeCalculator() {
                                     type="date"
                                     value={asOfStr}
                                     onChange={(e) => setAsOfStr(e.target.value)}
-                                    className="h-11 font-medium bg-gray-50 focus:bg-white border-gray-200 cursor-pointer"
+                                    className="h-11 font-medium bg-gray-50 focus:bg-surface border-gray-200 cursor-pointer"
                                 />
                             </div>
 
@@ -234,7 +234,7 @@ export function AgeCalculator() {
                                             </div>
 
                                             {/* Next Birthday */}
-                                            <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                            <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
                                                         <Confetti
@@ -315,7 +315,7 @@ export function AgeCalculator() {
             {isCalculated && ageDetails && (
                 <div className="panel p-5">
                     <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                        <Star weight="duotone" className="w-4 h-4 text-primary-500" />
+                        <Star weight="duotone" className="w-4 h-4 text-primary-700" />
                         Birth details
                     </h3>
                     <div>
@@ -323,25 +323,25 @@ export function AgeCalculator() {
                             icon={<Calendar weight="duotone" className="w-4 h-4" />}
                             label="Born on"
                             value={ageDetails.dayOfBirth}
-                            color="text-primary-500"
+                            color="text-primary-700"
                         />
                         <DetailRow
                             icon={<Cake weight="duotone" className="w-4 h-4" />}
                             label="Birthstone"
                             value={ageDetails.birthstone}
-                            color="text-primary-500"
+                            color="text-primary-700"
                         />
                         <DetailRow
                             icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
                             label="Birth season (Northern Hemisphere)"
                             value={ageDetails.season}
-                            color="text-primary-500"
+                            color="text-primary-700"
                         />
                         <DetailRow
                             icon={<Star weight="duotone" className="w-4 h-4" />}
                             label="Leap year birth"
                             value={ageDetails.leapYearBorn ? 'Yes' : 'No'}
-                            color="text-primary-500"
+                            color="text-primary-700"
                         />
                     </div>
                 </div>

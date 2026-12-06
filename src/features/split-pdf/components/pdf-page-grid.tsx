@@ -85,7 +85,7 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
                         'absolute top-2 right-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors cursor-pointer',
                         isSelected
                             ? 'bg-primary border-primary text-white'
-                            : 'bg-white/80 border-gray-300 text-transparent group-hover:border-primary-400',
+                            : 'bg-surface/80 border-gray-300 text-transparent group-hover:border-primary-400',
                     )}
                 >
                     <Check className="w-3.5 h-3.5" weight="bold" />

@@ -22,7 +22,7 @@ export function StatCard({ label, value, sublabel, icon, color, bgColor }: StatC
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             className={cn(
-                'relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4',
+                'relative overflow-hidden rounded-xl border border-gray-200 bg-surface p-4',
                 'transition-shadow duration-200 hover:shadow-soft',
             )}
         >

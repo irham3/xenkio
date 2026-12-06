@@ -64,7 +64,7 @@ export function ConversionPanel({
             <div className="panel p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                        <FileText className="size-8 shrink-0 text-primary" weight="duotone" />
+                        <FileText className="size-8 shrink-0 text-brand" weight="duotone" />
                         <div className="min-w-0">
                             <h2 className="max-w-xs truncate text-lg font-semibold text-ink">{file.name}</h2>
                             <p className="font-mono text-sm text-gray-600">
@@ -85,7 +85,7 @@ export function ConversionPanel({
             <div className="panel p-5 sm:p-8">
                 {isInitializing && (
                     <div className="text-center py-8" role="status">
-                        <SpinnerGap className="mx-auto mb-4 size-10 animate-spin text-primary" />
+                        <SpinnerGap className="mx-auto mb-4 size-10 animate-spin text-brand" />
                         <h3 className="text-lg font-semibold text-ink mb-2">Loading converter...</h3>
                         <p className="text-gray-600 text-sm">Downloading the Python runtime and PDF libraries</p>
                     </div>
@@ -168,7 +168,7 @@ export function ConversionPanel({
                                     stroke="currentColor"
                                     strokeWidth="4"
                                     fill="none"
-                                    className="text-primary"
+                                    className="text-brand"
                                     strokeDasharray={175.93}
                                     strokeDashoffset={175.93 * (1 - progress / 100)}
                                     strokeLinecap="round"

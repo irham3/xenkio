@@ -69,7 +69,7 @@ function ReceivedItemCard({ item, onCopy }: { item: ReceivedItem; onCopy: (text:
     const isText = item.kind === 'text';
     return (
         <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
-            <div className="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 bg-surface border border-gray-200 rounded-lg flex items-center justify-center shrink-0">
                 {isText ? (
                     <ChatCircle size={15} className="text-gray-500" weight="duotone" />
                 ) : (
@@ -100,7 +100,7 @@ function ReceivedItemCard({ item, onCopy }: { item: ReceivedItem; onCopy: (text:
                         <p className="text-xs text-gray-400">{formatFileSize(item.blob.size)}</p>
                         <button
                             onClick={() => downloadBlob(item.blob, item.name)}
-                            className="mt-2 flex items-center gap-1.5 text-xs text-primary-500 hover:text-primary-700 transition-colors font-medium"
+                            className="mt-2 flex items-center gap-1.5 text-xs text-primary-700 hover:text-primary-700 transition-colors font-medium"
                         >
                             <DownloadSimple size={12} weight="duotone" />
                             Download
@@ -157,7 +157,7 @@ function TransferCard({
                 {isRequest && (
                     <button
                         onClick={onAccept}
-                        className="px-4 py-2 rounded-xl bg-ink text-white text-sm hover:bg-gray-700 transition"
+                        className="px-4 py-2 rounded-xl bg-solid text-white text-sm hover:bg-solid-hover transition"
                     >
                         Accept
                     </button>
@@ -300,7 +300,7 @@ export function P2PShareTool() {
                         </div>
                         <button
                             onClick={handleStart}
-                            className="flex items-center gap-2 px-5 py-3 bg-ink text-white rounded-xl hover:bg-gray-700 transition text-sm"
+                            className="flex items-center gap-2 px-5 py-3 bg-solid text-white rounded-xl hover:bg-solid-hover transition text-sm"
                         >
                             <Play size={16} weight="duotone" />
                             Start sharing
@@ -315,7 +315,7 @@ export function P2PShareTool() {
                             <button
                                 onClick={handleCopyPeerId}
                                 disabled={!peerId}
-                                className="flex items-center gap-2 px-4 py-3 bg-ink text-white rounded-xl hover:bg-gray-700 disabled:opacity-40 transition shrink-0"
+                                className="flex items-center gap-2 px-4 py-3 bg-solid text-white rounded-xl hover:bg-solid-hover disabled:opacity-40 transition shrink-0"
                             >
                                 {idCopied ? <Check size={16} weight="duotone" /> : <Copy size={16} weight="duotone" />}
                                 <span className="text-sm">{idCopied ? 'Copied' : 'Copy'}</span>
@@ -353,7 +353,7 @@ export function P2PShareTool() {
                     <div className="flex gap-2">
                         <button
                             onClick={acceptConnection}
-                            className="px-4 py-2 rounded-xl bg-ink text-white text-sm hover:bg-gray-700 transition"
+                            className="px-4 py-2 rounded-xl bg-solid text-white text-sm hover:bg-solid-hover transition"
                         >
                             Accept
                         </button>
@@ -387,7 +387,7 @@ export function P2PShareTool() {
                         <button
                             onClick={isDialling ? disconnect : handleConnect}
                             disabled={isReady && !remoteInput.trim()}
-                            className="flex items-center justify-center gap-2 px-5 py-3 bg-ink text-white rounded-xl hover:bg-gray-700 disabled:opacity-40 transition whitespace-nowrap text-sm"
+                            className="flex items-center justify-center gap-2 px-5 py-3 bg-solid text-white rounded-xl hover:bg-solid-hover disabled:opacity-40 transition whitespace-nowrap text-sm"
                         >
                             {isDialling ? (
                                 <CircleNotch size={16} className="animate-spin" weight="duotone" />
@@ -439,7 +439,7 @@ export function P2PShareTool() {
                         <button
                             onClick={handleSendText}
                             disabled={!textInput.trim()}
-                            className="mt-2 flex items-center gap-2 px-5 py-2.5 bg-ink text-white rounded-xl hover:bg-gray-700 disabled:opacity-40 transition text-sm"
+                            className="mt-2 flex items-center gap-2 px-5 py-2.5 bg-solid text-white rounded-xl hover:bg-solid-hover disabled:opacity-40 transition text-sm"
                         >
                             <PaperPlaneTilt size={14} weight="duotone" />
                             Send text

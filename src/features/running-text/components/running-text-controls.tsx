@@ -86,7 +86,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                 key={align}
                                 onClick={() => updateConfig({ textAlign: align })}
                                 className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
-                                    config.textAlign === align ? 'bg-ink text-white' : 'text-gray-600 hover:text-ink'
+                                    config.textAlign === align ? 'bg-solid text-white' : 'text-gray-600 hover:text-ink'
                                 }`}
                                 title={`Align ${align}`}
                                 aria-label={`Align ${align}`}
@@ -132,7 +132,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                             onClick={() => updateConfig({ direction: dir })}
                             className={`flex-1 min-h-11 rounded-full text-sm font-medium transition-colors ${
                                 config.direction === dir
-                                    ? 'bg-ink text-white'
+                                    ? 'bg-solid text-white'
                                     : 'bg-washi-deep text-ink hover:bg-primary-100'
                             }`}
                         >
@@ -250,7 +250,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                             onClick={() => updateConfig({ backgroundMode: value })}
                             className={`flex-1 min-h-11 rounded-full text-sm font-medium transition-colors ${
                                 config.backgroundMode === value
-                                    ? 'bg-ink text-white'
+                                    ? 'bg-solid text-white'
                                     : 'bg-washi-deep text-ink hover:bg-primary-100'
                             }`}
                         >
@@ -270,7 +270,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                         type="color"
                                         value={config.splitColorLeft}
                                         onChange={(e) => updateConfig({ splitColorLeft: e.target.value })}
-                                        className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
+                                        className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-surface p-1"
                                     />
                                     <span className="text-xs font-mono text-gray-600">{config.splitColorLeft}</span>
                                 </div>
@@ -282,7 +282,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                         type="color"
                                         value={config.splitColorRight}
                                         onChange={(e) => updateConfig({ splitColorRight: e.target.value })}
-                                        className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
+                                        className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-surface p-1"
                                     />
                                     <span className="text-xs font-mono text-gray-600">{config.splitColorRight}</span>
                                 </div>
@@ -325,7 +325,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                             onClick={() => updateConfig({ blinkMode: mode })}
                             className={`min-h-11 rounded-full text-xs font-medium capitalize transition-colors ${
                                 config.blinkMode === mode
-                                    ? 'bg-ink text-white'
+                                    ? 'bg-solid text-white'
                                     : 'bg-washi-deep text-ink hover:bg-primary-100'
                             }`}
                         >
@@ -439,7 +439,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                 onClick={() => updateConfig({ strobeMode: value })}
                                 className={`min-h-11 rounded-full px-2 text-xs font-medium transition-colors ${
                                     config.strobeMode === value
-                                        ? 'bg-ink text-white'
+                                        ? 'bg-solid text-white'
                                         : 'bg-washi-deep text-ink hover:bg-primary-100'
                                 }`}
                             >
@@ -454,7 +454,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                 type="button"
                                 key={label}
                                 onClick={() => updateConfig({ strobeMode: 'custom', ...preset })}
-                                className="min-h-9 rounded-full border border-gray-300 bg-white px-3 text-xs font-medium text-ink hover:bg-washi-deep transition-colors"
+                                className="min-h-9 rounded-full border border-gray-300 bg-surface px-3 text-xs font-medium text-ink hover:bg-washi-deep transition-colors"
                             >
                                 {label}
                             </button>
@@ -472,7 +472,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                             type="color"
                                             value={config.strobeColor1}
                                             onChange={(e) => updateConfig({ strobeColor1: e.target.value })}
-                                            className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
+                                            className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-surface p-1"
                                         />
                                         <span className="text-xs font-mono text-gray-600">{config.strobeColor1}</span>
                                     </div>
@@ -484,7 +484,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                             type="color"
                                             value={config.strobeColor2}
                                             onChange={(e) => updateConfig({ strobeColor2: e.target.value })}
-                                            className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-white p-1"
+                                            className="w-11 h-11 rounded-xl cursor-pointer border border-gray-300 bg-surface p-1"
                                         />
                                         <span className="text-xs font-mono text-gray-600">{config.strobeColor2}</span>
                                     </div>

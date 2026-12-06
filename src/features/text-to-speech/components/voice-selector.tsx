@@ -37,12 +37,12 @@ export function VoiceSelector({ voices, selectedVoice, onChange, language, disab
                 disabled={disabled}
             >
                 <SelectTrigger
-                    className="h-11 rounded-xl border-gray-300 bg-white text-ink"
+                    className="h-11 rounded-xl border-gray-300 bg-surface text-ink"
                     aria-labelledby="tts-voice-label"
                 >
                     <SelectValue placeholder="Default voice" />
                 </SelectTrigger>
-                <SelectContent className="z-[100] max-h-[300px] min-w-[200px] border bg-white text-ink shadow-medium">
+                <SelectContent className="z-[100] max-h-[300px] min-w-[200px] border bg-surface text-ink shadow-medium">
                     {displayVoices.map((voice) => (
                         <SelectItem key={voice.voiceURI} value={voice.voiceURI}>
                             {voice.name}

@@ -173,21 +173,21 @@ export function TextReplaceTool() {
                         <button
                             onClick={() => setCaseSensitive(!caseSensitive)}
                             aria-pressed={caseSensitive}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
                             Case sensitive
                         </button>
                         <button
                             onClick={() => setReplaceAll(!replaceAll)}
                             aria-pressed={replaceAll}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
                             Replace all
                         </button>
                         <button
                             onClick={() => setUseRegex(!useRegex)}
                             aria-pressed={useRegex}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-ink aria-pressed:text-white"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
                             Use regex
                         </button>

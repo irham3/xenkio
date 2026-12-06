@@ -25,7 +25,7 @@ import { useHtmlViewer } from '../hooks/use-html-viewer';
 import type { FileType } from '../types';
 
 const FILE_TYPE_COLORS: Record<FileType, string> = {
-    html: 'text-orange-500',
+    html: 'text-orange-600',
     css: 'text-sky-500',
     js: 'text-yellow-500',
 };
@@ -224,7 +224,7 @@ export function HtmlViewerContent() {
                 <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100 bg-gray-50/50">
                     <div className="flex flex-wrap items-center gap-2">
                         {/* View-mode toggle */}
-                        <div className="flex items-center gap-1 p-1 bg-white rounded-lg border border-gray-200">
+                        <div className="flex items-center gap-1 p-1 bg-surface rounded-lg border border-gray-200">
                             <button
                                 onClick={() => setViewMode('single')}
                                 className={cn(
@@ -252,7 +252,7 @@ export function HtmlViewerContent() {
                         </div>
 
                         {/* Layout toggle */}
-                        <div className="flex items-center gap-1 p-1 bg-white rounded-lg border border-gray-200">
+                        <div className="flex items-center gap-1 p-1 bg-surface rounded-lg border border-gray-200">
                             <button
                                 onClick={() => setPreviewLayout('horizontal')}
                                 title="Side by side"
@@ -286,7 +286,7 @@ export function HtmlViewerContent() {
                                 'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border',
                                 state.autoRefresh
                                     ? 'bg-primary-50 text-primary-700 border-primary-200'
-                                    : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50',
+                                    : 'bg-surface text-gray-500 border-gray-200 hover:bg-gray-50',
                             )}
                         >
                             {state.autoRefresh ? 'Auto' : 'Manual'}
@@ -296,7 +296,7 @@ export function HtmlViewerContent() {
                     <div className="flex flex-wrap items-center gap-2">
                         <label
                             title="Load a file into the current editor"
-                            className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border bg-white text-gray-500 border-gray-200 hover:bg-gray-50 cursor-pointer focus-within:ring-2 focus-within:ring-primary-500/30"
+                            className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border bg-surface text-gray-500 border-gray-200 hover:bg-gray-50 cursor-pointer focus-within:ring-2 focus-within:ring-primary-500/30"
                         >
                             <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
                             Open
@@ -310,7 +310,7 @@ export function HtmlViewerContent() {
                         <button
                             onClick={handleDownload}
                             title="Download as a single HTML file"
-                            className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
+                            className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border bg-surface text-gray-500 border-gray-200 hover:bg-gray-50"
                         >
                             <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
                             Download
@@ -324,7 +324,7 @@ export function HtmlViewerContent() {
                                 'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition border',
                                 !state.autoRefresh
                                     ? 'bg-primary-50 text-primary-700 border-primary-200 hover:bg-primary-100'
-                                    : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50',
+                                    : 'bg-surface text-gray-500 border-gray-200 hover:bg-gray-50',
                             )}
                         >
                             <ArrowsClockwise className="w-3.5 h-3.5" weight="duotone" />
@@ -363,7 +363,7 @@ export function HtmlViewerContent() {
                         )}
                     >
                         {/* Editor header */}
-                        <div className="flex items-center justify-between px-4 py-2 bg-ink border-b border-gray-700">
+                        <div className="flex items-center justify-between px-4 py-2 theme-fixed bg-ink border-b border-gray-700">
                             <div className="flex items-center gap-1.5">
                                 <Code className="w-3.5 h-3.5 text-gray-400" weight="duotone" />
                                 <span className="text-xs font-medium text-gray-400">Editor</span>
@@ -372,7 +372,7 @@ export function HtmlViewerContent() {
 
                         {/* File tabs (multi mode) */}
                         {state.viewMode === 'multi' && (
-                            <div className="flex items-center gap-0 px-2 pt-1.5 bg-gray-800 border-b border-gray-700 overflow-x-auto shrink-0">
+                            <div className="theme-fixed flex items-center gap-0 px-2 pt-1.5 bg-gray-800 border-b border-gray-700 overflow-x-auto shrink-0">
                                 {state.files.map((file) => (
                                     <div
                                         key={file.id}
@@ -380,7 +380,7 @@ export function HtmlViewerContent() {
                                             'group/tab flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-t-lg cursor-pointer transition border-t-2 whitespace-nowrap shrink-0',
                                             state.activeFileId === file.id
                                                 ? cn(
-                                                      'bg-ink text-gray-100 border-b border-gray-950',
+                                                      'theme-fixed bg-ink text-gray-100 border-b border-gray-950',
                                                       FILE_TYPE_ACTIVE_BORDER[file.type],
                                                   )
                                                 : 'bg-transparent border-transparent text-gray-400 hover:text-gray-200 hover:bg-gray-700',
@@ -433,7 +433,7 @@ export function HtmlViewerContent() {
                                                     e.stopPropagation();
                                                     handleDeleteFile(file.id, file.name, file.content);
                                                 }}
-                                                className="flex h-7 w-7 items-center justify-center opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100 rounded hover:bg-red-900 hover:text-red-400 transition text-gray-400"
+                                                className="flex h-7 w-7 items-center justify-center opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100 rounded hover:bg-danger hover:text-red-400 transition text-gray-400"
                                                 title="Delete file"
                                             >
                                                 <X className="w-2.5 h-2.5" weight="duotone" />
@@ -454,7 +454,7 @@ export function HtmlViewerContent() {
                                     </button>
 
                                     {showAddMenu && (
-                                        <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-soft z-50 py-1 min-w-[150px]">
+                                        <div className="absolute top-full left-0 mt-1 bg-surface border border-gray-200 rounded-lg shadow-soft z-50 py-1 min-w-[150px]">
                                             {FILE_TYPES.map((type) => (
                                                 <button
                                                     key={type}
@@ -483,7 +483,7 @@ export function HtmlViewerContent() {
                                 onKeyDown={handleEditorKeyDown}
                                 spellCheck={false}
                                 className={cn(
-                                    'w-full h-full min-h-[380px] p-4 font-mono text-sm leading-relaxed bg-ink text-gray-100 outline-none resize-none border-0 caret-primary-400',
+                                    'w-full h-full min-h-[380px] p-4 font-mono text-sm leading-relaxed theme-fixed bg-ink text-gray-100 outline-none resize-none border-0 caret-primary-400',
                                     state.viewMode === 'multi' &&
                                         activeFile &&
                                         `border-t-2 ${FILE_TYPE_ACTIVE_BORDER[activeFile.type]}`,
@@ -525,7 +525,7 @@ export function HtmlViewerContent() {
                             key={preview.version}
                             srcDoc={preview.doc}
                             sandbox="allow-scripts allow-modals allow-forms"
-                            className="flex-1 min-h-[380px] w-full bg-white border-0"
+                            className="flex-1 min-h-[380px] w-full bg-surface border-0"
                             title="HTML Preview"
                         />
                     </div>

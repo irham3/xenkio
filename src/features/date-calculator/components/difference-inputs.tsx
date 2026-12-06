@@ -62,7 +62,7 @@ export function DifferenceInputs({
                         type="date"
                         value={startDateStr}
                         onChange={(e) => setStartDateStr(e.target.value)}
-                        className="h-12 text-base font-semibold bg-gray-50 focus:bg-white border-gray-200 cursor-pointer"
+                        className="h-12 text-base font-semibold bg-gray-50 focus:bg-surface border-gray-200 cursor-pointer"
                     />
                 </div>
 
@@ -93,7 +93,7 @@ export function DifferenceInputs({
                         type="date"
                         value={endDateStr}
                         onChange={(e) => setEndDateStr(e.target.value)}
-                        className="h-12 text-base font-semibold bg-gray-50 focus:bg-white border-gray-200 cursor-pointer"
+                        className="h-12 text-base font-semibold bg-gray-50 focus:bg-surface border-gray-200 cursor-pointer"
                     />
                 </div>
 

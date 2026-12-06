@@ -111,7 +111,7 @@ export function FaceAnonymizer() {
             <div className="w-full max-w-3xl mx-auto space-y-6">
                 {status.isModelLoading && (
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
-                        <CircleNotch className="w-4 h-4 animate-spin text-primary-500" weight="duotone" />
+                        <CircleNotch className="w-4 h-4 animate-spin text-primary-700" weight="duotone" />
                         <span>Loading face detection model…</span>
                     </div>
                 )}
@@ -125,7 +125,7 @@ export function FaceAnonymizer() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UserFocus className="h-8 w-8 text-primary" weight="duotone" />
+                        <UserFocus className="h-8 w-8 text-brand" weight="duotone" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop your image here' : 'Select an image'}
@@ -300,7 +300,7 @@ export function FaceAnonymizer() {
                                     className={cn(
                                         'min-h-11 rounded-full px-4 text-sm font-medium transition-colors',
                                         mode === m
-                                            ? 'bg-ink text-white'
+                                            ? 'bg-solid text-white'
                                             : 'bg-washi-deep text-ink hover:bg-primary-100',
                                     )}
                                 >
@@ -344,7 +344,7 @@ export function FaceAnonymizer() {
                                     className={cn(
                                         'min-h-11 rounded-full px-4 text-sm font-medium transition-colors',
                                         applyTo === value
-                                            ? 'bg-ink text-white'
+                                            ? 'bg-solid text-white'
                                             : 'bg-washi-deep text-ink hover:bg-primary-100',
                                     )}
                                 >
@@ -356,7 +356,7 @@ export function FaceAnonymizer() {
                             <div className="flex items-center gap-2 pt-1">
                                 <button
                                     onClick={selectAllFaces}
-                                    className="min-h-11 text-sm text-primary hover:underline"
+                                    className="min-h-11 text-sm text-brand hover:underline"
                                 >
                                     Select all
                                 </button>

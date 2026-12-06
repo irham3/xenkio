@@ -51,7 +51,7 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                         onClick={() => handleTypeChange(t)}
                         className={cn(
                             'min-h-11 text-xs font-semibold rounded-full transition-colors cursor-pointer',
-                            field.type === t ? 'bg-ink text-white' : 'text-gray-700 hover:bg-white',
+                            field.type === t ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                         )}
                     >
                         {typeLabels[t]}
@@ -76,8 +76,8 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                                 className={cn(
                                     'min-w-11 h-11 text-xs font-semibold rounded-xl transition-colors cursor-pointer',
                                     field.values.includes(val)
-                                        ? 'bg-ink text-white'
-                                        : 'bg-white text-gray-500 hover:text-ink border border-gray-100 hover:border-gray-200',
+                                        ? 'bg-solid text-white'
+                                        : 'bg-surface text-gray-500 hover:text-ink border border-gray-100 hover:border-gray-200',
                                 )}
                             >
                                 {label}
@@ -102,7 +102,7 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                                 onChange(fieldType, { ...field, stepValue: val });
                             }
                         }}
-                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
+                        className="w-20 h-10 bg-surface rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
                     />
                     <span className="text-sm text-gray-500">{meta.label.toLowerCase()}(s)</span>
                 </div>
@@ -123,7 +123,7 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                                 onChange(fieldType, { ...field, rangeStart: val });
                             }
                         }}
-                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
+                        className="w-20 h-10 bg-surface rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
                     />
                     <span className="text-sm text-gray-500">to</span>
                     <input
@@ -137,7 +137,7 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                                 onChange(fieldType, { ...field, rangeEnd: val });
                             }
                         }}
-                        className="w-20 h-10 bg-white rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
+                        className="w-20 h-10 bg-surface rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
                     />
                 </div>
             )}

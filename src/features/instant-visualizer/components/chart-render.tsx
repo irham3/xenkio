@@ -47,7 +47,7 @@ function CustomTooltip({
 }): React.ReactElement | null {
     if (!active || !payload || payload.length === 0) return null;
     return (
-        <div className="bg-white border border-gray-200 rounded-lg shadow-soft px-3 py-2 text-sm">
+        <div className="bg-surface border border-gray-200 rounded-lg shadow-soft px-3 py-2 text-sm">
             <p className="font-medium text-ink mb-1">{label}</p>
             {payload.map((entry, i) => (
                 <div key={i} className="flex items-center gap-2 text-gray-600">

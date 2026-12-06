@@ -18,7 +18,7 @@ export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps
                 // Even indices are "unmatched" parts -> invalid text
                 if (i % 2 === 0) {
                     return (
-                        <span key={i} className="text-red-500 font-bold bg-red-50">
+                        <span key={i} className="text-red-700 font-bold bg-red-50">
                             {token}
                         </span>
                     );

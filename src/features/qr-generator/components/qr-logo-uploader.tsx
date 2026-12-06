@@ -103,7 +103,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                         isDragging && 'border-primary bg-primary-50',
                     )}
                 >
-                    <UploadSimple className="mb-3 h-8 w-8 text-primary" weight="duotone" />
+                    <UploadSimple className="mb-3 h-8 w-8 text-brand" weight="duotone" />
                     <p className="text-sm font-medium text-gray-700">Drop your logo here</p>
                     <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG up to 2MB</p>
                     <input
@@ -118,7 +118,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
             ) : (
                 <div className="space-y-6">
                     <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 relative bg-white rounded-xl shadow-sm border border-gray-200 flex items-center justify-center overflow-hidden">
+                        <div className="w-16 h-16 relative bg-surface rounded-xl shadow-sm border border-gray-200 flex items-center justify-center overflow-hidden">
                             <Image
                                 src={config.imageSettings.src}
                                 alt="Logo preview"
@@ -224,7 +224,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                                         type="color"
                                         value={config.imageSettings.borderColor || '#ffffff'}
                                         onChange={(e) => updateImageSettings({ borderColor: e.target.value })}
-                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                                        className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
                                     />
                                     <input
                                         type="text"

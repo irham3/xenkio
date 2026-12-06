@@ -56,7 +56,7 @@ export function CrontabGenerator() {
     return (
         <div className="w-full space-y-8">
             {/* Mode Tabs */}
-            <div className="bg-white rounded-2xl shadow-soft border border-gray-200 p-2">
+            <div className="bg-surface rounded-2xl shadow-soft border border-gray-200 p-2">
                 <div className="grid grid-cols-2 gap-2">
                     <button
                         aria-pressed={mode === 'generator'}
@@ -64,7 +64,7 @@ export function CrontabGenerator() {
                         className={cn(
                             'flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition cursor-pointer',
                             mode === 'generator'
-                                ? 'bg-ink text-white'
+                                ? 'bg-solid text-white'
                                 : 'text-gray-500 hover:text-ink hover:bg-gray-50',
                         )}
                     >
@@ -76,7 +76,7 @@ export function CrontabGenerator() {
                         onClick={() => setMode('parser')}
                         className={cn(
                             'flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition cursor-pointer',
-                            mode === 'parser' ? 'bg-ink text-white' : 'text-gray-500 hover:text-ink hover:bg-gray-50',
+                            mode === 'parser' ? 'bg-solid text-white' : 'text-gray-500 hover:text-ink hover:bg-gray-50',
                         )}
                     >
                         <TerminalWindow className="h-4 w-4" weight="duotone" />
@@ -89,7 +89,7 @@ export function CrontabGenerator() {
             <div className="panel p-6 md:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
                     <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
-                        <Clock className="h-5 w-5 text-primary-500" weight="duotone" />
+                        <Clock className="h-5 w-5 text-primary-700" weight="duotone" />
                         Cron expression
                     </h3>
                     <div className="flex items-center gap-3">
@@ -113,7 +113,7 @@ export function CrontabGenerator() {
 
                 {/* Expression output/input */}
                 {mode === 'generator' ? (
-                    <div className="bg-ink rounded-xl p-6 text-center">
+                    <div className="theme-fixed bg-ink rounded-xl p-6 text-center">
                         <p className="font-mono text-2xl md:text-4xl font-semibold text-white select-all">
                             {generatedExpression}
                         </p>
@@ -135,7 +135,7 @@ export function CrontabGenerator() {
                             aria-label="Cron expression"
                             spellCheck={false}
                             className={cn(
-                                'w-full h-16 bg-ink rounded-xl px-6 text-center font-mono text-2xl md:text-3xl font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 transition',
+                                'w-full h-16 bg-solid rounded-xl px-6 text-center font-mono text-2xl md:text-3xl font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 transition',
                                 isValid
                                     ? 'focus:ring-primary-500/30'
                                     : 'focus:ring-error-500/30 ring-2 ring-error-500/30',
@@ -159,7 +159,7 @@ export function CrontabGenerator() {
                     )}
                 >
                     {isValid ? (
-                        <CheckCircle className="h-5 w-5 text-primary-500 shrink-0 mt-0.5" weight="duotone" />
+                        <CheckCircle className="h-5 w-5 text-primary-700 shrink-0 mt-0.5" weight="duotone" />
                     ) : (
                         <WarningCircle className="h-5 w-5 text-error-600 shrink-0 mt-0.5" weight="duotone" />
                     )}
@@ -215,7 +215,7 @@ export function CrontabGenerator() {
                                             )}
                                         >
                                             <span className="text-sm font-semibold text-ink block">{preset.label}</span>
-                                            <span className="text-xs font-mono text-gray-400 group-hover:text-primary-500 transition-colors">
+                                            <span className="text-xs font-mono text-gray-400 group-hover:text-primary-700 transition-colors">
                                                 {preset.expression}
                                             </span>
                                         </button>
@@ -238,7 +238,7 @@ export function CrontabGenerator() {
                         <div>
                             <div className="panel p-6 sticky top-24">
                                 <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                                    <TerminalWindow className="h-4 w-4 text-primary-500" weight="duotone" />
+                                    <TerminalWindow className="h-4 w-4 text-primary-700" weight="duotone" />
                                     Examples
                                 </h3>
                                 <div className="space-y-2 max-h-[60vh] overflow-y-auto">
@@ -254,7 +254,7 @@ export function CrontabGenerator() {
                                             )}
                                         >
                                             <span className="text-sm font-semibold text-ink block">{preset.label}</span>
-                                            <span className="text-xs font-mono text-gray-400 group-hover:text-primary-500 transition-colors">
+                                            <span className="text-xs font-mono text-gray-400 group-hover:text-primary-700 transition-colors">
                                                 {preset.expression}
                                             </span>
                                         </button>

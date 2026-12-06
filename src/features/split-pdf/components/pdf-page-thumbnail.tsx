@@ -27,7 +27,7 @@ export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailPr
             <HoverCardContent
                 side="right"
                 align="center"
-                className="w-[min(600px,90vw)] p-2 bg-white rounded-xl shadow-lift border-gray-200 z-50"
+                className="w-[min(600px,90vw)] p-2 bg-surface rounded-xl shadow-lift border-gray-200 z-50"
             >
                 <div className="w-full aspect-3/4 bg-gray-50 rounded-xl overflow-hidden relative">
                     <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={ZOOM_WIDTH} />
@@ -112,7 +112,7 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
         <div className="relative w-full h-full">
             {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-xl z-10">
-                    <SpinnerGap className="w-6 h-6 text-primary animate-spin" />
+                    <SpinnerGap className="w-6 h-6 text-brand animate-spin" />
                 </div>
             )}
             <canvas
@@ -120,7 +120,7 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
                 role="img"
                 aria-label={`Page ${pageNumber}`}
                 className={cn(
-                    'w-full h-full object-contain rounded-xl bg-white shadow-sm transition-opacity duration-300',
+                    'w-full h-full object-contain rounded-xl theme-fixed bg-white shadow-sm transition-opacity duration-300',
                     isLoading ? 'opacity-0' : 'opacity-100',
                 )}
             />

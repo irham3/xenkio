@@ -20,7 +20,7 @@ export function WordUploader({ isDragActive, getRootProps, getInputProps }: Word
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <FileText className="size-10 text-primary" weight="duotone" />
+                    <FileText className="size-10 text-brand" weight="duotone" />
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your Word file here' : 'Drop a Word file or click to browse'}

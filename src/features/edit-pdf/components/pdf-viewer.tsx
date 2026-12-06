@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
+import { ChatCircleText, LinkSimple } from '@phosphor-icons/react/dist/ssr';
 import {
     BoxOverlay,
     PageCanvas,
@@ -8,13 +9,26 @@ import {
     type PageInfo,
     type PlacedBox,
 } from '@/features/sign-pdf/placement';
-import type { EditItem, PageRef, TextItem, TextRun } from '../types';
+import type { Crop, EditItem, FigureItem, MarkupKind, PageRef, TextItem, TextRun } from '../types';
 import { runArea } from '../lib/runs';
+import { arrowHead } from '../lib/figure';
 import { DrawLayer } from './draw-layer';
+import { FormLayer } from './form-layer';
+import { CropLayer, CropShade } from './crop-layer';
+import type { FormField, FormValue } from '../lib/forms';
+import type { FindMatch } from '../lib/search';
 import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, decorationOf, fontStack } from '../lib/text';
 
 const MIN_BOX = { width: 8, height: 8 };
-const LABELS = { text: 'Text', shape: 'Shape', image: 'Image', ink: 'Drawing' } as const;
+const LABELS = {
+    text: 'Text',
+    shape: 'Shape',
+    image: 'Image',
+    ink: 'Drawing',
+    figure: 'Shape',
+    note: 'Note',
+    link: 'Link',
+} as const;
 
 export interface MenuTarget {
     /** The item under the pointer, if any. */
@@ -38,6 +52,17 @@ interface PdfViewerProps {
     editingId: string | null;
     runs?: TextRun[];
     textMode: boolean;
+    markup: MarkupKind | null;
+    crop: Crop | undefined;
+    cropMode: boolean;
+    stamps: TextItem[];
+    onCrop: (a: { x: number; y: number }, b: { x: number; y: number }) => void;
+    fields: FormField[];
+    formValues: Record<string, FormValue>;
+    matches: FindMatch[];
+    activeMatch: FindMatch | undefined;
+    onFormChange: (name: string, value: FormValue) => void;
+    onMarkRun: (run: TextRun) => void;
     pen?: { color: string; width: number; onStroke: (stroke: [number, number][]) => void };
     onEditRun: (run: TextRun) => void;
     onSelect: (ids: string[], additive?: boolean) => void;
@@ -68,7 +93,7 @@ interface Marquee {
 }
 
 export function PdfViewer(props: PdfViewerProps) {
-    const { source, pageRef, page, rotation, zoom, items, selectedIds, editingId, runs, textMode, pen } = props;
+    const { source, pageRef, page, rotation, zoom, items, selectedIds, editingId, runs, textMode, markup, pen } = props;
     const layer = useRef<HTMLDivElement>(null);
     const [marquee, setMarquee] = useState<Marquee | null>(null);
     const onPage = items.filter((item) => item.pageIndex === pageRef.key);
@@ -128,7 +153,7 @@ export function PdfViewer(props: PdfViewerProps) {
     return (
         <div
             data-page-stage
-            className="relative mx-auto bg-white shadow-medium"
+            className="relative mx-auto theme-fixed bg-white shadow-medium"
             style={{
                 width: `${zoom * 100}%`,
                 maxWidth: page.width * 1.5 * zoom,
@@ -171,19 +196,30 @@ export function PdfViewer(props: PdfViewerProps) {
                         />
                     ) : null,
                 )}
-                {textMode &&
+                {(textMode || markup) &&
                     runs
                         ?.filter((run) => !items.some((item) => item.kind === 'text' && item.source === run.id))
                         .map((run) => (
                             <button
                                 key={run.id}
                                 type="button"
-                                aria-label={`Edit text: ${run.text}`}
+                                aria-label={`${markup ? 'Mark' : 'Edit'} text: ${run.text}`}
                                 className="absolute cursor-text rounded-sm outline-1 outline-primary/40 hover:bg-primary/10 hover:outline focus-visible:outline-2"
                                 style={areaStyle(page, runArea(run))}
-                                onClick={() => props.onEditRun(run)}
+                                onClick={() => (markup ? props.onMarkRun(run) : props.onEditRun(run))}
                             />
                         ))}
+                <FormLayer page={page} fields={props.fields} values={props.formValues} onChange={props.onFormChange} />
+                {props.matches
+                    .filter((m) => m.pageKey === pageRef.key)
+                    .map((m) => (
+                        <div
+                            key={`${m.x}:${m.y}`}
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute rounded-sm ${m === props.activeMatch ? 'bg-orange-400/60 outline-2 outline-orange-500' : 'bg-yellow-300/60'}`}
+                            style={areaStyle(page, m)}
+                        />
+                    ))}
                 {onPage.map((item) => (
                     <BoxOverlay
                         key={item.id}
@@ -192,7 +228,7 @@ export function PdfViewer(props: PdfViewerProps) {
                         label={LABELS[item.kind]}
                         selected={selectedIds.includes(item.id)}
                         minSize={MIN_BOX}
-                        keepAspect={item.kind !== 'shape'}
+                        keepAspect={item.kind === 'text' || item.kind === 'image'}
                         onChange={(box) => change(item, box)}
                         onSelect={(additive) => {
                             if (additive) props.onToggle(item.id);
@@ -242,6 +278,17 @@ export function PdfViewer(props: PdfViewerProps) {
                                 />
                             </svg>
                         )}
+                        {item.kind === 'figure' && <FigureBody item={item} />}
+                        {item.kind === 'link' && (
+                            <div className="pointer-events-none flex h-full w-full items-center justify-center rounded-sm border border-dashed border-primary bg-primary/10 text-primary">
+                                <LinkSimple className="size-4" weight="bold" />
+                            </div>
+                        )}
+                        {item.kind === 'note' && (
+                            <div className="pointer-events-none flex h-full w-full items-center justify-center rounded-sm border border-amber-700 bg-amber-300 text-amber-900">
+                                <ChatCircleText className="size-4/5" weight="fill" />
+                            </div>
+                        )}
                         {item.kind === 'image' && (
                             <Image
                                 src={item.dataUrl}
@@ -267,6 +314,26 @@ export function PdfViewer(props: PdfViewerProps) {
                         })}
                     />
                 )}
+                {props.stamps.map((s) => (
+                    <div
+                        key={s.id}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute whitespace-pre"
+                        style={{
+                            ...areaStyle(page, s.box),
+                            color: s.color,
+                            opacity: s.opacity,
+                            fontFamily: fontStack(s.family),
+                            fontSize: `${(s.size / page.width) * 100}cqw`,
+                            lineHeight: LINE_HEIGHT,
+                            transform: `rotate(${s.box.rotation}deg)`,
+                        }}
+                    >
+                        {s.text}
+                    </div>
+                ))}
+                {props.crop && <CropShade page={page} crop={props.crop} />}
+                {props.cropMode && <CropLayer page={page} onCrop={props.onCrop} />}
                 {pen && <DrawLayer page={page} {...pen} />}
             </div>
         </div>
@@ -325,5 +392,37 @@ function TextBody({
                 if (e.key === 'Escape') onEnd();
             }}
         />
+    );
+}
+
+const FIGURE_PAD = 8;
+
+/** The outline as drawn. The box is padded so a thick stroke or an arrowhead is not clipped. */
+function FigureBody({ item }: { item: FigureItem }) {
+    const { width: w, height: h } = item.box;
+    const [x1, y1, x2, y2] = item.flip ? [0, h, w, 0] : [0, 0, w, h];
+    const head = arrowHead(x1, y1, x2, y2, item.width);
+    return (
+        <svg
+            viewBox={`${-FIGURE_PAD} ${-FIGURE_PAD} ${w + FIGURE_PAD * 2} ${h + FIGURE_PAD * 2}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute overflow-visible"
+            style={{
+                left: `${(-FIGURE_PAD / w) * 100}%`,
+                top: `${(-FIGURE_PAD / h) * 100}%`,
+                width: `${((w + FIGURE_PAD * 2) / w) * 100}%`,
+                height: `${((h + FIGURE_PAD * 2) / h) * 100}%`,
+            }}
+        >
+            <g fill="none" stroke={item.color} strokeWidth={item.width} strokeLinecap="round" strokeLinejoin="round">
+                {item.figure === 'rect' && <rect x={0} y={0} width={w} height={h} />}
+                {item.figure === 'ellipse' && <ellipse cx={w / 2} cy={h / 2} rx={w / 2} ry={h / 2} />}
+                {(item.figure === 'line' || item.figure === 'arrow') && <line x1={x1} y1={y1} x2={x2} y2={y2} />}
+                {item.figure === 'underline' && <line x1={0} y1={h - item.width} x2={w} y2={h - item.width} />}
+                {item.figure === 'strikeout' && <line x1={0} y1={h / 2} x2={w} y2={h / 2} />}
+                {item.figure === 'arrow' && <polyline points={head.map((p) => p.join(',')).join(' ')} />}
+            </g>
+        </svg>
     );
 }

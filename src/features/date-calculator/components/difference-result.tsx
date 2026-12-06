@@ -91,7 +91,7 @@ export function DifferenceResult({ dateDifference, isReversed }: DifferenceResul
                                 </div>
 
                                 {/* Total days summary */}
-                                <div className="p-3 bg-white rounded-lg border border-gray-200">
+                                <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
                                             <Calendar className="w-4 h-4 text-primary-600" weight="duotone" />

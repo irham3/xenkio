@@ -59,7 +59,7 @@ export function PDFCompressor() {
                         >
                             <input {...getInputProps()} />
                             <div className="flex flex-col items-center justify-center text-center gap-4">
-                                <UploadSimple className="size-10 text-primary" weight="duotone" />
+                                <UploadSimple className="size-10 text-brand" weight="duotone" />
                                 <div className="space-y-2">
                                     <p className="text-lg font-semibold text-ink">
                                         {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
@@ -78,7 +78,7 @@ export function PDFCompressor() {
                             <div className="panel p-5">
                                 <div className="flex items-center justify-between">
                                     <div className="flex min-w-0 items-center gap-4">
-                                        <div className="shrink-0 text-primary">
+                                        <div className="shrink-0 text-brand">
                                             <PhosphorFile className="w-6 h-6" />
                                         </div>
                                         <div className="overflow-hidden">
@@ -195,7 +195,7 @@ export function PDFCompressor() {
                 <div className="lg:col-span-1">
                     <div className="panel space-y-6 p-5">
                         <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                            <Sliders className="w-4 h-4 text-primary" weight="duotone" />
+                            <Sliders className="w-4 h-4 text-brand" weight="duotone" />
                             <h2 className="font-semibold text-ink">Settings</h2>
                         </div>
 
@@ -204,7 +204,7 @@ export function PDFCompressor() {
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <p className="text-sm font-medium text-gray-700">Compression level</p>
-                                    <span className="text-xs font-medium text-primary capitalize">
+                                    <span className="text-xs font-medium text-brand capitalize">
                                         {custom ? 'Custom' : settings.level}
                                     </span>
                                 </div>

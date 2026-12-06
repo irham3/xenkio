@@ -1,6 +1,17 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
     ArrowClockwise,
+    LinkSimple,
+    Crop as CropIcon,
+    EyeSlash,
+    ChatCircleText,
+    MagnifyingGlass,
+    TextStrikethrough,
+    TextUnderline,
+    ArrowUpRight,
+    Circle,
+    LineSegment,
+    Rectangle,
     ArrowCounterClockwise,
     ArrowArcLeft,
     ArrowArcRight,
@@ -22,7 +33,11 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import type { MarkupKind } from '../types';
 import type { useEditPdf } from '../hooks/use-edit-pdf';
+import { PasswordDialog } from './password-dialog';
+import { SignatureDialog } from './signature-dialog';
+import { StampsDialog } from './stamps-dialog';
 import { InfoDialog } from './info-dialog';
 import { Help } from './help';
 
@@ -90,7 +105,7 @@ function PageInput({ position, total, onGo }: { position: number; total: number;
                 inputMode="numeric"
                 aria-label="Go to page"
                 title="Type a page number and press Enter"
-                className="h-9 w-14 rounded-full border border-gray-300 bg-white text-center text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                className="h-9 w-14 rounded-full border border-gray-300 bg-surface text-center text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
                 value={draft ?? String(position + 1)}
                 onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => setDraft(e.target.value.replace(/\D/g, ''))}
@@ -113,11 +128,17 @@ function PageInput({ position, total, onGo }: { position: number; total: number;
 
 export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPickImage, onPickPdf }: ToolbarProps) {
     const { position, refs } = editor;
+    const toggleMarkup = (kind: MarkupKind) => {
+        editor.setMarkup(editor.markup === kind ? null : kind);
+        editor.setCropMode(false);
+        editor.setTextMode(false);
+        editor.setDrawMode(false);
+    };
     return (
         <div
             role="toolbar"
             aria-label="Editing tools"
-            className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-white px-2 py-1.5"
+            className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-surface px-2 py-1.5"
         >
             <Tool label="Undo" hint="Ctrl+Z" disabled={!editor.canUndo} onClick={editor.undo}>
                 <ArrowArcLeft className={icon} weight="duotone" />
@@ -132,12 +153,22 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
                 onClick={() => {
                     editor.setTextMode(!editor.textMode);
                     editor.setDrawMode(false);
+                    editor.setMarkup(null);
+                    editor.setCropMode(false);
                 }}
             >
                 <CursorText className={icon} weight="duotone" />
             </Tool>
             <Tool label="Add text" hint="or double-click the page" onClick={() => editor.addText()}>
                 <TextT className={icon} weight="duotone" />
+            </Tool>
+            <Tool
+                label="Find"
+                hint="Ctrl+F"
+                pressed={editor.find.open}
+                onClick={editor.find.open ? editor.find.hide : editor.find.show}
+            >
+                <MagnifyingGlass className={icon} weight="duotone" />
             </Tool>
             <Tool label="Add image" onClick={onPickImage}>
                 <ImageIcon className={icon} weight="duotone" />
@@ -151,16 +182,82 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
             <Tool label="Black box" onClick={() => editor.addShape('black')}>
                 <Square className={icon} weight="fill" />
             </Tool>
+            <Divider />
+            <Tool label="Sticky note" onClick={editor.addNote}>
+                <ChatCircleText className={icon} weight="duotone" />
+            </Tool>
+            <Tool
+                label="Highlight text"
+                hint="then click a line"
+                pressed={editor.markup === 'highlight'}
+                onClick={() => toggleMarkup('highlight')}
+            >
+                <HighlighterCircle className={icon} weight="fill" />
+            </Tool>
+            <Tool
+                label="Underline text"
+                hint="then click a line"
+                pressed={editor.markup === 'underline'}
+                onClick={() => toggleMarkup('underline')}
+            >
+                <TextUnderline className={icon} weight="duotone" />
+            </Tool>
+            <Tool
+                label="Strike through text"
+                hint="then click a line"
+                pressed={editor.markup === 'strikeout'}
+                onClick={() => toggleMarkup('strikeout')}
+            >
+                <TextStrikethrough className={icon} weight="duotone" />
+            </Tool>
+            <Divider />
+            <Tool label="Rectangle outline" onClick={() => editor.addFigure('rect')}>
+                <Rectangle className={icon} weight="regular" />
+            </Tool>
+            <Tool label="Ellipse outline" onClick={() => editor.addFigure('ellipse')}>
+                <Circle className={icon} weight="regular" />
+            </Tool>
+            <Tool label="Line" onClick={() => editor.addFigure('line')}>
+                <LineSegment className={icon} weight="regular" />
+            </Tool>
+            <Tool label="Arrow" onClick={() => editor.addFigure('arrow')}>
+                <ArrowUpRight className={icon} weight="regular" />
+            </Tool>
             <Tool
                 label="Draw"
                 pressed={editor.drawMode}
                 onClick={() => {
                     editor.setDrawMode(!editor.drawMode);
                     editor.setTextMode(false);
+                    editor.setMarkup(null);
+                    editor.setCropMode(false);
                 }}
             >
                 <PencilSimpleLine className={icon} weight="duotone" />
             </Tool>
+            <Divider />
+            <Tool label="Redact" hint="removes what is under the box" onClick={editor.addRedaction}>
+                <EyeSlash className={icon} weight="duotone" />
+            </Tool>
+            <Tool
+                label="Crop page"
+                hint="drag the area to keep"
+                pressed={editor.cropMode}
+                onClick={() => {
+                    editor.setCropMode(!editor.cropMode);
+                    editor.setTextMode(false);
+                    editor.setDrawMode(false);
+                    editor.setMarkup(null);
+                }}
+            >
+                <CropIcon className={icon} weight="duotone" />
+            </Tool>
+            <StampsDialog stamps={editor.stamps} onChange={editor.setStamps} />
+            <SignatureDialog onAdd={editor.addSignature} />
+            <Tool label="Add link" hint="to a web address or a page" onClick={editor.addLink}>
+                <LinkSimple className={icon} weight="duotone" />
+            </Tool>
+            <PasswordDialog password={editor.password} onChange={editor.setPassword} />
             <Divider />
             <Tool label="Rotate page" onClick={() => editor.rotatePage(editor.pageKey)}>
                 <ArrowClockwise className={icon} weight="duotone" />

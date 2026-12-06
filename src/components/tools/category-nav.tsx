@@ -39,7 +39,7 @@ export function CategoryNav({ items }: { items: Item[] }) {
         <nav aria-label="Categories" className="sticky top-24 z-30 -mx-4 px-4 sm:mx-0 sm:px-0">
             <ul
                 data-lenis-prevent-horizontal
-                className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-lift lg:justify-between"
+                className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-surface p-1.5 shadow-lift lg:justify-between"
             >
                 {items.map((item) => (
                     <li key={item.id} data-category={item.id} className="shrink-0">
@@ -58,7 +58,7 @@ export function CategoryNav({ items }: { items: Item[] }) {
                             {active === item.id && (
                                 <motion.span
                                     layoutId="category-pill"
-                                    className="absolute inset-0 rounded-full bg-ink"
+                                    className="absolute inset-0 rounded-full bg-solid"
                                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                                 />
                             )}

@@ -101,7 +101,7 @@ export function PdfReader() {
                     className={`dropzone flex cursor-pointer flex-col items-center gap-2 px-6 py-12 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
                 >
                     <input {...getInputProps()} />
-                    <UploadSimple className="mb-2 size-10 text-primary" weight="duotone" />
+                    <UploadSimple className="mb-2 size-10 text-brand" weight="duotone" />
                     <p className="text-lg font-semibold text-ink">
                         {isDragActive ? 'Drop your PDF here' : 'Drop a PDF file or click to browse'}
                     </p>
@@ -131,7 +131,7 @@ export function PdfReader() {
     if (isLoading) {
         return (
             <div className="flex flex-col items-center justify-center py-32">
-                <FileText className="mb-3 size-10 animate-pulse text-primary" weight="duotone" />
+                <FileText className="mb-3 size-10 animate-pulse text-brand" weight="duotone" />
                 <p className="text-sm font-medium text-gray-600">Loading PDF...</p>
                 {file && <p className="text-xs text-gray-500 mt-1">{file.name}</p>}
             </div>
@@ -144,7 +144,7 @@ export function PdfReader() {
             {/* Header info - Hide in fullscreen to maximize space */}
             {!isFullscreen && (
                 <div className="panel flex items-center gap-3 py-1.5 pl-4 pr-1.5">
-                    <FileText className="w-4 h-4 text-primary shrink-0" weight="duotone" />
+                    <FileText className="w-4 h-4 text-brand shrink-0" weight="duotone" />
                     <span className="text-sm font-medium text-ink truncate">{file?.name}</span>
                     <button
                         onClick={toggleFullscreen}
@@ -191,7 +191,7 @@ export function PdfReader() {
                 {/* Gesture Indicator in corner */}
                 {gesture.isActive && (
                     <div className="absolute top-4 right-4 z-10">
-                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary-200 bg-white">
+                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary-200 bg-surface">
                             <span className="w-2 h-2 rounded-full bg-primary" />
                             <span className="text-xs font-semibold text-primary-900">Gesture mode</span>
                         </div>

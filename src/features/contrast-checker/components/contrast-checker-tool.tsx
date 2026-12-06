@@ -107,7 +107,7 @@ function ColorField({ id, label, value, allowAlpha = false, onChange }: ColorFie
                     onBlur={() => setDraft(null)}
                     placeholder="#000000"
                     spellCheck={false}
-                    className="font-mono text-sm uppercase bg-gray-50 focus:bg-white"
+                    className="font-mono text-sm uppercase bg-gray-50 focus:bg-surface"
                     maxLength={allowAlpha ? 9 : 7}
                 />
             </div>
@@ -161,7 +161,7 @@ export function ContrastCheckerTool() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-2 gap-0">
                     {/* Left Panel: Color Inputs */}
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-6">
                             <div className="space-y-1">
                                 <ColorField
@@ -234,7 +234,7 @@ export function ContrastCheckerTool() {
                                             )}
                                             <div className="min-w-0">
                                                 <p className="font-medium text-xs leading-tight">{result.label}</p>
-                                                <p className="text-xs opacity-75">
+                                                <p className="text-xs">
                                                     {result.threshold}:1 · {result.pass ? 'Pass' : 'Fail'}
                                                 </p>
                                             </div>
@@ -320,7 +320,7 @@ export function ContrastCheckerTool() {
                                                 <button
                                                     key={suggestion.label}
                                                     onClick={() => applySuggestion(suggestion.fg, suggestion.bg)}
-                                                    className="w-full text-left p-3 rounded-lg border border-gray-200 bg-white hover:border-gray-300 transition-colors group"
+                                                    className="w-full text-left p-3 rounded-lg border border-gray-200 bg-surface hover:border-gray-300 transition-colors group"
                                                 >
                                                     <div className="flex items-center justify-between mb-2">
                                                         <span className="text-xs font-medium text-gray-600">

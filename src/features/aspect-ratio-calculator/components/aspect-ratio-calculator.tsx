@@ -57,7 +57,7 @@ function CopyButton({
                 'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 copied
                     ? 'border-success-500/30 bg-success-50 text-success-700'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700',
+                    : 'border-gray-200 bg-surface text-gray-600 hover:bg-gray-50 hover:text-gray-700',
             )}
         >
             {copied ? (
@@ -235,7 +235,7 @@ export function AspectRatioCalculator() {
                                             inputMode="decimal"
                                             value={sourceWidth}
                                             onChange={(event) => setSourceWidth(sanitizeDimension(event.target.value))}
-                                            className="h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-white"
+                                            className="h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-surface"
                                             placeholder="1920"
                                         />
                                         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
@@ -254,7 +254,7 @@ export function AspectRatioCalculator() {
                                             inputMode="decimal"
                                             value={sourceHeight}
                                             onChange={(event) => setSourceHeight(sanitizeDimension(event.target.value))}
-                                            className="h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-white"
+                                            className="h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-surface"
                                             placeholder="1080"
                                         />
                                         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
@@ -328,7 +328,7 @@ export function AspectRatioCalculator() {
                                     </p>
                                 </div>
                                 {closestPreset && (
-                                    <span className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-600">
+                                    <span className="rounded-full border border-gray-200 bg-surface px-3 py-1 text-xs font-semibold text-gray-600">
                                         {closestPreset.isExact ? 'Matches' : 'Closest'} {closestPreset.label}
                                     </span>
                                 )}
@@ -347,7 +347,7 @@ export function AspectRatioCalculator() {
                                     </div>
                                     <div className="flex h-48 flex-1 items-center justify-center rounded-xl border border-gray-100 bg-gray-50 p-4">
                                         <div
-                                            className="relative rounded-lg border-2 border-primary-300 bg-white"
+                                            className="relative rounded-lg border-2 border-primary-300 bg-surface"
                                             style={{
                                                 aspectRatio: source.isValid ? source.decimal : 16 / 9,
                                                 // At most 150px tall, so tall shapes narrow instead of distorting.
@@ -428,8 +428,8 @@ export function AspectRatioCalculator() {
                                                 setTargetWidth(sanitizeDimension(event.target.value));
                                             }}
                                             className={cn(
-                                                'h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-white',
-                                                activeTarget === 'width' && 'border-primary-300 bg-white',
+                                                'h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-surface',
+                                                activeTarget === 'width' && 'border-primary-300 bg-surface',
                                             )}
                                             placeholder="1280"
                                         />
@@ -454,8 +454,8 @@ export function AspectRatioCalculator() {
                                                 setTargetHeight(sanitizeDimension(event.target.value));
                                             }}
                                             className={cn(
-                                                'h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-white',
-                                                activeTarget === 'height' && 'border-primary-300 bg-white',
+                                                'h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-surface',
+                                                activeTarget === 'height' && 'border-primary-300 bg-surface',
                                             )}
                                             placeholder="720"
                                         />
@@ -516,7 +516,7 @@ export function AspectRatioCalculator() {
                                         value: ratioLabel,
                                     },
                                 ].map((item) => (
-                                    <div key={item.label} className="rounded-xl border border-gray-200 bg-white p-4">
+                                    <div key={item.label} className="rounded-xl border border-gray-200 bg-surface p-4">
                                         <p className="text-xs font-medium text-gray-600">{item.label}</p>
                                         <p className="mt-1 text-sm font-semibold text-ink">{item.value}</p>
                                     </div>

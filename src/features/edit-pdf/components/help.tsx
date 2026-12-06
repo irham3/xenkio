@@ -2,6 +2,7 @@ const SHORTCUTS: [string, string][] = [
     ['Ctrl/Cmd + Z, Shift + Z', 'Undo, redo'],
     ['Ctrl/Cmd + C, X, V', 'Copy, cut, paste (a picture on the clipboard works too)'],
     ['Ctrl/Cmd + D', 'Duplicate'],
+    ['Ctrl/Cmd + F', 'Find text in the whole PDF'],
     ['Ctrl/Cmd + A', 'Select everything on the page'],
     ['Shift-click or drag a box', 'Select several'],
     ['Delete', 'Remove the selection'],
@@ -28,6 +29,24 @@ export function Help() {
                 <strong className="font-medium text-ink">Changing existing text</strong> draws your new line over the
                 old one. The old text stays in the file unless you turn on Erase the original, which saves those pages
                 as pictures.
+            </p>
+            <p>
+                <strong className="font-medium text-ink">Form fields</strong> in the PDF can be filled in on the page.
+                Text in a picture or a scan is not found by search.
+            </p>
+            <p>
+                <strong className="font-medium text-ink">Redact</strong> removes what is under the box from the saved
+                file. The pages with redactions are saved as pictures, so their text cannot be selected or searched.
+                Anything you added under a redaction is removed from the file too.
+            </p>
+            <p>
+                <strong className="font-medium text-ink">Crop</strong> hides the rest of the page. It stays in the file,
+                so redact it if it must be gone.
+            </p>
+            <p>
+                <strong className="font-medium text-ink">Signature</strong> is placed as a picture. It is not a digital
+                signature that can be verified. <strong className="font-medium text-ink">Password</strong> makes the
+                saved file ask for it to open; a lost password cannot be recovered.
             </p>
             <p>
                 <strong className="font-medium text-ink">Boxes</strong> hide what is under them on screen only, unless

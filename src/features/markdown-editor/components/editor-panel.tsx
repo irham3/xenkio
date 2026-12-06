@@ -44,7 +44,7 @@ export function EditorPanel({
                 placeholder="Write markdown"
                 spellCheck={false}
                 className={cn(
-                    'w-full p-4 text-[14px] font-mono leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400 overflow-y-auto',
+                    'w-full p-4 text-[14px] font-mono leading-relaxed bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-none placeholder:text-gray-400 overflow-y-auto',
                     heightClass,
                 )}
             />

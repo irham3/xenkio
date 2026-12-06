@@ -50,7 +50,7 @@ function TwitterPreview({ config, domain }: { config: MetaTagConfig; domain: str
 
     if (config.twitterCard === 'app') {
         return (
-            <div className="rounded-xl border border-gray-200 overflow-hidden bg-white flex items-center gap-3 p-3">
+            <div className="rounded-xl border border-gray-200 overflow-hidden theme-fixed bg-white flex items-center gap-3 p-3">
                 <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
                     <DeviceMobile className="h-7 w-7 text-gray-600" weight="duotone" />
                 </div>
@@ -64,7 +64,7 @@ function TwitterPreview({ config, domain }: { config: MetaTagConfig; domain: str
     return (
         <div
             className={cn(
-                'rounded-xl border border-gray-200 overflow-hidden bg-white',
+                'rounded-xl border border-gray-200 overflow-hidden theme-fixed bg-white',
                 isSummary && 'flex items-center',
             )}
         >
@@ -93,7 +93,7 @@ export function Previews({ config }: { config: MetaTagConfig }) {
         <div className="panel p-6 md:p-8 space-y-6">
             <div>
                 <h3 className={headingClass}>Google Search preview</h3>
-                <div className="p-4 rounded-xl bg-white border border-gray-200">
+                <div className="p-4 rounded-xl theme-fixed bg-white border border-gray-200">
                     <p className="text-blue-700 text-lg font-medium leading-snug truncate">
                         {config.title || 'Page title'}
                     </p>
@@ -108,7 +108,7 @@ export function Previews({ config }: { config: MetaTagConfig }) {
 
             <div>
                 <h3 className={headingClass}>Facebook / LinkedIn preview</h3>
-                <div className="rounded-xl border border-gray-200 overflow-hidden bg-white">
+                <div className="rounded-xl border border-gray-200 overflow-hidden theme-fixed bg-white">
                     <div className="relative aspect-[1.91/1] bg-gray-100">
                         <RemoteImage
                             key={social.ogImage}

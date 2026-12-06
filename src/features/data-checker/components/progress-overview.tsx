@@ -27,7 +27,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 <div className="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
                     <div className="h-full flex ease-out">
                         <div
-                            className="bg-success-600 transition-[width] duration-500 ease-out"
+                            className="bg-affirm transition-[width] duration-500 ease-out"
                             style={{ width: `${stats.total > 0 ? (stats.valid / stats.total) * 100 : 0}%` }}
                         />
                         <div

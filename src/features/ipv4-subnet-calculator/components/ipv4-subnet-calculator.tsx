@@ -52,7 +52,7 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
                 'inline-flex h-11 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors',
                 copied
                     ? 'border-success-100 bg-success-50 text-success-700'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-700',
+                    : 'border-gray-200 bg-surface text-ink hover:bg-gray-50',
             )}
         >
             {copied ? (
@@ -67,7 +67,7 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
 
 function ResultTile({ label, value, detail }: { label: string; value: string; detail?: string }) {
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-xl border border-gray-200 bg-surface p-4">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="text-xs font-semibold text-gray-600">{label}</p>
@@ -82,13 +82,13 @@ function ResultTile({ label, value, detail }: { label: string; value: string; de
 
 function StatTile({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-xl border border-gray-200 bg-surface p-4">
             <div className="flex items-center justify-between gap-3">
                 <div>
                     <p className="text-xs font-medium text-gray-600">{label}</p>
                     <p className="mt-1 text-xl font-semibold text-ink">{value}</p>
                 </div>
-                <div className="text-primary">{icon}</div>
+                <div className="text-brand">{icon}</div>
             </div>
             <div className="mt-3">
                 <CopyButton value={value} />
@@ -115,7 +115,7 @@ function SubnetResults({ result }: { result: Ipv4SubnetCalculation }) {
 
     return (
         <div className="space-y-6">
-            <div className="rounded-2xl bg-ink p-5 text-white">
+            <div className="theme-fixed rounded-2xl bg-ink p-5 text-white">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div>
                         <p className="text-xs font-semibold text-gray-300">Network CIDR</p>
@@ -331,7 +331,7 @@ export function Ipv4SubnetCalculator() {
                                         onChange={(event) => handleAddressChange(event.target.value)}
                                         placeholder="192.168.1.10"
                                         className={cn(
-                                            'h-12 rounded-xl border-gray-200 bg-gray-50 pl-10 font-mono text-sm focus:bg-white',
+                                            'h-12 rounded-xl border-gray-200 bg-gray-50 pl-10 font-mono text-sm focus:bg-surface',
                                             addressError && 'border-error-500',
                                         )}
                                     />
@@ -395,7 +395,7 @@ export function Ipv4SubnetCalculator() {
                                         onChange={(event) => handleMaskChange(event.target.value)}
                                         placeholder="255.255.255.0"
                                         className={cn(
-                                            'h-12 rounded-xl border-gray-200 bg-gray-50 pl-10 font-mono text-sm focus:bg-white',
+                                            'h-12 rounded-xl border-gray-200 bg-gray-50 pl-10 font-mono text-sm focus:bg-surface',
                                             maskError && 'border-error-500',
                                         )}
                                     />
@@ -427,14 +427,14 @@ export function Ipv4SubnetCalculator() {
                                         }}
                                         placeholder="192.168.1.10/24"
                                         className={cn(
-                                            'h-11 rounded-xl border-gray-200 bg-gray-50 font-mono text-sm focus:bg-white',
+                                            'h-11 rounded-xl border-gray-200 bg-gray-50 font-mono text-sm focus:bg-surface',
                                             cidrError && 'border-error-500',
                                         )}
                                     />
                                     <Button
                                         type="button"
                                         onClick={() => applyCidr()}
-                                        className="h-11 shrink-0 gap-2 bg-ink text-white hover:bg-primary-900"
+                                        className="h-11 shrink-0 gap-2 bg-solid text-white hover:bg-solid-hover"
                                     >
                                         <Calculator className="h-4 w-4" weight="duotone" />
                                         Apply
@@ -487,7 +487,7 @@ export function Ipv4SubnetCalculator() {
                                 'rounded-xl border p-4 text-left transition-colors',
                                 result?.prefix === Number(preset.label.slice(1)) && cidrInput === preset.cidr
                                     ? 'border-primary-200 bg-primary-50 text-primary-800'
-                                    : 'border-gray-200 bg-white text-gray-700 hover:border-primary-200 hover:bg-primary-50/50',
+                                    : 'border-gray-200 bg-surface text-gray-700 hover:border-primary-200 hover:bg-primary-50/50',
                             )}
                         >
                             <span className="block font-mono text-sm font-semibold">{preset.cidr}</span>

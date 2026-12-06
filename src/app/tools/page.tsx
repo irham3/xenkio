@@ -42,7 +42,7 @@ export default function ToolsPage() {
                                 <li key={tool.id} data-reveal="">
                                     <Link
                                         href={tool.href}
-                                        className="flex h-full items-center gap-4 note-card flex h-full items-center gap-4 rounded-[0.375rem_1.25rem_1.25rem_1.25rem] border border-gray-200 bg-white p-4"
+                                        className="flex h-full items-center gap-4 note-card flex h-full items-center gap-4 rounded-[0.375rem_1.25rem_1.25rem_1.25rem] border border-gray-200 bg-surface p-4"
                                     >
                                         <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={48} />
                                         <span className="min-w-0">

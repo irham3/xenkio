@@ -47,7 +47,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                         <div className="panel overflow-hidden p-6 space-y-6">
                             <div className="flex items-center justify-between">
                                 <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
-                                    <PhosphorImage weight="duotone" className="w-4 h-4 text-primary-500" />
+                                    <PhosphorImage weight="duotone" className="w-4 h-4 text-primary-700" />
                                     Preview
                                 </h2>
                                 <Button
@@ -114,7 +114,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                             <div className="p-6 border-b border-gray-200">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
-                                        <CodeSimple weight="duotone" className="w-4 h-4 text-primary-500" />
+                                        <CodeSimple weight="duotone" className="w-4 h-4 text-primary-700" />
                                         Encoded output
                                     </h2>
                                     <span className="text-xs font-medium font-mono text-gray-700 bg-washi-deep px-2.5 py-1 rounded-full w-fit">
@@ -165,8 +165,8 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                                         className={cn(
                                                             'border border-gray-200 cursor-pointer',
                                                             copied === type
-                                                                ? 'bg-success-600 text-white border-success-600 hover:bg-success-700 hover:text-white'
-                                                                : 'bg-white hover:bg-washi-deep text-ink',
+                                                                ? 'bg-affirm text-white border-success-600 hover:bg-affirm hover:text-white'
+                                                                : 'bg-surface hover:bg-washi-deep text-ink',
                                                         )}
                                                     >
                                                         {copied === type ? (
@@ -178,7 +178,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                                     </Button>
                                                 </div>
 
-                                                <div className="w-full min-h-75 max-h-120 p-5 pt-16 rounded-2xl bg-ink font-mono text-xs leading-relaxed text-gray-200 overflow-auto scrollbar-themed break-all">
+                                                <div className="w-full min-h-75 max-h-120 p-5 pt-16 rounded-2xl theme-fixed bg-ink font-mono text-xs leading-relaxed text-gray-200 overflow-auto scrollbar-themed break-all">
                                                     {type === 'data-url'
                                                         ? snippets.dataUrl
                                                         : type === 'raw'

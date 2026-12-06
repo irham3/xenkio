@@ -41,7 +41,7 @@ export function SpeechSettings({ rate, pitch, onRateChange, onPitchChange, disab
                     <span>Slow</span>
                     <button
                         type="button"
-                        className="min-h-11 rounded-full px-3 font-medium text-primary hover:bg-washi-deep"
+                        className="min-h-11 rounded-full px-3 font-medium text-brand hover:bg-washi-deep"
                         onClick={() => onRateChange(DEFAULT_RATE)}
                     >
                         Reset
@@ -68,7 +68,7 @@ export function SpeechSettings({ rate, pitch, onRateChange, onPitchChange, disab
                     <span>Low</span>
                     <button
                         type="button"
-                        className="min-h-11 rounded-full px-3 font-medium text-primary hover:bg-washi-deep"
+                        className="min-h-11 rounded-full px-3 font-medium text-brand hover:bg-washi-deep"
                         onClick={() => onPitchChange(DEFAULT_PITCH)}
                     >
                         Reset

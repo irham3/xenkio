@@ -69,7 +69,7 @@ export function PageStrip({
                             aria-label={`Go to page ${position + 1}`}
                             onClick={() => onGo(ref.key)}
                             className={cn(
-                                'block w-full overflow-hidden rounded-lg border-2 bg-white',
+                                'block w-full overflow-hidden rounded-lg border-2 bg-surface',
                                 active ? 'border-primary' : 'border-gray-200 hover:border-gray-400',
                             )}
                         >
@@ -88,7 +88,7 @@ export function PageStrip({
                             </span>
                         </button>
                         <span
-                            className={cn('font-mono text-xs', active ? 'font-semibold text-primary' : 'text-gray-600')}
+                            className={cn('font-mono text-xs', active ? 'font-semibold text-brand' : 'text-gray-600')}
                         >
                             {position + 1}
                         </span>

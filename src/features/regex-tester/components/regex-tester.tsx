@@ -108,7 +108,7 @@ export function RegexTester() {
             <div className="panel overflow-hidden">
                 <div className="grid lg:grid-cols-5 gap-0">
                     {/* LEFT PANEL: Pattern & Options */}
-                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
                         <div className="space-y-5">
                             {/* Pattern Input */}
                             <div className="space-y-2">
@@ -130,7 +130,7 @@ export function RegexTester() {
                                             onChange={(e) => updatePattern(e.target.value)}
                                             placeholder="Enter regex pattern..."
                                             className={cn(
-                                                'w-full pl-6 pr-16 py-3 text-[14px] font-mono bg-white border rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition placeholder:text-gray-400',
+                                                'w-full pl-6 pr-16 py-3 text-[14px] font-mono bg-surface border rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition placeholder:text-gray-400',
                                                 result && !result.isValid && options.pattern
                                                     ? 'border-error-500 bg-error-50'
                                                     : 'border-gray-200',
@@ -171,7 +171,7 @@ export function RegexTester() {
                                         aria-haspopup="listbox"
                                         aria-expanded={showPatternDropdown}
                                         aria-controls="common-patterns-listbox"
-                                        className="w-full flex items-center justify-between bg-white border border-gray-300 text-ink text-sm rounded-[0.875rem] p-3 outline-none transition hover:bg-gray-100 cursor-pointer focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400"
+                                        className="w-full flex items-center justify-between bg-surface border border-gray-300 text-ink text-sm rounded-[0.875rem] p-3 outline-none transition hover:bg-gray-100 cursor-pointer focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400"
                                     >
                                         <span className="text-gray-500">Select a pattern...</span>
                                         <CaretDown
@@ -191,7 +191,7 @@ export function RegexTester() {
                                                 initial={{ opacity: 0, y: -10 }}
                                                 animate={{ opacity: 1, y: 0 }}
                                                 exit={{ opacity: 0, y: -10 }}
-                                                className="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-soft max-h-60 overflow-y-auto"
+                                                className="absolute z-10 w-full mt-2 bg-surface border border-gray-200 rounded-xl shadow-soft max-h-60 overflow-y-auto"
                                             >
                                                 {COMMON_PATTERNS.map((p) => (
                                                     <button
@@ -237,7 +237,7 @@ export function RegexTester() {
                                                     className={cn(
                                                         'w-5 h-5 flex items-center justify-center text-xs font-mono font-semibold rounded',
                                                         options.flags[key]
-                                                            ? 'bg-primary-600 text-white'
+                                                            ? 'bg-solid text-white'
                                                             : 'bg-gray-200 text-gray-500',
                                                     )}
                                                 >
@@ -265,7 +265,7 @@ export function RegexTester() {
                                     value={options.testText}
                                     onChange={(e) => updateTestText(e.target.value)}
                                     placeholder="Enter text to test against..."
-                                    className="w-full min-h-[120px] p-3 text-[14px] leading-relaxed bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition resize-none placeholder:text-gray-400"
+                                    className="w-full min-h-[120px] p-3 text-[14px] leading-relaxed bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-none placeholder:text-gray-400"
                                 />
                             </div>
 
@@ -288,7 +288,7 @@ export function RegexTester() {
                                         onChange={(e) => updateReplacement(e.target.value)}
                                         placeholder="Replacement, e.g. $1 or $<name>"
                                         spellCheck={false}
-                                        className="w-full px-3 py-2.5 text-[14px] font-mono bg-white border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white outline-none transition placeholder:text-gray-400"
+                                        className="w-full px-3 py-2.5 text-[14px] font-mono bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition placeholder:text-gray-400"
                                     />
                                 )}
                             </div>
@@ -308,8 +308,8 @@ export function RegexTester() {
                                     className={cn(
                                         'flex-1 transition-colors',
                                         copyError
-                                            ? 'bg-error-600 hover:bg-error-600 text-white'
-                                            : 'bg-ink hover:bg-primary-900 text-white',
+                                            ? 'bg-danger hover:bg-danger text-white'
+                                            : 'bg-solid hover:bg-solid-hover text-white',
                                     )}
                                 >
                                     {copied ? (
@@ -373,7 +373,7 @@ export function RegexTester() {
 
                         {/* Highlighted Text Preview */}
                         <div className="flex-1 relative">
-                            <div className="w-full h-full min-h-[200px] p-4 rounded-xl border border-gray-200 bg-white overflow-auto">
+                            <div className="w-full h-full min-h-[200px] p-4 rounded-xl border border-gray-200 bg-surface overflow-auto">
                                 {!result ? (
                                     <EmptyState className="h-full">Enter a pattern to see matches</EmptyState>
                                 ) : !result.isValid ? (
@@ -410,7 +410,7 @@ export function RegexTester() {
                                     <h4 className="text-xs font-semibold text-gray-600 ">Replacement result</h4>
                                     <CopyButton value={result.replaced} />
                                 </div>
-                                <pre className="max-h-[200px] overflow-auto p-3 bg-white rounded-lg border border-gray-200 font-mono text-sm text-ink whitespace-pre-wrap break-all">
+                                <pre className="max-h-[200px] overflow-auto p-3 bg-surface rounded-lg border border-gray-200 font-mono text-sm text-ink whitespace-pre-wrap break-all">
                                     {result.replaced.slice(0, PREVIEW_LIMIT)}
                                 </pre>
                             </div>
@@ -424,7 +424,7 @@ export function RegexTester() {
                                     {result.matches.slice(0, 50).map((match, idx) => (
                                         <div
                                             key={idx}
-                                            className="flex items-start gap-3 p-3 bg-white rounded-lg border border-gray-200 text-sm"
+                                            className="flex items-start gap-3 p-3 bg-surface rounded-lg border border-gray-200 text-sm"
                                         >
                                             <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-primary-100 text-primary-700 font-semibold text-xs rounded-full">
                                                 {idx + 1}

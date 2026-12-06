@@ -242,7 +242,7 @@ export default function DataCheckerClient() {
                         <div className="flex flex-col lg:flex-row">
                             {/* Item List Sidebar (toggleable) */}
                             {showList && (
-                                <div className="lg:w-80 border-b lg:border-b-0 lg:border-r border-gray-100 p-4 bg-gray-50/30 animate-in slide-in-from-left-2 duration-200">
+                                <div className="lg:w-80 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto border-b lg:border-b-0 lg:border-r border-gray-100 p-4 bg-gray-50/30 animate-in slide-in-from-left-2 duration-200">
                                     <h3 className="text-xs font-semibold text-gray-500 mb-3">
                                         All items ({stats.total})
                                     </h3>

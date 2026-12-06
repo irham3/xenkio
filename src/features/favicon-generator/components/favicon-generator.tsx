@@ -69,7 +69,7 @@ export function FaviconGenerator() {
         <div className="w-full">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Configuration Sidebar - 4 cols */}
-                <div className="order-2 lg:order-1 lg:col-span-4 lg:row-span-2 space-y-6">
+                <div className="order-2 lg:order-1 lg:col-span-4 lg:row-span-2 space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                     <Card className="p-6">
                         <div className="flex items-center gap-2 mb-6">
                             <Sliders weight="duotone" className="w-5 h-5 text-brand" />

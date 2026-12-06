@@ -102,6 +102,17 @@ export function useZipExtractor() {
             }
         }
 
+        const heavy = entries.filter((entry) => (entry.size ?? 0) >= DISK_ENTRY_BYTES);
+        if (!diskHandle && heavy.length > 0) {
+            const proceed = window.confirm(
+                `${heavy.length === 1 ? 'This file is' : `${heavy.length} files are`} over 256 MB and this browser cannot write to disk, so ${heavy.length === 1 ? 'it' : 'each'} is held in memory while extracting. The tab may run out of memory. Continue?`,
+            );
+            if (!proceed) {
+                busyRef.current = false;
+                return;
+            }
+        }
+
         for (const [index, entry] of entries.entries()) {
             setProgress({ done: index, total: entries.length });
             try {

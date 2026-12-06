@@ -165,7 +165,7 @@ async function requestMedia(remote: DriveLink, signal?: AbortSignal, range?: str
         if (err instanceof DriveImportError && err.code === 'network')
             throw new DriveImportError(
                 'quota',
-                'Google refused the download. Popular or very large files hit a daily download limit; try again later.',
+                'Google refused the download. It limits busy files, and blocks a network for a few hours after many requests. Try again later or from another network.',
             );
         throw err;
     }

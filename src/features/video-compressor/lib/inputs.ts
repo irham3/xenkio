@@ -1,5 +1,6 @@
 import { BlobSource, CustomSource, type Source } from 'mediabunny';
-import { type DriveRemote, readDriveRange } from '@/lib/drive-import';
+import type { DriveRemote } from '@/lib/drive-import';
+import { createDriveReader } from './drive-reader';
 
 /** A video to compress, wherever it lives. Sources are made on demand: each mediabunny Input owns and disposes one. */
 export interface VideoInput {
@@ -25,7 +26,7 @@ export function driveInput(remote: DriveRemote): VideoInput {
             const controller = new AbortController();
             return new CustomSource({
                 getSize: () => remote.size,
-                read: (start, end) => readDriveRange(remote, start, end, controller.signal),
+                read: createDriveReader(remote, controller.signal),
                 dispose: () => controller.abort(),
                 prefetchProfile: 'network',
                 maxCacheSize: CACHE_BYTES,

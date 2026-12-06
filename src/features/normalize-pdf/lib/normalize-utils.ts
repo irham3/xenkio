@@ -18,8 +18,6 @@ export const SIZE_PRESETS: SizePreset[] = [
     { id: 'f4', label: 'F4 / Folio (215 × 330 mm)', width: 609.45, height: 935.43 },
 ];
 
-export const MAX_PDF_FILE_SIZE_BYTES = 150 * 1024 * 1024; // 150 MB
-
 export interface PlacementRect {
     x: number;
     y: number;

@@ -4,8 +4,6 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { getPdfjs } from '@/lib/pdf-worker';
 import { boxToPdf, type PageInfo, type PlacedBox } from './geometry';
 
-export const MAX_PDF_SIZE = 20 * 1024 * 1024; // 20MB
-
 export interface LoadedPdf {
     file: File;
     doc: PDFDocumentProxy;
@@ -28,8 +26,6 @@ const LOCKED_MESSAGE = 'This PDF is password-protected or encrypted. Remove the 
 const DAMAGED_MESSAGE = 'This file could not be read. It may be damaged or not a PDF.';
 
 export async function openPdf(file: File): Promise<LoadedPdf> {
-    if (file.size > MAX_PDF_SIZE) throw new PdfError('File size exceeds 20MB limit.');
-
     const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
     const bytes = await file.arrayBuffer();
     // Fail now, not at download time, if pdf-lib cannot rewrite this file. This runs before

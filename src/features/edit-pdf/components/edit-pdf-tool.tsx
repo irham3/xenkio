@@ -4,6 +4,7 @@ import { useDropzone } from 'react-dropzone';
 import { Plus, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { DriveLinkImport } from '@/components/shared';
 import { useEditPdf } from '../hooks/use-edit-pdf';
 import { ContextMenu, type MenuEntry } from './context-menu';
 import { FindBar } from './find-bar';
@@ -103,7 +104,7 @@ export function EditPdfTool() {
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
                             </p>
-                            <p className="text-gray-600">or drag and drop it here, up to 20MB</p>
+                            <p className="text-gray-600">or drag and drop it here</p>
                         </div>
                         <Button size="lg" type="button" disabled={editor.isLoading}>
                             <Plus className="mr-2 h-4 w-4" weight="duotone" />
@@ -116,6 +117,7 @@ export function EditPdfTool() {
                         )}
                     </div>
                 </div>
+                <DriveLinkImport onFile={editor.openFile} disabled={editor.isLoading} />
             </div>
         );
     }

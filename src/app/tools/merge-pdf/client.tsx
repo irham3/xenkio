@@ -20,6 +20,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from '@dnd-kit/sortable';
 import { PageSizeMode, PdfFile, StandardPageSize } from '@/features/merge-pdf/types';
+import { DriveLinkImport } from '@/components/shared';
 import { PdfUploader } from '@/features/merge-pdf/components/pdf-uploader';
 import { PdfCard } from '@/features/merge-pdf/components/pdf-card';
 import { SortablePdfCard } from '@/features/merge-pdf/components/sortable-pdf-card';
@@ -106,6 +107,7 @@ export function MergePdfClient() {
             } catch (error) {
                 failures.push(`${file.name} (${describeLoadError(error)})`);
             }
+            await new Promise((resolve) => setTimeout(resolve));
         }
 
         setPendingLoads((count) => count - 1);
@@ -181,6 +183,7 @@ export function MergePdfClient() {
         return (
             <div className="space-y-3">
                 <PdfUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
+                <DriveLinkImport onFile={(file) => void onDrop([file], [])} disabled={pendingLoads > 0} />
                 <p role="status" className="text-center text-sm text-gray-600">
                     {pendingLoads > 0 ? 'Reading files...' : ''}
                 </p>

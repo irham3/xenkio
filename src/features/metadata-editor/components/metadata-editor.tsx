@@ -5,13 +5,12 @@ import { motion } from 'motion/react';
 import { Info, UploadSimple, WarningCircle } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { DriveLinkImport } from '@/components/shared';
 import { downloadBlob, EncryptedFileError } from '@/features/merge-pdf/lib/pdf-utils';
 import type { DocumentMetadata, MetadataValues } from '../lib/fields';
 import { stripJpeg } from '../lib/jpeg';
 import { SystemCommands } from './system-commands';
 import { useLeaveGuard } from '@/lib/leave-guard';
-
-const MAX_BYTES = 200 * 1024 * 1024;
 
 type Content =
     | { kind: 'reading' }
@@ -55,8 +54,6 @@ async function readContent(file: File): Promise<Content> {
     const format = text.includes('%PDF-') ? 'pdf' : text.startsWith('PK\u0003\u0004') ? 'office' : null;
     const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
     if (!format && !isJpeg) return { kind: 'other' };
-    if (file.size > MAX_BYTES)
-        return { kind: 'failed', message: 'This file is larger than 200 MB, too large to edit in the browser.' };
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!format) {
@@ -168,24 +165,27 @@ export function MetadataEditor() {
 
             <div className="min-w-0 space-y-4 lg:col-span-3">
                 {!loaded ? (
-                    <button
-                        type="button"
-                        onClick={() => inputRef.current?.click()}
-                        className={cn(
-                            'dropzone flex w-full cursor-pointer flex-col items-center gap-4 p-8 text-center sm:p-16',
-                            isDragOver && 'border-primary bg-primary-50',
-                        )}
-                    >
-                        <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
-                        <span className="space-y-1.5">
-                            <span className="block text-xl font-semibold text-ink">
-                                {isDragOver ? 'Drop file here' : 'Click to choose or drag and drop'}
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => inputRef.current?.click()}
+                            className={cn(
+                                'dropzone flex w-full cursor-pointer flex-col items-center gap-4 p-8 text-center sm:p-16',
+                                isDragOver && 'border-primary bg-primary-50',
+                            )}
+                        >
+                            <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
+                            <span className="space-y-1.5">
+                                <span className="block text-xl font-semibold text-ink">
+                                    {isDragOver ? 'Drop file here' : 'Click to choose or drag and drop'}
+                                </span>
+                                <span className="block text-sm text-gray-600">
+                                    Edit PDF, DOCX, XLSX and PPTX. Clean JPEG.
+                                </span>
                             </span>
-                            <span className="block text-sm text-gray-600">
-                                Edit PDF, DOCX, XLSX and PPTX. Clean JPEG.
-                            </span>
-                        </span>
-                    </button>
+                        </button>
+                        <DriveLinkImport onFile={(file) => void processFile(file)} />
+                    </>
                 ) : (
                     <>
                         <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">

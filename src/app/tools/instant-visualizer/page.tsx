@@ -42,7 +42,7 @@ export default function InstantVisualizerPage(): React.ReactElement {
                 questions={[
                     {
                         question: 'Is there a file size limit?',
-                        answer: "Files can be up to 20 MB, and a spreadsheet sheet up to about two million cells. Tables and charts stay in this browser's local storage when they fit, so clear data on shared computers.",
+                        answer: "No. The file is read in your browser, so your device sets the limit. Tables and charts stay in this browser's local storage when they fit, so clear data on shared computers.",
                     },
                     {
                         question: 'How are column types detected?',

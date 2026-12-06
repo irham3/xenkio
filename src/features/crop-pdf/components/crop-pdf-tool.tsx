@@ -433,7 +433,7 @@ export default function CropPdfTool() {
             <div className="flex gap-4">
                 {/* Page thumbnails (left sidebar) */}
                 {pdfFile.pageCount > 1 && (
-                    <div className="hidden md:flex flex-col gap-2 max-h-170 overflow-y-auto pr-1 scrollbar-themed">
+                    <div className="hidden md:flex flex-col gap-2 max-h-[calc(100vh-7rem)] self-start sticky top-24 overflow-y-auto pr-1 scrollbar-themed">
                         {Array.from({ length: pdfFile.pageCount }, (_, i) => (
                             <PageThumbnail
                                 key={i}

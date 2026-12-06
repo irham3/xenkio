@@ -13,7 +13,7 @@ interface HistorySidebarProps {
 export function HistorySidebar({ history, onClear }: HistorySidebarProps) {
     return (
         <div className="lg:col-span-1">
-            <div className="panel flex flex-col h-[750px] sticky top-8 overflow-hidden">
+            <div className="panel flex flex-col h-[750px] max-h-[calc(100vh-7rem)] sticky top-24 overflow-hidden">
                 <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-surface">
                     <h3 className="font-semibold text-ink flex items-center gap-2">
                         <ClockCounterClockwise className="h-5 w-5 text-primary-700" weight="duotone" />

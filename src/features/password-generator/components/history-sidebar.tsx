@@ -29,7 +29,7 @@ export function HistorySidebar({ history }: HistorySidebarProps) {
 
     return (
         <div className="md:col-span-1">
-            <div className="panel flex flex-col h-[500px] md:h-auto md:min-h-[600px] sticky top-8">
+            <div className="panel flex flex-col h-[500px] md:h-auto md:min-h-[600px] sticky top-24">
                 <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
                     <h3 className="font-semibold text-gray-700 flex items-center gap-2">
                         <ClockCounterClockwise className="h-4 w-4" weight="duotone" />

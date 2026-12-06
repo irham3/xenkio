@@ -23,7 +23,7 @@ import { CompressionSettings, CompressionResult, SourceInfo } from '../types';
 import { DEFAULT_SETTINGS, DISK_RESULT_BYTES, RESOLUTION_OPTIONS, SIZE_PRESETS } from '../constants';
 import { driveInput, localInput, type VideoInput } from '../lib/inputs';
 import { canSaveToDisk, pickMp4Destination } from '../lib/save-picker';
-import { outputDimensions, planOutput, type QualityHint } from '../lib/plan';
+import { outputDimensions, planOutput, shortSide, type QualityHint } from '../lib/plan';
 import { probeVideo } from '../lib/probe';
 
 const MB = 1024 * 1024;
@@ -207,7 +207,7 @@ export function VideoCompressor() {
     // A lower resolution that would not look blocky at the same size goal
     const sharperChoice =
         info && plan?.quality === 'low'
-            ? RESOLUTION_OPTIONS.filter((opt) => opt.value !== 'original' && Number(opt.value) < plan.height).find(
+            ? RESOLUTION_OPTIONS.filter((opt) => opt.value !== 'original' && Number(opt.value) < shortSide(plan)).find(
                   (opt) => planOutput(info, { ...settings, resolution: opt.value }).quality !== 'low',
               )
             : undefined;
@@ -431,7 +431,7 @@ export function VideoCompressor() {
                             <div className="grid grid-cols-2 gap-2">
                                 {RESOLUTION_OPTIONS.map((opt) => {
                                     const unavailable =
-                                        !!info && opt.value !== 'original' && Number(opt.value) >= info.height;
+                                        !!info && opt.value !== 'original' && Number(opt.value) >= shortSide(info);
                                     const dims = info ? outputDimensions(info, opt.value) : null;
                                     return (
                                         <label
@@ -461,7 +461,9 @@ export function VideoCompressor() {
                                             {dims && (
                                                 <span className="block text-xs text-gray-500">
                                                     {unavailable
-                                                        ? 'Larger than your video'
+                                                        ? Number(opt.value) === shortSide(info)
+                                                            ? 'Same as original'
+                                                            : 'Larger than your video'
                                                         : `${dims.width}×${dims.height}`}
                                                 </span>
                                             )}

@@ -96,4 +96,10 @@ describe('readDriveRange', () => {
 
         await expect(readDriveRange(remote, 0, 10)).rejects.toMatchObject({ code: 'failed' });
     });
+
+    it('explains a refused download that surfaces as a network failure', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')));
+
+        await expect(readDriveRange(remote, 0, 10)).rejects.toMatchObject({ code: 'quota' });
+    });
 });

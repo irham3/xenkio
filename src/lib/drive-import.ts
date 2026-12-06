@@ -154,6 +154,23 @@ async function request(url: string, link: DriveLink, signal?: AbortSignal, range
     }
 }
 
+/**
+ * Google answers a refused download (usually the per-file download limit) without CORS headers, so the browser
+ * reports it as a network failure. The file lookup already worked at this point, so say what is likely going on.
+ */
+async function requestMedia(remote: DriveLink, signal?: AbortSignal, range?: string): Promise<Response> {
+    try {
+        return await request(mediaUrl(remote), remote, signal, range);
+    } catch (err) {
+        if (err instanceof DriveImportError && err.code === 'network')
+            throw new DriveImportError(
+                'quota',
+                'Google refused the download. Popular or very large files hit a daily download limit; try again later.',
+            );
+        throw err;
+    }
+}
+
 const tooLarge = (maxBytes: number) =>
     new DriveImportError(
         'too-large',
@@ -188,7 +205,7 @@ export async function readDriveRange(
     end: number,
     signal?: AbortSignal,
 ): Promise<ReadableStream<Uint8Array>> {
-    const response = await request(mediaUrl(remote.link), remote.link, signal, `bytes=${start}-${end - 1}`);
+    const response = await requestMedia(remote.link, signal, `bytes=${start}-${end - 1}`);
     if (response.status !== 206 || !response.body) {
         void response.body?.cancel().catch(() => undefined);
         throw new DriveImportError('failed', 'Google Drive did not return the requested part of the file.');
@@ -205,7 +222,7 @@ export async function fetchDriveFile(
     const total = meta.size ? Number(meta.size) : null;
     if (maxBytes !== undefined && total !== null && total > maxBytes) throw tooLarge(maxBytes);
 
-    const media = await request(mediaUrl(link), link, signal);
+    const media = await requestMedia(link, signal);
     if (!media.body) throw new DriveImportError('failed', 'Google Drive returned an empty response.');
 
     const reader = media.body.getReader();

@@ -37,4 +37,11 @@ describe('outputDimensions', () => {
     it('never upscales', () => {
         expect(outputDimensions({ width: 1280, height: 720 }, '1080')).toEqual({ width: 1280, height: 720 });
     });
+
+    it('measures the resolution on the shorter side for tall and wide video alike', () => {
+        expect(outputDimensions({ width: 1080, height: 1920 }, '1080')).toEqual({ width: 1080, height: 1920 });
+        expect(outputDimensions({ width: 1080, height: 1920 }, '720')).toEqual({ width: 720, height: 1280 });
+        expect(outputDimensions({ width: 1920, height: 1080 }, '720')).toEqual({ width: 1280, height: 720 });
+        expect(outputDimensions({ width: 2160, height: 3840 }, '1080')).toEqual({ width: 1080, height: 1920 });
+    });
 });

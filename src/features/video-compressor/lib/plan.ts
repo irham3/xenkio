@@ -24,10 +24,18 @@ export interface OutputPlan {
     quality: QualityHint;
 }
 
-/** Output dimensions: never upscales, keeps the aspect ratio. */
+/** The shorter side of a frame: the number a "1080p" label refers to, whether the video is wide or tall. */
+export const shortSide = (size: { width: number; height: number }) => Math.min(size.width, size.height);
+
+/**
+ * Output dimensions: a resolution such as 1080 sets the shorter side, so a 1080x1920 phone video and a 1920x1080
+ * clip are both Full HD. Never upscales, keeps the aspect ratio.
+ */
 export function outputDimensions(source: Pick<SourceInfo, 'width' | 'height'>, resolution: string) {
-    const height = resolution === 'original' ? source.height : Math.min(Number(resolution), source.height);
-    return { width: even((source.width * height) / source.height), height: even(height) };
+    const short = shortSide(source);
+    const target = resolution === 'original' ? short : Math.min(Number(resolution), short);
+    const scale = target / short;
+    return { width: even(source.width * scale), height: even(source.height * scale) };
 }
 
 /** Works out the encode settings and the expected result for a source and the chosen options. */

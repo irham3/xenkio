@@ -31,6 +31,7 @@ export function Footer() {
             links: [
                 { label: 'All tools', href: '/tools' },
                 { label: 'How it works', href: '/how-it-works' },
+                { label: 'Your data', href: '/local-data' },
                 { label: 'Self-host it', href: `${REPO_URL}#self-host-it` },
                 { label: 'Support Xenkio', href: SPONSOR_URL },
             ],

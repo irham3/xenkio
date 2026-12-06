@@ -475,7 +475,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                 </div>
 
                 {/* Right: Preview & Output */}
-                <div className="min-w-0 space-y-5">
+                <div className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                     {/* Live Preview */}
                     <div className="panel overflow-hidden">
                         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gray-50">

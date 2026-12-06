@@ -110,7 +110,7 @@ export default function DataCheckerClient() {
 
     return (
         <div className="w-full space-y-0">
-            <div className="panel overflow-hidden">
+            <div className="panel overflow-clip">
                 <>
                     {/* Toolbar (only when data is loaded) */}
                     {hasData && (

@@ -310,7 +310,7 @@ export function MetaTagGenerator() {
                 </div>
 
                 {/* Output Panel */}
-                <div className="space-y-6 min-w-0">
+                <div className="space-y-6 min-w-0 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                     <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                             <h2 className="text-lg font-semibold text-ink">Generated meta tags</h2>

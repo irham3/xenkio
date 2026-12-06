@@ -152,7 +152,7 @@ export function StampPdfTool() {
             {/* Main layout: sidebar + PDF viewer */}
             <div className="flex gap-4 flex-col lg:flex-row">
                 {/* Left sidebar — stamp picker & editor */}
-                <div className="w-full lg:w-72 flex-shrink-0 space-y-4">
+                <div className="w-full lg:w-72 flex-shrink-0 space-y-4 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                     <StampPicker onSelect={addStamp} />
 
                     {/* Stamp editor panel */}

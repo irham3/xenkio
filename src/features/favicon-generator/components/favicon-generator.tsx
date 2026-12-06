@@ -69,7 +69,7 @@ export function FaviconGenerator() {
         <div className="w-full">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Configuration Sidebar - 4 cols */}
-                <div className="order-2 lg:order-1 lg:col-span-4 lg:row-span-2 space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+                <div className="order-2 lg:order-1 lg:col-span-4 space-y-6">
                     <Card className="p-6">
                         <div className="flex items-center gap-2 mb-6">
                             <Sliders weight="duotone" className="w-5 h-5 text-brand" />
@@ -206,7 +206,7 @@ export function FaviconGenerator() {
                 </div>
 
                 {/* Main Viewport - 8 cols */}
-                <div className="order-1 lg:order-2 lg:col-span-8 space-y-6">
+                <div className="order-1 lg:order-2 lg:col-span-8 space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                     {!file ? (
                         <div className="space-y-4">
                             <div
@@ -341,7 +341,7 @@ export function FaviconGenerator() {
                 </div>
 
                 {/* SEO / Info Section */}
-                <div className="order-3 grid grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-8">
+                <div className="order-3 grid grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-8 lg:col-start-5">
                     <div className="space-y-3">
                         <h2 className="text-lg font-semibold text-ink">In the ZIP</h2>
                         <ul className="list-disc space-y-1 pl-5 text-sm text-gray-600">

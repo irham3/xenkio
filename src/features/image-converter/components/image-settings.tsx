@@ -37,7 +37,7 @@ export function ImageSettings({
     };
 
     return (
-        <div className="panel h-fit space-y-6 p-6 lg:sticky lg:top-24">
+        <div className="panel h-fit space-y-6 p-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
             <div>
                 <h2 className="text-lg font-semibold text-ink mb-1">Conversion settings</h2>
             </div>

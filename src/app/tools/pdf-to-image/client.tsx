@@ -182,7 +182,7 @@ export default function PdfToImageClient() {
                         </div>
 
                         {/* RIGHT COLUMN: Sidebar Settings */}
-                        <div className="w-full lg:w-85 shrink-0 lg:sticky lg:top-24">
+                        <div className="w-full lg:w-85 shrink-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                             <ConversionControls
                                 options={options}
                                 onChange={setOptions}

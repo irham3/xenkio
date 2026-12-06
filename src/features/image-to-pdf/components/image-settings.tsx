@@ -52,7 +52,7 @@ export function ImageSettings({
     const totalSize = images.reduce((acc, img) => acc + img.size, 0);
 
     return (
-        <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:col-span-1">
+        <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:col-span-1">
             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
                 <Sliders className="w-5 h-5 text-brand" weight="duotone" />
                 <h2 className="font-semibold text-ink">Settings</h2>

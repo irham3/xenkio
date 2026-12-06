@@ -4,7 +4,13 @@ export const DEFAULT_SETTINGS: CompressionSettings = {
     level: 'medium',
     removeMetadata: true,
     flattenPages: false,
+    quality: null,
+    maxImageSide: null,
+    targetBytes: null,
 };
+
+/** Longest-side choices in the Advanced panel; 0 keeps the original size. */
+export const IMAGE_SIDE_CHOICES = [1000, 1400, 2000, 3000, 0] as const;
 
 interface LevelProfile {
     quality: number; // JPEG quality, 0-1

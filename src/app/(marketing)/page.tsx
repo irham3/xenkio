@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { HeroSection } from '@/components/home/hero-section';
 import { MostUsed } from '@/components/home/most-used';
+import { OnDeviceTools } from '@/components/home/on-device-tools';
 import { Shelves } from '@/components/home/shelves';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
@@ -31,6 +32,7 @@ export default function Home() {
             <main className="flex-1">
                 <HeroSection />
                 <MostUsed />
+                <OnDeviceTools />
                 <Shelves />
             </main>
             <Footer />

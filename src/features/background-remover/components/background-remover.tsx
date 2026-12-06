@@ -31,6 +31,7 @@ export function BackgroundRemover() {
         selectModel,
         addImages,
         processImage,
+        cancelImage,
         removeImage,
         downloadResult,
         updateImageResult,
@@ -66,7 +67,7 @@ export function BackgroundRemover() {
         accept: {
             'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
         },
-        maxSize: 10 * 1024 * 1024, // 10MB limit
+        maxSize: 50 * 1024 * 1024, // Photos with a side over 4096 px are shrunk in the worker.
     });
 
     const handleProcess = (id: string) => {
@@ -176,7 +177,13 @@ export function BackgroundRemover() {
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop image here' : 'Select an image'}
                             </p>
-                            <p className="text-gray-600">JPG, PNG or WebP up to 10MB</p>
+                            <p className="text-gray-600">JPG, PNG or WebP up to 50MB</p>
+                            <p className="text-xs text-gray-500">
+                                Photos over 4096 px on the long side are processed at reduced size.
+                            </p>
+                            <p className="text-xs text-gray-500">
+                                Standard model: BRIA RMBG-1.4, released for non-commercial use (license bria-rmbg-1.4).
+                            </p>
                         </div>
                         <Button size="lg" className="mt-4 pointer-events-none">
                             <Plus weight="duotone" className="w-4 h-4 mr-2" />
@@ -283,6 +290,7 @@ export function BackgroundRemover() {
                                             {img.status === 'done' && <span className="text-success-700">Ready</span>}
                                             {img.status === 'error' && <span className="text-error-600">Failed</span>}
                                             {img.status === 'idle' && <span>Waiting…</span>}
+                                            {img.status === 'cancelled' && <span>Cancelled</span>}
                                         </div>
                                     </div>
                                     <Button
@@ -331,9 +339,12 @@ export function BackgroundRemover() {
                                         </div>
                                     )}
                                     {(activeImage.status === 'error' ||
+                                        activeImage.status === 'cancelled' ||
                                         (activeImage.status === 'idle' && !modelStatus.isLoading)) && (
                                         <Button onClick={() => handleProcess(activeImage.id)}>
-                                            {activeImage.status === 'error' ? 'Try again' : 'Remove background'}
+                                            {activeImage.status === 'error' || activeImage.status === 'cancelled'
+                                                ? 'Try again'
+                                                : 'Remove background'}
                                         </Button>
                                     )}
                                 </div>
@@ -376,6 +387,14 @@ export function BackgroundRemover() {
                                                             <div className="w-16 h-16 border-4 border-primary-100 border-t-primary-600 rounded-full animate-spin" />
                                                         </div>
                                                         <p className="font-semibold text-ink">Removing background...</p>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="mt-4"
+                                                            onClick={() => cancelImage(activeImage.id)}
+                                                        >
+                                                            Cancel
+                                                        </Button>
                                                     </div>
                                                 </div>
                                             )}

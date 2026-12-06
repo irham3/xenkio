@@ -2,13 +2,17 @@ import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStr
 import { getPdfjs } from '@/lib/pdf-worker';
 import { loadPdfDocument, pdfBlob } from '@/features/merge-pdf/lib/pdf-utils';
 import { readJpegOrientation } from '@/features/image-to-pdf/lib/jpeg-orientation';
-import { COMPRESSION_LEVELS } from '../constants';
 import { CompressionSettings } from '../types';
+import { Profile, resolveProfile } from './settings';
+import { MAX_PASSES, planTargetSteps } from './target-steps';
 
 // Longest canvas side used when flattening, so poster-sized pages still render.
 const MAX_RENDER_SIDE = 4096;
 
 type Progress = (percent: number) => void;
+
+/** Lets the browser paint and handle clicks between heavy steps, so Cancel stays live. */
+const yieldToBrowser = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 function filterNames(stream: PDFStream): string[] {
     const filter = stream.dict.lookup(PDFName.of('Filter'));
@@ -58,9 +62,8 @@ async function recompressImage(
     pdf: PDFDocument,
     ref: PDFRef,
     image: PDFRawStream,
-    { level }: CompressionSettings,
+    { quality, maxImageSide }: Profile,
 ): Promise<void> {
-    const { quality, maxImageSide } = COMPRESSION_LEVELS[level];
     // PDF viewers ignore colour profiles inside the JPEG, so the decoder must too.
     const bitmap = await createImageBitmap(new Blob([new Uint8Array(image.contents)], { type: 'image/jpeg' }), {
         colorSpaceConversion: 'none',
@@ -110,7 +113,7 @@ function findMaskRefs(streams: [PDFRef, PDFRawStream][]): Set<PDFRef> {
 /** Re-encodes JPEG images and deflates raw streams in place; text and vectors are untouched. */
 async function shrinkStreams(
     pdf: PDFDocument,
-    settings: CompressionSettings,
+    profile: Profile,
     signal: AbortSignal,
     onProgress: Progress,
 ): Promise<void> {
@@ -124,7 +127,8 @@ async function shrinkStreams(
         signal.throwIfAborted();
         if (!masks.has(ref) && canRecompress(stream)) {
             try {
-                await recompressImage(pdf, ref, stream, settings);
+                await recompressImage(pdf, ref, stream, profile);
+                await yieldToBrowser();
             } catch (error) {
                 console.warn('Kept an image that could not be re-encoded:', error);
             }
@@ -179,11 +183,10 @@ function copyMetadata(source: PDFDocument, target: PDFDocument): void {
 /** Replaces every page with a JPEG picture of itself, keeping the page dimensions. */
 async function flattenPages(
     data: ArrayBuffer,
-    settings: CompressionSettings,
+    { quality, renderScale }: Profile,
     signal: AbortSignal,
     onProgress: Progress,
 ): Promise<PDFDocument> {
-    const { quality, renderScale } = COMPRESSION_LEVELS[settings.level];
     const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
     const loadingTask = pdfjs.getDocument({ data });
     const canvas = document.createElement('canvas');
@@ -215,9 +218,10 @@ async function flattenPages(
     }
 }
 
-export async function compressPdf(
+async function compressOnce(
     file: File,
     settings: CompressionSettings,
+    profile: Profile,
     signal: AbortSignal,
     onProgress: Progress,
 ): Promise<Blob> {
@@ -232,13 +236,55 @@ export async function compressPdf(
                 'This PDF uses JPEG 2000 or JBIG2 images that cannot be flattened. Turn off flattening and try again.',
             );
         }
-        output = await flattenPages(await file.arrayBuffer(), settings, signal, onProgress);
+        output = await flattenPages(await file.arrayBuffer(), profile, signal, onProgress);
         if (!settings.removeMetadata) copyMetadata(source, output);
     } else {
-        await shrinkStreams(source, settings, signal, onProgress);
+        await shrinkStreams(source, profile, signal, onProgress);
         if (settings.removeMetadata) stripMetadata(source);
     }
     signal.throwIfAborted();
 
     return pdfBlob(await output.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false }));
+}
+
+export interface CompressionOutput {
+    blob: Blob;
+    /** True when a target size was set and even the smallest result stayed above it. */
+    missedTarget: boolean;
+}
+
+export async function compressPdf(
+    file: File,
+    settings: CompressionSettings,
+    signal: AbortSignal,
+    onProgress: Progress,
+): Promise<CompressionOutput> {
+    const profile = resolveProfile(settings);
+    if (settings.targetBytes === null) {
+        return { blob: await compressOnce(file, settings, profile, signal, onProgress), missedTarget: false };
+    }
+
+    const blobs = new Map<string, Blob>();
+    let pass = 0;
+    const outcome = await planTargetSteps(
+        settings.targetBytes,
+        { quality: profile.quality, maxSide: profile.maxImageSide },
+        async (attempt) => {
+            const index = pass++;
+            const blob = await compressOnce(
+                file,
+                settings,
+                { ...profile, quality: attempt.quality, maxImageSide: attempt.maxSide },
+                signal,
+                (percent) => onProgress(Math.min(99, Math.round(((index + percent / 100) / MAX_PASSES) * 100))),
+            );
+            blobs.set(`${attempt.quality}:${attempt.maxSide}`, blob);
+            return blob.size;
+        },
+        // Flattened pages ignore the image-size step, so only quality is searched.
+        settings.flattenPages ? [profile.maxImageSide] : undefined,
+    );
+    const blob = blobs.get(`${outcome.quality}:${outcome.maxSide}`);
+    if (!blob) throw new Error('Could not compress this PDF.');
+    return { blob, missedTarget: !outcome.reached };
 }

@@ -17,7 +17,8 @@ export default function PDFCompressorPage() {
                 name={'PDF Compressor'}
                 category="UtilitiesApplication"
                 features={[
-                    'Three compression levels (Low, Medium, High)',
+                    'Three compression levels plus image quality and size controls',
+                    'Optional target size ("Get under" some MB)',
                     'Text and vector graphics stay selectable',
                     'Browser-based processing for privacy',
                     'Metadata removal option',
@@ -32,7 +33,11 @@ export default function PDFCompressorPage() {
                 <ul className="max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
                     <li>
                         JPEG images inside the document are re-encoded at the quality and resolution of the level you
-                        pick.
+                        pick, or at the quality and longest side you set under Advanced.
+                    </li>
+                    <li>
+                        With a target size, the tool makes up to six passes to find the best quality that fits. If it
+                        cannot get under the target, it says so and gives you the smallest result.
                     </li>
                     <li>Text and vector graphics are left untouched unless you flatten pages.</li>
                     <li>A result is offered only when it is smaller than the original.</li>

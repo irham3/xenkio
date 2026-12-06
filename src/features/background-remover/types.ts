@@ -6,7 +6,7 @@ export interface ProcessedImage {
     originalUrl: string;
     resultUrl: string | null;
     resultBlob: Blob | null;
-    status: 'idle' | 'processing' | 'done' | 'error';
+    status: 'idle' | 'processing' | 'done' | 'error' | 'cancelled';
     error?: string;
 }
 

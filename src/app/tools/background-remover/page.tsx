@@ -6,7 +6,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'AI Background Remover',
     description:
-        'Remove image backgrounds with an AI model that runs on your device. JPG, PNG and WebP up to 10 MB, transparent PNG output, no signup.',
+        'Remove image backgrounds with an AI model that runs on your device. JPG, PNG and WebP up to 50 MB, transparent PNG output, no signup.',
 };
 
 export default function BackgroundRemoverPage() {
@@ -27,7 +27,7 @@ export default function BackgroundRemoverPage() {
         >
             <ToolGuide
                 title="How does the AI Background Remover work?"
-                summary="AI Background Remover takes JPG, PNG or WebP images up to 10 MB each, finds the subject with a model on your device and gives you a transparent PNG."
+                summary="AI Background Remover takes JPG, PNG or WebP images up to 50 MB each (photos over 4096 px on the long side are processed at reduced size), finds the subject with a model on your device and gives you a transparent PNG."
                 questions={[
                     {
                         question: 'Are my photos uploaded?',
@@ -36,6 +36,10 @@ export default function BackgroundRemoverPage() {
                     {
                         question: 'How do Standard and High detail differ?',
                         answer: 'Standard (RMBG-1.4) downloads about 44 to 88 MB and works without a graphics processor. High detail (BiRefNet lite, about 123 MB) handles hair and edges better but needs 16-bit WebGPU.',
+                    },
+                    {
+                        question: 'Which model is used, and under what license?',
+                        answer: 'Standard uses BRIA RMBG-1.4 (license bria-rmbg-1.4), which BRIA releases for non-commercial use; commercial use needs an agreement with BRIA. High detail uses BiRefNet lite (MIT).',
                     },
                 ]}
             />

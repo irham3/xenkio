@@ -1,21 +1,15 @@
 'use client';
 
 import { MagnifyingGlass } from '@phosphor-icons/react';
-import Fuse from 'fuse.js';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useState } from 'react';
 import { ToolIcon } from '@/components/icons/ki';
-import { TOOLS } from '@/data/tools';
+import { searchTools } from '@/lib/search';
 import { toolSlug, toolsBySlug } from '@/lib/tool-slug';
 
 const POPULAR = toolsBySlug(['merge-pdf', 'image-compressor', 'json-formatter', 'password-generator']);
-const fuse = new Fuse(TOOLS, {
-    keys: [{ name: 'title', weight: 3 }, 'description'],
-    threshold: 0.35,
-    ignoreLocation: true,
-});
 // The four corners of the logo fly in and close around the search box.
 const CORNERS = [
     { position: '-left-4 -top-4', flip: '', x: -1, y: -1 },
@@ -30,10 +24,7 @@ export function HeroSearch() {
     const [query, setQuery] = useState('');
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(0);
-    const results = useMemo(
-        () => (query.trim() ? fuse.search(query.trim(), { limit: 6 }).map((hit) => hit.item) : []),
-        [query],
-    );
+    const results = useMemo(() => (query.trim() ? searchTools(query, 6) : []), [query]);
     const showList = open && query.trim() !== '';
 
     const go = (href: string) => router.push(href);

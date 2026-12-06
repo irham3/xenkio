@@ -1,19 +1,22 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
     ALL_FORMATS,
-    BlobSource,
     BufferTarget,
     Conversion,
     ConversionCanceledError,
     Input,
     Mp4OutputFormat,
     Output,
+    StreamTarget,
     getFirstEncodableAudioCodec,
     getFirstEncodableVideoCodec,
     type ConversionAudioOptions,
 } from 'mediabunny';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { CompressionSettings, CompressionResult } from '../types';
+import { VideoInput } from '../lib/inputs';
+import { MIN_VIDEO_KBPS, planOutput, type OutputPlan } from '../lib/plan';
+import { probeVideo } from '../lib/probe';
 
 class CancelledError extends Error {
     constructor() {
@@ -27,14 +30,19 @@ export function isCancelledError(err: unknown): boolean {
 
 const UNSUPPORTED = 'This browser cannot compress video. Use a recent Chrome, Edge, Safari or Firefox.';
 
-/** libx264-style encoders need even dimensions. */
-const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
-
 interface EncodeOptions {
     targetKbps: number;
-    resolution: string;
+    width: number;
+    height: number;
     audioMode: CompressionSettings['audioMode'];
     audioBitrate: number;
+}
+
+interface EncodedFile {
+    /** The result held in memory; null when it was written straight to disk. */
+    blob: Blob | null;
+    size: number;
+    savedAs: string | null;
 }
 
 export function useVideoCompressor() {
@@ -52,27 +60,23 @@ export function useVideoCompressor() {
     useEffect(() => cancel, [cancel]);
     useLeaveGuard(isCompressing, cancel);
 
-    /** One WebCodecs transcode pass (hardware accelerated where the device has it). */
+    /**
+     * One WebCodecs transcode pass (hardware accelerated where the device has it). With a file handle the output is
+     * streamed to disk, so its size is not bound by memory; without one it is built in memory.
+     */
     const encode = async (
-        file: File,
-        { targetKbps, resolution, audioMode, audioBitrate }: EncodeOptions,
-    ): Promise<Blob> => {
-        const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+        video: VideoInput,
+        { targetKbps, width, height, audioMode, audioBitrate }: EncodeOptions,
+        handle: FileSystemFileHandle | null,
+    ): Promise<EncodedFile> => {
+        const input = new Input({ source: video.open(), formats: ALL_FORMATS });
+        const writable = handle ? await handle.createWritable() : null;
         try {
             const track = await input.getPrimaryVideoTrack();
             if (!track) throw new Error('This file has no video track.');
             if (cancelledRef.current) throw new CancelledError();
 
-            // Never upscale; keep the aspect ratio
-            const sourceHeight = track.displayHeight;
-            const height = resolution === 'original' ? sourceHeight : Math.min(Number(resolution), sourceHeight);
-            const width = even((track.displayWidth * height) / sourceHeight);
-            const evenHeight = even(height);
-
-            const codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {
-                width,
-                height: evenHeight,
-            });
+            const codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width, height });
             if (!codec) throw new Error(UNSUPPORTED);
 
             let audio: ConversionAudioOptions = {};
@@ -83,17 +87,17 @@ export function useVideoCompressor() {
                 audio = { codec: audioCodec ?? undefined, bitrate: audioBitrate * 1000, forceTranscode: true };
             }
 
-            const output = new Output({
-                format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
-                target: new BufferTarget(),
-            });
+            const buffer = new BufferTarget();
+            const output = writable
+                ? new Output({ format: new Mp4OutputFormat(), target: new StreamTarget(writable, { chunked: true }) })
+                : new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: buffer });
             const conversion = await Conversion.init({
                 input,
                 output,
                 video: {
                     codec,
                     width,
-                    height: evenHeight,
+                    height,
                     fit: 'fill',
                     bitrate: targetKbps * 1000,
                     forceTranscode: true,
@@ -114,16 +118,32 @@ export function useVideoCompressor() {
                 conversionRef.current = null;
             }
 
-            const buffer = output.target.buffer;
-            if (!buffer || buffer.byteLength < 1000) throw new Error('Compression produced an empty file.');
-            return new Blob([buffer], { type: 'video/mp4' });
+            if (handle) {
+                const saved = await handle.getFile();
+                if (saved.size < 1000) throw new Error('Compression produced an empty file.');
+                return { blob: null, size: saved.size, savedAs: handle.name };
+            }
+            const bytes = buffer.buffer;
+            if (!bytes || bytes.byteLength < 1000) throw new Error('Compression produced an empty file.');
+            return { blob: new Blob([bytes], { type: 'video/mp4' }), size: bytes.byteLength, savedAs: null };
+        } catch (err) {
+            // Nothing reaches the chosen file until the stream closes, so aborting leaves it as it was
+            await writable?.abort().catch(() => undefined);
+            throw err;
         } finally {
             input.dispose();
         }
     };
 
-    /** Throws on failure (message is user-facing) or with a cancelled error (see isCancelledError). */
-    const compressVideo = async (file: File, settings: CompressionSettings): Promise<CompressionResult> => {
+    /**
+     * Throws on failure (message is user-facing) or with a cancelled error (see isCancelledError).
+     * Pass a file handle to write the result straight to disk instead of memory.
+     */
+    const compressVideo = async (
+        video: VideoInput,
+        settings: CompressionSettings,
+        handle: FileSystemFileHandle | null = null,
+    ): Promise<CompressionResult> => {
         if (typeof VideoEncoder === 'undefined') throw new Error(UNSUPPORTED);
 
         cancelledRef.current = false;
@@ -132,41 +152,29 @@ export function useVideoCompressor() {
         const startTime = Date.now();
 
         try {
-            const probe = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-            let duration: number;
-            try {
-                duration = await probe.computeDuration();
-            } catch {
-                throw new Error('This video could not be read. Try a different file.');
-            } finally {
-                probe.dispose();
-            }
-
-            if (!Number.isFinite(duration) || duration <= 0)
-                throw new Error('This video could not be read. Try a different file.');
-
-            const originalKbps = (file.size * 8) / duration / 1000;
-            const audioKbps = settings.audioMode === 'compress' ? settings.audioBitrate : 0;
-            const targetKbps = Math.max(50, Math.round(originalKbps * settings.ratio - audioKbps));
+            const plan: OutputPlan = planOutput(await probeVideo(video), settings);
             const options = {
-                resolution: settings.resolution,
+                width: plan.width,
+                height: plan.height,
                 audioMode: settings.audioMode,
                 audioBitrate: settings.audioBitrate,
             };
 
-            let blob = await encode(file, { ...options, targetKbps });
+            let encoded = await encode(video, { ...options, targetKbps: plan.kbps }, handle);
 
             // Already efficient source: one more pass at a much lower bitrate
-            if (blob.size >= file.size) {
+            if (encoded.size >= video.size) {
                 setProgress(0);
-                blob = await encode(file, { ...options, targetKbps: Math.max(50, Math.round(targetKbps * 0.4)) });
+                const lower = Math.max(MIN_VIDEO_KBPS, Math.round(plan.kbps * 0.4));
+                encoded = await encode(video, { ...options, targetKbps: lower }, handle);
             }
 
             return {
-                url: URL.createObjectURL(blob),
-                blob,
-                size: blob.size,
-                fileName: `compressed_${file.name.replace(/\.[^/.]+$/, '')}.mp4`,
+                url: encoded.blob ? URL.createObjectURL(encoded.blob) : null,
+                blob: encoded.blob,
+                size: encoded.size,
+                savedAs: encoded.savedAs,
+                fileName: outputName(video.name),
                 timeTaken: Date.now() - startTime,
             };
         } finally {
@@ -175,4 +183,9 @@ export function useVideoCompressor() {
     };
 
     return { isCompressing, progress, compressVideo, cancel };
+}
+
+/** Name the compressed file gets, also used as the suggested name in the save dialog. */
+export function outputName(sourceName: string): string {
+    return `compressed_${sourceName.replace(/\.[^/.]+$/, '')}.mp4`;
 }

@@ -1,0 +1,35 @@
+import { BlobSource, CustomSource, type Source } from 'mediabunny';
+import { type DriveRemote, readDriveRange } from '@/lib/drive-import';
+
+/** A video to compress, wherever it lives. Sources are made on demand: each mediabunny Input owns and disposes one. */
+export interface VideoInput {
+    name: string;
+    /** Bytes */
+    size: number;
+    open: () => Source;
+}
+
+const CACHE_BYTES = 64 * 1024 * 1024;
+
+/** A file from the device. Read in slices from disk, so its size does not matter. */
+export function localInput(file: File): VideoInput {
+    return { name: file.name, size: file.size, open: () => new BlobSource(file) };
+}
+
+/** A public Drive file read in parts over the network; it is never held in memory whole. */
+export function driveInput(remote: DriveRemote): VideoInput {
+    return {
+        name: remote.name,
+        size: remote.size,
+        open: () => {
+            const controller = new AbortController();
+            return new CustomSource({
+                getSize: () => remote.size,
+                read: (start, end) => readDriveRange(remote, start, end, controller.signal),
+                dispose: () => controller.abort(),
+                prefetchProfile: 'network',
+                maxCacheSize: CACHE_BYTES,
+            });
+        },
+    };
+}

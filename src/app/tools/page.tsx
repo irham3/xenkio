@@ -19,7 +19,6 @@ export default function ToolsPage() {
             <div className="flex flex-col gap-4">
                 <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">All {TOOLS.length} tools</h1>
             </div>
-            <OfflinePack />
             <CategoryNav
                 items={CATEGORIES.map((category) => ({
                     id: category.id,
@@ -59,6 +58,7 @@ export default function ToolsPage() {
                     </section>
                 ))}
             </ScrollReveal>
+            <OfflinePack />
         </div>
     );
 }

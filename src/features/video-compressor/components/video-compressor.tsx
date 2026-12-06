@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useId } from 'react';
 import { useDropzone } from 'react-dropzone';
 import {
     UploadSimple,
@@ -14,18 +14,24 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { useVideoCompressor, isCancelledError } from '../hooks/use-video-compressor';
-import { CompressionSettings, CompressionResult } from '../types';
-import { DEFAULT_SETTINGS, QUALITY_PRESETS, RESOLUTION_OPTIONS } from '../constants';
+import { useVideoCompressor, isCancelledError, outputName } from '../hooks/use-video-compressor';
+import { CompressionSettings, CompressionResult, SourceInfo } from '../types';
+import { DEFAULT_SETTINGS, DISK_RESULT_BYTES, RESOLUTION_OPTIONS, SIZE_PRESETS } from '../constants';
+import { driveInput, localInput, type VideoInput } from '../lib/inputs';
+import { canSaveToDisk, pickMp4Destination } from '../lib/save-picker';
+import { outputDimensions, planOutput, type QualityHint } from '../lib/plan';
+import { probeVideo } from '../lib/probe';
 
-interface VideoFileState {
-    file: File;
-    name: string;
-    size: number;
-}
+const MB = 1024 * 1024;
+
+const QUALITY_NOTES: Record<Exclude<QualityHint, 'good'>, string> = {
+    soft: 'Slightly soft at this size. A lower resolution would look sharper.',
+    low: 'Very small for this resolution. Expect blocky video.',
+};
 
 function formatSize(bytes: number): string {
     if (bytes === 0) return '0 B';
@@ -45,37 +51,62 @@ function formatTime(ms: number): string {
 
 export function VideoCompressor() {
     const { isCompressing, progress, compressVideo, cancel } = useVideoCompressor();
-    const [file, setFile] = useState<VideoFileState | null>(null);
+    const [file, setFile] = useState<VideoInput | null>(null);
     const [result, setResult] = useState<CompressionResult | null>(null);
     const [settings, setSettings] = useState<CompressionSettings>(DEFAULT_SETTINGS);
-    const [activeQualityPreset, setActiveQualityPreset] = useState<number>(1); // 0=high, 1=balanced, 2=small, 3=tiny
+    const [info, setInfo] = useState<SourceInfo | null>(null);
+    const [sizeMode, setSizeMode] = useState<'preset' | 'target'>('preset');
+    const [targetText, setTargetText] = useState('');
+    const targetId = useId();
+
+    // Read the video's length and dimensions so every option can show what it would produce
+    useEffect(() => {
+        if (!file) return;
+        let stale = false;
+        probeVideo(file).then(
+            (source) => {
+                if (!stale) setInfo(source);
+            },
+            (err: unknown) => {
+                if (stale) return;
+                toast.error(err instanceof Error ? err.message : 'This video could not be read.');
+                setFile(null);
+            },
+        );
+        return () => {
+            stale = true;
+        };
+    }, [file]);
 
     // Release the previous result's blob URL when it is replaced or the tool unmounts
     useEffect(
         () => () => {
-            if (result) URL.revokeObjectURL(result.url);
+            if (result?.url) URL.revokeObjectURL(result.url);
         },
         [result],
     );
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-        const video = acceptedFiles[0];
-        if (!video) return;
-
-        const validTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska', 'video/avi'];
-        if (!validTypes.includes(video.type) && !video.name.match(/\.(mp4|webm|mov|mkv|avi)$/i)) {
-            toast.error('Unsupported file type. Please upload MP4, WebM, MOV, MKV, or AVI.');
-            return;
-        }
-
-        if (video.size > 500 * 1024 * 1024) {
-            toast.error('File too large. Maximum 500MB for browser compression.');
-            return;
-        }
-
-        setFile({ file: video, name: video.name, size: video.size });
+    const load = useCallback((video: VideoInput) => {
+        setInfo(null);
+        setFile(video);
         setResult(null);
     }, []);
+
+    const onDrop = useCallback(
+        (acceptedFiles: File[]) => {
+            const video = acceptedFiles[0];
+            if (!video) return;
+
+            const validTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska', 'video/avi'];
+            if (!validTypes.includes(video.type) && !video.name.match(/\.(mp4|webm|mov|mkv|avi)$/i)) {
+                toast.error('Unsupported file type. Please upload MP4, WebM, MOV, MKV, or AVI.');
+                return;
+            }
+
+            load(localInput(video));
+        },
+        [load],
+    );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -88,12 +119,30 @@ export function VideoCompressor() {
 
     const handleCompress = async () => {
         if (!file) return;
+
+        // A big result goes straight to a file the user picks, so memory never limits its size. The dialog needs
+        // this click, so it opens before anything is awaited.
+        let handle: FileSystemFileHandle | null = null;
+        if (plan && plan.bytes > DISK_RESULT_BYTES && canSaveToDisk()) {
+            try {
+                handle = await pickMp4Destination(outputName(file.name));
+            } catch (err) {
+                if (!(err instanceof DOMException && err.name === 'AbortError'))
+                    toast.error('Could not open the save dialog.');
+                return;
+            }
+        }
+
         try {
-            const res = await compressVideo(file.file, settings);
+            const res = await compressVideo(file, settings, handle);
             setResult(res);
             const pctSaved = Math.round(((file.size - res.size) / file.size) * 100);
             if (res.size >= file.size) {
-                toast.warning('The output is not smaller than your original');
+                toast.warning(
+                    settings.resolution === 'original'
+                        ? 'This video is already well compressed at its current resolution. Pick a lower resolution for a smaller file.'
+                        : 'The output is not smaller than your original',
+                );
             } else if (pctSaved > 0) {
                 toast.success(`Compressed: ${pctSaved}% smaller in ${formatTime(res.timeTaken)}`);
             } else {
@@ -109,7 +158,7 @@ export function VideoCompressor() {
     };
 
     const handleDownload = () => {
-        if (!result || result.size === 0) {
+        if (!result?.url || result.size === 0) {
             toast.error('Download not available, the file may be corrupted.');
             return;
         }
@@ -121,49 +170,72 @@ export function VideoCompressor() {
 
     const handleReset = () => {
         setFile(null);
+        setInfo(null);
         setResult(null);
         setSettings(DEFAULT_SETTINGS);
-        setActiveQualityPreset(1);
+        setSizeMode('preset');
+        setTargetText('');
     };
 
-    const handlePresetClick = (presetIndex: number) => {
-        const preset = QUALITY_PRESETS[presetIndex];
-        setActiveQualityPreset(presetIndex);
-        setSettings((s) => ({
-            ...s,
-            ratio: preset.ratio,
-            resolution: preset.resolution,
-        }));
+    const choosePreset = (ratio: number) => {
+        setSizeMode('preset');
+        setSettings((s) => ({ ...s, ratio, targetBytes: null }));
     };
 
-    // Compute stats
+    const applyTarget = (text: string) => {
+        setTargetText(text);
+        const megabytes = Number(text);
+        setSettings((s) => ({ ...s, targetBytes: megabytes > 0 ? Math.round(megabytes * MB) : null }));
+    };
+
+    const chooseTarget = () => {
+        setSizeMode('target');
+        if (!file) return;
+        applyTarget(String(Math.max(1, Math.round((file.size * settings.ratio) / MB))));
+    };
+
     const savedPct = result && file ? Math.round(((file.size - result.size) / file.size) * 100) : 0;
     const isNotSmaller = !!result && !!file && result.size >= file.size;
 
-    // Estimated target size for display
-    const estimatedSize = file ? file.size * settings.ratio : 0;
+    const plan = info ? planOutput(info, settings) : null;
+    const targetTooBig = sizeMode === 'target' && !!file && (settings.targetBytes ?? 0) >= file.size;
+    const canCompress =
+        !!plan && !isCompressing && (sizeMode === 'preset' || (!!settings.targetBytes && !targetTooBig));
+    const diskReady = canSaveToDisk();
+    const planPct = plan && info ? Math.round((1 - plan.bytes / info.size) * 100) : 0;
+
+    // A lower resolution that would not look blocky at the same size goal
+    const sharperChoice =
+        info && plan?.quality === 'low'
+            ? RESOLUTION_OPTIONS.filter((opt) => opt.value !== 'original' && Number(opt.value) < plan.height).find(
+                  (opt) => planOutput(info, { ...settings, resolution: opt.value }).quality !== 'low',
+              )
+            : undefined;
 
     return (
         <div className="w-full space-y-6">
             {/* Dropzone */}
             {!file && (
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone cursor-pointer px-6 py-14 sm:py-20',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center text-center space-y-4">
-                        <UploadSimple className="w-8 h-8 text-brand" weight="duotone" />
-                        <div className="space-y-1">
-                            <p className="text-lg font-medium text-ink">
-                                {isDragActive ? 'Drop your video here' : 'Drop a video file or click to browse'}
-                            </p>
-                            <p className="text-sm text-gray-600">MP4, WebM, MOV, MKV or AVI, up to 500 MB</p>
+                <div className="space-y-4">
+                    <div
+                        {...getRootProps()}
+                        className={cn(
+                            'dropzone cursor-pointer px-6 py-14 sm:py-20',
+                            isDragActive && 'border-primary bg-primary-50',
+                        )}
+                    >
+                        <input {...getInputProps()} />
+                        <div className="flex flex-col items-center justify-center text-center space-y-4">
+                            <UploadSimple className="w-8 h-8 text-brand" weight="duotone" />
+                            <div className="space-y-1">
+                                <p className="text-lg font-medium text-ink">
+                                    {isDragActive ? 'Drop your video here' : 'Drop a video file or click to browse'}
+                                </p>
+                                <p className="text-sm text-gray-600">MP4, WebM, MOV, MKV or AVI, any size</p>
+                            </div>
                         </div>
                     </div>
+                    <DriveLinkImport onRemote={(remote) => load(driveInput(remote))} disabled={isCompressing} />
                 </div>
             )}
 
@@ -186,19 +258,61 @@ export function VideoCompressor() {
                             </Button>
                         </div>
 
-                        {/* Estimated size indicator */}
-                        <div className="bg-primary-50 border border-primary-100 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-sm text-primary-700">
-                                Target: ~{formatSize(estimatedSize)} ({Math.round(settings.ratio * 100)}% of original)
-                            </span>
-                            <span className="text-xs text-primary-700">
-                                {settings.resolution !== 'original' && `${settings.resolution}p • `}
-                                {settings.audioMode === 'remove'
-                                    ? 'No audio'
-                                    : settings.audioMode === 'copy'
-                                      ? 'Audio copied'
-                                      : `Audio ${settings.audioBitrate}k`}
-                            </span>
+                        {/* What the current choices produce */}
+                        <div
+                            className="bg-primary-50 border border-primary-100 rounded-xl px-5 py-3 space-y-1"
+                            aria-live="polite"
+                        >
+                            {plan ? (
+                                <>
+                                    <p className="text-sm font-medium text-primary-700">
+                                        ~{formatSize(plan.bytes)} ·{' '}
+                                        {planPct > 0 ? `${planPct}% smaller` : 'not smaller'} · {plan.width}×
+                                        {plan.height}
+                                    </p>
+                                    <p className="text-xs text-primary-700">
+                                        ~{plan.kbps.toLocaleString()} kbps video ·{' '}
+                                        {settings.audioMode === 'remove'
+                                            ? 'No audio'
+                                            : settings.audioMode === 'copy'
+                                              ? 'Audio copied'
+                                              : `Audio ${settings.audioBitrate}k`}
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="text-sm text-primary-700">Reading video…</p>
+                            )}
+                            {plan && plan.bytes > DISK_RESULT_BYTES && (
+                                <p className="text-xs text-primary-700">
+                                    {diskReady
+                                        ? 'Large result: you will pick where to save it, and it is written straight to disk.'
+                                        : 'This browser keeps the result in memory. For very large videos, use Chrome or Edge so it can save to disk.'}
+                                </p>
+                            )}
+                            {plan?.clamped && (
+                                <p className="text-xs text-primary-700">
+                                    That is smaller than this tool can make. ~{formatSize(plan.bytes)} is the minimum.
+                                </p>
+                            )}
+                            {plan && plan.quality !== 'good' && (
+                                <p className="text-xs text-primary-700">
+                                    {QUALITY_NOTES[plan.quality]}
+                                    {sharperChoice && (
+                                        <>
+                                            {' '}
+                                            <button
+                                                type="button"
+                                                className="underline font-medium"
+                                                onClick={() =>
+                                                    setSettings((s) => ({ ...s, resolution: sharperChoice.value }))
+                                                }
+                                            >
+                                                Use {sharperChoice.detail}
+                                            </button>
+                                        </>
+                                    )}
+                                </p>
+                            )}
                         </div>
 
                         {/* Progress or Compress Button */}
@@ -221,8 +335,8 @@ export function VideoCompressor() {
                                 </Button>
                             </div>
                         ) : (
-                            <Button onClick={handleCompress} disabled={isCompressing} size="lg" className="w-full">
-                                Compress to ~{formatSize(estimatedSize)}
+                            <Button onClick={handleCompress} disabled={!canCompress} size="lg" className="w-full">
+                                {plan ? `Compress to ~${formatSize(plan.bytes)}` : 'Reading video…'}
                             </Button>
                         )}
                     </div>
@@ -234,22 +348,23 @@ export function VideoCompressor() {
                             <h2 className="font-semibold text-lg">Settings</h2>
                         </div>
 
-                        <Tabs defaultValue="simple">
-                            <TabsList className="grid w-full grid-cols-2 mb-4">
-                                <TabsTrigger value="simple">Simple</TabsTrigger>
-                                <TabsTrigger value="advanced">Advanced</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="simple" className="space-y-3">
-                                {QUALITY_PRESETS.map((preset, idx) => (
+                        {/* Size */}
+                        <fieldset className="space-y-3">
+                            <legend className="text-sm font-medium text-ink mb-2">How small</legend>
+                            {SIZE_PRESETS.map((preset) => {
+                                const active = sizeMode === 'preset' && settings.ratio === preset.ratio;
+                                const estimate = info
+                                    ? planOutput(info, { ...settings, ratio: preset.ratio, targetBytes: null })
+                                    : null;
+                                return (
                                     <button
                                         key={preset.ratio}
                                         type="button"
-                                        aria-pressed={activeQualityPreset === idx}
-                                        onClick={() => handlePresetClick(idx)}
+                                        aria-pressed={active}
+                                        onClick={() => choosePreset(preset.ratio)}
                                         className={cn(
                                             'w-full flex items-center justify-between p-3 rounded-xl border text-left transition',
-                                            activeQualityPreset === idx
+                                            active
                                                 ? 'border-primary bg-primary-50'
                                                 : 'border-gray-200 hover:border-primary-600/50 hover:bg-gray-50',
                                         )}
@@ -258,100 +373,139 @@ export function VideoCompressor() {
                                             <p className="font-medium text-sm text-ink">{preset.label}</p>
                                             <p className="text-xs text-gray-600">{preset.description}</p>
                                         </div>
-                                        <div className="text-right shrink-0 ml-2">
-                                            <p className="text-sm font-semibold text-primary-600">
-                                                ~{formatSize(file.size * preset.ratio)}
-                                            </p>
-                                            <p className="text-xs text-gray-500">
-                                                {Math.round((1 - preset.ratio) * 100)}% smaller
-                                            </p>
-                                        </div>
-                                    </button>
-                                ))}
-                            </TabsContent>
-
-                            <TabsContent value="advanced" className="space-y-5">
-                                {/* Compression Ratio Slider */}
-                                <div className="space-y-2">
-                                    <div className="flex justify-between text-sm">
-                                        <span className="font-medium text-ink">Compression</span>
-                                        <span className="text-gray-600">
-                                            {Math.round(settings.ratio * 100)}% of original
-                                        </span>
-                                    </div>
-                                    <Slider
-                                        value={[settings.ratio * 100]}
-                                        onValueChange={([v]) => setSettings((s) => ({ ...s, ratio: v / 100 }))}
-                                        min={5}
-                                        max={90}
-                                        step={5}
-                                    />
-                                    <div className="flex justify-between text-xs text-gray-500">
-                                        <span>Smallest (5%)</span>
-                                        <span>Largest (90%)</span>
-                                    </div>
-                                    <p className="text-xs text-primary-600 font-medium text-center">
-                                        Target: ~{formatSize(file.size * settings.ratio)}
-                                    </p>
-                                </div>
-
-                                {/* Resolution */}
-                                <div className="space-y-2">
-                                    <span className="text-sm font-medium text-ink">Resolution</span>
-                                    <Select
-                                        value={settings.resolution}
-                                        onValueChange={(v) => setSettings((s) => ({ ...s, resolution: v }))}
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {RESOLUTION_OPTIONS.map((opt) => (
-                                                <SelectItem key={opt.value} value={opt.value}>
-                                                    {opt.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                {/* Audio Settings */}
-                                <div className="space-y-3 pt-3 border-t border-gray-200">
-                                    <span className="text-sm font-medium text-ink">Audio</span>
-                                    <Select
-                                        value={settings.audioMode}
-                                        onValueChange={(v: 'copy' | 'compress' | 'remove') =>
-                                            setSettings((s) => ({ ...s, audioMode: v }))
-                                        }
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="copy">Copy audio (fastest)</SelectItem>
-                                            <SelectItem value="compress">Re-encode audio</SelectItem>
-                                            <SelectItem value="remove">Remove audio</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-
-                                    {settings.audioMode === 'compress' && (
-                                        <div className="space-y-2">
-                                            <div className="flex justify-between text-sm">
-                                                <span className="text-gray-600">Audio bitrate</span>
-                                                <span className="text-gray-600">{settings.audioBitrate} kbps</span>
+                                        {estimate && info && (
+                                            <div className="text-right shrink-0 ml-2">
+                                                <p className="text-sm font-semibold text-primary-600">
+                                                    ~{formatSize(estimate.bytes)}
+                                                </p>
+                                                <p className="text-xs text-gray-500">
+                                                    {Math.max(0, Math.round((1 - estimate.bytes / info.size) * 100))}%
+                                                    smaller
+                                                </p>
                                             </div>
-                                            <Slider
-                                                value={[settings.audioBitrate]}
-                                                onValueChange={([v]) => setSettings((s) => ({ ...s, audioBitrate: v }))}
-                                                min={32}
-                                                max={192}
-                                                step={16}
-                                            />
-                                        </div>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                            <button
+                                type="button"
+                                aria-pressed={sizeMode === 'target'}
+                                onClick={chooseTarget}
+                                className={cn(
+                                    'w-full p-3 rounded-xl border text-left transition',
+                                    sizeMode === 'target'
+                                        ? 'border-primary bg-primary-50'
+                                        : 'border-gray-200 hover:border-primary-600/50 hover:bg-gray-50',
+                                )}
+                            >
+                                <p className="font-medium text-sm text-ink">Exact size</p>
+                                <p className="text-xs text-gray-600">Pick the file size you need, in MB</p>
+                            </button>
+                            {sizeMode === 'target' && (
+                                <div className="space-y-1">
+                                    <label htmlFor={targetId} className="text-sm text-gray-600">
+                                        Target size (MB)
+                                    </label>
+                                    <Input
+                                        id={targetId}
+                                        type="number"
+                                        inputMode="decimal"
+                                        min={0.1}
+                                        step={0.5}
+                                        value={targetText}
+                                        onChange={(event) => applyTarget(event.target.value)}
+                                        aria-invalid={targetTooBig}
+                                    />
+                                    {targetTooBig && file && (
+                                        <p className="text-xs text-error-600">
+                                            Choose a size below the original ({formatSize(file.size)}).
+                                        </p>
                                     )}
                                 </div>
-                            </TabsContent>
-                        </Tabs>
+                            )}
+                        </fieldset>
+
+                        {/* Resolution */}
+                        <fieldset className="space-y-2 pt-4 border-t border-gray-200">
+                            <legend className="text-sm font-medium text-ink mb-1">Resolution</legend>
+                            <div className="grid grid-cols-2 gap-2">
+                                {RESOLUTION_OPTIONS.map((opt) => {
+                                    const unavailable =
+                                        !!info && opt.value !== 'original' && Number(opt.value) >= info.height;
+                                    const dims = info ? outputDimensions(info, opt.value) : null;
+                                    return (
+                                        <label
+                                            key={opt.value}
+                                            className={cn(
+                                                'rounded-xl border px-3 py-2 text-sm cursor-pointer transition has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2',
+                                                opt.value === 'original' && 'col-span-2',
+                                                unavailable
+                                                    ? 'border-gray-100 text-gray-400 cursor-not-allowed'
+                                                    : 'border-gray-200 hover:border-primary-600/50',
+                                            )}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="video-resolution"
+                                                className="sr-only"
+                                                checked={settings.resolution === opt.value}
+                                                disabled={unavailable}
+                                                onChange={() => setSettings((s) => ({ ...s, resolution: opt.value }))}
+                                            />
+                                            <span className="font-medium">
+                                                {opt.label}
+                                                {'detail' in opt && (
+                                                    <span className="font-normal"> · {opt.detail}</span>
+                                                )}
+                                            </span>
+                                            {dims && (
+                                                <span className="block text-xs text-gray-500">
+                                                    {unavailable
+                                                        ? 'Larger than your video'
+                                                        : `${dims.width}×${dims.height}`}
+                                                </span>
+                                            )}
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+
+                        {/* Audio Settings */}
+                        <div className="space-y-3 pt-4 border-t border-gray-200">
+                            <span className="text-sm font-medium text-ink">Audio</span>
+                            <Select
+                                value={settings.audioMode}
+                                onValueChange={(v: 'copy' | 'compress' | 'remove') =>
+                                    setSettings((s) => ({ ...s, audioMode: v }))
+                                }
+                            >
+                                <SelectTrigger>
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="copy">Copy audio (fastest)</SelectItem>
+                                    <SelectItem value="compress">Re-encode audio</SelectItem>
+                                    <SelectItem value="remove">Remove audio</SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            {settings.audioMode === 'compress' && (
+                                <div className="space-y-2">
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-gray-600">Audio bitrate</span>
+                                        <span className="text-gray-600">{settings.audioBitrate} kbps</span>
+                                    </div>
+                                    <Slider
+                                        value={[settings.audioBitrate]}
+                                        onValueChange={([v]) => setSettings((s) => ({ ...s, audioBitrate: v }))}
+                                        min={32}
+                                        max={192}
+                                        step={16}
+                                    />
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
             )}
@@ -386,10 +540,16 @@ export function VideoCompressor() {
                     )}
 
                     <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-200">
-                        <Button onClick={handleDownload} size="lg" className="flex-1 gap-2">
-                            <DownloadSimple className="w-4 h-4" weight="duotone" />
-                            Download ({formatSize(result.size)})
-                        </Button>
+                        {result.savedAs ? (
+                            <p className="flex-1 self-center text-sm text-ink">
+                                Saved as <span className="font-medium">{result.savedAs}</span>
+                            </p>
+                        ) : (
+                            <Button onClick={handleDownload} size="lg" className="flex-1 gap-2">
+                                <DownloadSimple className="w-4 h-4" weight="duotone" />
+                                Download ({formatSize(result.size)})
+                            </Button>
+                        )}
                         <Button variant="outline" size="lg" onClick={handleReset}>
                             New video
                         </Button>

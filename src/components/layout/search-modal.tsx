@@ -4,12 +4,11 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MagnifyingGlass, X, ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { useGuardedPush } from '@/lib/leave-guard';
-import { TOOLS } from '@/data/tools';
+import { TOOLS, type ToolData } from '@/data/tools';
 import { cn } from '@/lib/utils';
 import { ToolIcon } from '@/components/icons/ki';
 import { track } from '@/lib/analytics';
 import { toolSlug } from '@/lib/tool-slug';
-import type Fuse from 'fuse.js';
 
 interface SearchModalProps {
     isOpen: boolean;
@@ -23,23 +22,14 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
 function SearchModalContent({ onClose }: { onClose: () => void }) {
     const [query, setQuery] = useState('');
     const [selectedIndex, setSelectedIndex] = useState(0);
-    const [fuse, setFuse] = useState<Fuse<(typeof TOOLS)[0]> | null>(null);
+    const [search, setSearch] = useState<((query: string, limit?: number) => ToolData[]) | null>(null);
     const push = useGuardedPush();
     const inputRef = useRef<HTMLInputElement>(null);
 
     // Initial setup: Focus and Body Scroll Lock
     useEffect(() => {
-        // Load Fuse.js
-        import('fuse.js').then((mod) => {
-            const FuseConstructor = mod.default;
-            setFuse(
-                new FuseConstructor(TOOLS, {
-                    keys: ['title', 'description', 'categoryId'],
-                    threshold: 0.4,
-                    includeScore: true,
-                }),
-            );
-        });
+        // Load the shared search (and Fuse.js with it) only when the modal opens.
+        void import('@/lib/search').then((mod) => setSearch(() => mod.searchTools));
 
         // Calculate scrollbar width
         const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
@@ -65,18 +55,12 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
     // Derived results
     const results = useMemo(() => {
         if (!query.trim()) return TOOLS.filter((tool) => ['1', '8', '16', '19', '36'].includes(tool.id)); // Default to first few or popular tools
-        if (!fuse) {
-            // Simple fallback filter
+        if (!search) {
+            // Simple fallback filter until the search code has loaded
             return TOOLS.filter((t) => t.title.toLowerCase().includes(query.toLowerCase())).slice(0, 5);
         }
-        if (fuse) {
-            return fuse
-                .search(query)
-                .map((r) => r.item)
-                .slice(0, 5);
-        }
-        return [];
-    }, [query, fuse]);
+        return search(query, 5);
+    }, [query, search]);
 
     // Searches that find nothing show which tools people expect and Xenkio lacks.
     // Only short plain words are sent, so a pasted token, email or URL never leaves the tab.

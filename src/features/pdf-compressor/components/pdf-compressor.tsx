@@ -15,7 +15,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { usePDFCompressor } from '../hooks/use-pdf-compressor';
-import { COMPRESSION_LEVELS } from '../constants';
+import { COMPRESSION_LEVELS, IMAGE_SIDE_CHOICES } from '../constants';
+import { isCustom, resolveProfile } from '../lib/settings';
 import { CompressionLevel, CompressionResult } from '../types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,9 @@ function savedLabel({ originalSize, compressedSize }: CompressionResult): string
 export function PDFCompressor() {
     const { file, selectFile, settings, updateSettings, progress, result, compress } = usePDFCompressor();
     const isProcessing = progress !== null;
+    const custom = isCustom(settings);
+    const profile = resolveProfile(settings);
+    const hasTarget = settings.targetBytes !== null;
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop: ([selected]) => {
@@ -115,6 +119,12 @@ export function PDFCompressor() {
                             )}
                             {result?.url && (
                                 <div className="space-y-6">
+                                    {result.targetMissed && settings.targetBytes !== null && (
+                                        <p role="status" className="text-sm text-amber-800">
+                                            Smallest we could reach: {formatSize(result.compressedSize)}. Your target
+                                            was {formatSize(settings.targetBytes)}.
+                                        </p>
+                                    )}
                                     <div role="status" className="grid grid-cols-2 gap-4">
                                         <div className="bg-success-50 border border-success-100 rounded-xl p-5">
                                             <p className="text-success-700 text-xs font-medium mb-1">New size</p>
@@ -194,16 +204,18 @@ export function PDFCompressor() {
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <p className="text-sm font-medium text-gray-700">Compression level</p>
-                                    <span className="text-xs font-medium text-brand capitalize">{settings.level}</span>
+                                    <span className="text-xs font-medium text-brand capitalize">
+                                        {custom ? 'Custom' : settings.level}
+                                    </span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-1 rounded-full bg-washi-deep p-1">
                                     {LEVELS.map((level) => (
                                         <button
                                             key={level}
                                             type="button"
-                                            aria-pressed={settings.level === level}
+                                            aria-pressed={settings.level === level && !custom}
                                             disabled={isProcessing}
-                                            onClick={() => updateSettings({ level })}
+                                            onClick={() => updateSettings({ level, quality: null, maxImageSide: null })}
                                             className="min-h-11 cursor-pointer rounded-full text-sm font-medium capitalize text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white disabled:cursor-not-allowed"
                                         >
                                             {level}
@@ -214,6 +226,99 @@ export function PDFCompressor() {
                                     {COMPRESSION_LEVELS[settings.level].description}
                                 </p>
                             </div>
+
+                            {/* Advanced */}
+                            <details className="space-y-4 pt-4 border-t border-gray-200">
+                                <summary className="cursor-pointer text-sm font-medium text-gray-700">Advanced</summary>
+                                <div className="space-y-5 pt-4">
+                                    <div className="space-y-2">
+                                        <div className="flex justify-between">
+                                            <Label htmlFor="pdf-quality" className="text-sm font-medium text-gray-700">
+                                                Image quality
+                                            </Label>
+                                            <span className="text-xs font-medium text-primary">
+                                                {Math.round(profile.quality * 100)}%
+                                            </span>
+                                        </div>
+                                        <input
+                                            id="pdf-quality"
+                                            type="range"
+                                            min="20"
+                                            max="95"
+                                            step="5"
+                                            value={Math.round(profile.quality * 100)}
+                                            disabled={isProcessing || hasTarget}
+                                            onChange={(e) => updateSettings({ quality: Number(e.target.value) / 100 })}
+                                            className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="pdf-image-side" className="text-sm font-medium text-gray-700">
+                                            Longest image side
+                                        </Label>
+                                        <select
+                                            id="pdf-image-side"
+                                            value={
+                                                settings.maxImageSide ??
+                                                (Number.isFinite(profile.maxImageSide) ? profile.maxImageSide : 0)
+                                            }
+                                            disabled={isProcessing || hasTarget || settings.flattenPages}
+                                            onChange={(e) => updateSettings({ maxImageSide: Number(e.target.value) })}
+                                            className="h-11 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
+                                        >
+                                            {IMAGE_SIDE_CHOICES.map((side) => (
+                                                <option key={side} value={side}>
+                                                    {side === 0 ? 'Original size' : `${side} px`}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        {settings.flattenPages && (
+                                            <p className="text-xs text-gray-600">Not used when flattening pages.</p>
+                                        )}
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="pdf-target" className="text-sm font-medium text-gray-700">
+                                            Get under (MB)
+                                        </Label>
+                                        <input
+                                            id="pdf-target"
+                                            type="number"
+                                            inputMode="decimal"
+                                            min="0.05"
+                                            step="0.1"
+                                            placeholder="Off"
+                                            disabled={isProcessing}
+                                            value={
+                                                hasTarget ? Number((settings.targetBytes! / 1048576).toFixed(3)) : ''
+                                            }
+                                            onChange={(e) => {
+                                                const mb = Number(e.target.value);
+                                                updateSettings({
+                                                    targetBytes: mb > 0 ? Math.round(mb * 1048576) : null,
+                                                });
+                                            }}
+                                            className="h-11 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
+                                        />
+                                        <p className="text-xs text-gray-600">
+                                            Tries up to 6 runs to fit this size. Quality and image size are chosen for
+                                            you while it is set.
+                                        </p>
+                                    </div>
+                                    {(custom || hasTarget) && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={isProcessing}
+                                            onClick={() =>
+                                                updateSettings({ quality: null, maxImageSide: null, targetBytes: null })
+                                            }
+                                        >
+                                            Reset to defaults
+                                        </Button>
+                                    )}
+                                </div>
+                            </details>
 
                             {/* Options */}
                             <div className="space-y-4 pt-4 border-t border-gray-200">

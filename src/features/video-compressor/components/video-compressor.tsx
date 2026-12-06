@@ -329,7 +329,7 @@ export function VideoCompressor() {
                                     <span className="text-gray-600">{progress}%</span>
                                 </div>
                                 <Progress value={progress} className="h-2" />
-                                <p className="text-xs text-gray-500 text-center">Larger files take longer</p>
+                                <p className="text-xs text-gray-500 text-center">Larger files take longer. Keep this tab open and the screen on, or it may pause.</p>
                                 <Button variant="outline" size="sm" onClick={cancel} className="w-full">
                                     Cancel
                                 </Button>

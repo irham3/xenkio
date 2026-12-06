@@ -56,7 +56,7 @@ export default function ImageResizerClient() {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left Column: Editor */}
-            <div className="min-w-0 lg:col-span-2">
+            <div className="min-w-0 lg:col-span-2 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                 <div className="panel p-4 sm:p-6">
                     <h2 className="text-lg font-semibold text-ink mb-4">Editor</h2>
                     <ImageEditor
@@ -76,7 +76,7 @@ export default function ImageResizerClient() {
 
             {/* Right Column: Controls */}
             <div className="space-y-6">
-                <div className="panel p-5 sm:p-6 lg:sticky lg:top-24">
+                <div className="panel p-5 sm:p-6">
                     <h2 className="text-lg font-semibold text-ink mb-4">Settings</h2>
 
                     {imageState.src ? (

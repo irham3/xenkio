@@ -208,7 +208,7 @@ export function ExifViewer() {
                 </button>
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
-                    <div className="lg:col-span-2 space-y-4">
+                    <div className="space-y-4 lg:sticky lg:top-24 lg:col-span-2 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                         <div className="panel overflow-hidden">
                             <div className="relative bg-gray-50 aspect-square flex items-center justify-center">
                                 <Preview key={photo.url} url={photo.url} alt={photo.file.name} />

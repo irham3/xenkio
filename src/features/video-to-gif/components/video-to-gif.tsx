@@ -330,7 +330,7 @@ export function VideoToGif() {
             {/* Top Row: VideoCamera Preview + Settings */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:items-start">
                 {/* Video Preview | 3 cols */}
-                <div className="min-w-0 lg:col-span-3 panel overflow-hidden">
+                <div className="min-w-0 lg:col-span-3 panel overflow-hidden lg:sticky lg:top-24">
                     {/* Video */}
                     <div className="relative theme-fixed bg-ink aspect-video">
                         <video

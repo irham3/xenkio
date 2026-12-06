@@ -173,7 +173,7 @@ export function FaceAnonymizer() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Canvas + overlay */}
-                <div className="panel min-w-0 lg:col-span-8 overflow-hidden">
+                <div className="panel min-w-0 lg:sticky lg:top-24 lg:col-span-8 lg:self-start lg:max-h-[calc(100vh-7rem)] overflow-hidden lg:overflow-y-auto">
                     <div className="p-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm font-medium text-gray-600">Preview</span>
                         <span className="text-xs text-gray-600">

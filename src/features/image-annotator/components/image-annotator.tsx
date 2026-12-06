@@ -82,7 +82,7 @@ export default function ImageAnnotator() {
             {/* ── Canvas area ───────────────────────────────────────────────── */}
             <div
                 ref={containerRef}
-                className="min-w-0 flex-1 self-stretch bg-[url('/transparent-grid.svg')] rounded-2xl border border-gray-300 overflow-auto flex items-start justify-start p-4"
+                className="min-w-0 flex-1 self-stretch lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] bg-[url('/transparent-grid.svg')] rounded-2xl border border-gray-300 overflow-auto flex items-start justify-start p-4"
                 style={{ minHeight: '500px' }}
             >
                 <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', position: 'relative' }}>

@@ -232,7 +232,7 @@ export default function ImageCropper() {
     return (
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-4">
             {/* Editor Area */}
-            <div className="min-w-0 lg:col-span-3 space-y-4">
+            <div className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:col-span-3 lg:self-start">
                 <div className="relative min-h-80 lg:min-h-125 theme-fixed bg-ink rounded-2xl flex items-center justify-center overflow-hidden">
                     <div className="relative w-full h-full p-4 sm:p-8 flex items-center justify-center">
                         <ReactCrop

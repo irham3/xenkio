@@ -82,7 +82,7 @@ export function TimerClient() {
             </div>
 
             {/* Right Column: Main Timer Display */}
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-8 lg:sticky lg:top-24 lg:self-start">
                 <div
                     ref={displayRef}
                     className={cn(

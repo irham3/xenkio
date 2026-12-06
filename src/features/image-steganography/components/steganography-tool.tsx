@@ -1,5 +1,6 @@
 'use client';
 
+import { DriveLinkImport } from '@/components/shared';
 import { useCallback } from 'react';
 import { useSteganography } from '../hooks/use-steganography';
 import { useDropzone, type FileRejection } from 'react-dropzone';
@@ -150,10 +151,11 @@ export function SteganographyTool() {
                                         <p className="text-sm font-medium text-gray-700">
                                             Drag and drop or <span className="text-primary-600">click to upload</span>
                                         </p>
-                                        <p className="text-xs text-gray-400">PNG, JPG or WebP, up to 5 MB</p>
+                                        <p className="text-xs text-gray-400">PNG, JPG or WebP</p>
                                     </div>
                                 )}
                             </div>
+                            {!selectedFile && <DriveLinkImport onFile={handleFileSelect} />}
                         </div>
 
                         {mode === 'encode' && (

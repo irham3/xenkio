@@ -91,14 +91,16 @@ export function renderAnnotation(ctx: CanvasRenderingContext2D, ann: Annotation,
             if (w < 1 || h < 1) break;
 
             // Pixelate instead of ctx.filter blur: Safari ignores canvas filters and would leave the area readable.
-            // Canvas coordinates equal the image's natural pixels.
+            // The canvas equals the natural size unless a very large photo was scaled down to fit it.
+            const sx = imageEl.naturalWidth / ctx.canvas.width;
+            const sy = imageEl.naturalHeight / ctx.canvas.height;
             const block = Math.max(10, Math.min(w, h) / 4, Math.max(ctx.canvas.width, ctx.canvas.height) / 80);
             const tiny = document.createElement('canvas');
             tiny.width = Math.max(1, Math.ceil(w / block));
             tiny.height = Math.max(1, Math.ceil(h / block));
             const tctx = tiny.getContext('2d');
             if (!tctx) break;
-            tctx.drawImage(imageEl, x, y, w, h, 0, 0, tiny.width, tiny.height);
+            tctx.drawImage(imageEl, x * sx, y * sy, w * sx, h * sy, 0, 0, tiny.width, tiny.height);
             ctx.save();
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(tiny, 0, 0, tiny.width, tiny.height, x, y, w, h);

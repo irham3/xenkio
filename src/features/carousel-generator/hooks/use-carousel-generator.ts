@@ -3,6 +3,9 @@ import { toast } from 'sonner';
 import { CarouselConfig, CarouselImage, INSTAGRAM_SIZES } from '../types';
 import { recalculateLayout, generateCarouselDownloads, MAX_SLIDES } from '../lib/carousel-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
+import { runPool } from '@/lib/pool';
+
+const IMAGE_READ_CONCURRENCY = 3;
 
 export type LayerDirection = 'front' | 'back';
 
@@ -47,12 +50,15 @@ export function useCarouselGenerator() {
         async (files: File[]) => {
             const { height } = INSTAGRAM_SIZES[config.size];
 
-            const results = await Promise.all(
-                files.map(async (file): Promise<CarouselImage | null> => {
+            const results: (CarouselImage | null)[] = files.map(() => null);
+            await runPool(
+                files.map((file, index) => ({ file, index })),
+                IMAGE_READ_CONCURRENCY,
+                async ({ file, index }) => {
                     const url = URL.createObjectURL(file);
                     try {
                         const size = await readImageSize(url);
-                        return {
+                        results[index] = {
                             id: crypto.randomUUID(),
                             file,
                             url,
@@ -67,9 +73,8 @@ export function useCarouselGenerator() {
                         };
                     } catch {
                         URL.revokeObjectURL(url);
-                        return null;
                     }
-                }),
+                },
             );
 
             const newImages = results.filter((img): img is CarouselImage => img !== null);

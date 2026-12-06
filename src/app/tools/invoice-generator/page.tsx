@@ -44,7 +44,7 @@ export default function InvoiceGeneratorPage() {
                     },
                     {
                         question: 'Where is my invoice draft stored?',
-                        answer: "In this browser's local storage, including your logo (PNG, JPG, SVG or WebP up to 2 MB). Reset clears the invoice, worth doing on shared computers.",
+                        answer: "In this browser's local storage, including your logo (PNG, JPG, SVG or WebP, shrunk to fit). Reset clears the invoice, worth doing on shared computers.",
                     },
                 ]}
             />

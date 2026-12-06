@@ -4,8 +4,11 @@ export interface ImageToBase64Options {
 }
 
 export interface ImageToBase64Result {
-    base64: string;
-    dataUrl: string;
+    /** Raw base64 text, kept as a Blob so large files stay out of the JavaScript heap. */
+    base64: Blob;
+    /** Data URL header, `data:<mime>;base64,`. */
+    dataUrlPrefix: string;
+    previewUrl: string;
     fileName: string;
     fileSize: number;
     mimeType: string;

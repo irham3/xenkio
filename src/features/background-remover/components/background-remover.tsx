@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, type FileRejection } from 'react-dropzone';
 import { toast } from 'sonner';
+import { DriveLinkImport } from '@/components/shared';
 import { AnimatePresence, motion } from 'motion/react';
 import {
     UploadSimple,
@@ -67,7 +68,6 @@ export function BackgroundRemover() {
         accept: {
             'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
         },
-        maxSize: 50 * 1024 * 1024, // Photos with a side over 4096 px are shrunk in the worker.
     });
 
     const handleProcess = (id: string) => {
@@ -177,7 +177,7 @@ export function BackgroundRemover() {
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop image here' : 'Select an image'}
                             </p>
-                            <p className="text-gray-600">JPG, PNG or WebP up to 50MB</p>
+                            <p className="text-gray-600">JPG, PNG or WebP</p>
                             <p className="text-xs text-gray-500">
                                 Photos over 4096 px on the long side are processed at reduced size.
                             </p>
@@ -191,6 +191,7 @@ export function BackgroundRemover() {
                         </Button>
                     </div>
                 </div>
+                <DriveLinkImport onFile={(file) => onDrop([file])} />
             </div>
         );
     }

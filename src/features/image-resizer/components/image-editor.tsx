@@ -3,6 +3,7 @@ import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
 import 'react-image-crop/dist/ReactCrop.css';
+import { DriveLinkImport } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { UploadSimple, X, Crop as CropIcon } from '@phosphor-icons/react/dist/ssr';
 import { ImageState } from '../types';
@@ -57,19 +58,22 @@ export function ImageEditor({
 
     if (!imageState.src) {
         return (
-            <div
-                {...getRootProps()}
-                className={`dropzone flex min-h-80 cursor-pointer flex-col items-center justify-center p-8 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
-            >
-                <UploadSimple className="mb-4 h-8 w-8 text-brand" weight="duotone" />
-                <p className="text-lg font-semibold text-ink mb-1">
-                    {isDragActive ? 'Drop the image here' : 'Upload or drop an image'}
-                </p>
-                <p className="text-sm text-gray-600 mb-4">JPG, PNG or WebP</p>
-                <Button variant="outline" className="pointer-events-none">
-                    Select file
-                </Button>
-                <input {...getInputProps()} aria-label="Upload image" />
+            <div className="space-y-4">
+                <div
+                    {...getRootProps()}
+                    className={`dropzone flex min-h-80 cursor-pointer flex-col items-center justify-center p-8 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
+                >
+                    <UploadSimple className="mb-4 h-8 w-8 text-brand" weight="duotone" />
+                    <p className="text-lg font-semibold text-ink mb-1">
+                        {isDragActive ? 'Drop the image here' : 'Upload or drop an image'}
+                    </p>
+                    <p className="text-sm text-gray-600 mb-4">JPG, PNG or WebP</p>
+                    <Button variant="outline" className="pointer-events-none">
+                        Select file
+                    </Button>
+                    <input {...getInputProps()} aria-label="Upload image" />
+                </div>
+                <DriveLinkImport onFile={onFileSelect} />
             </div>
         );
     }

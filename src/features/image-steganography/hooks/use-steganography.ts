@@ -33,12 +33,6 @@ export function useSteganography() {
             return;
         }
 
-        // Check file size (limit to 5MB for browser performance)
-        if (file.size > 5 * 1024 * 1024) {
-            toast.error('Image is too large (max 5MB)');
-            return;
-        }
-
         setSelectedImage(file);
         setSelectedFile(file);
         setOutputImage(null);

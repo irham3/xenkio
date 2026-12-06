@@ -16,5 +16,3 @@ export const SUPPORTED_IMAGE_TYPES = {
     'image/png': ['.png'],
     'image/webp': ['.webp'],
 };
-
-export const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15 MB

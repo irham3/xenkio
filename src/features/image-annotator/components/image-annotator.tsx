@@ -52,10 +52,18 @@ export default function ImageAnnotator() {
         getRootProps,
         getInputProps,
         isDragActive,
+        handleFile,
     } = useAnnotator();
 
     if (!imageSrc) {
-        return <AnnotatorUpload rootProps={getRootProps()} inputProps={getInputProps()} isDragActive={isDragActive} />;
+        return (
+            <AnnotatorUpload
+                rootProps={getRootProps()}
+                inputProps={getInputProps()}
+                isDragActive={isDragActive}
+                onFile={handleFile}
+            />
+        );
     }
 
     return (

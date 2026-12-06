@@ -6,6 +6,7 @@ import { UploadSimple, DownloadSimple, Eye, ArrowCounterClockwise, Info } from '
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { DriveLinkImport } from '@/components/shared';
 import { simulatePixels, type ColorBlindnessType } from '../lib/simulate';
 
 interface SimulationType {
@@ -83,10 +84,6 @@ export function ColorBlindnessTool() {
     const simulatedCanvasRef = useRef<HTMLCanvasElement>(null);
 
     const processImage = useCallback(async (file: File): Promise<void> => {
-        if (file.size > 20 * 1024 * 1024) {
-            toast.error('File size must be under 20MB');
-            return;
-        }
         const canvas = sourceCanvasRef.current;
         if (!canvas) return;
 
@@ -182,34 +179,37 @@ export function ColorBlindnessTool() {
         <div className="w-full max-w-5xl mx-auto space-y-6">
             {/* Upload Area */}
             {!image && (
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone relative p-8 lg:p-16 cursor-pointer group',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center text-center space-y-6">
-                        <UploadSimple className="w-10 h-10 text-brand" weight="duotone" />
-                        <div className="space-y-2">
-                            <h3 className="text-xl font-semibold text-ink">
-                                {isDragActive ? 'Drop your image here' : 'Upload an image'}
-                            </h3>
-                            <p className="text-sm text-gray-600 max-w-xs mx-auto">
-                                JPG, PNG or WebP up to 20MB, or paste from the clipboard
-                            </p>
+                <>
+                    <div
+                        {...getRootProps()}
+                        className={cn(
+                            'dropzone relative p-8 lg:p-16 cursor-pointer group',
+                            isDragActive && 'border-primary bg-primary-50',
+                        )}
+                    >
+                        <input {...getInputProps()} />
+                        <div className="flex flex-col items-center justify-center text-center space-y-6">
+                            <UploadSimple className="w-10 h-10 text-brand" weight="duotone" />
+                            <div className="space-y-2">
+                                <h3 className="text-xl font-semibold text-ink">
+                                    {isDragActive ? 'Drop your image here' : 'Upload an image'}
+                                </h3>
+                                <p className="text-sm text-gray-600 max-w-xs mx-auto">
+                                    JPG, PNG or WebP, or paste from the clipboard
+                                </p>
+                            </div>
+                            <Button
+                                size="lg"
+                                className="mt-4 rounded-xl px-8 bg-solid hover:bg-solid-hover transition-colors cursor-pointer"
+                                type="button"
+                            >
+                                <Eye className="w-4 h-4 mr-2" weight="duotone" />
+                                Choose image
+                            </Button>
                         </div>
-                        <Button
-                            size="lg"
-                            className="mt-4 rounded-xl px-8 bg-solid hover:bg-solid-hover transition-colors cursor-pointer"
-                            type="button"
-                        >
-                            <Eye className="w-4 h-4 mr-2" weight="duotone" />
-                            Choose image
-                        </Button>
                     </div>
-                </div>
+                    <DriveLinkImport onFile={(file) => void processImage(file)} />
+                </>
             )}
 
             {/* Simulation Controls & Results */}

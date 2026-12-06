@@ -12,6 +12,9 @@ import { ImageGrid } from '@/features/image-converter/components/image-grid';
 import { ImageSettings } from '@/features/image-converter/components/image-settings';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
+const MAX_CANVAS_PIXELS = 100_000_000;
+const MAX_CANVAS_SIDE = 16384;
+
 export function ImageConverterClient() {
     const [images, setImages] = useState<ImageFile[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
@@ -204,8 +207,13 @@ export function ImageConverterClient() {
         canvas.width = img.naturalWidth || 1024;
         canvas.height = img.naturalHeight || 1024;
         // Tracing runs on the main thread and its cost grows with pixels; 2 MP gives the same vector shapes.
-        const traceShrink =
-            options.targetFormat === 'svg' ? Math.min(1, Math.sqrt(2_000_000 / (canvas.width * canvas.height))) : 1;
+        // Other formats are only shrunk when the source is past what a browser canvas can hold.
+        const pixelBudget = options.targetFormat === 'svg' ? 2_000_000 : MAX_CANVAS_PIXELS;
+        const traceShrink = Math.min(
+            1,
+            Math.sqrt(pixelBudget / (canvas.width * canvas.height)),
+            MAX_CANVAS_SIDE / Math.max(canvas.width, canvas.height),
+        );
         if (traceShrink < 1) {
             canvas.width = Math.max(1, Math.round(canvas.width * traceShrink));
             canvas.height = Math.max(1, Math.round(canvas.height * traceShrink));
@@ -350,6 +358,7 @@ export function ImageConverterClient() {
                 getRootProps={getRootProps}
                 getInputProps={getInputProps}
                 description="JPG, PNG, WebP, GIF, BMP, ICO, SVG, HEIC, AVIF or TIFF"
+                onDriveFile={(file) => void onDrop([file], [])}
             />
         );
     }

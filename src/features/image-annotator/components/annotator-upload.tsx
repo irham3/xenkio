@@ -2,15 +2,17 @@ import React from 'react';
 import type { DropzoneInputProps, DropzoneRootProps } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Plus, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 
 interface AnnotatorUploadProps {
     rootProps: DropzoneRootProps;
     inputProps: DropzoneInputProps;
     isDragActive: boolean;
+    onFile: (file: File) => void;
 }
 
-export function AnnotatorUpload({ rootProps, inputProps, isDragActive }: AnnotatorUploadProps) {
+export function AnnotatorUpload({ rootProps, inputProps, isDragActive, onFile }: AnnotatorUploadProps) {
     return (
         <div className="w-full max-w-3xl mx-auto">
             <div
@@ -38,6 +40,7 @@ export function AnnotatorUpload({ rootProps, inputProps, isDragActive }: Annotat
                     </Button>
                 </div>
             </div>
+            <DriveLinkImport onFile={onFile} />
         </div>
     );
 }

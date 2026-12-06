@@ -23,7 +23,7 @@ export default function SteganographyPage() {
             name="Image Steganography"
             category="SecurityApplication"
             features={[
-                'Hide text in PNG, JPG or WebP images up to 5 MB',
+                'Hide text in PNG, JPG or WebP images',
                 'lsb algorithm (Least Significant Bit)',
                 'Client-side processing',
                 'Lossless PNG output',
@@ -32,7 +32,7 @@ export default function SteganographyPage() {
         >
             <ToolGuide
                 title="How does Image Steganography hide a message?"
-                summary="Image Steganography hides text in the lowest color bits of a PNG, JPG or WebP image up to 5 MB, saves a nearly identical PNG, and reads messages back in your browser."
+                summary="Image Steganography hides text in the lowest color bits of a PNG, JPG or WebP image, saves a nearly identical PNG, and reads messages back in your browser."
                 questions={[
                     {
                         question: 'Is the hidden message encrypted?',

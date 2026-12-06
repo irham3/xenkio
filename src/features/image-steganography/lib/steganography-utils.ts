@@ -10,20 +10,17 @@ const HEADER_BITS = (MAGIC_SIGNATURE.length + 4) * 8; // signature + 32-bit byte
 async function loadPixels(
     file: File,
 ): Promise<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; imageData: ImageData }> {
-    const url = URL.createObjectURL(file);
+    const bitmap = await createImageBitmap(file);
     try {
-        const img = new Image();
-        img.src = url;
-        await img.decode();
         const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (!ctx) throw new Error('Could not get canvas context');
-        ctx.drawImage(img, 0, 0);
+        ctx.drawImage(bitmap, 0, 0);
         return { canvas, ctx, imageData: ctx.getImageData(0, 0, canvas.width, canvas.height) };
     } finally {
-        URL.revokeObjectURL(url);
+        bitmap.close();
     }
 }
 

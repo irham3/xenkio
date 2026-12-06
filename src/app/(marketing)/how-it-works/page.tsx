@@ -85,8 +85,10 @@ export default function HowItWorksPage() {
                         <p className="leading-relaxed text-gray-600">
                             The site itself loads over the network, and it may be measured with privacy-focused page
                             analytics. Some tools download an engine or an AI model the first time you use them, then
-                            work on your file locally. These tools cannot work without contacting a service or another
-                            device:
+                            work on your file locally. File tools can also fetch a public Google Drive file when you
+                            paste its link: the browser sends Google only the file ID and downloads the file, and
+                            nothing of yours is uploaded. These tools cannot work without contacting a service or
+                            another device:
                         </p>
                         <ul className="grid gap-2 sm:grid-cols-2">
                             {networkTools.map((tool) => (

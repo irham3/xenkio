@@ -17,12 +17,13 @@ import {
 import JSZip from 'jszip';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { CompareSlider } from '@/features/background-remover/components/compare-slider';
 import { findQualityForTarget } from '../lib/target-size';
-import { runPool } from '../lib/pool';
+import { runPool } from '@/lib/pool';
 
 const CONCURRENT_JOBS = 2;
 type OutputChoice = 'same' | 'image/jpeg' | 'image/webp' | 'image/avif';
@@ -237,22 +238,25 @@ export function ImageCompressor() {
 
             {images.length === 0 ? (
                 /* Empty State - Dropzone */
-                <div
-                    onClick={open}
-                    className={cn(
-                        'dropzone cursor-pointer p-8 sm:p-16',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
-                        <div className="space-y-2">
-                            <p className="text-xl font-semibold text-ink">
-                                {isDragActive ? 'Drop images now' : 'Click to upload or drag and drop'}
-                            </p>
-                            <p className="text-gray-600">JPG, PNG or WebP</p>
+                <div className="space-y-4">
+                    <div
+                        onClick={open}
+                        className={cn(
+                            'dropzone cursor-pointer p-8 sm:p-16',
+                            isDragActive && 'border-primary bg-primary-50',
+                        )}
+                    >
+                        <div className="flex flex-col items-center justify-center gap-4 text-center">
+                            <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
+                            <div className="space-y-2">
+                                <p className="text-xl font-semibold text-ink">
+                                    {isDragActive ? 'Drop images now' : 'Click to upload or drag and drop'}
+                                </p>
+                                <p className="text-gray-600">JPG, PNG or WebP</p>
+                            </div>
                         </div>
                     </div>
+                    <DriveLinkImport onFile={(file) => onDrop([file], [])} />
                 </div>
             ) : (
                 /* Active State - File List */

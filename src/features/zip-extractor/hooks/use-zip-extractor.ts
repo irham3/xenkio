@@ -1,7 +1,15 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { ZipFileEntry, ZipExtractorState, ZipDownloadProgress } from '../types';
-import { archiveErrorMessage, downloadNames, extractEntry, MAX_ARCHIVE_BYTES, readArchive } from '../lib/zip-utils';
+import {
+    archiveErrorMessage,
+    DISK_ENTRY_BYTES,
+    downloadNames,
+    extractEntry,
+    extractEntryToDisk,
+    readArchive,
+} from '../lib/zip-utils';
+import { canSaveToDisk } from '@/features/video-compressor/lib/save-picker';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
 const EMPTY_STATE: ZipExtractorState = {
@@ -55,10 +63,6 @@ export function useZipExtractor() {
             const session = startSession();
             const fail = (error: string) => setState({ ...EMPTY_STATE, error });
 
-            if (file.size > MAX_ARCHIVE_BYTES) {
-                fail('This archive is larger than 1 GB, which is too large to open in the browser.');
-                return;
-            }
             setState({ ...EMPTY_STATE, isExtracting: true, zipName: file.name });
 
             try {
@@ -86,12 +90,40 @@ export function useZipExtractor() {
         const names = downloadNames(entries.map((entry) => entry.path));
         const failures: string[] = [];
 
+        // The picker needs a fresh click, so only a single large file can be written to disk this way.
+        const [single] = entries;
+        let diskHandle: FileSystemFileHandle | null = null;
+        if (entries.length === 1 && canSaveToDisk() && (single.size ?? 0) >= DISK_ENTRY_BYTES) {
+            try {
+                diskHandle = (await window.showSaveFilePicker?.({ suggestedName: names[0] })) ?? null;
+            } catch {
+                busyRef.current = false;
+                return;
+            }
+        }
+
+        const heavy = entries.filter((entry) => (entry.size ?? 0) >= DISK_ENTRY_BYTES);
+        if (!diskHandle && heavy.length > 0) {
+            const proceed = window.confirm(
+                `${heavy.length === 1 ? 'This file is' : `${heavy.length} files are`} over 256 MB and this browser cannot write to disk, so ${heavy.length === 1 ? 'it' : 'each'} is held in memory while extracting. The tab may run out of memory. Continue?`,
+            );
+            if (!proceed) {
+                busyRef.current = false;
+                return;
+            }
+        }
+
         for (const [index, entry] of entries.entries()) {
             setProgress({ done: index, total: entries.length });
             try {
-                const blob = await extractEntry(entry);
-                if (session !== sessionRef.current) return;
-                saveBlob(blob, names[index]);
+                if (diskHandle) {
+                    await extractEntryToDisk(entry, diskHandle);
+                    if (session !== sessionRef.current) return;
+                } else {
+                    const blob = await extractEntry(entry);
+                    if (session !== sessionRef.current) return;
+                    saveBlob(blob, names[index]);
+                }
             } catch (error) {
                 if (session !== sessionRef.current) return;
                 const reason = error instanceof Error ? error.message : 'Extraction failed.';

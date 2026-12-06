@@ -75,7 +75,6 @@ interface SystemFont {
     blob: () => Promise<Blob>;
 }
 
-const MAX_FONT_BYTES = 15 * 1024 * 1024;
 const FONT_FILE = /\.(ttf|otf|woff2?)$/i;
 
 /** The saved file with a password to open it. Everything else stays allowed. */
@@ -848,7 +847,6 @@ export function useEditPdf() {
     const addFontFile = useCallback(
         async (file: File): Promise<FontFamily | null> => {
             if (!FONT_FILE.test(file.name)) return fail('Choose a .ttf, .otf or .woff font file.');
-            if (file.size > MAX_FONT_BYTES) return fail('This font file is over 15MB.');
             try {
                 return await registerFont(file.name.replace(FONT_FILE, ''), await file.arrayBuffer());
             } catch (cause) {
@@ -880,7 +878,6 @@ export function useEditPdf() {
             const font = systemFonts[Number(choice.slice(7))];
             try {
                 const blob = await font.blob();
-                if (blob.size > MAX_FONT_BYTES) return fail('This font file is over 15MB.');
                 return await registerFont(font.fullName, await blob.arrayBuffer());
             } catch (cause) {
                 console.error(cause);

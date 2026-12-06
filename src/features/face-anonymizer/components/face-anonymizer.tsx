@@ -13,16 +13,11 @@ import {
     UserFocus,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
+import { DriveLinkImport } from '@/components/shared';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { useFaceAnonymizer } from '../hooks/use-face-anonymizer';
-import {
-    SUPPORTED_IMAGE_TYPES,
-    MAX_FILE_SIZE,
-    MIN_INTENSITY,
-    MAX_BLUR_INTENSITY,
-    MAX_PIXELATE_INTENSITY,
-} from '../constants';
+import { SUPPORTED_IMAGE_TYPES, MIN_INTENSITY, MAX_BLUR_INTENSITY, MAX_PIXELATE_INTENSITY } from '../constants';
 import type { AnonymizationMode, ApplyMode } from '../types';
 
 export function FaceAnonymizer() {
@@ -59,7 +54,6 @@ export function FaceAnonymizer() {
         onDrop,
         accept: SUPPORTED_IMAGE_TYPES,
         multiple: false,
-        maxSize: MAX_FILE_SIZE,
         onDropRejected: (rejections) => {
             toast.error(rejections[0]?.errors[0]?.message ?? 'This file is not supported');
         },
@@ -130,7 +124,7 @@ export function FaceAnonymizer() {
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop your image here' : 'Select an image'}
                             </p>
-                            <p className="text-sm text-gray-600">JPG, PNG or WebP, up to 15 MB</p>
+                            <p className="text-sm text-gray-600">JPG, PNG or WebP</p>
                         </div>
                         <Button size="lg" className="cursor-pointer" type="button">
                             <UploadSimple className="w-4 h-4 mr-2" weight="duotone" />
@@ -138,6 +132,7 @@ export function FaceAnonymizer() {
                         </Button>
                     </div>
                 </div>
+                <DriveLinkImport onFile={handleImageUpload} />
             </div>
         );
     }

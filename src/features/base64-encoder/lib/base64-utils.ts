@@ -1,4 +1,5 @@
 import { Base64Options, Base64Result } from '../types';
+import { FILE_CHUNK_BYTES } from '../constants';
 
 export function encodeBytes(bytes: Uint8Array, urlSafe: boolean): string {
     // Chunked so large files do not overflow the argument limit of String.fromCharCode.
@@ -8,6 +9,20 @@ export function encodeBytes(bytes: Uint8Array, urlSafe: boolean): string {
     }
     const base64 = btoa(binary);
     return urlSafe ? base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : base64;
+}
+
+/**
+ * Encodes a file slice by slice and returns the Base64 text as a Blob, so neither the file nor
+ * the (a third larger) result is ever held as one string or one buffer.
+ */
+export async function encodeBlob(file: Blob, urlSafe: boolean, chunkBytes = FILE_CHUNK_BYTES): Promise<Blob> {
+    const parts: string[] = [];
+    for (let offset = 0; offset < file.size; offset += chunkBytes) {
+        const bytes = new Uint8Array(await file.slice(offset, offset + chunkBytes).arrayBuffer());
+        parts.push(encodeBytes(bytes, urlSafe));
+        await new Promise((resolve) => setTimeout(resolve));
+    }
+    return new Blob(parts, { type: 'text/plain' });
 }
 
 /** Accepts standard and URL-safe Base64, with or without padding, line breaks or a data: prefix. */

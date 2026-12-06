@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
+import { DriveLinkImport } from '@/components/shared';
 import { PdfUploader } from '@/features/split-pdf/components/pdf-uploader';
 import { SplitSettings } from '@/features/split-pdf/components/split-settings';
 import { useSplitPdf } from '@/features/split-pdf/hooks/use-split-pdf';
@@ -99,6 +100,7 @@ export function SplitPdfClient() {
                     getRootProps={getRootProps}
                     getInputProps={getInputProps}
                 />
+                <DriveLinkImport onFile={(file) => void onDrop([file])} disabled={isLoading} />
 
                 <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
                     <section className="space-y-2">

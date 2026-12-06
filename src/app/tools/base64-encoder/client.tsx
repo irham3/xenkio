@@ -14,10 +14,31 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
-import { CopyButton, ClearButton, EmptyState } from '@/components/shared';
+import { toast } from 'sonner';
+import { DriveLinkImport, CopyButton, ClearButton, EmptyState } from '@/components/shared';
 
 export default function Base64EncoderClient() {
-    const { options, result, updateOption, process, encodeFile, swapInputOutput, clear } = useBase64();
+    const { options, result, isEncoding, updateOption, process, encodeFile, swapInputOutput, clear } = useBase64();
+
+    const downloadEncoded = () => {
+        if (!result?.fullOutput) return;
+        const url = URL.createObjectURL(result.fullOutput);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'encoded.txt';
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
+    const copyEncoded = async () => {
+        if (!result?.fullOutput) return;
+        try {
+            await navigator.clipboard.writeText(await result.fullOutput.text());
+            toast.success('Copied the full result');
+        } catch {
+            toast.error('Could not copy this much text. Download it instead.');
+        }
+    };
 
     const downloadDecoded = () => {
         if (!result?.file) return;
@@ -95,7 +116,7 @@ export default function Base64EncoderClient() {
                                     variant="outline"
                                     size="sm"
                                     onClick={swapInputOutput}
-                                    disabled={!result?.output || !!result.error}
+                                    disabled={!result?.output || !!result.error || !!result.fullOutput}
                                     className="flex-1 gap-2 cursor-pointer"
                                 >
                                     <ArrowsLeftRight className="w-4 h-4" weight="duotone" />
@@ -117,9 +138,10 @@ export default function Base64EncoderClient() {
                                     </label>
                                     <label className="field flex items-center justify-center gap-2 h-10 text-sm font-medium focus-within:ring-2 focus-within:ring-primary-500 cursor-pointer">
                                         <UploadSimple className="w-4 h-4" weight="duotone" />
-                                        Encode a file (up to 5 MB)
+                                        {isEncoding ? 'Encoding file...' : 'Encode a file'}
                                         <input
                                             type="file"
+                                            disabled={isEncoding}
                                             className="sr-only"
                                             onChange={(e) => {
                                                 const file = e.target.files?.[0];
@@ -128,6 +150,7 @@ export default function Base64EncoderClient() {
                                             }}
                                         />
                                     </label>
+                                    <DriveLinkImport onFile={(file) => void encodeFile(file)} disabled={isEncoding} />
                                 </>
                             )}
 
@@ -152,6 +175,27 @@ export default function Base64EncoderClient() {
                                 <h3 className="text-sm font-semibold text-ink">
                                     {options.mode === 'encode' ? 'Base64 output' : 'Decoded text'}
                                 </h3>
+                                {result?.fullOutput && (
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => void copyEncoded()}
+                                            className="gap-2 cursor-pointer"
+                                        >
+                                            Copy all
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={downloadEncoded}
+                                            className="gap-2 cursor-pointer"
+                                        >
+                                            <DownloadSimple className="w-4 h-4" weight="duotone" />
+                                            Download .txt
+                                        </Button>
+                                    </div>
+                                )}
                                 {result?.file && (
                                     <Button
                                         variant="outline"
@@ -205,12 +249,19 @@ export default function Base64EncoderClient() {
                                     </motion.div>
                                 </AnimatePresence>
 
-                                {result?.output && !result.error && (
+                                {result?.output && !result.error && !result.fullOutput && (
                                     <div className="absolute top-3 right-3">
                                         <CopyButton value={result.output} size="sm" />
                                     </div>
                                 )}
                             </div>
+
+                            {result?.fullOutput && (
+                                <p className="mt-3 text-xs text-gray-600">
+                                    Showing the first {result.output.length.toLocaleString()} characters. Copy all or
+                                    download the file for the full result.
+                                </p>
+                            )}
 
                             {/* Stats */}
                             {result?.output && !result.error && (

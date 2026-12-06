@@ -2,14 +2,17 @@ import { CarouselConfig, CarouselImage, INSTAGRAM_SIZES } from '../types';
 
 export const MAX_SLIDES = 20;
 
-const loadImage = (url: string): Promise<HTMLImageElement> => {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error('Could not load image'));
-        img.src = url;
+/** Decodes a photo at the size it is drawn, so large originals do not all sit in memory at full resolution. */
+async function decodeForExport(data: CarouselImage): Promise<{ bitmap: ImageBitmap; scale: number }> {
+    const finalScale = (data.baseScale || 1) * data.scale;
+    if (finalScale >= 1) return { bitmap: await createImageBitmap(data.file), scale: finalScale };
+    const bitmap = await createImageBitmap(data.file, {
+        resizeWidth: Math.max(1, Math.round(data.width * finalScale)),
+        resizeHeight: Math.max(1, Math.round(data.height * finalScale)),
+        resizeQuality: 'high',
     });
-};
+    return { bitmap, scale: 1 };
+}
 
 const canvasToJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
     new Promise((resolve, reject) => {
@@ -22,9 +25,21 @@ const canvasToJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
 
 /** Renders every slide at full Instagram resolution and downloads them as a ZIP. */
 export async function generateCarouselDownloads(config: CarouselConfig): Promise<void> {
-    const { width, height } = INSTAGRAM_SIZES[config.size];
     const sortedImages = [...config.images].sort((a, b) => a.order - b.order);
-    const loaded = await Promise.all(sortedImages.map(async (data) => ({ data, img: await loadImage(data.url) })));
+    const loaded: { data: CarouselImage; bitmap: ImageBitmap; scale: number }[] = [];
+    try {
+        for (const data of sortedImages) loaded.push({ data, ...(await decodeForExport(data)) });
+        await renderSlides(config, loaded);
+    } finally {
+        loaded.forEach(({ bitmap }) => bitmap.close());
+    }
+}
+
+async function renderSlides(
+    config: CarouselConfig,
+    loaded: { data: CarouselImage; bitmap: ImageBitmap; scale: number }[],
+): Promise<void> {
+    const { width, height } = INSTAGRAM_SIZES[config.size];
 
     const JSZip = (await import('jszip')).default;
     const zip = new JSZip();
@@ -43,12 +58,11 @@ export async function generateCarouselDownloads(config: CarouselConfig): Promise
         ctx.fillStyle = config.backgroundColor;
         ctx.fillRect(0, 0, width, height);
 
-        for (const { data, img } of loaded) {
-            const finalScale = (data.baseScale || 1) * data.scale;
+        for (const { data, bitmap, scale } of loaded) {
             // Same transform as the preview: translate to top-left, rotate around it, draw
             ctx.setTransform(1, 0, 0, 1, data.x - i * width, data.y);
             ctx.rotate((data.rotation * Math.PI) / 180);
-            ctx.drawImage(img, 0, 0, img.naturalWidth * finalScale, img.naturalHeight * finalScale);
+            ctx.drawImage(bitmap, 0, 0, bitmap.width * scale, bitmap.height * scale);
         }
 
         folder.file(`slide-${String(i + 1).padStart(2, '0')}.jpg`, await canvasToJpeg(canvas));

@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 
 interface CarouselUploaderProps {
@@ -49,34 +50,37 @@ export function CarouselUploader({ onImagesSelected, className }: CarouselUpload
     );
 
     return (
-        <button
-            type="button"
-            className={cn(
-                'dropzone group w-full cursor-pointer p-6 text-center focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none',
-                isDragging && 'border-primary bg-primary-50',
-                className,
-            )}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onClick={() => document.getElementById('carousel-upload-input')?.click()}
-        >
-            <input
-                id="carousel-upload-input"
-                type="file"
-                className="hidden"
-                multiple
-                accept="image/*"
-                onChange={handleFileChange}
-            />
+        <div className="space-y-3">
+            <button
+                type="button"
+                className={cn(
+                    'dropzone group w-full cursor-pointer p-6 text-center focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none',
+                    isDragging && 'border-primary bg-primary-50',
+                    className,
+                )}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                onClick={() => document.getElementById('carousel-upload-input')?.click()}
+            >
+                <input
+                    id="carousel-upload-input"
+                    type="file"
+                    className="hidden"
+                    multiple
+                    accept="image/*"
+                    onChange={handleFileChange}
+                />
 
-            <div className="flex flex-col items-center gap-3">
-                <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
-                <div>
-                    <p className="font-semibold text-ink">Upload images</p>
-                    <p className="text-sm text-gray-600 mt-1">Drag and drop images, or click to select</p>
+                <div className="flex flex-col items-center gap-3">
+                    <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
+                    <div>
+                        <p className="font-semibold text-ink">Upload images</p>
+                        <p className="text-sm text-gray-600 mt-1">Drag and drop images, or click to select</p>
+                    </div>
                 </div>
-            </div>
-        </button>
+            </button>
+            <DriveLinkImport onFile={(file) => onImagesSelected([file])} />
+        </div>
     );
 }

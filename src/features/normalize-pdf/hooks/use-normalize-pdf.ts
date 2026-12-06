@@ -1,17 +1,13 @@
 import { useState, useCallback } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { getPdfjs } from '@/lib/pdf-worker';
-import { computePlacement, MAX_PDF_FILE_SIZE_BYTES } from '../lib/normalize-utils';
+import { computePlacement } from '../lib/normalize-utils';
 import type { NormalizeOptions, PageDimensions, PdfFile } from '../types';
 
 export function useNormalizePdf() {
     const [isProcessing, setIsProcessing] = useState(false);
 
     const loadPdf = useCallback(async (file: File): Promise<PdfFile> => {
-        if (file.size > MAX_PDF_FILE_SIZE_BYTES) {
-            throw new Error('PDF file exceeds the 150 MB browser processing limit.');
-        }
-
         const arrayBuffer = await file.arrayBuffer();
 
         let pdfDoc: PDFDocument;

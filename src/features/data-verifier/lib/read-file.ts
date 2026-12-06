@@ -9,8 +9,6 @@ export type ImportedFile = {
     isTabular: boolean;
 };
 
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
-const MAX_SHEET_CELLS = 2_000_000;
 const SPREADSHEET = /\.(xlsx|xlsm|xlsb|xls|ods)$/i;
 
 export const ACCEPTED_FILES = '.csv,.tsv,.txt,.xlsx,.xlsm,.xlsb,.xls,.ods';
@@ -43,8 +41,6 @@ async function readSpreadsheet(buffer: ArrayBuffer): Promise<ImportedSheet[]> {
         const firstColumn = cells.reduce((min, cell) => Math.min(min, cell.c), Infinity);
         const width = cells.reduce((max, cell) => Math.max(max, cell.c), 0) - firstColumn + 1;
         const rowNumbers = Array.from(new Set(cells.map((cell) => cell.r))).sort((a, b) => a - b);
-        if (width * rowNumbers.length > MAX_SHEET_CELLS)
-            throw new Error('This sheet is too large to open in the browser.');
 
         const rowIndex = new Map(rowNumbers.map((row, index) => [row, index]));
         const matrix = rowNumbers.map(() => Array<string>(width).fill(''));
@@ -61,7 +57,6 @@ async function readSpreadsheet(buffer: ArrayBuffer): Promise<ImportedSheet[]> {
 }
 
 export async function readTableFile(file: File): Promise<ImportedFile> {
-    if (file.size > MAX_FILE_BYTES) throw new Error('File is larger than 20 MB.');
     const buffer = await file.arrayBuffer();
 
     if (SPREADSHEET.test(file.name)) {

@@ -17,6 +17,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { DriveLinkImport } from '@/components/shared';
 import { toast } from 'sonner';
 import { useNormalizePdf } from '../hooks/use-normalize-pdf';
 import {
@@ -376,7 +377,7 @@ export default function NormalizePdfTool() {
                                           : 'Select PDF file'}
                                 </p>
                                 <p className="text-sm text-gray-600">
-                                    Drag and drop a PDF here, or click to browse (max 150 MB, processed locally)
+                                    Drag and drop a PDF here, or click to browse. Processed locally.
                                 </p>
                             </div>
                             <Button size="lg" type="button" disabled={isLoadingFile}>
@@ -385,6 +386,7 @@ export default function NormalizePdfTool() {
                             </Button>
                         </div>
                     </div>
+                    <DriveLinkImport onFile={(file) => void onDrop([file])} disabled={isLoadingFile} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto text-center">

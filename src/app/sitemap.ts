@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 const baseUrl = 'https://xenkio.com';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const staticRoutes = ['', '/tools', '/how-it-works'];
+    const staticRoutes = ['', '/tools', '/how-it-works', '/local-data'];
 
     const toolRoutes = TOOLS.map((tool) => tool.href);
 

@@ -12,6 +12,7 @@ import { PdfControls } from './pdf-controls';
 import { GestureOverlay } from './gesture-overlay';
 import { GestureGuide } from './gesture-guide';
 import { AnimatePresence, motion } from 'motion/react';
+import { DriveLinkImport } from '@/components/shared';
 
 const GUIDE_SEEN_KEY = 'xenkio-gesture-guide-seen';
 
@@ -106,6 +107,7 @@ export function PdfReader() {
                         {isDragActive ? 'Drop your PDF here' : 'Drop a PDF file or click to browse'}
                     </p>
                 </div>
+                <DriveLinkImport onFile={(dropped) => void handleFileUpload(dropped)} />
 
                 {error && (
                     <div

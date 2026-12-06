@@ -1,9 +1,8 @@
 import JSZip from 'jszip';
 import { ZipFileEntry } from '../types';
 
-export const MAX_ARCHIVE_BYTES = 1024 ** 3;
-// A browser tab cannot reliably hold more than this for a single extracted file.
-export const MAX_ENTRY_BYTES = 1024 ** 3;
+// Entries at least this large are written straight to disk when the browser allows it.
+export const DISK_ENTRY_BYTES = 256 * 1024 ** 2;
 
 // Code page 437, bytes 0x80-0xFF: the ZIP default for names without the UTF-8 flag.
 const CP437_HIGH =
@@ -80,37 +79,68 @@ function isStreamable(file: JSZip.JSZipObject): file is Streamable {
     return 'internalStream' in file;
 }
 
-/** Decompresses one file, stopping as soon as it outgrows its declared size (zip bomb). */
-export function extractEntry({ source, size }: ZipFileEntry, maxBytes = MAX_ENTRY_BYTES): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-        if (size !== undefined && size > maxBytes) {
-            reject(new Error('This file is too large to extract in the browser.'));
-            return;
-        }
+/**
+ * Decompresses one file piece by piece, stopping as soon as it outgrows its declared size (zip bomb).
+ * The stream is paused while `onChunk` is busy, so a slow disk write never piles chunks up in memory.
+ */
+function streamEntry({ source, size }: ZipFileEntry, onChunk: (chunk: Uint8Array) => void | Promise<void>) {
+    return new Promise<void>((resolve, reject) => {
         if (!isStreamable(source)) {
             reject(new Error('This file cannot be read.'));
             return;
         }
-        const limit = size ?? maxBytes;
-        const chunks: Uint8Array<ArrayBuffer>[] = [];
         let received = 0;
+        let failed = false;
+        const fail = (error: Error) => {
+            failed = true;
+            reject(error);
+        };
         const stream = source.internalStream('uint8array');
         stream
             .on('data', (chunk) => {
+                if (failed) return;
                 received += chunk.length;
-                if (received > limit) {
+                if (size !== undefined && received > size) {
                     stream.pause();
-                    chunks.length = 0;
-                    reject(new Error('This file is larger than the archive declares, so extraction was stopped.'));
+                    fail(new Error('This file is larger than the archive declares, so extraction was stopped.'));
                     return;
                 }
-                chunks.push(new Uint8Array(chunk));
+                const pending = onChunk(chunk);
+                if (!pending) return;
+                stream.pause();
+                pending.then(
+                    () => stream.resume(),
+                    () => fail(new Error('Writing the file to disk failed.')),
+                );
             })
-            .on('error', () => reject(new Error('This file is corrupted or uses unsupported compression.')))
-            // A generic binary type keeps the browser from ever rendering archive content.
-            .on('end', () => resolve(new Blob(chunks, { type: 'application/octet-stream' })))
+            .on('error', () => fail(new Error('This file is corrupted or uses unsupported compression.')))
+            .on('end', () => {
+                if (!failed) resolve();
+            })
             .resume();
     });
+}
+
+/** Decompresses one file into memory. */
+export async function extractEntry(entry: ZipFileEntry): Promise<Blob> {
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
+    await streamEntry(entry, (chunk) => {
+        chunks.push(new Uint8Array(chunk));
+    });
+    // A generic binary type keeps the browser from ever rendering archive content.
+    return new Blob(chunks, { type: 'application/octet-stream' });
+}
+
+/** Decompresses one file straight into a file on disk, so its size is not bounded by memory. */
+export async function extractEntryToDisk(entry: ZipFileEntry, handle: FileSystemFileHandle): Promise<void> {
+    const writable = await handle.createWritable();
+    try {
+        await streamEntry(entry, (chunk) => writable.write(new Uint8Array(chunk)));
+    } catch (error) {
+        await writable.abort().catch(() => undefined);
+        throw error;
+    }
+    await writable.close();
 }
 
 export function archiveErrorMessage(error: unknown): string {

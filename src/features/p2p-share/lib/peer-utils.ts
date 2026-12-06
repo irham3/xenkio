@@ -1,9 +1,11 @@
+import { createSHA256 } from 'hash-wasm';
 import type { PeerMessage } from '../types';
 
-/** Both sides hold a whole file in memory, so the size has to be bounded. */
-export const MAX_FILE_BYTES = 256 * 1024 * 1024;
-/** Total size of received files kept until the user clears the list. */
-export const MAX_RETAINED_BYTES = 512 * 1024 * 1024;
+/** Received files at least this large are saved straight to disk where the browser allows it. */
+export const DISK_RECEIVE_BYTES = 64 * 1024 * 1024;
+/** Above this much received data held in memory, the user is warned. */
+export const MEMORY_WARNING_BYTES = 512 * 1024 * 1024;
+const HASH_SLICE_BYTES = 8 * 1024 * 1024;
 /** Keeps a JSON text message under the data channel message size limit. */
 export const MAX_TEXT_LENGTH = 10_000;
 /** Largest message size that every browser pairing delivers reliably. */
@@ -63,9 +65,8 @@ export function parseMessage(raw: string): PeerMessage | null {
         const valid =
             typeof name === 'string' &&
             typeof size === 'number' &&
-            Number.isInteger(size) &&
+            Number.isSafeInteger(size) &&
             size >= 0 &&
-            size <= MAX_FILE_BYTES &&
             typeof sha256 === 'string' &&
             /^[0-9a-f]{64}$/.test(sha256);
         return valid ? { t, id, name: sanitizeFileName(name), size, sha256 } : null;
@@ -73,15 +74,21 @@ export function parseMessage(raw: string): PeerMessage | null {
     return null;
 }
 
+/** Hashes slice by slice, so a file of any size is never read into memory whole. */
 export async function sha256Hex(blob: Blob): Promise<string> {
-    const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
-    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const hasher = await createSHA256();
+    hasher.init();
+    for (let offset = 0; offset < blob.size; offset += HASH_SLICE_BYTES) {
+        hasher.update(new Uint8Array(await blob.slice(offset, offset + HASH_SLICE_BYTES).arrayBuffer()));
+    }
+    return hasher.digest('hex');
 }
 
 export function formatFileSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+    return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 }
 
 export function downloadBlob(blob: Blob, name: string): void {

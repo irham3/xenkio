@@ -20,7 +20,7 @@ import {
 import { toast } from 'sonner';
 import { useP2PShare } from '../hooks/use-p2p-share';
 import { EmptyState } from '@/components/shared';
-import { downloadBlob, formatFileSize, MAX_FILE_BYTES, MAX_TEXT_LENGTH } from '../lib/peer-utils';
+import { downloadBlob, formatFileSize, MAX_TEXT_LENGTH } from '../lib/peer-utils';
 import type { ConnectionStatus, ReceivedItem, Transfer } from '../types';
 
 function StatusBadge({ status }: { status: ConnectionStatus }) {
@@ -95,6 +95,7 @@ function ReceivedItemCard({ item, onCopy }: { item: ReceivedItem; onCopy: (text:
                     <>
                         <p className="text-xs text-gray-400 mb-1">
                             File · {new Date(item.timestamp).toLocaleTimeString()} · integrity verified
+                            {item.savedToDisk ? ' · saved to your device' : ''}
                         </p>
                         <p className="text-sm font-medium text-ink break-all">{item.name}</p>
                         <p className="text-xs text-gray-400">{formatFileSize(item.blob.size)}</p>
@@ -450,9 +451,7 @@ export function P2PShareTool() {
 
                     {/* File */}
                     <div>
-                        <p className="block text-sm font-medium text-gray-700 mb-2">
-                            Send file (up to {formatFileSize(MAX_FILE_BYTES)})
-                        </p>
+                        <p className="block text-sm font-medium text-gray-700 mb-2">Send file</p>
                         <label
                             className={`flex items-center gap-3 px-4 py-4 border-2 border-dashed border-gray-200 rounded-xl transition-colors focus-within:ring-2 focus-within:ring-gray-900 ${transfer ? 'opacity-50' : 'cursor-pointer hover:border-gray-400'}`}
                         >
@@ -477,7 +476,9 @@ export function P2PShareTool() {
                 </div>
             )}
 
-            {transfer && <TransferCard transfer={transfer} onAccept={acceptFile} onCancel={cancelTransfer} />}
+            {transfer && (
+                <TransferCard transfer={transfer} onAccept={() => void acceptFile()} onCancel={cancelTransfer} />
+            )}
 
             {/* Received items */}
             {(isConnected || receivedItems.length > 0) && (

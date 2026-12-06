@@ -7,6 +7,9 @@ import { renderAnnotation, getBoundingBox, hitTest } from '../lib/draw';
 import { TOOLS } from '../constants';
 import { useAnnotationHistory } from './use-annotation-history';
 
+const MAX_CANVAS_SIDE = 16384;
+const MAX_CANVAS_PIXELS = 100_000_000;
+
 export function useAnnotator() {
     // ── image state ──────────────────────────────────────────────────────────
     const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -93,8 +96,14 @@ export function useAnnotator() {
                 setImageEl(img);
                 const canvas = canvasRef.current;
                 if (!canvas) return;
-                canvas.width = img.naturalWidth;
-                canvas.height = img.naturalHeight;
+                // Past the browser's canvas limits the canvas would stay blank, so very large photos are scaled to fit.
+                const fit = Math.min(
+                    1,
+                    MAX_CANVAS_SIDE / Math.max(img.naturalWidth, img.naturalHeight),
+                    Math.sqrt(MAX_CANVAS_PIXELS / (img.naturalWidth * img.naturalHeight)),
+                );
+                canvas.width = Math.max(1, Math.floor(img.naturalWidth * fit));
+                canvas.height = Math.max(1, Math.floor(img.naturalHeight * fit));
                 resetHistory();
                 setPreviewAnnotation(null);
                 setSelectedAnnotationId(null);
@@ -589,5 +598,6 @@ export function useAnnotator() {
         getRootProps,
         getInputProps,
         isDragActive,
+        handleFile,
     };
 }

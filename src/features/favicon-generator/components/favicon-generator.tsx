@@ -19,6 +19,7 @@ import {
     DeviceMobile,
     AppleLogo,
 } from '@phosphor-icons/react/dist/ssr';
+import { DriveLinkImport } from '@/components/shared';
 import { useDropzone, type FileRejection } from 'react-dropzone';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -207,17 +208,20 @@ export function FaviconGenerator() {
                 {/* Main Viewport - 8 cols */}
                 <div className="order-1 lg:order-2 lg:col-span-8 space-y-6">
                     {!file ? (
-                        <div
-                            {...getRootProps()}
-                            className={cn(
-                                'dropzone cursor-pointer min-h-80 lg:h-100 flex flex-col items-center justify-center p-8 text-center sm:p-12',
-                                isDragActive && 'border-primary bg-primary-50',
-                            )}
-                        >
-                            <input {...getInputProps()} aria-label="Upload logo" />
-                            <UploadSimple weight="duotone" className="mb-4 h-8 w-8 text-brand" />
-                            <p className="text-xl font-semibold text-ink mb-2">Upload your logo</p>
-                            <p className="text-sm text-gray-600">PNG, JPG, WebP or SVG</p>
+                        <div className="space-y-4">
+                            <div
+                                {...getRootProps()}
+                                className={cn(
+                                    'dropzone cursor-pointer min-h-80 lg:h-100 flex flex-col items-center justify-center p-8 text-center sm:p-12',
+                                    isDragActive && 'border-primary bg-primary-50',
+                                )}
+                            >
+                                <input {...getInputProps()} aria-label="Upload logo" />
+                                <UploadSimple weight="duotone" className="mb-4 h-8 w-8 text-brand" />
+                                <p className="text-xl font-semibold text-ink mb-2">Upload your logo</p>
+                                <p className="text-sm text-gray-600">PNG, JPG, WebP or SVG</p>
+                            </div>
+                            <DriveLinkImport onFile={handleFileChange} />
                         </div>
                     ) : (
                         <Card className="overflow-hidden h-fit min-h-100 flex flex-col">

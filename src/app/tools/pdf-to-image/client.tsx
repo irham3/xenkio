@@ -17,7 +17,7 @@ import { ConversionControls } from '@/features/pdf-to-image/components/conversio
 import { ImagePreviewGrid } from '@/features/pdf-to-image/components/image-preview-grid';
 import { usePdfToImage } from '@/features/pdf-to-image/hooks/use-pdf-to-image';
 import { ConversionOptions } from '@/features/pdf-to-image/types';
-import { EmptyState } from '@/components/shared';
+import { DriveLinkImport, EmptyState } from '@/components/shared';
 
 export default function PdfToImageClient() {
     const [file, setFile] = useState<File | null>(null);
@@ -65,6 +65,7 @@ export default function PdfToImageClient() {
                         className="mx-auto max-w-3xl"
                     >
                         <PdfDropper onFileSelect={handleFileSelect} />
+                        <DriveLinkImport onFile={handleFileSelect} />
                     </motion.div>
                 ) : (
                     <motion.div

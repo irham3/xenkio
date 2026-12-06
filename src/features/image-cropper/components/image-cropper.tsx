@@ -29,6 +29,7 @@ const OUTPUT_EXT: Record<string, string> = {
     'image/png': 'png',
     'image/webp': 'webp',
 };
+import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import 'react-image-crop/dist/ReactCrop.css';
 
@@ -223,6 +224,7 @@ export default function ImageCropper() {
                         </Button>
                     </div>
                 </div>
+                <DriveLinkImport onFile={onSelectFile} />
             </div>
         );
     }

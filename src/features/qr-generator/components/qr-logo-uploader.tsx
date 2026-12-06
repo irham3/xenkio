@@ -8,8 +8,10 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
-const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 import Image from 'next/image';
+import { downscaleToPngDataUrl } from '@/lib/downscale-image';
+
+const MAX_LOGO_EDGE = 512;
 
 interface QrLogoUploaderProps {
     config: QRConfig;
@@ -21,24 +23,19 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
 
     const [isDragging, setIsDragging] = useState(false);
 
-    const loadLogo = (file: File | undefined) => {
+    const loadLogo = async (file: File | undefined) => {
         if (!file) return;
         if (!file.type.startsWith('image/')) {
             toast.error('Please choose an image file (PNG, JPG or SVG).');
             return;
         }
-        if (file.size > MAX_LOGO_BYTES) {
-            toast.error('Logo must be 2MB or smaller.');
-            return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result !== 'string') return;
+        try {
+            const src = await downscaleToPngDataUrl(file, MAX_LOGO_EDGE);
             onChange({
                 // A logo hides modules, so use the highest error correction level.
                 level: 'H',
                 imageSettings: {
-                    src: reader.result,
+                    src,
                     height: 40,
                     width: 40,
                     excavate: true,
@@ -48,17 +45,17 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                     borderColor: '#ffffff',
                 },
             });
-        };
-        reader.onerror = () => toast.error('Could not read this image.');
-        reader.readAsDataURL(file);
+        } catch {
+            toast.error('Could not read this image.');
+        }
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => loadLogo(e.target.files?.[0]);
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => void loadLogo(e.target.files?.[0]);
 
     const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         setIsDragging(false);
-        loadLogo(e.dataTransfer.files[0]);
+        void loadLogo(e.dataTransfer.files[0]);
     };
 
     const removeLogo = () => {
@@ -105,7 +102,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                 >
                     <UploadSimple className="mb-3 h-8 w-8 text-brand" weight="duotone" />
                     <p className="text-sm font-medium text-gray-700">Drop your logo here</p>
-                    <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG up to 2MB</p>
+                    <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG</p>
                     <input
                         ref={fileInputRef}
                         type="file"

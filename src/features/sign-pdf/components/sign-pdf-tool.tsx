@@ -20,6 +20,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { useDropzone } from 'react-dropzone';
 import { cn } from '@/lib/utils';
+import { DriveLinkImport } from '@/components/shared';
 import { SIGN_MODES, type SignMode } from '../types';
 import { COLORS } from '../constants';
 
@@ -72,7 +73,7 @@ export function SignPdfTool() {
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
                             </p>
-                            <p className="text-gray-600">or drag and drop it here, up to 20MB</p>
+                            <p className="text-gray-600">or drag and drop it here</p>
                         </div>
                         <Button size="lg" type="button" disabled={isLoading}>
                             <Plus className="w-4 h-4 mr-2" weight="duotone" />
@@ -85,6 +86,7 @@ export function SignPdfTool() {
                         )}
                     </div>
                 </div>
+                <DriveLinkImport onFile={openFile} disabled={isLoading} />
             </div>
         );
     }

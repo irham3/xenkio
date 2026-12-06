@@ -5,7 +5,7 @@ import { ToolJsonLd } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'Free Zip Extractor Online',
     description:
-        'Instantly extract and unzip files from ZIP archives online. Private and fast, for archives up to 1 GB. Works entirely in your browser.',
+        'Instantly extract and unzip files from ZIP archives online. Private and fast. Works entirely in your browser.',
     keywords: ['zip extractor', 'unzip files online', 'extract zip', 'online zip opener', 'free zip extractor'],
 };
 
@@ -32,7 +32,10 @@ export default function ZipExtractorPage() {
                 <div className="space-y-3">
                     <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
                     <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                        <li>Standard ZIP files up to 1 GB can be opened.</li>
+                        <li>
+                            Only standard ZIP files can be opened. Very large archives depend on the memory of your
+                            device.
+                        </li>
                         <li>Password-protected archives are not supported.</li>
                         <li>Files with unsupported compression cannot be extracted.</li>
                     </ul>

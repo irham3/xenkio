@@ -28,7 +28,7 @@ export default function P2PSharePage() {
             features={[
                 'Peer-to-peer file transfer via WebRTC',
                 'Send text messages between devices',
-                'Files up to 256 MB with progress and integrity check',
+                'Files of any size with progress and integrity check',
                 'No server uploads; connections need approval on the receiving device',
                 'Works in any modern browser',
                 'Simple Peer ID sharing flow',
@@ -43,7 +43,7 @@ export default function P2PSharePage() {
                 questions={[
                     {
                         question: 'What are the limits?',
-                        answer: '256 MB per file, one at a time; 512 MB of received files until cleared; 10,000 characters per message. Without a TURN relay, strict firewalls and some mobile carriers block connections.',
+                        answer: 'One file at a time and 10,000 characters per message. Large files are saved straight to disk where the browser allows it, otherwise they stay in memory until you clear them. Without a TURN relay, strict firewalls and some mobile carriers block connections.',
                     },
                     {
                         question: 'Who can see my IP address?',

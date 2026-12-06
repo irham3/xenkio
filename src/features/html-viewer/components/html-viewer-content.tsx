@@ -44,9 +44,6 @@ const FILE_TYPE_PLACEHOLDER: Record<FileType, string> = {
 
 const FILE_TYPES: FileType[] = ['html', 'css', 'js'];
 
-// Larger files would exceed localStorage and make the editor unusable.
-const MAX_FILE_BYTES = 2 * 1024 * 1024;
-
 const FILE_TYPE_LABELS: Record<FileType, string> = {
     html: 'HTML',
     css: 'CSS',
@@ -188,10 +185,6 @@ export function HtmlViewerContent() {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
-        if (file.size > MAX_FILE_BYTES) {
-            toast.error('Files larger than 2 MB are not supported');
-            return;
-        }
         try {
             handleEditorChange(await file.text());
         } catch {

@@ -27,7 +27,9 @@ export interface PyodideInterface {
     pyimport: (name: 'micropip') => MicropipInterface;
     runPython: (code: string) => unknown;
     FS: {
-        writeFile: (path: string, data: Uint8Array) => void;
+        open: (path: string, flags: string) => object;
+        write: (stream: object, data: Uint8Array, offset: number, length: number) => number;
+        close: (stream: object) => void;
         unlink: (path: string) => void;
     };
     globals: {

@@ -2,6 +2,7 @@
 
 import { Plus, Image as ImageIcon } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
+import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { DropzoneRootProps, DropzoneInputProps } from 'react-dropzone';
 
@@ -10,9 +11,16 @@ interface ImageUploaderProps {
     getRootProps: <T extends DropzoneRootProps>(props?: T) => T;
     getInputProps: <T extends DropzoneInputProps>(props?: T) => T;
     description?: string;
+    onDriveFile?: (file: File) => void;
 }
 
-export function ImageUploader({ isDragActive, getRootProps, getInputProps, description }: ImageUploaderProps) {
+export function ImageUploader({
+    isDragActive,
+    getRootProps,
+    getInputProps,
+    description,
+    onDriveFile,
+}: ImageUploaderProps) {
     return (
         <div className="w-full">
             <div
@@ -37,6 +45,7 @@ export function ImageUploader({ isDragActive, getRootProps, getInputProps, descr
                     </Button>
                 </div>
             </div>
+            {onDriveFile && <DriveLinkImport onFile={onDriveFile} />}
         </div>
     );
 }

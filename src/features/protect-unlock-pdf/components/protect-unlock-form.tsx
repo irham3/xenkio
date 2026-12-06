@@ -24,6 +24,7 @@ import { processPdfSecurity } from '../lib/pdf-security';
 import { PdfPermissions, SecurityAction } from '../types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { DriveLinkImport } from '@/components/shared';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
@@ -69,12 +70,15 @@ export function ProtectUnlockForm() {
         action === 'protect' ? (getPasswordProblem(password) ?? getPasswordProblem(ownerPassword)) : null;
     const canSubmit = !isProcessing && !passwordProblem && (action === 'unlock' || password.length > 0);
 
+    const selectFile = (selected: File) => {
+        setFile(selected);
+        setResult(null);
+        setPassword('');
+    };
+
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop: (acceptedFiles: File[]) => {
-            if (acceptedFiles.length === 0) return;
-            setFile(acceptedFiles[0]);
-            setResult(null);
-            setPassword('');
+            if (acceptedFiles.length > 0) selectFile(acceptedFiles[0]);
         },
         onDropRejected: () => toast.error('Please choose a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
@@ -169,6 +173,7 @@ export function ProtectUnlockForm() {
                                 Select PDF file
                             </Button>
                         </div>
+                        <DriveLinkImport onFile={selectFile} />
                     </motion.div>
                 ) : (
                     <motion.div

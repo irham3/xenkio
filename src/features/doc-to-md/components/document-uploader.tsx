@@ -26,9 +26,7 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                         <h2 className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your document here' : 'Select document to convert'}
                         </h2>
-                        <p className="text-sm text-gray-600">
-                            PDF, DOCX, XLSX, PPTX, HTML, CSV and more, up to 50 MB each
-                        </p>
+                        <p className="text-sm text-gray-600">PDF, DOCX, XLSX, PPTX, HTML, CSV and more</p>
                     </div>
                     {/* The click bubbles to the drop area, which opens the file dialog once. */}
                     <Button size="lg" type="button">

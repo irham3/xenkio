@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { PDFDocument } from 'pdf-lib';
+import { DriveLinkImport } from '@/components/shared';
 import { PdfUploader } from '@/features/pdf-to-word/components/pdf-uploader';
 import { ConversionPanel } from '@/features/pdf-to-word/components/conversion-panel';
 import { usePdfToWord } from '@/features/pdf-to-word/hooks/use-pdf-to-word';
@@ -78,6 +79,7 @@ export function PdfToWordClient() {
         return (
             <div>
                 <PdfUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
+                <DriveLinkImport onFile={(file) => void onDrop([file])} />
 
                 {loadError && (
                     <div role="alert" className="mt-4">

@@ -15,6 +15,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { DriveLinkImport } from '@/components/shared';
 import { toast } from 'sonner';
 import { saveAs } from 'file-saver';
 import { useCropPdf } from '../hooks/use-crop-pdf';
@@ -312,6 +313,7 @@ export default function CropPdfTool() {
                             </Button>
                         </div>
                     </div>
+                    <DriveLinkImport onFile={(file) => void onDrop([file])} disabled={isLoadingFile} />
                 </div>
             </div>
         );

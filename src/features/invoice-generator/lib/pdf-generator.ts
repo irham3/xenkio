@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf';
 import { InvoiceData, InvoiceTotals, InvoiceColors, TEMPLATE_OPTIONS } from '../types';
 import { formatCurrency, formatUnitPrice, formatDisplayDate, calculateItemTotal } from './invoice-utils';
-import { loadImage } from './logo';
+import { loadImage } from '@/lib/downscale-image';
 
 const MARGIN = 15;
 const FOOTER_HEIGHT = 24;

@@ -43,7 +43,7 @@ export default function HtmlViewerPage() {
         >
             <ToolGuide
                 title="What does the HTML Viewer do?"
-                summary="HTML Viewer renders HTML, CSS and JavaScript as a live preview and downloads page.html. Opening a file, up to 2 MB, replaces the selected editor's contents."
+                summary="HTML Viewer renders HTML, CSS and JavaScript as a live preview and downloads page.html. Opening a file replaces the selected editor's contents."
                 questions={[
                     {
                         question: 'Is my code uploaded or saved anywhere?',

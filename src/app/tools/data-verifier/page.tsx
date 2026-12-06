@@ -41,7 +41,7 @@ export default function DataVerifierPage() {
                 questions={[
                     {
                         question: 'Which files can I import?',
-                        answer: 'CSV, TSV, TXT, XLSX, XLSM, XLSB, XLS and ODS files up to 20 MB. You can pick a sheet when a workbook has several.',
+                        answer: 'CSV, TSV, TXT, XLSX, XLSM, XLSB, XLS and ODS files. You can pick a sheet when a workbook has several.',
                     },
                     {
                         question: 'Where is my data stored?',

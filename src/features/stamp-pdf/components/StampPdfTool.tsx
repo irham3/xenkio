@@ -10,6 +10,7 @@ import { PdfViewer } from './pdf-viewer';
 import { Button } from '@/components/ui/button';
 import { useDropzone } from 'react-dropzone';
 import { cn } from '@/lib/utils';
+import { DriveLinkImport } from '@/components/shared';
 import {
     UploadSimple,
     DownloadSimple,
@@ -72,35 +73,38 @@ export function StampPdfTool() {
     // No file loaded — show upload
     if (!pdf) {
         return (
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer px-6 py-12 text-center',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} />
-                <div className="flex flex-col items-center gap-4">
-                    <UploadSimple className="size-10 text-brand" weight="duotone" />
-                    <div>
-                        <p className="text-lg font-semibold text-ink">
-                            {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
-                        </p>
-                        <p className="text-sm text-gray-600 mt-1">Drop or click to browse, PDF up to 20MB</p>
+            <div className="space-y-4">
+                <div
+                    {...getRootProps()}
+                    className={cn(
+                        'dropzone cursor-pointer px-6 py-12 text-center',
+                        isDragActive && 'border-primary bg-primary-50',
+                    )}
+                >
+                    <input {...getInputProps()} />
+                    <div className="flex flex-col items-center gap-4">
+                        <UploadSimple className="size-10 text-brand" weight="duotone" />
+                        <div>
+                            <p className="text-lg font-semibold text-ink">
+                                {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
+                            </p>
+                            <p className="text-sm text-gray-600 mt-1">Drop or click to browse</p>
+                        </div>
                     </div>
+                    {isLoading && (
+                        <div className="mt-4 flex items-center justify-center gap-2 text-brand">
+                            <CircleNotch className="w-4 h-4 animate-spin" weight="duotone" />
+                            <span className="text-sm font-medium">Loading PDF...</span>
+                        </div>
+                    )}
+                    {error && (
+                        <div role="alert" className="mt-4 flex items-center justify-center gap-2 text-error-600">
+                            <WarningCircle className="w-4 h-4" weight="duotone" />
+                            <span className="text-sm">{error}</span>
+                        </div>
+                    )}
                 </div>
-                {isLoading && (
-                    <div className="mt-4 flex items-center justify-center gap-2 text-brand">
-                        <CircleNotch className="w-4 h-4 animate-spin" weight="duotone" />
-                        <span className="text-sm font-medium">Loading PDF...</span>
-                    </div>
-                )}
-                {error && (
-                    <div role="alert" className="mt-4 flex items-center justify-center gap-2 text-error-600">
-                        <WarningCircle className="w-4 h-4" weight="duotone" />
-                        <span className="text-sm">{error}</span>
-                    </div>
-                )}
+                <DriveLinkImport onFile={openFile} disabled={isLoading} />
             </div>
         );
     }

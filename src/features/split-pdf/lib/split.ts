@@ -50,6 +50,7 @@ async function splitBySize(
         parts.push({ label: `part-${parts.length + 1}`, bytes });
         start += count;
         onProgress(Math.round((start / order.length) * 100));
+        await new Promise((resolve) => setTimeout(resolve));
     }
     return parts;
 }
@@ -81,6 +82,7 @@ export async function splitDocument(
     for (const pages of groups) {
         parts.push({ label: labelFor(pages, parts.length + 1), bytes: await buildPdf(source, pages) });
         onProgress(Math.round((parts.length / groups.length) * 100));
+        await new Promise((resolve) => setTimeout(resolve));
     }
     return parts;
 }

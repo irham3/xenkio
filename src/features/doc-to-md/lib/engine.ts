@@ -120,24 +120,41 @@ function describeError(err: unknown): string {
     return message || 'Failed to convert document.';
 }
 
+const CHUNK_BYTES = 32 * 1024 * 1024;
+let nextJob = 0;
+
+/** Copies the file into the Python file system one slice at a time, so a big file is never held twice. */
+async function writeToFs(pyodide: PyodideInterface, path: string, file: File): Promise<void> {
+    const stream = pyodide.FS.open(path, 'w');
+    try {
+        for (let start = 0; start < file.size; start += CHUNK_BYTES) {
+            const chunk = new Uint8Array(await file.slice(start, start + CHUNK_BYTES).arrayBuffer());
+            pyodide.FS.write(stream, chunk, 0, chunk.length);
+        }
+    } finally {
+        pyodide.FS.close(stream);
+    }
+}
+
 export async function convertDocument(file: File, strategy: LoadingStrategy): Promise<string> {
     const { pyodide, mode } = await prepareEngine(strategy);
     const reason = unsupportedReason(file.name, mode);
     if (reason) throw new Error(reason);
 
     const ext = fileExtension(file.name);
-    const fsPath = `/tmp/${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const fsPath = `/tmp/${nextJob++}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
     let markdown: unknown;
 
     try {
         if (mode === 'lazy' && EXTENSION_DEPS[ext]) {
             await pyodide.pyimport('micropip').install(EXTENSION_DEPS[ext]);
         }
-        pyodide.FS.writeFile(fsPath, new Uint8Array(await file.arrayBuffer()));
-        pyodide.globals.set('input_path', fsPath);
-        pyodide.globals.set('input_ext', ext);
+        await writeToFs(pyodide, fsPath, file);
         // Python blocks the main thread: let the "converting" state paint first.
         await new Promise((resolve) => setTimeout(resolve, 50));
+        // Set after the wait: another conversion may have run in between, and the globals are shared.
+        pyodide.globals.set('input_path', fsPath);
+        pyodide.globals.set('input_ext', ext);
         markdown = pyodide.runPython(
             mode === 'preload' ? 'convert_preload(input_path)' : 'convert_lazy(input_path, input_ext)',
         );

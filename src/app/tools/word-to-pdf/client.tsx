@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
+import { DriveLinkImport } from '@/components/shared';
 import { WordUploader } from '@/features/word-to-pdf/components/word-uploader';
 import { WordProcess } from '@/features/word-to-pdf/components/word-process';
 import { useWordToPdf } from '@/features/word-to-pdf/hooks/use-word-to-pdf';
@@ -94,6 +95,7 @@ export function WordToPdfClient() {
     return (
         <div>
             <WordUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
+            <DriveLinkImport onFile={(file) => onDrop([file])} />
 
             <div className="mt-12 grid gap-10 border-t border-gray-200 pt-8 lg:grid-cols-2">
                 <div className="space-y-3">

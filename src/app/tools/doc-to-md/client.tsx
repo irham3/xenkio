@@ -6,6 +6,7 @@ import { DocumentUploader } from '@/features/doc-to-md/components/document-uploa
 import { ConversionPanel } from '@/features/doc-to-md/components/conversion-panel';
 import { useDocToMd } from '@/features/doc-to-md/hooks/use-doc-to-md';
 import { DocFileState, LoadingStrategy } from '@/features/doc-to-md/types';
+import { DriveLinkImport } from '@/components/shared';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -47,10 +48,6 @@ export function DocToMdClient() {
         if (acceptedFiles.length > 0) {
             const newFiles: DocFileState[] = [];
             for (const uploadedFile of acceptedFiles) {
-                if (uploadedFile.size > 50 * 1024 * 1024) {
-                    toast.error(`File ${uploadedFile.name} is too large. Max size is 50MB.`);
-                    continue;
-                }
                 newFiles.push({
                     id: uuidv4(),
                     file: uploadedFile,
@@ -106,7 +103,6 @@ export function DocToMdClient() {
             // Outlook
             'application/vnd.ms-outlook': ['.msg'],
         },
-        maxFiles: 50,
     });
 
     return (
@@ -130,12 +126,15 @@ export function DocToMdClient() {
             )}
 
             {files.length === 0 ? (
-                <DocumentUploader
-                    isDragActive={isDragActive}
-                    openDialog={open}
-                    strategy={strategy}
-                    onStrategyChange={handleStrategyChange}
-                />
+                <>
+                    <DocumentUploader
+                        isDragActive={isDragActive}
+                        openDialog={open}
+                        strategy={strategy}
+                        onStrategyChange={handleStrategyChange}
+                    />
+                    <DriveLinkImport onFile={(file) => onDrop([file])} />
+                </>
             ) : (
                 <ConversionPanel
                     files={files}

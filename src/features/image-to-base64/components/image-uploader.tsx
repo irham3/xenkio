@@ -2,10 +2,11 @@
 
 import { FileImage, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
+import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
-import { MAX_FILE_SIZE, SUPPORTED_IMAGE_TYPES } from '../constants';
+import { SUPPORTED_IMAGE_TYPES } from '../constants';
 
 interface ImageUploaderProps {
     onUpload: (file: File) => void;
@@ -18,12 +19,10 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
             if (acceptedFiles.length > 0) {
                 onUpload(acceptedFiles[0]);
             } else if (rejectedFiles.length > 0) {
-                const tooLarge = rejectedFiles[0].errors.some((e) => e.code === 'file-too-large');
-                toast.error(tooLarge ? 'Image is larger than 10 MB' : 'Unsupported file type');
+                toast.error('Unsupported file type');
             }
         },
         accept: Object.fromEntries(SUPPORTED_IMAGE_TYPES.map((type) => [type, []])),
-        maxSize: MAX_FILE_SIZE,
         multiple: false,
         disabled: isProcessing,
     });
@@ -41,7 +40,7 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
                         <p className="text-xl font-semibold text-ink">
                             {isDragActive ? 'Drop your image here' : 'Select an image'}
                         </p>
-                        <p className="text-sm text-gray-600">PNG, JPG, WebP, GIF, SVG, BMP or ICO, up to 10 MB</p>
+                        <p className="text-sm text-gray-600">PNG, JPG, WebP, GIF, SVG, BMP or ICO</p>
                     </div>
                     <Button size="lg" className="cursor-pointer" type="button" disabled={isProcessing}>
                         <Plus className="w-4 h-4 mr-2" weight="duotone" />
@@ -49,6 +48,7 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
                     </Button>
                 </div>
             </div>
+            <DriveLinkImport onFile={onUpload} disabled={isProcessing} />
         </div>
     );
 }

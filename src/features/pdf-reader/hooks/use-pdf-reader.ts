@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { loadPdf, DEFAULT_ZOOM } from '../lib/pdf-renderer';
+import { loadPdf, destroyPdf, DEFAULT_ZOOM } from '../lib/pdf-renderer';
 
 interface UsePdfReaderReturn {
     file: File | null;
@@ -34,7 +34,7 @@ export function usePdfReader(): UsePdfReaderReturn {
 
     const releaseDocument = useCallback(() => {
         loadIdRef.current += 1;
-        void pdfDocRef.current?.destroy();
+        if (pdfDocRef.current) void destroyPdf(pdfDocRef.current);
         pdfDocRef.current = null;
     }, []);
 
@@ -57,7 +57,7 @@ export function usePdfReader(): UsePdfReaderReturn {
             try {
                 const doc = await loadPdf(uploadedFile);
                 if (loadId !== loadIdRef.current) {
-                    void doc.destroy();
+                    void destroyPdf(doc);
                     return;
                 }
                 pdfDocRef.current = doc;

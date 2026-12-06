@@ -1,6 +1,7 @@
 'use client';
 
 import { useZipExtractor } from '../hooks/use-zip-extractor';
+import { DriveLinkImport } from '@/components/shared';
 import { ZipUploader } from './zip-uploader';
 import { ZipFileList } from './zip-file-list';
 import { ArrowsClockwise, WarningCircle } from '@phosphor-icons/react/dist/ssr';
@@ -37,7 +38,10 @@ export function ZipExtractor() {
                     onReset={reset}
                 />
             ) : (
-                <ZipUploader onUpload={extractZip} />
+                <>
+                    <ZipUploader onUpload={extractZip} />
+                    <DriveLinkImport onFile={extractZip} />
+                </>
             )}
         </div>
     );

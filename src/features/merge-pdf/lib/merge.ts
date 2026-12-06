@@ -74,6 +74,7 @@ export async function mergePdfFiles(
                 page.setRotation(degrees(angle));
                 if (pageMode === 'standard') fitPageToSize(page, TARGET_SIZES[standardSize]);
             }
+            await new Promise((resolve) => setTimeout(resolve));
         } catch (error) {
             throw new Error(`Could not merge "${name}": ${describeLoadError(error)}.`, { cause: error });
         }

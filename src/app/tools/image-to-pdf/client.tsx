@@ -152,7 +152,14 @@ export function ImageToPdfClient() {
     };
 
     if (images.length === 0) {
-        return <ImageUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />;
+        return (
+            <ImageUploader
+                isDragActive={isDragActive}
+                getRootProps={getRootProps}
+                getInputProps={getInputProps}
+                onDriveFile={(file) => void onDrop([file], [])}
+            />
+        );
     }
 
     // Active Workspace View

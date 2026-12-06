@@ -24,6 +24,7 @@ import { markdownToSafeHtml } from '../lib/safe-html';
 import JSZip from 'jszip';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared';
+import { runPool } from '@/lib/pool';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
 interface ConversionPanelProps {
@@ -155,10 +156,10 @@ export function ConversionPanel({
         setIsConvertingAll(true);
 
         const pendingFiles = files.filter((f) => f.status === 'pending');
-        for (const file of pendingFiles) {
+        await runPool(pendingFiles, 2, async (file) => {
             setActiveFileId(file.id);
             await runConversion(file);
-        }
+        });
 
         setIsConvertingAll(false);
     };

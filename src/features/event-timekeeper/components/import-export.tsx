@@ -13,9 +13,6 @@ interface ImportExportProps {
     onImport: (events: EventItem[]) => void;
 }
 
-// A schedule is tiny; the cap also limits what the spreadsheet parser has to chew on.
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-
 async function readSpreadsheet(file: File): Promise<EventItem[]> {
     // Loaded on demand to keep the page bundle small.
     const XLSX = await import('xlsx');
@@ -58,10 +55,6 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
             // Cleared first so the same file can be picked again.
             input.value = '';
 
-            if (file.size > MAX_FILE_BYTES) {
-                toast.error('That file is larger than 5 MB.');
-                return;
-            }
             try {
                 const events = await readSchedule(file);
                 if (events.length > 0) onImport(events);

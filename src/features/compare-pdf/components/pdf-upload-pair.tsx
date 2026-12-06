@@ -5,6 +5,7 @@ import { FileText, UploadSimple, X, CheckCircle } from '@phosphor-icons/react/di
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { DriveLinkImport } from '@/components/shared';
 import { PdfInfo } from '../types';
 
 interface SinglePdfDropzoneProps {
@@ -133,6 +134,8 @@ export function PdfUploadPair({
                     disabled={disabled}
                 />
             </div>
+
+            {!(pdfA && pdfB) && <DriveLinkImport onFile={pdfA ? onSelectB : onSelectA} disabled={disabled} />}
 
             <Button onClick={onCompare} disabled={!canCompare} className="h-12 w-full text-base">
                 {isComparing ? 'Comparing…' : 'Compare PDFs'}

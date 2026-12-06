@@ -24,9 +24,6 @@ import { cn } from '@/lib/utils';
 import { UnifiedDiffView } from '@/features/diff-checker/components/unified-diff-view';
 import { SplitDiffView } from '@/features/diff-checker/components/split-diff-view';
 
-// Larger files would make the text areas unusable.
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-
 const UNIT_LABELS = { chars: 'chars', words: 'words', lines: 'lines' };
 
 function OpenFileButton({ label, onLoad }: { label: string; onLoad: (text: string) => void }) {
@@ -34,10 +31,6 @@ function OpenFileButton({ label, onLoad }: { label: string; onLoad: (text: strin
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
-        if (file.size > MAX_FILE_BYTES) {
-            toast.error('Files larger than 5 MB are not supported');
-            return;
-        }
         try {
             onLoad((await file.text()).replace(/\r\n?/g, '\n'));
         } catch {

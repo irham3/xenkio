@@ -11,6 +11,7 @@ import {
     Plus,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
+import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
@@ -50,27 +51,30 @@ export function PDFCompressor() {
                 {/* Main Workspace */}
                 <div className="lg:col-span-2 space-y-6">
                     {!file ? (
-                        <div
-                            {...getRootProps()}
-                            className={cn(
-                                'dropzone cursor-pointer px-6 py-12',
-                                isDragActive && 'border-primary bg-primary-50',
-                            )}
-                        >
-                            <input {...getInputProps()} />
-                            <div className="flex flex-col items-center justify-center text-center gap-4">
-                                <UploadSimple className="size-10 text-brand" weight="duotone" />
-                                <div className="space-y-2">
-                                    <p className="text-lg font-semibold text-ink">
-                                        {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
-                                    </p>
-                                    <p className="text-gray-600">or drag and drop one PDF here</p>
+                        <div className="space-y-4">
+                            <div
+                                {...getRootProps()}
+                                className={cn(
+                                    'dropzone cursor-pointer px-6 py-12',
+                                    isDragActive && 'border-primary bg-primary-50',
+                                )}
+                            >
+                                <input {...getInputProps()} />
+                                <div className="flex flex-col items-center justify-center text-center gap-4">
+                                    <UploadSimple className="size-10 text-brand" weight="duotone" />
+                                    <div className="space-y-2">
+                                        <p className="text-lg font-semibold text-ink">
+                                            {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
+                                        </p>
+                                        <p className="text-gray-600">or drag and drop one PDF here</p>
+                                    </div>
+                                    <Button size="lg" type="button">
+                                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                        Select PDF file
+                                    </Button>
                                 </div>
-                                <Button size="lg" type="button">
-                                    <Plus className="w-4 h-4 mr-2" weight="duotone" />
-                                    Select PDF file
-                                </Button>
                             </div>
+                            <DriveLinkImport onFile={selectFile} />
                         </div>
                     ) : (
                         <div className="space-y-6">

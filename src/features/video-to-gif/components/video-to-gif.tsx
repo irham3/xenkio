@@ -16,6 +16,7 @@ import {
     Scissors,
     SpinnerGap,
 } from '@phosphor-icons/react/dist/ssr';
+import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -149,11 +150,6 @@ export function VideoToGif() {
 
         if (!file.type.startsWith('video/')) {
             toast.error('Please upload a video file');
-            return;
-        }
-
-        if (file.size > 500 * 1024 * 1024) {
-            toast.error('File too large. Maximum 500MB.');
             return;
         }
 
@@ -319,10 +315,11 @@ export function VideoToGif() {
                             <p className="text-base font-semibold text-gray-700">
                                 {isDragActive ? 'Drop your video here' : 'Drop a video or click to browse'}
                             </p>
-                            <p className="text-sm text-gray-600">MP4, WebM, MOV, AVI or MKV, up to 500 MB</p>
+                            <p className="text-sm text-gray-600">MP4, WebM, MOV, AVI or MKV</p>
                         </div>
                     </div>
                 </div>
+                <DriveLinkImport onFile={(file) => onDrop([file])} />
             </div>
         );
     }

@@ -41,12 +41,6 @@ describe('archives', () => {
         expect(await (await extractEntry(file)).text()).toBe('héllo');
     });
 
-    it('refuses an entry over the limit before reading it', async () => {
-        const zip = new JSZip().file('big.bin', new Uint8Array(100));
-        const [entry] = await readArchive(await zip.generateAsync({ type: 'blob' }));
-        await expect(extractEntry(entry, 10)).rejects.toThrow(/too large/);
-    });
-
     it('stops when an entry outgrows the size it declares', async () => {
         const zip = new JSZip().file('lie.bin', new Uint8Array(100));
         const [entry] = await readArchive(await zip.generateAsync({ type: 'blob' }));

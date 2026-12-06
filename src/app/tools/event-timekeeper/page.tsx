@@ -36,7 +36,7 @@ export default function EventTimekeeperPage() {
                     },
                     {
                         question: 'Is the schedule saved, and what can I import?',
-                        answer: 'Schedule and run state are saved in your browser. CSV, TSV, TXT, XLSX, XLS and JSON imports up to 5 MB work; only the first workbook sheet is read.',
+                        answer: 'Schedule and run state are saved in your browser. CSV, TSV, TXT, XLSX, XLS and JSON imports work; only the first workbook sheet is read.',
                     },
                 ]}
             />

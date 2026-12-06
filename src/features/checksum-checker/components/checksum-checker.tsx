@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { DriveLinkImport } from '@/components/shared';
 import { useDropzone } from 'react-dropzone';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -78,6 +79,7 @@ export function ChecksumChecker() {
                                           : 'Drop any file here'}
                                 </p>
                             </div>
+                            {!file && <DriveLinkImport onFile={(imported) => onDrop([imported])} />}
                             {file && (
                                 <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
                                     <FileIcon className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" aria-hidden />

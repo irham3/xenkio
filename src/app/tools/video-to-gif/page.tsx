@@ -45,7 +45,7 @@ export default function VideoToGifPage() {
                         <div className="space-y-3">
                             <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
                             <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Input files can be up to 500 MB in MP4, WebM, MOV, AVI or MKV.</li>
+                                <li>Input files can be MP4, WebM, MOV, AVI or MKV.</li>
                                 <li>A clip runs from 0.5 to 30 seconds, at 5 to 30 fps and 160 to 1280 px wide.</li>
                                 <li>
                                     Your browser must be able to read the video, so convert unreadable files to MP4

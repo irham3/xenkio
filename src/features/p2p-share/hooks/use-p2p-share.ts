@@ -7,15 +7,16 @@ import type { ConnectionStatus, PeerMessage, ReceivedItem, Transfer } from '../t
 import {
     CHUNK_BYTES,
     CUSTOM_PEER_ID_REGEX,
-    MAX_FILE_BYTES,
-    MAX_RETAINED_BYTES,
+    DISK_RECEIVE_BYTES,
     MAX_TEXT_LENGTH,
+    MEMORY_WARNING_BYTES,
     PEER_ID_REGEX,
-    formatFileSize,
     generatePeerId,
     parseMessage,
     sha256Hex,
 } from '../lib/peer-utils';
+import { DiskSink } from '../lib/disk-sink';
+import { canSaveToDisk } from '@/features/video-compressor/lib/save-picker';
 
 const BROKER_OPEN_TIMEOUT_MS = 15_000;
 const BROKER_UNREACHABLE =
@@ -35,7 +36,7 @@ const PROGRESS_INTERVAL_MS = 150;
 
 type ActiveTransfer =
     | (Transfer & { direction: 'send'; file: File })
-    | (Transfer & { direction: 'receive'; sha256: string; chunks: ArrayBuffer[] });
+    | (Transfer & { direction: 'receive'; sha256: string; chunks: ArrayBuffer[]; disk?: DiskSink });
 
 /** Lets the data channel empty its send buffer before more is queued. */
 function waitForDrain(channel: RTCDataChannel): Promise<void> {
@@ -74,6 +75,7 @@ export function useP2PShare() {
     const connectTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const lastProgressRef = useRef(0);
     const retainedRef = useRef(0);
+    const pickingRef = useRef(false);
 
     /** Null while sharing is off. A new object restarts the peer. */
     const [session, setSession] = useState<{ customId: string | null } | null>(null);
@@ -108,6 +110,8 @@ export function useP2PShare() {
 
     const setActiveTransfer = useCallback(
         (next: ActiveTransfer | null) => {
+            const previous = transferRef.current;
+            if (previous?.direction === 'receive' && previous !== next) void previous.disk?.abort();
             transferRef.current = next;
             publishTransfer();
         },
@@ -138,7 +142,7 @@ export function useP2PShare() {
     );
 
     const addItem = useCallback((item: ReceivedItem) => {
-        if (item.kind === 'file') retainedRef.current += item.blob.size;
+        if (item.kind === 'file' && !item.savedToDisk) retainedRef.current += item.blob.size;
         setReceivedItems((prev) => [item, ...prev].slice(0, MAX_ITEMS));
     }, []);
 
@@ -146,8 +150,20 @@ export function useP2PShare() {
         async (active: Extract<ActiveTransfer, { direction: 'receive' }>) => {
             active.stage = 'verifying';
             publishTransfer();
-            // Always saved as opaque bytes, whatever type the sender claims.
-            const blob = new Blob(active.chunks, { type: 'application/octet-stream' });
+            const { disk } = active;
+            let blob: Blob;
+            try {
+                // Always saved as opaque bytes, whatever type the sender claims.
+                blob = disk ? await disk.finish() : new Blob(active.chunks, { type: 'application/octet-stream' });
+            } catch {
+                if (transferRef.current !== active) return;
+                sendMessage({ t: 'result', id: active.id, ok: false });
+                setError(`"${active.name}" could not be written to disk.`);
+                setActiveTransfer(null);
+                return;
+            }
+            if (disk) active.disk = undefined;
+            active.chunks = [];
             const ok = await sha256Hex(blob).then(
                 (hash) => hash === active.sha256,
                 () => false,
@@ -156,9 +172,20 @@ export function useP2PShare() {
 
             sendMessage({ t: 'result', id: active.id, ok });
             if (ok) {
-                addItem({ id: crypto.randomUUID(), timestamp: Date.now(), kind: 'file', name: active.name, blob });
+                addItem({
+                    id: crypto.randomUUID(),
+                    timestamp: Date.now(),
+                    kind: 'file',
+                    name: active.name,
+                    blob,
+                    savedToDisk: Boolean(disk),
+                });
             } else {
-                setError(`"${active.name}" failed the integrity check and was discarded.`);
+                setError(
+                    disk
+                        ? `"${active.name}" failed the integrity check. Delete the saved file and ask for it again.`
+                        : `"${active.name}" failed the integrity check and was discarded.`,
+                );
             }
             setActiveTransfer(null);
         },
@@ -178,7 +205,8 @@ export function useP2PShare() {
                 setError('The sender’s data did not match the announced file. It was discarded.');
                 return;
             }
-            active.chunks.push(chunk);
+            if (active.disk) active.disk.push(chunk);
+            else active.chunks.push(chunk);
             active.bytes += chunk.byteLength;
             if (active.bytes === active.size) void finishReceive(active);
             else publishProgress();
@@ -229,9 +257,6 @@ export function useP2PShare() {
                 case 'offer':
                     if (active) {
                         sendMessage({ t: 'cancel', id: message.id });
-                    } else if (retainedRef.current + message.size > MAX_RETAINED_BYTES) {
-                        sendMessage({ t: 'cancel', id: message.id });
-                        setError(`Declined "${message.name}": clear the received items to free memory first.`);
                     } else {
                         setActiveTransfer({
                             direction: 'receive',
@@ -398,6 +423,8 @@ export function useP2PShare() {
             clearTimeout(connectTimerRef.current);
             connRef.current = null;
             approvedRef.current = false;
+            const inFlight = transferRef.current;
+            if (inFlight?.direction === 'receive') void inFlight.disk?.abort();
             transferRef.current = null;
             peerRef.current?.destroy();
             peerRef.current = null;
@@ -499,10 +526,6 @@ export function useP2PShare() {
     const sendFile = useCallback(
         async (file: File) => {
             if (!approvedRef.current || transferRef.current) return;
-            if (file.size > MAX_FILE_BYTES) {
-                setError(`"${file.name}" is larger than the ${formatFileSize(MAX_FILE_BYTES)} limit.`);
-                return;
-            }
             setError(null);
             const active: ActiveTransfer = {
                 direction: 'send',
@@ -532,9 +555,31 @@ export function useP2PShare() {
         [publishTransfer, sendMessage, setActiveTransfer],
     );
 
-    const acceptFile = useCallback(() => {
+    const acceptFile = useCallback(async () => {
         const active = transferRef.current;
-        if (active?.direction !== 'receive' || active.stage !== 'offered') return;
+        if (active?.direction !== 'receive' || active.stage !== 'offered' || pickingRef.current) return;
+
+        if (active.size >= DISK_RECEIVE_BYTES && canSaveToDisk()) {
+            pickingRef.current = true;
+            try {
+                const handle = await window.showSaveFilePicker?.({ suggestedName: active.name });
+                if (handle) active.disk = await DiskSink.open(handle);
+            } catch (error) {
+                pickingRef.current = false;
+                // Closing the dialog leaves the offer open, so the user can choose again or cancel.
+                if (error instanceof DOMException && error.name === 'AbortError') return;
+                toast.warning('Could not save to disk. The file will be kept in memory.');
+            }
+            pickingRef.current = false;
+            if (transferRef.current !== active || active.stage !== 'offered') {
+                void active.disk?.abort();
+                return;
+            }
+        }
+        if (!active.disk && retainedRef.current + active.size > MEMORY_WARNING_BYTES) {
+            toast.warning('This file is large and will be kept in memory. Download it, then clear received items.');
+        }
+
         active.stage = 'transferring';
         publishTransfer();
         sendMessage({ t: 'accept', id: active.id });

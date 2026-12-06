@@ -22,4 +22,4 @@ export interface Transfer {
 
 export type ReceivedItem =
     | { id: string; timestamp: number; kind: 'text'; text: string }
-    | { id: string; timestamp: number; kind: 'file'; name: string; blob: Blob };
+    | { id: string; timestamp: number; kind: 'file'; name: string; blob: Blob; savedToDisk: boolean };

@@ -13,5 +13,7 @@ export interface Base64Result {
     outputLength: number;
     /** Decoded bytes, for downloading. */
     file?: { bytes: Uint8Array<ArrayBuffer>; mimeType: string };
+    /** The complete Base64 text of an encoded file, when `output` is only a preview of it. */
+    fullOutput?: Blob;
     error?: string;
 }

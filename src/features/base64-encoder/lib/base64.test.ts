@@ -1,6 +1,6 @@
 import { describe, it } from 'vitest';
 import assert from 'node:assert/strict';
-import { decodeBase64, encodeBytes, processBase64 } from './base64-utils';
+import { decodeBase64, encodeBlob, encodeBytes, processBase64 } from './base64-utils';
 
 describe('base64-encoder', () => {
     it('behaves as specified', () => {
@@ -44,5 +44,13 @@ describe('base64-encoder', () => {
         const started = Date.now();
         assert.ok(processBase64({ mode: 'decode', input: `data:${'a'.repeat(200_000)}`, urlSafe: false }).error);
         assert.ok(Date.now() - started < 1000);
+    });
+});
+
+describe('encodeBlob', () => {
+    it('matches encoding the whole file at once, across chunks and a padded tail', async () => {
+        const bytes = Uint8Array.from({ length: 100 }, (_, i) => (i * 37) % 256);
+        assert.equal(await (await encodeBlob(new Blob([bytes]), false, 12)).text(), encodeBytes(bytes, false));
+        assert.equal(await (await encodeBlob(new Blob([bytes]), true, 12)).text(), encodeBytes(bytes, true));
     });
 });

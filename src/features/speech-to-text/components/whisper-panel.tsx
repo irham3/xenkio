@@ -1,5 +1,6 @@
 'use client';
 
+import { DriveLinkImport } from '@/components/shared';
 import { useRef } from 'react';
 import { Microphone, Stop, UploadSimple, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
@@ -73,6 +74,7 @@ export function WhisperPanel({
                         e.target.value = '';
                     }}
                 />
+                <DriveLinkImport onFile={onFile} disabled={busy || phase === 'recording'} />
             </div>
 
             {phase !== 'idle' && (

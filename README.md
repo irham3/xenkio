@@ -69,6 +69,8 @@ Most tools make no request with your input. The exceptions are listed here so yo
 | Font pairing | Google Fonts |
 | Background remover sample backdrops | Unsplash |
 
+**Fetch a file you point to.** Upload tools with a "paste a public Google Drive link" field read that file from Google's Drive API straight into your browser. Only the file ID and a public, referrer-restricted API key go to Google. Nothing from your device is uploaded. The field only appears when the site is built with `NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY`.
+
 **Send input to an outside service.** These cannot work locally.
 
 | Tool | What is sent, and where |

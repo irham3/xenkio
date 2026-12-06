@@ -21,7 +21,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/shared';
+import { DriveLinkImport, EmptyState } from '@/components/shared';
 import {
     buildSections,
     formatFileSize,
@@ -190,22 +190,25 @@ export function ExifViewer() {
             />
 
             {!photo ? (
-                <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className={cn(
-                        'dropzone mx-auto flex w-full max-w-3xl cursor-pointer flex-col items-center gap-4 p-8 text-center sm:p-16',
-                        isDragOver && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
-                    <span className="space-y-1.5">
-                        <span className="block text-xl font-semibold text-ink">
-                            {isDragOver ? 'Drop image here' : 'Click to choose or drag and drop'}
+                <div className="mx-auto w-full max-w-3xl space-y-4">
+                    <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className={cn(
+                            'dropzone flex w-full cursor-pointer flex-col items-center gap-4 p-8 text-center sm:p-16',
+                            isDragOver && 'border-primary bg-primary-50',
+                        )}
+                    >
+                        <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
+                        <span className="space-y-1.5">
+                            <span className="block text-xl font-semibold text-ink">
+                                {isDragOver ? 'Drop image here' : 'Click to choose or drag and drop'}
+                            </span>
+                            <span className="block text-sm text-gray-600">JPEG, TIFF, HEIC, AVIF and PNG</span>
                         </span>
-                        <span className="block text-sm text-gray-600">JPEG, TIFF, HEIC, AVIF and PNG</span>
-                    </span>
-                </button>
+                    </button>
+                    <DriveLinkImport onFile={(file) => void processFile(file)} />
+                </div>
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
                     <div className="space-y-4 lg:sticky lg:top-24 lg:col-span-2 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">

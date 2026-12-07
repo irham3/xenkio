@@ -1,0 +1,102 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import type { BatchItem } from '@/hooks/use-batch';
+
+function sizeLabel(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
+}
+
+interface BatchListProps<R> {
+    items: BatchItem<R>[];
+    /** What to show for a finished file: a summary and its download button. */
+    renderDone: (item: BatchItem<R>) => ReactNode;
+    onRemove: (id: string) => void;
+    onRetry: (id: string) => void;
+    onCancel: (id: string) => void;
+    onClear: () => void;
+    /** Shown once at least two files are done. */
+    onDownloadAll?: () => void;
+    downloadAllLabel?: string;
+}
+
+export function BatchList<R>({
+    items,
+    renderDone,
+    onRemove,
+    onRetry,
+    onCancel,
+    onClear,
+    onDownloadAll,
+    downloadAllLabel = 'Download all (ZIP)',
+}: BatchListProps<R>) {
+    if (items.length === 0) return null;
+    const doneCount = items.filter((item) => item.status === 'done').length;
+
+    return (
+        <section aria-label="Files" className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-gray-600" aria-live="polite">
+                    {doneCount} of {items.length} done
+                </p>
+                <div className="flex flex-wrap gap-2">
+                    {onDownloadAll && doneCount > 1 && (
+                        <Button size="sm" onClick={onDownloadAll}>
+                            {downloadAllLabel}
+                        </Button>
+                    )}
+                    <Button size="sm" variant="outline" onClick={onClear}>
+                        Clear all
+                    </Button>
+                </div>
+            </div>
+            <ul className="divide-y divide-gray-200 rounded-2xl border border-gray-300 bg-surface">
+                {items.map((item) => (
+                    <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                        <div className="min-w-0 flex-1 basis-48">
+                            <p className="truncate text-sm font-medium text-ink" title={item.file.name}>
+                                {item.file.name}
+                            </p>
+                            <p className="text-xs text-gray-600">{sizeLabel(item.file.size)}</p>
+                        </div>
+                        <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
+                            {item.status === 'idle' && <span className="text-xs text-gray-600">Ready</span>}
+                            {item.status === 'queued' && <span className="text-xs text-gray-600">Waiting</span>}
+                            {item.status === 'processing' && (
+                                <>
+                                    <Progress value={item.progress} className="h-2 flex-1" />
+                                    <span className="w-9 text-right text-xs tabular-nums text-gray-600">
+                                        {item.progress}%
+                                    </span>
+                                </>
+                            )}
+                            {item.status === 'done' && renderDone(item)}
+                            {item.status === 'error' && <span className="text-xs text-red-700">{item.error}</span>}
+                            {item.status === 'cancelled' && <span className="text-xs text-gray-600">Cancelled</span>}
+                        </div>
+                        <div className="flex gap-2">
+                            {(item.status === 'queued' || item.status === 'processing') && (
+                                <Button size="sm" variant="outline" onClick={() => onCancel(item.id)}>
+                                    Cancel
+                                </Button>
+                            )}
+                            {(item.status === 'error' || item.status === 'cancelled') && (
+                                <Button size="sm" variant="outline" onClick={() => onRetry(item.id)}>
+                                    Try again
+                                </Button>
+                            )}
+                            <Button size="sm" variant="ghost" onClick={() => onRemove(item.id)}>
+                                Remove
+                            </Button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}

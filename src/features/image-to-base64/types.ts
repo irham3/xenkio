@@ -1,10 +1,4 @@
-export interface ImageToBase64Options {
-    image?: File;
-    includeMimeType: boolean;
-}
-
 export interface ImageToBase64Result {
-    base64: string;
     dataUrl: string;
     fileName: string;
     fileSize: number;
@@ -14,3 +8,5 @@ export interface ImageToBase64Result {
         height: number;
     };
 }
+
+export type SnippetFormat = 'data-url' | 'raw' | 'html' | 'css';

@@ -15,7 +15,7 @@ export interface CompressionSettings {
 export interface CompressionResult {
     originalSize: number;
     compressedSize: number;
-    url: string | null; // null when nothing smaller than the original could be produced
+    blob: Blob | null; // null when nothing smaller than the original could be produced
     /** True when a target size was set and could not be reached. */
     targetMissed?: boolean;
 }

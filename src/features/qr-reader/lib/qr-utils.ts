@@ -1,4 +1,5 @@
 import jsQR from 'jsqr';
+import { yieldToBrowser } from '@/lib/yield-to-browser';
 
 /* Shape Detection API (Chrome/Edge/Android, Safari 17+). Not in TS lib.dom yet. */
 interface DetectedBarcode {
@@ -86,7 +87,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
  * Decodes a QR code from an image file. Tries the native detector, then jsQR at a few sizes:
  * huge photos are slow and noisy at full size, and tiny codes need the original pixels.
  */
-export async function decodeQrFromImage(file: File): Promise<string | null> {
+export async function decodeQrFromImage(file: File, signal?: AbortSignal): Promise<string | null> {
     const url = URL.createObjectURL(file);
     try {
         const img = await loadImage(url);
@@ -96,6 +97,9 @@ export async function decodeQrFromImage(file: File): Promise<string | null> {
         const { naturalWidth: w, naturalHeight: h } = img;
         const canvas = document.createElement('canvas');
         for (const maxSide of [1024, 2048, 512]) {
+            // Each pass is heavy on big photos; let the page breathe between them
+            await yieldToBrowser();
+            signal?.throwIfAborted();
             const data = decodeWithJsQr(img, w, h, maxSide, canvas);
             if (data) return data;
             if (Math.max(w, h) <= maxSide) break;

@@ -1,30 +1,23 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
-import Image from 'next/image';
+import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import {
     UploadSimple,
     DownloadSimple,
-    FileVideo,
     Sliders,
     Image as ImageIcon,
     WarningCircle,
-    ArrowsClockwise,
-    Play,
-    Pause,
-    Scissors,
-    SpinnerGap,
 } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import {
-    useVideoToGif,
-    GifSettings,
-    DEFAULT_GIF_SETTINGS,
-    GifResult,
-    isCancelledError,
-} from '../hooks/use-video-to-gif';
+import { BatchList } from '@/components/tools/batch-list';
+import { downloadAll } from '@/lib/batch-download';
+import { useLeaveGuard } from '@/lib/leave-guard';
+import { useFFmpegEngine } from '@/features/video-compressor/hooks/use-ffmpeg-engine';
+import { GifPreview } from './gif-preview';
+import { useVideoToGif } from '../hooks/use-video-to-gif';
+import { DEFAULT_GIF_SETTINGS, MAX_CLIP, MIN_CLIP, type GifResult, type GifSettings } from '../lib/convert';
 
 // ─── Helpers ───
 function formatSize(bytes: number): string {
@@ -33,51 +26,6 @@ function formatSize(bytes: number): string {
     const sizes = ['B', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
-}
-
-function formatTime(seconds: number): string {
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60);
-    return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
-const MIN_CLIP = 0.5;
-const MAX_CLIP = 30;
-
-/** Reads a video's duration, working around MediaRecorder WebM files that report Infinity. */
-function readDuration(url: string): Promise<number> {
-    return new Promise((resolve, reject) => {
-        const el = document.createElement('video');
-        el.preload = 'metadata';
-        el.muted = true;
-        const done = (fn: () => void) => {
-            window.clearTimeout(timeoutId);
-            el.onloadedmetadata = null;
-            el.ondurationchange = null;
-            el.onerror = null;
-            el.removeAttribute('src');
-            el.load();
-            fn();
-        };
-        el.onloadedmetadata = () => {
-            if (Number.isFinite(el.duration) && el.duration > 0) {
-                const d = el.duration;
-                done(() => resolve(d));
-                return;
-            }
-            // Seeking far past the end forces the browser to compute the real duration
-            el.ondurationchange = () => {
-                if (Number.isFinite(el.duration) && el.duration > 0) {
-                    const d = el.duration;
-                    done(() => resolve(d));
-                }
-            };
-            el.currentTime = Number.MAX_SAFE_INTEGER;
-        };
-        el.onerror = () => done(() => reject(new Error('Unreadable video')));
-        const timeoutId = window.setTimeout(() => done(() => reject(new Error('Timed out reading video'))), 15000);
-        el.src = url;
-    });
 }
 
 // ─── Preset Definitions ───
@@ -95,166 +43,59 @@ const PRESETS: Preset[] = [
     { label: 'Ultra', description: '24 fps · 800px', fps: 24, width: 800 },
 ];
 
-// ─── Video Preview State ───
-interface VideoFile {
-    file: File;
-    name: string;
-    size: number;
-    url: string;
-    duration: number;
+/** What a finished file shows: its size and the way to get it. */
+function DoneSummary({ result, original }: { result: GifResult; original: number }) {
+    const save = () => void downloadAll([{ name: result.fileName, blob: result.blob }], result.fileName);
+    return (
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="min-w-0 flex-1 basis-40 text-xs text-gray-600">
+                {formatSize(result.size)} GIF in {(result.timeTaken / 1000).toFixed(1)}s
+                {result.size >= original && (
+                    <span className="ml-1 text-amber-700">(GIFs are often larger than video)</span>
+                )}
+            </p>
+            <button type="button" onClick={save} className="btn-primary text-sm">
+                <DownloadSimple className="w-4 h-4" weight="duotone" />
+                Download
+            </button>
+        </div>
+    );
 }
 
 // ─── Main Component ───
 export function VideoToGif() {
-    // Hook
-    const {
-        loaded,
-        isConverting,
-        progress,
-        error: ffmpegError,
-        convertToGif,
-        cancel,
-        downloadProgress,
-    } = useVideoToGif();
-
-    // State
-    const [video, setVideo] = useState<VideoFile | null>(null);
+    const { loaded, error: ffmpegError, downloadProgress } = useFFmpegEngine();
     const [settings, setSettings] = useState<GifSettings>(DEFAULT_GIF_SETTINGS);
-    const [result, setResult] = useState<GifResult | null>(null);
     const [activePreset, setActivePreset] = useState(1); // Medium
-    const [isPlaying, setIsPlaying] = useState(false);
+    const { items, add, start, reset, remove, retry, cancelOne, cancelAll, clear, isBusy, idleCount, done } =
+        useVideoToGif(settings);
+    useLeaveGuard(isBusy, cancelAll);
 
-    // Refs
-    const videoRef = useRef<HTMLVideoElement>(null);
-    const rangeTrackRef = useRef<HTMLDivElement>(null);
-
-    // Release each blob URL once it is replaced or the tool unmounts
-    useEffect(
-        () => () => {
-            if (video) URL.revokeObjectURL(video.url);
-        },
-        [video],
-    );
-    useEffect(
-        () => () => {
-            if (result) URL.revokeObjectURL(result.url);
-        },
-        [result],
-    );
-
-    // ─── Drop Handler ───
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-        const file = acceptedFiles[0];
-        if (!file) return;
-
-        if (!file.type.startsWith('video/')) {
-            toast.error('Please upload a video file');
-            return;
-        }
-
-        if (file.size > 500 * 1024 * 1024) {
-            toast.error('File too large. Maximum 500MB.');
-            return;
-        }
-
-        const url = URL.createObjectURL(file);
-        readDuration(url).then(
-            (dur) => {
-                setVideo({ file, name: file.name, size: file.size, url, duration: dur });
-                setSettings((prev) => ({
-                    ...prev,
-                    startTime: 0,
-                    duration: Math.min(prev.duration, dur, MAX_CLIP),
-                }));
-                setResult(null);
-                setIsPlaying(false);
-            },
-            () => {
-                URL.revokeObjectURL(url);
-                toast.error('This video cannot be read by your browser. Try an MP4 (H.264) or WebM file.');
-            },
-        );
-    }, []);
-
+    const onDrop = useCallback((files: File[]) => add(files), [add]);
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
         accept: { 'video/*': ['.mp4', '.webm', '.mov', '.avi', '.mkv', '.m4v'] },
-        maxFiles: 1,
-        multiple: false,
-        disabled: isConverting,
-        onDropRejected: () => toast.error('Please drop a single video file.'),
+        multiple: true,
+        onDropRejected: () => toast.error('Please choose video files.'),
     });
 
-    // ─── Apply Preset ───
+    /** Every change of settings makes finished results out of date, so they are dropped. */
+    const change = (update: (current: GifSettings) => GifSettings) => {
+        setSettings(update);
+        reset();
+    };
+
     const applyPreset = (index: number) => {
         setActivePreset(index);
         const preset = PRESETS[index];
-        setSettings((prev) => ({ ...prev, fps: preset.fps, width: preset.width }));
+        change((prev) => ({ ...prev, fps: preset.fps, width: preset.width }));
     };
 
-    // ─── Video Playback ───
-    const togglePlayback = () => {
-        if (!videoRef.current) return;
-        if (isPlaying) {
-            videoRef.current.pause();
-        } else {
-            videoRef.current.currentTime = settings.startTime;
-            videoRef.current.play().catch(() => setIsPlaying(false));
-        }
-        setIsPlaying(!isPlaying);
-    };
-
-    // Stop playback when reaching end of selected range
-    useEffect(() => {
-        const vid = videoRef.current;
-        if (!vid) return;
-
-        const handleTimeUpdate = () => {
-            if (vid.currentTime >= settings.startTime + settings.duration) {
-                vid.pause();
-                vid.currentTime = settings.startTime;
-                setIsPlaying(false);
-            }
-        };
-
-        vid.addEventListener('timeupdate', handleTimeUpdate);
-        return () => vid.removeEventListener('timeupdate', handleTimeUpdate);
-    }, [settings.startTime, settings.duration]);
-
-    // ─── Convert ───
-    const handleConvert = async () => {
-        if (!video || !loaded) return;
-        videoRef.current?.pause();
-        try {
-            const res = await convertToGif(video.file, settings, video.duration);
-            setResult(res);
-            toast.success(`GIF created, ${formatSize(res.size)}`);
-        } catch (err) {
-            if (isCancelledError(err)) {
-                toast.info('Conversion cancelled.');
-                return;
-            }
-            toast.error(err instanceof Error ? err.message : 'Conversion failed.');
-        }
-    };
-
-    // ─── Download ───
-    const handleDownload = () => {
-        if (!result) return;
-        const a = document.createElement('a');
-        a.href = result.url;
-        a.download = result.fileName;
-        a.click();
-    };
-
-    // ─── Reset ───
-    const handleReset = () => {
-        setVideo(null);
-        setResult(null);
-        setSettings(DEFAULT_GIF_SETTINGS);
-        setActivePreset(1);
-        setIsPlaying(false);
-    };
+    const downloadEveryGif = () =>
+        void downloadAll(
+            done.flatMap((item) => (item.result ? [{ name: item.result.fileName, blob: item.result.blob }] : [])),
+            'gifs.zip',
+        );
 
     // ─── Loading FFmpeg ───
     if (!loaded) {
@@ -264,7 +105,7 @@ export function VideoToGif() {
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
                         {ffmpegError ? (
                             <>
-                                <WarningCircle className="w-10 h-10 text-error-500" weight="duotone" />
+                                <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
                                 <p className="text-error-600 text-sm">{ffmpegError}</p>
                                 <button
                                     type="button"
@@ -301,371 +142,236 @@ export function VideoToGif() {
         );
     }
 
-    // ─── No Video Selected ───
-    if (!video) {
-        return (
-            <div className="w-full max-w-3xl mx-auto">
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone cursor-pointer p-8 sm:p-16',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} id="video-upload" />
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="w-8 h-8 text-primary" weight="duotone" />
-                        <div className="space-y-1.5">
-                            <p className="text-base font-semibold text-gray-700">
-                                {isDragActive ? 'Drop your video here' : 'Drop a video or click to browse'}
-                            </p>
-                            <p className="text-sm text-gray-600">MP4, WebM, MOV, AVI or MKV, up to 500 MB</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
     // ─── Main UI ───
     return (
         <div className="w-full space-y-5">
-            {/* Top Row: VideoCamera Preview + Settings */}
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:items-start">
-                {/* Video Preview | 3 cols */}
-                <div className="min-w-0 lg:col-span-3 panel overflow-hidden">
-                    {/* Video */}
-                    <div className="relative bg-ink aspect-video">
-                        <video
-                            ref={videoRef}
-                            src={video.url}
-                            className="w-full h-full object-contain"
-                            muted
-                            playsInline
-                            onEnded={() => setIsPlaying(false)}
-                            onPause={() => setIsPlaying(false)}
-                            onPlay={() => setIsPlaying(true)}
-                        />
-                        {/* Play overlay */}
-                        <button
-                            type="button"
-                            onClick={togglePlayback}
-                            aria-label={isPlaying ? 'Pause preview' : 'Play selected range'}
-                            className="absolute inset-0 flex items-center justify-center group"
-                        >
-                            <div
-                                className={cn(
-                                    'p-3 rounded-full bg-black/40 transition group-hover:bg-black/60',
-                                    isPlaying ? 'opacity-0 group-hover:opacity-100' : 'opacity-100',
-                                )}
-                            >
-                                {isPlaying ? (
-                                    <Pause className="w-6 h-6 text-white" weight="duotone" />
-                                ) : (
-                                    <Play className="w-6 h-6 text-white ml-0.5" weight="duotone" />
-                                )}
-                            </div>
-                        </button>
-                    </div>
-
-                    {/* Timeline / Range */}
-                    <div className="px-4 py-3 border-t border-gray-200">
-                        <div className="flex items-center gap-2 mb-2">
-                            <Scissors className="w-3.5 h-3.5 text-gray-500" weight="duotone" />
-                            <span className="text-xs font-medium text-gray-600">Trim</span>
-                            <span className="text-xs text-gray-500 ml-auto font-mono">
-                                {formatTime(settings.startTime)} – {formatTime(settings.startTime + settings.duration)}{' '}
-                                / {formatTime(video.duration)}
-                            </span>
-                        </div>
-
-                        {/* Custom Range Slider */}
-                        <div
-                            ref={rangeTrackRef}
-                            className="relative h-8 bg-gray-100 rounded-lg overflow-hidden cursor-pointer"
-                        >
-                            {/* Selected range highlight */}
-                            <div
-                                className="absolute top-0 bottom-0 bg-primary-100 border-x-2 border-primary-400"
-                                style={{
-                                    left: `${(settings.startTime / video.duration) * 100}%`,
-                                    width: `${(settings.duration / video.duration) * 100}%`,
-                                }}
-                            />
-                            {/* Start slider */}
-                            <input
-                                type="range"
-                                aria-label="Clip start time"
-                                min={0}
-                                max={Math.max(0, video.duration - MIN_CLIP)}
-                                step={0.1}
-                                value={settings.startTime}
-                                onChange={(e) => {
-                                    const val = parseFloat(e.target.value);
-                                    setSettings((prev) => ({
-                                        ...prev,
-                                        startTime: val,
-                                        duration: Math.max(MIN_CLIP, Math.min(prev.duration, video.duration - val)),
-                                    }));
-                                    if (videoRef.current) videoRef.current.currentTime = val;
-                                }}
-                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                            />
-                        </div>
-
-                        {/* Duration input */}
-                        <div className="flex items-center gap-3 mt-2">
-                            <label htmlFor="gif-duration" className="text-xs text-gray-600">
-                                Duration:
-                            </label>
-                            <input
-                                id="gif-duration"
-                                type="range"
-                                min={MIN_CLIP}
-                                max={Math.max(MIN_CLIP, Math.min(MAX_CLIP, video.duration - settings.startTime))}
-                                step={0.5}
-                                value={settings.duration}
-                                onChange={(e) =>
-                                    setSettings((prev) => ({ ...prev, duration: parseFloat(e.target.value) }))
-                                }
-                                className="flex-1 h-1.5 accent-primary-600"
-                            />
-                            <span className="text-xs font-mono text-gray-600 w-10 text-right">
-                                {settings.duration.toFixed(1)}s
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* File info */}
-                    <div className="px-4 py-2.5 border-t border-gray-200 flex items-center gap-2">
-                        <FileVideo className="w-3.5 h-3.5 text-gray-500" />
-                        <span className="text-xs text-gray-600 truncate flex-1">{video.name}</span>
-                        <span className="text-xs text-gray-500">{formatSize(video.size)}</span>
-                    </div>
-                </div>
-
-                {/* Settings Panel | 2 cols */}
-                <div className="lg:col-span-2 panel overflow-hidden">
-                    <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2">
-                        <Sliders className="w-4 h-4 text-gray-600" weight="duotone" />
-                        <span className="text-sm font-semibold text-ink">Settings</span>
-                    </div>
-
-                    <div className="p-4 space-y-5">
-                        {/* Quality Presets */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-medium text-gray-600">Quality</label>
-                            <div className="grid grid-cols-2 gap-2">
-                                {PRESETS.map((preset, i) => (
-                                    <button
-                                        key={preset.label}
-                                        type="button"
-                                        aria-pressed={activePreset === i}
-                                        onClick={() => applyPreset(i)}
-                                        className={cn(
-                                            'p-2.5 rounded-xl text-left transition-colors border',
-                                            activePreset === i
-                                                ? 'bg-primary-50 border-primary ring-1 ring-primary'
-                                                : 'bg-white border-gray-300 hover:bg-washi-deep',
-                                        )}
-                                    >
-                                        <p
-                                            className={cn(
-                                                'text-sm font-semibold',
-                                                activePreset === i ? 'text-primary-700' : 'text-gray-700',
-                                            )}
-                                        >
-                                            {preset.label}
-                                        </p>
-                                        <p className="text-xs text-gray-600">{preset.description}</p>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* FPS */}
-                        <div className="space-y-1.5">
-                            <div className="flex items-center justify-between">
-                                <label htmlFor="gif-fps" className="text-xs font-medium text-gray-600">
-                                    Frame rate
-                                </label>
-                                <span className="text-xs font-mono text-gray-600">{settings.fps} fps</span>
-                            </div>
-                            <input
-                                id="gif-fps"
-                                type="range"
-                                min={5}
-                                max={30}
-                                step={1}
-                                value={settings.fps}
-                                onChange={(e) => {
-                                    setSettings((prev) => ({ ...prev, fps: parseInt(e.target.value) }));
-                                    setActivePreset(-1);
-                                }}
-                                className="w-full h-1.5 accent-primary-600"
-                            />
-                            <div className="flex justify-between text-xs text-gray-600">
-                                <span>5 fps</span>
-                                <span>30 fps</span>
-                            </div>
-                        </div>
-
-                        {/* Width */}
-                        <div className="space-y-1.5">
-                            <div className="flex items-center justify-between">
-                                <label htmlFor="gif-width" className="text-xs font-medium text-gray-600">
-                                    Width
-                                </label>
-                                <span className="text-xs font-mono text-gray-600">{settings.width}px</span>
-                            </div>
-                            <input
-                                id="gif-width"
-                                type="range"
-                                min={160}
-                                max={1280}
-                                step={10}
-                                value={settings.width}
-                                onChange={(e) => {
-                                    setSettings((prev) => ({ ...prev, width: parseInt(e.target.value) }));
-                                    setActivePreset(-1);
-                                }}
-                                className="w-full h-1.5 accent-primary-600"
-                            />
-                            <div className="flex justify-between text-xs text-gray-600">
-                                <span>160px</span>
-                                <span>1280px</span>
-                            </div>
-                        </div>
-
-                        {/* Estimated info */}
-                        <div className="bg-washi rounded-xl p-3 space-y-1.5">
-                            <p className="text-xs font-medium text-gray-600">Estimated</p>
-                            <div className="flex justify-between text-xs text-gray-600">
-                                <span>Total frames</span>
-                                <span className="font-mono">{Math.ceil(settings.fps * settings.duration)}</span>
-                            </div>
-                            <div className="flex justify-between text-xs text-gray-600">
-                                <span>Duration</span>
-                                <span className="font-mono">{settings.duration.toFixed(1)}s</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="p-4 pt-0 space-y-2">
-                        <button
-                            onClick={handleConvert}
-                            disabled={isConverting}
-                            className={cn('btn-primary w-full disabled:cursor-not-allowed')}
-                        >
-                            {isConverting ? (
-                                <>
-                                    <SpinnerGap className="w-4 h-4 animate-spin" />
-                                    Converting... {progress}%
-                                </>
-                            ) : (
-                                <>
-                                    <ImageIcon className="w-4 h-4" aria-hidden="true" />
-                                    Convert to GIF
-                                </>
-                            )}
-                        </button>
-
-                        {isConverting && (
-                            <button type="button" onClick={cancel} className="btn-secondary w-full text-sm">
-                                Cancel
-                            </button>
+            <div
+                {...getRootProps()}
+                className={cn(
+                    'dropzone cursor-pointer',
+                    items.length > 0 ? 'p-6' : 'p-8 sm:p-16',
+                    isDragActive && 'border-primary bg-primary-50',
+                )}
+            >
+                <input {...getInputProps()} id="video-upload" />
+                <div className="flex flex-col items-center justify-center gap-4 text-center">
+                    {items.length === 0 && <UploadSimple className="w-8 h-8 text-brand" weight="duotone" />}
+                    <div className="space-y-1.5">
+                        <p className="text-base font-semibold text-gray-700">
+                            {isDragActive
+                                ? 'Drop your videos here'
+                                : items.length > 0
+                                  ? 'Add more videos'
+                                  : 'Drop videos or click to browse'}
+                        </p>
+                        {items.length === 0 && (
+                            <p className="text-sm text-gray-600">
+                                MP4, WebM, MOV, AVI or MKV. Any number of files, any size
+                            </p>
                         )}
-
-                        <button
-                            type="button"
-                            onClick={handleReset}
-                            disabled={isConverting}
-                            className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-medium text-gray-600 hover:bg-washi-deep hover:text-ink transition-colors disabled:opacity-45"
-                        >
-                            <ArrowsClockwise className="w-3 h-3" weight="duotone" />
-                            Upload different video
-                        </button>
                     </div>
                 </div>
             </div>
 
-            {/* Converting Progress Bar */}
-            {isConverting && (
-                <div className="panel p-5">
-                    <div className="flex items-center gap-3">
-                        <SpinnerGap className="w-5 h-5 text-primary-600 animate-spin shrink-0" />
-                        <div className="flex-1 space-y-2">
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-gray-700">Creating GIF...</span>
-                                <span className="text-sm font-mono text-gray-600">{progress}%</span>
-                            </div>
-                            <div
-                                className="h-2 bg-gray-100 rounded-full overflow-hidden"
-                                role="progressbar"
-                                aria-label="GIF conversion progress"
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                                aria-valuenow={progress}
-                            >
-                                <div
-                                    className="h-full bg-primary-500 rounded-full transition-[width] duration-300"
-                                    style={{ width: `${progress}%` }}
-                                />
-                            </div>
-                            <p className="text-xs text-gray-500">Longer clips take more time</p>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Result */}
-            {result && (
-                <div className="panel overflow-hidden">
-                    <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <ImageIcon className="w-4 h-4 text-success-700" aria-hidden="true" />
-                            <span className="text-sm font-semibold text-ink">Result</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs text-gray-600">
-                            <span>{formatSize(result.size)}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{(result.timeTaken / 1000).toFixed(1)}s</span>
-                        </div>
-                    </div>
-
-                    {/* GIF Preview */}
-                    <div className="bg-ink flex items-center justify-center p-4" style={{ maxHeight: '400px' }}>
-                        <Image
-                            src={result.url}
-                            alt="Converted GIF preview"
-                            width={result.width}
-                            height={result.width}
-                            unoptimized
-                            className="w-auto h-auto max-w-full max-h-[368px] rounded-lg"
+            {items.length > 0 && (
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:items-start">
+                    {/* Queue | 3 cols */}
+                    <div className="min-w-0 lg:col-span-3 space-y-4">
+                        {isBusy ? (
+                            <button type="button" onClick={cancelAll} className="btn-secondary w-full text-sm">
+                                Cancel all
+                            </button>
+                        ) : (
+                            idleCount > 0 && (
+                                <button type="button" onClick={start} className="btn-primary w-full">
+                                    <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                                    {idleCount === 1 ? 'Convert 1 video to GIF' : `Convert ${idleCount} videos to GIF`}
+                                </button>
+                            )
+                        )}
+                        {items.length === 1 && (
+                            <GifPreview
+                                key={items[0].id}
+                                file={items[0].file}
+                                settings={settings}
+                                onChange={(update) => change((prev) => ({ ...prev, ...update }))}
+                            />
+                        )}
+                        <p className="text-xs text-gray-600">
+                            Videos are converted one after another. Longer clips take more time.
+                        </p>
+                        <BatchList
+                            items={items}
+                            renderDone={(item) =>
+                                item.result && <DoneSummary result={item.result} original={item.file.size} />
+                            }
+                            onRemove={remove}
+                            onRetry={retry}
+                            onCancel={cancelOne}
+                            onClear={clear}
+                            onDownloadAll={downloadEveryGif}
                         />
                     </div>
 
-                    {/* Stats + Download */}
-                    <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-                        <div className="min-w-0 space-y-0.5 break-all">
-                            <p className="text-sm font-medium text-gray-700">{result.fileName}</p>
-                            <p className="text-xs text-gray-500">
-                                {formatSize(video.size)} → {formatSize(result.size)}
-                                {result.size < video.size && (
-                                    <span className="text-success-700 ml-1">
-                                        ({Math.round((1 - result.size / video.size) * 100)}% smaller)
-                                    </span>
-                                )}
-                                {result.size >= video.size && (
-                                    <span className="text-amber-700 ml-1">(GIFs are often larger than video)</span>
-                                )}
-                            </p>
+                    {/* Settings Panel | 2 cols */}
+                    <div className="lg:col-span-2 panel overflow-hidden">
+                        <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2">
+                            <Sliders className="w-4 h-4 text-gray-600" weight="duotone" />
+                            <span className="text-sm font-semibold text-ink">Settings</span>
                         </div>
-                        <button type="button" onClick={handleDownload} className="btn-primary text-sm">
-                            <DownloadSimple className="w-4 h-4" weight="duotone" />
-                            Download
-                        </button>
+
+                        <fieldset disabled={isBusy} className="p-4 space-y-5 disabled:opacity-60">
+                            <legend className="sr-only">Settings</legend>
+                            {/* Quality Presets */}
+                            <div className="space-y-2">
+                                <span className="text-xs font-medium text-gray-600">Quality</span>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {PRESETS.map((preset, i) => (
+                                        <button
+                                            key={preset.label}
+                                            type="button"
+                                            aria-pressed={activePreset === i}
+                                            onClick={() => applyPreset(i)}
+                                            className={cn(
+                                                'p-2.5 rounded-xl text-left transition-colors border',
+                                                activePreset === i
+                                                    ? 'bg-primary-50 border-primary ring-1 ring-primary'
+                                                    : 'bg-surface border-gray-300 hover:bg-washi-deep',
+                                            )}
+                                        >
+                                            <p
+                                                className={cn(
+                                                    'text-sm font-semibold',
+                                                    activePreset === i ? 'text-primary-700' : 'text-gray-700',
+                                                )}
+                                            >
+                                                {preset.label}
+                                            </p>
+                                            <p className="text-xs text-gray-600">{preset.description}</p>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* FPS */}
+                            <div className="space-y-1.5">
+                                <div className="flex items-center justify-between">
+                                    <label htmlFor="gif-fps" className="text-xs font-medium text-gray-600">
+                                        Frame rate
+                                    </label>
+                                    <span className="text-xs font-mono text-gray-600">{settings.fps} fps</span>
+                                </div>
+                                <input
+                                    id="gif-fps"
+                                    type="range"
+                                    min={5}
+                                    max={30}
+                                    step={1}
+                                    value={settings.fps}
+                                    onChange={(e) => {
+                                        change((prev) => ({ ...prev, fps: parseInt(e.target.value) }));
+                                        setActivePreset(-1);
+                                    }}
+                                    className="w-full h-1.5 accent-primary-600"
+                                />
+                                <div className="flex justify-between text-xs text-gray-600">
+                                    <span>5 fps</span>
+                                    <span>30 fps</span>
+                                </div>
+                            </div>
+
+                            {/* Width */}
+                            <div className="space-y-1.5">
+                                <div className="flex items-center justify-between">
+                                    <label htmlFor="gif-width" className="text-xs font-medium text-gray-600">
+                                        Width
+                                    </label>
+                                    <span className="text-xs font-mono text-gray-600">{settings.width}px</span>
+                                </div>
+                                <input
+                                    id="gif-width"
+                                    type="range"
+                                    min={160}
+                                    max={1280}
+                                    step={10}
+                                    value={settings.width}
+                                    onChange={(e) => {
+                                        change((prev) => ({ ...prev, width: parseInt(e.target.value) }));
+                                        setActivePreset(-1);
+                                    }}
+                                    className="w-full h-1.5 accent-primary-600"
+                                />
+                                <div className="flex justify-between text-xs text-gray-600">
+                                    <span>160px</span>
+                                    <span>1280px</span>
+                                </div>
+                            </div>
+
+                            {/* Clip: with one video the preview above trims it instead */}
+                            {items.length !== 1 && (
+                                <div className="space-y-3 border-t border-gray-200 pt-4">
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="gif-start" className="text-xs font-medium text-gray-600">
+                                            Start at (seconds)
+                                        </label>
+                                        <input
+                                            id="gif-start"
+                                            type="number"
+                                            inputMode="decimal"
+                                            min={0}
+                                            step={0.5}
+                                            value={settings.startTime}
+                                            onChange={(e) => {
+                                                const value = parseFloat(e.target.value);
+                                                change((prev) => ({
+                                                    ...prev,
+                                                    startTime: Number.isFinite(value) ? Math.max(0, value) : 0,
+                                                }));
+                                            }}
+                                            className="field w-full"
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <div className="flex items-center justify-between">
+                                            <label htmlFor="gif-duration" className="text-xs font-medium text-gray-600">
+                                                Clip length
+                                            </label>
+                                            <span className="text-xs font-mono text-gray-600">
+                                                {settings.duration.toFixed(1)}s
+                                            </span>
+                                        </div>
+                                        <input
+                                            id="gif-duration"
+                                            type="range"
+                                            min={MIN_CLIP}
+                                            max={MAX_CLIP}
+                                            step={0.5}
+                                            value={settings.duration}
+                                            onChange={(e) =>
+                                                change((prev) => ({ ...prev, duration: parseFloat(e.target.value) }))
+                                            }
+                                            className="w-full h-1.5 accent-primary-600"
+                                        />
+                                    </div>
+                                    <p className="text-xs text-gray-600">
+                                        Every video gets this clip. A shorter video is used from its start to its end.
+                                    </p>
+                                </div>
+                            )}
+
+                            {/* Estimated info */}
+                            <div className="bg-washi rounded-xl p-3 space-y-1.5">
+                                <p className="text-xs font-medium text-gray-600">Estimated per GIF</p>
+                                <div className="flex justify-between text-xs text-gray-600">
+                                    <span>Total frames</span>
+                                    <span className="font-mono">{Math.ceil(settings.fps * settings.duration)}</span>
+                                </div>
+                                <div className="flex justify-between text-xs text-gray-600">
+                                    <span>Duration</span>
+                                    <span className="font-mono">{settings.duration.toFixed(1)}s</span>
+                                </div>
+                            </div>
+                        </fieldset>
                     </div>
                 </div>
             )}

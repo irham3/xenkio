@@ -15,12 +15,12 @@ export function LanguageSelector({ value, onChange, disabled }: LanguageSelector
             <label className="mb-1.5 block text-sm font-medium text-ink">Spoken language</label>
             <Select value={value} onValueChange={onChange} disabled={disabled}>
                 <SelectTrigger
-                    className="h-11 rounded-xl border-gray-300 bg-white text-ink"
+                    className="h-11 rounded-xl border-gray-300 bg-surface text-ink"
                     aria-label="Spoken language"
                 >
                     <SelectValue placeholder="Select language" />
                 </SelectTrigger>
-                <SelectContent className="z-[100] min-w-[200px] border bg-white text-ink shadow-medium">
+                <SelectContent className="z-[100] min-w-[200px] border bg-surface text-ink shadow-medium">
                     {SUPPORTED_LANGUAGES.map((lang) => (
                         <SelectItem key={lang.code} value={lang.code}>
                             {lang.name}

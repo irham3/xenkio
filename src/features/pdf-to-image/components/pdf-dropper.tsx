@@ -3,21 +3,16 @@ import { FileText, Plus } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { motion } from 'motion/react';
-import { toast } from 'sonner';
 
 interface PdfDropperProps {
-    onFileSelect: (file: File) => void;
+    onFilesSelect: (files: File[]) => void;
 }
 
-export function PdfDropper({ onFileSelect }: PdfDropperProps) {
+export function PdfDropper({ onFilesSelect }: PdfDropperProps) {
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop: (acceptedFiles: File[]) => {
-            if (acceptedFiles.length > 0) onFileSelect(acceptedFiles[0]);
-        },
-        onDropRejected: () => toast.error('Please choose a single PDF file.'),
+        onDrop: onFilesSelect,
         accept: { 'application/pdf': ['.pdf'] },
-        maxFiles: 1,
-        multiple: false,
+        multiple: true,
     });
 
     return (
@@ -29,18 +24,18 @@ export function PdfDropper({ onFileSelect }: PdfDropperProps) {
                 <input {...getInputProps()} />
 
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <FileText className="size-10 text-primary" weight="duotone" aria-hidden="true" />
+                    <FileText className="size-10 text-brand" weight="duotone" aria-hidden="true" />
 
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
-                            {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
+                            {isDragActive ? 'Drop your PDFs here' : 'Select PDF files'}
                         </p>
-                        <p className="text-gray-600">or drag and drop one PDF here</p>
+                        <p className="text-gray-600">or drag and drop as many PDFs as you like</p>
                     </div>
 
                     <Button size="lg">
                         <Plus className="w-5 h-5 mr-2" weight="duotone" />
-                        Select PDF file
+                        Select PDF files
                     </Button>
                 </div>
             </div>

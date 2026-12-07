@@ -5,47 +5,56 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
-import { MAX_FILE_SIZE, SUPPORTED_IMAGE_TYPES } from '../constants';
+import { SUPPORTED_IMAGE_TYPES } from '../constants';
 
 interface ImageUploaderProps {
-    onUpload: (file: File) => void;
-    isProcessing: boolean;
+    onUpload: (files: File[]) => void;
+    /** A smaller drop area once files are already listed. */
+    compact?: boolean;
 }
 
-export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
+export function ImageUploader({ onUpload, compact = false }: ImageUploaderProps) {
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop: (acceptedFiles, rejectedFiles) => {
-            if (acceptedFiles.length > 0) {
-                onUpload(acceptedFiles[0]);
-            } else if (rejectedFiles.length > 0) {
-                const tooLarge = rejectedFiles[0].errors.some((e) => e.code === 'file-too-large');
-                toast.error(tooLarge ? 'Image is larger than 10 MB' : 'Unsupported file type');
+            if (acceptedFiles.length > 0) onUpload(acceptedFiles);
+            if (rejectedFiles.length > 0) {
+                toast.error(
+                    rejectedFiles.length === 1
+                        ? 'Unsupported file type'
+                        : `${rejectedFiles.length} files were skipped because they are not supported images`,
+                );
             }
         },
         accept: Object.fromEntries(SUPPORTED_IMAGE_TYPES.map((type) => [type, []])),
-        maxSize: MAX_FILE_SIZE,
-        multiple: false,
-        disabled: isProcessing,
+        multiple: true,
     });
 
     return (
         <div className="w-full max-w-3xl mx-auto">
             <div
                 {...getRootProps()}
-                className={cn('dropzone cursor-pointer p-8 sm:p-12', isDragActive && 'border-primary bg-primary-50')}
+                className={cn(
+                    'dropzone cursor-pointer',
+                    compact ? 'p-5' : 'p-8 sm:p-12',
+                    isDragActive && 'border-primary bg-primary-50',
+                )}
             >
-                <input {...getInputProps()} aria-label="Upload image" />
+                <input {...getInputProps()} aria-label="Upload images" />
                 <div className="flex flex-col items-center justify-center gap-4 text-center">
-                    <FileImage className="h-8 w-8 text-primary" />
+                    {!compact && <FileImage className="h-8 w-8 text-brand" />}
                     <div className="space-y-2">
-                        <p className="text-xl font-semibold text-ink">
-                            {isDragActive ? 'Drop your image here' : 'Select an image'}
+                        <p className={cn('font-semibold text-ink', compact ? 'text-base' : 'text-xl')}>
+                            {isDragActive ? 'Drop your images here' : compact ? 'Add more images' : 'Select images'}
                         </p>
-                        <p className="text-sm text-gray-600">PNG, JPG, WebP, GIF, SVG, BMP or ICO, up to 10 MB</p>
+                        {!compact && (
+                            <p className="text-sm text-gray-600">
+                                PNG, JPG, WebP, GIF, SVG, BMP or ICO. Choose as many as you like
+                            </p>
+                        )}
                     </div>
-                    <Button size="lg" className="cursor-pointer" type="button" disabled={isProcessing}>
+                    <Button size="lg" className="cursor-pointer" type="button">
                         <Plus className="w-4 h-4 mr-2" weight="duotone" />
-                        {isProcessing ? 'Processing...' : 'Choose image'}
+                        Choose images
                     </Button>
                 </div>
             </div>

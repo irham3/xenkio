@@ -33,3 +33,19 @@ export function driveInput(remote: DriveRemote): VideoInput {
         },
     };
 }
+
+const driveRemotes = new WeakMap<File, DriveRemote>();
+
+/** A list entry for a Drive file: it carries the name and size, and the bytes are read over the network later. */
+export function driveStub(remote: DriveRemote): File {
+    const stub = new File([], remote.name);
+    Object.defineProperty(stub, 'size', { value: remote.size });
+    driveRemotes.set(stub, remote);
+    return stub;
+}
+
+/** Where a listed file's bytes come from: the device, or Drive for a stub. */
+export function inputFor(file: File): VideoInput {
+    const remote = driveRemotes.get(file);
+    return remote ? driveInput(remote) : localInput(file);
+}

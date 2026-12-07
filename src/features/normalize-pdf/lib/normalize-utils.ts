@@ -18,8 +18,6 @@ export const SIZE_PRESETS: SizePreset[] = [
     { id: 'f4', label: 'F4 / Folio (215 × 330 mm)', width: 609.45, height: 935.43 },
 ];
 
-export const MAX_PDF_FILE_SIZE_BYTES = 150 * 1024 * 1024; // 150 MB
-
 export interface PlacementRect {
     x: number;
     y: number;
@@ -78,12 +76,6 @@ export function computePlacement(
         width,
         height,
     };
-}
-
-/** Validate that a dropped or selected File is a PDF (handles empty MIME types). */
-export function isValidPdfFile(file: Pick<File, 'name' | 'type'>): boolean {
-    if (file.type === 'application/pdf') return true;
-    return file.name.toLowerCase().endsWith('.pdf');
 }
 
 /** Build a clean output filename for the normalized PDF. */

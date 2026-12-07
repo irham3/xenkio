@@ -5,13 +5,15 @@ import { motion } from 'motion/react';
 import { Info, UploadSimple, WarningCircle } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { BatchList } from '@/components/tools/batch-list';
+import { useBatch } from '@/hooks/use-batch';
+import { downloadAll } from '@/lib/batch-download';
 import { downloadBlob, EncryptedFileError } from '@/features/merge-pdf/lib/pdf-utils';
 import type { DocumentMetadata, MetadataValues } from '../lib/fields';
+import { cleanFile, detectFormat, type CleanedFile } from '../lib/clean';
 import { stripJpeg } from '../lib/jpeg';
 import { SystemCommands } from './system-commands';
 import { useLeaveGuard } from '@/lib/leave-guard';
-
-const MAX_BYTES = 200 * 1024 * 1024;
 
 type Content =
     | { kind: 'reading' }
@@ -50,16 +52,11 @@ const toDraft = ({ fields, values }: DocumentMetadata): MetadataValues =>
     Object.fromEntries(fields.map(({ key, type }) => [key, type === 'date' ? toInput(values[key]) : values[key]]));
 
 async function readContent(file: File): Promise<Content> {
-    const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
-    const text = String.fromCharCode(...head);
-    const format = text.includes('%PDF-') ? 'pdf' : text.startsWith('PK\u0003\u0004') ? 'office' : null;
-    const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
-    if (!format && !isJpeg) return { kind: 'other' };
-    if (file.size > MAX_BYTES)
-        return { kind: 'failed', message: 'This file is larger than 200 MB, too large to edit in the browser.' };
+    const format = detectFormat(new Uint8Array(await file.slice(0, 1024).arrayBuffer()));
+    if (!format) return { kind: 'other' };
 
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!format) {
+    if (format === 'jpeg') {
         const { bytes: cleaned, removed } = stripJpeg(bytes);
         return { kind: 'jpeg', cleaned, removed };
     }
@@ -83,6 +80,9 @@ export function MetadataEditor() {
     const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const latestFile = useRef<File | null>(null);
+    // Several files at once: no fields to edit, so every file just gets its metadata removed
+    const batch = useBatch<CleanedFile>(cleanFile, { concurrency: 2 });
+    useLeaveGuard(batch.isBusy, batch.cancelAll);
 
     const processFile = async (file: File) => {
         latestFile.current = file;
@@ -96,6 +96,20 @@ export function MetadataEditor() {
         if (latestFile.current !== file) return;
         setDraft(content.kind === 'document' ? toDraft(content.meta) : {});
         setLoaded({ file, content });
+    };
+
+    /** One file opens the editor; several, or more added to a list, go to the remove-everything list. */
+    const takeFiles = (files: File[]) => {
+        if (files.length === 1 && batch.items.length === 0) {
+            void processFile(files[0]);
+            return;
+        }
+        if (files.length === 0) return;
+        latestFile.current = null;
+        setLoaded(null);
+        setResult(null);
+        setFilename('');
+        batch.add(files);
     };
 
     const clear = () => {
@@ -151,23 +165,72 @@ export function MetadataEditor() {
             onDrop={(e) => {
                 e.preventDefault();
                 setIsDragOver(false);
-                const file = e.dataTransfer.files[0];
-                if (file) void processFile(file);
+                takeFiles(Array.from(e.dataTransfer.files));
             }}
         >
             <input
                 ref={inputRef}
                 type="file"
                 className="hidden"
+                multiple
                 onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void processFile(file);
+                    takeFiles(Array.from(e.target.files ?? []));
                     e.target.value = '';
                 }}
             />
 
-            <div className="min-w-0 space-y-4 lg:col-span-3">
-                {!loaded ? (
+            <div className={cn('min-w-0 space-y-4', batch.items.length === 0 ? 'lg:col-span-3' : 'lg:col-span-5')}>
+                {batch.items.length > 0 ? (
+                    <div className="space-y-4">
+                        <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+                            <p className="text-sm text-gray-600">
+                                Removing all metadata from each file. Your originals are not changed.
+                            </p>
+                            <Button variant="outline" onClick={() => inputRef.current?.click()}>
+                                Add more files
+                            </Button>
+                        </div>
+                        <BatchList
+                            items={batch.items}
+                            renderDone={(item) =>
+                                item.result && (
+                                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                                        <p className="min-w-0 flex-1 basis-40 text-xs text-gray-600">
+                                            {item.result.removed === null
+                                                ? 'All metadata removed'
+                                                : item.result.removed.length === 0
+                                                  ? 'No metadata found'
+                                                  : `Removed ${item.result.removed.join(', ')}`}
+                                        </p>
+                                        <Button
+                                            size="sm"
+                                            onClick={() =>
+                                                void downloadAll(
+                                                    [{ name: item.file.name, blob: item.result!.blob }],
+                                                    item.file.name,
+                                                )
+                                            }
+                                        >
+                                            Download copy
+                                        </Button>
+                                    </div>
+                                )
+                            }
+                            onRemove={batch.remove}
+                            onRetry={batch.retry}
+                            onCancel={batch.cancelOne}
+                            onClear={batch.clear}
+                            onDownloadAll={() =>
+                                void downloadAll(
+                                    batch.done.flatMap((item) =>
+                                        item.result ? [{ name: item.file.name, blob: item.result.blob }] : [],
+                                    ),
+                                    'files-without-metadata.zip',
+                                )
+                            }
+                        />
+                    </div>
+                ) : !loaded ? (
                     <button
                         type="button"
                         onClick={() => inputRef.current?.click()}
@@ -176,13 +239,14 @@ export function MetadataEditor() {
                             isDragOver && 'border-primary bg-primary-50',
                         )}
                     >
-                        <UploadSimple className="h-8 w-8 text-primary" aria-hidden />
+                        <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
                         <span className="space-y-1.5">
                             <span className="block text-xl font-semibold text-ink">
-                                {isDragOver ? 'Drop file here' : 'Click to choose or drag and drop'}
+                                {isDragOver ? 'Drop files here' : 'Click to choose or drag and drop'}
                             </span>
                             <span className="block text-sm text-gray-600">
-                                Edit PDF, DOCX, XLSX and PPTX. Clean JPEG.
+                                Edit PDF, DOCX, XLSX and PPTX. Clean JPEG. Choose several files to remove all their
+                                metadata at once.
                             </span>
                         </span>
                     </button>
@@ -341,9 +405,11 @@ export function MetadataEditor() {
                 )}
             </div>
 
-            <div className="min-w-0 lg:col-span-2">
-                <SystemCommands filename={filename} onFilenameChange={setFilename} />
-            </div>
+            {batch.items.length === 0 && (
+                <div className="min-w-0 lg:col-span-2">
+                    <SystemCommands filename={filename} onFilenameChange={setFilename} />
+                </div>
+            )}
         </div>
     );
 }

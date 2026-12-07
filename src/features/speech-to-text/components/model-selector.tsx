@@ -15,7 +15,7 @@ export function ModelSelector({ value, onChange, disabled }: ModelSelectorProps)
             {(Object.keys(WHISPER_MODELS) as WhisperModelId[]).map((id) => (
                 <label
                     key={id}
-                    className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-gray-300 bg-white p-3 text-sm has-[:checked]:border-ink has-[:disabled]:opacity-50"
+                    className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-gray-300 bg-surface p-3 text-sm has-[:checked]:border-ink has-[:disabled]:opacity-50"
                 >
                     <input
                         type="radio"

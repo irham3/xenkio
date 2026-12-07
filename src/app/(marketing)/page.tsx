@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { HeroSection } from '@/components/home/hero-section';
 import { MostUsed } from '@/components/home/most-used';
 import { OnDeviceTools } from '@/components/home/on-device-tools';
+import { SavedTools } from '@/components/home/saved-tools';
 import { Shelves } from '@/components/home/shelves';
+import { FileFinder } from '@/components/home/file-finder';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { CATEGORIES } from '@/data/categories';
@@ -32,6 +34,8 @@ export default function Home() {
             <main className="flex-1">
                 <HeroSection />
                 <MostUsed />
+                <SavedTools />
+                <FileFinder />
                 <OnDeviceTools />
                 <Shelves />
             </main>

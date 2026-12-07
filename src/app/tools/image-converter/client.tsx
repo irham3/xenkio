@@ -6,7 +6,7 @@ import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import JSZip from 'jszip';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { ConversionOptions, ImageFile } from '@/features/image-converter/types';
+import { ConversionOptions, ImageFile, ImageFormat } from '@/features/image-converter/types';
 import { ImageUploader } from '@/features/image-converter/components/image-uploader';
 import { ImageGrid } from '@/features/image-converter/components/image-grid';
 import { ImageSettings } from '@/features/image-converter/components/image-settings';
@@ -15,12 +15,12 @@ import { useLeaveGuard } from '@/lib/leave-guard';
 const MAX_CANVAS_PIXELS = 100_000_000;
 const MAX_CANVAS_SIDE = 16384;
 
-export function ImageConverterClient() {
+export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat?: ImageFormat }) {
     const [images, setImages] = useState<ImageFile[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
     useLeaveGuard(isProcessing);
     const [options, setOptions] = useState<ConversionOptions>({
-        targetFormat: 'jpeg',
+        targetFormat: initialFormat,
         quality: 0.9,
         maintainAspectRatio: true,
     });
@@ -184,7 +184,7 @@ export function ImageConverterClient() {
         });
         setImages([]);
         setOptions({
-            targetFormat: 'jpeg',
+            targetFormat: initialFormat,
             quality: 0.9,
             maintainAspectRatio: true,
         });

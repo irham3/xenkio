@@ -96,7 +96,8 @@ export const TOOLS: ToolData[] = [
     {
         id: '164',
         title: 'Edit PDF',
-        description: 'Add or edit text, draw, highlight, and rotate, reorder or delete pages of a PDF.',
+        description:
+            'Edit text already in a PDF, scans too with OCR. Draw, highlight, and rotate, reorder or delete pages.',
         keywords: [
             'ocr',
             'edit text',

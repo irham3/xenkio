@@ -1,6 +1,6 @@
 import { Label } from '@/components/ui/label';
 import { ConversionOptions, ImageFormat } from '../types';
-import { Sliders, DownloadSimple, SpinnerGap, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { Sliders, DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -13,8 +13,8 @@ interface ConversionControlsProps {
     disabled?: boolean;
     onConvert: () => void;
     isProcessing: boolean;
-    progress?: number;
-    converted?: boolean;
+    /** Files waiting to be converted with the current settings. */
+    fileCount: number;
 }
 
 export function ConversionControls({
@@ -23,8 +23,7 @@ export function ConversionControls({
     disabled,
     onConvert,
     isProcessing,
-    progress = 0,
-    converted = false,
+    fileCount,
 }: ConversionControlsProps) {
     const handleFormatChange = (value: ImageFormat) => {
         onChange({ ...options, format: value });
@@ -154,21 +153,21 @@ export function ConversionControls({
 
                 {/* Action Button */}
                 <div className="pt-4 border-t border-gray-200 space-y-3">
-                    <Button className="h-12 w-full text-base" size="lg" onClick={onConvert} disabled={isProcessing}>
+                    <Button
+                        className="h-12 w-full text-base"
+                        size="lg"
+                        onClick={onConvert}
+                        disabled={isProcessing || fileCount === 0}
+                    >
                         {isProcessing ? (
                             <>
                                 <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
-                                {progress > 0 ? `Converting ${progress}%` : 'Processing...'}
-                            </>
-                        ) : converted ? (
-                            <>
-                                <ArrowCounterClockwise className="mr-2 h-5 w-5" weight="duotone" />
-                                Convert again
+                                Converting...
                             </>
                         ) : (
                             <>
                                 <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
-                                Convert PDF
+                                {fileCount === 1 ? 'Convert 1 file' : `Convert ${fileCount} files`}
                             </>
                         )}
                     </Button>

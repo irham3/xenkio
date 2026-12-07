@@ -7,20 +7,9 @@ export interface ConversionOptions {
     pageRange: string; // e.g. "1-3, 5"; empty means every page
 }
 
-export interface PagePreview {
-    pageNumber: number;
-    width: number;
-    height: number;
-    imageUrl: string; // Blob URL
-    blob: Blob;
-    fileName: string;
-}
-
 export interface ConversionResult {
-    images: PagePreview[];
     zipBlob: Blob;
     zipFileName: string;
+    pageCount: number;
     reducedPages: number; // pages rendered below the requested resolution to fit browser canvas limits
 }
-
-export type ConversionStatus = 'idle' | 'processing' | 'completed' | 'error';

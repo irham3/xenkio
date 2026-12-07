@@ -2,11 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 import { ToolIcon } from '@/components/icons/ki';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
+import { FavoriteButton } from '@/components/tools/favorite-button';
 import { LocalReadout } from '@/components/tools/local-readout';
 import { getCategoryById } from '@/data/categories';
 import { TOOLS } from '@/data/tools';
+import { useSavedTools } from '@/hooks/use-saved-tools';
 import { readoutNote, usesNetwork } from '@/lib/network-tools';
 import { toolSlug } from '@/lib/tool-slug';
 
@@ -17,6 +20,12 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const tool = TOOLS.find((entry) => entry.href === pathname);
     const category = tool && getCategoryById(tool.categoryId);
+    const slug = tool ? toolSlug(tool) : null;
+    const { favorites, toggleFavorite, recordVisit } = useSavedTools();
+
+    useEffect(() => {
+        if (slug) recordVisit(slug);
+    }, [slug, recordVisit]);
 
     if (!tool || !category) return <>{children}</>;
 
@@ -76,7 +85,16 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                             <p className="max-w-2xl text-pretty text-base text-primary-950 sm:text-lg">
                                 {tool.description}
                             </p>
-                            <LocalReadout network={usesNetwork(toolSlug(tool))} label={readoutNote(toolSlug(tool))} />
+                            <div className="flex flex-wrap items-center gap-3">
+                                <FavoriteButton
+                                    saved={favorites.includes(toolSlug(tool))}
+                                    onToggle={() => toggleFavorite(toolSlug(tool))}
+                                />
+                                <LocalReadout
+                                    network={usesNetwork(toolSlug(tool))}
+                                    label={readoutNote(toolSlug(tool))}
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>

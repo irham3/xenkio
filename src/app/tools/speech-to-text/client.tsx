@@ -29,19 +29,18 @@ const readModel = (): WhisperModelId => {
 
 export default function SpeechToTextClient() {
     const [language, setLanguage] = useState(DEFAULT_LANGUAGE);
-    const [transcript, setTranscript] = useState('');
-    const [chunks, setChunks] = useState<TranscriptChunk[]>([]);
+    const [doc, setDoc] = useState<{ transcript: string; chunks: TranscriptChunk[] }>({ transcript: '', chunks: [] });
     // Null on the server and until hydration, so the hook never downloads the wrong model first.
     const model = useSyncExternalStore(subscribeToModel, readModel, () => null);
 
-    const appendResult = useCallback(
-        (result: { text: string; chunks: TranscriptChunk[] }) => {
-            setTranscript(transcript ? `${transcript}\n\n${result.text}` : result.text);
+    const appendResult = useCallback((result: { text: string; chunks: TranscriptChunk[] }, label: string | null) => {
+        const text = label ? `${label}\n${result.text}` : result.text;
+        setDoc((current) => ({
+            transcript: current.transcript ? `${current.transcript}\n\n${text}` : text,
             // Subtitles only make sense for a single recording or file.
-            setChunks(transcript ? [] : result.chunks);
-        },
-        [transcript],
-    );
+            chunks: current.transcript || label ? [] : result.chunks,
+        }));
+    }, []);
 
     const chooseModel = (next: WhisperModelId) => {
         localStorage.setItem(WHISPER_MODEL_STORAGE_KEY, next);
@@ -49,6 +48,7 @@ export default function SpeechToTextClient() {
     };
 
     const whisper = useWhisper(language, model, appendResult);
+    const busy = whisper.phase !== 'idle' || whisper.queue !== null;
 
     return (
         <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
@@ -59,24 +59,22 @@ export default function SpeechToTextClient() {
                             <p className="text-sm text-gray-600">
                                 Whisper runs in this tab and works offline after the first download
                             </p>
-                            <LanguageSelector
-                                value={language}
-                                onChange={setLanguage}
-                                disabled={whisper.phase !== 'idle'}
-                            />
-                            <ModelSelector value={model} onChange={chooseModel} disabled={whisper.phase !== 'idle'} />
+                            <LanguageSelector value={language} onChange={setLanguage} disabled={busy} />
+                            <ModelSelector value={model} onChange={chooseModel} disabled={busy} />
                         </div>
 
                         <div className="p-5">
                             <WhisperPanel
                                 phase={whisper.phase}
+                                queue={whisper.queue}
                                 progress={whisper.progress}
                                 transcribeProgress={whisper.transcribeProgress}
                                 device={whisper.device}
                                 isPreloading={whisper.isPreloading}
                                 onStartRecording={whisper.startRecording}
                                 onStopRecording={whisper.stopRecording}
-                                onFile={whisper.transcribe}
+                                onFiles={whisper.transcribeFiles}
+                                onStopQueue={whisper.stopQueue}
                             />
                         </div>
                     </div>
@@ -84,13 +82,10 @@ export default function SpeechToTextClient() {
 
                 <div className="min-w-0">
                     <TranscriptEditor
-                        transcript={transcript}
-                        onChange={setTranscript}
-                        onClear={() => {
-                            setTranscript('');
-                            setChunks([]);
-                        }}
-                        chunks={chunks}
+                        transcript={doc.transcript}
+                        onChange={(transcript) => setDoc((current) => ({ ...current, transcript }))}
+                        onClear={() => setDoc({ transcript: '', chunks: [] })}
+                        chunks={doc.chunks}
                     />
                 </div>
             </div>

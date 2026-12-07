@@ -19,3 +19,11 @@ mkdirSync(target, { recursive: true });
 for (const [from, name] of files) copyFileSync(from, `${target}/${name}`);
 mkdirSync(ffmpegTarget, { recursive: true });
 for (const name of ffmpegFiles) copyFileSync(`node_modules/@ffmpeg/ffmpeg/dist/esm/${name}`, `${ffmpegTarget}/${name}`);
+
+const mozjpegTarget = 'public/vendor/mozjpeg';
+const mozjpegSource = 'node_modules/@jsquash/jpeg';
+mkdirSync(`${mozjpegTarget}/codec/enc`, { recursive: true });
+for (const name of ['encode.js', 'meta.js', 'utils.js', 'codec/enc/mozjpeg_enc.js', 'codec/enc/mozjpeg_enc.wasm']) {
+    copyFileSync(`${mozjpegSource}/${name}`, `${mozjpegTarget}/${name}`);
+}
+copyFileSync('scripts/vendor/mozjpeg-worker.js', `${mozjpegTarget}/worker.js`);

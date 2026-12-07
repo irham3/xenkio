@@ -22,6 +22,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { CompareSlider } from '@/features/background-remover/components/compare-slider';
+import { encodeMozjpeg } from '../lib/mozjpeg';
 import { findQualityForTarget } from '../lib/target-size';
 import { runPool } from '@/lib/pool';
 
@@ -132,7 +133,7 @@ export function ImageCompressor() {
     const compressImage = useCallback(
         async (image: CompressedImage, key: string) => {
             const type = outputChoice === 'same' ? image.originalFile.type : outputChoice;
-            const encode = (quality: number) =>
+            const browserEncode = (quality: number) =>
                 // No maxSizeMB: a size cap would silently override the chosen quality. A target size is searched below.
                 imageCompression(image.originalFile, {
                     maxWidthOrHeight: maxWidth,
@@ -141,6 +142,16 @@ export function ImageCompressor() {
                     initialQuality: quality,
                     fileType: type,
                 });
+            // MozJPEG makes smaller JPEGs than the browser at the same picture quality; the browser's encoder is the fallback.
+            const encode = async (quality: number) => {
+                if (type !== 'image/jpeg') return browserEncode(quality);
+                try {
+                    return await encodeMozjpeg(image.originalFile, maxWidth, quality);
+                } catch (error) {
+                    console.warn('MozJPEG unavailable, using the browser encoder:', error);
+                    return browserEncode(quality);
+                }
+            };
             const targetBytes = Number(targetKb) * 1024;
 
             try {

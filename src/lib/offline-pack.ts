@@ -30,6 +30,12 @@ export const PACK_ITEMS: PackItem[] = [
             import('@/features/background-remover/lib/prefetch').then((m) => m.prefetchBackgroundModel('standard')),
     },
     {
+        id: 'image-encoder',
+        label: 'Smaller JPEG encoder (MozJPEG)',
+        tools: 'Image Compressor',
+        run: () => import('@/features/image-compressor/lib/mozjpeg').then((m) => m.warmMozjpeg()),
+    },
+    {
         id: 'whisper',
         label: 'Speech recognition model',
         tools: 'Speech to Text',

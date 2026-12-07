@@ -3,6 +3,13 @@ export interface BatchEntry {
     blob: Blob;
 }
 
+/** Makes a name safe as a single ZIP entry: no folders, no "..", no control characters. */
+export function safeName(name: string): string {
+    // eslint-disable-next-line no-control-regex
+    const cleaned = name.replace(/[\\/\u0000-\u001f]/g, '_').replace(/^\.+/, '');
+    return cleaned || 'file';
+}
+
 /** Keeps every name in the list unique by adding " (2)", " (3)" before the extension. */
 export function uniqueNames(names: string[]): string[] {
     const seen = new Map<string, number>();
@@ -28,12 +35,12 @@ function save(blob: Blob, name: string) {
 export async function downloadAll(entries: BatchEntry[], zipName: string): Promise<void> {
     if (entries.length === 0) return;
     if (entries.length === 1) {
-        save(entries[0].blob, entries[0].name);
+        save(entries[0].blob, safeName(entries[0].name));
         return;
     }
     const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
-    const names = uniqueNames(entries.map((entry) => entry.name));
+    const names = uniqueNames(entries.map((entry) => safeName(entry.name)));
     entries.forEach((entry, index) => zip.file(names[index], entry.blob));
     save(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), zipName);
 }

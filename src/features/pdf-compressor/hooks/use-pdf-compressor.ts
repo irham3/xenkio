@@ -10,7 +10,7 @@ function describeError(error: unknown): string {
     if (error instanceof EncryptedFileError) return error.message;
     // Messages thrown by the compressor itself are written for the user.
     if (error instanceof Error && error.message.startsWith('This PDF')) return error.message;
-    return 'Failed to compress PDF. The file may be damaged.';
+    return 'This PDF could not be read. It may be damaged. Open it in a PDF viewer and save a copy, or run it through Normalize PDF, then try again.';
 }
 
 export function usePDFCompressor() {

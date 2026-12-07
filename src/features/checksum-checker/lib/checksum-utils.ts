@@ -1,4 +1,5 @@
 import { createCRC32, createMD5, createSHA1, createSHA256, createSHA512 } from 'hash-wasm';
+import { yieldToBrowser } from '@/lib/yield-to-browser';
 import { CHECKSUM_ALGORITHMS } from '../constants';
 import type { ChecksumAlgorithm, Checksums } from '../types';
 
@@ -25,6 +26,8 @@ export async function computeChecksums(
         const chunk = new Uint8Array(await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer());
         for (const hasher of hashers) hasher.update(chunk);
         onProgress(Math.round((Math.min(offset + CHUNK_SIZE, file.size) / file.size) * 100));
+        // Hashing a slice blocks the page; give it back before the next one
+        await yieldToBrowser();
     }
     signal.throwIfAborted();
 
@@ -60,11 +63,4 @@ export function verifyChecksum(expected: string, checksums: Checksums): Verifica
     const algorithm = CHECKSUM_ALGORITHMS.find((a) => a.hexLength === length)?.id;
     if (!algorithm) return { status: 'unrecognized' };
     return { status: candidates.includes(checksums[algorithm]) ? 'match' : 'mismatch', algorithm };
-}
-
-export function formatFileSize(bytes: number): string {
-    if (bytes <= 0) return '0 B';
-    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-    return `${parseFloat((bytes / 1024 ** i).toFixed(2))} ${units[i]}`;
 }

@@ -13,12 +13,9 @@ import {
     Globe,
     FileText,
     Calendar,
-    Info,
 } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { isValidUrl } from '../lib/qr-utils';
-import Image from 'next/image';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface QrResultProps {
     result: QrReaderResult;
@@ -57,18 +54,6 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
         }).format(new Date(timestamp));
     };
 
-    const formatFileSize = (bytes?: number) => {
-        if (!bytes) return 'Unknown size';
-        const units = ['B', 'KB', 'MB', 'GB'];
-        let size = bytes;
-        let unitIndex = 0;
-        while (size >= 1024 && unitIndex < units.length - 1) {
-            size /= 1024;
-            unitIndex++;
-        }
-        return `${size.toFixed(1)} ${units[unitIndex]}`;
-    };
-
     return (
         <div className="w-full max-w-3xl mx-auto">
             <div className="panel overflow-hidden p-5 space-y-6 sm:p-8">
@@ -93,43 +78,6 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                                     <Calendar className="w-3.5 h-3.5" weight="duotone" />
                                     <span>{formatDate(result.timestamp)}</span>
                                 </div>
-                                <span className="hidden sm:inline opacity-50">•</span>
-                                <div className="flex items-center gap-1.5">
-                                    <span className="px-2 py-0.5 bg-gray-100 rounded text-gray-700 font-mono text-xs">
-                                        {result.type}
-                                    </span>
-                                </div>
-                                {result.fileName && (
-                                    <>
-                                        <span className="opacity-50">•</span>
-                                        <TooltipProvider>
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <div className="flex items-center gap-1.5 cursor-help group transition-colors hover:text-gray-600">
-                                                        <Info className="w-3.5 h-3.5" weight="duotone" />
-                                                        <span className="max-w-[120px] truncate underline decoration-dotted underline-offset-2">
-                                                            {result.fileName}
-                                                        </span>
-                                                        <span className="opacity-70">
-                                                            ({formatFileSize(result.fileSize)})
-                                                        </span>
-                                                    </div>
-                                                </TooltipTrigger>
-                                                <TooltipContent className="bg-solid border-ink text-white p-3 rounded-xl">
-                                                    <div className="space-y-1">
-                                                        <p className="font-semibold text-xs text-gray-300">
-                                                            File details
-                                                        </p>
-                                                        <p className="text-sm font-medium">{result.fileName}</p>
-                                                        <p className="text-xs text-gray-300">
-                                                            {formatFileSize(result.fileSize)}
-                                                        </p>
-                                                    </div>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-                                    </>
-                                )}
                             </div>
                         </div>
                     </div>
@@ -151,21 +99,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                    {result.imageUrl && (
-                        <div className="md:col-span-4 space-y-3">
-                            <p className="text-xs font-semibold text-gray-600 pl-1">Source image</p>
-                            <div className="aspect-square relative rounded-xl bg-washi border border-gray-200 overflow-hidden">
-                                <Image
-                                    src={result.imageUrl}
-                                    alt="Uploaded QR Code"
-                                    fill
-                                    className="object-contain p-4 transition-transform duration-500"
-                                />
-                            </div>
-                        </div>
-                    )}
-
-                    <div className={cn('space-y-3', result.imageUrl ? 'md:col-span-8' : 'md:col-span-12')}>
+                    <div className="space-y-3 md:col-span-12">
                         <p className="text-xs font-semibold text-gray-600 pl-1">Decoded data</p>
                         <div className="relative group/text">
                             <div className="absolute top-3 right-3 z-10 opacity-100 sm:opacity-0 sm:group-hover/text:opacity-100 sm:focus-within:opacity-100 transition-opacity duration-200">

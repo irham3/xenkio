@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
+import { DriveLinkImport } from '@/components/shared';
 import {
     UploadSimple,
     Plus,
@@ -17,18 +18,19 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { DriveLinkImport } from '@/components/shared';
-import { toast } from 'sonner';
+import { BatchList } from '@/components/tools/batch-list';
+import type { BatchItem } from '@/hooks/use-batch';
+import { downloadAll } from '@/lib/batch-download';
 import { useNormalizePdf } from '../hooks/use-normalize-pdf';
 import {
     SIZE_PRESETS,
     buildNormalizedFilename,
     computePlacement,
     formatBytes,
-    isValidPdfFile,
     resolveTargetDimensions,
 } from '../lib/normalize-utils';
-import type { NormalizeMode, PageOrientation, PdfFile } from '../types';
+import { destroyPdfPreview, loadPdfPreview } from '../lib/pdf-preview';
+import type { NormalizeMode, NormalizeOptions, PageDimensions, PageOrientation, PdfFile } from '../types';
 import { getPdfjs } from '@/lib/pdf-worker';
 
 const SCALING_MODES: { id: NormalizeMode; label: string; hint: string }[] = [
@@ -203,27 +205,40 @@ function LazyThumbnail({ pdfDocument, arrayBuffer, pageNumber, isActive, onSelec
     );
 }
 
-export default function NormalizePdfTool() {
-    const { loadPdf, destroyPdf, normalizePdf, isProcessing } = useNormalizePdf();
+interface PreviewPaneProps {
+    file: File;
+    targetDims: PageDimensions;
+    mode: NormalizeMode;
+}
+
+/** Shows how the first file looks on the chosen page size; every file gets the same settings. */
+function PreviewPane({ file, targetDims, mode }: PreviewPaneProps) {
     const [pdfFile, setPdfFile] = useState<PdfFile | null>(null);
+    const [failure, setFailure] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
-    const [selectedSize, setSelectedSize] = useState<string>('a4');
-    const [orientation, setOrientation] = useState<PageOrientation>('portrait');
-    const [mode, setMode] = useState<NormalizeMode>('fit');
-    const [isLoadingFile, setIsLoadingFile] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const pdfFileRef = useRef<PdfFile | null>(null);
     const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+    const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        pdfFileRef.current = pdfFile;
-    }, [pdfFile]);
-
-    useEffect(() => {
+        let cancelled = false;
+        let loaded: PdfFile | null = null;
+        loadPdfPreview(file)
+            .then((preview) => {
+                if (cancelled) {
+                    destroyPdfPreview(preview);
+                    return;
+                }
+                loaded = preview;
+                setPdfFile(preview);
+            })
+            .catch((error: unknown) => {
+                if (!cancelled) setFailure(error instanceof Error ? error.message : 'Could not preview this PDF.');
+            });
         return () => {
-            destroyPdf(pdfFileRef.current);
+            cancelled = true;
+            destroyPdfPreview(loaded);
         };
-    }, [destroyPdf]);
+    }, [file]);
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -241,73 +256,6 @@ export default function NormalizePdfTool() {
         observer.observe(containerRef.current);
         return () => observer.disconnect();
     }, [pdfFile]);
-
-    const onDrop = useCallback(
-        async (acceptedFiles: File[]) => {
-            const file = acceptedFiles[0];
-            if (!file) return;
-
-            if (!isValidPdfFile(file)) {
-                toast.error('Please upload a valid PDF file');
-                return;
-            }
-
-            setIsLoadingFile(true);
-            try {
-                const loaded = await loadPdf(file);
-                destroyPdf(pdfFileRef.current);
-                setPdfFile(loaded);
-                setCurrentPage(1);
-            } catch (err) {
-                console.error(err);
-                const message = err instanceof Error ? err.message : 'Failed to load PDF';
-                toast.error(message);
-            } finally {
-                setIsLoadingFile(false);
-            }
-        },
-        [loadPdf, destroyPdf],
-    );
-
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop,
-        accept: { 'application/pdf': ['.pdf'] },
-        multiple: false,
-    });
-
-    const targetDims = useMemo(() => resolveTargetDimensions(selectedSize, orientation), [selectedSize, orientation]);
-
-    const handleDownload = useCallback(async () => {
-        if (!pdfFile) return;
-
-        try {
-            const blob = await normalizePdf(pdfFile, {
-                targetSize: targetDims,
-                mode,
-            });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = buildNormalizedFilename(pdfFile.name);
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            toast.success('Normalized PDF downloaded');
-        } catch (error) {
-            console.error('Normalization failed:', error);
-            toast.error('Failed to normalize PDF. Please try again.');
-        }
-    }, [pdfFile, targetDims, mode, normalizePdf]);
-
-    const handleReset = useCallback(() => {
-        destroyPdf(pdfFileRef.current);
-        setPdfFile(null);
-        setCurrentPage(1);
-        setSelectedSize('a4');
-        setOrientation('portrait');
-        setMode('fit');
-    }, [destroyPdf]);
 
     const currentDims = pdfFile?.pageDimensions[currentPage - 1];
 
@@ -337,6 +285,173 @@ export default function NormalizePdfTool() {
 
     if (!pdfFile) {
         return (
+            <div className="flex min-h-[520px] items-center justify-center rounded-2xl border border-gray-200 bg-gray-100 p-6 text-sm text-gray-600">
+                {failure ?? (
+                    <span className="flex items-center gap-2">
+                        <SpinnerGap className="size-5 animate-spin text-primary-700" />
+                        Reading {file.name}...
+                    </span>
+                )}
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-4">
+            <p className="truncate px-1 text-xs text-gray-600" title={pdfFile.name}>
+                Preview of {pdfFile.name}, {pdfFile.pageCount} {pdfFile.pageCount === 1 ? 'page' : 'pages'}. Page{' '}
+                {currentPage} is {Math.round(currentDims?.width || 0)} × {Math.round(currentDims?.height || 0)} pts and
+                becomes {Math.round(targetDims.width)} × {Math.round(targetDims.height)} pts.
+            </p>
+            <div
+                ref={containerRef}
+                className="relative bg-gray-100 rounded-2xl border border-gray-200 overflow-hidden min-h-[520px] flex items-center justify-center p-6"
+            >
+                <div
+                    className="theme-fixed bg-white border border-gray-300 shadow-sm relative overflow-hidden"
+                    style={{
+                        width: frameLayout.frameWidth,
+                        height: frameLayout.frameHeight,
+                    }}
+                >
+                    <div
+                        className="absolute"
+                        style={{
+                            left: frameLayout.placement.x,
+                            top: frameLayout.placement.y,
+                            width: frameLayout.placement.width,
+                            height: frameLayout.placement.height,
+                        }}
+                    >
+                        <PdfCanvas
+                            pdfDocument={pdfFile.pdfDocument}
+                            arrayBuffer={pdfFile.arrayBuffer}
+                            pageNumber={currentPage}
+                            scale={frameLayout.canvasScale}
+                        />
+                    </div>
+                </div>
+            </div>
+
+            {/* Page Navigation Toolbar */}
+            <div className="flex items-center justify-between gap-4 px-1">
+                <span className="text-xs text-gray-500">
+                    Live preview reflects target page size, orientation, and scaling
+                </span>
+                <div className="flex items-center gap-2 bg-surface border border-gray-200 rounded-full px-3 py-1.5">
+                    <button
+                        type="button"
+                        aria-label="Previous page"
+                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                        disabled={currentPage === 1}
+                        className="p-1.5 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
+                    >
+                        <CaretLeft className="w-4 h-4 text-ink" />
+                    </button>
+                    <span className="text-xs font-mono font-medium text-ink min-w-[84px] text-center">
+                        Page {currentPage} / {pdfFile.pageCount}
+                    </span>
+                    <button
+                        type="button"
+                        aria-label="Next page"
+                        onClick={() => setCurrentPage((p) => Math.min(pdfFile.pageCount, p + 1))}
+                        disabled={currentPage === pdfFile.pageCount}
+                        className="p-1.5 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
+                    >
+                        <CaretRight className="w-4 h-4 text-ink" />
+                    </button>
+                </div>
+            </div>
+
+            {/* Lazy Thumbnails Strip */}
+            {pdfFile.pageCount > 1 && (
+                <div className="flex gap-3 overflow-x-auto pb-2 px-1">
+                    {Array.from({ length: pdfFile.pageCount }).map((_, i) => (
+                        <LazyThumbnail
+                            key={i}
+                            pdfDocument={pdfFile.pdfDocument}
+                            arrayBuffer={pdfFile.arrayBuffer}
+                            pageNumber={i + 1}
+                            isActive={currentPage === i + 1}
+                            onSelect={() => setCurrentPage(i + 1)}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+const DEFAULT_SIZE = 'a4';
+const DEFAULT_ORIENTATION: PageOrientation = 'portrait';
+const DEFAULT_MODE: NormalizeMode = 'fit';
+
+export default function NormalizePdfTool() {
+    const [selectedSize, setSelectedSize] = useState<string>(DEFAULT_SIZE);
+    const [orientation, setOrientation] = useState<PageOrientation>(DEFAULT_ORIENTATION);
+    const [mode, setMode] = useState<NormalizeMode>(DEFAULT_MODE);
+
+    const targetDims = useMemo(() => resolveTargetDimensions(selectedSize, orientation), [selectedSize, orientation]);
+    const options = useMemo<NormalizeOptions>(() => ({ targetSize: targetDims, mode }), [targetDims, mode]);
+    const { items, add, start, reset, remove, retry, cancelOne, cancelAll, clear, isBusy, idleCount, done } =
+        useNormalizePdf(options);
+
+    // A result belongs to the settings that produced it.
+    const changeSize = (value: string) => {
+        setSelectedSize(value);
+        reset();
+    };
+    const changeOrientation = (value: PageOrientation) => {
+        setOrientation(value);
+        reset();
+    };
+    const changeMode = (value: NormalizeMode) => {
+        setMode(value);
+        reset();
+    };
+    const resetSettings = () => {
+        changeSize(DEFAULT_SIZE);
+        setOrientation(DEFAULT_ORIENTATION);
+        setMode(DEFAULT_MODE);
+    };
+
+    const {
+        getRootProps,
+        getInputProps,
+        isDragActive,
+        open: openFilePicker,
+    } = useDropzone({
+        onDrop: add,
+        accept: { 'application/pdf': ['.pdf'] },
+        multiple: true,
+        noClick: items.length > 0,
+        noKeyboard: items.length > 0,
+    });
+
+    const renderDone = ({ file, result }: BatchItem<Blob>) => {
+        if (!result) return null;
+        const name = buildNormalizedFilename(file.name);
+        return (
+            <>
+                <span className="min-w-0 flex-1 text-xs text-gray-700">{formatBytes(result.size)}</span>
+                <Button size="sm" variant="outline" onClick={() => downloadAll([{ name, blob: result }], name)}>
+                    <DownloadSimple className="mr-1.5 size-4" weight="duotone" />
+                    Download
+                </Button>
+            </>
+        );
+    };
+
+    const handleDownloadAll = () =>
+        downloadAll(
+            done.flatMap(({ file, result }) =>
+                result ? [{ name: buildNormalizedFilename(file.name), blob: result }] : [],
+            ),
+            'normalized-pdfs.zip',
+        );
+
+    if (items.length === 0) {
+        return (
             <div className="space-y-12">
                 <div className="w-full max-w-4xl mx-auto">
                     <div
@@ -356,37 +471,29 @@ export default function NormalizePdfTool() {
                                     isDragActive ? 'bg-primary-100' : 'bg-gray-100',
                                 )}
                             >
-                                {isLoadingFile ? (
-                                    <SpinnerGap className="w-8 h-8 text-primary-600 animate-spin" />
-                                ) : (
-                                    <UploadSimple
-                                        className={cn(
-                                            'w-8 h-8 transition-colors',
-                                            isDragActive ? 'text-primary-600' : 'text-gray-500',
-                                        )}
-                                        weight="duotone"
-                                    />
-                                )}
+                                <UploadSimple
+                                    className={cn(
+                                        'w-8 h-8 transition-colors',
+                                        isDragActive ? 'text-primary-600' : 'text-gray-500',
+                                    )}
+                                    weight="duotone"
+                                />
                             </div>
                             <div className="space-y-1.5">
                                 <p className="text-lg font-semibold text-ink">
-                                    {isLoadingFile
-                                        ? 'Reading PDF...'
-                                        : isDragActive
-                                          ? 'Drop your PDF here'
-                                          : 'Select PDF file'}
+                                    {isDragActive ? 'Drop your PDFs here' : 'Select PDF files'}
                                 </p>
                                 <p className="text-sm text-gray-600">
-                                    Drag and drop a PDF here, or click to browse. Processed locally.
+                                    Drag and drop as many PDFs as you like, or click to browse (processed locally)
                                 </p>
                             </div>
-                            <Button size="lg" type="button" disabled={isLoadingFile}>
+                            <Button size="lg" type="button">
                                 <Plus className="w-4 h-4 mr-2" weight="duotone" />
-                                Select PDF file
+                                Select PDF files
                             </Button>
                         </div>
                     </div>
-                    <DriveLinkImport onFile={(file) => void onDrop([file])} disabled={isLoadingFile} />
+                    <DriveLinkImport onFile={(file) => add([file])} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto text-center">
@@ -425,215 +532,133 @@ export default function NormalizePdfTool() {
     const activeModeHint = SCALING_MODES.find((m) => m.id === mode)?.hint;
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* Sidebar Controls */}
-            <div className="lg:col-span-1 space-y-5">
-                <div className="panel p-5 space-y-5">
-                    <h2 className="text-sm font-semibold text-ink">Output settings</h2>
+        <div className="space-y-6" {...getRootProps()}>
+            <input {...getInputProps()} />
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                {/* Sidebar Controls */}
+                <div className="lg:col-span-1 space-y-5">
+                    <div className="panel p-5 space-y-5">
+                        <h2 className="text-sm font-semibold text-ink">Output settings</h2>
 
-                    <div className="space-y-2">
-                        <label htmlFor="target-page-size" className="text-sm font-medium text-gray-700 block">
-                            Target page size
-                        </label>
-                        <div className="relative">
-                            <select
-                                id="target-page-size"
-                                value={selectedSize}
-                                onChange={(e) => setSelectedSize(e.target.value)}
-                                className="field w-full appearance-none pr-9 cursor-pointer"
-                            >
-                                {SIZE_PRESETS.map((p) => (
-                                    <option key={p.id} value={p.id}>
-                                        {p.label}
-                                    </option>
+                        <div className="space-y-2">
+                            <label htmlFor="target-page-size" className="text-sm font-medium text-gray-700 block">
+                                Target page size
+                            </label>
+                            <div className="relative">
+                                <select
+                                    id="target-page-size"
+                                    value={selectedSize}
+                                    onChange={(e) => changeSize(e.target.value)}
+                                    className="field w-full appearance-none pr-9 cursor-pointer"
+                                >
+                                    {SIZE_PRESETS.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.label}
+                                        </option>
+                                    ))}
+                                </select>
+                                <CaretDown
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                    weight="duotone"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <span className="text-sm font-medium text-gray-700 block">Orientation</span>
+                            <div className="grid grid-cols-2 gap-2">
+                                {(['portrait', 'landscape'] as PageOrientation[]).map((dir) => (
+                                    <button
+                                        key={dir}
+                                        type="button"
+                                        aria-pressed={orientation === dir}
+                                        onClick={() => changeOrientation(dir)}
+                                        className={cn(
+                                            'px-3 py-2 text-xs font-medium rounded-xl border transition-colors capitalize min-h-[40px]',
+                                            orientation === dir
+                                                ? 'bg-primary-50 border-primary-500 text-primary-700'
+                                                : 'bg-surface border-gray-200 text-gray-600 hover:border-gray-300',
+                                        )}
+                                    >
+                                        {dir}
+                                    </button>
                                 ))}
-                            </select>
-                            <CaretDown
-                                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                weight="duotone"
-                            />
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="space-y-2">
-                        <span className="text-sm font-medium text-gray-700 block">Orientation</span>
-                        <div className="grid grid-cols-2 gap-2">
-                            {(['portrait', 'landscape'] as PageOrientation[]).map((dir) => (
-                                <button
-                                    key={dir}
-                                    type="button"
-                                    aria-pressed={orientation === dir}
-                                    onClick={() => setOrientation(dir)}
-                                    className={cn(
-                                        'px-3 py-2 text-xs font-medium rounded-xl border transition-colors capitalize min-h-[40px]',
-                                        orientation === dir
-                                            ? 'bg-primary-50 border-primary-500 text-primary-700'
-                                            : 'bg-surface border-gray-200 text-gray-600 hover:border-gray-300',
-                                    )}
-                                >
-                                    {dir}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="space-y-2">
-                        <span className="text-sm font-medium text-gray-700 block">Content scaling</span>
-                        <div className="grid grid-cols-2 gap-2">
-                            {SCALING_MODES.map((m) => (
-                                <button
-                                    key={m.id}
-                                    type="button"
-                                    aria-pressed={mode === m.id}
-                                    onClick={() => setMode(m.id)}
-                                    className={cn(
-                                        'px-3 py-2 text-xs font-medium rounded-xl border transition-colors min-h-[40px]',
-                                        mode === m.id
-                                            ? 'bg-primary-50 border-primary-500 text-primary-700'
-                                            : 'bg-surface border-gray-200 text-gray-600 hover:border-gray-300',
-                                    )}
-                                >
-                                    {m.label}
-                                </button>
-                            ))}
-                        </div>
-                        {activeModeHint && <p className="text-xs text-gray-500 leading-relaxed">{activeModeHint}</p>}
-                    </div>
-
-                    <div className="pt-4 border-t border-gray-200 flex flex-col gap-2.5">
-                        <Button className="w-full" size="lg" onClick={handleDownload} disabled={isProcessing}>
-                            {isProcessing ? (
-                                <>
-                                    <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
-                                    Processing...
-                                </>
-                            ) : (
-                                <>
-                                    <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                                    Normalize &amp; Download
-                                </>
+                        <div className="space-y-2">
+                            <span className="text-sm font-medium text-gray-700 block">Content scaling</span>
+                            <div className="grid grid-cols-2 gap-2">
+                                {SCALING_MODES.map((m) => (
+                                    <button
+                                        key={m.id}
+                                        type="button"
+                                        aria-pressed={mode === m.id}
+                                        onClick={() => changeMode(m.id)}
+                                        className={cn(
+                                            'px-3 py-2 text-xs font-medium rounded-xl border transition-colors min-h-[40px]',
+                                            mode === m.id
+                                                ? 'bg-primary-50 border-primary-500 text-primary-700'
+                                                : 'bg-surface border-gray-200 text-gray-600 hover:border-gray-300',
+                                        )}
+                                    >
+                                        {m.label}
+                                    </button>
+                                ))}
+                            </div>
+                            {activeModeHint && (
+                                <p className="text-xs text-gray-500 leading-relaxed">{activeModeHint}</p>
                             )}
-                        </Button>
-                        <Button variant="outline" className="w-full" onClick={handleReset} disabled={isProcessing}>
-                            <ArrowCounterClockwise className="w-4 h-4 mr-2" />
-                            Reset
-                        </Button>
+                        </div>
+
+                        <div className="pt-4 border-t border-gray-200 flex flex-col gap-2.5">
+                            {(idleCount > 0 || isBusy) && (
+                                <Button className="w-full" size="lg" onClick={start} disabled={isBusy}>
+                                    {isBusy ? (
+                                        <>
+                                            <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
+                                            Normalizing...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <ArrowsOut className="w-4 h-4 mr-2" weight="bold" />
+                                            {idleCount === 1 ? 'Normalize 1 file' : `Normalize ${idleCount} files`}
+                                        </>
+                                    )}
+                                </Button>
+                            )}
+                            {isBusy && (
+                                <Button variant="outline" className="w-full" onClick={cancelAll}>
+                                    Cancel all
+                                </Button>
+                            )}
+                            <Button variant="outline" className="w-full" onClick={openFilePicker}>
+                                <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                Add more files
+                            </Button>
+                            <Button variant="outline" className="w-full" onClick={resetSettings} disabled={isBusy}>
+                                <ArrowCounterClockwise className="w-4 h-4 mr-2" />
+                                Reset settings
+                            </Button>
+                        </div>
                     </div>
                 </div>
 
-                {/* File Info Card */}
-                <div className="panel p-5 space-y-3">
-                    <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-primary-600" weight="duotone" />
-                        File information
-                    </h3>
-                    <dl className="space-y-2 text-xs">
-                        <div className="flex justify-between gap-3">
-                            <dt className="text-gray-600 shrink-0">Filename</dt>
-                            <dd className="text-ink font-medium truncate">{pdfFile.name}</dd>
-                        </div>
-                        <div className="flex justify-between gap-3">
-                            <dt className="text-gray-600">File size</dt>
-                            <dd className="text-ink font-mono">{formatBytes(pdfFile.size)}</dd>
-                        </div>
-                        <div className="flex justify-between gap-3">
-                            <dt className="text-gray-600">Total pages</dt>
-                            <dd className="text-ink font-mono">{pdfFile.pageCount}</dd>
-                        </div>
-                        <div className="flex justify-between gap-3">
-                            <dt className="text-gray-600">Original page</dt>
-                            <dd className="text-ink font-mono">
-                                {Math.round(currentDims?.width || 0)} × {Math.round(currentDims?.height || 0)} pts
-                            </dd>
-                        </div>
-                        <div className="flex justify-between gap-3">
-                            <dt className="text-gray-600">Target output</dt>
-                            <dd className="text-primary-700 font-mono font-medium">
-                                {Math.round(targetDims.width)} × {Math.round(targetDims.height)} pts
-                            </dd>
-                        </div>
-                    </dl>
+                {/* Live Preview Area */}
+                <div className="lg:col-span-3">
+                    <PreviewPane key={items[0].id} file={items[0].file} targetDims={targetDims} mode={mode} />
                 </div>
             </div>
 
-            {/* Live Preview Area */}
-            <div className="lg:col-span-3 space-y-4 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-                <div
-                    ref={containerRef}
-                    className="relative bg-gray-100 rounded-2xl border border-gray-200 overflow-hidden min-h-[520px] flex items-center justify-center p-6"
-                >
-                    <div
-                        className="theme-fixed bg-white border border-gray-300 shadow-sm relative overflow-hidden"
-                        style={{
-                            width: frameLayout.frameWidth,
-                            height: frameLayout.frameHeight,
-                        }}
-                    >
-                        <div
-                            className="absolute"
-                            style={{
-                                left: frameLayout.placement.x,
-                                top: frameLayout.placement.y,
-                                width: frameLayout.placement.width,
-                                height: frameLayout.placement.height,
-                            }}
-                        >
-                            <PdfCanvas
-                                pdfDocument={pdfFile.pdfDocument}
-                                arrayBuffer={pdfFile.arrayBuffer}
-                                pageNumber={currentPage}
-                                scale={frameLayout.canvasScale}
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Page Navigation Toolbar */}
-                <div className="flex items-center justify-between gap-4 px-1">
-                    <span className="text-xs text-gray-500">
-                        Live preview reflects target page size, orientation, and scaling
-                    </span>
-                    <div className="flex items-center gap-2 bg-surface border border-gray-200 rounded-full px-3 py-1.5">
-                        <button
-                            type="button"
-                            aria-label="Previous page"
-                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                            disabled={currentPage === 1}
-                            className="p-1.5 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
-                        >
-                            <CaretLeft className="w-4 h-4 text-ink" />
-                        </button>
-                        <span className="text-xs font-mono font-medium text-ink min-w-[84px] text-center">
-                            Page {currentPage} / {pdfFile.pageCount}
-                        </span>
-                        <button
-                            type="button"
-                            aria-label="Next page"
-                            onClick={() => setCurrentPage((p) => Math.min(pdfFile.pageCount, p + 1))}
-                            disabled={currentPage === pdfFile.pageCount}
-                            className="p-1.5 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
-                        >
-                            <CaretRight className="w-4 h-4 text-ink" />
-                        </button>
-                    </div>
-                </div>
-
-                {/* Lazy Thumbnails Strip */}
-                {pdfFile.pageCount > 1 && (
-                    <div className="flex gap-3 overflow-x-auto pb-2 px-1">
-                        {Array.from({ length: pdfFile.pageCount }).map((_, i) => (
-                            <LazyThumbnail
-                                key={i}
-                                pdfDocument={pdfFile.pdfDocument}
-                                arrayBuffer={pdfFile.arrayBuffer}
-                                pageNumber={i + 1}
-                                isActive={currentPage === i + 1}
-                                onSelect={() => setCurrentPage(i + 1)}
-                            />
-                        ))}
-                    </div>
-                )}
-            </div>
+            <BatchList
+                items={items}
+                renderDone={renderDone}
+                onRemove={remove}
+                onRetry={retry}
+                onCancel={cancelOne}
+                onClear={clear}
+                onDownloadAll={handleDownloadAll}
+            />
         </div>
     );
 }

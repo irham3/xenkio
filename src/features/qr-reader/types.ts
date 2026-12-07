@@ -1,12 +1,9 @@
 export interface QrReaderResult {
     data: string;
-    type: string; // 'image' | 'camera'
     timestamp: number;
-    imageUrl?: string;
-    fileName?: string;
-    fileSize?: number;
 }
 
-export interface QrReaderOptions {
-    continuousScan: boolean;
+/** What a scanned image gave back. */
+export interface QrImageResult {
+    data: string;
 }

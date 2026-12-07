@@ -125,6 +125,8 @@ async function shrinkStreams(
 
     for (const [index, [ref, stream]] of streams.entries()) {
         signal.throwIfAborted();
+        // Images yield on their own; this keeps long runs of small streams from blocking the page.
+        if (index % 200 === 199) await yieldToBrowser();
         if (!masks.has(ref) && canRecompress(stream)) {
             try {
                 await recompressImage(pdf, ref, stream, profile);

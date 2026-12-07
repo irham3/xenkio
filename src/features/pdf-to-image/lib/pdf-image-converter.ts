@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { getPdfjs } from '@/lib/pdf-worker';
-import { ConversionOptions, ConversionResult, PagePreview } from '../types';
+import { ConversionOptions, ConversionResult } from '../types';
 import { parsePageRange } from './page-range';
 
 // Safari refuses canvases above this area, and returns an empty image instead of failing.
@@ -22,7 +22,6 @@ export async function convertPdfToImages(
 ): Promise<ConversionResult> {
     const pdfjs: typeof import('pdfjs-dist') = await getPdfjs();
     const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
-    const images: PagePreview[] = [];
 
     try {
         const pdf = await loadingTask.promise.catch((error: unknown) => {
@@ -49,14 +48,12 @@ export async function convertPdfToImages(
             const blob = await new Promise<Blob | null>((resolve) => {
                 canvas.toBlob(resolve, options.format === 'png' ? 'image/png' : 'image/jpeg', options.quality);
             });
-            const { width, height } = canvas;
             canvas.width = 0; // releases the pixel buffer right away
             page.cleanup();
             if (!blob) throw new Error(`Failed to generate an image for page ${pageNumber}. Try a lower resolution.`);
             signal.throwIfAborted();
 
             const fileName = `page-${String(pageNumber).padStart(digits, '0')}.${options.format}`;
-            images.push({ pageNumber, width, height, imageUrl: URL.createObjectURL(blob), blob, fileName });
             zip.file(fileName, blob);
             onProgress(Math.round(((index + 1) / pageNumbers.length) * 100));
         }
@@ -65,10 +62,7 @@ export async function convertPdfToImages(
         signal.throwIfAborted();
         const baseName = file.name.replace(/\.[^/.]+$/, '');
 
-        return { images, zipBlob, zipFileName: `${baseName}-images.zip`, reducedPages };
-    } catch (error) {
-        images.forEach((image) => URL.revokeObjectURL(image.imageUrl));
-        throw error;
+        return { zipBlob, zipFileName: `${baseName}-images.zip`, pageCount: pageNumbers.length, reducedPages };
     } finally {
         await loadingTask.destroy();
     }

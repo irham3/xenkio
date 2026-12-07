@@ -1,56 +1,22 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useCallback, useState } from 'react';
+import { useBatch, type BatchJob } from '@/hooks/use-batch';
 import type { Checksums } from '../types';
 import { computeChecksums } from '../lib/checksum-utils';
 
-interface ChecksumState {
-    file: File | null;
-    checksums: Checksums | null;
-    progress: number;
-    error: string | null;
-}
+const hashFile = (file: File, { signal, report }: BatchJob) => computeChecksums(file, signal, report);
 
-const IDLE: ChecksumState = { file: null, checksums: null, progress: 0, error: null };
-
+/** Hashes any number of files, two at a time, as soon as they are added. */
 export function useChecksum() {
-    const [state, setState] = useState<ChecksumState>(IDLE);
+    const batch = useBatch<Checksums>(hashFile, { concurrency: 2 });
     const [expectedHash, setExpectedHash] = useState('');
-    const runRef = useRef<AbortController | null>(null);
-
-    useEffect(() => () => runRef.current?.abort(), []);
-
-    const handleFile = useCallback(async (file: File) => {
-        // A newer file replaces the running job, so a stale result can never be shown for it.
-        runRef.current?.abort();
-        const run = new AbortController();
-        runRef.current = run;
-        setState({ ...IDLE, file });
-
-        try {
-            const checksums = await computeChecksums(file, run.signal, (progress) => {
-                if (!run.signal.aborted) setState((prev) => ({ ...prev, progress }));
-            });
-            if (!run.signal.aborted) setState({ file, checksums, progress: 100, error: null });
-        } catch (error) {
-            if (run.signal.aborted) return;
-            const message = error instanceof Error ? error.message : 'Failed to read the file';
-            setState({ ...IDLE, file, error: message });
-        }
-    }, []);
+    const { clear } = batch;
 
     const reset = useCallback(() => {
-        runRef.current?.abort();
-        setState(IDLE);
+        clear();
         setExpectedHash('');
-    }, []);
+    }, [clear]);
 
-    return {
-        ...state,
-        isComputing: state.file !== null && state.checksums === null && state.error === null,
-        expectedHash,
-        setExpectedHash,
-        handleFile,
-        reset,
-    };
+    return { ...batch, expectedHash, setExpectedHash, reset };
 }

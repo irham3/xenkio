@@ -78,12 +78,6 @@ export function computePlacement(
     };
 }
 
-/** Validate that a dropped or selected File is a PDF (handles empty MIME types). */
-export function isValidPdfFile(file: Pick<File, 'name' | 'type'>): boolean {
-    if (file.type === 'application/pdf') return true;
-    return file.name.toLowerCase().endsWith('.pdf');
-}
-
 /** Build a clean output filename for the normalized PDF. */
 export function buildNormalizedFilename(originalName: string): string {
     const base = originalName.replace(/\.pdf$/i, '');

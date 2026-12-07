@@ -1,6 +1,6 @@
 ---
 title: What it took to run FFmpeg, Pyodide and an image model in a static site
-published: false
+published: true
 tags: webassembly, webdev, javascript, opensource
 canonical_url: https://xenkio.com
 ---

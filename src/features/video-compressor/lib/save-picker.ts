@@ -21,7 +21,17 @@ export function pickSaveFolder(): Promise<FileSystemDirectoryHandle> {
     return window.showDirectoryPicker({ mode: 'readwrite' });
 }
 
-/** Creates a file in the folder under a name no earlier result of this run used, so outputs never overwrite each other. */
+async function exists(folder: FileSystemDirectoryHandle, name: string): Promise<boolean> {
+    try {
+        await folder.getFileHandle(name);
+        return true;
+    } catch (cause) {
+        if (cause instanceof DOMException && cause.name === 'NotFoundError') return false;
+        throw cause;
+    }
+}
+
+/** Creates a new file in the folder under a name that is neither used by an earlier result of this run nor already on disk, so nothing is ever overwritten. */
 export async function createOutputFile(
     folder: FileSystemDirectoryHandle,
     name: string,
@@ -31,7 +41,7 @@ export async function createOutputFile(
     const stem = dot > 0 ? name.slice(0, dot) : name;
     const ext = dot > 0 ? name.slice(dot) : '';
     let candidate = name;
-    for (let n = 2; taken.has(candidate); n++) candidate = `${stem} (${n})${ext}`;
+    for (let n = 2; taken.has(candidate) || (await exists(folder, candidate)); n++) candidate = `${stem} (${n})${ext}`;
     taken.add(candidate);
     return folder.getFileHandle(candidate, { create: true });
 }

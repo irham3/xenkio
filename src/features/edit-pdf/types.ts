@@ -44,6 +44,29 @@ export interface Cover {
     fill: string;
 }
 
+export type TextAlign = 'left' | 'center' | 'right';
+
+/** Everything about a text item that the formatting controls and shortcuts can change. */
+export type TextFormat = Partial<
+    Pick<
+        TextItem,
+        | 'text'
+        | 'size'
+        | 'color'
+        | 'family'
+        | 'bold'
+        | 'italic'
+        | 'underline'
+        | 'strike'
+        | 'align'
+        | 'lineHeight'
+        | 'letterSpacing'
+        | 'highlight'
+        | 'script'
+        | 'opacity'
+    >
+>;
+
 export interface TextItem extends ItemBase {
     kind: 'text';
     text: string;
@@ -55,6 +78,15 @@ export interface TextItem extends ItemBase {
     italic: boolean;
     underline?: boolean;
     strike?: boolean;
+    /** Where the lines sit in the box when the text has more than one line. */
+    align?: TextAlign;
+    /** Line spacing as a multiple of the font size. */
+    lineHeight?: number;
+    /** Extra space after every character, in points. */
+    letterSpacing?: number;
+    /** Colour behind the text, like Word's text highlight. */
+    highlight?: string;
+    script?: 'super' | 'sub';
     /** 0 to 1; stamps such as a watermark are drawn see-through. */
     opacity?: number;
     /** The font name found in the PDF for a line of existing text. */

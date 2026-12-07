@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { keepFocusOnClick, useShortcuts } from '@/features/timer/lib/shortcuts';
-import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
+import { useFullscreen } from '@/hooks/use-fullscreen';
 import { CaretLeft, CaretRight, ArrowLeft, ArrowsOut, ArrowsIn, Plus, Minus } from '@phosphor-icons/react/dist/ssr';
 import { TeleprompterConfig, TeleprompterState } from '../types';
 import { FONT_FAMILIES } from '../lib/teleprompter-utils';

@@ -20,7 +20,7 @@ import { arrowHead } from './figure';
 import { withoutCoveredItems } from './redact';
 import { fillForm, type FormValue } from './forms';
 import { pageInfoOf, rotatedInfo } from './rotate';
-import { BASELINE, LINE_HEIGHT, isCustom, renderTextImage } from './text';
+import { alignShare, baselineOf, glyphSize, isCustom, lineHeightOf, renderTextImage, scriptShift } from './text';
 
 function color(hex: string) {
     const n = parseInt(hex.slice(1), 16);
@@ -74,43 +74,59 @@ function inBox(box: TextItem['box'], dx: number, dy: number) {
 
 function drawText(page: PDFPage, info: PageInfo, font: PDFFont, item: TextItem) {
     const { box, size } = item;
+    const drawn = glyphSize(item);
+    const spacing = item.letterSpacing ?? 0;
+    const leading = lineHeightOf(item) * size;
+    if (item.highlight) {
+        const { rotate, ...rect } = boxToPdf(info, box);
+        page.drawRectangle({ ...rect, rotate: degrees(rotate), color: color(item.highlight), opacity: item.opacity });
+    }
     item.text.split('\n').forEach((line, i) => {
         if (!line) return;
+        const chars = spacing ? [...line] : [line];
+        const widths = chars.map((chunk) => font.widthOfTextAtSize(chunk, drawn) + spacing);
+        const lineWidth = widths.reduce((sum, w) => sum + w, 0) - (spacing ? spacing : 0);
+        const left = (box.width - lineWidth) * alignShare(item);
         // A box that ends on the baseline: its bottom-left corner is where the line starts.
-        const height = BASELINE * size;
-        const centre = inBox(box, 0, i * LINE_HEIGHT * size + height / 2 - box.height / 2);
-        const { rotate, x, y } = boxToPdf(info, {
-            x: centre.x - box.width / 2,
-            y: centre.y - height / 2,
-            width: box.width,
-            height,
-            rotation: box.rotation,
-        });
-        page.drawText(line, {
-            x,
-            y,
-            size,
-            font,
-            color: color(item.color),
-            rotate: degrees(rotate),
-            opacity: item.opacity,
+        const height = baselineOf(item) * size;
+        const dy = i * leading + height / 2 - box.height / 2 + scriptShift(item) * size;
+        let offset = 0;
+        chars.forEach((chunk, c) => {
+            const centre = inBox(box, left + offset, dy);
+            const { rotate, x, y } = boxToPdf(info, {
+                x: centre.x - box.width / 2,
+                y: centre.y - height / 2,
+                width: box.width,
+                height,
+                rotation: box.rotation,
+            });
+            page.drawText(chunk, {
+                x,
+                y,
+                size: drawn,
+                font,
+                color: color(item.color),
+                rotate: degrees(rotate),
+                opacity: item.opacity,
+            });
+            offset += widths[c];
         });
 
         // Lines are drawn along the text, so they turn with the box.
-        const width = font.widthOfTextAtSize(line, size);
         const decorate = (fromTop: number) => {
-            const dy = i * LINE_HEIGHT * size + fromTop * size - box.height / 2;
-            const start = inBox(box, -box.width / 2, dy);
-            const end = inBox(box, -box.width / 2 + width, dy);
+            const lineY = i * leading + fromTop * size - box.height / 2 + scriptShift(item) * size;
+            const start = inBox(box, -box.width / 2 + left, lineY);
+            const end = inBox(box, -box.width / 2 + left + lineWidth, lineY);
             page.drawLine({
                 start: pointToPdf(info, start.x, start.y),
                 end: pointToPdf(info, end.x, end.y),
-                thickness: Math.max(0.5, size * 0.06),
+                thickness: Math.max(0.5, drawn * 0.06),
                 color: color(item.color),
+                opacity: item.opacity,
             });
         };
-        if (item.underline) decorate(BASELINE + 0.12);
-        if (item.strike) decorate(BASELINE - 0.3);
+        if (item.underline) decorate(baselineOf(item) + 0.12 * (drawn / size));
+        if (item.strike) decorate(baselineOf(item) - 0.3 * (drawn / size));
     });
 }
 

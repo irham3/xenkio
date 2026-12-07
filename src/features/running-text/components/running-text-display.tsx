@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowsOut, ArrowsIn, Pause, Play, Warning } from '@phosphor-icons/react/dist/ssr';
 import { keepFocusOnClick, useShortcuts } from '@/features/timer/lib/shortcuts';
-import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
+import { useFullscreen } from '@/hooks/use-fullscreen';
 import { useWakeLock } from '@/features/timer/lib/use-wake-lock';
 import { cn } from '@/lib/utils';
 import type { useRunningText } from '../hooks/use-running-text';

@@ -17,8 +17,6 @@ import {
     ArrowArcRight,
     CaretLeft,
     CaretRight,
-    CornersIn,
-    CornersOut,
     CursorText,
     DownloadSimple,
     FilePlus,
@@ -47,8 +45,6 @@ interface ToolbarProps {
     editor: Editor;
     zoom: number;
     onZoom: (zoom: number) => void;
-    fullscreen: boolean;
-    onFullscreen: () => void;
     onPickImage: () => void;
     onPickPdf: () => void;
 }
@@ -126,7 +122,7 @@ function PageInput({ position, total, onGo }: { position: number; total: number;
     );
 }
 
-export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPickImage, onPickPdf }: ToolbarProps) {
+export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: ToolbarProps) {
     const { position, refs } = editor;
     const toggleMarkup = (kind: MarkupKind) => {
         editor.setMarkup(editor.markup === kind ? null : kind);
@@ -301,13 +297,6 @@ export function Toolbar({ editor, zoom, onZoom, fullscreen, onFullscreen, onPick
             </button>
             <Tool label="Zoom in" hint="Ctrl +" disabled={zoom >= 4} onClick={() => onZoom(zoom + 0.25)}>
                 <MagnifyingGlassPlus className={icon} weight="duotone" />
-            </Tool>
-            <Tool label={fullscreen ? 'Exit full screen' : 'Full screen'} pressed={fullscreen} onClick={onFullscreen}>
-                {fullscreen ? (
-                    <CornersIn className={icon} weight="duotone" />
-                ) : (
-                    <CornersOut className={icon} weight="duotone" />
-                )}
             </Tool>
             <InfoDialog title="How this editor works" label="Help and shortcuts">
                 <Help />

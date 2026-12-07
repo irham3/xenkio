@@ -5,7 +5,7 @@ import { useTimer, TimerDisplay, TimerControls, TimerSettings, TimerPresets } fr
 import { formatClock, secondsLeft } from '@/features/timer/lib/countdown';
 import { useShortcuts } from '@/features/timer/lib/shortcuts';
 import { useDocumentTitle } from '@/features/timer/lib/use-document-title';
-import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
+import { useFullscreen } from '@/hooks/use-fullscreen';
 import { useWakeLock } from '@/features/timer/lib/use-wake-lock';
 import { ArrowsIn, ArrowsOut, Bell, BellSlash } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';

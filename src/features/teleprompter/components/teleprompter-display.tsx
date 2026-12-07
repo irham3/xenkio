@@ -15,7 +15,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useEffect, useRef, useMemo } from 'react';
 import { keepFocusOnClick, useShortcuts } from '@/features/timer/lib/shortcuts';
-import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
+import { useFullscreen } from '@/hooks/use-fullscreen';
 import { TeleprompterConfig, TeleprompterState } from '../types';
 import { FONT_FAMILIES, formatDuration, pxPerSecond } from '../lib/teleprompter-utils';
 

@@ -3,9 +3,16 @@ import {
     Copy,
     Minus,
     Plus,
+    ListBullets,
+    ListNumbers,
+    TextAlignCenter,
+    TextAlignLeft,
+    TextAlignRight,
     TextB,
     TextItalic,
     TextStrikethrough,
+    TextSubscript,
+    TextSuperscript,
     TextUnderline,
     Trash,
 } from '@phosphor-icons/react/dist/ssr';
@@ -18,13 +25,24 @@ import type { useEditPdf } from '../hooks/use-edit-pdf';
 import { cleanUrl } from '../lib/links';
 import type { LinkItem } from '../types';
 import { FIGURES, PEN_WIDTHS, STANDARD_FONTS, TEXT_COLORS, type TextItem } from '../types';
-import { MAX_SIZE, MIN_SIZE, isCustom } from '../lib/text';
+import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, isCustom } from '../lib/text';
+import { commandPatch, hasBullets, hasNumbers, type TextCommand } from '../lib/text-format';
 import { canListSystemFonts } from '../hooks/use-edit-pdf';
 import { InfoDialog } from './info-dialog';
 
 type Editor = ReturnType<typeof useEditPdf>;
 
-function Swatches({ value, label, onPick }: { value: string; label: string; onPick: (color: string) => void }) {
+function Swatches({
+    value,
+    label,
+    onPick,
+    colors = TEXT_COLORS,
+}: {
+    value: string;
+    label: string;
+    onPick: (color: string) => void;
+    colors?: readonly string[];
+}) {
     return (
         <div className="flex flex-wrap items-center gap-2">
             <input
@@ -34,7 +52,7 @@ function Swatches({ value, label, onPick }: { value: string; label: string; onPi
                 onChange={(e) => onPick(e.target.value)}
                 className="size-9 cursor-pointer rounded-full border-0 bg-transparent p-0"
             />
-            {TEXT_COLORS.map((color) => (
+            {colors.map((color) => (
                 <button
                     key={color}
                     type="button"
@@ -51,6 +69,19 @@ function Swatches({ value, label, onPick }: { value: string; label: string; onPi
         </div>
     );
 }
+
+const HIGHLIGHT_COLORS = ['#fde047', '#86efac', '#67e8f9', '#f9a8d4'] as const;
+const LINE_SPACINGS = [0.9, 1, 1.15, 1.5, 2, 2.5, 3];
+const ALIGNMENTS = [
+    { value: 'left', label: 'Align left', Icon: TextAlignLeft },
+    { value: 'center', label: 'Align center', Icon: TextAlignCenter },
+    { value: 'right', label: 'Align right', Icon: TextAlignRight },
+] as const;
+const SHORTCUT_HINT: Partial<Record<TextCommand, string>> = {
+    'align-left': 'Ctrl+L',
+    'align-center': 'Ctrl+E',
+    'align-right': 'Ctrl+R',
+};
 
 const SIZE_PRESETS = [8, 10, 12, 14, 18, 24, 36, 48, 72];
 const UPLOAD = '__upload';
@@ -99,6 +130,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
     const fontInput = useRef<HTMLInputElement>(null);
     const custom = isCustom(item.family);
     const match = item.detectedFont ? editor.matchSystemFont(item.detectedFont) : -1;
+    const apply = (command: TextCommand) => editor.updateText(item, commandPatch(item, command));
 
     const choose = async (value: string) => {
         if (value === UPLOAD) return fontInput.current?.click();
@@ -241,7 +273,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     label="Bold"
                     active={item.bold}
                     disabled={custom}
-                    title={custom ? 'Added fonts have one style. Add the bold file as its own font.' : 'Bold'}
+                    title={custom ? 'Added fonts have one style. Add the bold file as its own font.' : 'Bold (Ctrl+B)'}
                     onClick={() => editor.updateText(item, { bold: !item.bold })}
                 >
                     <TextB className="size-4" weight="duotone" />
@@ -250,13 +282,16 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     label="Italic"
                     active={item.italic}
                     disabled={custom}
-                    title={custom ? 'Added fonts have one style. Add the italic file as its own font.' : 'Italic'}
+                    title={
+                        custom ? 'Added fonts have one style. Add the italic file as its own font.' : 'Italic (Ctrl+I)'
+                    }
                     onClick={() => editor.updateText(item, { italic: !item.italic })}
                 >
                     <TextItalic className="size-4" weight="duotone" />
                 </StyleButton>
                 <StyleButton
                     label="Underline"
+                    title="Underline (Ctrl+U)"
                     active={Boolean(item.underline)}
                     onClick={() => editor.updateText(item, { underline: !item.underline })}
                 >
@@ -264,6 +299,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                 </StyleButton>
                 <StyleButton
                     label="Strikethrough"
+                    title="Strikethrough (Ctrl+Shift+X)"
                     active={Boolean(item.strike)}
                     onClick={() => editor.updateText(item, { strike: !item.strike })}
                 >
@@ -271,6 +307,149 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                 </StyleButton>
             </div>
             <Swatches value={item.color} label="Text" onPick={(color) => editor.updateText(item, { color })} />
+
+            <div className="space-y-1.5">
+                <Label>Highlight</Label>
+                <div className="flex items-center gap-2">
+                    <Swatches
+                        value={item.highlight ?? '#fde047'}
+                        label="Highlight"
+                        colors={HIGHLIGHT_COLORS}
+                        onPick={(highlight) => editor.updateText(item, { highlight })}
+                    />
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={!item.highlight}
+                        onClick={() => editor.updateText(item, { highlight: undefined })}
+                    >
+                        None
+                    </Button>
+                </div>
+            </div>
+
+            <div className="space-y-1.5 border-t border-gray-200 pt-3">
+                <Label>Paragraph</Label>
+                <div className="flex flex-wrap gap-2">
+                    {ALIGNMENTS.map(({ value, label, Icon }) => (
+                        <StyleButton
+                            key={value}
+                            label={label}
+                            title={`${label} (${SHORTCUT_HINT[`align-${value}` as TextCommand]})`}
+                            active={(item.align ?? 'left') === value}
+                            onClick={() => apply(`align-${value}` as TextCommand)}
+                        >
+                            <Icon className="size-4" weight="duotone" />
+                        </StyleButton>
+                    ))}
+                    <StyleButton
+                        label="Bullet list"
+                        title="Bullet list (Ctrl+Shift+L)"
+                        active={hasBullets(item.text)}
+                        onClick={() => apply('bullets')}
+                    >
+                        <ListBullets className="size-4" weight="duotone" />
+                    </StyleButton>
+                    <StyleButton
+                        label="Numbered list"
+                        title="Numbered list (Ctrl+Shift+7)"
+                        active={hasNumbers(item.text)}
+                        onClick={() => apply('numbers')}
+                    >
+                        <ListNumbers className="size-4" weight="duotone" />
+                    </StyleButton>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                        <Label htmlFor="edit-pdf-spacing" className="text-xs text-gray-600">
+                            Line spacing
+                        </Label>
+                        <select
+                            id="edit-pdf-spacing"
+                            className="field w-full text-sm"
+                            value={String(Math.round(((item.lineHeight ?? LINE_HEIGHT) / LINE_HEIGHT) * 100) / 100)}
+                            onChange={(e) =>
+                                editor.updateText(item, { lineHeight: Number(e.target.value) * LINE_HEIGHT })
+                            }
+                        >
+                            {LINE_SPACINGS.map((value) => (
+                                <option key={value} value={value}>
+                                    {value.toFixed(value % 1 ? 2 : 1)}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="edit-pdf-tracking" className="text-xs text-gray-600">
+                            Letter spacing (pt)
+                        </Label>
+                        <Input
+                            id="edit-pdf-tracking"
+                            type="number"
+                            step={0.5}
+                            min={-2}
+                            max={20}
+                            value={item.letterSpacing ?? 0}
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (Number.isFinite(value)) {
+                                    editor.updateText(item, { letterSpacing: value || undefined });
+                                }
+                            }}
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <div className="space-y-1.5 border-t border-gray-200 pt-3">
+                <Label>Character</Label>
+                <div className="flex flex-wrap gap-2">
+                    <StyleButton
+                        label="Superscript"
+                        title="Superscript (Ctrl+Shift+=)"
+                        active={item.script === 'super'}
+                        onClick={() => apply('superscript')}
+                    >
+                        <TextSuperscript className="size-4" weight="duotone" />
+                    </StyleButton>
+                    <StyleButton
+                        label="Subscript"
+                        title="Subscript (Ctrl+=, while typing)"
+                        active={item.script === 'sub'}
+                        onClick={() => apply('subscript')}
+                    >
+                        <TextSubscript className="size-4" weight="duotone" />
+                    </StyleButton>
+                    <Button type="button" variant="outline" size="sm" onClick={() => apply('upper')}>
+                        AA
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => apply('cycle-case')}>
+                        Aa
+                    </Button>
+                </div>
+                <div className="space-y-1">
+                    <Label htmlFor="edit-pdf-opacity" className="text-xs text-gray-600">
+                        Opacity {Math.round((item.opacity ?? 1) * 100)}%
+                    </Label>
+                    <input
+                        id="edit-pdf-opacity"
+                        type="range"
+                        min={10}
+                        max={100}
+                        step={5}
+                        className="w-full accent-primary"
+                        value={Math.round((item.opacity ?? 1) * 100)}
+                        onChange={(e) => {
+                            const opacity = Number(e.target.value) / 100;
+                            editor.updateText(item, { opacity: opacity === 1 ? undefined : opacity });
+                        }}
+                    />
+                </div>
+                <Button type="button" variant="ghost" size="sm" onClick={() => apply('clear')}>
+                    Clear formatting (Ctrl+Space)
+                </Button>
+            </div>
         </section>
     );
 }

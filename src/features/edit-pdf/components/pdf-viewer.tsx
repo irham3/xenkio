@@ -17,7 +17,17 @@ import { FormLayer } from './form-layer';
 import { CropLayer, CropShade } from './crop-layer';
 import type { FormField, FormValue } from '../lib/forms';
 import type { FindMatch } from '../lib/search';
-import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, decorationOf, fontStack } from '../lib/text';
+import {
+    LINE_HEIGHT,
+    MAX_SIZE,
+    MIN_SIZE,
+    decorationOf,
+    fontStack,
+    glyphSize,
+    lineHeightOf,
+    scriptShift,
+} from '../lib/text';
+import { textShortcut } from '../lib/text-format';
 
 const MIN_BOX = { width: 8, height: 8 };
 const LABELS = {
@@ -115,7 +125,9 @@ export function PdfViewer(props: PdfViewerProps) {
         }
         if (item.kind !== 'text') return props.onResize(item.id, keepOnPage(page, box));
         const lines = item.text.split('\n').length;
-        props.onUpdateText(item, { size: Math.min(MAX_SIZE, Math.max(MIN_SIZE, box.height / (lines * LINE_HEIGHT))) });
+        props.onUpdateText(item, {
+            size: Math.min(MAX_SIZE, Math.max(MIN_SIZE, box.height / (lines * lineHeightOf(item)))),
+        });
     };
 
     const down = (e: PointerEvent<HTMLDivElement>) => {
@@ -360,8 +372,14 @@ function TextBody({
         textDecoration: decorationOf(item),
         fontWeight: item.bold ? 700 : 400,
         fontStyle: item.italic ? 'italic' : 'normal',
-        fontSize: `${(item.size / page.width) * 100}cqw`,
-        lineHeight: LINE_HEIGHT,
+        fontSize: `${(glyphSize(item) / page.width) * 100}cqw`,
+        lineHeight: `${(lineHeightOf(item) * item.size) / glyphSize(item)}`,
+        letterSpacing: item.letterSpacing ? `${(item.letterSpacing / page.width) * 100}cqw` : undefined,
+        textAlign: item.align ?? 'left',
+        backgroundColor: item.highlight,
+        opacity: item.opacity,
+        position: 'relative',
+        top: item.script ? `${((scriptShift(item) * item.size) / item.box.height) * 100}%` : undefined,
     } as const;
 
     if (!editing) {
@@ -388,7 +406,7 @@ function TextBody({
             onKeyDown={(e) => {
                 const mod = e.metaKey || e.ctrlKey;
                 // Undo and redo belong to the document, not the field, so they bubble up.
-                if (!(mod && ['z', 'y'].includes(e.key.toLowerCase()))) e.stopPropagation();
+                if (!(mod && ['z', 'y'].includes(e.key.toLowerCase())) && !textShortcut(e)) e.stopPropagation();
                 if (e.key === 'Escape') onEnd();
             }}
         />

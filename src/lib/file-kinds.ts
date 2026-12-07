@@ -18,6 +18,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'image-resizer',
         'background-remover',
         'image-to-pdf',
+        'image-to-text',
         'exif-viewer',
     ],
     video: ['video-compressor', 'video-to-gif', 'speech-to-text'],

@@ -465,6 +465,17 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
         isNew: true,
     },
+    {
+        id: '136',
+        title: 'Image to Text',
+        description: 'Read the text in a photo, screenshot or scan and copy it',
+        keywords: ['ocr', 'extract text from image', 'screenshot to text', 'scan to text'],
+        icon: 'FileText',
+        href: '/tools/image-to-text',
+        slug: 'image-to-text',
+        categoryId: 'media-images',
+        isNew: true,
+    },
     // =====================================================
     // SECURITY & PRIVACY TOOLS
     // =====================================================

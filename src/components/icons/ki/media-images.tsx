@@ -179,6 +179,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M18 32H39M18 40H31" w={3.6} />
         </>
     ),
+    'image-to-text': (k) => (
+        <>
+            <Box x={6} y={9} w={22} h={22} rx={4} o={0.42} />
+            <Hills x={9} y={17} w={16} h={11} o={0.6} />
+            <Line d="M25 38H42M25 44H36" w={3.4} />
+            <Line d="M31 14H43M37 14V30" w={3.4} c={k} />
+        </>
+    ),
     'wifi-qr-code': (k) => (
         <>
             <Line d="M11 13Q24 2 37 13M17 19Q24 13 31 19" w={3.4} o={0.58} />

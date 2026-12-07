@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDropzone, type FileRejection } from 'react-dropzone';
 import imageCompression from 'browser-image-compression';
 import { motion, AnimatePresence } from 'motion/react';
@@ -10,7 +10,7 @@ import {
     X,
     DownloadSimple,
     Sliders,
-    ArrowsClockwise,
+    ArrowCounterClockwise,
     Archive,
     ArrowsLeftRight,
 } from '@phosphor-icons/react/dist/ssr';
@@ -25,8 +25,10 @@ import { CompareSlider } from '@/features/background-remover/components/compare-
 import { findQualityForTarget } from '../lib/target-size';
 import { runPool } from '@/lib/pool';
 
-const CONCURRENT_JOBS = 2;
 type OutputChoice = 'same' | 'image/jpeg' | 'image/webp' | 'image/avif';
+const CONCURRENT_JOBS = 2;
+const RERUN_DELAY_MS = 300;
+const DEFAULTS = { quality: 0.8, maxWidth: 1920, output: 'same' as const, targetKb: '' };
 const EXTENSIONS: Record<string, string> = {
     'image/jpeg': 'jpg',
     'image/png': 'png',
@@ -47,6 +49,14 @@ const downloadName = (image: { originalFile: File; compressedFile: File | null }
     return `compressed-${base}.${ext}`;
 };
 
+function formatSize(bytes: number) {
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
 interface CompressedImage {
     id: string;
     originalFile: File;
@@ -56,18 +66,20 @@ interface CompressedImage {
     compressedPreview?: string;
     /** Set when a target size could not be reached. */
     note?: string;
+    /** The settings this result was made with; a different current key means it needs another run. */
+    appliedKey?: string;
 }
 
 export function ImageCompressor() {
     const [images, setImages] = useState<CompressedImage[]>([]);
-    const [quality, setQuality] = useState(0.8);
-    const [maxWidth, setMaxWidth] = useState(1920);
-    const [outputChoice, setOutputChoice] = useState<OutputChoice>('same');
-    const [targetKb, setTargetKb] = useState('');
+    const [quality, setQuality] = useState(DEFAULTS.quality);
+    const [maxWidth, setMaxWidth] = useState(DEFAULTS.maxWidth);
+    const [outputChoice, setOutputChoice] = useState<OutputChoice>(DEFAULTS.output);
+    const [targetKb, setTargetKb] = useState(DEFAULTS.targetKb);
     const [avifSupported, setAvifSupported] = useState(false);
     const [comparingId, setComparingId] = useState<string | null>(null);
-    const [isCompressingAll, setIsCompressingAll] = useState(false);
-    useLeaveGuard(isCompressingAll);
+    const isCompressing = images.some((img) => img.status === 'compressing');
+    useLeaveGuard(isCompressing);
 
     const imagesRef = useRef(images);
     useEffect(() => {
@@ -115,59 +127,83 @@ export function ImageCompressor() {
         canvas.toBlob((blob) => setAvifSupported(blob?.type === 'image/avif'), 'image/avif');
     }, []);
 
-    const compressImage = async (image: CompressedImage) => {
-        const type = outputChoice === 'same' ? image.originalFile.type : outputChoice;
-        const encode = (quality: number) =>
-            // No maxSizeMB: a size cap would silently override the chosen quality. A target size is searched below.
-            imageCompression(image.originalFile, {
-                maxWidthOrHeight: maxWidth,
-                useWebWorker: true,
-                libURL: encoderUrl(),
-                initialQuality: quality,
-                fileType: type,
-            });
-        const targetBytes = Number(targetKb) * 1024;
+    const settingsKey = `${quality}|${maxWidth}|${outputChoice}|${targetKb}`;
 
-        try {
-            setImages((prev) => prev.map((img) => (img.id === image.id ? { ...img, status: 'compressing' } : img)));
+    const compressImage = useCallback(
+        async (image: CompressedImage, key: string) => {
+            const type = outputChoice === 'same' ? image.originalFile.type : outputChoice;
+            const encode = (quality: number) =>
+                // No maxSizeMB: a size cap would silently override the chosen quality. A target size is searched below.
+                imageCompression(image.originalFile, {
+                    maxWidthOrHeight: maxWidth,
+                    useWebWorker: true,
+                    libURL: encoderUrl(),
+                    initialQuality: quality,
+                    fileType: type,
+                });
+            const targetBytes = Number(targetKb) * 1024;
 
-            let result: File;
-            let note: string | undefined;
-            if (targetBytes > 0 && type !== 'image/png') {
-                const tries = new Map<number, File>();
-                const outcome = await findQualityForTarget(async (quality) => {
-                    const file = await encode(quality);
-                    tries.set(quality, file);
-                    return file.size;
-                }, targetBytes);
-                result = tries.get(outcome.quality) ?? (await encode(outcome.quality));
-                if (!outcome.reached) note = `Smallest we could reach: ${formatSize(result.size)}`;
-            } else {
-                result = await encode(quality);
+            try {
+                let result: File;
+                let note: string | undefined;
+                if (targetBytes > 0 && type !== 'image/png') {
+                    const tries = new Map<number, File>();
+                    const outcome = await findQualityForTarget(async (quality) => {
+                        const file = await encode(quality);
+                        tries.set(quality, file);
+                        return file.size;
+                    }, targetBytes);
+                    result = tries.get(outcome.quality) ?? (await encode(outcome.quality));
+                    if (!outcome.reached) note = `Smallest we could reach: ${formatSize(result.size)}`;
+                } else {
+                    result = await encode(quality);
+                }
+                // Never hand back a bigger file than the user started with, unless they asked for another format.
+                const keepOriginal = type === image.originalFile.type && result.size >= image.originalFile.size;
+                const compressedFile = keepOriginal ? image.originalFile : result;
+                const compressedPreview = keepOriginal ? undefined : URL.createObjectURL(compressedFile);
+
+                setImages((prev) =>
+                    prev.map((img) => {
+                        if (img.id !== image.id) return img;
+                        if (img.compressedPreview) URL.revokeObjectURL(img.compressedPreview);
+                        return { ...img, status: 'done', compressedFile, compressedPreview, note, appliedKey: key };
+                    }),
+                );
+            } catch (error) {
+                console.error('Compression failed:', error);
+                toast.error(`Could not compress ${image.originalFile.name}`);
+                setImages((prev) =>
+                    prev.map((img) => (img.id === image.id ? { ...img, status: 'error', appliedKey: key } : img)),
+                );
             }
-            // Never hand back a bigger file than the user started with, unless they asked for another format.
-            const keepOriginal = type === image.originalFile.type && result.size >= image.originalFile.size;
-            const compressedFile = keepOriginal ? image.originalFile : result;
-            const compressedPreview = keepOriginal ? undefined : URL.createObjectURL(compressedFile);
+        },
+        [outputChoice, maxWidth, quality, targetKb],
+    );
 
-            setImages((prev) =>
-                prev.map((img) => {
-                    if (img.id !== image.id) return img;
-                    if (img.compressedPreview) URL.revokeObjectURL(img.compressedPreview);
-                    return { ...img, status: 'done', compressedFile, compressedPreview, note };
-                }),
-            );
-        } catch (error) {
-            console.error('Compression failed:', error);
-            toast.error(`Could not compress ${image.originalFile.name}`);
-            setImages((prev) => prev.map((img) => (img.id === image.id ? { ...img, status: 'error' } : img)));
-        }
-    };
+    // Compress as soon as a file is added, and again (after a short pause) when a setting changes.
+    useEffect(() => {
+        const pending = images.filter((img) => img.status !== 'compressing' && img.appliedKey !== settingsKey);
+        if (pending.length === 0) return;
+        const timer = setTimeout(() => {
+            const ids = new Set(pending.map((img) => img.id));
+            setImages((prev) => prev.map((img) => (ids.has(img.id) ? { ...img, status: 'compressing' } : img)));
+            void runPool(pending, CONCURRENT_JOBS, (img) => compressImage(img, settingsKey));
+        }, RERUN_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [images, settingsKey, compressImage]);
 
-    const handleCompressAll = async () => {
-        setIsCompressingAll(true);
-        await runPool(images, CONCURRENT_JOBS, compressImage);
-        setIsCompressingAll(false);
+    // Clearing the applied key makes the next pass pick the image up again.
+    const retryImage = (id: string) =>
+        setImages((prev) =>
+            prev.map((img) => (img.id === id ? { ...img, status: 'idle', appliedKey: undefined } : img)),
+        );
+
+    const resetSettings = () => {
+        setQuality(DEFAULTS.quality);
+        setMaxWidth(DEFAULTS.maxWidth);
+        setOutputChoice(DEFAULTS.output);
+        setTargetKb(DEFAULTS.targetKb);
     };
 
     const removeImage = (id: string) => {
@@ -222,15 +258,13 @@ export function ImageCompressor() {
         }
     };
 
-    const formatSize = (bytes: number) => {
-        if (bytes === 0) return '0 B';
-        const k = 1024;
-        const sizes = ['B', 'KB', 'MB', 'GB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-    };
-
     const targetActive = Number(targetKb) > 0;
+    const doneImages = useMemo(() => images.filter((img) => img.status === 'done'), [images]);
+    const settingsChanged =
+        quality !== DEFAULTS.quality ||
+        maxWidth !== DEFAULTS.maxWidth ||
+        outputChoice !== DEFAULTS.output ||
+        targetKb !== DEFAULTS.targetKb;
 
     return (
         <div className="w-full" {...getRootProps()}>
@@ -330,13 +364,13 @@ export function ImageCompressor() {
 
                                         {/* Actions */}
                                         <div className="flex items-center gap-2">
-                                            {(img.status === 'idle' || img.status === 'error') && (
+                                            {img.status === 'error' && (
                                                 <Button
                                                     size="sm"
                                                     variant="secondary"
-                                                    onClick={() => compressImage(img)}
+                                                    onClick={() => retryImage(img.id)}
                                                 >
-                                                    {img.status === 'error' ? 'Retry' : 'Compress'}
+                                                    Try again
                                                 </Button>
                                             )}
 
@@ -500,29 +534,35 @@ export function ImageCompressor() {
                             </details>
 
                             <div className="pt-6 border-t border-gray-200 space-y-3">
-                                <Button
-                                    className="w-full text-base"
-                                    size="lg"
-                                    onClick={handleCompressAll}
-                                    disabled={images.length === 0 || isCompressingAll}
-                                >
-                                    {isCompressingAll ? (
-                                        <>
-                                            <ArrowsClockwise className="mr-2 h-4 w-4 animate-spin" weight="duotone" />
-                                            Processing...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <ArrowsClockwise className="mr-2 h-4 w-4" weight="duotone" />
-                                            Compress all images
-                                        </>
-                                    )}
-                                </Button>
-
-                                {images.some((i) => i.status === 'done') && (
-                                    <Button variant="outline" className="w-full h-12" onClick={downloadAllZip}>
+                                {doneImages.length === 1 && images.length === 1 ? (
+                                    <Button
+                                        className="w-full text-base"
+                                        size="lg"
+                                        onClick={() => downloadImage(doneImages[0])}
+                                    >
+                                        <DownloadSimple className="mr-2 h-4 w-4" weight="duotone" />
+                                        Download
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        className="w-full text-base"
+                                        size="lg"
+                                        onClick={downloadAllZip}
+                                        disabled={doneImages.length === 0}
+                                    >
                                         <Archive className="mr-2 h-4 w-4" />
                                         Download all (ZIP)
+                                    </Button>
+                                )}
+                                {isCompressing && (
+                                    <p role="status" className="text-center text-xs text-gray-600">
+                                        Compressing…
+                                    </p>
+                                )}
+                                {settingsChanged && (
+                                    <Button variant="ghost" className="w-full text-gray-700" onClick={resetSettings}>
+                                        <ArrowCounterClockwise className="mr-2 h-4 w-4" weight="duotone" />
+                                        Reset to defaults
                                     </Button>
                                 )}
                             </div>

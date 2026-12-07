@@ -1,0 +1,36 @@
+# Tool flow standard
+
+One checklist for how a tool behaves from choosing a file to downloading the result. Each rule can be checked by looking at the page.
+
+1. **Choose, then get a result.** If the work takes under about a second on a typical photo or small document, run it automatically with the defaults and show the result. No "Compress" or "Convert" button for the first run.
+2. **Settings sit next to the result**, never only below the fold on a phone. Changing a setting re-runs automatically after a short pause (300 ms) when the work is fast. When the work is slow, show an Apply button instead.
+3. **One primary action: Download.** Add more, Remove and Reset are visually quieter.
+4. **Show what changed.** Before and after size, and a before and after view when the output is an image.
+5. **Safe defaults and Reset to defaults** whenever there are three or more settings.
+6. **Slow work (over about 2 seconds)** shows progress and a Cancel button, and the page stays responsive.
+7. **Errors say what to do**, for example "This PDF is encrypted. Remove its password first", not "Something went wrong".
+8. **Keyboard and phone.** Every control is reachable with Tab and has a visible focus ring. Touch targets are at least 44 px.
+
+Editors such as Edit PDF are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Record exceptions in the table below instead of bending the tool.
+
+## Applied
+
+- Image Compressor: compresses as soon as files are chosen (two at a time), re-runs 300 ms after a setting changes, one Download or Download all (ZIP) button, Reset to defaults. Measured on a 6 MP JPEG: the size updated 367 ms after moving the Quality slider.
+- PDF Compressor: keeps its Compress button because the run takes 1 to 2 seconds and the result depends on the level. Cancel all is visible during a run, Reset to defaults sits under the settings, and a damaged PDF now says what to try next.
+
+## Audit of other tools
+
+Observed in the running app on 2026-12-07 by loading the tool, adding a small test file where one applies, and listing the controls that appeared. "Not run" means only the empty page was inspected.
+
+| Tool | Observed | Rules it breaks |
+|---|---|---|
+| Background Remover | A test photo was added; the page showed model sizes (44 to 88 MB, 123 MB), a loading percentage and Remove, but no Cancel while the model loaded. Starts by itself once the model is ready. | 6 (no Cancel while loading) |
+| Image Converter | After adding a photo the only way forward was the "Convert images" button; Reset all is present. | 1 (a fast conversion waits for a button) |
+| Image Resizer | After adding a photo: Crop, Reset, an aspect ratio lock and Download image were all on the page at once. | Meets the standard |
+| Video Compressor | Not run (needs a video). The empty page offers the file picker and Import. | Not judged |
+| Speech to Text | Not run (needs audio). The empty page offers language, Record from microphone, Transcribe files, Import, Copy, Export, Clear. | Not judged |
+| Edit PDF | A two page PDF loaded straight into the editor with Download, Undo, Redo, page controls and text tools. | Exception to 1 (editor) |
+| PDF to Word | After adding a PDF: Change file and Convert to Word. | 1 if the conversion is fast on small files; not timed |
+| Merge PDF | After adding a PDF: Add PDF, Rotate, Remove, Clear all and Merge PDF. The button is needed because the order matters. | Meets the standard |
+| Split PDF | After adding a PDF: page selection with All, Odd, Even and Split PDF. The button is needed because the pages are chosen first. | Meets the standard |
+| JSON Formatter | Format, Minify, Tree view, TypeScript, Apply formatting, Save, Copy and Clear were all visible with the input. | Meets the standard (output view not inspected) |

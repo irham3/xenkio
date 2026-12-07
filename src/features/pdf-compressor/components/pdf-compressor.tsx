@@ -1,7 +1,14 @@
 'use client';
 
 import { useDropzone } from 'react-dropzone';
-import { UploadSimple, Sliders, DownloadSimple, ArrowRight, Plus } from '@phosphor-icons/react/dist/ssr';
+import {
+    UploadSimple,
+    Sliders,
+    DownloadSimple,
+    ArrowRight,
+    ArrowCounterClockwise,
+    Plus,
+} from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
@@ -11,7 +18,7 @@ import type { BatchItem } from '@/hooks/use-batch';
 import { downloadAll } from '@/lib/batch-download';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { usePDFCompressor } from '../hooks/use-pdf-compressor';
-import { COMPRESSION_LEVELS, IMAGE_SIDE_CHOICES } from '../constants';
+import { COMPRESSION_LEVELS, DEFAULT_SETTINGS, IMAGE_SIDE_CHOICES } from '../constants';
 import { isCustom, resolveProfile } from '../lib/settings';
 import { CompressionLevel, CompressionResult } from '../types';
 import { cn } from '@/lib/utils';
@@ -45,6 +52,9 @@ export function PDFCompressor() {
     const custom = isCustom(settings);
     const profile = resolveProfile(settings);
     const hasTarget = settings.targetBytes !== null;
+    const changed = (Object.keys(DEFAULT_SETTINGS) as (keyof typeof DEFAULT_SETTINGS)[]).some(
+        (key) => settings[key] !== DEFAULT_SETTINGS[key],
+    );
 
     const {
         getRootProps,
@@ -283,19 +293,6 @@ export function PDFCompressor() {
                                             you while it is set.
                                         </p>
                                     </div>
-                                    {(custom || hasTarget) && (
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            disabled={isProcessing}
-                                            onClick={() =>
-                                                updateSettings({ quality: null, maxImageSide: null, targetBytes: null })
-                                            }
-                                        >
-                                            Reset to defaults
-                                        </Button>
-                                    )}
                                 </div>
                             </details>
 
@@ -335,6 +332,18 @@ export function PDFCompressor() {
                                     />
                                 </div>
                             </div>
+                            {changed && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full"
+                                    disabled={isProcessing}
+                                    onClick={() => updateSettings(DEFAULT_SETTINGS)}
+                                >
+                                    <ArrowCounterClockwise className="mr-2 size-4" weight="duotone" />
+                                    Reset to defaults
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>

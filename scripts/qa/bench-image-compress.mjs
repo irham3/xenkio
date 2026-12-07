@@ -9,6 +9,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright-core';
+import { makeSyntheticPhoto } from './synthetic-photo.mjs';
 
 const dirFlag = process.argv.indexOf('--dir');
 const dir = dirFlag > 0 ? process.argv[dirFlag + 1] : null;
@@ -30,39 +31,10 @@ const page = await browser.newPage();
 await page.setContent('<canvas id="c"></canvas>');
 
 const rows = await page.evaluate(
-    async ({ inputs, qualities, maxSide }) => {
-        // Deterministic synthetic photo: gradient, 260 translucent ellipses, +-14 luminance noise, text.
+    async ({ inputs, qualities, maxSide, photoSource }) => {
+        const makePhoto = new Function(`return (${photoSource})`)();
         async function synthetic() {
-            const w = 3000;
-            const h = 2000;
-            const c = new OffscreenCanvas(w, h);
-            const x = c.getContext('2d');
-            const g = x.createLinearGradient(0, 0, w, h);
-            g.addColorStop(0, '#2a5d8f');
-            g.addColorStop(0.5, '#d9a066');
-            g.addColorStop(1, '#3b2a4a');
-            x.fillStyle = g;
-            x.fillRect(0, 0, w, h);
-            let s = 12345;
-            const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
-            for (let i = 0; i < 260; i++) {
-                x.fillStyle = `rgba(${(rnd() * 255) | 0},${(rnd() * 255) | 0},${(rnd() * 255) | 0},${0.1 + rnd() * 0.3})`;
-                x.beginPath();
-                x.ellipse(rnd() * w, rnd() * h, 40 + rnd() * 260, 30 + rnd() * 200, rnd() * 3, 0, 7);
-                x.fill();
-            }
-            const img = x.getImageData(0, 0, w, h);
-            for (let i = 0; i < img.data.length; i += 4) {
-                const n = ((rnd() * 29) | 0) - 14;
-                img.data[i] += n;
-                img.data[i + 1] += n;
-                img.data[i + 2] += n;
-            }
-            x.putImageData(img, 0, 0);
-            x.fillStyle = '#fff';
-            x.font = '160px sans-serif';
-            x.fillText('Benchmark 2026', 200, 1000);
-            const blob = await c.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
+            const blob = await makePhoto();
             return { name: 'synthetic-3000x2000', type: 'image/jpeg', blob };
         }
 
@@ -112,7 +84,7 @@ const rows = await page.evaluate(
         }
         return out;
     },
-    { inputs, qualities: QUALITIES, maxSide: MAX_SIDE },
+    { inputs, qualities: QUALITIES, maxSide: MAX_SIDE, photoSource: makeSyntheticPhoto.toString() },
 );
 
 console.table(rows);

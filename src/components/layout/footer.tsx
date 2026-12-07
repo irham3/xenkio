@@ -1,4 +1,5 @@
 import { GithubLogo } from '@phosphor-icons/react/dist/ssr';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
@@ -66,6 +67,22 @@ export function Footer() {
                             >
                                 <GithubLogo aria-hidden="true" weight="fill" className="size-5" />
                                 Star on GitHub
+                            </a>
+                            <a
+                                href="https://www.producthunt.com/products/xenkio?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-xenkio"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Featured on Product Hunt"
+                                className="inline-flex items-center"
+                            >
+                                <Image
+                                    src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1341578&theme=dark"
+                                    alt="Xenkio on Product Hunt"
+                                    width={250}
+                                    height={54}
+                                    className="h-auto max-w-full"
+                                    referrerPolicy="no-referrer"
+                                />
                             </a>
                             <FeedbackDialog className="flex h-11 items-center gap-2 rounded-full border border-primary-100/50 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10" />
                         </div>

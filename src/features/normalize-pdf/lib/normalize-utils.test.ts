@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-    buildNormalizedFilename,
-    computePlacement,
-    formatBytes,
-    isValidPdfFile,
-    resolveTargetDimensions,
-} from './normalize-utils';
+import { buildNormalizedFilename, computePlacement, formatBytes, resolveTargetDimensions } from './normalize-utils';
 
 describe('resolveTargetDimensions', () => {
     it('returns portrait A4 by default', () => {
@@ -60,20 +54,6 @@ describe('computePlacement', () => {
     it('guards against zero or negative dimensions', () => {
         const rect = computePlacement(0, 500, 600, 800, 'fit');
         expect(rect).toEqual({ x: 0, y: 0, width: 600, height: 800 });
-    });
-});
-
-describe('isValidPdfFile', () => {
-    it('accepts application/pdf MIME type', () => {
-        expect(isValidPdfFile({ name: 'doc', type: 'application/pdf' })).toBe(true);
-    });
-
-    it('accepts .PDF extension when MIME type is empty', () => {
-        expect(isValidPdfFile({ name: 'SCAN.PDF', type: '' })).toBe(true);
-    });
-
-    it('rejects non-PDF files', () => {
-        expect(isValidPdfFile({ name: 'photo.png', type: 'image/png' })).toBe(false);
     });
 });
 

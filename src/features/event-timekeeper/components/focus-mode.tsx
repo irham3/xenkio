@@ -6,7 +6,7 @@ import { ArrowsIn, ArrowsOut, X, SkipForward, Pause, Play } from '@phosphor-icon
 import { useState, useEffect, useRef } from 'react';
 import { formatClock } from '@/features/timer/lib/countdown';
 import { keepFocusOnClick } from '@/features/timer/lib/shortcuts';
-import { useFullscreen } from '@/features/timer/lib/use-fullscreen';
+import { useFullscreen } from '@/hooks/use-fullscreen';
 
 interface FocusModeProps {
     activeEvent: ScheduleEvent | null;

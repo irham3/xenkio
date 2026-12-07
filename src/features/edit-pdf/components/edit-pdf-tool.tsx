@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from 'react-dropzone';
 import { Plus, UploadSimple } from '@phosphor-icons/react/dist/ssr';
@@ -12,6 +12,8 @@ import { PageStrip } from './page-strip';
 import { PdfViewer, type MenuTarget } from './pdf-viewer';
 import { PropertiesPanel } from './properties-panel';
 import { Toolbar } from './toolbar';
+import { commandPatch, textShortcut } from '../lib/text-format';
+import type { TextItem } from '../types';
 
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 4;
@@ -36,7 +38,6 @@ export function EditPdfTool() {
     const imageInput = useRef<HTMLInputElement>(null);
     const pdfInput = useRef<HTMLInputElement>(null);
     const [zoom, setZoom] = useState(1);
-    const [fullscreen, setFullscreen] = useState(false);
     const [menu, setMenu] = useState<MenuTarget | null>(null);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -47,34 +48,6 @@ export function EditPdfTool() {
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
     });
-
-    const toggleFullscreen = useCallback(() => {
-        if (fullscreen) {
-            if (document.fullscreenElement) void document.exitFullscreen();
-            setFullscreen(false);
-        } else {
-            setFullscreen(true);
-            // If the browser refuses real full screen, the editor still fills the window.
-            void root.current?.requestFullscreen?.().catch(() => undefined);
-        }
-    }, [fullscreen]);
-
-    useEffect(() => {
-        const sync = () => {
-            if (!document.fullscreenElement) setFullscreen(false);
-        };
-        document.addEventListener('fullscreenchange', sync);
-        return () => document.removeEventListener('fullscreenchange', sync);
-    }, []);
-
-    useEffect(() => {
-        if (!fullscreen) return;
-        const previous = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        return () => {
-            document.body.style.overflow = previous;
-        };
-    }, [fullscreen]);
 
     // Pinch and Ctrl + wheel zoom the page instead of the browser.
     const hasPdf = Boolean(pdf);
@@ -126,12 +99,36 @@ export function EditPdfTool() {
     const ref = editor.currentRef;
     if (!page || !ref) return null;
 
+    /** Word-style formatting keys: the text being typed in, or else every selected text box. */
+    const formatText = (e: KeyboardEvent) => {
+        const command = textShortcut(e);
+        if (!command) return false;
+        const editing = editor.editingId !== null;
+        if (command === 'subscript' && !editing) return false; // Ctrl + = zooms in outside a text box.
+        const targets = editor.items.filter(
+            (item): item is TextItem =>
+                item.kind === 'text' && (editing ? item.id === editor.editingId : selectedIds.includes(item.id)),
+        );
+        if (targets.length === 0) return false;
+        for (const item of targets) editor.updateText(item, commandPatch(item, command));
+        return true;
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
         if (e.defaultPrevented) return;
         const mod = e.metaKey || e.ctrlKey;
         const key = e.key.toLowerCase();
         if (mod && key === 'f') {
             editor.find.show();
+            e.preventDefault();
+            return;
+        }
+        if (mod && key === 's' && !e.shiftKey) {
+            if (!editor.isSaving) void editor.download();
+            e.preventDefault();
+            return;
+        }
+        if (formatText(e)) {
             e.preventDefault();
             return;
         }
@@ -224,15 +221,13 @@ export function EditPdfTool() {
             onPaste={onPaste}
             className={cn(
                 'flex flex-col overflow-hidden bg-washi-deep outline-none',
-                fullscreen ? 'fixed inset-0 z-[100]' : 'panel h-[calc(100vh-8rem)] min-h-[640px]',
+                'edit-pdf-panel panel h-[calc(100vh-8rem)] min-h-[640px]',
             )}
         >
             <Toolbar
                 editor={editor}
                 zoom={zoom}
                 onZoom={(z) => setZoom(clampZoom(z))}
-                fullscreen={fullscreen}
-                onFullscreen={toggleFullscreen}
                 onPickImage={() => imageInput.current?.click()}
                 onPickPdf={() => pdfInput.current?.click()}
             />

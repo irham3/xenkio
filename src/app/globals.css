@@ -1,134 +1,134 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Colors */
-  --color-primary-50: #F0F9FF;
-  --color-primary-100: #E0F2FE;
-  --color-primary-200: #BAE6FD;
-  --color-primary-300: #7DD3FC;
-  --color-primary-400: #38BDF8;
-  --color-primary-500: #0EA5E9;
-  --color-primary-600: #0272AD;
-  --color-primary-700: #0369A1;
-  --color-primary-800: #075985;
-  --color-primary-900: #0C4A6E;
-  --color-primary-950: #082F49;
+    /* Colors */
+    --color-primary-50: #f0f9ff;
+    --color-primary-100: #e0f2fe;
+    --color-primary-200: #bae6fd;
+    --color-primary-300: #7dd3fc;
+    --color-primary-400: #38bdf8;
+    --color-primary-500: #0ea5e9;
+    --color-primary-600: #0272ad;
+    --color-primary-700: #0369a1;
+    --color-primary-800: #075985;
+    --color-primary-900: #0c4a6e;
+    --color-primary-950: #082f49;
 
-  --color-gray-50: #FAFAFA;
-  --color-gray-100: #F4F4F5;
-  --color-gray-200: #E4E4E7;
-  --color-gray-300: #D4D4D8;
-  --color-gray-400: #6C6C76;
-  --color-gray-500: #5C5C66;
-  --color-gray-600: #52525B;
-  --color-gray-700: #3F3F46;
-  --color-gray-800: #27272A;
-  --color-gray-900: #18181B;
-  --color-gray-950: #09090B;
+    --color-gray-50: #fafafa;
+    --color-gray-100: #f4f4f5;
+    --color-gray-200: #e4e4e7;
+    --color-gray-300: #d4d4d8;
+    --color-gray-400: #6c6c76;
+    --color-gray-500: #5c5c66;
+    --color-gray-600: #52525b;
+    --color-gray-700: #3f3f46;
+    --color-gray-800: #27272a;
+    --color-gray-900: #18181b;
+    --color-gray-950: #09090b;
 
-  --color-accent-50: #FFF7ED;
-  --color-accent-100: #FFEDD5;
-  --color-accent-200: #FED7AA;
-  --color-accent-300: #FDBA74;
-  --color-accent-400: #FB923C;
-  --color-accent-500: #F97316;
-  --color-accent-600: #C2410C;
-  --color-accent-700: #9A3412;
-  --color-accent-800: #9A3412;
-  --color-accent-900: #7C2D12;
+    --color-accent-50: #fff7ed;
+    --color-accent-100: #ffedd5;
+    --color-accent-200: #fed7aa;
+    --color-accent-300: #fdba74;
+    --color-accent-400: #fb923c;
+    --color-accent-500: #f97316;
+    --color-accent-600: #c2410c;
+    --color-accent-700: #9a3412;
+    --color-accent-800: #9a3412;
+    --color-accent-900: #7c2d12;
 
-  --color-success-50: #F0FDF4;
-  --color-success-100: #DCFCE7;
-  --color-success-500: #22C55E;
-  --color-success-600: #15803D;
-  --color-success-700: #166534;
+    --color-success-50: #f0fdf4;
+    --color-success-100: #dcfce7;
+    --color-success-500: #22c55e;
+    --color-success-600: #15803d;
+    --color-success-700: #166534;
 
-  --color-error-50: #FEF2F2;
-  --color-error-500: #EF4444;
-  --color-error-600: #C81E1E;
-  --color-error-700: #B91C1C;
+    --color-error-50: #fef2f2;
+    --color-error-500: #ef4444;
+    --color-error-600: #c81e1e;
+    --color-error-700: #b91c1c;
 
-  /* Default Tailwind shades that failed 4.5:1 as small text on white or their own tint. */
-  --color-amber-600: #B45309;
-  --color-orange-600: #C2410C;
+    /* Default Tailwind shades that failed 4.5:1 as small text on white or their own tint. */
+    --color-amber-600: #b45309;
+    --color-orange-600: #c2410c;
 
-  /* Semantic Tokens */
-  /* Colour system: ink, paper, deep indigo and the two sky tones of the hero */
-  --color-ink: #0A1A2A;
-  --color-washi: #F7FAFC;
-  --color-washi-deep: #EEF5FA;
-  --color-ai: #0F4C74;
-  --color-sky-paper-top: #8FCFF2;
-  --color-sky-paper-bottom: #D7EEFB;
-  --shadow-lift: 0 40px 70px -36px rgba(10, 60, 100, 0.55), 0 1px 3px rgba(10, 26, 42, 0.06);
+    /* Semantic Tokens */
+    /* Colour system: ink, paper, deep indigo and the two sky tones of the hero */
+    --color-ink: #0a1a2a;
+    --color-washi: #f7fafc;
+    --color-washi-deep: #eef5fa;
+    --color-ai: #0f4c74;
+    --color-sky-paper-top: #8fcff2;
+    --color-sky-paper-bottom: #d7eefb;
+    --shadow-lift: 0 40px 70px -36px rgba(10, 60, 100, 0.55), 0 1px 3px rgba(10, 26, 42, 0.06);
 
-  /* Roles that change with the theme. Use these instead of white, ink-as-fill
+    /* Roles that change with the theme. Use these instead of white, ink-as-fill
      or primary-as-text so one class reads well in both modes. */
-  --color-surface: #ffffff;
-  --color-solid: var(--color-ink);
-  --color-solid-hover: var(--color-primary-900);
-  --color-brand: #0272AD;
-  --color-danger: #DC2626;
-  --color-affirm: #15803D;
+    --color-surface: #ffffff;
+    --color-solid: var(--color-ink);
+    --color-solid-hover: var(--color-primary-900);
+    --color-brand: #0272ad;
+    --color-danger: #dc2626;
+    --color-affirm: #15803d;
 
-  --color-background: #ffffff;
-  --color-foreground: var(--color-gray-950);
+    --color-background: #ffffff;
+    --color-foreground: var(--color-gray-950);
 
-  --color-card: #ffffff;
-  --color-card-foreground: var(--color-gray-950);
+    --color-card: #ffffff;
+    --color-card-foreground: var(--color-gray-950);
 
-  --color-popover: #ffffff;
-  --color-popover-foreground: var(--color-gray-950);
+    --color-popover: #ffffff;
+    --color-popover-foreground: var(--color-gray-950);
 
-  --color-primary: #0272AD;
-  --color-primary-foreground: #ffffff;
+    --color-primary: #0272ad;
+    --color-primary-foreground: #ffffff;
 
-  --color-secondary: var(--color-gray-100);
-  --color-secondary-foreground: var(--color-gray-900);
+    --color-secondary: var(--color-gray-100);
+    --color-secondary-foreground: var(--color-gray-900);
 
-  --color-muted: var(--color-gray-100);
-  --color-muted-foreground: var(--color-gray-500);
+    --color-muted: var(--color-gray-100);
+    --color-muted-foreground: var(--color-gray-500);
 
-  --color-accent: var(--color-gray-100);
-  --color-accent-foreground: var(--color-gray-900);
+    --color-accent: var(--color-gray-100);
+    --color-accent-foreground: var(--color-gray-900);
 
-  --color-destructive: var(--color-error-500);
-  --color-destructive-foreground: #ffffff;
+    --color-destructive: var(--color-error-500);
+    --color-destructive-foreground: #ffffff;
 
-  --color-border: var(--color-gray-200);
-  --color-input: var(--color-gray-200);
-  --color-ring: var(--color-primary-400);
+    --color-border: var(--color-gray-200);
+    --color-input: var(--color-gray-200);
+    --color-ring: var(--color-primary-400);
 
-  /* Typography */
-  --font-sans: var(--font-gabarito), ui-sans-serif, sans-serif;
-  --font-heading: var(--font-gabarito), ui-sans-serif, sans-serif;
-  --font-body: var(--font-gabarito), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+    /* Typography */
+    --font-sans: var(--font-gabarito), ui-sans-serif, sans-serif;
+    --font-heading: var(--font-gabarito), ui-sans-serif, sans-serif;
+    --font-body: var(--font-gabarito), ui-sans-serif, sans-serif;
+    --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  --text-5xl: 3rem;
-  --text-5xl--line-height: 1.16;
-  --text-6xl: 3.75rem;
-  --text-6xl--line-height: 1.1;
+    --text-5xl: 3rem;
+    --text-5xl--line-height: 1.16;
+    --text-6xl: 3.75rem;
+    --text-6xl--line-height: 1.1;
 
-  /* Shadows */
-  --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-large: 0 8px 32px rgba(0, 0, 0, 0.12);
-  --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.16);
-  --shadow-primary: 0 4px 16px rgba(14, 165, 233, 0.2);
-  --shadow-primary-lg: 0 8px 32px rgba(14, 165, 233, 0.25);
+    /* Shadows */
+    --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.08);
+    --shadow-large: 0 8px 32px rgba(0, 0, 0, 0.12);
+    --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.16);
+    --shadow-primary: 0 4px 16px rgba(14, 165, 233, 0.2);
+    --shadow-primary-lg: 0 8px 32px rgba(14, 165, 233, 0.25);
 
-  /* Radius */
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.5rem;
+    /* Radius */
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
 
-  /* Radius */
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.5rem;
+    /* Radius */
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
 }
 
 /* Dark theme. Remaps the same tokens the light theme uses, so every existing
@@ -136,141 +136,141 @@
    Contrast was checked against surface #111C27 and page #0B141D:
    body text >= 9:1, muted gray-400 >= 5:1, brand text >= 7:1. */
 html.dark {
-  color-scheme: dark;
+    color-scheme: dark;
 
-  --color-gray-50: #0B141D;
-  --color-gray-100: #162230;
-  --color-gray-200: #2A3D52;
-  --color-gray-300: #41586F;
-  --color-gray-400: #7B8EA2;
-  --color-gray-500: #98A9BA;
-  --color-gray-600: #B3C1CF;
-  --color-gray-700: #CBD6E0;
-  --color-gray-800: #DDE5EC;
-  --color-gray-900: #ECF1F5;
-  --color-gray-950: #F6F9FB;
+    --color-gray-50: #0b141d;
+    --color-gray-100: #162230;
+    --color-gray-200: #2a3d52;
+    --color-gray-300: #41586f;
+    --color-gray-400: #7b8ea2;
+    --color-gray-500: #98a9ba;
+    --color-gray-600: #b3c1cf;
+    --color-gray-700: #cbd6e0;
+    --color-gray-800: #dde5ec;
+    --color-gray-900: #ecf1f5;
+    --color-gray-950: #f6f9fb;
 
-  --color-ink: #EAF1F7;
-  --color-washi: #0E1823;
-  --color-washi-deep: #1A2A3B;
-  --color-surface: #111C27;
-  --color-solid: #0369A1;
-  --color-solid-hover: #0877B5;
-  --color-brand: #5BBDF0;
-  --color-sky-paper-top: #0F3550;
-  --color-sky-paper-bottom: #0B141D;
+    --color-ink: #eaf1f7;
+    --color-washi: #0e1823;
+    --color-washi-deep: #1a2a3b;
+    --color-surface: #111c27;
+    --color-solid: #0369a1;
+    --color-solid-hover: #0877b5;
+    --color-brand: #5bbdf0;
+    --color-sky-paper-top: #0f3550;
+    --color-sky-paper-bottom: #0b141d;
 
-  --color-primary-50: #0C2538;
-  --color-primary-100: #0F3250;
-  --color-primary-200: #144A6C;
-  --color-primary-300: #1D6A98;
-  --color-primary-400: #4DB5EC;
-  --color-primary-600: #54B8EE;
-  --color-primary-700: #7CCBF4;
-  --color-primary-800: #A3DBF8;
-  --color-primary-900: #CBEBFB;
-  --color-primary-950: #E6F5FD;
+    --color-primary-50: #0c2538;
+    --color-primary-100: #0f3250;
+    --color-primary-200: #144a6c;
+    --color-primary-300: #1d6a98;
+    --color-primary-400: #4db5ec;
+    --color-primary-600: #54b8ee;
+    --color-primary-700: #7ccbf4;
+    --color-primary-800: #a3dbf8;
+    --color-primary-900: #cbebfb;
+    --color-primary-950: #e6f5fd;
 
-  --color-accent-50: #2E1A0C;
-  --color-accent-100: #3D2210;
-  --color-accent-200: #5A3216;
-  --color-accent-600: #FB923C;
-  --color-accent-700: #FDBA74;
+    --color-accent-50: #2e1a0c;
+    --color-accent-100: #3d2210;
+    --color-accent-200: #5a3216;
+    --color-accent-600: #fb923c;
+    --color-accent-700: #fdba74;
 
-  --color-success-50: #0F2A1B;
-  --color-success-100: #123A24;
-  --color-success-600: #4ADE80;
-  --color-success-700: #6EE7A0;
+    --color-success-50: #0f2a1b;
+    --color-success-100: #123a24;
+    --color-success-600: #4ade80;
+    --color-success-700: #6ee7a0;
 
-  --color-error-50: #2B1416;
-  --color-error-600: #F87171;
-  --color-error-700: #FCA5A5;
+    --color-error-50: #2b1416;
+    --color-error-600: #f87171;
+    --color-error-700: #fca5a5;
 
-  --color-amber-50: #2B2108;
-  --color-amber-100: #3A2C0B;
-  --color-amber-200: #5A4410;
-  --color-amber-300: #7A5C14;
-  --color-amber-500: #FBBF24;
-  --color-amber-600: #FBBF24;
-  --color-amber-700: #FCD34D;
-  --color-amber-800: #FDE68A;
-  --color-amber-900: #FEF3C7;
-  --color-red-50: #2B1416;
-  --color-red-100: #3B1A1D;
-  --color-red-200: #5A2328;
-  --color-red-600: #F87171;
-  --color-red-700: #FCA5A5;
-  --color-red-800: #FECACA;
-  --color-red-900: #FEE2E2;
-  --color-orange-600: #FB923C;
-  --color-orange-700: #FDBA74;
-  --color-orange-800: #FED7AA;
-  --color-yellow-800: #FDE68A;
-  --color-yellow-900: #FEF08A;
-  --color-green-600: #4ADE80;
-  --color-green-700: #6EE7A0;
-  --color-blue-600: #60A5FA;
-  --color-blue-700: #93C5FD;
-  --color-blue-800: #BFDBFE;
+    --color-amber-50: #2b2108;
+    --color-amber-100: #3a2c0b;
+    --color-amber-200: #5a4410;
+    --color-amber-300: #7a5c14;
+    --color-amber-500: #fbbf24;
+    --color-amber-600: #fbbf24;
+    --color-amber-700: #fcd34d;
+    --color-amber-800: #fde68a;
+    --color-amber-900: #fef3c7;
+    --color-red-50: #2b1416;
+    --color-red-100: #3b1a1d;
+    --color-red-200: #5a2328;
+    --color-red-600: #f87171;
+    --color-red-700: #fca5a5;
+    --color-red-800: #fecaca;
+    --color-red-900: #fee2e2;
+    --color-orange-600: #fb923c;
+    --color-orange-700: #fdba74;
+    --color-orange-800: #fed7aa;
+    --color-yellow-800: #fde68a;
+    --color-yellow-900: #fef08a;
+    --color-green-600: #4ade80;
+    --color-green-700: #6ee7a0;
+    --color-blue-600: #60a5fa;
+    --color-blue-700: #93c5fd;
+    --color-blue-800: #bfdbfe;
 
-  --color-background: var(--color-gray-50);
-  --color-card: var(--color-surface);
-  --color-popover: var(--color-surface);
+    --color-background: var(--color-gray-50);
+    --color-card: var(--color-surface);
+    --color-popover: var(--color-surface);
 
-  --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.45);
-  --shadow-large: 0 8px 32px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.55);
-  --shadow-lift: 0 40px 70px -36px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --shadow-large: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.55);
+    --shadow-lift: 0 40px 70px -36px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 /* Parts that stay light or dark in both themes: code panels, terminals, and
    paper previews (PDF pages, invoices, QR codes). Put it on the element that
    also carries the fixed background. */
 html.dark .theme-fixed {
-  --color-gray-50: #FAFAFA;
-  --color-gray-100: #F4F4F5;
-  --color-gray-200: #E4E4E7;
-  --color-gray-300: #D4D4D8;
-  --color-gray-400: #6C6C76;
-  --color-gray-500: #5C5C66;
-  --color-gray-600: #52525B;
-  --color-gray-700: #3F3F46;
-  --color-gray-800: #27272A;
-  --color-gray-900: #18181B;
-  --color-gray-950: #09090B;
-  --color-ink: #0A1A2A;
-  --color-surface: #ffffff;
-  --color-primary-50: #F0F9FF;
-  --color-primary-100: #E0F2FE;
-  --color-primary-200: #BAE6FD;
-  --color-primary-300: #7DD3FC;
-  --color-primary-400: #38BDF8;
-  --color-primary-600: #0272AD;
-  --color-primary-700: #0369A1;
-  --color-brand: #0272AD;
-  --color-success-600: #15803D;
-  --color-success-700: #166534;
-  --color-error-600: #C81E1E;
-  --color-error-700: #B91C1C;
-  --color-amber-50: #FFFBEB;
-  --color-amber-100: #FEF3C7;
-  --color-amber-200: #FDE68A;
-  --color-amber-600: #B45309;
-  --color-amber-700: #B45309;
-  --color-amber-800: #92400E;
-  --color-red-700: #B91C1C;
-  --color-red-800: #991B1B;
-  --color-blue-600: #2563EB;
-  --color-blue-700: #1D4ED8;
-  --color-blue-800: #1E40AF;
-  --color-green-600: #16A34A;
-  --color-green-700: #15803D;
-  --color-orange-700: #C2410C;
-  --color-orange-800: #9A3412;
-  --color-yellow-800: #854D0E;
-  --color-yellow-900: #713F12;
-  color-scheme: light;
+    --color-gray-50: #fafafa;
+    --color-gray-100: #f4f4f5;
+    --color-gray-200: #e4e4e7;
+    --color-gray-300: #d4d4d8;
+    --color-gray-400: #6c6c76;
+    --color-gray-500: #5c5c66;
+    --color-gray-600: #52525b;
+    --color-gray-700: #3f3f46;
+    --color-gray-800: #27272a;
+    --color-gray-900: #18181b;
+    --color-gray-950: #09090b;
+    --color-ink: #0a1a2a;
+    --color-surface: #ffffff;
+    --color-primary-50: #f0f9ff;
+    --color-primary-100: #e0f2fe;
+    --color-primary-200: #bae6fd;
+    --color-primary-300: #7dd3fc;
+    --color-primary-400: #38bdf8;
+    --color-primary-600: #0272ad;
+    --color-primary-700: #0369a1;
+    --color-brand: #0272ad;
+    --color-success-600: #15803d;
+    --color-success-700: #166534;
+    --color-error-600: #c81e1e;
+    --color-error-700: #b91c1c;
+    --color-amber-50: #fffbeb;
+    --color-amber-100: #fef3c7;
+    --color-amber-200: #fde68a;
+    --color-amber-600: #b45309;
+    --color-amber-700: #b45309;
+    --color-amber-800: #92400e;
+    --color-red-700: #b91c1c;
+    --color-red-800: #991b1b;
+    --color-blue-600: #2563eb;
+    --color-blue-700: #1d4ed8;
+    --color-blue-800: #1e40af;
+    --color-green-600: #16a34a;
+    --color-green-700: #15803d;
+    --color-orange-700: #c2410c;
+    --color-orange-800: #9a3412;
+    --color-yellow-800: #854d0e;
+    --color-yellow-900: #713f12;
+    color-scheme: light;
 }
 
 /* Permanently dark panels (code, terminals) keep lighter grays in both themes. */
@@ -279,266 +279,426 @@ html.dark .theme-fixed {
 .bg-gray-900,
 html.dark .theme-fixed.bg-ink,
 html.dark .theme-fixed.bg-gray-800 {
-  --color-gray-400: #A1A1AA;
-  --color-gray-500: #8E8E98;
-  --color-gray-600: #8E8E98;
-  --color-error-600: #F87171;
-  --color-error-700: #FCA5A5;
-  --color-success-600: #4ADE80;
-  --color-primary-700: #7DD3FC;
-  --color-amber-700: #FCD34D;
-  --color-red-700: #FCA5A5;
-  --color-orange-600: #FB923C;
+    --color-gray-400: #a1a1aa;
+    --color-gray-500: #8e8e98;
+    --color-gray-600: #8e8e98;
+    --color-error-600: #f87171;
+    --color-error-700: #fca5a5;
+    --color-success-600: #4ade80;
+    --color-primary-700: #7dd3fc;
+    --color-amber-700: #fcd34d;
+    --color-red-700: #fca5a5;
+    --color-orange-600: #fb923c;
 }
 
 @layer base {
-  * {
-    @apply border-gray-200;
-  }
+    * {
+        @apply border-gray-200;
+    }
 
-  html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
 
-  body {
-    @apply bg-gray-50 text-gray-600 antialiased;
-    font-family: var(--font-body);
-  }
+    body {
+        @apply bg-gray-50 text-gray-600 antialiased;
+        font-family: var(--font-body);
+    }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-heading);
-  }
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-heading);
+    }
 
-  /* Inherited text colour was resolved outside the fixed block, so set it again. */
-  html.dark .theme-fixed {
-    color: var(--color-gray-600);
-  }
+    /* Inherited text colour was resolved outside the fixed block, so set it again. */
+    html.dark .theme-fixed {
+        color: var(--color-gray-600);
+    }
 
-  /* Custom selection color */
-  ::selection {
-    @apply bg-primary-100 text-primary-900;
-  }
+    /* Custom selection color */
+    ::selection {
+        @apply bg-primary-100 text-primary-900;
+    }
 }
 
 @layer components {
+    /* Custom scrollbar for category tabs */
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
 
-  /* Custom scrollbar for category tabs */
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
 
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
+    /* Custom themed scrollbar */
+    .scrollbar-themed {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-primary-300) transparent;
+    }
 
-  /* Custom themed scrollbar */
-  .scrollbar-themed {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-primary-300) transparent;
-  }
+    .scrollbar-themed::-webkit-scrollbar {
+        width: 6px;
+    }
 
-  .scrollbar-themed::-webkit-scrollbar {
-    width: 6px;
-  }
+    .scrollbar-themed::-webkit-scrollbar-track {
+        background: transparent;
+        border-radius: 3px;
+    }
 
-  .scrollbar-themed::-webkit-scrollbar-track {
-    background: transparent;
-    border-radius: 3px;
-  }
+    .scrollbar-themed::-webkit-scrollbar-thumb {
+        background: var(--color-primary-300);
+        border-radius: 3px;
+        transition: background 0.2s ease;
+    }
 
-  .scrollbar-themed::-webkit-scrollbar-thumb {
-    background: var(--color-primary-300);
-    border-radius: 3px;
-    transition: background 0.2s ease;
-  }
+    .scrollbar-themed::-webkit-scrollbar-thumb:hover {
+        background: var(--color-primary-400);
+    }
 
-  .scrollbar-themed::-webkit-scrollbar-thumb:hover {
-    background: var(--color-primary-400);
-  }
+    /* Custom cursor for draggable items */
+    .cursor-drag-grab {
+        cursor: grab;
+    }
 
-  /* Custom cursor for draggable items */
-  .cursor-drag-grab {
-    cursor: grab;
-  }
-
-  .cursor-drag-grab:active,
-  .cursor-drag-grabbing {
-    cursor: grabbing;
-  }
+    .cursor-drag-grab:active,
+    .cursor-drag-grabbing {
+        cursor: grabbing;
+    }
 }
 
 @utility no-scrollbar {
-  &::-webkit-scrollbar {
-    display: none;
-  }
+    &::-webkit-scrollbar {
+        display: none;
+    }
 
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
 @utility content-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 500px;
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 500px;
 }
-
 
 /* Line clamp utilities */
 .line-clamp-1 {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 /* Tool page building blocks. See docs/design/tool-pages.md */
 @utility panel {
-  border: 1px solid var(--color-gray-200);
-  border-radius: 0.375rem 1.25rem 1.25rem 1.25rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
+    border: 1px solid var(--color-gray-200);
+    border-radius: 0.375rem 1.25rem 1.25rem 1.25rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
 }
 
 @utility btn-primary {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  background: var(--color-solid);
-  padding-inline: 1.5rem;
-  color: #ffffff;
-  font-weight: 600;
-  transition: background-color 0.15s;
-  &:hover { background: var(--color-solid-hover); }
-  &:disabled { pointer-events: none; opacity: 0.45; }
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-solid);
+    padding-inline: 1.5rem;
+    color: #ffffff;
+    font-weight: 600;
+    transition: background-color 0.15s;
+    &:hover {
+        background: var(--color-solid-hover);
+    }
+    &:disabled {
+        pointer-events: none;
+        opacity: 0.45;
+    }
 }
 
 @utility btn-secondary {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 1px solid var(--color-gray-300);
-  border-radius: 9999px;
-  background: var(--color-surface);
-  padding-inline: 1.25rem;
-  color: var(--color-ink);
-  font-weight: 500;
-  transition: background-color 0.15s;
-  &:hover { background: var(--color-washi-deep); }
-  &:disabled { pointer-events: none; opacity: 0.45; }
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    padding-inline: 1.25rem;
+    color: var(--color-ink);
+    font-weight: 500;
+    transition: background-color 0.15s;
+    &:hover {
+        background: var(--color-washi-deep);
+    }
+    &:disabled {
+        pointer-events: none;
+        opacity: 0.45;
+    }
 }
 
 @utility field {
-  min-height: 2.75rem;
-  width: 100%;
-  border: 1px solid var(--color-gray-300);
-  border-radius: 0.875rem;
-  background: var(--color-surface);
-  padding: 0.625rem 0.875rem;
-  color: var(--color-ink);
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 0.875rem;
+    background: var(--color-surface);
+    padding: 0.625rem 0.875rem;
+    color: var(--color-ink);
+    &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 1px;
+    }
 }
 
 @utility dropzone {
-  border: 2px dashed var(--color-primary-300);
-  border-radius: 1.5rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
-  transition: border-color 0.15s, background-color 0.15s;
-  &:hover { border-color: var(--color-primary); background: var(--color-primary-50); }
+    border: 2px dashed var(--color-primary-300);
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    transition:
+        border-color 0.15s,
+        background-color 0.15s;
+    &:hover {
+        border-color: var(--color-primary);
+        background: var(--color-primary-50);
+    }
 }
 
 /* Motion. First-paint entrances are CSS so nothing flashes before scripts run;
    scroll and pointer motion use GSAP, component motion uses Motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-word { display: inline-block; white-space: pre; animation: word-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
-  .cloud-from-left { animation: cloud-left 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .cloud-from-right { animation: cloud-right 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .paper-rise { animation: paper-rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .tool-header [data-vt-header] { animation: icon-drop 0.65s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
-  .tool-header h1 { animation: word-in 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) 0.05s backwards; }
-  .tool-header h1 + p, .tool-header h1 ~ span { animation: word-in 0.55s ease-out 0.12s backwards; }
+    .hero-word {
+        display: inline-block;
+        white-space: pre;
+        animation: word-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+    }
+    .cloud-from-left {
+        animation: cloud-left 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .cloud-from-right {
+        animation: cloud-right 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .paper-rise {
+        animation: paper-rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .tool-header [data-vt-header] {
+        animation: icon-drop 0.65s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+    }
+    .tool-header h1 {
+        animation: word-in 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) 0.05s backwards;
+    }
+    .tool-header h1 + p,
+    .tool-header h1 ~ span {
+        animation: word-in 0.55s ease-out 0.12s backwards;
+    }
 
-  /* Press and lift feedback everywhere. */
-  button:not(:disabled):active, .btn-primary:active, .btn-secondary:active { scale: 0.96; }
-  .note-card:hover, .tool-body .dropzone:hover { translate: 0 -4px; box-shadow: var(--shadow-lift); }
-  .tool-body .dropzone { transition: translate 0.25s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.25s, border-color 0.2s, background-color 0.2s; }
-  a svg[data-tool-icon] { transition: rotate 0.3s cubic-bezier(0.2, 1.8, 0.4, 1), scale 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
-  a:hover > svg[data-tool-icon], a:focus-visible > svg[data-tool-icon] { rotate: -8deg; scale: 1.12; }
+    /* Press and lift feedback everywhere. */
+    button:not(:disabled):active,
+    .btn-primary:active,
+    .btn-secondary:active {
+        scale: 0.96;
+    }
+    .note-card:hover,
+    .tool-body .dropzone:hover {
+        translate: 0 -4px;
+        box-shadow: var(--shadow-lift);
+    }
+    .tool-body .dropzone {
+        transition:
+            translate 0.25s cubic-bezier(0.2, 1.5, 0.4, 1),
+            box-shadow 0.25s,
+            border-color 0.2s,
+            background-color 0.2s;
+    }
+    a svg[data-tool-icon] {
+        transition:
+            rotate 0.3s cubic-bezier(0.2, 1.8, 0.4, 1),
+            scale 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
+    }
+    a:hover > svg[data-tool-icon],
+    a:focus-visible > svg[data-tool-icon] {
+        rotate: -8deg;
+        scale: 1.12;
+    }
 
-  ::view-transition-old(.page) { animation: page-out 0.18s ease-in both; }
-  ::view-transition-new(.page) { animation: page-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both; }
-  ::view-transition-group(tool-icon) { z-index: 60; animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1); }
+    ::view-transition-old(.page) {
+        animation: page-out 0.18s ease-in both;
+    }
+    ::view-transition-new(.page) {
+        animation: page-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+    }
+    ::view-transition-group(tool-icon) {
+        z-index: 60;
+        animation-duration: 0.55s;
+        animation-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1);
+    }
 }
 
 /* In the base layer so a component's own transition utility still wins. */
 @layer base {
-  @media (prefers-reduced-motion: no-preference) {
-    button:not(:disabled), a { transition-property: color, background-color, border-color, box-shadow, scale, translate; transition-duration: 0.18s; }
-  }
+    @media (prefers-reduced-motion: no-preference) {
+        button:not(:disabled),
+        a {
+            transition-property: color, background-color, border-color, box-shadow, scale, translate;
+            transition-duration: 0.18s;
+        }
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
 }
 
 /* The torn strip of paper under the second line of the homepage headline. */
-.hero-tape { isolation: isolate; rotate: -1.2deg; }
+.hero-tape {
+    isolation: isolate;
+    rotate: -1.2deg;
+}
 .hero-tape::before {
-  content: '';
-  position: absolute;
-  inset: 0.02em 0 -0.02em;
-  z-index: -1;
-  transform-origin: left;
-  background: #ffe48a;
-  clip-path: polygon(0 10%, 1.4% 0, 22% 4%, 47% 1%, 71% 5%, 98.6% 1%, 100% 18%, 98.4% 36%, 100% 57%, 98.2% 76%, 99.6% 96%, 76% 100%, 52% 95%, 27% 99%, 1% 94%, 2.2% 72%, 0 52%, 1.8% 31%);
+    content: '';
+    position: absolute;
+    inset: 0.02em 0 -0.02em;
+    z-index: -1;
+    transform-origin: left;
+    background: #ffe48a;
+    clip-path: polygon(
+        0 10%,
+        1.4% 0,
+        22% 4%,
+        47% 1%,
+        71% 5%,
+        98.6% 1%,
+        100% 18%,
+        98.4% 36%,
+        100% 57%,
+        98.2% 76%,
+        99.6% 96%,
+        76% 100%,
+        52% 95%,
+        27% 99%,
+        1% 94%,
+        2.2% 72%,
+        0 52%,
+        1.8% 31%
+    );
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-tape::before { animation: tape-unroll 0.75s cubic-bezier(0.65, 0, 0.2, 1) 0.5s backwards; }
+    .hero-tape::before {
+        animation: tape-unroll 0.75s cubic-bezier(0.65, 0, 0.2, 1) 0.5s backwards;
+    }
 }
-@keyframes tape-unroll { from { scale: 0 1; } }
+@keyframes tape-unroll {
+    from {
+        scale: 0 1;
+    }
+}
 
 /* Theme switch: the new theme is revealed by a circle that theme.ts grows from the toggle.
    The header joins the page snapshot so it is revealed with everything else. */
-html.theme-switching .site-header { view-transition-name: none; }
+html.theme-switching .site-header {
+    view-transition-name: none;
+}
 /* Colour transitions would start after the circle has passed and fade elements in late. */
 html.theme-switching *,
 html.theme-switching *::before,
-html.theme-switching *::after { transition: none !important; }
+html.theme-switching *::after {
+    transition: none !important;
+}
 html.theme-switching::view-transition-old(root),
-html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html.theme-switching::view-transition-new(root) { z-index: 2; }
+html.theme-switching::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+html.theme-switching::view-transition-new(root) {
+    z-index: 2;
+}
 
 /* The navigation stays put while pages change underneath it. */
-.site-header { view-transition-name: site-header; }
-::view-transition-group(site-header) { z-index: 50; animation: none; }
-::view-transition-old(site-header) { display: none; }
+.site-header {
+    view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+    z-index: 50;
+    animation: none;
+}
+::view-transition-old(site-header) {
+    display: none;
+}
 
-@keyframes word-in { from { opacity: 0; translate: 0 0.55em; rotate: 3deg; } }
-@keyframes cloud-left { from { opacity: 0; translate: -140px 0; } }
-@keyframes cloud-right { from { opacity: 0; translate: 140px 0; } }
-@keyframes paper-rise { from { translate: 0 70%; } }
-@keyframes icon-drop { from { opacity: 0; translate: 0 -28px; rotate: -14deg; scale: 0.7; } }
-@keyframes page-out { to { opacity: 0; translate: 0 -14px; } }
-@keyframes page-in { from { opacity: 0; translate: 0 28px; } }
+@keyframes word-in {
+    from {
+        opacity: 0;
+        translate: 0 0.55em;
+        rotate: 3deg;
+    }
+}
+@keyframes cloud-left {
+    from {
+        opacity: 0;
+        translate: -140px 0;
+    }
+}
+@keyframes cloud-right {
+    from {
+        opacity: 0;
+        translate: 140px 0;
+    }
+}
+@keyframes paper-rise {
+    from {
+        translate: 0 70%;
+    }
+}
+@keyframes icon-drop {
+    from {
+        opacity: 0;
+        translate: 0 -28px;
+        rotate: -14deg;
+        scale: 0.7;
+    }
+}
+@keyframes page-out {
+    to {
+        opacity: 0;
+        translate: 0 -14px;
+    }
+}
+@keyframes page-in {
+    from {
+        opacity: 0;
+        translate: 0 28px;
+    }
+}
+
+/* Edit PDF fills the window when the tool is shown full screen. */
+[data-fullscreen] .edit-pdf-panel {
+    height: calc(100vh - 3.5rem);
+}

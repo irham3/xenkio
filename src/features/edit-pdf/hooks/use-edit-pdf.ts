@@ -29,6 +29,7 @@ import {
     FIGURES,
     type TextItem,
     type TextRun,
+    type TextFormat,
 } from '../types';
 import { pageInfoOf, rotateItem, rotatedInfo } from '../lib/rotate';
 import { exportEdited, hidesContent, isRedaction } from '../lib/export';
@@ -458,12 +459,7 @@ export function useEditPdf() {
 
     /** Changing the text or size re-measures the box, keeping its top-left corner on the page. */
     const updateText = useCallback(
-        (
-            item: TextItem,
-            patch: Partial<
-                Pick<TextItem, 'text' | 'size' | 'color' | 'family' | 'bold' | 'italic' | 'underline' | 'strike'>
-            >,
-        ) => {
+        (item: TextItem, patch: TextFormat) => {
             const next = { ...item, ...patch, size: clamp(patch.size ?? item.size, MIN_SIZE, MAX_SIZE) };
             const { width, height } = measureText(next.text, next.size, next);
             updateItem(

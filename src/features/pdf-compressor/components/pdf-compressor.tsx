@@ -1,25 +1,19 @@
 'use client';
 
 import { useDropzone } from 'react-dropzone';
-import {
-    UploadSimple,
-    X,
-    Sliders,
-    DownloadSimple,
-    File as PhosphorFile,
-    ArrowRight,
-    Plus,
-} from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, Sliders, DownloadSimple, ArrowRight, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { BatchList } from '@/components/tools/batch-list';
+import type { BatchItem } from '@/hooks/use-batch';
+import { downloadAll } from '@/lib/batch-download';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { usePDFCompressor } from '../hooks/use-pdf-compressor';
 import { COMPRESSION_LEVELS, IMAGE_SIDE_CHOICES } from '../constants';
 import { isCustom, resolveProfile } from '../lib/settings';
 import { CompressionLevel, CompressionResult } from '../types';
-import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 const LEVELS: CompressionLevel[] = ['low', 'medium', 'high'];
@@ -29,170 +23,151 @@ function savedLabel({ originalSize, compressedSize }: CompressionResult): string
     return percent < 1 ? '<1%' : `${Math.floor(percent)}%`;
 }
 
+const outputName = (file: File) => `compressed-${file.name}`;
+
 export function PDFCompressor() {
-    const { file, selectFile, settings, updateSettings, progress, result, compress } = usePDFCompressor();
-    const isProcessing = progress !== null;
+    const {
+        items,
+        add,
+        start,
+        remove,
+        retry,
+        cancelOne,
+        cancelAll,
+        clear,
+        isBusy,
+        idleCount,
+        done,
+        settings,
+        updateSettings,
+    } = usePDFCompressor();
+    const isProcessing = isBusy;
     const custom = isCustom(settings);
     const profile = resolveProfile(settings);
     const hasTarget = settings.targetBytes !== null;
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop: ([selected]) => {
-            if (selected) selectFile(selected);
-        },
-        onDropRejected: () => toast.error('Drop a single PDF file.'),
+    const {
+        getRootProps,
+        getInputProps,
+        isDragActive,
+        open: openFilePicker,
+    } = useDropzone({
+        onDrop: add,
         accept: { 'application/pdf': ['.pdf'] },
-        multiple: false,
+        multiple: true,
+        noClick: items.length > 0,
+        noKeyboard: items.length > 0,
     });
+
+    const renderDone = ({ file, result }: BatchItem<CompressionResult>) => {
+        if (!result) return null;
+        if (!result.blob) {
+            return <span className="text-xs text-amber-800">No smaller version found. Keep the original.</span>;
+        }
+        const { blob } = result;
+        return (
+            <>
+                <span className="min-w-0 flex-1 text-xs text-gray-700">
+                    {formatSize(result.compressedSize)}, saved {savedLabel(result)}
+                    {result.targetMissed && settings.targetBytes !== null && (
+                        <span className="block text-amber-800">
+                            Above your {formatSize(settings.targetBytes)} target
+                        </span>
+                    )}
+                </span>
+                <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => downloadAll([{ name: outputName(file), blob }], outputName(file))}
+                >
+                    <DownloadSimple className="mr-1.5 size-4" weight="duotone" />
+                    Download
+                </Button>
+            </>
+        );
+    };
+
+    const handleDownloadAll = () =>
+        downloadAll(
+            done.flatMap(({ file, result }) => (result?.blob ? [{ name: outputName(file), blob: result.blob }] : [])),
+            'compressed-pdfs.zip',
+        );
 
     return (
         <div className="w-full">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 {/* Main Workspace */}
                 <div className="lg:col-span-2 space-y-6">
-                    {!file ? (
-                        <div className="space-y-4">
-                            <div
-                                {...getRootProps()}
-                                className={cn(
-                                    'dropzone cursor-pointer px-6 py-12',
-                                    isDragActive && 'border-primary bg-primary-50',
-                                )}
-                            >
-                                <input {...getInputProps()} />
-                                <div className="flex flex-col items-center justify-center text-center gap-4">
-                                    <UploadSimple className="size-10 text-brand" weight="duotone" />
-                                    <div className="space-y-2">
-                                        <p className="text-lg font-semibold text-ink">
-                                            {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
-                                        </p>
-                                        <p className="text-gray-600">or drag and drop one PDF here</p>
-                                    </div>
-                                    <Button size="lg" type="button">
-                                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
-                                        Select PDF file
-                                    </Button>
-                                </div>
-                            </div>
-                            <DriveLinkImport onFile={selectFile} />
-                        </div>
-                    ) : (
-                        <div className="space-y-6">
-                            {/* File Card */}
-                            <div className="panel p-5">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex min-w-0 items-center gap-4">
-                                        <div className="shrink-0 text-brand">
-                                            <PhosphorFile className="w-6 h-6" />
-                                        </div>
-                                        <div className="overflow-hidden">
-                                            <p className="font-medium text-ink truncate max-w-50 sm:max-w-xs">
-                                                {file.name}
-                                            </p>
-                                            <p className="font-mono text-sm text-gray-600">
-                                                PDF, {formatSize(file.size)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => selectFile(null)}
-                                        aria-label="Remove file"
-                                        className="text-gray-500 hover:text-error-600 hover:bg-error-50 shrink-0"
-                                    >
-                                        <X className="w-5 h-5" weight="duotone" />
-                                    </Button>
-                                </div>
-                            </div>
-
-                            {/* Results */}
-                            {result && !result.url && (
-                                <div
-                                    role="status"
-                                    className="bg-amber-50 border border-amber-100 rounded-xl p-5 space-y-1"
-                                >
-                                    <p className="font-semibold text-amber-900">No smaller version found</p>
-                                    <p className="text-sm text-amber-800">
-                                        Keep your original.
-                                        {settings.flattenPages
-                                            ? ' Text-heavy files are usually smallest without flattening.'
-                                            : ' Try a higher level, or flatten pages if this is a scanned document.'}
+                    <div
+                        {...getRootProps()}
+                        className={cn(
+                            items.length === 0 ? 'dropzone cursor-pointer px-6 py-12' : 'space-y-4',
+                            isDragActive && 'border-primary bg-primary-50',
+                        )}
+                    >
+                        <input {...getInputProps()} />
+                        {items.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center text-center gap-4">
+                                <UploadSimple className="size-10 text-brand" weight="duotone" />
+                                <div className="space-y-2">
+                                    <p className="text-lg font-semibold text-ink">
+                                        {isDragActive ? 'Drop your PDFs here' : 'Select PDF files'}
                                     </p>
+                                    <p className="text-gray-600">or drag and drop as many PDFs as you like</p>
                                 </div>
-                            )}
-                            {result?.url && (
-                                <div className="space-y-6">
-                                    {result.targetMissed && settings.targetBytes !== null && (
-                                        <p role="status" className="text-sm text-amber-800">
-                                            Smallest we could reach: {formatSize(result.compressedSize)}. Your target
-                                            was {formatSize(settings.targetBytes)}.
-                                        </p>
-                                    )}
-                                    <div role="status" className="grid grid-cols-2 gap-4">
-                                        <div className="bg-success-50 border border-success-100 rounded-xl p-5">
-                                            <p className="text-success-700 text-xs font-medium mb-1">New size</p>
-                                            <p className="font-mono text-2xl font-semibold text-ink">
-                                                {formatSize(result.compressedSize)}
-                                            </p>
-                                        </div>
-                                        <div className="bg-primary-50 border border-primary-100 rounded-xl p-5">
-                                            <p className="text-primary-700 text-xs font-medium mb-1">Saved</p>
-                                            <p className="font-mono text-2xl font-semibold text-ink">
-                                                {savedLabel(result)}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <Button asChild size="lg" className="w-full h-12">
-                                        <a href={result.url} download={`compressed-${file.name}`}>
-                                            <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
-                                            Download compressed PDF
-                                        </a>
-                                    </Button>
-                                </div>
-                            )}
-
-                            {/* Compress Button */}
-                            {!result && (
-                                <div className="space-y-3">
-                                    <Button
-                                        onClick={compress}
-                                        disabled={isProcessing}
-                                        size="lg"
-                                        className="w-full h-12 disabled:opacity-70"
-                                    >
-                                        {isProcessing ? (
-                                            <>
-                                                <div className="mr-2 h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                                Compressing... {progress}%
-                                            </>
-                                        ) : (
-                                            <>
-                                                <ArrowRight className="mr-2 h-5 w-5" weight="duotone" />
-                                                Compress PDF
-                                            </>
-                                        )}
-                                    </Button>
-                                    {isProcessing && (
-                                        <div
-                                            role="progressbar"
-                                            aria-label="Compression progress"
-                                            aria-valuenow={progress}
-                                            aria-valuemin={0}
-                                            aria-valuemax={100}
-                                            className="w-full bg-gray-200 rounded-full h-2 overflow-hidden"
+                                <Button size="lg" type="button">
+                                    <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                    Select PDF files
+                                </Button>
+                            </div>
+                        ) : (
+                            <>
+                                <BatchList
+                                    items={items}
+                                    renderDone={renderDone}
+                                    onRemove={remove}
+                                    onRetry={retry}
+                                    onCancel={cancelOne}
+                                    onClear={clear}
+                                    onDownloadAll={handleDownloadAll}
+                                />
+                                <div className="flex flex-wrap gap-3">
+                                    {(idleCount > 0 || isProcessing) && (
+                                        <Button
+                                            onClick={start}
+                                            disabled={isProcessing}
+                                            size="lg"
+                                            className="h-12 flex-1 disabled:opacity-70"
                                         >
-                                            <div
-                                                className="h-2 rounded-full bg-primary transition-[width] duration-300 ease-out"
-                                                style={{ width: `${progress}%` }}
-                                            />
-                                        </div>
+                                            {isProcessing ? (
+                                                <>
+                                                    <div className="mr-2 h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                                    Compressing...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <ArrowRight className="mr-2 h-5 w-5" weight="duotone" />
+                                                    {idleCount === 1
+                                                        ? 'Compress 1 file'
+                                                        : `Compress ${idleCount} files`}
+                                                </>
+                                            )}
+                                        </Button>
                                     )}
+                                    {isProcessing && (
+                                        <Button size="lg" variant="outline" className="h-12" onClick={cancelAll}>
+                                            Cancel all
+                                        </Button>
+                                    )}
+                                    <Button size="lg" variant="outline" className="h-12" onClick={openFilePicker}>
+                                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                        Add more files
+                                    </Button>
                                 </div>
-                            )}
-                        </div>
-                    )}
+                            </>
+                        )}
+                    </div>
+                    <DriveLinkImport onFile={(file) => add([file])} disabled={isProcessing} />
                 </div>
 
                 {/* Sidebar Controls */}
@@ -240,7 +215,7 @@ export function PDFCompressor() {
                                             <Label htmlFor="pdf-quality" className="text-sm font-medium text-gray-700">
                                                 Image quality
                                             </Label>
-                                            <span className="text-xs font-medium text-primary">
+                                            <span className="text-xs font-medium text-brand">
                                                 {Math.round(profile.quality * 100)}%
                                             </span>
                                         </div>

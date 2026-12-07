@@ -64,13 +64,17 @@ export async function recognisePage(page: PDFPageProxy, worker: Worker, rotation
  * Tesseract's worker and core are served from this site. Its default is a CDN script loaded
  * through a blob worker, which the service worker cannot cache, so OCR would fail offline.
  */
-export async function createOcrWorker(languages: string): Promise<Worker> {
+export async function createOcrWorker(
+    languages: string,
+    logger?: (message: { status: string; progress: number }) => void,
+): Promise<Worker> {
     const { createWorker } = await import('tesseract.js');
     const base = `${window.location.origin}/vendor/tesseract`;
     return createWorker(languages, undefined, {
         workerPath: `${base}/worker.min.js`,
         corePath: base,
         workerBlobURL: false,
+        logger,
     });
 }
 

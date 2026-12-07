@@ -137,4 +137,12 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Box x={22} y={31} w={4} h={6} rx={2} c={k} />
         </>
     ),
+    'normalize-pdf': (k) => (
+        <>
+            <Sheet x={6} y={17} w={16} h={21} o={0.35} />
+            <Sheet x={27} y={7} w={15} h={31} o={0.35} />
+            <Sheet x={13} y={10} w={22} h={31} />
+            <Line d="M18 26H30M18 26L21 23M18 26L21 29M30 26L27 23M30 26L27 29" w={2.2} c={k} />
+        </>
+    ),
 };

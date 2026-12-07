@@ -5,7 +5,6 @@ export interface BatchEntry {
 
 /** Makes a name safe as a single ZIP entry: no folders, no "..", no control characters. */
 export function safeName(name: string): string {
-    // eslint-disable-next-line no-control-regex
     const cleaned = name.replace(/[\\/\u0000-\u001f]/g, '_').replace(/^\.+/, '');
     return cleaned || 'file';
 }

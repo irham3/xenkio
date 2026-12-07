@@ -2,9 +2,9 @@ import { Metadata } from 'next';
 import EditPdfClient from './client';
 
 export const metadata: Metadata = {
-    title: 'Edit PDF | Free Online PDF Editor',
+    title: 'Edit PDF Text Online Free, Scans Too (OCR)',
     description:
-        'Edit a PDF in your browser: change or add text, fill forms, add notes, redact, crop, number pages, add a watermark, sign, link and password protect, then add, remove, rotate, reorder or merge pages. Nothing is uploaded.',
+        'Change text already in a PDF, scans too with OCR. Fill forms, redact, sign, add notes, crop and reorder pages. Nothing is uploaded.',
     keywords: [
         'edit pdf',
         'pdf editor',
@@ -12,6 +12,9 @@ export const metadata: Metadata = {
         'highlight pdf',
         'reorder pdf pages',
         'free online pdf editor',
+        'edit pdf text',
+        'ocr pdf',
+        'edit scanned pdf',
     ],
 };
 
@@ -23,12 +26,14 @@ export default function EditPdfPage() {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Any',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description: 'Edit text, draw, highlight, and rotate or rearrange the pages of a PDF in your browser.',
+        description:
+            'Edit text that is already in a PDF, including text inside scans found with OCR. Fill forms, redact, sign, draw, and rotate or rearrange pages in your browser.',
         featureList: [
             'Add text',
             'Fonts, sizes and styles',
             'Erase the original text',
             'Edit existing text',
+            'Find text in pictures and scans (OCR)',
             'Add images',
             'Highlight, underline and strike through text',
             'Sticky note comments',

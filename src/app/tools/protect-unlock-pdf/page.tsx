@@ -30,7 +30,7 @@ export default function ProtectUnlockPage() {
             <ToolGuide
                 title={'What does Protect & Unlock PDF do?'}
                 summary={
-                    'Protect & Unlock PDF encrypts one PDF with AES-128 and your chosen password, or saves an unprotected copy of an encrypted PDF whose password you know, in your browser.'
+                    'Protect & Unlock PDF encrypts PDFs with AES-128 and your chosen password, or saves unprotected copies of encrypted PDFs that share a password you know, in your browser. Add as many files as you like.'
                 }
                 questions={[
                     {

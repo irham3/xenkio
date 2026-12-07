@@ -466,7 +466,7 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '136',
+        id: '165',
         title: 'Image to Text',
         description: 'Read the text in a photo, screenshot or scan and copy it',
         keywords: ['ocr', 'extract text from image', 'screenshot to text', 'scan to text'],

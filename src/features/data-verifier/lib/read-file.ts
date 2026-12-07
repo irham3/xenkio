@@ -9,7 +9,6 @@ export type ImportedFile = {
     isTabular: boolean;
 };
 
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_SHEET_CELLS = 2_000_000;
 const SPREADSHEET = /\.(xlsx|xlsm|xlsb|xls|ods)$/i;
 
@@ -61,7 +60,6 @@ async function readSpreadsheet(buffer: ArrayBuffer): Promise<ImportedSheet[]> {
 }
 
 export async function readTableFile(file: File): Promise<ImportedFile> {
-    if (file.size > MAX_FILE_BYTES) throw new Error('File is larger than 20 MB.');
     const buffer = await file.arrayBuffer();
 
     if (SPREADSHEET.test(file.name)) {

@@ -102,7 +102,7 @@ export function EditPdfTool() {
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
                             </p>
-                            <p className="text-gray-600">or drag and drop it here, up to 20MB</p>
+                            <p className="text-gray-600">or drag and drop it here</p>
                         </div>
                         <Button size="lg" type="button" disabled={editor.isLoading}>
                             <Plus className="mr-2 h-4 w-4" weight="duotone" />

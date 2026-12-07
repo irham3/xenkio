@@ -36,7 +36,7 @@ export function ZipUploader({ onUpload }: ZipUploaderProps) {
                     <h2 className="text-lg font-semibold text-ink">
                         {isDragActive ? 'Drop ZIP file here' : 'Drop a ZIP file or click to browse'}
                     </h2>
-                    <p className="text-sm text-gray-600">.zip up to 1 GB, without password protection</p>
+                    <p className="text-sm text-gray-600">.zip, without password protection</p>
                 </div>
             </div>
         </div>

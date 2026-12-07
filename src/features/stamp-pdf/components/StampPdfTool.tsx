@@ -86,7 +86,7 @@ export function StampPdfTool() {
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
                         </p>
-                        <p className="text-sm text-gray-600 mt-1">Drop or click to browse, PDF up to 20MB</p>
+                        <p className="text-sm text-gray-600 mt-1">Drop or click to browse, PDF</p>
                     </div>
                 </div>
                 {isLoading && (

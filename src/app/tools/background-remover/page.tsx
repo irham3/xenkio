@@ -6,7 +6,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'AI Background Remover',
     description:
-        'Remove image backgrounds with an AI model that runs on your device. JPG, PNG and WebP up to 50 MB, transparent PNG output, no signup.',
+        'Remove image backgrounds with an AI model that runs on your device. JPG, PNG and WebP of any size, transparent PNG output, no signup.',
 };
 
 export default function BackgroundRemoverPage() {
@@ -27,7 +27,7 @@ export default function BackgroundRemoverPage() {
         >
             <ToolGuide
                 title="How does the AI Background Remover work?"
-                summary="AI Background Remover takes JPG, PNG or WebP images up to 50 MB each (photos over 4096 px on the long side are processed at reduced size), finds the subject with a model on your device and gives you a transparent PNG."
+                summary="AI Background Remover takes JPG, PNG or WebP images (photos over 4096 px on the long side are processed at reduced size), finds the subject with a model on your device and gives you a transparent PNG."
                 questions={[
                     {
                         question: 'Are my photos uploaded?',

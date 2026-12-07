@@ -117,7 +117,7 @@ export default function Base64EncoderClient() {
                                     </label>
                                     <label className="field flex items-center justify-center gap-2 h-10 text-sm font-medium focus-within:ring-2 focus-within:ring-primary-500 cursor-pointer">
                                         <UploadSimple className="w-4 h-4" weight="duotone" />
-                                        Encode a file (up to 5 MB)
+                                        Encode a file
                                         <input
                                             type="file"
                                             className="sr-only"

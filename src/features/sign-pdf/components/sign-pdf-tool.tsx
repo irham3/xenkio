@@ -72,7 +72,7 @@ export function SignPdfTool() {
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
                             </p>
-                            <p className="text-gray-600">or drag and drop it here, up to 20MB</p>
+                            <p className="text-gray-600">or drag and drop it here</p>
                         </div>
                         <Button size="lg" type="button" disabled={isLoading}>
                             <Plus className="w-4 h-4 mr-2" weight="duotone" />

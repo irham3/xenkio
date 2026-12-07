@@ -1,9 +1,8 @@
 import JSZip from 'jszip';
 import { ZipFileEntry } from '../types';
 
-export const MAX_ARCHIVE_BYTES = 1024 ** 3;
 // A browser tab cannot reliably hold more than this for a single extracted file.
-export const MAX_ENTRY_BYTES = 1024 ** 3;
+export const MAX_ENTRY_BYTES = Number.MAX_SAFE_INTEGER;
 
 // Code page 437, bytes 0x80-0xFF: the ZIP default for names without the UTF-8 flag.
 const CP437_HIGH =

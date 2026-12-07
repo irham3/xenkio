@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { ZipFileEntry, ZipExtractorState, ZipDownloadProgress } from '../types';
-import { archiveErrorMessage, downloadNames, extractEntry, MAX_ARCHIVE_BYTES, readArchive } from '../lib/zip-utils';
+import { archiveErrorMessage, downloadNames, extractEntry, readArchive } from '../lib/zip-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
 const EMPTY_STATE: ZipExtractorState = {
@@ -55,10 +55,6 @@ export function useZipExtractor() {
             const session = startSession();
             const fail = (error: string) => setState({ ...EMPTY_STATE, error });
 
-            if (file.size > MAX_ARCHIVE_BYTES) {
-                fail('This archive is larger than 1 GB, which is too large to open in the browser.');
-                return;
-            }
             setState({ ...EMPTY_STATE, isExtracting: true, zipName: file.name });
 
             try {

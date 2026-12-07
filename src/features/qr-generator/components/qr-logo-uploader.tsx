@@ -8,7 +8,6 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
-const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 import Image from 'next/image';
 
 interface QrLogoUploaderProps {
@@ -25,10 +24,6 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
         if (!file) return;
         if (!file.type.startsWith('image/')) {
             toast.error('Please choose an image file (PNG, JPG or SVG).');
-            return;
-        }
-        if (file.size > MAX_LOGO_BYTES) {
-            toast.error('Logo must be 2MB or smaller.');
             return;
         }
         const reader = new FileReader();
@@ -105,7 +100,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                 >
                     <UploadSimple className="mb-3 h-8 w-8 text-primary" weight="duotone" />
                     <p className="text-sm font-medium text-gray-700">Drop your logo here</p>
-                    <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG up to 2MB</p>
+                    <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG</p>
                     <input
                         ref={fileInputRef}
                         type="file"

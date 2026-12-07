@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { Base64Options, Base64Result, Base64Mode } from '../types';
-import { encodeBytes, processBase64 } from '../lib/base64-utils';
-import { DEFAULT_OPTIONS, MAX_FILE_BYTES } from '../constants';
+import { encodeFile64, processBase64 } from '../lib/base64-utils';
+import { DEFAULT_OPTIONS } from '../constants';
 
 export function useBase64() {
     const [options, setOptions] = useState<Base64Options>(DEFAULT_OPTIONS);
@@ -20,12 +20,8 @@ export function useBase64() {
     const encodeFile = useCallback(
         async (file: File) => {
             const failed = { output: '', mode: 'encode' as const, inputLength: file.size, outputLength: 0 };
-            if (file.size > MAX_FILE_BYTES) {
-                setResult({ ...failed, error: 'The file is larger than 5 MB.' });
-                return;
-            }
             try {
-                const output = encodeBytes(new Uint8Array(await file.arrayBuffer()), options.urlSafe);
+                const output = await encodeFile64(file, options.urlSafe);
                 setResult({ ...failed, output, outputLength: output.length });
             } catch {
                 setResult({ ...failed, error: 'The file could not be read.' });

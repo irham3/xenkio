@@ -33,7 +33,7 @@ export default function QrGeneratorPage() {
                     },
                     {
                         question: 'Will a code with a logo scan?',
-                        answer: 'A PNG, JPG or SVG logo up to 2 MB switches error correction to High (about 30% damage tolerance). Test the exported file with a phone before printing.',
+                        answer: 'A PNG, JPG or SVG logo switches error correction to High (about 30% damage tolerance). Test the exported file with a phone before printing.',
                     },
                 ]}
             />

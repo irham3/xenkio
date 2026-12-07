@@ -1,4 +1,3 @@
-const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const MAX_LOGO_EDGE = 600;
 
 export function loadImage(src: string): Promise<HTMLImageElement> {
@@ -13,7 +12,6 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 /** Re-encodes any browser-readable image (SVG, WebP, ...) as a small PNG that jsPDF can embed. */
 export async function readLogo(file: File): Promise<string> {
     if (!file.type.startsWith('image/')) throw new Error('Please choose an image file');
-    if (file.size > MAX_LOGO_BYTES) throw new Error('Logo must be 2MB or smaller');
 
     const url = URL.createObjectURL(file);
     try {

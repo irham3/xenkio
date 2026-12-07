@@ -363,7 +363,7 @@ export function InvoiceForm({
                             <p className="text-sm font-medium text-gray-600 group-hover:text-primary">
                                 Drop an image or click to upload
                             </p>
-                            <p className="text-xs text-gray-500 mt-1">PNG, JPG, SVG or WebP up to 2MB</p>
+                            <p className="text-xs text-gray-500 mt-1">PNG, JPG, SVG or WebP</p>
                         </button>
                     )}
                 </div>

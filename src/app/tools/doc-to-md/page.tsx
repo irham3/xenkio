@@ -34,7 +34,7 @@ export default function DocToMdPage() {
         >
             <ToolGuide
                 title="Which files does Document to Markdown convert?"
-                summary="Document to Markdown converts PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, RTF and plain text into Markdown in your browser, up to 50 files of 50 MB each."
+                summary="Document to Markdown converts PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, RTF and plain text into Markdown in your browser, any number of files at a time."
                 questions={[
                     {
                         question: 'Are my documents uploaded to a server?',

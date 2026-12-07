@@ -47,10 +47,6 @@ export function DocToMdClient() {
         if (acceptedFiles.length > 0) {
             const newFiles: DocFileState[] = [];
             for (const uploadedFile of acceptedFiles) {
-                if (uploadedFile.size > 50 * 1024 * 1024) {
-                    toast.error(`File ${uploadedFile.name} is too large. Max size is 50MB.`);
-                    continue;
-                }
                 newFiles.push({
                     id: uuidv4(),
                     file: uploadedFile,
@@ -106,7 +102,6 @@ export function DocToMdClient() {
             // Outlook
             'application/vnd.ms-outlook': ['.msg'],
         },
-        maxFiles: 50,
     });
 
     return (

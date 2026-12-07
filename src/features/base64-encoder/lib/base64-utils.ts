@@ -10,6 +10,19 @@ export function encodeBytes(bytes: Uint8Array, urlSafe: boolean): string {
     return urlSafe ? base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : base64;
 }
 
+/** Encodes a file with the browser's own reader, which keeps a large file from freezing the page. */
+export function encodeFile64(file: Blob, urlSafe: boolean): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error ?? new Error('The file could not be read.'));
+        reader.onload = () => {
+            const base64 = String(reader.result).slice(String(reader.result).indexOf(',') + 1);
+            resolve(urlSafe ? base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : base64);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
 /** Accepts standard and URL-safe Base64, with or without padding, line breaks or a data: prefix. */
 export function decodeBase64(input: string) {
     // One bounded scan up to the first comma; a single regex with nested "[^,]*" backtracks cubically.

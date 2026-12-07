@@ -10,5 +10,3 @@ export const DEFAULT_OPTIONS: Base64Options = {
     input: '',
     urlSafe: false,
 };
-
-export const MAX_FILE_BYTES = 5 * 1024 * 1024;

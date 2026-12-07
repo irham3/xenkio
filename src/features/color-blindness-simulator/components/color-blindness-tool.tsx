@@ -83,10 +83,6 @@ export function ColorBlindnessTool() {
     const simulatedCanvasRef = useRef<HTMLCanvasElement>(null);
 
     const processImage = useCallback(async (file: File): Promise<void> => {
-        if (file.size > 20 * 1024 * 1024) {
-            toast.error('File size must be under 20MB');
-            return;
-        }
         const canvas = sourceCanvasRef.current;
         if (!canvas) return;
 
@@ -197,7 +193,7 @@ export function ColorBlindnessTool() {
                                 {isDragActive ? 'Drop your image here' : 'Upload an image'}
                             </h3>
                             <p className="text-sm text-gray-600 max-w-xs mx-auto">
-                                JPG, PNG or WebP up to 20MB, or paste from the clipboard
+                                JPG, PNG or WebP, or paste from the clipboard
                             </p>
                         </div>
                         <Button

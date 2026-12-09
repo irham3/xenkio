@@ -7,7 +7,7 @@ const DESCRIPTION =
     'Enlarge photos, drawings and screenshots 2× or 4× with an AI model that runs on your device. Compare before and after, then save PNG, WebP or JPEG.';
 
 export const metadata: Metadata = {
-    title: 'AI Image Upscaler: Enlarge Photos 2× or 4× on Your Device',
+    title: 'AI Image Upscaler: Enlarge Photos 2× or 4×',
     description: DESCRIPTION,
     keywords: [
         'image upscaler',
@@ -48,7 +48,7 @@ export default function ImageUpscalerPage() {
                 questions={[
                     {
                         question: 'Which model should I pick?',
-                        answer: 'Photo (Real-ESRGAN general, 4.9 MB) is quick and cleans noise and JPEG blocks; it is the default. Anime and line art (Real-ESRGAN anime 6B, 9 MB) keeps drawn edges and text crisp. Faithful (RealPLKSR, 30 MB) stays closest to the original and keeps faces natural, but it is slower and does not remove noise.',
+                        answer: 'Photo (Real-ESRGAN general, 4.7 MB) is quick and cleans noise and JPEG blocks; it is the default. Anime and line art (Real-ESRGAN anime 6B, 8.6 MB) keeps drawn edges and text crisp. Faithful (RealPLKSR, 14 MB) stays closest to the original and keeps faces natural, but it is slower and does not remove noise.',
                     },
                     {
                         question: 'Is it better than resizing in an image editor?',

@@ -69,11 +69,19 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                         </>
                     )}
                 </p>
-                <Button size="sm" variant="outline" onClick={onCancel}>
-                    Cancel
+                <Button size="sm" variant="outline" className="h-11" onClick={onCancel}>
+                    Cancel all
                 </Button>
             </div>
-            <Progress value={percent} className="h-2" aria-label="Progress" />
+            <Progress
+                value={percent}
+                className="h-2"
+                role="progressbar"
+                aria-label="Progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(percent)}
+            />
             {activity.note && <p className="text-xs text-gray-600">{activity.note}</p>}
         </div>
     );
@@ -99,6 +107,7 @@ export function ImageUpscaler() {
         activity,
         modelReady,
         stale,
+        widthMissing,
     } = upscaler;
     useLeaveGuard(isBusy, cancelAll);
     const reduceMotion = useReducedMotion();
@@ -313,7 +322,7 @@ export function ImageUpscaler() {
                                 </Button>
                             ) : (
                                 canRun && (
-                                    <Button className="w-full" onClick={start}>
+                                    <Button className="w-full" onClick={start} disabled={widthMissing}>
                                         {runLabel}
                                     </Button>
                                 )
@@ -325,7 +334,13 @@ export function ImageUpscaler() {
                                 </p>
                             )}
                             {!isDefault && (
-                                <Button variant="ghost" size="sm" onClick={resetSettings} disabled={isBusy}>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-11"
+                                    onClick={resetSettings}
+                                    disabled={isBusy}
+                                >
                                     <ArrowCounterClockwise className="mr-1.5 size-4" weight="bold" aria-hidden />
                                     Reset to defaults
                                 </Button>
@@ -396,9 +411,13 @@ export function ImageUpscaler() {
                         ) : (
                             !activity && (
                                 <EmptyState className="panel">
-                                    {modelReady
-                                        ? 'Your images start as soon as they are added'
-                                        : `Choose the settings, then press ${runLabel}`}
+                                    {widthMissing
+                                        ? 'Type a width in pixels to continue'
+                                        : !canRun
+                                          ? 'Nothing to compare yet. The list below says what happened'
+                                          : modelReady
+                                            ? 'Your images start as soon as they are added'
+                                            : `Choose the settings, then press ${runLabel}`}
                                 </EmptyState>
                             )
                         )}
@@ -413,13 +432,19 @@ export function ImageUpscaler() {
                                         </span>
                                         <span className="flex gap-2">
                                             {selected?.id !== id && (
-                                                <Button size="sm" variant="outline" onClick={() => setSelectedId(id)}>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="h-11"
+                                                    onClick={() => setSelectedId(id)}
+                                                >
                                                     Compare
                                                 </Button>
                                             )}
                                             <Button
                                                 size="sm"
                                                 variant="outline"
+                                                className="h-11"
                                                 aria-label={`Download ${output.name}`}
                                                 onClick={() => save(output.blob, output.name)}
                                             >

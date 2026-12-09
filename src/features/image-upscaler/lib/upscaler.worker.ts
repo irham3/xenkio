@@ -120,7 +120,7 @@ interface Picture {
     height: number;
 }
 
-async function readPixels(image: Blob): Promise<Picture> {
+async function readPixels(image: Blob, job: UpscaleJob): Promise<Picture> {
     let bitmap: ImageBitmap;
     try {
         bitmap = await createImageBitmap(image);
@@ -128,6 +128,12 @@ async function readPixels(image: Blob): Promise<Picture> {
         throw new Error('This file could not be opened as an image. Try a PNG, JPEG or WebP file.');
     }
     const { width, height } = bitmap;
+    // Checked before the pixels are copied, so a huge picture gets this answer and not a memory error.
+    const problem = outputSizeProblem(width, height, scaleFor(job, width));
+    if (problem) {
+        bitmap.close();
+        throw new Error(problem);
+    }
     const canvas = new OffscreenCanvas(width, height);
     const context = canvas.getContext('2d');
     if (!context) throw new Error('This browser cannot draw images in the background. Try Chrome, Edge or Firefox.');
@@ -200,7 +206,10 @@ async function upscaleAnywhere(input: Picture, job: UpscaleJob, id: number) {
         device: 'wasm',
         note: 'The graphics card ran out of memory, so the processor does the work. It is slower.',
     });
+    const exhausted = sessions.get(`${job.model}:webgpu`);
     sessions.delete(`${job.model}:webgpu`);
+    // The graphics memory is handed back before the processor starts on the same picture.
+    await exhausted?.then((model) => model.release()).catch(() => undefined);
     return { ...(await upscaleOn('wasm', TILE_WINDOW, input, job, id)), device: 'wasm' as const };
 }
 
@@ -208,9 +217,7 @@ async function run(request: Extract<WorkerRequest, { type: 'run' }>) {
     const { id, image, job, format, quality } = request;
     try {
         if (cancelled.has(id)) throw new Cancelled();
-        const input = await readPixels(image);
-        const problem = outputSizeProblem(input.width, input.height, scaleFor(job, input.width));
-        if (problem) throw new Error(problem);
+        const input = await readPixels(image, job);
         const result = await upscaleAnywhere(input, job, id).catch((error: unknown) => {
             if (
                 error instanceof Cancelled ||

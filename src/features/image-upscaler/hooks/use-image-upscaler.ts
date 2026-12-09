@@ -146,6 +146,7 @@ export function useImageUpscaler() {
             const current = settingsRef.current;
             const started = performance.now();
             await whenCachingReady();
+            job.signal.throwIfAborted();
             const id = nextId.current++;
             const worker = getWorker();
             setActivity({ fileName: file.name });
@@ -199,7 +200,8 @@ export function useImageUpscaler() {
         [getWorker],
     );
 
-    const batch = useBatch(process, { concurrency: 1, autoStart: Boolean(ready[settings.model]) });
+    const widthMissing = settings.size === 'width' && !settings.width;
+    const batch = useBatch(process, { concurrency: 1, autoStart: Boolean(ready[settings.model]) && !widthMissing });
 
     // Object URLs of results that are gone (removed, cleared or replaced) are released.
     const urls = useRef(new Set<string>());
@@ -223,5 +225,6 @@ export function useImageUpscaler() {
         activity,
         modelReady: Boolean(ready[settings.model]),
         stale,
+        widthMissing,
     };
 }

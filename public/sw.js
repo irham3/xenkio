@@ -42,7 +42,12 @@ async function bundledWorkerResponse(event) {
         const saved = await cache.match(base);
         if (!saved) throw error;
         const script = (await saved.text()).replace('new URL(location.href)', 'new URL(' + JSON.stringify(event.request.url) + ')');
-        return new Response(script, { headers: { 'Content-Type': 'text/javascript' } });
+        // The saved headers stay: a worker of a cross-origin isolated page is refused without them.
+        const headers = new Headers(saved.headers);
+        headers.set('Content-Type', 'text/javascript');
+        headers.delete('Content-Length');
+        headers.delete('Content-Encoding');
+        return new Response(script, { headers });
     }
 }
 

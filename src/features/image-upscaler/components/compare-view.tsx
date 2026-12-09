@@ -107,7 +107,7 @@ export function CompareView({ before, after, width, height, zoom }: CompareViewP
             ref={frame}
             className={cn(
                 'relative mx-auto select-none overflow-hidden rounded-lg bg-washi-deep',
-                zoom === 'fit' && 'max-h-[70vh] max-w-full touch-none',
+                zoom === 'fit' && 'max-h-[70vh] max-w-full touch-pan-y',
                 zoom === 'actual' && 'h-[min(70vh,560px)] w-full',
             )}
             style={

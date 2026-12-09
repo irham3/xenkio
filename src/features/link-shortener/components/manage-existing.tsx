@@ -41,7 +41,7 @@ export function ManageExisting({ onImport }: ManageExistingProps) {
                         value={alias}
                         onChange={(e) => setAlias(e.target.value)}
                         className="field w-full text-sm font-mono"
-                        placeholder="promo-natal"
+                        placeholder="my-link"
                     />
                 </div>
                 <div className="space-y-1.5">

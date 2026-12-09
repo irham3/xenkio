@@ -173,12 +173,14 @@ export function stripReplacementText(text) {
     const names = /\/([^ \t\r\n\f\0()<>[\]{}/%]+)/g;
     let out = '';
     let kept = 0;
+    // Every name is judged on its own, so a false hit cannot make the scan jump over a real one.
+    // Overlapping hits are cut as one range.
     for (let match = names.exec(text); match; match = names.exec(text)) {
         const name = match[1].replace(/#([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
         const value = skipBlank(text, names.lastIndex);
         if (!TEXT_KEYS.has(name) || !startsString(text, value)) continue;
-        out += text.slice(kept, match.index);
-        kept = names.lastIndex = endOfString(text, value);
+        if (match.index > kept) out += text.slice(kept, match.index);
+        kept = Math.max(kept, endOfString(text, value));
     }
     return out + text.slice(kept);
 }

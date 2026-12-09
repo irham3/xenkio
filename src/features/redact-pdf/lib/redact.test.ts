@@ -112,6 +112,8 @@ describe('stripReplacementText', () => {
     it('drops replacement strings, even after bytes that would confuse a parser', () => {
         const input = 'BI ID \x01 EI ( EI /Span<</Actual#54ext(x \\) (y) z)/MCID 0>> BDC /E 12 Tf';
         expect(stripReplacementText(input)).toBe('BI ID \x01 EI ( EI /Span<</MCID 0>> BDC /E 12 Tf');
+        // A false hit that never closes must not hide the real one after it.
+        expect(stripReplacementText('% /Alt (\n/Span<</ActualText (secret)>> BDC')).not.toContain('secret');
     });
 });
 

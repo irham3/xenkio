@@ -1,4 +1,5 @@
 'use client';
+import { CaretDown } from '@phosphor-icons/react/dist/ssr';
 
 import { useState } from 'react';
 import { CarouselConfig, INSTAGRAM_SIZES, CarouselLayout, CarouselSize } from '../types';
@@ -74,21 +75,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                             <option value="freeform">Freeform (manual)</option>
                         </select>
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
-                            <svg
-                                width="10"
-                                height="6"
-                                viewBox="0 0 10 6"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M1 1L5 5L9 1"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
-                            </svg>
+                            <CaretDown className="size-3.5" weight="bold" aria-hidden="true" />
                         </div>
                     </div>
                     {(config.layout === 'grid' || config.layout === 'split') && (

@@ -62,7 +62,7 @@ export function HtmlEntityEncoder() {
                         activeTab === 'encode' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <CornersIn className="w-4 h-4" />
+                    <CornersIn weight="bold" className="w-4 h-4" />
                     Encode
                 </button>
                 <button
@@ -73,7 +73,7 @@ export function HtmlEntityEncoder() {
                         activeTab === 'decode' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <CodeSimple className="w-4 h-4" />
+                    <CodeSimple weight="bold" className="w-4 h-4" />
                     Decode
                 </button>
             </div>

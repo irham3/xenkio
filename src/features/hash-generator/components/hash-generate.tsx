@@ -229,7 +229,7 @@ export function HashGenerate() {
                                     </div>
                                 ) : result?.error ? (
                                     <div className="flex flex-col items-center justify-center h-full gap-2">
-                                        <ShieldSlash className="w-8 h-8 text-error-600 mb-2" />
+                                        <ShieldSlash weight="bold" className="w-8 h-8 text-error-600 mb-2" />
                                         <p className="font-semibold">Generation failed</p>
                                         <p className="text-xs opacity-80">{result.error}</p>
                                     </div>

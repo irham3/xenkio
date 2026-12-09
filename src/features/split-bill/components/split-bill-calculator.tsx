@@ -9,7 +9,7 @@ import { buildReceiptRows, receiptToText } from '../lib/receipt';
 import { exportReceiptPdf } from '../lib/export-pdf';
 import { MAX_AMOUNT, MAX_PERCENT, formatMoney, toMinor } from '../lib/split-math';
 import { POPULAR_CURRENCIES } from '../constants';
-import { Sliders, Percent, CreditCard, User, Hash } from '@phosphor-icons/react/dist/ssr';
+import { Percent, CreditCard, User, Hash } from '@phosphor-icons/react/dist/ssr';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -74,7 +74,6 @@ export function SplitBillCalculator() {
                     {/* Unified Top Banner / Settings */}
                     <div className="panel p-5">
                         <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-50">
-                            <Sliders className="w-5 h-5 text-gray-600" weight="bold" />
                             <h3 className="font-semibold text-ink">Global settings</h3>
                         </div>
 
@@ -109,7 +108,7 @@ export function SplitBillCalculator() {
                                 </label>
                                 <div className="relative">
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                                        <Percent className="w-4 h-4" />
+                                        <Percent weight="bold" className="w-4 h-4" />
                                     </div>
                                     <NumberInput
                                         id="bill-tax"
@@ -131,7 +130,7 @@ export function SplitBillCalculator() {
                                 </label>
                                 <div className="relative">
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                                        <Percent className="w-4 h-4" />
+                                        <Percent weight="bold" className="w-4 h-4" />
                                     </div>
                                     <NumberInput
                                         id="bill-service"
@@ -182,7 +181,6 @@ export function SplitBillCalculator() {
                         {/* Payment Destination Settings */}
                         <div className="mt-6 pt-6 border-t border-gray-50">
                             <h4 className="text-xs font-semibold text-gray-400 mb-4 flex items-center gap-2">
-                                <CreditCard className="w-3.5 h-3.5" />
                                 Payment instructions (optional)
                             </h4>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -191,7 +189,7 @@ export function SplitBillCalculator() {
                                         htmlFor="pay-method"
                                         className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
                                     >
-                                        <CreditCard className="w-3 h-3 text-gray-400" />
+                                        <CreditCard weight="bold" className="w-3 h-3 text-gray-400" />
                                         Bank / method
                                     </label>
                                     <input
@@ -223,7 +221,7 @@ export function SplitBillCalculator() {
                                         htmlFor="pay-number"
                                         className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
                                     >
-                                        <Hash className="w-3 h-3 text-gray-400" />
+                                        <Hash weight="bold" className="w-3 h-3 text-gray-400" />
                                         Account number
                                     </label>
                                     <input

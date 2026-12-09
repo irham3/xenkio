@@ -1,6 +1,6 @@
 'use client';
 
-import { Sliders, Lock, Brain } from '@phosphor-icons/react/dist/ssr';
+import { Lock, Brain } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { type PasswordConfig } from '../types';
 import { Slider } from '@/components/ui/slider';
@@ -14,10 +14,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
     return (
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-                <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-700" weight="bold" />
-                    Customize
-                </h3>
+                <h3 className="text-lg font-semibold text-ink flex items-center gap-2">Customize</h3>
 
                 <div className="flex p-1 bg-washi-deep rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
                     <button
@@ -37,7 +34,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                             config.type === 'memorable' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
-                        <Brain className="h-4 w-4" />
+                        <Brain weight="bold" className="h-4 w-4" />
                         Memorable
                     </button>
                 </div>

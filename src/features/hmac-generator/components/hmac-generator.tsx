@@ -95,7 +95,7 @@ export function HmacGenerator() {
 
                         <div className="space-y-3">
                             <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <KeyReturn size={16} className="text-primary-700" /> Secret key
+                                <KeyReturn weight="bold" size={16} className="text-primary-700" /> Secret key
                             </Label>
                             <div className="relative group">
                                 <Input

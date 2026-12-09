@@ -125,7 +125,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                 <div className="bg-surface rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col">
                     {/* Search Header */}
                     <div className="flex items-center px-4 py-4 border-b border-gray-100">
-                        <MagnifyingGlass className="w-5 h-5 text-gray-500 mr-3" weight="duotone" />
+                        <MagnifyingGlass className="w-5 h-5 text-gray-500 mr-3" weight="bold" />
                         <label htmlFor="modal-search" className="sr-only">
                             Search tools
                         </label>
@@ -147,7 +147,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                             aria-label="Close search"
                             className="p-1 hover:bg-gray-100 rounded-md transition-colors"
                         >
-                            <X className="w-5 h-5 text-gray-600" weight="duotone" />
+                            <X className="w-5 h-5 text-gray-600" weight="bold" />
                         </button>
                     </div>
 
@@ -200,7 +200,7 @@ function SearchModalContent({ onClose }: { onClose: () => void }) {
                                             </span>
                                         ) : (
                                             selectedIndex === index && (
-                                                <ArrowRight className="w-4 h-4 text-primary-700" weight="duotone" />
+                                                <ArrowRight className="w-4 h-4 text-primary-700" weight="bold" />
                                             )
                                         )}
                                     </motion.button>

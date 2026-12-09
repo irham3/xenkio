@@ -193,7 +193,7 @@ export function AsymmetricPanel() {
                         <div className="space-y-4 pt-2 border-t border-gray-100">
                             <div className="flex justify-between items-center">
                                 <Label className="flex items-center gap-2">
-                                    <Key className="w-3 h-3" /> Private key
+                                    <Key weight="bold" className="w-3 h-3" /> Private key
                                 </Label>
                                 <CopyButton value={generatedKeys?.priv || ''} />
                             </div>
@@ -236,7 +236,7 @@ export function AsymmetricPanel() {
                                     {asymAction === 'encrypt' ? (
                                         <ShieldCheck className="w-4 h-4 text-primary-700" weight="bold" />
                                     ) : (
-                                        <Key className="w-4 h-4 text-primary-700" />
+                                        <Key weight="bold" className="w-4 h-4 text-primary-700" />
                                     )}
                                     {asymAction === 'encrypt' ? "Recipient's public key" : 'Your private key'}
                                 </Label>

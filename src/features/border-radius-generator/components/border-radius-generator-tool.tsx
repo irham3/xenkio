@@ -208,9 +208,9 @@ export function BorderRadiusGeneratorTool() {
                                         )}
                                     >
                                         {state.linked ? (
-                                            <Link className="w-3.5 h-3.5" />
+                                            <Link weight="bold" className="w-3.5 h-3.5" />
                                         ) : (
-                                            <LinkBreak className="w-3.5 h-3.5" />
+                                            <LinkBreak weight="bold" className="w-3.5 h-3.5" />
                                         )}
                                         {state.linked ? 'Linked' : 'Unlinked'}
                                     </Button>

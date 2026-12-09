@@ -4,7 +4,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
-import { Minus, Plus, DownloadSimple, Trash, Gear } from '@phosphor-icons/react/dist/ssr';
+import { Minus, Plus, DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { TextInputOverlay } from './text-input-overlay';
 import { AnnotatorToolbar } from './annotator-toolbar';
@@ -112,7 +112,6 @@ export default function ImageAnnotator() {
             {/* ── Settings panel ────────────────────────────────────────────── */}
             <div className="panel w-full lg:w-64 p-5 space-y-5 h-fit lg:sticky lg:top-24">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Gear className="w-5 h-5 text-primary-600" weight="bold" />
                     <h2 className="font-semibold text-sm text-ink">Settings</h2>
                     <button
                         type="button"

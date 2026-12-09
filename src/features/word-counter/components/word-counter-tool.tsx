@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo, useDeferredValue } from 'react';
-import { Copy, Check, Trash, Clock, ChartBar } from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared';
@@ -81,10 +81,7 @@ export function WordCounterTool() {
 
             <div className="grid items-start gap-6 lg:grid-cols-2">
                 <div className="panel space-y-4 p-4 sm:p-5">
-                    <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                        <Clock className="h-4 w-4 text-brand" weight="bold" />
-                        Time estimates
-                    </h2>
+                    <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">Time estimates</h2>
                     <dl className="divide-y divide-gray-200 text-sm">
                         <div className="flex items-center justify-between py-2">
                             <dt>Reading time</dt>
@@ -99,10 +96,7 @@ export function WordCounterTool() {
                 </div>
 
                 <div className="panel space-y-4 p-4 sm:p-5">
-                    <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                        <ChartBar className="h-4 w-4 text-brand" weight="bold" />
-                        Top keywords
-                    </h2>
+                    <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">Top keywords</h2>
                     {topWords.length === 0 ? (
                         <EmptyState>Keyword density appears here</EmptyState>
                     ) : (

@@ -74,7 +74,7 @@ export function CssMinifier() {
                         activeTab === 'minify' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <CornersIn className="w-4 h-4" />
+                    <CornersIn weight="bold" className="w-4 h-4" />
                     Minify
                 </button>
                 <button
@@ -88,7 +88,7 @@ export function CssMinifier() {
                         activeTab === 'beautify' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <CodeSimple className="w-4 h-4" />
+                    <CodeSimple weight="bold" className="w-4 h-4" />
                     Beautify
                 </button>
             </div>

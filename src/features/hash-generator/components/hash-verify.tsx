@@ -185,7 +185,7 @@ export function HashVerify() {
                                     {isMatch ? (
                                         <ShieldCheck className="w-10 h-10" weight="bold" />
                                     ) : (
-                                        <ShieldSlash className="w-10 h-10" />
+                                        <ShieldSlash weight="bold" className="w-10 h-10" />
                                     )}
                                 </div>
 

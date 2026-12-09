@@ -9,7 +9,7 @@ import {
     TimekeeperSettings,
 } from '@/features/event-timekeeper';
 import { useShortcuts } from '@/features/timer/lib/shortcuts';
-import { ArrowsOut, CalendarBlank } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsOut } from '@phosphor-icons/react/dist/ssr';
 
 export function EventTimekeeperClient() {
     const {
@@ -112,10 +112,7 @@ export function EventTimekeeperClient() {
                 <div className="lg:col-span-8">
                     <div className="panel p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-                                <CalendarBlank className="w-4 h-4 text-primary-700" weight="bold" />
-                                Schedule
-                            </h2>
+                            <h2 className="text-base font-semibold text-ink flex items-center gap-2">Schedule</h2>
                             <ImportExport items={items} onImport={importEvents} />
                         </div>
 

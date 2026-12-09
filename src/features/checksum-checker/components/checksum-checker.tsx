@@ -62,9 +62,9 @@ function ChecksumRows({ checksums, expectedHash }: ChecksumRowsProps) {
                     )}
                 >
                     {isMatch ? (
-                        <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden />
+                        <ShieldCheck weight="bold" className="h-4 w-4 shrink-0" aria-hidden />
                     ) : (
-                        <ShieldWarning className="h-4 w-4 shrink-0" aria-hidden />
+                        <ShieldWarning weight="bold" className="h-4 w-4 shrink-0" aria-hidden />
                     )}
                     {verification.status === 'unrecognized'
                         ? 'No MD5, SHA or CRC32 value found in the pasted text'
@@ -98,9 +98,9 @@ function ChecksumRows({ checksums, expectedHash }: ChecksumRowsProps) {
                                 aria-label={`Copy ${name}`}
                             >
                                 {copied === id ? (
-                                    <Check className="h-3.5 w-3.5 text-success-600" aria-hidden />
+                                    <Check weight="bold" className="h-3.5 w-3.5 text-success-600" aria-hidden />
                                 ) : (
-                                    <Copy className="h-3.5 w-3.5" aria-hidden />
+                                    <Copy weight="bold" className="h-3.5 w-3.5" aria-hidden />
                                 )}
                             </button>
                         </li>
@@ -134,7 +134,7 @@ export function ChecksumChecker() {
                                 )}
                             >
                                 <input {...getInputProps()} />
-                                <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
+                                <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
                                 <p className="text-sm font-medium text-gray-700">
                                     {isDragActive
                                         ? 'Drop files here'
@@ -170,7 +170,7 @@ export function ChecksumChecker() {
                                 variant="outline"
                                 className="w-full border-gray-200 hover:bg-gray-100 text-gray-600"
                             >
-                                <ArrowCounterClockwise className="w-4 h-4 mr-2" aria-hidden />
+                                <ArrowCounterClockwise weight="bold" className="w-4 h-4 mr-2" aria-hidden />
                                 Reset
                             </Button>
                         )}

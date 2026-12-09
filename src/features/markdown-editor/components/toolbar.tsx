@@ -82,28 +82,28 @@ export const Toolbar = ({
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Bold (Ctrl+B)"
                 >
-                    <TextB className="w-4 h-4" />
+                    <TextB weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => applyFormatting('*', '*', 'italic text')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Italic (Ctrl+I)"
                 >
-                    <TextItalic className="w-4 h-4" />
+                    <TextItalic weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => applyFormatting('<u>', '</u>', 'underlined text')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Underline"
                 >
-                    <TextUnderline className="w-4 h-4" />
+                    <TextUnderline weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => applyFormatting('~~', '~~', 'strikethrough text')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Strikethrough"
                 >
-                    <TextStrikethrough className="w-4 h-4" />
+                    <TextStrikethrough weight="bold" className="w-4 h-4" />
                 </button>
             </div>
 
@@ -114,42 +114,42 @@ export const Toolbar = ({
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 1"
                 >
-                    <TextHOne className="w-4 h-4" />
+                    <TextHOne weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('## ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 2"
                 >
-                    <TextHTwo className="w-4 h-4" />
+                    <TextHTwo weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('### ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 3"
                 >
-                    <TextHThree className="w-4 h-4" />
+                    <TextHThree weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('#### ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 4"
                 >
-                    <TextHFour className="w-4 h-4" />
+                    <TextHFour weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('##### ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 5"
                 >
-                    <TextHFive className="w-4 h-4" />
+                    <TextHFive weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('###### ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Heading 6"
                 >
-                    <TextHSix className="w-4 h-4" />
+                    <TextHSix weight="bold" className="w-4 h-4" />
                 </button>
             </div>
 
@@ -160,28 +160,28 @@ export const Toolbar = ({
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Bullet list"
                 >
-                    <ListBullets className="w-4 h-4" />
+                    <ListBullets weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('1. ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Numbered list"
                 >
-                    <ListNumbers className="w-4 h-4" />
+                    <ListNumbers weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('- [ ] ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Task list"
                 >
-                    <CheckSquare className="w-4 h-4" />
+                    <CheckSquare weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => insertLinePrefix('> ')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Quote"
                 >
-                    <Quotes className="w-4 h-4" />
+                    <Quotes weight="bold" className="w-4 h-4" />
                 </button>
             </div>
 
@@ -192,14 +192,14 @@ export const Toolbar = ({
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Link (Ctrl+K)"
                 >
-                    <LinkIcon className="w-4 h-4" />
+                    <LinkIcon weight="bold" className="w-4 h-4" />
                 </button>
                 <button
                     onClick={() => applyFormatting('![alt text](', ')', 'https://example.com/image.png')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Image"
                 >
-                    <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                    <ImageIcon weight="bold" className="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                     onClick={() => applyFormatting('`', '`', 'inline code')}
@@ -302,7 +302,7 @@ export const Toolbar = ({
                                     }}
                                     className="w-full text-left px-4 py-2 text-xs text-error-600 hover:bg-error-50 flex items-center gap-2 cursor-pointer"
                                 >
-                                    <Eraser className="w-3 h-3" />
+                                    <Eraser weight="bold" className="w-3 h-3" />
                                     Clear all content
                                 </button>
                             </div>

@@ -1,10 +1,10 @@
 'use client';
 
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import {
     Trash,
     Table,
-    ChartBar,
     TrendUp,
     FileXls,
     Hash,
@@ -131,7 +131,7 @@ export function InstantVisualizerContent(): React.ReactElement {
             label: string;
             value: string;
             sub?: string;
-            icon: React.ComponentType<{ className?: string }>;
+            icon: PhosphorIcon;
         }[] = [
             {
                 label: 'Total rows',
@@ -201,7 +201,6 @@ export function InstantVisualizerContent(): React.ReactElement {
             {/* Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-500">
                 <div className="flex items-center gap-2">
-                    <ChartBar className="w-5 h-5 text-primary-700" weight="bold" />
                     <h2 className="text-base font-semibold text-ink">Dashboard</h2>
                     <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
                         {analysis.rows.length} rows

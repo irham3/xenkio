@@ -187,7 +187,7 @@ export function VideoToGif() {
                         ) : (
                             idleCount > 0 && (
                                 <button type="button" onClick={start} className="btn-primary w-full">
-                                    <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                                    <ImageIcon weight="bold" className="w-4 h-4" aria-hidden="true" />
                                     {idleCount === 1 ? 'Convert 1 video to GIF' : `Convert ${idleCount} videos to GIF`}
                                 </button>
                             )

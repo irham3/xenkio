@@ -164,7 +164,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                     role="alert"
                     className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-6 text-white z-20 bg-solid"
                 >
-                    <CameraSlash className="w-10 h-10 text-error-600" />
+                    <CameraSlash weight="bold" className="w-10 h-10 text-error-600" />
 
                     <div className="space-y-2 max-w-xs">
                         <h2 className="text-xl font-semibold text-white tracking-tight">

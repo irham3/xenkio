@@ -14,7 +14,6 @@ import {
     ArrowsCounterClockwise,
     ImageSquare as PhosphorImage,
     Check,
-    Sliders,
     Monitor,
     DeviceMobile,
     AppleLogo,
@@ -73,7 +72,6 @@ export function FaviconGenerator() {
                 <div className="order-2 lg:order-1 lg:col-span-4 space-y-6">
                     <Card className="p-6">
                         <div className="flex items-center gap-2 mb-6">
-                            <Sliders weight="bold" className="w-5 h-5 text-brand" />
                             <h2 className="text-lg font-semibold text-ink">Customization</h2>
                         </div>
 

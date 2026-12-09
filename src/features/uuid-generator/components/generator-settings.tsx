@@ -1,6 +1,6 @@
 'use client';
 
-import { Cpu, Hash, Info, Sliders, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
+import { Cpu, Hash, Info, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
@@ -24,10 +24,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
     return (
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-6 border-b border-gray-100 gap-4">
-                <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-700" weight="bold" />
-                    Generator settings
-                </h3>
+                <h3 className="text-xl font-semibold text-ink flex items-center gap-2">Generator settings</h3>
                 <div className="flex items-center gap-3">
                     {uuids.length > 1 && (
                         <CopyButton
@@ -101,7 +98,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                 <div className="space-y-6">
                     <div className="space-y-4">
                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 tracking-tight">
-                            <Hash className="h-4 w-4 text-primary-400" />
+                            <Hash weight="bold" className="h-4 w-4 text-primary-400" />
                             Format options
                         </label>
 

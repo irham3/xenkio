@@ -107,7 +107,7 @@ export function ScreenRecorder() {
                                         : 'bg-washi-deep text-ink hover:bg-primary-100',
                                 )}
                             >
-                                <Microphone className="w-4 h-4" />
+                                <Microphone weight="bold" className="w-4 h-4" />
                                 Microphone
                             </button>
                             <button
@@ -126,7 +126,7 @@ export function ScreenRecorder() {
                                         : 'bg-washi-deep text-ink hover:bg-primary-100',
                                 )}
                             >
-                                <SpeakerHigh className="w-4 h-4" />
+                                <SpeakerHigh weight="bold" className="w-4 h-4" />
                                 System audio
                             </button>
                         </div>
@@ -149,9 +149,13 @@ export function ScreenRecorder() {
                             onClick={() => setShowAdvanced(!showAdvanced)}
                             className="mt-3 inline-flex min-h-11 items-center gap-1 px-3 text-sm text-gray-600 hover:text-ink transition-colors"
                         >
-                            <SlidersHorizontal className="w-3.5 h-3.5" />
+                            <SlidersHorizontal weight="bold" className="w-3.5 h-3.5" />
                             Advanced settings
-                            {showAdvanced ? <CaretUp className="w-3.5 h-3.5" /> : <CaretDown className="w-3.5 h-3.5" />}
+                            {showAdvanced ? (
+                                <CaretUp weight="bold" className="w-3.5 h-3.5" />
+                            ) : (
+                                <CaretDown weight="bold" className="w-3.5 h-3.5" />
+                            )}
                         </button>
                     </div>
 
@@ -224,7 +228,7 @@ export function ScreenRecorder() {
                 {/* Error */}
                 {error && (
                     <div role="alert" className="flex items-start gap-3 p-4 rounded-xl bg-error-50">
-                        <WarningCircle className="w-5 h-5 text-error-600 mt-0.5 shrink-0" />
+                        <WarningCircle weight="bold" className="w-5 h-5 text-error-600 mt-0.5 shrink-0" />
                         <p className="text-sm text-error-600">{error}</p>
                     </div>
                 )}
@@ -251,7 +255,7 @@ export function ScreenRecorder() {
                                 {status === 'recording' ? (
                                     <div className="w-6 h-6 bg-error-500 rounded-full" />
                                 ) : (
-                                    <Pause className="w-7 h-7 text-amber-600" />
+                                    <Pause weight="bold" className="w-7 h-7 text-amber-600" />
                                 )}
                             </div>
                         </div>
@@ -266,12 +270,12 @@ export function ScreenRecorder() {
                         <div className="flex flex-wrap items-center justify-center gap-3">
                             {status === 'recording' ? (
                                 <button onClick={pauseRecording} className="btn-secondary text-sm">
-                                    <Pause className="w-4 h-4" />
+                                    <Pause weight="bold" className="w-4 h-4" />
                                     Pause
                                 </button>
                             ) : (
                                 <button onClick={resumeRecording} className="btn-secondary text-sm">
-                                    <Play className="w-4 h-4" />
+                                    <Play weight="bold" className="w-4 h-4" />
                                     Resume
                                 </button>
                             )}
@@ -305,11 +309,11 @@ export function ScreenRecorder() {
                     {/* Info bar */}
                     <div className="p-4 border-t border-gray-200 flex flex-wrap items-center gap-4 text-sm text-gray-600">
                         <span className="inline-flex items-center gap-1.5">
-                            <FilmStrip className="w-4 h-4 text-gray-500" />
+                            <FilmStrip weight="bold" className="w-4 h-4 text-gray-500" />
                             {result.format.toUpperCase()}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                            <Clock className="w-4 h-4 text-gray-500" />
+                            <Clock weight="bold" className="w-4 h-4 text-gray-500" />
                             {formatDuration(result.duration)}
                         </span>
                         <span className="font-mono text-gray-600">{formatSize(result.size)}</span>
@@ -319,11 +323,11 @@ export function ScreenRecorder() {
                 {/* Action buttons */}
                 <div className="flex flex-col sm:flex-row gap-3">
                     <button onClick={handleDownload} className="btn-primary flex-1 text-sm">
-                        <DownloadSimple className="w-4 h-4" />
+                        <DownloadSimple weight="bold" className="w-4 h-4" />
                         Download recording
                     </button>
                     <button onClick={handleReset} className="btn-secondary text-sm">
-                        <ArrowCounterClockwise className="w-4 h-4" />
+                        <ArrowCounterClockwise weight="bold" className="w-4 h-4" />
                         New recording
                     </button>
                 </div>

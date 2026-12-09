@@ -24,21 +24,21 @@ const TABS: { id: YamlValidatorMode; label: string; icon: React.ReactNode; input
         {
             id: 'validate',
             label: 'Validate & format',
-            icon: <CheckCircle className="w-4 h-4" />,
+            icon: <CheckCircle weight="bold" className="w-4 h-4" />,
             inputLabel: 'Input YAML',
             outputLabel: 'Formatted YAML',
         },
         {
             id: 'yaml-to-json',
             label: 'YAML → JSON',
-            icon: <ArrowsLeftRight className="w-4 h-4" />,
+            icon: <ArrowsLeftRight weight="bold" className="w-4 h-4" />,
             inputLabel: 'Input YAML',
             outputLabel: 'Output JSON',
         },
         {
             id: 'json-to-yaml',
             label: 'JSON → YAML',
-            icon: <BracketsCurly className="w-4 h-4" />,
+            icon: <BracketsCurly weight="bold" className="w-4 h-4" />,
             inputLabel: 'Input JSON',
             outputLabel: 'Output YAML',
         },
@@ -88,7 +88,7 @@ export function YamlValidatorTool() {
         if (result.isValid) {
             return (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success-700 bg-success-50 border border-success-100 px-2.5 py-1 rounded-full">
-                    <CheckCircle className="w-3.5 h-3.5" />
+                    <CheckCircle weight="bold" className="w-3.5 h-3.5" />
                     Valid
                     {result.documentCount !== undefined && result.documentCount > 1 && (
                         <span className="text-success-600">· {result.documentCount} docs</span>
@@ -98,7 +98,7 @@ export function YamlValidatorTool() {
         }
         return (
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-error-600 bg-error-50 border border-error-500/40 px-2.5 py-1 rounded-full">
-                <XCircle className="w-3.5 h-3.5" />
+                <XCircle weight="bold" className="w-3.5 h-3.5" />
                 Invalid
             </span>
         );
@@ -134,7 +134,7 @@ export function YamlValidatorTool() {
                     <div className="flex flex-col h-[480px] relative border-b lg:border-b-0 lg:border-r border-gray-100">
                         <div className="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-b border-gray-100">
                             <div className="flex items-center gap-2">
-                                <FileCode className="w-3.5 h-3.5 text-gray-400" />
+                                <FileCode weight="bold" className="w-3.5 h-3.5 text-gray-400" />
                                 <span className="text-xs font-semibold text-gray-500 ">{activeTab.inputLabel}</span>
                             </div>
                             <div className="flex items-center gap-1">
@@ -155,7 +155,7 @@ export function YamlValidatorTool() {
                                     aria-label="Clear input"
                                     className="h-11 w-11 text-gray-500 hover:text-error-600 hover:bg-error-50"
                                 >
-                                    <Trash className="w-3.5 h-3.5" />
+                                    <Trash weight="bold" className="w-3.5 h-3.5" />
                                 </Button>
                             </div>
                         </div>
@@ -177,7 +177,7 @@ export function YamlValidatorTool() {
                                 className="absolute bottom-3 left-3 right-3 bg-error-50 border border-error-500/40 rounded-xl p-3 shadow-sm animate-in fade-in slide-in-from-bottom-2"
                             >
                                 <div className="flex items-start gap-2">
-                                    <WarningCircle className="w-4 h-4 text-error-600 shrink-0 mt-0.5" />
+                                    <WarningCircle weight="bold" className="w-4 h-4 text-error-600 shrink-0 mt-0.5" />
                                     <div className="min-w-0">
                                         <p className="text-xs font-semibold text-error-600">
                                             {result.error.line !== undefined
@@ -217,7 +217,7 @@ export function YamlValidatorTool() {
                                     title="Copy output"
                                     aria-label="Copy output"
                                 >
-                                    <Copy className="w-3.5 h-3.5" />
+                                    <Copy weight="bold" className="w-3.5 h-3.5" />
                                 </Button>
                                 <Button
                                     size="icon"
@@ -228,7 +228,7 @@ export function YamlValidatorTool() {
                                     title="Download output"
                                     aria-label="Download output"
                                 >
-                                    <DownloadSimple className="w-3.5 h-3.5" />
+                                    <DownloadSimple weight="bold" className="w-3.5 h-3.5" />
                                 </Button>
                             </div>
                         </div>

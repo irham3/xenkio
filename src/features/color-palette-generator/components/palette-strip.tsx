@@ -121,7 +121,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                     title="Copy RGB"
                                     aria-label={`Copy RGB of ${color.hex}`}
                                 >
-                                    <Hash className="w-5 h-5" />
+                                    <Hash weight="bold" className="w-5 h-5" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent>Copy RGB</TooltipContent>

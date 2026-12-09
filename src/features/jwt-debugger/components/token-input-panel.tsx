@@ -248,7 +248,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                         onClick={handleReSign}
                         className="w-full h-11 bg-solid hover:bg-solid-hover text-white font-semibold shadow-sm transition-colors"
                     >
-                        <ArrowsCounterClockwise className="w-4 h-4 mr-2" />
+                        <ArrowsCounterClockwise weight="bold" className="w-4 h-4 mr-2" />
                         Re-sign token
                     </Button>
                 </div>

@@ -164,7 +164,7 @@ export function SvgOptimizer() {
                                 onClick={() => fileInputRef.current?.click()}
                                 className="flex min-h-11 items-center gap-2 text-sm text-gray-600 hover:text-primary-600 transition-colors"
                             >
-                                <UploadSimple className="w-4 h-4" />
+                                <UploadSimple weight="bold" className="w-4 h-4" />
                                 Upload SVG file
                             </button>
                         </div>
@@ -212,6 +212,7 @@ export function SvgOptimizer() {
                                         </span>
                                     </span>
                                     <CaretDown
+                                        weight="bold"
                                         className={cn(
                                             'w-4 h-4 transition-transform duration-200',
                                             showPlugins && 'rotate-180',
@@ -287,7 +288,7 @@ export function SvgOptimizer() {
                                 onClick={reset}
                                 className="h-11 gap-1.5 text-xs font-medium"
                             >
-                                <ArrowCounterClockwise className="w-3.5 h-3.5" />
+                                <ArrowCounterClockwise weight="bold" className="w-3.5 h-3.5" />
                                 Reset
                             </Button>
                         </div>
@@ -309,7 +310,7 @@ export function SvgOptimizer() {
                                                 : 'text-gray-700 hover:text-ink',
                                         )}
                                     >
-                                        <Code className="w-3.5 h-3.5" />
+                                        <Code weight="bold" className="w-3.5 h-3.5" />
                                         Code
                                     </button>
                                     <button
@@ -322,7 +323,7 @@ export function SvgOptimizer() {
                                                 : 'text-gray-700 hover:text-ink',
                                         )}
                                     >
-                                        <Eye className="w-3.5 h-3.5" />
+                                        <Eye weight="bold" className="w-3.5 h-3.5" />
                                         Preview
                                     </button>
                                 </div>
@@ -374,6 +375,7 @@ export function SvgOptimizer() {
                                                 {failure ? (
                                                     <div className="flex flex-col items-center justify-center h-full gap-2 whitespace-normal">
                                                         <WarningCircle
+                                                            weight="bold"
                                                             className="w-8 h-8 text-error-600 mb-2"
                                                             aria-hidden
                                                         />
@@ -399,7 +401,7 @@ export function SvgOptimizer() {
                                                         onClick={handleDownload}
                                                         className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-gray-50 transition"
                                                     >
-                                                        <DownloadSimple className="w-3.5 h-3.5" />
+                                                        <DownloadSimple weight="bold" className="w-3.5 h-3.5" />
                                                         Download
                                                     </Button>
                                                     <Button
@@ -413,9 +415,9 @@ export function SvgOptimizer() {
                                                         )}
                                                     >
                                                         {copied ? (
-                                                            <Check className="w-3.5 h-3.5" />
+                                                            <Check weight="bold" className="w-3.5 h-3.5" />
                                                         ) : (
-                                                            <Copy className="w-3.5 h-3.5" />
+                                                            <Copy weight="bold" className="w-3.5 h-3.5" />
                                                         )}
                                                         {copied ? 'Copied' : 'Copy'}
                                                     </Button>

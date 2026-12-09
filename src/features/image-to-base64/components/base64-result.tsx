@@ -4,14 +4,7 @@ import { useEffect, useState } from 'react';
 import { ImageToBase64Result } from '../types';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-    Copy,
-    Check,
-    DownloadSimple,
-    ImageSquare as PhosphorImage,
-    CodeSimple,
-    Trash,
-} from '@phosphor-icons/react/dist/ssr';
+import { Copy, Check, DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { buildSnippets, formatBytes, SNIPPET_TYPES, type SnippetType } from '../lib/base64-utils';
 import Image from 'next/image';
@@ -78,10 +71,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                     <div className="lg:col-span-5 lg:sticky lg:top-24 h-fit space-y-6">
                         <div className="panel overflow-hidden p-6 space-y-6">
                             <div className="flex items-center justify-between">
-                                <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
-                                    <PhosphorImage weight="bold" className="w-4 h-4 text-primary-700" />
-                                    Preview
-                                </h2>
+                                <h2 className="text-sm font-semibold text-ink flex items-center gap-2">Preview</h2>
                                 <Button
                                     variant="ghost"
                                     size="sm"
@@ -146,7 +136,6 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                             <div className="p-6 border-b border-gray-200">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
-                                        <CodeSimple weight="bold" className="w-4 h-4 text-primary-700" />
                                         Encoded output
                                     </h2>
                                     <span className="text-xs font-mono text-gray-700 bg-washi-deep px-2.5 py-1 rounded-md w-fit">

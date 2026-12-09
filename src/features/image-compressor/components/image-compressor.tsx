@@ -9,7 +9,6 @@ import {
     UploadSimple,
     X,
     DownloadSimple,
-    Sliders,
     ArrowCounterClockwise,
     Archive,
     ArrowsLeftRight,
@@ -447,7 +446,6 @@ export function ImageCompressor() {
                     <div className="col-span-1">
                         <div className="panel p-6 space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                                <Sliders className="w-5 h-5 text-gray-700" weight="bold" />
                                 <h2 className="font-semibold text-ink">Compression settings</h2>
                             </div>
 
@@ -560,7 +558,7 @@ export function ImageCompressor() {
                                         onClick={downloadAllZip}
                                         disabled={doneImages.length === 0}
                                     >
-                                        <Archive className="mr-2 h-4 w-4" />
+                                        <Archive weight="bold" className="mr-2 h-4 w-4" />
                                         Download all (ZIP)
                                     </Button>
                                 )}

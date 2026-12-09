@@ -241,7 +241,7 @@ export function MetadataEditor() {
                                 isDragOver && 'border-primary bg-primary-50',
                             )}
                         >
-                            <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
+                            <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
                             <span className="space-y-1.5">
                                 <span className="block text-xl font-semibold text-ink">
                                     {isDragOver ? 'Drop files here' : 'Click to choose or drag and drop'}
@@ -285,7 +285,7 @@ export function MetadataEditor() {
                                     role="alert"
                                     className="flex items-center gap-3 rounded-xl border border-red-200 bg-error-50 p-4 text-sm text-error-600"
                                 >
-                                    <WarningCircle className="h-4 w-4 shrink-0" aria-hidden />
+                                    <WarningCircle weight="bold" className="h-4 w-4 shrink-0" aria-hidden />
                                     {content.message}
                                 </p>
                             )}
@@ -333,7 +333,11 @@ export function MetadataEditor() {
                                     <h2 className="text-lg font-semibold text-ink">Document metadata</h2>
                                     {content.meta.signed && (
                                         <p className="flex items-start gap-3 rounded-xl border border-warning-500 p-4 text-sm text-ink">
-                                            <WarningCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                                            <WarningCircle
+                                                weight="bold"
+                                                className="mt-0.5 h-4 w-4 shrink-0"
+                                                aria-hidden
+                                            />
                                             This file is digitally signed. A saved copy will no longer pass the
                                             signature check.
                                         </p>
@@ -403,7 +407,7 @@ export function MetadataEditor() {
                                 : 'border-red-200 bg-error-50 text-error-600',
                         )}
                     >
-                        <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                        <Info weight="bold" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                         {result.message}
                     </motion.p>
                 )}

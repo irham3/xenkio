@@ -1,16 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import {
-    DownloadSimple,
-    Globe,
-    Link,
-    TreeStructure,
-    Plus,
-    ArrowCounterClockwise,
-    Trash,
-    Warning,
-} from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Link, Plus, ArrowCounterClockwise, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { CopyButton } from '@/components/shared';
@@ -68,7 +59,6 @@ export function SitemapGenerator() {
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
                         <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <Globe className="h-5 w-5 text-brand" weight="bold" />
                             Website settings
                         </h3>
 
@@ -114,10 +104,7 @@ export function SitemapGenerator() {
 
                     <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <TreeStructure className="h-5 w-5 text-brand" weight="bold" />
-                                URL entries
-                            </h3>
+                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">URL entries</h3>
                             <Button
                                 onClick={addUrl}
                                 variant="outline"
@@ -152,7 +139,7 @@ export function SitemapGenerator() {
                                             htmlFor={`${entry.id}-path`}
                                             className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
                                         >
-                                            <Link className="h-3 w-3" />
+                                            <Link weight="bold" className="h-3 w-3" />
                                             URL path or full URL
                                         </label>
                                         <input

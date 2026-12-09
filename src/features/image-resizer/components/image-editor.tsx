@@ -103,7 +103,7 @@ export function ImageEditor({
                     }}
                     className="h-11 gap-2"
                 >
-                    <CropIcon className="w-4 h-4" />
+                    <CropIcon weight="bold" className="w-4 h-4" />
                     {isCropping ? 'Done' : 'Crop image'}
                 </Button>
             </div>

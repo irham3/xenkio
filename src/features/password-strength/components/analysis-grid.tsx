@@ -21,7 +21,7 @@ export function AnalysisGrid({ strength }: AnalysisGridProps) {
 
             <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-sm transition-shadow">
                 <div className="flex items-center gap-2 text-gray-600 text-xs font-medium">
-                    <Binary size={14} />
+                    <Binary weight="bold" size={14} />
                     <span>Entropy</span>
                 </div>
                 <div className="text-xl font-semibold text-ink">
@@ -31,7 +31,7 @@ export function AnalysisGrid({ strength }: AnalysisGridProps) {
 
             <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-sm transition-shadow">
                 <div className="flex items-center gap-2 text-gray-600 text-xs font-medium">
-                    <Gauge size={14} />
+                    <Gauge weight="bold" size={14} />
                     <span>Score</span>
                 </div>
                 <div className="text-xl font-semibold text-ink">

@@ -317,7 +317,7 @@ export function JsonToCsvTool() {
                 <div className="panel flex-1 flex flex-col min-h-96 lg:min-h-0 overflow-hidden relative group">
                     <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
                         <div className="flex items-center gap-2">
-                            <FileJs className="w-4 h-4 text-gray-500" />
+                            <FileJs weight="bold" className="w-4 h-4 text-gray-500" />
                             <span className="font-semibold text-gray-700 text-sm">JSON input</span>
                             {error && (
                                 <div

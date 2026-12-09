@@ -134,7 +134,7 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale }: PdfCanvasPro
         <div className="relative w-full h-full">
             {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-10">
-                    <SpinnerGap className="w-5 h-5 text-primary-700 animate-spin" />
+                    <SpinnerGap weight="bold" className="w-5 h-5 text-primary-700 animate-spin" />
                 </div>
             )}
             <canvas
@@ -288,7 +288,7 @@ function PreviewPane({ file, targetDims, mode }: PreviewPaneProps) {
             <div className="flex min-h-[520px] items-center justify-center rounded-2xl border border-gray-200 bg-gray-100 p-6 text-sm text-gray-600">
                 {failure ?? (
                     <span className="flex items-center gap-2">
-                        <SpinnerGap className="size-5 animate-spin text-primary-700" />
+                        <SpinnerGap weight="bold" className="size-5 animate-spin text-primary-700" />
                         Reading {file.name}...
                     </span>
                 )}
@@ -346,7 +346,7 @@ function PreviewPane({ file, targetDims, mode }: PreviewPaneProps) {
                         disabled={currentPage === 1}
                         className="p-1.5 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
                     >
-                        <CaretLeft className="w-4 h-4 text-ink" />
+                        <CaretLeft weight="bold" className="w-4 h-4 text-ink" />
                     </button>
                     <span className="text-xs font-mono font-medium text-ink min-w-[84px] text-center">
                         Page {currentPage} / {pdfFile.pageCount}
@@ -358,7 +358,7 @@ function PreviewPane({ file, targetDims, mode }: PreviewPaneProps) {
                         disabled={currentPage === pdfFile.pageCount}
                         className="p-1.5 hover:bg-gray-100 rounded-full disabled:opacity-30 transition-colors"
                     >
-                        <CaretRight className="w-4 h-4 text-ink" />
+                        <CaretRight weight="bold" className="w-4 h-4 text-ink" />
                     </button>
                 </div>
             </div>
@@ -616,7 +616,7 @@ export default function NormalizePdfTool() {
                                 <Button className="w-full" size="lg" onClick={start} disabled={isBusy}>
                                     {isBusy ? (
                                         <>
-                                            <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
+                                            <SpinnerGap weight="bold" className="w-4 h-4 mr-2 animate-spin" />
                                             Normalizing...
                                         </>
                                     ) : (
@@ -637,7 +637,7 @@ export default function NormalizePdfTool() {
                                 Add more files
                             </Button>
                             <Button variant="outline" className="w-full" onClick={resetSettings} disabled={isBusy}>
-                                <ArrowCounterClockwise className="w-4 h-4 mr-2" />
+                                <ArrowCounterClockwise weight="bold" className="w-4 h-4 mr-2" />
                                 Reset settings
                             </Button>
                         </div>

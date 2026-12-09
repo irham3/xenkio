@@ -112,7 +112,7 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
         <div className="relative w-full h-full">
             {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-xl z-10">
-                    <SpinnerGap className="w-6 h-6 text-brand animate-spin" />
+                    <SpinnerGap weight="bold" className="w-6 h-6 text-brand animate-spin" />
                 </div>
             )}
             <canvas

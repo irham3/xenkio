@@ -128,7 +128,7 @@ export function PdfCard({
                 ) : (
                     <>
                         <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
-                            <SpinnerGap className="w-6 h-6 text-gray-300 animate-spin" />
+                            <SpinnerGap weight="bold" className="w-6 h-6 text-gray-300 animate-spin" />
                         </div>
                         <PdfThumbnail
                             file={pdf.file}

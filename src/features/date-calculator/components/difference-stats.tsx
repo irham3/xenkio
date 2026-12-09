@@ -1,4 +1,4 @@
-import { Calendar, CalendarDots, Clock, Briefcase, Sun, Hash } from '@phosphor-icons/react/dist/ssr';
+import { Calendar, CalendarDots, Clock, Briefcase, Sun } from '@phosphor-icons/react/dist/ssr';
 import { formatNumber } from '../lib/date-utils';
 import type { DateDifference } from '../types';
 import { StatCard } from './stat-card';
@@ -15,7 +15,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                 <StatCard
                     label="Total weeks"
                     value={formatNumber(dateDifference.totalWeeks)}
-                    icon={<CalendarDots className="w-4 h-4" />}
+                    icon={<CalendarDots weight="bold" className="w-4 h-4" />}
                     color="text-primary-600"
                     bgColor="bg-primary-50"
                 />
@@ -37,7 +37,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                     label="Weekdays"
                     value={formatNumber(dateDifference.weekdaysOnly)}
                     sublabel="Mon to Fri, holidays not removed"
-                    icon={<Briefcase className="w-4 h-4" />}
+                    icon={<Briefcase weight="bold" className="w-4 h-4" />}
                     color="text-primary-600"
                     bgColor="bg-primary-50"
                 />
@@ -45,7 +45,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                     label="Weekend days"
                     value={formatNumber(dateDifference.weekendsOnly)}
                     sublabel="Sat & Sun"
-                    icon={<Sun className="w-4 h-4" />}
+                    icon={<Sun weight="bold" className="w-4 h-4" />}
                     color="text-primary-600"
                     bgColor="bg-primary-50"
                 />
@@ -60,10 +60,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
 
             {/* Detailed breakdown */}
             <div className="panel p-5">
-                <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                    <Hash className="w-4 h-4 text-primary-700" />
-                    Detailed breakdown
-                </h3>
+                <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">Detailed breakdown</h3>
                 <div>
                     <DetailRow
                         icon={<Calendar className="w-4 h-4" weight="bold" />}
@@ -72,7 +69,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                         color="text-primary-700"
                     />
                     <DetailRow
-                        icon={<CalendarDots className="w-4 h-4" />}
+                        icon={<CalendarDots weight="bold" className="w-4 h-4" />}
                         label="Total weeks"
                         value={`${formatNumber(dateDifference.totalWeeks)} weeks, ${dateDifference.totalDays % 7} days`}
                         color="text-primary-700"

@@ -25,7 +25,10 @@ export function StampPicker({ onSelect }: StampPickerProps) {
                             'text-left cursor-pointer group',
                         )}
                     >
-                        <template.icon className="w-5 h-5 text-gray-500 group-hover:text-brand flex-shrink-0" />
+                        <template.icon
+                            weight="bold"
+                            className="w-5 h-5 text-gray-500 group-hover:text-brand flex-shrink-0"
+                        />
                         <div className="min-w-0">
                             <p className="text-xs font-medium text-gray-700 group-hover:text-primary-700 truncate">
                                 {template.name}

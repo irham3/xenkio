@@ -169,7 +169,7 @@ export function JsonInputPanel({
 
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
                     <div className="flex items-center gap-3">
-                        <SortDescending className="w-5 h-5 text-gray-400" />
+                        <SortDescending weight="bold" className="w-5 h-5 text-gray-400" />
                         <div>
                             <Label htmlFor="sort-keys" className="text-sm font-semibold text-ink cursor-pointer">
                                 Sort alphabetically

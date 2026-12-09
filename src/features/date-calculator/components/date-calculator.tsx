@@ -31,7 +31,7 @@ export function DateCalculator() {
                                 active ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                             )}
                         >
-                            <Icon className="w-4 h-4" />
+                            <Icon weight="bold" className="w-4 h-4" />
                             {opt.label}
                         </button>
                     );

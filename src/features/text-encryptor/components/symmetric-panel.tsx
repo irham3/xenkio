@@ -183,7 +183,7 @@ export function SymmetricPanel() {
                 <div className="space-y-6">
                     <div className="space-y-4">
                         <Label className="flex items-center gap-2 text-sm font-semibold text-ink">
-                            <Key className="w-4 h-4 text-primary-700" /> Secret passphrase
+                            <Key weight="bold" className="w-4 h-4 text-primary-700" /> Secret passphrase
                         </Label>
                         <div className="relative">
                             <Input

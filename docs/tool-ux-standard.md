@@ -17,6 +17,7 @@ Editors such as Edit PDF and Audio Editor are exceptions to rule 1: the person d
 
 - Image Compressor: compresses as soon as files are chosen (two at a time), re-runs 300 ms after a setting changes, one Download or Download all (ZIP) button, Reset to defaults. Measured on a 6 MP JPEG: the size updated 367 ms after moving the Quality slider.
 - PDF Compressor: keeps its Compress button because the run takes 1 to 2 seconds and the result depends on the level. Cancel all is visible during a run, Reset to defaults sits under the settings, and a damaged PDF now says what to try next.
+- Add Page Numbers to PDF and Watermark PDF (built to this standard on 2026-12-10): each PDF is stamped as soon as it is added and again 300 ms after a setting changes. A live preview of the first chosen page sits beside the settings and shows the real output, with a zoom for small numbers. Download or Download all (ZIP) is the only primary button, Reset to defaults appears once a setting changes, and Cancel is shown while files are processed. A locked PDF links to Protect / Unlock PDF, and text a standard font cannot draw is named in the settings. Checked at 375 and 1280 px in both themes.
 
 ## Audit of other tools
 

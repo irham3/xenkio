@@ -116,6 +116,21 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M10 41H38" w={4} o={0.45} />
         </>
     ),
+    'pdf-page-numbers': (k) => (
+        <>
+            <Sheet x={8} y={5} w={20} h={27} o={0.4} />
+            <Sheet x={17} y={12} w={23} h={31} />
+            <Line d="M22 20H34M22 25H31" w={2.4} c={k} o={0.45} />
+            <Line d="M27.5 34.5L30 32.5V39.5" w={2.6} c={k} />
+        </>
+    ),
+    'watermark-pdf': (k) => (
+        <>
+            <Sheet x={10} y={6} w={28} h={36} />
+            <Line d="M15 14H27M15 19H31M15 34H24" w={2.4} c={k} o={0.4} />
+            <Line d="M15 32L33 14" w={5} c={k} o={0.75} />
+        </>
+    ),
     'pdf-reader': (k) => (
         <>
             <Shape d="M6 18Q14 14 23 19V42Q14 37 6 41Z" o={0.45} />

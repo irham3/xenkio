@@ -11,7 +11,6 @@ import {
     ArrowSquareOut,
     Copy,
     Check,
-    GitBranch,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -295,7 +294,7 @@ export function HttpStatusCheckerTool() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="panel p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                                 <FileText className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Content-Type
@@ -305,7 +304,7 @@ export function HttpStatusCheckerTool() {
                             </p>
                         </div>
 
-                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="panel p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                                 <Clock className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Response time
@@ -320,7 +319,7 @@ export function HttpStatusCheckerTool() {
                             </p>
                         </div>
 
-                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="panel p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                                 <ArrowSquareOut className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Final URL
@@ -338,7 +337,6 @@ export function HttpStatusCheckerTool() {
                     {result.redirects.length > 0 && (
                         <div className="panel overflow-hidden">
                             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
-                                <GitBranch className="w-4 h-4 text-brand" weight="bold" />
                                 <h3 className="text-sm font-semibold text-ink">Redirect chain</h3>
                             </div>
                             <div className="divide-y divide-gray-100">

@@ -1,6 +1,5 @@
 'use client';
 
-import { ClockCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
@@ -31,10 +30,7 @@ export function HistorySidebar({ history }: HistorySidebarProps) {
         <div className="md:col-span-1">
             <div className="panel flex flex-col h-[500px] md:h-auto md:min-h-[600px] sticky top-24">
                 <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
-                    <h3 className="font-semibold text-gray-700 flex items-center gap-2">
-                        <ClockCounterClockwise className="h-4 w-4" weight="bold" />
-                        Recent
-                    </h3>
+                    <h3 className="font-semibold text-gray-700 flex items-center gap-2">Recent</h3>
                     <span className="text-xs font-mono text-gray-400">{history.length}/10</span>
                 </div>
 

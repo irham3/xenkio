@@ -121,7 +121,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                     title="Copy RGB"
                                     aria-label={`Copy RGB of ${color.hex}`}
                                 >
-                                    <Hash className="w-5 h-5" />
+                                    <Hash weight="bold" className="w-5 h-5" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent>Copy RGB</TooltipContent>
@@ -150,7 +150,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                 {/* Hex Code Area & Input */}
                 <div className="flex flex-col items-center gap-1 group/hex relative">
                     <div className="flex items-center gap-1.5 relative px-2 py-1 rounded-lg bg-black/5 border border-black/5">
-                        <span className="text-xl md:text-2xl font-semibold opacity-30 pointer-events-none pr-1">#</span>
+                        <span className="text-xl md:text-2xl font-semibold opacity-60 pointer-events-none pr-1">#</span>
                         <input
                             type="text"
                             value={draft ?? color.hex.replace('#', '')}
@@ -185,7 +185,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
 
                 {/* Accessibility Indicators (WCAG Contrast) */}
                 <div className="flex flex-col items-center gap-2 px-4 py-2 rounded-2xl bg-black/5 group/acc">
-                    <span className={cn('text-xs font-semibold mb-1 opacity-80', textColor)}>Text readability</span>
+                    <span className={cn('text-xs font-semibold mb-1', textColor)}>Text readability</span>
                     <div className={cn('flex items-center gap-4 text-xs font-semibold', textColor)}>
                         {contrasts.map(({ name, ratio, dot }) => (
                             <div

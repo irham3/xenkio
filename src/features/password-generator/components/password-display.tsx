@@ -78,7 +78,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                     <Button
                         size="lg"
                         onClick={onGenerate}
-                        className="rounded-xl px-6 h-12 bg-surface text-gray-700 border-2 border-gray-200 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors shadow-sm cursor-pointer"
+                        className="rounded-xl px-6 h-12 bg-surface text-gray-700 border-2 border-gray-200 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors shadow-soft cursor-pointer"
                     >
                         <ArrowsClockwise className="mr-2 h-5 w-5" weight="bold" />
                         Regenerate
@@ -87,7 +87,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                     <CopyButton
                         value={password}
                         size="lg"
-                        className="rounded-xl px-8 h-12 font-semibold shadow-sm min-w-[140px]"
+                        className="rounded-xl px-8 h-12 font-semibold shadow-soft min-w-[140px]"
                         variant="default"
                     />
                 </div>

@@ -31,7 +31,7 @@ export function JwtDebuggerClient() {
                             : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <CodeSimple className="w-4 h-4" />
+                    <CodeSimple weight="bold" className="w-4 h-4" />
                     Sign & encode
                 </button>
                 <button
@@ -43,7 +43,7 @@ export function JwtDebuggerClient() {
                             : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <FileMagnifyingGlass className="w-4 h-4" />
+                    <FileMagnifyingGlass weight="bold" className="w-4 h-4" />
                     Verify & decode
                 </button>
             </div>

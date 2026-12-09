@@ -320,7 +320,7 @@ export function GradientGeneratorTool() {
                     autoFocus
                     className="absolute top-4 right-4 bg-surface/90 hover:bg-surface"
                 >
-                    <CornersIn className="w-4 h-4 mr-2" />
+                    <CornersIn weight="bold" className="w-4 h-4 mr-2" />
                     Exit full screen
                 </Button>
             </div>

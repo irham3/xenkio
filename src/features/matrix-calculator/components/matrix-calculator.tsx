@@ -304,7 +304,7 @@ export function MatrixCalculator() {
                             className={cn(
                                 'flex flex-col items-center gap-1.5 px-3 py-3 rounded-xl border text-center transition-colors text-xs',
                                 operation === op.id
-                                    ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
+                                    ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-soft'
                                     : 'border-gray-200 bg-surface text-gray-600 hover:border-primary-200 hover:bg-primary-50/50',
                             )}
                         >

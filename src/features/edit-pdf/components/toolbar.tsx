@@ -173,7 +173,7 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 <HighlighterCircle className={icon} weight="bold" />
             </Tool>
             <Tool label="White box" onClick={() => editor.addShape('cover')}>
-                <Square className={icon} weight="regular" />
+                <Square className={icon} weight="bold" />
             </Tool>
             <Tool label="Black box" onClick={() => editor.addShape('black')}>
                 <Square className={icon} weight="fill" />
@@ -208,16 +208,16 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
             </Tool>
             <Divider />
             <Tool label="Rectangle outline" onClick={() => editor.addFigure('rect')}>
-                <Rectangle className={icon} weight="regular" />
+                <Rectangle className={icon} weight="bold" />
             </Tool>
             <Tool label="Ellipse outline" onClick={() => editor.addFigure('ellipse')}>
-                <Circle className={icon} weight="regular" />
+                <Circle className={icon} weight="bold" />
             </Tool>
             <Tool label="Line" onClick={() => editor.addFigure('line')}>
-                <LineSegment className={icon} weight="regular" />
+                <LineSegment className={icon} weight="bold" />
             </Tool>
             <Tool label="Arrow" onClick={() => editor.addFigure('arrow')}>
-                <ArrowUpRight className={icon} weight="regular" />
+                <ArrowUpRight className={icon} weight="bold" />
             </Tool>
             <Tool
                 label="Draw"

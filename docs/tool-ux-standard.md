@@ -11,12 +11,13 @@ One checklist for how a tool behaves from choosing a file to downloading the res
 7. **Errors say what to do**, for example "This PDF is encrypted. Remove its password first", not "Something went wrong".
 8. **Keyboard and phone.** Every control is reachable with Tab and has a visible focus ring. Touch targets are at least 44 px.
 
-Editors such as Edit PDF are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Record exceptions in the table below instead of bending the tool.
+Editors such as Edit PDF, Audio Editor and Video Editor are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Video Editor is also an exception to rule 3: Export comes first because a video export takes seconds, then Download is the main button on the result. Record exceptions in the table below instead of bending the tool.
 
 ## Applied
 
 - Image Compressor: compresses as soon as files are chosen (two at a time), re-runs 300 ms after a setting changes, one Download or Download all (ZIP) button, Reset to defaults. Measured on a 6 MP JPEG: the size updated 367 ms after moving the Quality slider.
 - PDF Compressor: keeps its Compress button because the run takes 1 to 2 seconds and the result depends on the level. Cancel all is visible during a run, Reset to defaults sits under the settings, and a damaged PDF now says what to try next.
+- Add Page Numbers to PDF and Watermark PDF (built to this standard on 2026-12-10): each PDF is stamped as soon as it is added and again 300 ms after a setting changes. A live preview of the first chosen page sits beside the settings and shows the real output, with a zoom for small numbers. Download or Download all (ZIP) is the only primary button, Reset to defaults appears once a setting changes, and Cancel is shown while files are processed. A locked PDF links to Protect / Unlock PDF, and text a standard font cannot draw is named in the settings. Checked at 375 and 1280 px in both themes.
 
 ## Audit of other tools
 
@@ -30,7 +31,11 @@ Observed in the running app on 2026-12-07 by loading the tool, adding a small te
 | Video Compressor | Not run (needs a video). The empty page offers the file picker and Import. | Not judged |
 | Speech to Text | Not run (needs audio). The empty page offers language, Record from microphone, Transcribe files, Import, Copy, Export, Clear. | Not judged |
 | Edit PDF | A two page PDF loaded straight into the editor with Download, Undo, Redo, page controls and text tools. | Exception to 1 (editor) |
+| Video Editor | A 30 s 1080p MP4 opened into the preview with a filmstrip timeline, In and Out fields, crop, rotate, speed and volume, then Export. Export stays disabled until something changes. A lossless trim finished in 39 ms; re-encodes showed progress and Cancel. After export: before and after size, length and frame, then Download. Undo, redo, Reset all edits and keyboard shortcuts are on the page. | Exception to 1 and 3 (editor) |
 | PDF to Word | After adding a PDF: Change file and Convert to Word. | 1 if the conversion is fast on small files; not timed |
 | Merge PDF | After adding a PDF: Add PDF, Rotate, Remove, Clear all and Merge PDF. The button is needed because the order matters. | Meets the standard |
 | Split PDF | After adding a PDF: page selection with All, Odd, Even and Split PDF. The button is needed because the pages are chosen first. | Meets the standard |
 | JSON Formatter | Format, Minify, Tree view, TypeScript, Apply formatting, Save, Copy and Clear were all visible with the input. | Meets the standard (output view not inspected) |
+| Audio Editor | A WAV opened straight into the waveform with Play, zoom, Undo, Redo, selection times and the effects list; Export is the one main button, with progress and Cancel for slow work. | Exception to 1 (editor) |
+| Extract Audio from Video | Same editor opened for a video; the audio track loads into the waveform and Export saves it. | Exception to 1 (editor) |
+| PDF Organizer | Two PDFs were added; thumbnails, quick actions and one Download PDF button appeared with input and saved sizes. Saving shows a Saving state with Cancel, but no percentage. | 6 (no percentage while saving) |

@@ -85,7 +85,7 @@ export function ConversionPanel({
             <div className="panel p-5 sm:p-8">
                 {isInitializing && (
                     <div className="text-center py-8" role="status">
-                        <SpinnerGap className="mx-auto mb-4 size-10 animate-spin text-brand" />
+                        <SpinnerGap weight="bold" className="mx-auto mb-4 size-10 animate-spin text-brand" />
                         <h3 className="text-lg font-semibold text-ink mb-2">Loading converter...</h3>
                         <p className="text-gray-600 text-sm">Downloading the Python runtime and PDF libraries</p>
                     </div>
@@ -150,7 +150,7 @@ export function ConversionPanel({
                         </div>
 
                         <Button size="lg" onClick={convert}>
-                            <FileArrowDown className="w-5 h-5 mr-3" />
+                            <FileArrowDown weight="bold" className="w-5 h-5 mr-3" />
                             Convert to Word
                         </Button>
                     </div>
@@ -181,7 +181,7 @@ export function ConversionPanel({
 
                         <h3 className="text-lg font-semibold text-ink mb-2">Converting your PDF...</h3>
                         <p className="text-gray-600 text-sm flex items-center justify-center gap-2">
-                            <SpinnerGap className="w-4 h-4 animate-spin" />
+                            <SpinnerGap weight="bold" className="w-4 h-4 animate-spin" />
                             The page may pause briefly
                         </p>
                     </div>

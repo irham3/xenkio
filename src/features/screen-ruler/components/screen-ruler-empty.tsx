@@ -1,6 +1,6 @@
 'use client';
 
-import { Camera, Ruler, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { Camera, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 
 export function EmptyState({
@@ -15,7 +15,6 @@ export function EmptyState({
     return (
         <div className="border border-gray-200 rounded-xl bg-surface overflow-hidden">
             <div className="p-8 md:p-12 flex flex-col items-center text-center">
-                <Ruler className="mb-4 h-8 w-8 text-brand" weight="bold" />
                 <h2 className="text-lg font-semibold text-ink mb-1">Measure a screen object</h2>
                 <p className="text-sm text-gray-600 mb-8 max-w-md">Any image file, or paste with Ctrl+V or Command+V</p>
 

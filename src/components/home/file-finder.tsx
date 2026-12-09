@@ -43,7 +43,7 @@ export function FileFinder() {
                         dragging ? 'border-solid bg-washi-deep' : 'border-gray-300',
                     )}
                 >
-                    <UploadSimple className="size-8 text-gray-600" weight="duotone" aria-hidden="true" />
+                    <UploadSimple className="size-8 text-gray-600" weight="bold" aria-hidden="true" />
                     <p className="text-pretty text-gray-700">Drop a file here and see which tools fit it.</p>
                     <label
                         htmlFor={inputId}

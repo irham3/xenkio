@@ -8,7 +8,7 @@ How a tool page looks. The landing page is the source of truth: tool pages use t
 4. **Mono is for data.** Use `font-mono` for file sizes, counts, hex values, code and numeric readouts. Never for labels, badges, headings or button text. No `uppercase` and no letter-spacing on labels.
 5. **Weight.** `font-semibold` on headings and the main button only. Labels and secondary buttons use `font-medium`. Body text is normal weight.
 6. **Rows, not nested cards.** Lists of settings or files use dashed dividers (`border-b border-dashed border-gray-200`).
-7. **Icons.** Phosphor icons use `weight="bold"`, the same as the navbar. No `duotone`. An icon sits in a button only when it explains the action (download, upload, add, reset); a decorative icon is dropped.
+7. **Icons.** Phosphor icons use `weight="bold"`, the same as the navbar. Every icon sets the weight: one without it renders in the thin regular style. No `duotone`; `fill` is for a state (recording, saved, done). No hand-drawn `<svg>` for a caret, upload or similar glyph. An icon sits in a button only when it explains the action (download, upload, add, reset); a decorative icon is dropped, including in front of a section heading or a field label. A status icon (check, warning, info) may stay.
 8. **Plain copy.** Sentence-case labels. No emoji, no gradient text, no glow, no filler words.
 
 ## Fonts
@@ -39,9 +39,28 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 | Merge PDF | Meets the standard | Clean; dark screenshot at 375 px checked by eye. |
 | Split PDF | Meets the standard | Same automated check, clean. |
 | JSON Formatter | Meets the standard after a fix | Output placeholder was set in mono; now sans. |
+| Audio Editor and Extract Audio | Meets the standard | Added later. Checked by hand with a file loaded at 375 and 1280 px, light and dark. Shortcut keycaps use mono because they name literal keys. |
+| Add Page Numbers to PDF | Meets the standard | New tool. Panels, ink pill Download, shared `Slider`, dashed setting rows, mono only for values. Checked at 375 and 1280 px, light and dark, with a PDF loaded. |
+| Watermark PDF | Meets the standard | Same shared controls as Add Page Numbers. Checked at 375 and 1280 px, light and dark, with a PDF loaded. |
 
 ## Sliders
 
 Every range control uses `Slider` from `src/components/ui/slider.tsx`; do not use `<input type="range">`. Give each one an `aria-label` or `aria-labelledby`. Exception: the RGB channel sliders in Color Picker keep native inputs because each track is tinted with its own channel colour.
 
 The automated audit did not check sliders. Plan 016 follow-up replaced all 57 other native range inputs.
+
+## Switches, checkboxes and placeholders
+
+An on/off setting uses `Switch` from `src/components/ui/switch.tsx`, never a hand-built toggle. Native checkboxes and radios take the primary accent colour from the base styles. Placeholder text defaults to `gray-600` in the base styles; a lighter placeholder utility is only for text on a fixed dark panel.
+
+## Full sweep
+
+All 135 tools, empty state, 1280 and 375 px, light and dark, measured in the browser on the production build: every visible text node and placeholder against its composited background. After the fixes below no text is under 4.5:1 (3:1 for large text), apart from the `#` prefix on Color Palette swatches, which is decorative and sits on user-chosen colours.
+
+- 281 icons had no weight and 4 were duotone; all are bold now. 65 decorative icons in headings and labels were removed.
+- Hand-built toggles in UUID Generator, Password Generator, JSON Formatter, Image Annotator and SVG Optimizer use `Switch`.
+- Edit PDF inputs used `bg-white` and turned white-on-white in the dark theme; they use `surface`.
+- Low contrast fixed in JWT Debugger (token colours), Line Numberer, Matrix Calculator, PDF Compressor, YAML Validator and Color Palette.
+- `shadow-sm`, `shadow-md` and `shadow-lg` became the themed `shadow-soft` and `shadow-medium`.
+
+Not covered: states after a file or input is added, drag-over states and dialogs.

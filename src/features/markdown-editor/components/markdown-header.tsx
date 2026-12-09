@@ -47,7 +47,7 @@ export function MarkdownHeader({
                                 viewMode === mode.id ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                             )}
                         >
-                            <mode.icon className="w-3.5 h-3.5" />
+                            <mode.icon weight="bold" className="w-3.5 h-3.5" />
                             {mode.name}
                         </button>
                     ))}

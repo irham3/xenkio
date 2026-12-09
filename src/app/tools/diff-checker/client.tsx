@@ -105,7 +105,7 @@ export default function DiffCheckerClient() {
                                     {mode.id === 'split' ? (
                                         <Columns className="w-3.5 h-3.5" weight="bold" />
                                     ) : (
-                                        <TextAlignJustify className="w-3.5 h-3.5" />
+                                        <TextAlignJustify weight="bold" className="w-3.5 h-3.5" />
                                     )}
                                     {mode.name}
                                 </button>
@@ -305,7 +305,7 @@ export default function DiffCheckerClient() {
                                         {result.stats.deletions} {UNIT_LABELS[result.diffType]} removed
                                     </div>
                                     <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
-                                        <Equals className="w-3 h-3" />
+                                        <Equals weight="bold" className="w-3 h-3" />
                                         {result.stats.unchanged} unchanged
                                     </div>
                                 </div>

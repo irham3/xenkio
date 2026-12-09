@@ -62,7 +62,7 @@ export function SignatureDialog({ onAdd }: { onAdd: (image: SignatureImage) => v
                 <Tabs defaultValue="draw" className="w-full">
                     <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="draw" className="gap-2">
-                            <PenNib className="size-4" />
+                            <PenNib weight="bold" className="size-4" />
                             Draw
                         </TabsTrigger>
                         <TabsTrigger value="type" className="gap-2">

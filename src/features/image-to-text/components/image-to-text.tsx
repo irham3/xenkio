@@ -36,9 +36,9 @@ function TextResult({ file, result }: { file: File; result: OcrText }) {
             <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => void copy()}>
                     {copied ? (
-                        <Check className="mr-1.5 h-4 w-4" aria-hidden />
+                        <Check weight="bold" className="mr-1.5 h-4 w-4" aria-hidden />
                     ) : (
-                        <Copy className="mr-1.5 h-4 w-4" aria-hidden />
+                        <Copy weight="bold" className="mr-1.5 h-4 w-4" aria-hidden />
                     )}
                     {copied ? 'Copied' : 'Copy text'}
                 </Button>
@@ -47,7 +47,7 @@ function TextResult({ file, result }: { file: File; result: OcrText }) {
                     variant="outline"
                     onClick={() => void downloadAll([{ name: textName(file), blob: textBlob(result.text) }], '')}
                 >
-                    <DownloadSimple className="mr-1.5 h-4 w-4" aria-hidden />
+                    <DownloadSimple weight="bold" className="mr-1.5 h-4 w-4" aria-hidden />
                     Download .txt
                 </Button>
             </div>
@@ -90,7 +90,7 @@ export function ImageToText() {
                             )}
                         >
                             <input {...getInputProps()} />
-                            <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
+                            <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
                             <p className="text-sm font-medium text-gray-700">
                                 {isDragActive ? 'Drop images here' : 'Drop photos or screenshots here'}
                             </p>

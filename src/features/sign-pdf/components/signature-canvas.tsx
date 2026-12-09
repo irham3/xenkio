@@ -191,7 +191,7 @@ export function SignatureCanvas({
                     title="Brush"
                     className={toolClass(drawMode === 'brush')}
                 >
-                    <PenNib className="w-4 h-4" />
+                    <PenNib weight="bold" className="w-4 h-4" />
                 </Button>
                 <Button
                     type="button"
@@ -203,7 +203,7 @@ export function SignatureCanvas({
                     title="Eraser"
                     className={toolClass(drawMode === 'eraser')}
                 >
-                    <Eraser className="w-4 h-4" />
+                    <Eraser weight="bold" className="w-4 h-4" />
                 </Button>
                 <Button
                     type="button"

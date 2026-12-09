@@ -50,7 +50,7 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
                     aria-label={`Copy code for ${label}`}
                     title="Copy code"
                 >
-                    <Copy className="w-4 h-4" aria-hidden />
+                    <Copy weight="bold" className="w-4 h-4" aria-hidden />
                 </button>
             </div>
 
@@ -71,7 +71,7 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
                         aria-label={`Remove ${label}`}
                         title="Remove account"
                     >
-                        <Trash className="w-3.5 h-3.5" aria-hidden />
+                        <Trash weight="bold" className="w-3.5 h-3.5" aria-hidden />
                     </button>
                 </div>
                 <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden" aria-hidden>

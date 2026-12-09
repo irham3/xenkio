@@ -2,12 +2,10 @@
 
 import { useId, useState } from 'react';
 import {
-    Robot,
     Plus,
     Trash,
     DownloadSimple,
     ArrowCounterClockwise,
-    Globe,
     CaretDown,
     CaretUp,
     Warning,
@@ -95,10 +93,7 @@ export function RobotsTxtGenerator() {
                     {/* Rules */}
                     <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <Robot className="h-5 w-5 text-brand" weight="bold" />
-                                User-agent rules
-                            </h3>
+                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">User-agent rules</h3>
                             <Button
                                 onClick={addRule}
                                 variant="outline"
@@ -331,10 +326,7 @@ export function RobotsTxtGenerator() {
                     {/* Sitemaps */}
                     <div className="panel p-6 md:p-8">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <Globe className="h-5 w-5 text-brand" weight="bold" />
-                                Sitemaps
-                            </h3>
+                            <h3 className="text-lg font-semibold text-ink flex items-center gap-2">Sitemaps</h3>
                             <Button
                                 onClick={addSitemap}
                                 variant="outline"

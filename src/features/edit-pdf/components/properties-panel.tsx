@@ -641,7 +641,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                         rows={4}
                         value={only.text}
                         placeholder="Write a comment"
-                        className="w-full resize-y rounded-2xl border border-gray-300 bg-white p-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                        className="w-full resize-y rounded-2xl border border-gray-300 bg-surface p-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
                         onChange={(e) => editor.updateItem(only.id, { text: e.target.value }, `note:${only.id}`)}
                     />
                     <p className="text-sm text-gray-600">Saved as a note that other PDF readers list as a comment.</p>
@@ -754,7 +754,7 @@ function LinkProps({ item, editor }: { item: LinkItem; editor: Editor }) {
                         aria-invalid={bad}
                         placeholder="example.com or name@example.com"
                         value={draft}
-                        className="h-10 w-full rounded-full border border-gray-300 bg-white px-4 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                        className="h-10 w-full rounded-full border border-gray-300 bg-surface px-4 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
                         onChange={(e) => {
                             setDraft(e.target.value);
                             set({ type: 'url', url: cleanUrl(e.target.value) ?? '' });
@@ -771,7 +771,7 @@ function LinkProps({ item, editor }: { item: LinkItem; editor: Editor }) {
                         max={editor.refs.length}
                         aria-label="Page to go to"
                         value={position + 1 || ''}
-                        className="h-10 w-20 rounded-full border border-gray-300 bg-white px-3 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                        className="h-10 w-20 rounded-full border border-gray-300 bg-surface px-3 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
                         onChange={(e) => {
                             const ref = editor.refs[Math.round(Number(e.target.value)) - 1];
                             if (ref) set({ type: 'page', key: ref.key });

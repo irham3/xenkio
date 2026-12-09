@@ -485,10 +485,7 @@ export function BmiCalculator() {
             {/* BMI Reference Table */}
             {isCalculated && (
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="panel p-5">
-                    <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                        <Pulse className="w-4 h-4 text-primary-700" weight="bold" />
-                        BMI reference chart
-                    </h3>
+                    <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">BMI reference chart</h3>
                     <div className="overflow-hidden rounded-lg border border-gray-100">
                         {[
                             {

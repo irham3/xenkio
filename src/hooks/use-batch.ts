@@ -15,6 +15,8 @@ export interface BatchItem<R> {
 }
 
 export interface BatchJob {
+    /** Files queued ahead of this one, in list order. */
+    before: File[];
     signal: AbortSignal;
     report: (percent: number) => void;
 }
@@ -62,12 +64,15 @@ export function useBatch<R>(
         while (running.current < concurrency) {
             const next = itemsRef.current.find((item) => item.status === 'queued');
             if (!next) return;
+            // Read the order now: patching below replaces `next` in the list.
+            const before = itemsRef.current.slice(0, itemsRef.current.indexOf(next)).map((item) => item.file);
             const controller = new AbortController();
             controllers.current.set(next.id, controller);
             running.current += 1;
             patch(next.id, { status: 'processing', progress: 0, error: undefined });
             processRef
                 .current(next.file, {
+                    before,
                     signal: controller.signal,
                     report: (percent) => patch(next.id, { progress: Math.max(0, Math.min(100, Math.round(percent))) }),
                 })

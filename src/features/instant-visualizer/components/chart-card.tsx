@@ -1,5 +1,6 @@
 'use client';
 
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useState, useRef, useEffect } from 'react';
 import { ResponsiveContainer } from 'recharts';
 import {
@@ -26,7 +27,7 @@ import { CHART_COLORS, FILTER_OPERATOR_LABELS } from '../constants';
 import { renderChart } from './chart-render';
 
 // ─── Chart Type Icon Map ───────────────────────────────────
-export const CHART_TYPE_ICONS: Record<ChartType, React.ComponentType<{ className?: string }>> = {
+export const CHART_TYPE_ICONS: Record<ChartType, PhosphorIcon> = {
     line: LineChartIcon,
     bar: ChartBar,
     area: AreaChartIcon,
@@ -127,7 +128,7 @@ export function ChartCard({
                             >
                                 {(() => {
                                     const TypeIcon = CHART_TYPE_ICONS[currentType];
-                                    return <TypeIcon className="w-4 h-4" />;
+                                    return <TypeIcon weight="bold" className="w-4 h-4" />;
                                 })()}
                                 <CaretDown className="w-3 h-3" weight="bold" />
                             </button>
@@ -150,7 +151,7 @@ export function ChartCard({
                                                             : 'text-gray-600'
                                                     }`}
                                                 >
-                                                    <TypeIcon className="w-3.5 h-3.5" />
+                                                    <TypeIcon weight="bold" className="w-3.5 h-3.5" />
                                                     {t} chart
                                                 </button>
                                             );
@@ -183,7 +184,7 @@ export function ChartCard({
                                         }}
                                         className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 transition-colors"
                                     >
-                                        <FileImage className="w-3.5 h-3.5 text-primary-700" />
+                                        <FileImage weight="bold" className="w-3.5 h-3.5 text-primary-700" />
                                         Save as PNG
                                     </button>
                                     <button
@@ -249,7 +250,7 @@ export function ChartCard({
             {/* Narrative Insight */}
             {config.insight && (
                 <div className="px-5 py-3 bg-gray-50/50 border-t border-gray-100 flex items-start gap-2 shrink-0">
-                    <Lightbulb className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+                    <Lightbulb weight="bold" className="w-4 h-4 text-brand shrink-0 mt-0.5" />
                     <p className="text-xs text-gray-600 leading-relaxed">{config.insight}</p>
                 </div>
             )}

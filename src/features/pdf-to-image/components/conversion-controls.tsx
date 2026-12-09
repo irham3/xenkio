@@ -1,6 +1,6 @@
 import { Label } from '@/components/ui/label';
 import { ConversionOptions, ImageFormat } from '../types';
-import { DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import { CaretDown, DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -104,21 +104,7 @@ export function ConversionControls({
                             <option value={PRINT_SCALE}>Print (300 DPI)</option>
                         </select>
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-600">
-                            <svg
-                                width="10"
-                                height="6"
-                                viewBox="0 0 10 6"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M1 1L5 5L9 1"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
-                            </svg>
+                            <CaretDown className="size-3.5" weight="bold" aria-hidden="true" />
                         </div>
                     </div>
                 </div>
@@ -154,7 +140,7 @@ export function ConversionControls({
                     >
                         {isProcessing ? (
                             <>
-                                <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
+                                <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
                                 Converting...
                             </>
                         ) : (

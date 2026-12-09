@@ -16,6 +16,15 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M20 22H28M20 27H25" w={2.4} c={k} />
         </>
     ),
+    'organize-pdf': (k) => (
+        <>
+            <Sheet x={7} y={5} w={15} h={19} o={0.4} />
+            <Sheet x={26} y={5} w={15} h={19} o={0.4} />
+            <Sheet x={7} y={27} w={15} h={17} o={0.4} />
+            <Sheet x={24} y={24} w={18} h={21} />
+            <Line d="M29 32H37M29 37H34" w={2.4} c={k} />
+        </>
+    ),
     'split-pdf': () => (
         <>
             <Shape d="M11 10H23V38H11Z" />
@@ -114,6 +123,21 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Shape d="M20 16H28L30 26H18Z" />
             <Box x={10} y={24} w={28} h={10} rx={3} />
             <Line d="M10 41H38" w={4} o={0.45} />
+        </>
+    ),
+    'pdf-page-numbers': (k) => (
+        <>
+            <Sheet x={8} y={5} w={20} h={27} o={0.4} />
+            <Sheet x={17} y={12} w={23} h={31} />
+            <Line d="M22 20H34M22 25H31" w={2.4} c={k} o={0.45} />
+            <Line d="M27.5 34.5L30 32.5V39.5" w={2.6} c={k} />
+        </>
+    ),
+    'watermark-pdf': (k) => (
+        <>
+            <Sheet x={10} y={6} w={28} h={36} />
+            <Line d="M15 14H27M15 19H31M15 34H24" w={2.4} c={k} o={0.4} />
+            <Line d="M15 32L33 14" w={5} c={k} o={0.75} />
         </>
     ),
     'pdf-reader': (k) => (

@@ -22,3 +22,17 @@ export function getPdfjs(): Promise<PdfjsModule> {
     });
     return pdfjsPromise;
 }
+
+/**
+ * Gets a page when several documents are open at once. pdf.js 5.4 keeps a single page count
+ * for every document (`PagesMapper` is a static singleton set by the last document opened),
+ * so without this the pages of an earlier, longer document past that count are refused.
+ */
+export async function getPdfPage(
+    document: import('pdfjs-dist').PDFDocumentProxy,
+    pageNumber: number,
+): Promise<import('pdfjs-dist').PDFPageProxy> {
+    const { PagesMapper } = await getPdfjs();
+    PagesMapper.instance.pagesNumber = document.numPages;
+    return document.getPage(pageNumber);
+}

@@ -57,6 +57,20 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Shape d="M24.500 22.500L34 28L24.500 33.500Z" c={k} />
         </>
     ),
+    'audio-editor': (k) => (
+        <>
+            <Line d="M8 21V27M13 17V31M37 16V32M42 21V27" w={3.4} o={0.5} />
+            <Box x={18} y={7} w={14} h={34} rx={3} />
+            <Line d="M22 15V33M28 19V29" w={3.4} c={k} />
+        </>
+    ),
+    'extract-audio': () => (
+        <>
+            <Box x={5} y={6} w={28} h={21} rx={4} o={0.42} />
+            <Shape d="M16 11.500L24 16.500L16 21.500Z" o={0.75} />
+            <Line d="M20 37V39M26 32V44M32 34V42M38 30V44M44 35V39" w={3.4} />
+        </>
+    ),
     'qr-code-generator': (k) => (
         <>
             {[
@@ -82,6 +96,15 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
                 </g>
             ))}
             <Line d="M5 17L10 24L5 31M43 17L38 24L43 31" w={3.4} o={0.6} />
+        </>
+    ),
+    'video-editor': (k) => (
+        <>
+            <Box x={6} y={9} w={36} h={22} rx={4} o={0.42} />
+            <Box x={15} y={9} w={18} h={22} rx={2} />
+            <Shape d="M21 15L28 20L21 25Z" c={k} />
+            <Line d="M6 38H42" o={0.45} />
+            <Line d="M15 34V42M33 34V42" w={3.4} />
         </>
     ),
     'video-downloader': (k) => (

@@ -149,9 +149,9 @@ export function PomodoroTimer() {
                         onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
                     >
                         {settings.soundEnabled ? (
-                            <SpeakerHigh className="h-6 w-6" />
+                            <SpeakerHigh weight="bold" className="h-6 w-6" />
                         ) : (
-                            <SpeakerSlash className="h-6 w-6 text-gray-400" />
+                            <SpeakerSlash weight="bold" className="h-6 w-6 text-gray-400" />
                         )}
                     </Button>
 

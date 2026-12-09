@@ -6,6 +6,7 @@ import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ConversionOptions, ImageFile, ImageFormat } from '@/features/image-converter/types';
+import { StepHeading } from '@/components/tools/step-heading';
 import { ImageUploader } from '@/features/image-converter/components/image-uploader';
 import { ImageGrid } from '@/features/image-converter/components/image-grid';
 import { ImageSettings } from '@/features/image-converter/components/image-settings';
@@ -363,7 +364,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
             {/* Left: Preview Grid */}
             <div className="space-y-4 lg:col-span-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-xl font-semibold text-ink">Preview & reorder</h2>
+                    <StepHeading step={1}>Preview & reorder</StepHeading>
                     <div className="flex gap-2">
                         <Button variant="outline" size="sm" onClick={openFileDialog} className="cursor-pointer">
                             <Plus className="w-4 h-4 mr-2" weight="bold" />

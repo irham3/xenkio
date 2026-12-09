@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
-import { Sliders, FileImage, DownloadSimple, Archive, SpinnerGap, Trash } from '@phosphor-icons/react/dist/ssr';
+import { FileImage, DownloadSimple, Archive, SpinnerGap, Trash } from '@phosphor-icons/react/dist/ssr';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { ConversionOptions, StandardPageSize, ImageFile, MarginSize, Orientation } from '../types';
+import { StepHeading } from '@/components/tools/step-heading';
 
 const PAGE_SIZE_OPTIONS: { value: StandardPageSize; label: string }[] = [
     { value: 'A4', label: 'A4 (210 × 297 mm)' },
@@ -53,10 +54,7 @@ export function ImageSettings({
 
     return (
         <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:col-span-1">
-            <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-brand" weight="bold" />
-                <h2 className="font-semibold text-ink">Settings</h2>
-            </div>
+            <StepHeading step={2}>Settings</StepHeading>
 
             {/* File Info */}
             <div className="space-y-1 rounded-xl bg-washi-deep p-3">

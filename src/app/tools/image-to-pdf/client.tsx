@@ -15,6 +15,7 @@ import { downloadBlob, pdfBlob } from '@/features/merge-pdf/lib/pdf-utils';
 import { OutputFiles } from '@/components/tools/output-files';
 import type { BatchEntry } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
+import { StepHeading } from '@/components/tools/step-heading';
 
 const DEFAULT_OPTIONS: ConversionOptions = {
     pageMode: 'original',
@@ -180,7 +181,7 @@ export function ImageToPdfClient() {
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-semibold text-ink">Preview and reorder</h2>
+                    <StepHeading step={1}>Preview and reorder</StepHeading>
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={openFileDialog}>
                             <Plus className="w-4 h-4 mr-2" weight="bold" />

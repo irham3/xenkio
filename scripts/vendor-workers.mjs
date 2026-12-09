@@ -1,7 +1,9 @@
-// Copies the Tesseract worker (with its WebAssembly core) and FFmpeg's worker module from node_modules
-// into public/vendor. Workers started from a CDN go through a blob, which the service worker cannot
-// cache, so serving them from this site is what lets OCR and video tools work offline.
-import { copyFileSync, mkdirSync } from 'node:fs';
+// Copies workers and WebAssembly engines from node_modules into public/vendor: Tesseract (OCR), FFmpeg,
+// MozJPEG and DuckDB. Workers started from a CDN go through a blob, which the service worker cannot
+// cache, so serving them from this site is what lets these tools work offline.
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 
 const target = 'public/vendor/tesseract';
 const files = [
@@ -35,4 +37,65 @@ for (const name of ['mupdf.js', 'mupdf-wasm.js', 'mupdf-wasm.wasm']) {
 }
 for (const name of ['worker.mjs', 'redact-core.mjs']) {
     copyFileSync(`src/features/redact-pdf/worker/${name}`, `${mupdfTarget}/${name}`);
+}
+
+// DuckDB-WASM for the CSV editor. The engine is 34 MB, over the 25 MiB file limit of Cloudflare Pages,
+// so it is stored gzipped (7.6 MB) and unpacked in the browser. Its parquet, json and excel extensions
+// are not in the npm package; they are fetched once from DuckDB's extension site, checked against the
+// hashes below, and cached in node_modules/.cache so the page never loads code from another host.
+const duckdbTarget = 'public/vendor/duckdb';
+const duckdbSource = 'node_modules/@duckdb/duckdb-wasm/dist';
+const DUCKDB_PACKAGE = '1.32.0';
+const DUCKDB_ENGINE = 'v1.4.3';
+const DUCKDB_EXTENSIONS = {
+    parquet: '22765c8f7dc741cda2b571a66ac7bb355295d7d69a6c37e5315b265672984f55',
+    json: 'b997276c8e15cc3ebdeda340d73d15dc1c4f4755ad281280451cb0a2f79302e9',
+    excel: 'b2262171df7c810b0cddb2c86e6bbc320526e2ccba1c1395320cccbd488ccc50',
+};
+
+const installed = JSON.parse(readFileSync('node_modules/@duckdb/duckdb-wasm/package.json', 'utf8')).version;
+if (installed !== DUCKDB_PACKAGE) {
+    throw new Error(
+        `@duckdb/duckdb-wasm is ${installed}, but scripts/vendor-workers.mjs pins ${DUCKDB_PACKAGE}. ` +
+            'Update DUCKDB_PACKAGE, DUCKDB_ENGINE and the extension hashes together.',
+    );
+}
+
+mkdirSync(duckdbTarget, { recursive: true });
+copyFileSync(`${duckdbSource}/duckdb-browser-eh.worker.js`, `${duckdbTarget}/duckdb-browser-eh.worker.js`);
+const engineFrom = `${duckdbSource}/duckdb-eh.wasm`;
+const engineTo = `${duckdbTarget}/duckdb-eh.wasm.gz`;
+if (!existsSync(engineTo) || statSync(engineTo).mtimeMs < statSync(engineFrom).mtimeMs) {
+    writeFileSync(engineTo, gzipSync(readFileSync(engineFrom), { level: 9 }));
+}
+
+const extensionDir = `${duckdbTarget}/ext/${DUCKDB_ENGINE}/wasm_eh`;
+const extensionCache = `node_modules/.cache/duckdb-ext/${DUCKDB_ENGINE}`;
+mkdirSync(extensionDir, { recursive: true });
+mkdirSync(extensionCache, { recursive: true });
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const missing = [];
+for (const [name, hash] of Object.entries(DUCKDB_EXTENSIONS)) {
+    const file = `${name}.duckdb_extension.wasm`;
+    const cached = `${extensionCache}/${file}`;
+    if (!existsSync(cached) || sha256(readFileSync(cached)) !== hash) {
+        try {
+            const url = `https://extensions.duckdb.org/${DUCKDB_ENGINE}/wasm_eh/${file}`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+            const bytes = Buffer.from(await response.arrayBuffer());
+            if (sha256(bytes) !== hash) throw new Error(`${file} does not match its pinned SHA-256`);
+            writeFileSync(cached, bytes);
+        } catch (error) {
+            missing.push(`${name}: ${error.message}`);
+            continue;
+        }
+    }
+    copyFileSync(cached, `${extensionDir}/${file}`);
+}
+if (missing.length > 0) {
+    const message = `DuckDB extensions not vendored (Parquet, JSON or Excel files will not open):\n  ${missing.join('\n  ')}`;
+    // A dev server may start offline; a production build must ship every extension.
+    if (process.env.npm_lifecycle_event === 'predev') console.warn(message);
+    else throw new Error(message);
 }

@@ -11,12 +11,13 @@ One checklist for how a tool behaves from choosing a file to downloading the res
 7. **Errors say what to do**, for example "This PDF is encrypted. Remove its password first", not "Something went wrong".
 8. **Keyboard and phone.** Every control is reachable with Tab and has a visible focus ring. Touch targets are at least 44 px.
 
-Editors such as Edit PDF, Audio Editor and Video Editor are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Video Editor is also an exception to rule 3: Export comes first because a video export takes seconds, then Download is the main button on the result. Record exceptions in the table below instead of bending the tool.
+Editors such as Edit PDF, Audio Editor, Video Editor and the CSV Editor are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Video Editor is also an exception to rule 3: Export comes first because a video export takes seconds, then Download is the main button on the result. Record exceptions in the table below instead of bending the tool.
 
 ## Applied
 
 - Image Compressor: compresses as soon as files are chosen (two at a time), re-runs 300 ms after a setting changes, one Download or Download all (ZIP) button, Reset to defaults. Measured on a 6 MP JPEG: the size updated 367 ms after moving the Quality slider.
 - PDF Compressor: keeps its Compress button because the run takes 1 to 2 seconds and the result depends on the level. Cancel all is visible during a run, Reset to defaults sits under the settings, and a damaged PDF now says what to try next.
+- Add Page Numbers to PDF and Watermark PDF (built to this standard on 2026-12-10): each PDF is stamped as soon as it is added and again 300 ms after a setting changes. A live preview of the first chosen page sits beside the settings and shows the real output, with a zoom for small numbers. Download or Download all (ZIP) is the only primary button, Reset to defaults appears once a setting changes, and Cancel is shown while files are processed. A locked PDF links to Protect / Unlock PDF, and text a standard font cannot draw is named in the settings. Checked at 375 and 1280 px in both themes.
 
 ## Audit of other tools
 
@@ -39,3 +40,4 @@ Observed in the running app on 2026-12-07 by loading the tool, adding a small te
 | Extract Audio from Video | Same editor opened for a video; the audio track loads into the waveform and Export saves it. | Exception to 1 (editor) |
 | PDF Organizer | Two PDFs were added; thumbnails, quick actions and one Download PDF button appeared with input and saved sizes. Saving shows a Saving state with Cancel, but no percentage. | 6 (no percentage while saving) |
 | Redact PDF | Checked on 2026-12-10 with a three page test PDF (one page turned 90 degrees with an offset CropBox): search with presets, drawn and keyboard-moved boxes, undo, OCR on image-only pages, export with both methods and an independent check of the output bytes, 375 and 1280 px, light and dark. One primary action (Redact and download) with progress and Cancel; OCR also has progress and Cancel. | Exception to 1 (editor: the person marks what to hide) and to 2 on phones (the export settings sit below the page view, step 3) |
+| CSV Editor and SQL Studio | Checked on 2026-12-10. Files become tables as soon as they are chosen (a one million row, 33 MB CSV in 0.4 s). Cleaning, SQL and charts run only when asked. Export is the one primary button. Loading, queries and exports show elapsed time and Cancel. SQL errors name the line and say what to check. | Exception to 1 (editor) |

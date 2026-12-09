@@ -114,6 +114,12 @@ self.addEventListener('fetch', (event) => {
     // Short links and their API are live server answers (an edit must show at once), never cached.
     if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/api/')) return;
 
+    // Models this site serves itself are kept with the other engines, across app updates.
+    if (url.pathname.startsWith('/models/')) {
+        event.respondWith(engineResponse(event));
+        return;
+    }
+
     if (event.request.destination === 'worker' && event.request.url.includes('#')) {
         event.respondWith(bundledWorkerResponse(event));
         return;

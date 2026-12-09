@@ -1,4 +1,4 @@
-import { Box, Dot, Line, Shape, type Glyph } from './primitives';
+import { Box, Dot, Line, Shape, Sheet, type Glyph } from './primitives';
 
 export const developerGlyphs: Record<string, Glyph> = {
     'json-formatter': () => (
@@ -28,6 +28,13 @@ export const developerGlyphs: Record<string, Glyph> = {
             <Line d="M16 7C11 7 13 14 8 16C13 18 11 25 16 25M23 7C28 7 26 14 31 16C26 18 28 25 23 25" o={0.55} />
             <Box x={15} y={22} w={28} h={21} rx={3} />
             <Line d="M15 29.500H43M15 36H43M24.500 29.500V43M34 29.500V43" w={2} c={k} />
+        </>
+    ),
+    'csv-editor': (k) => (
+        <>
+            <Sheet x={5} y={5} w={19} h={25} o={0.42} />
+            <Box x={14} y={15} w={29} h={28} rx={3} />
+            <Line d="M14 22.500H43M14 29.500H43M14 36H43M24 22.500V43M33.500 22.500V43" w={2} c={k} />
         </>
     ),
     'html-formatter': () => (

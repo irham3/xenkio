@@ -1,11 +1,12 @@
 'use client';
 
-import { Sliders, DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { PageSizeMode, StandardPageSize, PAGE_SIZE_OPTIONS } from '../types';
+import { StepHeading } from '@/components/tools/step-heading';
 
 interface MergeSettingsProps {
     outputFilename: string;
@@ -36,10 +37,7 @@ export function MergeSettings({
 }: MergeSettingsProps) {
     return (
         <div className="panel space-y-5 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-            <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-brand" weight="bold" />
-                <h2 className="font-semibold text-ink">Settings</h2>
-            </div>
+            <StepHeading step={2}>Settings</StepHeading>
 
             <div className="space-y-4">
                 <div className="space-y-2">

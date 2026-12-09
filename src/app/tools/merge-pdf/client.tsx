@@ -34,6 +34,7 @@ import {
     pdfBlob,
 } from '@/features/merge-pdf/lib/pdf-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
+import { StepHeading } from '@/components/tools/step-heading';
 
 export function MergePdfClient() {
     const [pdfFiles, setPdfFiles] = useState<PdfFile[]>([]);
@@ -235,58 +236,61 @@ export function MergePdfClient() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    <div
-                        {...getRootProps()}
-                        className={cn(
-                            'dropzone relative min-h-100 p-4 sm:p-6 lg:col-span-3',
-                            isDragActive && 'border-primary bg-primary-100',
-                        )}
-                    >
-                        <input {...getInputProps()} />
+                    <div className="space-y-4 lg:col-span-3">
+                        <StepHeading step={1}>Files</StepHeading>
+                        <div
+                            {...getRootProps()}
+                            className={cn(
+                                'dropzone relative min-h-100 p-4 sm:p-6',
+                                isDragActive && 'border-primary bg-primary-100',
+                            )}
+                        >
+                            <input {...getInputProps()} />
 
-                        <SortableContext items={pdfFiles.map((p) => p.id)} strategy={rectSortingStrategy}>
-                            <div className="flex flex-wrap gap-4">
-                                {pdfFiles.map((pdf, index) => (
-                                    <SortablePdfCard
-                                        key={pdf.id}
-                                        pdf={pdf}
-                                        index={index}
-                                        onRotate={rotatePdf}
-                                        onRemove={removePdf}
+                            <SortableContext items={pdfFiles.map((p) => p.id)} strategy={rectSortingStrategy}>
+                                <div className="flex flex-wrap gap-4">
+                                    {pdfFiles.map((pdf, index) => (
+                                        <SortablePdfCard
+                                            key={pdf.id}
+                                            pdf={pdf}
+                                            index={index}
+                                            onRotate={rotatePdf}
+                                            onRemove={removePdf}
+                                            updateThumbnail={updateThumbnail}
+                                        />
+                                    ))}
+
+                                    {/* Add More Card */}
+                                    <motion.button
+                                        type="button"
+                                        className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] dropzone p-4 cursor-pointer flex flex-col items-center justify-center text-center min-h-50"
+                                        onClick={open}
+                                    >
+                                        <Plus className="mb-2 size-7 text-brand" weight="bold" />
+                                        <span className="text-sm font-medium text-ink">Add PDF</span>
+                                    </motion.button>
+                                </div>
+                            </SortableContext>
+
+                            {/* Overlay for smoother drag */}
+                            <DragOverlay dropAnimation={null}>
+                                {activePdf ? (
+                                    <PdfCard
+                                        pdf={activePdf}
+                                        index={pdfFiles.findIndex((p) => p.id === activePdf.id)}
                                         updateThumbnail={updateThumbnail}
+                                        isOverlay
+                                        dragWidth={activeDragWidth}
                                     />
-                                ))}
+                                ) : null}
+                            </DragOverlay>
 
-                                {/* Add More Card */}
-                                <motion.button
-                                    type="button"
-                                    className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] dropzone p-4 cursor-pointer flex flex-col items-center justify-center text-center min-h-50"
-                                    onClick={open}
-                                >
-                                    <Plus className="mb-2 size-7 text-brand" weight="bold" />
-                                    <span className="text-sm font-medium text-ink">Add PDF</span>
-                                </motion.button>
-                            </div>
-                        </SortableContext>
-
-                        {/* Overlay for smoother drag */}
-                        <DragOverlay dropAnimation={null}>
-                            {activePdf ? (
-                                <PdfCard
-                                    pdf={activePdf}
-                                    index={pdfFiles.findIndex((p) => p.id === activePdf.id)}
-                                    updateThumbnail={updateThumbnail}
-                                    isOverlay
-                                    dragWidth={activeDragWidth}
-                                />
-                            ) : null}
-                        </DragOverlay>
-
-                        {isDragActive && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-primary-50/90 rounded-2xl z-20">
-                                <p className="text-lg font-semibold text-brand">Drop PDFs here to add</p>
-                            </div>
-                        )}
+                            {isDragActive && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-primary-50/90 rounded-2xl z-20">
+                                    <p className="text-lg font-semibold text-brand">Drop PDFs here to add</p>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="lg:col-span-1">

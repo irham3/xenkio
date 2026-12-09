@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { DownloadSimple, Sliders, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -20,6 +20,7 @@ import { DEFAULT_SETTINGS, DISK_RESULT_BYTES, RESOLUTION_OPTIONS, SIZE_PRESETS }
 import { mayNeedDisk } from '../lib/compress';
 import { driveStub } from '../lib/inputs';
 import { canSaveToDisk } from '../lib/save-picker';
+import { StepHeading } from '@/components/tools/step-heading';
 
 const MB = 1024 * 1024;
 
@@ -160,6 +161,7 @@ export function VideoCompressor() {
     return (
         <div className="w-full space-y-6">
             <div className="space-y-4">
+                {items.length > 0 && <StepHeading step={1}>Videos</StepHeading>}
                 {dropzone}
                 <DriveLinkImport onRemote={(remote) => add([driveStub(remote)])} />
             </div>
@@ -203,10 +205,7 @@ export function VideoCompressor() {
                     <div className="col-span-1 panel p-6 h-fit md:sticky md:top-24">
                         <fieldset disabled={isBusy} className="space-y-6 disabled:opacity-60">
                             <legend className="sr-only">Settings</legend>
-                            <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                                <Sliders className="w-5 h-5 text-primary-600" weight="bold" />
-                                <h2 className="font-semibold text-lg">Settings</h2>
-                            </div>
+                            <StepHeading step={2}>Settings</StepHeading>
 
                             {/* Size */}
                             <fieldset className="space-y-3">

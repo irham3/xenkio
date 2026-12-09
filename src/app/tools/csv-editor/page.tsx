@@ -6,7 +6,7 @@ import { CsvEditorClient } from './client';
 export const metadata: Metadata = {
     title: 'CSV Editor and SQL Data Studio for Big Files',
     description:
-        'Open CSV, Excel, JSON and Parquet files of hundreds of MB in your browser. Edit, clean, profile and chart them, join files with SQL, and export to CSV, Excel, Parquet or SQL.',
+        'Open large CSV, Excel, JSON and Parquet files in your browser. Edit, clean and chart them, join with SQL, and export to CSV, Excel, Parquet or SQL.',
     keywords: [
         'csv editor',
         'large csv viewer',

@@ -86,6 +86,10 @@ export class Engine {
         this.loaded.add(name);
     }
 
+    close(): Promise<void> {
+        return this.db.terminate();
+    }
+
     async registerFile(name: string, file: File): Promise<void> {
         const duckdb = await import('@duckdb/duckdb-wasm');
         await this.db.registerFileHandle(name, file, duckdb.DuckDBDataProtocol.BROWSER_FILEREADER, true);

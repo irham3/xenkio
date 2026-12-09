@@ -97,6 +97,13 @@ function explain(error: unknown, fileName?: string): Notice {
     };
 }
 
+const UNSAVED_COPY = {
+    title: 'Leave without exporting?',
+    description: 'Changes to your tables are kept only on this page.',
+    leave: 'Leave',
+    stay: 'Stay',
+};
+
 export function useStudio() {
     const engineRef = useRef<Engine | null>(null);
     const startRef = useRef<Promise<Engine> | null>(null);
@@ -113,12 +120,26 @@ export function useStudio() {
         undo: undefined as string | undefined,
         redo: undefined as string | undefined,
     });
-    const [dirty, setDirty] = useState(false);
+    // Tables with changes that have not been exported yet.
+    const [unsaved, setUnsaved] = useState<readonly string[]>([]);
+    const dirty = unsaved.length > 0;
+    const markUnsaved = useCallback(
+        (table: string) => setUnsaved((names) => (names.includes(table) ? names : [...names, table])),
+        [],
+    );
 
     const cancel = useCallback(() => {
         void engineRef.current?.cancel();
     }, []);
-    useLeaveGuard(busy !== null, cancel);
+    useLeaveGuard(busy !== null || dirty, cancel, busy ? undefined : UNSAVED_COPY);
+
+    // Free the worker and its tables when the page is left.
+    useEffect(
+        () => () => {
+            void startRef.current?.then((engine) => engine.close()).catch(() => undefined);
+        },
+        [],
+    );
 
     useEffect(() => {
         if (!dirty) return;
@@ -288,6 +309,7 @@ export function useStudio() {
                 const source = sources[table];
                 if (source) await engine.dropFile(source.path);
                 setSources((current) => Object.fromEntries(Object.entries(current).filter(([name]) => name !== table)));
+                setUnsaved((names) => names.filter((name) => name !== table));
                 await refresh(engine);
             });
         },
@@ -305,6 +327,7 @@ export function useStudio() {
             await work(`Renaming ${from}`, async (engine) => {
                 await engine.run(`ALTER TABLE ${ident(from)} RENAME TO ${ident(name)}`);
                 historyRef.current?.rename(from, name);
+                setUnsaved((names) => names.map((entry) => (entry === from ? name : entry)));
                 setSources(({ [from]: source, ...rest }) => (source ? { ...rest, [name]: source } : rest));
                 await refresh(engine, name);
             });
@@ -337,7 +360,7 @@ export function useStudio() {
                 );
                 const before = table.rows;
                 await history.commitSwap(label, table.name, copy);
-                setDirty(true);
+                markUnsaved(table.name);
                 const removed = before - after;
                 if (lossNote) setNotice({ tone: 'info', text: lossNote });
                 else if (removed > 0 && op.kind !== 'delete-rows') {
@@ -352,7 +375,7 @@ export function useStudio() {
                 return true;
             });
         },
-        [refresh, work],
+        [markUnsaved, refresh, work],
     );
 
     const editCell = useCallback(
@@ -362,7 +385,8 @@ export function useStudio() {
                 if (value === null || (value === '' && type !== 'VARCHAR')) return 'NULL';
                 return type === 'VARCHAR' ? str(value) : `CAST(${str(value.trim())} AS ${type})`;
             };
-            if ((before ?? '') === after && !(before === null && after === '' && type === 'VARCHAR')) return true;
+            // An untouched empty cell stays NULL.
+            if ((before ?? '') === after) return true;
             const update = (value: string | null) =>
                 `UPDATE ${ident(table.name)} SET ${ident(column)} = ${literal(value)} WHERE rowid = ${Math.trunc(rowid)}`;
             const ok = await work('Saving the cell', async () => {
@@ -379,30 +403,34 @@ export function useStudio() {
                     }
                     throw error;
                 }
-                setDirty(true);
+                markUnsaved(table.name);
                 setVersion((value) => value + 1);
                 return true;
             });
             return ok === true;
         },
-        [work],
+        [markUnsaved, work],
     );
 
     const undo = useCallback(async () => {
         setNotice(null);
         await work('Undo', async (engine) => {
             const entry = await historyRef.current?.undo();
-            if (entry) await refresh(engine, entry.table);
+            if (!entry) return;
+            markUnsaved(entry.table);
+            await refresh(engine, entry.table);
         });
-    }, [refresh, work]);
+    }, [markUnsaved, refresh, work]);
 
     const redo = useCallback(async () => {
         setNotice(null);
         await work('Redo', async (engine) => {
             const entry = await historyRef.current?.redo();
-            if (entry) await refresh(engine, entry.table);
+            if (!entry) return;
+            markUnsaved(entry.table);
+            await refresh(engine, entry.table);
         });
-    }, [refresh, work]);
+    }, [markUnsaved, refresh, work]);
 
     const runSql = useCallback(
         async (script: string): Promise<SqlOutcome> => {
@@ -414,42 +442,50 @@ export function useStudio() {
                 const started = performance.now();
                 let savedRows: number | null = null;
                 let changedData = false;
-                for (const [index, statement] of statements.entries()) {
-                    const last = index === statements.length - 1;
-                    try {
-                        if (last && returnsRows(statement.text)) {
-                            await historyRef.current?.forget(RESULT_TABLE);
-                            await engine.run(`CREATE OR REPLACE TABLE ${ident(RESULT_TABLE)} AS ${statement.text}`);
-                            const [{ n }] = await engine.rows<{ n: number }>(
-                                `SELECT count(*)::DOUBLE AS n FROM ${ident(RESULT_TABLE)}`,
-                                'main',
-                            );
-                            savedRows = n;
-                        } else if (last && /^(describe|summarize|show)\b/i.test(stripLeadingComments(statement.text))) {
-                            await historyRef.current?.forget(RESULT_TABLE);
-                            await engine.run(
-                                `CREATE OR REPLACE TABLE ${ident(RESULT_TABLE)} AS FROM (${statement.text})`,
-                            );
-                            const [{ n }] = await engine.rows<{ n: number }>(
-                                `SELECT count(*)::DOUBLE AS n FROM ${ident(RESULT_TABLE)}`,
-                                'main',
-                            );
-                            savedRows = n;
-                        } else {
-                            await engine.run(statement.text);
-                            if (!returnsRows(statement.text)) changedData = true;
+                try {
+                    for (const [index, statement] of statements.entries()) {
+                        const last = index === statements.length - 1;
+                        try {
+                            if (last && returnsRows(statement.text)) {
+                                await historyRef.current?.forget(RESULT_TABLE);
+                                await engine.run(`CREATE OR REPLACE TABLE ${ident(RESULT_TABLE)} AS ${statement.text}`);
+                                const [{ n }] = await engine.rows<{ n: number }>(
+                                    `SELECT count(*)::DOUBLE AS n FROM ${ident(RESULT_TABLE)}`,
+                                    'main',
+                                );
+                                savedRows = n;
+                            } else if (
+                                last &&
+                                /^(describe|summarize|show)\b/i.test(stripLeadingComments(statement.text))
+                            ) {
+                                await historyRef.current?.forget(RESULT_TABLE);
+                                await engine.run(
+                                    `CREATE OR REPLACE TABLE ${ident(RESULT_TABLE)} AS FROM (${statement.text})`,
+                                );
+                                const [{ n }] = await engine.rows<{ n: number }>(
+                                    `SELECT count(*)::DOUBLE AS n FROM ${ident(RESULT_TABLE)}`,
+                                    'main',
+                                );
+                                savedRows = n;
+                            } else {
+                                await engine.run(statement.text);
+                                if (!returnsRows(statement.text)) changedData = true;
+                            }
+                        } catch (error) {
+                            if (error instanceof CancelledError) throw error;
+                            outcome = { ok: false, problem: describeSqlError(errorText(error), statement.line) };
+                            await refresh(engine);
+                            return;
                         }
-                    } catch (error) {
-                        if (error instanceof CancelledError) throw error;
-                        outcome = { ok: false, problem: describeSqlError(errorText(error), statement.line) };
-                        await refresh(engine);
-                        return;
                     }
-                }
-                if (changedData) {
-                    // A statement written by hand can change any table, so earlier steps may no longer apply.
-                    await historyRef.current?.clear();
-                    setDirty(true);
+                } finally {
+                    // Also after a failed or cancelled script: a statement written by hand can change any
+                    // table, so earlier undo steps may no longer apply.
+                    if (changedData) {
+                        await historyRef.current?.clear();
+                        const names = (await listTables(engine)).map((table) => table.name);
+                        setUnsaved(names.filter((name) => name !== RESULT_TABLE));
+                    }
                 }
                 outcome = {
                     ok: true,
@@ -473,7 +509,7 @@ export function useStudio() {
                 const blob = await exportTable(engine, table, format, settings, (rows) =>
                     setBusy((current) => (current ? { ...current, rows } : current)),
                 );
-                setDirty(false);
+                setUnsaved((names) => names.filter((name) => name !== table.name));
                 return { blob, ms: performance.now() - started };
             });
         },

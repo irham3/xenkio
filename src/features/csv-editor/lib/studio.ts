@@ -164,7 +164,6 @@ interface SummaryRow {
     approx_unique: number;
     avg: string | null;
     count: number;
-    null_percentage: number;
 }
 
 const BINS = 24;
@@ -187,6 +186,9 @@ export async function profileTable(
         const top = await engine.rows<{ value: string | null; n: number }>(
             `SELECT CAST(${name} AS VARCHAR) AS value, count(*)::DOUBLE AS n FROM ${from} GROUP BY 1 ORDER BY n DESC, value LIMIT 5`,
         );
+        const [{ filled }] = await engine.rows<{ filled: number }>(
+            `SELECT count(${name})::DOUBLE AS filled FROM ${from}`,
+        );
         let histogram: number[] = [];
         if (isNumeric(column) || isTemporal(column)) {
             const value = isTemporal(column) ? `epoch(${name})` : `CAST(${name} AS DOUBLE)`;
@@ -202,7 +204,7 @@ export async function profileTable(
             name: column.name,
             type: column.type,
             count,
-            nulls: Math.round((Number(row.null_percentage) / 100) * count),
+            nulls: count - filled,
             distinct: Number(row.approx_unique),
             min: row.min,
             max: row.max,

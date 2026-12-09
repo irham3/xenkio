@@ -212,7 +212,8 @@ export function DataGrid({
     );
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (editing || rowCount === 0) return;
+        // Keys pressed on a header button or a filter box belong to that control.
+        if (event.target !== event.currentTarget || editing || rowCount === 0) return;
         const page = Math.max(1, Math.floor((viewportHeight - headerHeight) / rowHeight) - 1);
         const moves: Record<string, [number, number]> = {
             ArrowDown: [1, 0],

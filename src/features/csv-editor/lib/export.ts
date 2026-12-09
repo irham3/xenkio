@@ -80,7 +80,7 @@ export async function exportTable(
     if (format === 'csv' || format === 'tsv') {
         const options: CsvOptions = format === 'tsv' ? { ...settings.csv, delimiter: '\t' } : settings.csv;
         if (format === 'csv' && settings.csv.bom) parts.push('﻿');
-        parts.push(csvRow(names, { ...options, guardFormulas: false }));
+        parts.push(csvRow(names, options));
         await engine.stream(select(textColumns(table)), (rows) => {
             parts.push(rows.map((row) => csvRow(row, options)).join(''));
             done += rows.length;

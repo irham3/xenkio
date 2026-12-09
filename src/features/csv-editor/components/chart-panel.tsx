@@ -79,10 +79,12 @@ export function ChartPanel({ engine, table, version }: { engine: Engine; table: 
         }
         const measure = aggregate === 'count' || !y ? 'count(*)' : `${aggregate}(${ident(y)})`;
         const column = table.columns.find((entry) => entry.name === x);
-        const order = type === 'line' ? ident(x) : 'value DESC';
-        const label =
-            column && isTemporal(column) ? `strftime(${ident(x)}, '%Y-%m-%d')` : `CAST(${ident(x)} AS VARCHAR)`;
-        return `SELECT ${label} AS label, ${measure}::DOUBLE AS value FROM ${from} WHERE ${ident(x)} IS NOT NULL GROUP BY ${ident(x)} ORDER BY ${order} LIMIT ${LIMITS[type]}`;
+        // Times are charted per day, so they are grouped and ordered by the day label.
+        const byDay = column !== undefined && isTemporal(column);
+        const group = byDay ? '1' : ident(x);
+        const order = type === 'line' ? group : 'value DESC';
+        const label = byDay ? `strftime(${ident(x)}, '%Y-%m-%d')` : `CAST(${ident(x)} AS VARCHAR)`;
+        return `SELECT ${label} AS label, ${measure}::DOUBLE AS value FROM ${from} WHERE ${ident(x)} IS NOT NULL GROUP BY ${group} ORDER BY ${order} LIMIT ${LIMITS[type]}`;
     })();
 
     const resultKey = `${sql}|${version}`;
@@ -115,10 +117,13 @@ export function ChartPanel({ engine, table, version }: { engine: Engine; table: 
     const error = fresh ? result.error : '';
 
     const yLabel = type === 'scatter' ? y : aggregate === 'count' || !y ? 'Rows' : `${aggregate} of ${y}`;
+    const capped = points.length === LIMITS[type];
     const title =
         type === 'scatter'
-            ? `${y} against ${x}`
-            : `${yLabel} by ${x}${type === 'bar' || type === 'pie' ? `, top ${LIMITS[type]}` : ''}`;
+            ? `${y} against ${x}${capped ? `, sample of ${LIMITS.scatter}` : ''}`
+            : `${yLabel} by ${x}${
+                  type === 'line' ? (capped ? `, first ${LIMITS.line} points` : '') : `, top ${LIMITS[type]}`
+              }`;
 
     return (
         <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">

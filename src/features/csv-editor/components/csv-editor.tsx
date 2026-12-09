@@ -286,7 +286,12 @@ export function CsvEditor() {
                                     </div>
                                 </TabsContent>
 
-                                <TabsContent value="sql" className="mt-4 space-y-4">
+                                {/* Kept mounted so the typed query survives a tab change. */}
+                                <TabsContent
+                                    value="sql"
+                                    forceMount
+                                    className="mt-4 space-y-4 data-[state=inactive]:hidden"
+                                >
                                     <SqlPanel tables={studio.tables} onRun={studio.runSql} disabled={disabled} />
                                     {tab === 'sql' &&
                                         (() => {

@@ -29,7 +29,9 @@ export default function PdfPageNumbersPage() {
                 'Six positions and seven number formats, including Page 1 of N and roman numerals',
                 'Choose the start number and which pages get numbers, for example skip the cover',
                 'Header and footer text with the file name and today’s date',
-                'Bates numbering with a prefix and zero-padded counter',
+                'Bates numbering with a prefix and zero-padded counter that can run on across files',
+                'The PDF viewer’s page box shows the same numbers as the print, including roman numerals',
+                'Optionally leave blank pages unnumbered',
                 'Numbers land in the visible corner of rotated and cropped pages',
                 'Several PDFs at once, downloaded as one ZIP',
                 'Runs in your browser, files are never uploaded',
@@ -50,7 +52,11 @@ export default function PdfPageNumbersPage() {
                     },
                     {
                         question: 'What is Bates numbering?',
-                        answer: 'A label such as ACME000001 on every page, used to reference pages in legal and audit files. Set the prefix, how many digits and the first number. Each PDF starts at that first number.',
+                        answer: 'A label such as ACME000001 on every page, used to reference pages in legal and audit files. Set the prefix, how many digits and the first number. With several PDFs the count runs on from one file to the next, or you can start each file again.',
+                    },
+                    {
+                        question: 'Why does the page box in my viewer matter?',
+                        answer: 'Many viewers number pages from 1 even when the printed page says iv. With Match the viewer’s page numbers on, the PDF stores the printed numbers as page labels, so jumping to page 5 lands on the page that says 5. Pages that are not numbered keep the labels the file already had.',
                     },
                     {
                         question: 'Can I use other alphabets?',

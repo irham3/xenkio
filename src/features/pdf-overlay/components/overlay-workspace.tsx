@@ -56,20 +56,14 @@ export function OverlayWorkspace({
     onExtraFiles,
 }: OverlayWorkspaceProps) {
     // Files run one at a time in list order, so the ones before a file are finished when it starts.
-    // Their carries are kept by file, since the list state lags one render behind the queue.
-    const itemsRef = useRef<BatchItem<StampResult>[]>([]);
+    // Their carries are kept by file, since results are cleared while the batch is stamped again.
     const carries = useRef(new Map<File, number>());
-    const offsetBefore = (list: BatchItem<StampResult>[], index: number) =>
-        list.slice(0, Math.max(0, index)).reduce((sum, item) => sum + (carries.current.get(item.file) ?? 0), 0);
+    const offsetBefore = (files: File[]) => files.reduce((sum, file) => sum + (carries.current.get(file) ?? 0), 0);
 
     const process = useCallback(
-        async (file: File, { signal, report }: BatchJob): Promise<StampResult> => {
+        async (file: File, { signal, report, before }: BatchJob): Promise<StampResult> => {
             if (!prepare) throw new Error(problem ?? 'Finish the settings first.');
-            const list = itemsRef.current;
-            const offset = offsetBefore(
-                list,
-                list.findIndex((item) => item.file === file),
-            );
+            const offset = offsetBefore(before);
             carries.current.delete(file);
             try {
                 const result = await stampFile(file, prepare, offset, signal, report);
@@ -86,25 +80,28 @@ export function OverlayWorkspace({
     );
 
     const batch = useBatch<StampResult>(process, { concurrency: 1, autoStart: prepare !== null });
-    const { items, add, start, reset, remove, retry, cancelOne, cancelAll, clear, isBusy, done } = batch;
-    useEffect(() => {
-        itemsRef.current = items;
-    }, [items]);
+    const { items, add, start, reset, remove, cancelOne, cancelAll, clear, isBusy, done } = batch;
     const offsetFor = (id: string) =>
         offsetBefore(
-            items,
-            items.findIndex((item) => item.id === id),
+            items
+                .slice(
+                    0,
+                    items.findIndex((item) => item.id === id),
+                )
+                .map((item) => item.file),
         );
+    // Counts run through the whole list, so a retried or removed file stamps all of them again.
+    const restart = () => {
+        cancelAll();
+        start();
+    };
     // Removing a file shifts every count after it, so the rest are stamped again.
     const removeFile = (id: string) => {
         const shifts = items.some((item) => item.id !== id && (carries.current.get(item.file) ?? 0) > 0);
         const gone = items.find((item) => item.id === id);
         if (gone) carries.current.delete(gone.file);
         remove(id);
-        if (shifts && prepare) {
-            cancelAll();
-            start();
-        }
+        if (shifts && prepare) restart();
     };
     useLeaveGuard(isBusy, cancelAll);
 
@@ -210,7 +207,7 @@ export function OverlayWorkspace({
                             items={items}
                             renderDone={renderDone}
                             onRemove={removeFile}
-                            onRetry={retry}
+                            onRetry={restart}
                             onCancel={cancelOne}
                             onClear={clear}
                         />

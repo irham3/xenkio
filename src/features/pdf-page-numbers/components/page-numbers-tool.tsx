@@ -150,6 +150,12 @@ export function PageNumbersTool() {
                                         />
                                     </div>
                                 </div>
+                                <SwitchField
+                                    label="Match the viewer’s page numbers"
+                                    hint="Writes the numbers into the PDF, so the page box in a viewer shows them too."
+                                    checked={settings.pageLabels}
+                                    onChange={(pageLabels) => update({ pageLabels })}
+                                />
                             </>
                         )}
                     </SettingGroup>
@@ -163,6 +169,12 @@ export function PageNumbersTool() {
                             onChange={(pages) => update({ pages })}
                             error={range.ok ? null : RANGE_HINT}
                             hint="For example 2- skips the cover. The first chosen page gets the start number."
+                        />
+                        <SwitchField
+                            label="Leave blank pages unnumbered"
+                            hint="Blank pages still count. Scanned blank sheets are images, so they are numbered."
+                            checked={settings.skipBlank}
+                            onChange={(skipBlank) => update({ skipBlank })}
                         />
                     </SettingGroup>
 
@@ -229,6 +241,12 @@ export function PageNumbersTool() {
                                     value={settings.batesPosition}
                                     spots={EDGE_SPOTS}
                                     onChange={(batesPosition) => update({ batesPosition })}
+                                />
+                                <SwitchField
+                                    label="Continue across files"
+                                    hint="With several PDFs, each one carries on from the number before it."
+                                    checked={settings.batesContinue}
+                                    onChange={(batesContinue) => update({ batesContinue })}
                                 />
                             </>
                         )}

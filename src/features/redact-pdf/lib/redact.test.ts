@@ -109,11 +109,9 @@ describe('hidden extras', () => {
 });
 
 describe('stripReplacementText', () => {
-    it('keeps everything but the replacement strings', () => {
-        const input = '% /Alt (comment\n/Span<</Alt(x \\) (y) z)/MCID 0>> BDC (/ActualText (kept)) Tj /E 12 Tf';
-        expect(stripReplacementText(input)).toBe(
-            '% /Alt (comment\n/Span<</MCID 0>> BDC (/ActualText (kept)) Tj /E 12 Tf',
-        );
+    it('drops replacement strings, even after bytes that would confuse a parser', () => {
+        const input = 'BI ID \x01 EI ( EI /Span<</Actual#54ext(x \\) (y) z)/MCID 0>> BDC /E 12 Tf';
+        expect(stripReplacementText(input)).toBe('BI ID \x01 EI ( EI /Span<</MCID 0>> BDC /E 12 Tf');
     });
 });
 

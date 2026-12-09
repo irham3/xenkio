@@ -135,8 +135,6 @@ function stripDocument(doc) {
     }
 }
 
-const DELIMITERS = new Set([' ', '\t', '\r', '\n', '\f', '\0', '(', ')', '<', '>', '[', ']', '{', '}', '/', '%']);
-
 /** @param {string} text @param {number} at @returns {boolean} */
 const startsString = (text, at) => text[at] === '(' || (text[at] === '<' && text[at + 1] !== '<');
 
@@ -167,40 +165,20 @@ function skipBlank(text, at) {
 
 /**
  * Removes replacement text written straight into a content stream, as in
- * `/Span <</ActualText (…)>> BDC`. Reads the stream token by token, so brackets inside strings,
- * comments and the bytes of inline pictures are not mistaken for syntax.
+ * `/Span <</ActualText (…)>> BDC`. Deliberately looks at every name in the stream instead of parsing
+ * it: a parser that disagrees with the reader's would skip text, while this can only remove too much.
  * @param {string} text
  */
 export function stripReplacementText(text) {
-    const inlineEnd = /[ \t\r\n\f\0]EI(?![^ \t\r\n\f\0()<>[\]{}/%])/g;
+    const names = /\/([^ \t\r\n\f\0()<>[\]{}/%]+)/g;
     let out = '';
     let kept = 0;
-    let i = 0;
-    while (i < text.length) {
-        if (text[i] === '%' || ' \t\r\n\f\0'.includes(text[i])) i = skipBlank(text, i);
-        else if (startsString(text, i)) i = endOfString(text, i);
-        else if (text[i] === '<' || text[i] === '>') i += 2;
-        else if (text[i] === '/') {
-            let end = i + 1;
-            while (end < text.length && !DELIMITERS.has(text[end])) end++;
-            const name = text
-                .slice(i + 1, end)
-                .replace(/#([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-            const value = skipBlank(text, end);
-            if (TEXT_KEYS.has(name) && startsString(text, value)) {
-                out += text.slice(kept, i);
-                kept = i = endOfString(text, value);
-            } else i = end;
-        } else if (DELIMITERS.has(text[i])) i++;
-        else {
-            let end = i;
-            while (end < text.length && !DELIMITERS.has(text[end])) end++;
-            if (text.slice(i, end) === 'ID') {
-                inlineEnd.lastIndex = end;
-                end = inlineEnd.exec(text) ? inlineEnd.lastIndex : text.length;
-            }
-            i = end;
-        }
+    for (let match = names.exec(text); match; match = names.exec(text)) {
+        const name = match[1].replace(/#([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+        const value = skipBlank(text, names.lastIndex);
+        if (!TEXT_KEYS.has(name) || !startsString(text, value)) continue;
+        out += text.slice(kept, match.index);
+        kept = names.lastIndex = endOfString(text, value);
     }
     return out + text.slice(kept);
 }

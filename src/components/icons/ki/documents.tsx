@@ -82,6 +82,14 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M11 18V11H18M30 11H37V18M37 30V37H30M18 37H11V30" w={3.2} />
         </>
     ),
+    'redact-pdf': (k) => (
+        <>
+            <Sheet x={10} y={6} w={28} h={36} />
+            <Line d="M15 15H29M15 31H23M15 37H31" w={2.4} o={0.4} c={k} />
+            <Box x={15} y={20} w={18} h={6} rx={1} c={k} />
+            <Box x={26} y={28} w={8} h={6} rx={1} c={k} />
+        </>
+    ),
     'word-to-pdf': (k) => (
         <>
             <Sheet x={13} y={5} w={22} h={17} o={0.45} />

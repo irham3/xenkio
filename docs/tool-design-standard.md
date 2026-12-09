@@ -39,6 +39,7 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 | Merge PDF | Meets the standard | Clean; dark screenshot at 375 px checked by eye. |
 | Split PDF | Meets the standard | Same automated check, clean. |
 | JSON Formatter | Meets the standard after a fix | Output placeholder was set in mono; now sans. |
+| Redact PDF | Exception to rule 2 | Editor checked at 375 and 1280 px, light and dark, with boxes, pending matches and the result shown. The page toolbar's icon buttons (page, zoom, undo) and the Redact and Skip buttons on a found match are round, like the page buttons in Crop PDF, because they sit on the page as one dense toolbar. Found matches show as dashed amber outlines: the colour means waiting for review. |
 
 ## Sliders
 

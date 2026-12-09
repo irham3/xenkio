@@ -779,6 +779,16 @@ export function useEditPdf() {
         [refs, edit],
     );
 
+    const reorderPage = useCallback(
+        (from: number, to: number) => {
+            if (from === to || from < 0 || to < 0 || from >= refs.length || to >= refs.length) return;
+            const next = [...refs];
+            next.splice(to, 0, ...next.splice(from, 1));
+            edit((d) => ({ ...d, pages: next }));
+        },
+        [refs, edit],
+    );
+
     /** Goes to the nth page (1 is the first), clamped to the pages that exist. */
     const goToPosition = useCallback(
         (n: number) => setRawKey(refs[clamp(Math.round(n) - 1, 0, refs.length - 1)].key),
@@ -1002,6 +1012,7 @@ export function useEditPdf() {
         addPagesFrom,
         removePage,
         movePage,
+        reorderPage,
         goToPosition,
         setPageKey: setRawKey,
         download,

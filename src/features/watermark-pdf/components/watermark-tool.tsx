@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
-import { ImageSquare } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import {
     ChoiceGroup,
@@ -183,7 +182,6 @@ export function WatermarkTool() {
                         ) : (
                             <>
                                 <div className="flex items-center gap-3">
-                                    <ImageSquare className="size-6 shrink-0 text-gray-600" weight="bold" aria-hidden />
                                     <p className="min-w-0 flex-1 text-sm text-gray-700">
                                         {settings.image ? (
                                             <>

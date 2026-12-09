@@ -194,7 +194,6 @@ export function ColorPicker() {
                             {recentColors.length > 0 && (
                                 <div className="space-y-2">
                                     <Label className="text-sm font-semibold text-ink flex items-center gap-2">
-                                        <Palette className="w-4 h-4" weight="bold" />
                                         Recent colors
                                     </Label>
                                     <div className="flex flex-wrap gap-2">
@@ -277,8 +276,8 @@ export function ColorPicker() {
                                             aria-label={`${channel === 'r' ? 'Red' : channel === 'g' ? 'Green' : 'Blue'} channel slider`}
                                             className={cn(
                                                 'w-full h-2 rounded-lg appearance-none cursor-pointer',
-                                                channel === 'r' && 'accent-red-500',
-                                                channel === 'g' && 'accent-green-500',
+                                                channel === 'r' && 'accent-primary',
+                                                channel === 'g' && 'accent-primary',
                                                 channel === 'b' && 'accent-primary',
                                             )}
                                             style={{

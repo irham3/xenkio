@@ -15,7 +15,6 @@ import {
     Calendar,
     ArrowsLeftRight,
     ArrowsClockwise,
-    Globe,
     WarningCircle,
 } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
@@ -231,7 +230,6 @@ export function TimestampConverter() {
                                     {/* Timezone Select */}
                                     <div className="space-y-2 pt-4 border-t border-gray-100">
                                         <Label className="text-sm font-semibold text-ink flex items-center gap-2">
-                                            <Globe className="w-4 h-4 text-gray-500" weight="bold" />
                                             Timezone
                                         </Label>
                                         <div className="relative">

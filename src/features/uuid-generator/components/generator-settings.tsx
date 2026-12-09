@@ -1,7 +1,7 @@
 'use client';
 
 import { Switch } from '@/components/ui/switch';
-import { Cpu, Info, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
+import { Info, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
@@ -51,7 +51,6 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                 <div className="space-y-6">
                     <div className="space-y-3">
                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 tracking-tight">
-                            <Cpu className="h-4 w-4 text-primary-400" weight="bold" />
                             UUID version
                         </label>
                         <div className="grid grid-cols-3 gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-100">

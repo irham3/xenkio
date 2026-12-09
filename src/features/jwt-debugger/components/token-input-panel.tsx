@@ -107,8 +107,8 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                             className={cn(
                                                 'font-medium',
                                                 index === 0 && 'text-red-700',
-                                                index === 1 && 'text-purple-500',
-                                                index === 2 && 'text-blue-500',
+                                                index === 1 && 'text-purple-700 dark:text-purple-400',
+                                                index === 2 && 'text-blue-700',
                                                 index > 2 && 'text-gray-600',
                                             )}
                                         >

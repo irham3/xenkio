@@ -247,7 +247,7 @@ export function YamlValidatorTool() {
                             value={result?.output ?? ''}
                             readOnly
                             placeholder="Result will appear here..."
-                            className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-success-600 bg-transparent placeholder-gray-600 selection:bg-solid-hover selection:text-white"
+                            className="flex-1 w-full h-full resize-none border-none focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed text-success-600 bg-transparent placeholder:text-gray-300 selection:bg-solid-hover selection:text-white"
                             spellCheck={false}
                         />
                     </div>

@@ -143,7 +143,7 @@ function TransferCard({
             {!isRequest && (
                 <>
                     <progress
-                        className="w-full h-2 accent-gray-900"
+                        className="w-full h-2 accent-primary"
                         max={100}
                         value={percent}
                         aria-label="Transfer progress"

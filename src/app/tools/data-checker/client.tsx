@@ -215,7 +215,7 @@ export default function DataCheckerClient() {
                                         type="checkbox"
                                         checked={hasHeader}
                                         onChange={(e) => setHasHeader(e.target.checked)}
-                                        className="w-4 h-4 accent-primary-600"
+                                        className="w-4 h-4 accent-primary"
                                     />
                                     First row is a header (CSV, TSV or spreadsheet columns)
                                 </label>

@@ -174,9 +174,7 @@ export function AsymmetricPanel() {
                     <div className="space-y-6">
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <Label className="flex items-center gap-2">
-                                    <Lock className="w-3 h-3" weight="bold" /> Public key
-                                </Label>
+                                <Label className="flex items-center gap-2">Public key</Label>
                                 <CopyButton value={generatedKeys?.pub || ''} />
                             </div>
                             <Textarea
@@ -192,9 +190,7 @@ export function AsymmetricPanel() {
 
                         <div className="space-y-4 pt-2 border-t border-gray-100">
                             <div className="flex justify-between items-center">
-                                <Label className="flex items-center gap-2">
-                                    <Key weight="bold" className="w-3 h-3" /> Private key
-                                </Label>
+                                <Label className="flex items-center gap-2">Private key</Label>
                                 <CopyButton value={generatedKeys?.priv || ''} />
                             </div>
                             <Textarea

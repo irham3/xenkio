@@ -9,7 +9,7 @@ import { buildReceiptRows, receiptToText } from '../lib/receipt';
 import { exportReceiptPdf } from '../lib/export-pdf';
 import { MAX_AMOUNT, MAX_PERCENT, formatMoney, toMinor } from '../lib/split-math';
 import { POPULAR_CURRENCIES } from '../constants';
-import { Percent, CreditCard, User, Hash } from '@phosphor-icons/react/dist/ssr';
+import { Percent } from '@phosphor-icons/react/dist/ssr';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -189,7 +189,6 @@ export function SplitBillCalculator() {
                                         htmlFor="pay-method"
                                         className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
                                     >
-                                        <CreditCard weight="bold" className="w-3 h-3 text-gray-400" />
                                         Bank / method
                                     </label>
                                     <input
@@ -205,7 +204,6 @@ export function SplitBillCalculator() {
                                         htmlFor="pay-name"
                                         className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
                                     >
-                                        <User className="w-3 h-3 text-gray-400" weight="bold" />
                                         Account name
                                     </label>
                                     <input
@@ -221,7 +219,6 @@ export function SplitBillCalculator() {
                                         htmlFor="pay-number"
                                         className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
                                     >
-                                        <Hash weight="bold" className="w-3 h-3 text-gray-400" />
                                         Account number
                                     </label>
                                     <input

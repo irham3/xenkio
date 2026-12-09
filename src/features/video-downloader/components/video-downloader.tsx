@@ -90,7 +90,7 @@ export function VideoDownloader() {
                     <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
                         <input
                             type="checkbox"
-                            className="size-5 accent-ink"
+                            className="size-5 accent-primary"
                             checked={login}
                             onChange={(e) => setLogin(e.target.checked)}
                         />

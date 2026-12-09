@@ -8,15 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-    Eye,
-    EyeSlash,
-    ArrowCounterClockwise,
-    Copy,
-    FileCode,
-    KeyReturn,
-    ShieldCheck,
-} from '@phosphor-icons/react/dist/ssr';
+import { Eye, EyeSlash, ArrowCounterClockwise, Copy } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -72,7 +64,7 @@ export function HmacGenerator() {
                     <div className="grid md:grid-cols-2 gap-6">
                         <div className="space-y-3">
                             <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <ShieldCheck size={16} className="text-primary-700" weight="bold" /> Algorithm
+                                Algorithm
                             </Label>
                             <Select
                                 value={algorithm}
@@ -95,7 +87,7 @@ export function HmacGenerator() {
 
                         <div className="space-y-3">
                             <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <KeyReturn weight="bold" size={16} className="text-primary-700" /> Secret key
+                                Secret key
                             </Label>
                             <div className="relative group">
                                 <Input
@@ -145,7 +137,7 @@ export function HmacGenerator() {
                     {/* Message Input */}
                     <div className="space-y-3">
                         <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <FileCode size={16} className="text-primary-700" weight="bold" /> Message payload
+                            Message payload
                         </Label>
                         <Textarea
                             value={message}

@@ -1,14 +1,9 @@
 'use client';
 
+import { StepHeading } from '@/components/tools/step-heading';
 import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import {
-    UploadSimple,
-    DownloadSimple,
-    Sliders,
-    Image as ImageIcon,
-    WarningCircle,
-} from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, DownloadSimple, Image as ImageIcon, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -180,6 +175,7 @@ export function VideoToGif() {
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:items-start">
                     {/* Queue | 3 cols */}
                     <div className="min-w-0 lg:col-span-3 space-y-4">
+                        <StepHeading step={1}>Videos</StepHeading>
                         {isBusy ? (
                             <button type="button" onClick={cancelAll} className="btn-secondary w-full text-sm">
                                 Cancel all
@@ -218,9 +214,8 @@ export function VideoToGif() {
 
                     {/* Settings Panel | 2 cols */}
                     <div className="lg:col-span-2 panel overflow-hidden">
-                        <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2">
-                            <Sliders className="w-4 h-4 text-gray-600" weight="bold" />
-                            <span className="text-sm font-semibold text-ink">Settings</span>
+                        <div className="px-4 pt-4">
+                            <StepHeading step={2}>Settings</StepHeading>
                         </div>
 
                         <fieldset disabled={isBusy} className="p-4 space-y-5 disabled:opacity-60">

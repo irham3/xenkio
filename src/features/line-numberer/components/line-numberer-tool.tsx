@@ -207,7 +207,7 @@ export function LineNumbererTool() {
                                         <span
                                             className={cn(
                                                 'font-mono',
-                                                selectedFormat === format.id ? 'text-white/80' : 'text-gray-600',
+                                                selectedFormat === format.id ? 'text-white' : 'text-gray-600',
                                             )}
                                         >
                                             {prefix}

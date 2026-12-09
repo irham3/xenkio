@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Lock, LockOpen, Key, ArrowsClockwise, Eye, EyeSlash } from '@phosphor-icons/react/dist/ssr';
+import { Lock, LockOpen, ArrowsClockwise, Eye, EyeSlash } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -183,7 +183,7 @@ export function SymmetricPanel() {
                 <div className="space-y-6">
                     <div className="space-y-4">
                         <Label className="flex items-center gap-2 text-sm font-semibold text-ink">
-                            <Key weight="bold" className="w-4 h-4 text-primary-700" /> Secret passphrase
+                            Secret passphrase
                         </Label>
                         <div className="relative">
                             <Input

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { DownloadSimple, Link, Plus, ArrowCounterClockwise, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Plus, ArrowCounterClockwise, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { CopyButton } from '@/components/shared';
@@ -139,7 +139,6 @@ export function SitemapGenerator() {
                                             htmlFor={`${entry.id}-path`}
                                             className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
                                         >
-                                            <Link weight="bold" className="h-3 w-3" />
                                             URL path or full URL
                                         </label>
                                         <input

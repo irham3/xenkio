@@ -240,7 +240,7 @@ export function SvgOptimizer() {
                                                                 type="checkbox"
                                                                 checked={plugin.enabled}
                                                                 onChange={() => togglePlugin(plugin.name)}
-                                                                className="mt-0.5 w-3.5 h-3.5 rounded text-primary-600 accent-primary-600 cursor-pointer"
+                                                                className="mt-0.5 w-3.5 h-3.5 rounded text-primary-600 accent-primary cursor-pointer"
                                                             />
                                                             <div className="min-w-0">
                                                                 <p className="text-xs font-medium text-gray-700 group-hover:text-primary-600 transition-colors leading-tight">

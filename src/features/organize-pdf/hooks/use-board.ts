@@ -16,7 +16,7 @@ export function useBoard() {
     const change = useCallback((next: BoardPage[], message: string, select?: Iterable<string>) => {
         setHistory((current) => commit(current, next));
         if (select) setSelected(new Set(select));
-        setStatus(message);
+        setStatus(`${message}. Undo with Ctrl+Z`);
     }, []);
 
     /** Like `change`, but computes the next board from the latest one, for async callers. */

@@ -6,7 +6,7 @@ import { OrganizePdfClient } from './client';
 export const metadata: Metadata = {
     title: 'Organize PDF Pages Online Free: Reorder, Rotate, Delete',
     description:
-        'Drag PDF pages into a new order, rotate, delete, duplicate or add blank pages, and extract a selection. Combine several PDFs, offline in your browser.',
+        'Reorder, rotate, delete and extract PDF pages from one or more files. Bookmarks and links keep working. Runs offline in your browser.',
     keywords: [
         'organize pdf',
         'rearrange pdf pages',
@@ -31,6 +31,8 @@ export default function OrganizePdfPage() {
                 'Drag pages into a new order, with full keyboard support',
                 'Rotate, delete, duplicate and insert blank pages',
                 'Combine pages from several PDFs on one board',
+                'Bookmarks and internal links follow their pages',
+                'Turn sideways and upside-down text pages upright in one step',
                 'Select odd, even or blank pages in one click',
                 'Undo and redo every change',
                 'Extract selected pages to a new PDF',
@@ -40,7 +42,7 @@ export default function OrganizePdfPage() {
         >
             <ToolGuide
                 title="What does Organize PDF do?"
-                summary="Organize PDF shows every page of one or more PDFs as a thumbnail you can drag into a new order. You can rotate, delete or duplicate pages, add blank ones, select odd, even or blank pages, and download the result as one PDF. Pages are copied as they are, so text stays selectable and quality does not drop. Everything happens on your device."
+                summary="Organize PDF shows every page of one or more PDFs as a thumbnail you can drag into a new order. You can rotate, delete or duplicate pages, add blank ones, select odd, even or blank pages, and download the result as one PDF. Bookmarks and links between pages move with their pages; a link to a page you removed is removed too. Pages are copied as they are, so text stays selectable and quality does not drop. Everything happens on your device."
                 questions={[
                     {
                         question: 'Can I combine pages from different PDFs?',

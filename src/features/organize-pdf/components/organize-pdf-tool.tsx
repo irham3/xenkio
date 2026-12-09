@@ -37,6 +37,13 @@ const A4 = { width: 595.28, height: 841.89 };
 
 const pagesWord = (count: number) => `${count} page${count === 1 ? '' : 's'}`;
 
+const UNSAVED_COPY = {
+    title: 'Pages not downloaded',
+    description: 'Your new page order is not saved anywhere yet. If you leave now, it is lost.',
+    leave: 'Leave anyway',
+    stay: 'Stay',
+};
+
 const isPdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 
 const isEditable = (target: EventTarget | null) =>
@@ -52,7 +59,7 @@ export function OrganizePdfTool() {
     const [dragged, setDragged] = useState(false);
     // Board rotation that turns each source page upright, for pages whose text says so.
     const [upright, setUpright] = useState<ReadonlyMap<string, Rotation>>(() => new Map());
-    const [lastSaved, setLastSaved] = useState<{ name: string; size: number } | null>(null);
+    const [lastSaved, setLastSaved] = useState<{ name: string; size: number; pages: BoardPage[] } | null>(null);
     const board = useBoard();
     const { pages, selected, change, update, select, setStatus, undo, redo } = board;
     const { thumbnail, measureInk, reset } = usePageRenderer(files);
@@ -64,22 +71,29 @@ export function OrganizePdfTool() {
     const listVersion = useRef(0);
 
     const cancelSave = useCallback(() => saveController.current?.abort(), []);
-    useLeaveGuard(saving, cancelSave);
+    // Pages as opened lose nothing on leave; a changed board does until it is downloaded.
+    const unsaved =
+        pages !== lastSaved?.pages &&
+        pages
+            .map((page) => (page.kind === 'page' ? `${page.fileId}:${page.pageIndex}:${page.rotation}` : page.id))
+            .join() !== files.flatMap((file) => file.pageSizes.map((_, index) => `${file.id}:${index}:0`)).join();
+    useLeaveGuard(saving || unsaved, cancelSave, saving ? undefined : UNSAVED_COPY);
 
     useEffect(() => {
         filesRef.current = files;
     }, [files]);
 
     // pdf.js documents hold workers and memory; free them when the tool goes away.
-    useEffect(
-        () => () => {
+    useEffect(() => {
+        // Replaced here because development runs this cleanup once right after mounting.
+        detectController.current = new AbortController();
+        return () => {
             saveController.current?.abort();
             scanController.current?.abort();
             detectController.current.abort();
             filesRef.current.forEach((file) => void file.preview?.loadingTask.destroy());
-        },
-        [],
-    );
+        };
+    }, []);
 
     const fileById = useMemo(() => new Map(files.map((file) => [file.id, file])), [files]);
     const selectedPages = useMemo(() => pages.filter((page) => selected.has(page.id)), [pages, selected]);
@@ -156,6 +170,8 @@ export function OrganizePdfTool() {
         accept: { 'application/pdf': ['.pdf'] },
         noClick: files.length > 0,
         noKeyboard: files.length > 0,
+        // usePageDrop handles drops outside the uploader; react-dropzone would swallow them.
+        preventDropOnDocument: false,
     });
 
     const droppingOnPage = usePageDrop(
@@ -167,6 +183,8 @@ export function OrganizePdfTool() {
     );
 
     const clearAll = () => {
+        // Clearing cannot be undone, so ask first when there is work to lose.
+        if (unsaved && !window.confirm('Clear all files? Your new page order is lost.')) return;
         listVersion.current += 1;
         scanController.current?.abort();
         detectController.current.abort();
@@ -313,7 +331,7 @@ export function OrganizePdfTool() {
             const base = outputName.trim().replace(/\.pdf$/i, '') || 'organized';
             const name = `${base}${suffix}.pdf`;
             downloadBlob(pdfBlob(bytes), name);
-            setLastSaved({ name, size: bytes.length });
+            setLastSaved({ name, size: bytes.length, pages: subset });
             setStatus(`Saved ${pagesWord(subset.length)} as ${name}`);
         } catch (cause) {
             if (controller.signal.aborted) {
@@ -351,7 +369,7 @@ export function OrganizePdfTool() {
         >
             <DownloadSimple className="size-4.5" weight="bold" aria-hidden="true" />
             <span className={cn(compact ? 'sr-only sm:not-sr-only sm:ml-2' : 'ml-2')}>
-                {saving ? 'Saving...' : 'Download PDF'}
+                {saving ? 'Saving…' : 'Download PDF'}
             </span>
         </Button>
     );
@@ -377,7 +395,7 @@ export function OrganizePdfTool() {
                 <PdfUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
                 <DriveLinkImport onFile={(file) => void onDrop([file], [])} disabled={pendingLoads > 0} />
                 <p role="status" className="text-center text-sm text-gray-600">
-                    {pendingLoads > 0 ? 'Reading files...' : ''}
+                    {pendingLoads > 0 ? 'Reading files…' : ''}
                 </p>
                 {error && (
                     <p role="alert" className="text-center text-sm text-error-600">
@@ -401,8 +419,8 @@ export function OrganizePdfTool() {
                 if (event.key !== 'Enter' && event.key !== ' ') setDragged(false);
             }}
         >
-            <input {...getInputProps()} />
             <div className="min-w-0 space-y-6 lg:col-span-3">
+                <input {...getInputProps()} />
                 <section aria-labelledby="organize-files" className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <StepHeading step={1}>
@@ -434,10 +452,10 @@ export function OrganizePdfTool() {
                                 </span>
                             </li>
                         ))}
-                        {pendingLoads > 0 && <li className="py-1.5 text-gray-600">Reading files...</li>}
+                        {pendingLoads > 0 && <li className="py-1.5 text-gray-600">Reading files…</li>}
                     </ul>
                     <details className="text-sm">
-                        <summary className="cursor-pointer text-gray-600 hover:text-ink">
+                        <summary className="cursor-pointer py-3 text-gray-600 hover:text-ink">
                             Add from a Google Drive link
                         </summary>
                         <div className="pt-3">
@@ -585,6 +603,7 @@ export function OrganizePdfTool() {
                         <div className="flex items-center gap-2">
                             <input
                                 id="organize-name"
+                                name="fileName"
                                 value={outputName}
                                 onChange={(event) => setOutputName(event.target.value)}
                                 className="field min-w-0 flex-1"

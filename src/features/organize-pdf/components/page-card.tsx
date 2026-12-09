@@ -28,7 +28,7 @@ export interface PageCardProps {
 
 export function pageLabel(page: BoardPage, file?: OrganizeFile): string {
     if (page.kind === 'blank') return 'Blank page';
-    return file ? `${file.name}, page ${page.pageIndex + 1}` : `Page ${page.pageIndex + 1}`;
+    return file ? `Page ${page.pageIndex + 1} of ${file.name}` : `Page ${page.pageIndex + 1}`;
 }
 
 /** Size the page shows at, after its own rotation and before the board's. */
@@ -103,7 +103,7 @@ export function PageCardBody({
             style={style}
             {...nodeProps}
             aria-selected={selected}
-            aria-label={`${position}. ${label}${page.rotation ? `, turned ${page.rotation} degrees` : ''}`}
+            aria-label={`${label}${page.rotation ? `, rotated ${page.rotation}°` : ''}, position ${position}`}
             onClick={(event) => onSelect(page.id, event)}
             className={cn(
                 'group relative flex touch-manipulation flex-col gap-2 rounded-xl border p-2 outline-none select-none',

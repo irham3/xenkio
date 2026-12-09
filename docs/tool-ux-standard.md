@@ -36,3 +36,4 @@ Observed in the running app on 2026-12-07 by loading the tool, adding a small te
 | JSON Formatter | Format, Minify, Tree view, TypeScript, Apply formatting, Save, Copy and Clear were all visible with the input. | Meets the standard (output view not inspected) |
 | Audio Editor | A WAV opened straight into the waveform with Play, zoom, Undo, Redo, selection times and the effects list; Export is the one main button, with progress and Cancel for slow work. | Exception to 1 (editor) |
 | Extract Audio from Video | Same editor opened for a video; the audio track loads into the waveform and Export saves it. | Exception to 1 (editor) |
+| PDF Organizer | Two PDFs were added; thumbnails, quick actions and one Download PDF button appeared with input and saved sizes. Saving shows a Saving state with Cancel, but no percentage. | 6 (no percentage while saving) |

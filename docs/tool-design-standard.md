@@ -25,7 +25,17 @@ An editor that needs dense controls (for example Edit PDF) may break rule 2 or 6
 
 ## Audit table
 
-Filled in by plan 016, Step 5. One row per tool: matches the standard, or the exception and why.
+Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light and dark, empty state (before a file or input is added). Result states were checked by hand only for Image Compressor and Face Anonymizer.
 
 | Tool | Result | Evidence |
 |---|---|---|
+| Image Converter | Meets the standard | Empty state at 375 and 1280 px, light and dark: no overflow, contrast at or above 4.5:1, no uppercase or mono labels, no blue-filled buttons. |
+| Image Resizer | Meets the standard | Same automated check, clean in all four combinations. |
+| Background Remover | Meets the standard | Same automated check, clean. Editor save and apply buttons use the default ink button after step 4. |
+| Video Compressor | Meets the standard | Same automated check, clean. |
+| Speech to Text | Meets the standard | Same automated check, clean. |
+| Edit PDF | Exception to rule 2 | Same automated check is clean, but the toolbar and dialogs use pill-shaped text inputs (`rounded-full`). Left as is: changing them touches every dialog; decide separately. |
+| PDF to Word | Meets the standard | Same automated check, clean. |
+| Merge PDF | Meets the standard | Clean; dark screenshot at 375 px checked by eye. |
+| Split PDF | Meets the standard | Same automated check, clean. |
+| JSON Formatter | Meets the standard after a fix | Output placeholder was set in mono; now sans. |

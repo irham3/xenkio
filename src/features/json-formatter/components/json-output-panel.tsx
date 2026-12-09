@@ -77,7 +77,7 @@ export function JsonOutputPanel({ options, result, stats, isFormatting, activeTa
                             )}
                         </div>
                     ) : (
-                        <EmptyState>Output appears here</EmptyState>
+                        <EmptyState className="font-sans">Output appears here</EmptyState>
                     )}
                 </div>
 

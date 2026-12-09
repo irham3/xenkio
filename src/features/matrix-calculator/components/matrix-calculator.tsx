@@ -489,7 +489,7 @@ export function MatrixCalculator() {
                         </div>
                     ) : result.type === 'scalar' ? (
                         <div className="flex items-center gap-3 flex-wrap">
-                            <div className="text-3xl font-semibold font-mono text-primary-700 break-all">
+                            <div className="text-3xl font-semibold font-mono text-ink break-all">
                                 {formatNum(result.scalar, asFraction)}
                             </div>
                         </div>

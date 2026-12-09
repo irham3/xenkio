@@ -102,7 +102,7 @@ export function FontPairingTool() {
                         <div className="flex-1 md:w-40 space-y-1">
                             <div className="flex items-center justify-between px-1">
                                 <span className="text-xs font-semibold text-gray-600">Size</span>
-                                <span className="text-xs font-semibold text-brand bg-primary-50 px-2 py-0.5 rounded-full">
+                                <span className="text-xs font-medium text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md">
                                     {fontSize}px
                                 </span>
                             </div>

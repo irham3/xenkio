@@ -89,7 +89,7 @@ export function HashGenerate() {
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
                                             <Label className="text-sm font-medium text-gray-700">Cost factor</Label>
-                                            <span className="text-xs font-mono font-medium text-primary-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-100">
+                                            <span className="text-xs font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md">
                                                 {options.cost ?? 10}
                                             </span>
                                         </div>

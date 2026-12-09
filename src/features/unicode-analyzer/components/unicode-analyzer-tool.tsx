@@ -108,7 +108,7 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                     <CharBadge char={info.char} isSpecial={info.isSpecial} />
                 </td>
                 <td className="px-3 py-2">
-                    <span className="font-mono text-xs font-semibold text-primary-800 bg-primary-50 px-1.5 py-0.5 rounded">
+                    <span className="font-mono text-xs text-gray-700 bg-washi-deep px-1.5 py-0.5 rounded">
                         {info.codePointHex}
                     </span>
                 </td>

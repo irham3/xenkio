@@ -66,7 +66,7 @@ export default function UUIDCollisionClient() {
                             <label htmlFor="id-count" className="text-sm font-semibold text-gray-700 tracking-tight">
                                 IDs generated
                             </label>
-                            <span className="text-xs font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full font-mono">
+                            <span className="text-xs font-mono text-gray-700 bg-washi-deep px-3 py-1 rounded-md">
                                 {formatCount(config.idCount)}
                             </span>
                         </div>

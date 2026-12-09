@@ -330,7 +330,7 @@ export function SvgOptimizer() {
                                 <div className="flex items-center gap-2">
                                     {success && (
                                         <>
-                                            <span className="text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
+                                            <span className="text-xs font-medium text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md">
                                                 {success.executionTime.toFixed(1)} ms
                                             </span>
                                             <span

@@ -22,8 +22,8 @@
     "start": "npx serve out",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"*.{ts,mjs}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"*.{ts,mjs}\"",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"functions/**/*.ts\" \"*.{ts,mjs}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"functions/**/*.ts\" \"*.{ts,mjs}\"",
     "qa:offline": "node scripts/qa/offline.mjs",
     "test": "vitest run",
     "test:e2e": "node scripts/qa/e2e.mjs"

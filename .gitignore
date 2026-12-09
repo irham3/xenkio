@@ -54,3 +54,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 graphify-out/
+
+# Cloudflare local dev
+.dev.vars
+.wrangler/

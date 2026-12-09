@@ -5,7 +5,6 @@ import {
     ArrowCounterClockwise,
     Scissors,
     Trash,
-    ArrowSquareOut,
     Clock,
     WarningCircle,
     CheckCircle,
@@ -15,22 +14,25 @@ import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { useLinkShortener } from '../hooks/use-link-shortener';
-
-function formatDate(ts: number): string {
-    return new Intl.DateTimeFormat('en-US', {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    }).format(new Date(ts));
-}
-
-function truncate(str: string, max: number): string {
-    return str.length > max ? `${str.slice(0, max)}…` : str;
-}
+import { MAX_ALIAS_LENGTH } from '../lib/link-shortener-utils';
+import { LinkRow } from './link-row';
+import { ManageExisting } from './manage-existing';
+import { TurnstileWidget } from './turnstile-widget';
 
 export function LinkShortenerTool() {
-    const { state, setUrl, setAlias, shorten, resetForm, deleteHistory, clearHistory } = useLinkShortener();
+    const {
+        state,
+        setUrl,
+        setAlias,
+        setToken,
+        shorten,
+        resetForm,
+        editLink,
+        deleteRemote,
+        importLink,
+        removeFromList,
+        clearHistory,
+    } = useLinkShortener();
 
     const isLoading = state.status === 'loading';
 
@@ -70,7 +72,7 @@ export function LinkShortenerTool() {
                         Custom alias <span className="text-gray-600 font-normal">(optional)</span>
                     </label>
                     <div className="flex items-center h-10 bg-gray-50 border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary-400 transition-colors">
-                        <span className="px-3 text-xs text-gray-600 font-mono shrink-0">v.gd/</span>
+                        <span className="px-3 text-xs text-gray-600 font-mono shrink-0">/s/</span>
                         <input
                             id="alias"
                             type="text"
@@ -78,31 +80,28 @@ export function LinkShortenerTool() {
                             onChange={(e) => setAlias(e.target.value)}
                             disabled={isLoading}
                             className="flex-1 h-full bg-transparent text-sm font-mono focus:outline-none pr-3 disabled:opacity-50"
-                            placeholder="my_alias"
-                            maxLength={30}
+                            placeholder="promo-natal"
+                            maxLength={MAX_ALIAS_LENGTH}
                         />
                     </div>
-                    <p className="text-xs text-gray-600">5 to 30 characters: letters, numbers, underscore</p>
+                    <p className="text-xs text-gray-600">
+                        Letters, numbers, hyphens and more. Leave empty for a random one.
+                    </p>
                 </div>
 
                 <p className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
-                    <strong>v.gd</strong>, an outside service, receives your URL, alias and IP address. Links cannot be
-                    edited or deleted and anyone who guesses one can open it, so do not shorten private links. See its{' '}
-                    <a href="https://v.gd/terms.php" target="_blank" rel="noopener noreferrer" className="underline">
-                        terms
-                    </a>{' '}
-                    and{' '}
-                    <a href="https://v.gd/privacy.php" target="_blank" rel="noopener noreferrer" className="underline">
-                        privacy policy
-                    </a>
-                    .
+                    Xenkio stores your URL and alias on its servers so the link can redirect, and anyone who has the
+                    short link can open it. Do not shorten private links. This tool needs an internet connection. Your
+                    edit key stays only in this browser: copy it to change or delete the link later.
                 </p>
+
+                <TurnstileWidget onToken={setToken} resetKey={state.turnstileResetKey} />
 
                 {/* Actions */}
                 <div className="flex items-center gap-3">
                     <Button
                         onClick={shorten}
-                        disabled={isLoading || !state.url.trim()}
+                        disabled={isLoading || !state.url.trim() || !state.turnstileToken}
                         className={cn(
                             'h-11 px-6 rounded-xl font-semibold text-sm cursor-pointer flex-1 sm:flex-none',
                             'bg-solid hover:bg-solid-hover text-white transition-colors',
@@ -147,14 +146,18 @@ export function LinkShortenerTool() {
                         <div className="flex items-center gap-2 bg-surface rounded-lg border border-success-100 px-3 py-2">
                             <Link className="h-4 w-4 text-success-600 shrink-0" />
                             <a
-                                href={state.result}
+                                href={state.result.shortUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex-1 text-sm font-mono font-semibold text-success-700 hover:underline truncate"
                             >
-                                {state.result}
+                                {state.result.shortUrl}
                             </a>
-                            <CopyButton value={state.result} label="Copy" className="rounded-lg shrink-0" />
+                            <CopyButton value={state.result.shortUrl} label="Copy" className="rounded-lg shrink-0" />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-success-700">
+                            <CopyButton value={state.result.manageToken} label="Copy edit key" className="rounded-lg" />
+                            <span>Save it now. It is the only way to edit or delete this link.</span>
                         </div>
                     </div>
                 )}
@@ -166,12 +169,20 @@ export function LinkShortenerTool() {
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
                             <Clock className="h-5 w-5 text-brand" weight="duotone" />
-                            History
+                            Your links
                             <span className="text-sm font-normal text-gray-600">({state.history.length})</span>
                         </h2>
                         <Button
                             variant="outline"
-                            onClick={clearHistory}
+                            onClick={() => {
+                                if (
+                                    window.confirm(
+                                        'Remove every link from this list? You lose their edit keys. The links keep working.',
+                                    )
+                                ) {
+                                    clearHistory();
+                                }
+                            }}
                             className="rounded-xl border-gray-200 hover:bg-error-50 hover:border-red-200 hover:text-error-600 text-gray-600 cursor-pointer transition-colors"
                         >
                             <Trash className="h-3.5 w-3.5 mr-1.5" weight="duotone" />
@@ -181,53 +192,32 @@ export function LinkShortenerTool() {
 
                     <div className="space-y-2">
                         {state.history.map((item) => (
-                            <div
+                            <LinkRow
                                 key={item.id}
-                                className="flex items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:bg-gray-50 transition-colors group"
-                            >
-                                <div className="flex-1 min-w-0 space-y-0.5">
-                                    <div className="flex items-center gap-1.5">
-                                        <a
-                                            href={item.shortUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-sm font-semibold font-mono text-brand hover:underline"
-                                        >
-                                            {item.shortUrl}
-                                        </a>
-                                        <ArrowSquareOut
-                                            className="h-3 w-3 text-gray-300 group-hover:text-gray-600 transition-colors"
-                                            weight="duotone"
-                                        />
-                                    </div>
-                                    <p className="text-xs text-gray-600 truncate">{truncate(item.originalUrl, 70)}</p>
-                                    <p className="text-xs text-gray-300">{formatDate(item.createdAt)}</p>
-                                </div>
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                    <CopyButton
-                                        value={item.shortUrl}
-                                        label="Copy"
-                                        showText={false}
-                                        size="icon"
-                                        className="rounded-lg opacity-60 group-hover:opacity-100 transition-opacity cursor-pointer"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => deleteHistory(item.id)}
-                                        className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
-                                        aria-label="Delete from history"
-                                    >
-                                        <Trash className="h-3.5 w-3.5" weight="duotone" />
-                                    </button>
-                                </div>
-                            </div>
+                                link={item}
+                                onEdit={editLink}
+                                onDelete={deleteRemote}
+                                onRemoveFromList={removeFromList}
+                            />
                         ))}
                     </div>
                 </div>
             )}
 
+            <ManageExisting onImport={importLink} />
+
             <p className="text-xs text-gray-600 leading-relaxed">
-                History is saved only in this browser. Removing an entry does not delete the v.gd link.
+                Your list and edit keys are saved only in this browser. Clearing site data removes them. Found a short
+                link that is abusive?{' '}
+                <a
+                    href="https://github.com/irham3/xenkio/issues/new?title=Report+a+short+link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                >
+                    Report it
+                </a>
+                .
             </p>
         </div>
     );

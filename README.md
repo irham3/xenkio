@@ -75,7 +75,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 
 | Tool | What is sent, and where |
 |---|---|
-| Link shortener | The long URL and alias, to v.gd |
+| Link shortener | The long URL and alias, to Xenkio's own server, which stores them so the link can redirect. The human check (Cloudflare Turnstile) also contacts Cloudflare |
 | DNS lookup | The domain and record type, to Cloudflare DNS |
 | HTTP status checker | The URL, to redirectcheck.org and api.hackertarget.com |
 | My IP address | A request from your IP, to ipinfo.io or ipwho.is |

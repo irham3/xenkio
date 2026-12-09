@@ -1302,7 +1302,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '85',
         title: 'Link Shortener',
-        description: 'Shorten links through the v.gd service, with an optional custom alias.',
+        description: 'Shorten links on Xenkio with an optional custom alias, then edit or delete them later.',
         icon: 'Link',
         href: '/tools/link-shortener',
         slug: 'link-shortener',

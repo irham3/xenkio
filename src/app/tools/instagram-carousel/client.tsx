@@ -123,7 +123,7 @@ export function InstagramCarouselClient() {
                                             disabled={isExporting || config.images.length === 0}
                                         >
                                             {isExporting ? (
-                                                <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
+                                                <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
                                             ) : (
                                                 <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
                                             )}

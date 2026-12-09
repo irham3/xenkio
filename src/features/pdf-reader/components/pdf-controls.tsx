@@ -138,7 +138,7 @@ export function PdfControls({
                     {isGestureLoading ? (
                         <CircleNotch className="w-4 h-4 animate-spin" weight="bold" />
                     ) : (
-                        <Hand className="w-4 h-4" />
+                        <Hand weight="bold" className="w-4 h-4" />
                     )}
                     <span className="hidden sm:inline">
                         {isGestureLoading ? 'Cancel loading' : isGestureActive ? 'Gesture on' : 'Gesture'}

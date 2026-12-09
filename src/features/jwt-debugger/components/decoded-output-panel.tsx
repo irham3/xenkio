@@ -122,11 +122,11 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                                         {result.encodedToken.split('.')[0]}
                                     </span>
                                     <span className="text-gray-400 font-semibold mx-px">.</span>
-                                    <span className="text-purple-500 font-medium">
+                                    <span className="text-purple-700 dark:text-purple-400 font-medium">
                                         {result.encodedToken.split('.')[1]}
                                     </span>
                                     <span className="text-gray-400 font-semibold mx-px">.</span>
-                                    <span className="text-blue-500 font-medium">
+                                    <span className="text-blue-700 font-medium">
                                         {result.encodedToken.split('.')[2] || ''}
                                     </span>
                                 </div>
@@ -159,7 +159,7 @@ function CodeBlock({
     return (
         <div
             className={cn(
-                'w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-sm whitespace-pre-wrap',
+                'w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-soft whitespace-pre-wrap',
                 content ? colorClass : 'bg-gray-50 border-gray-200 flex items-center justify-center',
                 className,
             )}

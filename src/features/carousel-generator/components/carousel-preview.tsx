@@ -222,7 +222,7 @@ export function CarouselPreview({
                                     <Image
                                         src={img.url}
                                         alt=""
-                                        className="pointer-events-none w-full h-full object-cover select-none shadow-sm"
+                                        className="pointer-events-none w-full h-full object-cover select-none shadow-soft"
                                         width={img.width || 800}
                                         height={img.height || 800}
                                         unoptimized
@@ -242,7 +242,7 @@ export function CarouselPreview({
                                                 <div
                                                     key={idx}
                                                     className={cn(
-                                                        'absolute w-3.5 h-3.5 bg-surface border-2 border-primary-500 rounded-full shadow-sm z-50 cursor-nwse-resize hover:bg-primary-50 transition',
+                                                        'absolute w-3.5 h-3.5 bg-surface border-2 border-primary-500 rounded-full shadow-soft z-50 cursor-nwse-resize hover:bg-primary-50 transition',
                                                         pos,
                                                     )}
                                                     onMouseDown={(e) => handleStart(e, img.id, 'resize')}

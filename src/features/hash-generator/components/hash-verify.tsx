@@ -131,7 +131,7 @@ export function HashVerify() {
                             <Button
                                 onClick={handleVerify}
                                 disabled={isVerifying || !verifyText || !verifyHash}
-                                className="flex-1 bg-solid hover:bg-solid-hover text-white shadow-sm transition-colors"
+                                className="flex-1 bg-solid hover:bg-solid-hover text-white shadow-soft transition-colors"
                             >
                                 {isVerifying ? (
                                     <>
@@ -170,7 +170,7 @@ export function HashVerify() {
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 className={cn(
-                                    'p-8 rounded-2xl border-2 text-center transition-colors duration-300 bg-surface shadow-sm mx-auto w-full max-w-sm',
+                                    'p-8 rounded-2xl border-2 text-center transition-colors duration-300 bg-surface shadow-soft mx-auto w-full max-w-sm',
                                     isMatch
                                         ? 'border-success-500 ring-4 ring-success-50'
                                         : 'border-red-200 ring-4 ring-error-50',
@@ -178,14 +178,14 @@ export function HashVerify() {
                             >
                                 <div
                                     className={cn(
-                                        'w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6 shadow-sm',
+                                        'w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6 shadow-soft',
                                         isMatch ? 'bg-success-100 text-success-600' : 'bg-error-50 text-error-600',
                                     )}
                                 >
                                     {isMatch ? (
                                         <ShieldCheck className="w-10 h-10" weight="bold" />
                                     ) : (
-                                        <ShieldSlash className="w-10 h-10" />
+                                        <ShieldSlash weight="bold" className="w-10 h-10" />
                                     )}
                                 </div>
 

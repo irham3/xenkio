@@ -22,7 +22,7 @@ export function FavoriteButton({ saved, onToggle }: FavoriteButtonProps) {
                     : 'border-primary-950/25 bg-surface text-ink hover:border-primary-950/50',
             )}
         >
-            <BookmarkSimple className="size-4" weight={saved ? 'fill' : 'regular'} aria-hidden="true" />
+            <BookmarkSimple className="size-4" weight={saved ? 'fill' : 'bold'} aria-hidden="true" />
             {saved ? 'Saved' : 'Save'}
         </button>
     );

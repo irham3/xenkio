@@ -1,20 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-    ChartBar,
-    TrendUp,
-    CaretDown,
-    CaretUp,
-    Hash,
-    Gear,
-    Plus,
-    X,
-    Funnel,
-    Users,
-    Calculator,
-    Check,
-} from '@phosphor-icons/react/dist/ssr';
+import { CaretDown, CaretUp, Plus, X, Funnel, Check } from '@phosphor-icons/react/dist/ssr';
 import type {
     ChartType,
     PivotConfig,
@@ -102,7 +89,6 @@ export function PivotConfigPanel({
         <div className="panel overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 bg-gray-50">
                 <div className="flex items-center gap-2">
-                    <Gear className="w-4 h-4 text-primary-700" weight="bold" />
                     <h3 className="text-sm font-semibold text-gray-700">Custom chart builder</h3>
                 </div>
                 <button
@@ -118,7 +104,6 @@ export function PivotConfigPanel({
                 {/* Group By */}
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
-                        <Users className="w-3.5 h-3.5" weight="bold" />
                         Category (x-axis)
                     </label>
                     <select
@@ -139,7 +124,6 @@ export function PivotConfigPanel({
                 {isDateCol && (
                     <div>
                         <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
-                            <TrendUp className="w-3.5 h-3.5" weight="bold" />
                             Date grouping
                         </label>
                         <div className="flex gap-1.5">
@@ -164,7 +148,6 @@ export function PivotConfigPanel({
                 {/* Value Columns */}
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
-                        <Hash className="w-3.5 h-3.5" />
                         Value (y-axis)
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -197,7 +180,6 @@ export function PivotConfigPanel({
                 {/* Aggregation */}
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
-                        <Calculator className="w-3.5 h-3.5" />
                         Aggregation method
                     </label>
                     <div className="flex flex-wrap gap-1.5">
@@ -221,7 +203,6 @@ export function PivotConfigPanel({
                 {/* Chart Type */}
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
-                        <ChartBar className="w-3.5 h-3.5" weight="bold" />
                         Chart type
                     </label>
                     <div className="flex flex-wrap gap-1.5">
@@ -238,7 +219,7 @@ export function PivotConfigPanel({
                                             : 'bg-surface border-gray-300 text-gray-600 hover:bg-washi-deep'
                                     }`}
                                 >
-                                    <TypeIcon className="w-3.5 h-3.5" />
+                                    <TypeIcon weight="bold" className="w-3.5 h-3.5" />
                                     {t}
                                 </button>
                             );

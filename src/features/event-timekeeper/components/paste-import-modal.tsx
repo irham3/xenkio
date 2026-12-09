@@ -66,7 +66,7 @@ Coffee Break\t-\t15\tNetworking time`}
                     <button
                         onClick={handleImport}
                         disabled={!text.trim()}
-                        className="px-6 py-2 text-sm font-medium text-white bg-solid rounded-full hover:bg-solid-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+                        className="px-6 py-2 text-sm font-medium text-white bg-solid rounded-full hover:bg-solid-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-soft"
                     >
                         Import sessions
                     </button>

@@ -84,32 +84,32 @@ export function ResultsTable({
                                                 </span>
                                                 <div className="flex gap-1.5 flex-wrap">
                                                     {r.status === 'missing_in_target' && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 shadow-sm">
+                                                        <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 shadow-soft">
                                                             Not in target
                                                         </span>
                                                     )}
                                                     {r.ambiguous && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-semibold border border-gray-300 shadow-sm">
+                                                        <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-semibold border border-gray-300 shadow-soft">
                                                             Duplicate reference key
                                                         </span>
                                                     )}
                                                     {r.isDuplicate && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-semibold border border-gray-300 shadow-sm">
+                                                        <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-semibold border border-gray-300 shadow-soft">
                                                             Duplicate detected
                                                         </span>
                                                     )}
                                                     {r.missingFrom.length > 0 && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-xs font-semibold shadow-sm">
+                                                        <span className="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-xs font-semibold shadow-soft">
                                                             Not in {r.missingFrom.join(', ')}
                                                         </span>
                                                     )}
                                                     {r.status === 'partial' && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 shadow-sm">
+                                                        <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 shadow-soft">
                                                             Partial match
                                                         </span>
                                                     )}
                                                     {r.status === 'mismatch' && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-error-50 text-error-600 text-xs font-semibold border border-error-500/30 shadow-sm">
+                                                        <span className="px-1.5 py-0.5 rounded bg-error-50 text-error-600 text-xs font-semibold border border-error-500/30 shadow-soft">
                                                             Data mismatch
                                                         </span>
                                                     )}

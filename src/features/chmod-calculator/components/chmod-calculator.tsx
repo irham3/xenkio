@@ -48,7 +48,7 @@ function CopyButton({ text }: { text: string }) {
             title="Copy"
             aria-label={`Copy ${text}`}
         >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check weight="bold" className="w-3.5 h-3.5" /> : <Copy weight="bold" className="w-3.5 h-3.5" />}
         </button>
     );
 }
@@ -126,7 +126,7 @@ function SpecialBitRow({ label, description, active, onToggle }: SpecialBitRowPr
                     active ? 'bg-primary-500 border-primary-500' : 'border-gray-300',
                 )}
             >
-                {active && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
+                {active && <Check weight="bold" className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
             </div>
             <div>
                 <span className="text-xs font-semibold">{label}</span>
@@ -233,7 +233,7 @@ export function ChmodCalculator() {
                             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 hover:text-ink hover:bg-washi-deep transition-colors"
                             title="Reset"
                         >
-                            <ArrowCounterClockwise className="w-4 h-4" />
+                            <ArrowCounterClockwise weight="bold" className="w-4 h-4" />
                         </button>
                     </div>
                 </div>

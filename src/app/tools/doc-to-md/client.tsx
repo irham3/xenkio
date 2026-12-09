@@ -1,4 +1,5 @@
 'use client';
+import { CloudArrowUp } from '@phosphor-icons/react/dist/ssr';
 
 import { useState, useCallback, useSyncExternalStore } from 'react';
 import { useDropzone } from 'react-dropzone';
@@ -112,14 +113,7 @@ export function DocToMdClient() {
             {isDragActive && files.length > 0 && (
                 <div className="absolute inset-0 z-50 rounded-3xl border-2 border-dashed border-primary bg-primary-50/90 flex items-center justify-center">
                     <div className="panel px-6 py-4 flex items-center space-x-3">
-                        <svg className="h-8 w-8 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                            />
-                        </svg>
+                        <CloudArrowUp className="size-8 text-brand" weight="bold" aria-hidden="true" />
                         <span className="text-lg font-semibold text-ink">Drop files to add them</span>
                     </div>
                 </div>

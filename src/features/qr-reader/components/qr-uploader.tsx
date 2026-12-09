@@ -35,7 +35,7 @@ export function QrUploader({ onUpload, compact = false }: QrUploaderProps) {
         >
             <input {...getInputProps()} />
             <div className="flex flex-col items-center justify-center text-center space-y-4">
-                {!compact && <QrCode className="h-8 w-8 text-brand" />}
+                {!compact && <QrCode weight="bold" className="h-8 w-8 text-brand" />}
                 <div className="space-y-1">
                     <p className={cn('font-semibold text-ink', compact ? 'text-base' : 'text-lg')}>
                         {isDragActive ? 'Drop images here' : compact ? 'Add more images' : 'Upload QR images'}

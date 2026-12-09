@@ -1,4 +1,4 @@
-import { Minus, Ruler, Trash } from '@phosphor-icons/react/dist/ssr';
+import { Minus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { EmptyState as NoResults } from '@/components/shared';
 import { getMeasurementDetails } from '../lib/measurement';
@@ -17,7 +17,6 @@ export function MeasurementList({ measurements, unitPerPixel, unit, onRemove, on
         <div className="rounded-xl border border-gray-200 bg-surface p-4 space-y-4">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Ruler className="w-5 h-5 text-brand" weight="bold" />
                     <h2 className="font-semibold text-ink">Measurements</h2>
                 </div>
                 <span className="text-xs font-mono text-gray-600">{measurements.length}</span>

@@ -162,7 +162,7 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
             {/* Download Buttons */}
             <div className="grid w-full grid-cols-2 gap-3 max-w-xs">
                 <Button onClick={() => onDownload('png', svgId)} className="w-full">
-                    <FileImage className="mr-2 h-4 w-4" />
+                    <FileImage weight="bold" className="mr-2 h-4 w-4" />
                     PNG
                 </Button>
                 <Button onClick={() => onDownload('svg', svgId)} variant="outline" className="w-full">

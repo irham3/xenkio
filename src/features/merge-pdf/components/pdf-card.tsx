@@ -73,7 +73,7 @@ export function PdfCard({
             </div>
 
             {/* Order Badge */}
-            <div className="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-primary text-white text-xs font-semibold flex items-center justify-center shadow-sm z-10">
+            <div className="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-primary text-white text-xs font-semibold flex items-center justify-center shadow-soft z-10">
                 {index + 1}
             </div>
 
@@ -92,7 +92,7 @@ export function PdfCard({
                         e.stopPropagation();
                         onRotate?.(pdf.id);
                     }}
-                    className="relative w-8 h-8 rounded-full bg-surface border border-gray-200 after:absolute after:-inset-1.5 text-gray-500 hover:text-brand hover:border-primary-200 flex items-center justify-center shadow-sm cursor-pointer"
+                    className="relative w-8 h-8 rounded-full bg-surface border border-gray-200 after:absolute after:-inset-1.5 text-gray-500 hover:text-brand hover:border-primary-200 flex items-center justify-center shadow-soft cursor-pointer"
                     aria-label={`Rotate ${pdf.name}`}
                     title="Rotate 90°"
                 >
@@ -107,7 +107,7 @@ export function PdfCard({
                         e.stopPropagation();
                         onRemove?.(pdf.id);
                     }}
-                    className="relative w-8 h-8 rounded-full bg-surface border border-gray-200 after:absolute after:-inset-1.5 text-gray-500 hover:text-error-600 hover:border-red-200 flex items-center justify-center shadow-sm cursor-pointer"
+                    className="relative w-8 h-8 rounded-full bg-surface border border-gray-200 after:absolute after:-inset-1.5 text-gray-500 hover:text-error-600 hover:border-red-200 flex items-center justify-center shadow-soft cursor-pointer"
                     aria-label={`Remove ${pdf.name}`}
                     title="Remove"
                 >
@@ -128,7 +128,7 @@ export function PdfCard({
                 ) : (
                     <>
                         <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
-                            <SpinnerGap className="w-6 h-6 text-gray-300 animate-spin" />
+                            <SpinnerGap weight="bold" className="w-6 h-6 text-gray-300 animate-spin" />
                         </div>
                         <PdfThumbnail
                             file={pdf.file}

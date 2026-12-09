@@ -208,7 +208,7 @@ function InputField({
                     aria-invalid={isInvalid}
                     placeholder="0"
                     className={cn(
-                        'h-14 bg-gray-50 text-lg font-semibold text-ink placeholder:text-gray-300 focus:bg-surface',
+                        'h-14 bg-gray-50 text-lg font-semibold text-ink placeholder:text-gray-500 focus:bg-surface',
                         unit && 'pr-12',
                         isInvalid && 'border-error-500 focus-visible:ring-error-500',
                     )}

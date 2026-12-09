@@ -127,7 +127,11 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                 </td>
                 <td className="whitespace-nowrap px-1 py-0 text-right">
                     {info.isSpecial ? (
-                        <Warning className="w-3.5 h-3.5 text-amber-700 inline" aria-label="Special character" />
+                        <Warning
+                            weight="bold"
+                            className="w-3.5 h-3.5 text-amber-700 inline"
+                            aria-label="Special character"
+                        />
                     ) : (
                         <span className="w-3.5 h-3.5 inline-block" />
                     )}
@@ -139,9 +143,9 @@ function CharTableRow({ info, idx }: { info: CharInfo; idx: number }) {
                         className="inline-flex size-11 items-center justify-center rounded-full align-middle focus-visible:outline-2 focus-visible:outline-primary"
                     >
                         {expanded ? (
-                            <CaretUp className="w-3.5 h-3.5 text-gray-500" />
+                            <CaretUp weight="bold" className="w-3.5 h-3.5 text-gray-500" />
                         ) : (
-                            <CaretDown className="w-3.5 h-3.5 text-gray-500" />
+                            <CaretDown weight="bold" className="w-3.5 h-3.5 text-gray-500" />
                         )}
                     </button>
                 </td>
@@ -292,7 +296,7 @@ export function UnicodeAnalyzerTool() {
                             aria-label="Clear input text"
                             className="btn-secondary gap-1.5 px-4 text-sm"
                         >
-                            <Trash className="w-3.5 h-3.5" />
+                            <Trash weight="bold" className="w-3.5 h-3.5" />
                             Clear
                         </button>
                     </div>
@@ -340,7 +344,7 @@ export function UnicodeAnalyzerTool() {
                             {/* Special chars warning */}
                             {analysis.stats.specialCount > 0 && (
                                 <div className="flex items-start gap-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
-                                    <Warning className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                                    <Warning weight="bold" className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
                                     <p className="text-sm text-amber-800">
                                         <strong>{analysis.stats.specialCount}</strong> special or invisible character
                                         {analysis.stats.specialCount !== 1 ? 's' : ''} detected. These may affect
@@ -352,7 +356,7 @@ export function UnicodeAnalyzerTool() {
                             {/* NFC status */}
                             {!analysis.isAlreadyNFC && (
                                 <div className="flex items-start gap-3 rounded-xl border border-primary-200 bg-primary-50 p-3.5">
-                                    <Info className="w-4 h-4 text-brand mt-0.5 shrink-0" />
+                                    <Info weight="bold" className="w-4 h-4 text-brand mt-0.5 shrink-0" />
                                     <p className="text-sm text-primary-900">
                                         Text is <strong>not in NFC form</strong>; see the Normalization tab
                                     </p>
@@ -431,7 +435,10 @@ export function UnicodeAnalyzerTool() {
                         <div className="space-y-3">
                             {/* Search */}
                             <div className="relative">
-                                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                                <MagnifyingGlass
+                                    weight="bold"
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"
+                                />
                                 <input
                                     type="text"
                                     aria-label="Filter characters"
@@ -544,9 +551,9 @@ export function UnicodeAnalyzerTool() {
                                                 className="btn-secondary gap-1.5 px-4 text-sm"
                                             >
                                                 {copiedField === `norm-${norm.form}` ? (
-                                                    <Check className="w-3 h-3 text-success-700" />
+                                                    <Check weight="bold" className="w-3 h-3 text-success-700" />
                                                 ) : (
-                                                    <Copy className="w-3 h-3" />
+                                                    <Copy weight="bold" className="w-3 h-3" />
                                                 )}
                                                 Copy
                                             </button>
@@ -590,11 +597,12 @@ export function UnicodeAnalyzerTool() {
                                             >
                                                 {copiedField === field ? (
                                                     <>
-                                                        <Check className="w-3 h-3 text-success-700" /> Copied
+                                                        <Check weight="bold" className="w-3 h-3 text-success-700" />{' '}
+                                                        Copied
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <Copy className="w-3 h-3" /> Copy
+                                                        <Copy weight="bold" className="w-3 h-3" /> Copy
                                                     </>
                                                 )}
                                             </button>
@@ -623,11 +631,11 @@ export function UnicodeAnalyzerTool() {
                                     >
                                         {copiedField === 'decimal' ? (
                                             <>
-                                                <Check className="w-3 h-3 text-success-700" /> Copied
+                                                <Check weight="bold" className="w-3 h-3 text-success-700" /> Copied
                                             </>
                                         ) : (
                                             <>
-                                                <Copy className="w-3 h-3" /> Copy
+                                                <Copy weight="bold" className="w-3 h-3" /> Copy
                                             </>
                                         )}
                                     </button>

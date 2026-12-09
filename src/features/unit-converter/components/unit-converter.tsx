@@ -1,5 +1,6 @@
 'use client';
 
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -32,7 +33,7 @@ import { formatResult } from '../lib/convert';
 import { getUnitById } from '../lib/unit-utils';
 import type { ConversionHistoryItem } from '../types';
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, PhosphorIcon> = {
     Ruler,
     Weight: Scales,
     Thermometer,
@@ -127,7 +128,7 @@ export function UnitConverter() {
                                         : 'border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-600',
                                 )}
                             >
-                                <Icon className="w-5 h-5" />
+                                <Icon weight="bold" className="w-5 h-5" />
                                 <span className="text-xs font-medium text-center leading-tight">{cat.name}</span>
                             </button>
                         );

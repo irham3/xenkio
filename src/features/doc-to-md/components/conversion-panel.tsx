@@ -189,12 +189,12 @@ export function ConversionPanel({
             <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-1.5">
                 <div className="flex items-center gap-4">
                     <span className="font-semibold text-ink text-sm flex items-center">
-                        <FileText className="w-4 h-4 mr-2 text-brand" />
+                        <FileText weight="bold" className="w-4 h-4 mr-2 text-brand" />
                         {completedFiles} / {totalFiles} converted
                     </span>
                     {!isReady && (
                         <span role="status" className="text-xs text-gray-600 flex items-center">
-                            <CircleNotch className="w-3 h-3 mr-1.5 animate-spin" />
+                            <CircleNotch weight="bold" className="w-3 h-3 mr-1.5 animate-spin" />
                             Loading environment...
                         </span>
                     )}
@@ -203,7 +203,7 @@ export function ConversionPanel({
                 <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
                     {completedFiles > 1 && (
                         <Button variant="outline" size="sm" onClick={handleDownloadZip} className="shrink-0">
-                            <Archive className="w-4 h-4 mr-2" />
+                            <Archive weight="bold" className="w-4 h-4 mr-2" />
                             Download ZIP
                         </Button>
                     )}
@@ -216,11 +216,11 @@ export function ConversionPanel({
                         >
                             {isConvertingAll ? (
                                 <>
-                                    <CircleNotch className="w-4 h-4 mr-2 animate-spin" /> Processing...
+                                    <CircleNotch weight="bold" className="w-4 h-4 mr-2 animate-spin" /> Processing...
                                 </>
                             ) : (
                                 <>
-                                    <Play className="w-4 h-4 mr-2" /> Convert all
+                                    <Play weight="bold" className="w-4 h-4 mr-2" /> Convert all
                                 </>
                             )}
                         </Button>
@@ -232,7 +232,7 @@ export function ConversionPanel({
                         className="text-gray-600 hover:text-error-600 hover:bg-error-50 shrink-0"
                         disabled={isConvertingAll}
                     >
-                        <ArrowsClockwise className="w-4 h-4 mr-2" />
+                        <ArrowsClockwise weight="bold" className="w-4 h-4 mr-2" />
                         Start over
                     </Button>
                 </div>
@@ -243,7 +243,7 @@ export function ConversionPanel({
                     role="alert"
                     className="p-3 bg-error-50 border-b border-red-100 text-red-800 text-sm flex items-center shrink-0"
                 >
-                    <WarningCircle className="w-4 h-4 mr-2 shrink-0" />
+                    <WarningCircle weight="bold" className="w-4 h-4 mr-2 shrink-0" />
                     <span>{engineError}</span>
                 </div>
             )}
@@ -254,7 +254,7 @@ export function ConversionPanel({
                 <div className="relative flex max-h-52 w-full shrink-0 flex-col overflow-y-auto border-b border-gray-200 bg-washi sm:max-h-none sm:w-64 sm:border-b-0 sm:border-r">
                     <div className="sticky top-0 z-10 border-b border-gray-200 bg-washi p-3">
                         <Button variant="outline" size="sm" onClick={onAddFiles} className="w-full">
-                            <Plus className="w-4 h-4 mr-2" />
+                            <Plus weight="bold" className="w-4 h-4 mr-2" />
                             Add files
                         </Button>
                     </div>
@@ -280,12 +280,16 @@ export function ConversionPanel({
                             )}
                         >
                             <div className="mt-0.5 shrink-0">
-                                {f.status === 'pending' && <Clock className="w-4 h-4 text-gray-500" />}
+                                {f.status === 'pending' && <Clock weight="bold" className="w-4 h-4 text-gray-500" />}
                                 {f.status === 'converting' && (
-                                    <CircleNotch className="w-4 h-4 text-brand animate-spin" />
+                                    <CircleNotch weight="bold" className="w-4 h-4 text-brand animate-spin" />
                                 )}
-                                {f.status === 'success' && <CheckCircle className="w-4 h-4 text-success-600" />}
-                                {f.status === 'error' && <WarningCircle className="w-4 h-4 text-error-600" />}
+                                {f.status === 'success' && (
+                                    <CheckCircle weight="bold" className="w-4 h-4 text-success-600" />
+                                )}
+                                {f.status === 'error' && (
+                                    <WarningCircle weight="bold" className="w-4 h-4 text-error-600" />
+                                )}
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p
@@ -312,7 +316,7 @@ export function ConversionPanel({
                                     title="Remove file"
                                     aria-label={`Remove ${f.name}`}
                                 >
-                                    <Trash className="h-3.5 w-3.5" />
+                                    <Trash weight="bold" className="h-3.5 w-3.5" />
                                 </Button>
                             </div>
                         </div>
@@ -336,7 +340,7 @@ export function ConversionPanel({
                                         title="Remove file"
                                         aria-label="Remove file"
                                     >
-                                        <Trash className="w-4 h-4" />
+                                        <Trash weight="bold" className="w-4 h-4" />
                                     </Button>
                                     <div className="w-px h-4 bg-gray-200 mx-1"></div>
 
@@ -348,7 +352,7 @@ export function ConversionPanel({
                                                 onClick={handleCopy}
                                                 className="hidden text-gray-600 sm:flex"
                                             >
-                                                <Copy className="w-3.5 h-3.5 mr-1.5" />
+                                                <Copy weight="bold" className="w-3.5 h-3.5 mr-1.5" />
                                                 Copy
                                             </Button>
                                             <Button
@@ -357,7 +361,7 @@ export function ConversionPanel({
                                                 onClick={handleDownloadSingle}
                                                 aria-label="Download Markdown"
                                             >
-                                                <DownloadSimple className="w-3.5 h-3.5 sm:mr-1.5" />
+                                                <DownloadSimple weight="bold" className="w-3.5 h-3.5 sm:mr-1.5" />
                                                 <span className="hidden sm:inline">Download</span>
                                             </Button>
                                         </>
@@ -369,7 +373,7 @@ export function ConversionPanel({
                                             disabled={!isReady || isConvertingAll}
                                             aria-label="Convert"
                                         >
-                                            <Play className="w-3.5 h-3.5 sm:mr-1.5" />
+                                            <Play weight="bold" className="w-3.5 h-3.5 sm:mr-1.5" />
                                             <span className="hidden sm:inline">
                                                 {activeFile.status === 'error' ? 'Retry' : 'Convert'}
                                             </span>
@@ -389,14 +393,14 @@ export function ConversionPanel({
 
                                 {activeFile.status === 'converting' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
-                                        <CircleNotch className="w-8 h-8 animate-spin text-brand mb-4" />
+                                        <CircleNotch weight="bold" className="w-8 h-8 animate-spin text-brand mb-4" />
                                         <p>Converting document...</p>
                                     </div>
                                 )}
 
                                 {activeFile.status === 'error' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                                        <WarningCircle className="mb-4 size-10 text-error-600" />
+                                        <WarningCircle weight="bold" className="mb-4 size-10 text-error-600" />
                                         <h3 className="mb-2 text-lg font-semibold text-ink">Conversion failed</h3>
                                         <p role="alert" className="text-error-600 max-w-md">
                                             {activeFile.error}

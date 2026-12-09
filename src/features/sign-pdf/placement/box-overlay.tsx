@@ -181,7 +181,7 @@ export function BoxOverlay({
                     )}
                     <div
                         aria-hidden="true"
-                        className="absolute left-full top-full z-20 flex h-6 w-6 cursor-se-resize touch-none items-center justify-center rounded-full border-2 border-primary bg-surface shadow-sm"
+                        className="absolute left-full top-full z-20 flex h-6 w-6 cursor-se-resize touch-none items-center justify-center rounded-full border-2 border-primary bg-surface shadow-soft"
                         onPointerDown={(e) => start('resize', e)}
                     >
                         <ArrowsOut className="h-3 w-3 rotate-90 text-brand" weight="bold" />

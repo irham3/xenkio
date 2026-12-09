@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { Table, ArrowsDownUp, CaretDown, Plus, X, Funnel, TextT, EyeSlash } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsDownUp, CaretDown, Plus, X, Funnel, TextT, EyeSlash } from '@phosphor-icons/react/dist/ssr';
 import { parseDate, parseNumber } from '../lib/data-analyzer';
 import type { ColumnSchema, ColumnOverride } from '../types';
 
@@ -74,7 +74,6 @@ export function DataTable({
         <div className="panel overflow-hidden flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-3 border-b border-gray-100 gap-3 shrink-0">
                 <div className="flex items-center gap-2">
-                    <Table className="w-4 h-4 text-gray-400" weight="bold" />
                     <h3 className="text-sm font-semibold text-gray-700">Data preview</h3>
                     <span className="text-xs text-gray-400">{filteredRows.length} rows</span>
                 </div>

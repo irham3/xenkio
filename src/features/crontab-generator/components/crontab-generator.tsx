@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    Clock,
     SlidersHorizontal,
     TerminalWindow,
     ArrowCounterClockwise,
@@ -88,10 +87,7 @@ export function CrontabGenerator() {
             {/* Expression Display */}
             <div className="panel p-6 md:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
-                    <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
-                        <Clock className="h-5 w-5 text-primary-700" weight="bold" />
-                        Cron expression
-                    </h3>
+                    <h3 className="text-xl font-semibold text-ink flex items-center gap-2">Cron expression</h3>
                     <div className="flex items-center gap-3">
                         {mode === 'generator' && (
                             <Button
@@ -238,7 +234,6 @@ export function CrontabGenerator() {
                         <div>
                             <div className="panel p-6 sticky top-24">
                                 <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                                    <TerminalWindow className="h-4 w-4 text-primary-700" weight="bold" />
                                     Examples
                                 </h3>
                                 <div className="space-y-2 max-h-[60vh] overflow-y-auto">

@@ -10,7 +10,7 @@ import {
     splitEvenly,
     toMinor,
 } from '../lib/split-math';
-import { Percent, Users, Receipt } from '@phosphor-icons/react/dist/ssr';
+import { Percent, Users } from '@phosphor-icons/react/dist/ssr';
 
 export function SimpleSplitCalculator() {
     const [currencyCode, setCurrencyCode] = useState('IDR');
@@ -41,7 +41,6 @@ export function SimpleSplitCalculator() {
         <div className="grid lg:grid-cols-2 gap-8 items-start">
             <div className="panel p-6 space-y-6">
                 <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
-                    <Receipt className="w-5 h-5 text-gray-400" />
                     <h2 className="text-lg font-semibold text-ink">Bill details</h2>
                 </div>
 
@@ -110,7 +109,7 @@ export function SimpleSplitCalculator() {
                             </label>
                             <div className="relative">
                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
-                                    <Percent className="w-4 h-4" />
+                                    <Percent weight="bold" className="w-4 h-4" />
                                 </span>
                                 <NumberInput
                                     id="simple-tax"
@@ -128,7 +127,7 @@ export function SimpleSplitCalculator() {
                             </label>
                             <div className="relative">
                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
-                                    <Percent className="w-4 h-4" />
+                                    <Percent weight="bold" className="w-4 h-4" />
                                 </span>
                                 <NumberInput
                                     id="simple-service"

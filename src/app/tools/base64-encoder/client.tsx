@@ -159,7 +159,7 @@ export default function Base64EncoderClient() {
                                 <Button
                                     onClick={process}
                                     disabled={!options.input}
-                                    className="w-full bg-solid hover:bg-solid-hover text-white shadow-sm transition-colors"
+                                    className="w-full bg-solid hover:bg-solid-hover text-white shadow-soft transition-colors"
                                 >
                                     {options.mode === 'encode' ? 'Encode to Base64' : 'Decode from Base64'}
                                 </Button>
@@ -223,7 +223,7 @@ export default function Base64EncoderClient() {
                                             result?.error
                                                 ? 'bg-error-50 border-error-500/30 text-error-600'
                                                 : result?.output
-                                                  ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                                  ? 'bg-surface border-gray-200 text-gray-700 shadow-soft'
                                                   : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                         )}
                                     >

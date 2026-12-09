@@ -112,7 +112,7 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
         <div className="relative w-full h-full">
             {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-xl z-10">
-                    <SpinnerGap className="w-6 h-6 text-brand animate-spin" />
+                    <SpinnerGap weight="bold" className="w-6 h-6 text-brand animate-spin" />
                 </div>
             )}
             <canvas
@@ -120,7 +120,7 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
                 role="img"
                 aria-label={`Page ${pageNumber}`}
                 className={cn(
-                    'w-full h-full object-contain rounded-xl theme-fixed bg-white shadow-sm transition-opacity duration-300',
+                    'w-full h-full object-contain rounded-xl theme-fixed bg-white shadow-soft transition-opacity duration-300',
                     isLoading ? 'opacity-0' : 'opacity-100',
                 )}
             />

@@ -61,7 +61,7 @@ export function QrReader() {
                                 onClick={() => setMode('camera')}
                                 className="dropzone p-8 cursor-pointer text-center space-y-4"
                             >
-                                <Camera className="mx-auto h-8 w-8 text-brand" />
+                                <Camera weight="bold" className="mx-auto h-8 w-8 text-brand" />
                                 <span className="block font-semibold text-ink">Scan with camera</span>
                             </button>
 

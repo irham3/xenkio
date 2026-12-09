@@ -305,7 +305,7 @@ export default function CropPdfTool() {
                             </p>
                             <Button size="lg" type="button" disabled={isLoadingFile}>
                                 {isLoadingFile ? (
-                                    <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
+                                    <SpinnerGap weight="bold" className="w-4 h-4 mr-2 animate-spin" />
                                 ) : (
                                     <Plus className="w-4 h-4 mr-2" weight="bold" />
                                 )}
@@ -411,7 +411,7 @@ export default function CropPdfTool() {
                     <Button onClick={handleDownload} disabled={isProcessing || cropRects.size === 0}>
                         {isProcessing ? (
                             <>
-                                <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
+                                <SpinnerGap weight="bold" className="w-4 h-4 mr-2 animate-spin" />
                                 Processing...
                             </>
                         ) : (

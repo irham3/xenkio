@@ -18,7 +18,6 @@ import {
     Monitor,
     DeviceMobile,
     Square,
-    Sliders,
     Plus,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
@@ -263,7 +262,6 @@ export default function ImageCropper() {
             {/* Sidebar Controls */}
             <div className="panel p-5 space-y-5 h-fit lg:col-span-1 lg:sticky lg:top-24">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Sliders className="w-5 h-5 text-primary-600" weight="bold" />
                     <h2 className="font-semibold text-ink">Settings</h2>
 
                     {imgSrc && (
@@ -317,7 +315,7 @@ export default function ImageCropper() {
                                 {ASPECTS.map((a) => (
                                     <SelectItem key={a.value} value={a.value.toString()} className="cursor-pointer">
                                         <div className="flex items-center gap-2">
-                                            <a.icon className="w-4 h-4 opacity-50" />
+                                            <a.icon weight="bold" className="w-4 h-4 opacity-50" />
                                             {a.label}
                                         </div>
                                     </SelectItem>

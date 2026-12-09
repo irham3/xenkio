@@ -1,5 +1,6 @@
 'use client';
 
+import { Switch } from '@/components/ui/switch';
 import { WarningCircle, CaretDown, SortDescending } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -169,30 +170,18 @@ export function JsonInputPanel({
 
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
                     <div className="flex items-center gap-3">
-                        <SortDescending className="w-5 h-5 text-gray-400" />
+                        <SortDescending weight="bold" className="w-5 h-5 text-gray-400" />
                         <div>
                             <Label htmlFor="sort-keys" className="text-sm font-semibold text-ink cursor-pointer">
                                 Sort alphabetically
                             </Label>
                         </div>
                     </div>
-                    <button
+                    <Switch
                         id="sort-keys"
-                        role="switch"
-                        aria-checked={options.sortKeys}
-                        onClick={() => updateOption('sortKeys', !options.sortKeys)}
-                        className={cn(
-                            'relative inline-flex h-6 w-11 shrink-0 items-center after:absolute after:-inset-y-2.5 after:inset-x-0 rounded-full transition-colors cursor-pointer',
-                            options.sortKeys ? 'bg-solid' : 'bg-gray-300',
-                        )}
-                    >
-                        <span
-                            className={cn(
-                                'inline-block h-4 w-4 transform rounded-full bg-surface transition-transform shadow-sm',
-                                options.sortKeys ? 'translate-x-6' : 'translate-x-1',
-                            )}
-                        />
-                    </button>
+                        checked={options.sortKeys}
+                        onCheckedChange={(checked) => updateOption('sortKeys', checked)}
+                    />
                 </div>
 
                 <div className="flex gap-3">

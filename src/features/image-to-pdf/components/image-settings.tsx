@@ -59,7 +59,7 @@ export function ImageSettings({
             {/* File Info */}
             <div className="space-y-1 rounded-xl bg-washi-deep p-3">
                 <div className="flex items-center gap-2 text-ink">
-                    <FileImage className="w-4 h-4 text-brand" />
+                    <FileImage weight="bold" className="w-4 h-4 text-brand" />
                     <span className="text-sm font-medium truncate">
                         {images.length === 1 ? images[0].name : 'Multiple images'}
                     </span>
@@ -239,7 +239,7 @@ export function ImageSettings({
                 >
                     {isProcessing ? (
                         <>
-                            <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
+                            <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
                             Converting...
                         </>
                     ) : (
@@ -247,7 +247,7 @@ export function ImageSettings({
                             {options.outputMode === 'single' ? (
                                 <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
                             ) : (
-                                <Archive className="mr-2 h-5 w-5" />
+                                <Archive weight="bold" className="mr-2 h-5 w-5" />
                             )}
                             Convert and download
                         </>

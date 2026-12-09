@@ -1,4 +1,5 @@
 'use client';
+import { CaretDown } from '@phosphor-icons/react/dist/ssr';
 
 import { useState } from 'react';
 import { CarouselConfig, INSTAGRAM_SIZES, CarouselLayout, CarouselSize } from '../types';
@@ -39,7 +40,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                     flex flex-col items-center justify-center p-3 rounded-xl border transition-colors
                     ${
                         config.size === key
-                            ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm ring-1 ring-primary-200'
+                            ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-soft ring-1 ring-primary-200'
                             : 'border-gray-200 bg-surface hover:border-primary-300 hover:bg-gray-50 text-gray-600'
                     }
                 `}
@@ -74,21 +75,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                             <option value="freeform">Freeform (manual)</option>
                         </select>
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
-                            <svg
-                                width="10"
-                                height="6"
-                                viewBox="0 0 10 6"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M1 1L5 5L9 1"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
-                            </svg>
+                            <CaretDown className="size-3.5" weight="bold" aria-hidden="true" />
                         </div>
                     </div>
                     {(config.layout === 'grid' || config.layout === 'split') && (
@@ -113,7 +100,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                                 aria-label="Background color picker"
                                 value={config.backgroundColor.toLowerCase()}
                                 onChange={(e) => onChange({ backgroundColor: e.target.value })}
-                                className="w-10 h-10 p-0 border-0 rounded-lg cursor-pointer overflow-hidden appearance-none bg-transparent shadow-sm"
+                                className="w-10 h-10 p-0 border-0 rounded-lg cursor-pointer overflow-hidden appearance-none bg-transparent shadow-soft"
                             />
                             <div className="absolute inset-0 rounded-lg ring-1 ring-inset ring-black/5 pointer-events-none" />
                         </div>
@@ -129,7 +116,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                             onBlur={() => setHexDraft(null)}
                             aria-invalid={hexDraft !== null && !HEX_COLOR.test(hexDraft)}
                             maxLength={7}
-                            className="flex-1 font-mono bg-transparent border-none focus-visible:ring-0 h-9 text-gray-700 rounded-md shadow-sm"
+                            className="flex-1 font-mono bg-transparent border-none focus-visible:ring-0 h-9 text-gray-700 rounded-md shadow-soft"
                             placeholder="#FFFFFF"
                         />
                     </div>
@@ -139,7 +126,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                 <div className="space-y-4 pt-2 border-t border-gray-200">
                     <div className="flex justify-between items-center">
                         <Label className="text-xs font-semibold text-gray-600">Canvas length</Label>
-                        <div className="flex items-center gap-1 bg-surface border border-gray-200 p-1 rounded-lg shadow-sm">
+                        <div className="flex items-center gap-1 bg-surface border border-gray-200 p-1 rounded-lg shadow-soft">
                             <Button
                                 variant="ghost"
                                 size="sm"

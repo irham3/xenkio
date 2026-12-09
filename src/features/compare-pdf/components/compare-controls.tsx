@@ -1,5 +1,6 @@
 'use client';
 
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import {
     Stack,
     MagnifyingGlass,
@@ -26,7 +27,7 @@ interface CompareControlsProps {
     onReset: () => void;
 }
 
-const MODES: { id: CompareViewMode; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const MODES: { id: CompareViewMode; label: string; icon: PhosphorIcon }[] = [
     { id: 'ghost', label: 'Ghost overlay', icon: Stack },
     { id: 'diff', label: 'Pixel diff', icon: MagnifyingGlass },
     { id: 'sidebyside', label: 'Side by side', icon: Columns },
@@ -60,7 +61,7 @@ export function CompareControls({
                                 viewMode === id ? 'bg-solid text-white' : 'bg-washi-deep text-gray-700 hover:text-ink',
                             )}
                         >
-                            <Icon className="w-4 h-4 shrink-0" />
+                            <Icon weight="bold" className="w-4 h-4 shrink-0" />
                             {label}
                         </button>
                     ))}

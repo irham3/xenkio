@@ -169,7 +169,7 @@ export function HashGenerate() {
                             <Button
                                 onClick={generate}
                                 disabled={isGenerating || !options.text}
-                                className="flex-1 bg-solid hover:bg-solid-hover text-white shadow-sm transition-colors"
+                                className="flex-1 bg-solid hover:bg-solid-hover text-white shadow-soft transition-colors"
                             >
                                 {isGenerating ? (
                                     <>
@@ -216,7 +216,7 @@ export function HashGenerate() {
                                         : result?.error
                                           ? 'bg-error-50 border-red-200 text-error-600'
                                           : result?.hash
-                                            ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                            ? 'bg-surface border-gray-200 text-gray-700 shadow-soft'
                                             : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                 )}
                             >
@@ -229,7 +229,7 @@ export function HashGenerate() {
                                     </div>
                                 ) : result?.error ? (
                                     <div className="flex flex-col items-center justify-center h-full gap-2">
-                                        <ShieldSlash className="w-8 h-8 text-error-600 mb-2" />
+                                        <ShieldSlash weight="bold" className="w-8 h-8 text-error-600 mb-2" />
                                         <p className="font-semibold">Generation failed</p>
                                         <p className="text-xs opacity-80">{result.error}</p>
                                     </div>

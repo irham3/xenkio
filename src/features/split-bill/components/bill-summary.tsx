@@ -1,6 +1,6 @@
 import type { BillSummary as BillSummaryType, Currency, PaymentInfo } from '../types';
 import { formatMoney as formatCurrency } from '../lib/split-math';
-import { DownloadSimple, ShareNetwork, Calculator, Info } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, ShareNetwork, Info } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/shared';
@@ -26,13 +26,10 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
         summary.unassigned.itemCount;
 
     return (
-        <div className="bg-surface rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-soft overflow-hidden flex flex-col h-full">
             <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-wrap gap-4 items-center justify-between">
                 <div>
-                    <h3 className="font-semibold text-ink flex items-center gap-2">
-                        <Calculator className="w-5 h-5 text-primary-600" />
-                        Final breakdown
-                    </h3>
+                    <h3 className="font-semibold text-ink flex items-center gap-2">Final breakdown</h3>
                     <p className="text-xs text-gray-600 mt-1">
                         Subtotal: <span className="font-semibold text-gray-700">{formatMoney(summary.subtotal)}</span>
                         {summary.discountTotal > 0 && ` • Discount: -${formatMoney(summary.discountTotal)}`}

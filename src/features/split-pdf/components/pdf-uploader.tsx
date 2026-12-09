@@ -29,7 +29,7 @@ export function PdfUploader({ isDragActive, isLoading, getRootProps, getInputPro
                         role="status"
                         className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-2xl bg-surface/90 text-gray-700"
                     >
-                        <SpinnerGap className="w-6 h-6 animate-spin text-brand" />
+                        <SpinnerGap weight="bold" className="w-6 h-6 animate-spin text-brand" />
                         Reading PDF...
                     </div>
                 )}

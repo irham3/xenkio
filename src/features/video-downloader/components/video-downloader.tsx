@@ -61,7 +61,7 @@ export function VideoDownloader() {
                     </p>
                 )}
                 <p className="flex gap-2 text-sm text-gray-600">
-                    <Info size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <Info weight="bold" size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
                     <span>
                         Save only videos you own or have permission to keep. These sites restrict downloads in their
                         terms.
@@ -90,7 +90,7 @@ export function VideoDownloader() {
                     <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
                         <input
                             type="checkbox"
-                            className="size-5 accent-ink"
+                            className="size-5 accent-primary"
                             checked={login}
                             onChange={(e) => setLogin(e.target.checked)}
                         />

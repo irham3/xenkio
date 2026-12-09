@@ -39,7 +39,7 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                 activeTab === tab.id ? 'bg-solid text-white' : 'text-gray-600 hover:text-ink',
                             )}
                         >
-                            <Icon className="w-4 h-4" />
+                            <Icon weight="bold" className="w-4 h-4" />
                             {tab.label}
                         </button>
                     );

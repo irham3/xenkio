@@ -28,7 +28,7 @@ function StateIcon({ state }: { state: ItemState }) {
     if (state === 'done') return <CheckCircle className="size-5 text-primary-600" weight="fill" aria-hidden="true" />;
     if (state === 'failed')
         return <WarningCircle className="size-5 text-destructive" weight="fill" aria-hidden="true" />;
-    return <Minus className="size-5 text-gray-400" aria-hidden="true" />;
+    return <Minus weight="bold" className="size-5 text-gray-400" aria-hidden="true" />;
 }
 
 const STATE_LABEL: Record<ItemState, string> = {

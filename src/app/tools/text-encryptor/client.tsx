@@ -16,7 +16,7 @@ export default function TextEncryptorClient() {
                         Symmetric encryption
                     </TabsTrigger>
                     <TabsTrigger value="asymmetric" className="cursor-pointer">
-                        <Key className="w-4 h-4 mr-2" />
+                        <Key weight="bold" className="w-4 h-4 mr-2" />
                         Asymmetric (RSA/PGP)
                     </TabsTrigger>
                 </TabsList>

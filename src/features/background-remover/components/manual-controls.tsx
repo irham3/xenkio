@@ -47,7 +47,7 @@ export function ManualControls({
                     variant="ghost"
                     className={cn(
                         'h-9 px-4 gap-2 hover:bg-white/20 hover:text-white',
-                        mode === 'erase' ? 'bg-white/20 text-white shadow-sm' : 'text-white/70',
+                        mode === 'erase' ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
                     )}
                     onClick={() => onModeChange('erase')}
                 >
@@ -59,7 +59,7 @@ export function ManualControls({
                     variant="ghost"
                     className={cn(
                         'h-9 px-4 gap-2 hover:bg-white/20 hover:text-white',
-                        mode === 'restore' ? 'bg-white/20 text-white shadow-sm' : 'text-white/70',
+                        mode === 'restore' ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
                     )}
                     onClick={() => onModeChange('restore')}
                 >
@@ -73,7 +73,7 @@ export function ManualControls({
                     variant="ghost"
                     className={cn(
                         'h-9 px-4 gap-2 hover:bg-white/20 hover:text-white',
-                        tool === 'brush' ? 'bg-white/20 text-white shadow-sm' : 'text-white/70',
+                        tool === 'brush' ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
                     )}
                     onClick={() => {
                         onToolChange('brush');
@@ -88,7 +88,7 @@ export function ManualControls({
                     variant="ghost"
                     className={cn(
                         'h-9 px-4 gap-2 hover:bg-white/20 hover:text-white',
-                        tool === 'smart' ? 'bg-white/20 text-white shadow-sm' : 'text-white/70',
+                        tool === 'smart' ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
                     )}
                     onClick={() => onToolChange('smart')}
                     title="Click a spot to select everything of a similar colour"

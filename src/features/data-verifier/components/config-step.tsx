@@ -5,12 +5,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     ArrowRight,
-    Gear,
     Plus,
     Trash,
     ArrowsLeftRight,
-    Key,
-    Database,
     Table,
     ArrowCounterClockwise,
     Checks,
@@ -27,7 +24,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
         <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in zoom-in-95 duration-500">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold tracking-tight text-ink flex items-center gap-3">
-                    <Gear className="w-6 h-6 text-brand" weight="bold" /> Verifier configuration
+                    Verifier configuration
                 </h2>
                 <Button
                     variant="ghost"
@@ -40,9 +37,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
 
             <div className="grid md:grid-cols-2 gap-6">
                 <Card className="p-6 space-y-6">
-                    <h3 className="font-semibold text-ink text-lg flex items-center gap-3">
-                        <Key className="w-5 h-5 text-primary-600" /> Identity logic
-                    </h3>
+                    <h3 className="font-semibold text-ink text-lg flex items-center gap-3">Identity logic</h3>
                     <div className="space-y-5">
                         <div className="flex items-center gap-4 rounded-xl bg-washi-deep p-4">
                             <Checkbox
@@ -100,9 +95,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                 </Card>
 
                 <Card className="p-6 space-y-6">
-                    <h3 className="font-semibold text-ink text-lg flex items-center gap-3">
-                        <Database className="w-5 h-5 text-success-600" weight="bold" /> Source linkage
-                    </h3>
+                    <h3 className="font-semibold text-ink text-lg flex items-center gap-3">Source linkage</h3>
                     <div className="space-y-4 max-h-75 overflow-auto pr-2 custom-scrollbar">
                         {project.sources.map((src) => (
                             <div key={src.id} className="border-t border-gray-200 pt-4 flex flex-col gap-3">

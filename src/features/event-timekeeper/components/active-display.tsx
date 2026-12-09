@@ -86,7 +86,7 @@ export function ActiveDisplay({
     return (
         <div
             className={cn(
-                'rounded-2xl border p-6 md:p-8 shadow-sm transition-colors duration-500 relative',
+                'rounded-2xl border p-6 md:p-8 shadow-soft transition-colors duration-500 relative',
                 activeEvent
                     ? getTimerBg(remainingSeconds, warningThreshold, criticalThreshold)
                     : 'bg-surface border-gray-200',

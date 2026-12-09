@@ -22,7 +22,6 @@ import {
     CheckCircle,
     XCircle,
     Pencil,
-    Clock,
 } from '@phosphor-icons/react/dist/ssr';
 
 export default function DataCheckerClient() {
@@ -216,7 +215,7 @@ export default function DataCheckerClient() {
                                         type="checkbox"
                                         checked={hasHeader}
                                         onChange={(e) => setHasHeader(e.target.checked)}
-                                        className="w-4 h-4 accent-primary-600"
+                                        className="w-4 h-4 accent-primary"
                                     />
                                     First row is a header (CSV, TSV or spreadsheet columns)
                                 </label>
@@ -295,7 +294,6 @@ export default function DataCheckerClient() {
                                         {longestItems.length > 0 && (
                                             <div className="w-full max-w-sm mb-8 text-left animate-in slide-in-from-bottom-2 duration-500 delay-150 fill-mode-both">
                                                 <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                                                    <Clock className="w-4 h-4 text-gray-400" weight="bold" />
                                                     Longest time spent
                                                 </h4>
                                                 <div className="space-y-2">

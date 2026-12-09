@@ -158,7 +158,7 @@ export function TimeComplexityCalculator() {
     return (
         <div className="space-y-6">
             {/* Quick Patterns */}
-            <div className="bg-surface border border-gray-200 rounded-xl p-5">
+            <div className="panel p-5">
                 <h2 className="text-sm font-semibold text-gray-700 mb-3">Quick patterns</h2>
                 <div className="flex flex-wrap gap-2">
                     {COMMON_PATTERNS.map((p) => (
@@ -179,7 +179,7 @@ export function TimeComplexityCalculator() {
             </div>
 
             {/* Code Input */}
-            <div className="bg-surface border border-gray-200 rounded-xl p-5 space-y-3">
+            <div className="panel p-5 space-y-3">
                 <label className="block text-sm font-semibold text-gray-700">Paste your code or pseudocode</label>
                 <textarea
                     value={code}
@@ -204,7 +204,7 @@ export function TimeComplexityCalculator() {
 
             {/* Result */}
             {result && (
-                <div className="bg-surface border border-gray-200 rounded-xl p-5 space-y-5">
+                <div className="panel p-5 space-y-5">
                     <div className="space-y-1">
                         <h2 className="text-sm font-semibold text-gray-700">Analysis result</h2>
                         <p className="text-xs text-gray-500">

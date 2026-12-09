@@ -107,8 +107,8 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                             className={cn(
                                                 'font-medium',
                                                 index === 0 && 'text-red-700',
-                                                index === 1 && 'text-purple-500',
-                                                index === 2 && 'text-blue-500',
+                                                index === 1 && 'text-purple-700 dark:text-purple-400',
+                                                index === 2 && 'text-blue-700',
                                                 index > 2 && 'text-gray-600',
                                             )}
                                         >
@@ -150,7 +150,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                     value={isDecode ? options.token : options.payload}
                                     size="sm"
                                     variant="outline"
-                                    className="h-7 px-2 text-xs bg-surface/80 border-gray-200 hover:bg-surface shadow-sm"
+                                    className="h-7 px-2 text-xs bg-surface/80 border-gray-200 hover:bg-surface shadow-soft"
                                 />
                             </div>
                         )}
@@ -246,9 +246,9 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                 <div className="pt-2">
                     <Button
                         onClick={handleReSign}
-                        className="w-full h-11 bg-solid hover:bg-solid-hover text-white font-semibold shadow-sm transition-colors"
+                        className="w-full h-11 bg-solid hover:bg-solid-hover text-white font-semibold shadow-soft transition-colors"
                     >
-                        <ArrowsCounterClockwise className="w-4 h-4 mr-2" />
+                        <ArrowsCounterClockwise weight="bold" className="w-4 h-4 mr-2" />
                         Re-sign token
                     </Button>
                 </div>

@@ -85,7 +85,7 @@ export function FeedbackForm({ onSuccess }: FeedbackFormProps) {
                 <Button type="submit" disabled={isPending} className="w-full">
                     {isPending ? (
                         <>
-                            <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
+                            <SpinnerGap weight="bold" className="mr-2 h-4 w-4 animate-spin" />
                             Sending...
                         </>
                     ) : (

@@ -7,8 +7,8 @@ export default defineConfig({
     test: {
         include: ['src/**/*.test.ts', 'functions/**/*.test.ts'],
         environment: 'node',
-        testTimeout: 10_000,
-        // pdf-lib's ES build star-imports pako 1, which is CommonJS; Vite's transform gives it the right shape.
+        // pdf-lib's ES build default-imports its CommonJS pako 1; left external, Node hands it the wrong export.
         server: { deps: { inline: ['pdf-lib'] } },
+        testTimeout: 10_000,
     },
 });

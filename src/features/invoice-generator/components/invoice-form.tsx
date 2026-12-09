@@ -66,7 +66,7 @@ function SectionCard({
     return (
         <div className={cn('panel overflow-hidden', className)}>
             <div className="flex items-center gap-2.5 border-b border-gray-200 p-4">
-                <Icon className="size-5 text-brand" />
+                <Icon weight="bold" className="size-5 text-brand" />
                 <h2 className="font-semibold text-ink">{title}</h2>
             </div>
             <div className="p-4">{children}</div>

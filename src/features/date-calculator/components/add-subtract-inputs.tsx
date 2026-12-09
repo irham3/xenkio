@@ -85,7 +85,7 @@ export function AddSubtractInputs({
                                             : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100',
                                     )}
                                 >
-                                    <Icon className="w-3.5 h-3.5" />
+                                    <Icon weight="bold" className="w-3.5 h-3.5" />
                                     {op.label}
                                 </button>
                             );

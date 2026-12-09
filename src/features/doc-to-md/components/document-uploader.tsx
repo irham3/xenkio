@@ -38,7 +38,7 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
 
             <div className="panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center space-x-3">
-                    <Gear className="size-5 shrink-0 text-gray-600" />
+                    <Gear weight="bold" className="size-5 shrink-0 text-gray-600" />
                     <div>
                         <h2 className="text-sm font-semibold text-ink">Dependency loading strategy</h2>
                         <p className="text-xs text-gray-600">

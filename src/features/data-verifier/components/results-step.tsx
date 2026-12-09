@@ -88,7 +88,7 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
 
                 <div className="flex flex-wrap lg:flex-col gap-3 justify-center">
                     <Button variant="outline" onClick={handleCopyTSV} className="h-11 font-semibold">
-                        <Clipboard className="w-5 h-5 mr-2" /> Copy to clipboard
+                        <Clipboard weight="bold" className="w-5 h-5 mr-2" /> Copy to clipboard
                     </Button>
                     <Button
                         onClick={() => downloadCsv(exportMatrix(), 'verified_data.csv')}

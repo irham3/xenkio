@@ -140,7 +140,7 @@ export function BackgroundRemover() {
                     )}
                 >
                     {BG_MODELS[id].label}
-                    <span className="ml-1 font-mono text-xs opacity-70">{BG_MODELS[id].size}</span>
+                    <span className="ml-1 font-mono text-xs">{BG_MODELS[id].size}</span>
                 </button>
             ))}
         </div>

@@ -3,8 +3,17 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 
+/** Wording of the confirm dialog, for guards that are not about work in progress. */
+export interface LeaveCopy {
+    title: string;
+    description: string;
+    leave: string;
+    stay: string;
+}
+
 /** What happens when the user leaves while a tool is still working. */
 interface PendingLeave {
+    copy?: LeaveCopy;
     /** `guarded` is true when the guard's spare history entry is still in place. */
     go: (guarded: boolean) => void;
     stay?: () => void;
@@ -13,6 +22,7 @@ interface PendingLeave {
 /** One entry per tool that is working right now; `cancel` stops its work. */
 interface BusyEntry {
     cancel?: () => void;
+    copy: () => LeaveCopy | undefined;
 }
 
 const busy = new Set<BusyEntry>();
@@ -32,15 +42,17 @@ const subscribe = (listener: () => void) => {
  * Marks the calling tool as busy while `working` is true. If the user tries to leave in that
  * time they are asked to keep waiting or cancel; `onCancel` should stop the work.
  */
-export function useLeaveGuard(working: boolean, onCancel?: () => void) {
+export function useLeaveGuard(working: boolean, onCancel?: () => void, copy?: LeaveCopy) {
     const cancelRef = useRef(onCancel);
+    const copyRef = useRef(copy);
     useEffect(() => {
         cancelRef.current = onCancel;
+        copyRef.current = copy;
     });
 
     useEffect(() => {
         if (!working) return;
-        const entry: BusyEntry = { cancel: () => cancelRef.current?.() };
+        const entry: BusyEntry = { cancel: () => cancelRef.current?.(), copy: () => copyRef.current };
         leaving = false;
         busy.add(entry);
         emit();
@@ -70,7 +82,9 @@ export function requestLeave(go: (guarded: boolean) => void, stay?: () => void) 
         go(false);
         return;
     }
-    pending = { go, stay };
+    // Work in progress takes the default wording, so any such guard wins over a custom one.
+    const copies = [...busy].map((entry) => entry.copy());
+    pending = { go, stay, copy: copies.every(Boolean) ? copies[0] : undefined };
     emit();
 }
 

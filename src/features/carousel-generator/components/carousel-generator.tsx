@@ -61,7 +61,7 @@ export function CarouselGenerator() {
                             disabled={isExporting || config.images.length === 0}
                         >
                             {isExporting ? (
-                                <SpinnerGap className="mr-2 h-6 w-6 animate-spin" />
+                                <SpinnerGap weight="bold" className="mr-2 h-6 w-6 animate-spin" />
                             ) : (
                                 <DownloadSimple className="mr-2 h-6 w-6" weight="bold" />
                             )}

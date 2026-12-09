@@ -1,10 +1,11 @@
 'use client';
 
+import { Switch } from '@/components/ui/switch';
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
-import { Minus, Plus, DownloadSimple, Trash, Gear } from '@phosphor-icons/react/dist/ssr';
+import { Minus, Plus, DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { TextInputOverlay } from './text-input-overlay';
 import { AnnotatorToolbar } from './annotator-toolbar';
@@ -112,7 +113,6 @@ export default function ImageAnnotator() {
             {/* ── Settings panel ────────────────────────────────────────────── */}
             <div className="panel w-full lg:w-64 p-5 space-y-5 h-fit lg:sticky lg:top-24">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Gear className="w-5 h-5 text-primary-600" weight="bold" />
                     <h2 className="font-semibold text-sm text-ink">Settings</h2>
                     <button
                         type="button"
@@ -211,24 +211,11 @@ export default function ImageAnnotator() {
                             <Label id="annotator-fill-label" className="text-xs font-semibold text-gray-600">
                                 Fill shape
                             </Label>
-                            <button
-                                type="button"
-                                role="switch"
-                                aria-checked={fillShape}
+                            <Switch
                                 aria-labelledby="annotator-fill-label"
-                                onClick={() => setFillShape((f) => !f)}
-                                className={cn(
-                                    'w-10 h-5 rounded-full transition-colors cursor-pointer relative',
-                                    fillShape ? 'bg-primary' : 'bg-gray-300',
-                                )}
-                            >
-                                <span
-                                    className={cn(
-                                        'absolute top-0.5 w-4 h-4 rounded-full bg-surface shadow transition-transform',
-                                        fillShape ? 'translate-x-5' : 'translate-x-0.5',
-                                    )}
-                                />
-                            </button>
+                                checked={fillShape}
+                                onCheckedChange={setFillShape}
+                            />
                         </div>
                         {fillShape && (
                             <div className="space-y-2">

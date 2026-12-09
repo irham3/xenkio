@@ -53,14 +53,14 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             {...attributes}
             {...listeners}
             className={cn(
-                'relative aspect-3/4 rounded-xl border-2 bg-surface cursor-move transition group touch-none overflow-hidden hover:shadow-md',
+                'relative aspect-3/4 rounded-xl border-2 bg-surface cursor-move transition group touch-none overflow-hidden hover:shadow-medium',
                 isDragging
                     ? 'border-primary-500 ring-2 ring-primary-200 shadow-medium scale-105'
                     : 'border-gray-200 hover:border-primary-300',
             )}
         >
             {/* Page Number Badge */}
-            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center shadow-sm">
+            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center shadow-soft">
                 {index + 1}
             </div>
 
@@ -69,7 +69,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
                 <Button
                     variant="destructive"
                     size="icon"
-                    className="h-7 w-7 rounded-full shadow-sm"
+                    className="h-7 w-7 rounded-full shadow-soft"
                     onClick={(e) => {
                         e.stopPropagation(); // Prevent drag start
                         onRemove(image.id);

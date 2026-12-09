@@ -58,7 +58,7 @@ export default function PdfToImageClient() {
                 </div>
             ) : (
                 <div className="flex flex-col lg:flex-row gap-6 items-start">
-                    <div className="flex-1 w-full min-w-0 space-y-6">
+                    <div className="flex-1 w-full min-w-0 space-y-6 max-lg:contents">
                         <StepHeading step={1}>Files</StepHeading>
                         <BatchList
                             items={items}
@@ -80,10 +80,13 @@ export default function PdfToImageClient() {
                                 </div>
                             ) : null,
                         )}
-                        <PdfDropper onFilesSelect={add} />
+                        {/* Small screens: the add-more dropzone sits below the settings so Convert stays close to the file list. */}
+                        <div className="w-full max-lg:order-3">
+                            <PdfDropper onFilesSelect={add} />
+                        </div>
                     </div>
 
-                    <div className="w-full lg:w-85 shrink-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+                    <div className="w-full max-lg:order-2 lg:w-85 shrink-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                         <ConversionControls
                             options={options}
                             onChange={changeOptions}

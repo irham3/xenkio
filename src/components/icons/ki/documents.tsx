@@ -16,6 +16,15 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M20 22H28M20 27H25" w={2.4} c={k} />
         </>
     ),
+    'organize-pdf': (k) => (
+        <>
+            <Sheet x={7} y={5} w={15} h={19} o={0.4} />
+            <Sheet x={26} y={5} w={15} h={19} o={0.4} />
+            <Sheet x={7} y={27} w={15} h={17} o={0.4} />
+            <Sheet x={24} y={24} w={18} h={21} />
+            <Line d="M29 32H37M29 37H34" w={2.4} c={k} />
+        </>
+    ),
     'split-pdf': () => (
         <>
             <Shape d="M11 10H23V38H11Z" />

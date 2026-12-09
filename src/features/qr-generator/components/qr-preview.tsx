@@ -296,7 +296,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
                 <div className="absolute top-2 right-2 z-10" aria-live="polite">
                     {scanStatus === 'checking' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
-                            <SpinnerGap className="w-3 h-3 animate-spin" />
+                            <SpinnerGap weight="bold" className="w-3 h-3 animate-spin" />
                             Validating...
                         </div>
                     ) : scanStatus === 'ok' ? (
@@ -369,7 +369,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
 
             <div className="grid w-full grid-cols-2 gap-3 max-w-xs">
                 <Button onClick={() => onDownload('png', svgId)} className="w-full" disabled={!canRender}>
-                    <FileImage className="mr-2 h-4 w-4" />
+                    <FileImage weight="bold" className="mr-2 h-4 w-4" />
                     PNG
                 </Button>
                 <Button

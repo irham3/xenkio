@@ -181,6 +181,7 @@ export function Navbar() {
                                     <span className="relative flex items-center gap-1.5">
                                         {item.label}
                                         <CaretDown
+                                            weight="bold"
                                             aria-hidden="true"
                                             className={`size-3.5 transition-transform duration-300 ${openMenu === item.id ? 'rotate-180' : ''}`}
                                         />
@@ -251,7 +252,11 @@ export function Navbar() {
                                 exit={{ rotate: 90, opacity: 0 }}
                                 transition={{ duration: 0.12 }}
                             >
-                                {mobileOpen ? <X className="size-6" /> : <ListBullets className="size-6" />}
+                                {mobileOpen ? (
+                                    <X weight="bold" className="size-6" />
+                                ) : (
+                                    <ListBullets weight="bold" className="size-6" />
+                                )}
                             </motion.span>
                         </AnimatePresence>
                     </button>

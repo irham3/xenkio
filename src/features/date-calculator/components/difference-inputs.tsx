@@ -102,7 +102,7 @@ export function DifferenceInputs({
                         type="checkbox"
                         checked={includeEnd}
                         onChange={(e) => setIncludeEnd(e.target.checked)}
-                        className="w-4 h-4 accent-primary-600"
+                        className="w-4 h-4 accent-primary"
                     />
                     Include the end date (adds 1 day)
                 </label>

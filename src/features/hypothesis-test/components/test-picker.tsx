@@ -1,7 +1,6 @@
 'use client';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Flask } from '@phosphor-icons/react/dist/ssr';
 import { TEST_CATEGORIES } from '../hooks/use-hypothesis-test';
 import type { HypothesisTestConfig, TestType } from '../types';
 
@@ -13,10 +12,7 @@ interface TestPickerProps {
 export function TestPicker({ testType, updateConfig }: TestPickerProps) {
     return (
         <div className="panel p-5">
-            <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                <Flask className="w-4 h-4 text-primary-700" weight="bold" />
-                Select hypothesis test type
-            </h2>
+            <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">Select hypothesis test type</h2>
             <Tabs
                 value={
                     TEST_CATEGORIES.find((c) => c.tests.some((t) => t.id === testType))?.label ??

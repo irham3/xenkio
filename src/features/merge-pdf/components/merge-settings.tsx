@@ -148,12 +148,12 @@ export function MergeSettings({
                 >
                     {isProcessing ? (
                         <>
-                            <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
+                            <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
                             Merging...
                         </>
                     ) : isLoading ? (
                         <>
-                            <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
+                            <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
                             Reading files...
                         </>
                     ) : (

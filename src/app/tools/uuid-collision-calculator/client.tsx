@@ -5,7 +5,6 @@ import { useCollisionCalculator } from '@/features/uuid-collision-calculator/hoo
 import { IdTypeSelector } from '@/features/uuid-collision-calculator/components/id-type-selector';
 import { CollisionResultCard } from '@/features/uuid-collision-calculator/components/collision-result';
 import { formatCount, getIdType, parseIdCount } from '@/features/uuid-collision-calculator/lib/collision-utils';
-import { Hash } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 
@@ -49,10 +48,7 @@ export default function UUIDCollisionClient() {
             {/* Left: Settings */}
             <div className="lg:col-span-2 space-y-8">
                 <div className="panel p-6 md:p-8 space-y-8">
-                    <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                        <Hash className="h-5 w-5 text-primary-700" weight="bold" />
-                        Configuration
-                    </h2>
+                    <h2 className="text-lg font-semibold text-ink flex items-center gap-2">Configuration</h2>
 
                     <IdTypeSelector
                         value={config.idType}

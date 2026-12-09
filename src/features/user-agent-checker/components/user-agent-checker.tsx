@@ -31,7 +31,7 @@ interface InfoCardProps {
 
 function InfoCard({ icon, label, value, sub }: InfoCardProps) {
     return (
-        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+        <div className="panel p-5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                 {icon}
                 {label}
@@ -117,21 +117,33 @@ export function UserAgentChecker() {
                             <div className="flex-1 space-y-3">
                                 <div className="flex flex-wrap gap-3">
                                     <div className="flex items-center gap-1.5 text-sm text-gray-700 bg-gray-50 rounded-lg px-3 py-1.5">
-                                        <Desktop className="w-4 h-4 text-gray-600" aria-label="Operating system" />
+                                        <Desktop
+                                            weight="bold"
+                                            className="w-4 h-4 text-gray-600"
+                                            aria-label="Operating system"
+                                        />
                                         <span className="font-medium">{parsed.os.name}</span>
                                         {parsed.os.version && (
                                             <span className="text-gray-600">{parsed.os.version}</span>
                                         )}
                                     </div>
                                     <div className="flex items-center gap-1.5 text-sm text-gray-700 bg-gray-50 rounded-lg px-3 py-1.5">
-                                        <GearSix className="w-4 h-4 text-gray-600" aria-label="Rendering engine" />
+                                        <GearSix
+                                            weight="bold"
+                                            className="w-4 h-4 text-gray-600"
+                                            aria-label="Rendering engine"
+                                        />
                                         <span className="font-medium">{parsed.engine.name}</span>
                                         {parsed.engine.version && (
                                             <span className="text-gray-600">{parsed.engine.version}</span>
                                         )}
                                     </div>
                                     <div className="flex items-center gap-1.5 text-sm text-gray-700 bg-gray-50 rounded-lg px-3 py-1.5">
-                                        <Cpu className="w-4 h-4 text-gray-600" aria-label="CPU architecture" />
+                                        <Cpu
+                                            weight="bold"
+                                            className="w-4 h-4 text-gray-600"
+                                            aria-label="CPU architecture"
+                                        />
                                         <span className="font-medium">{parsed.cpu.architecture}</span>
                                     </div>
                                 </div>
@@ -156,11 +168,11 @@ export function UserAgentChecker() {
                                 >
                                     {copied ? (
                                         <>
-                                            <Check className="w-4 h-4" /> Copied
+                                            <Check weight="bold" className="w-4 h-4" /> Copied
                                         </>
                                     ) : (
                                         <>
-                                            <Copy className="w-4 h-4" /> Copy UA
+                                            <Copy weight="bold" className="w-4 h-4" /> Copy UA
                                         </>
                                     )}
                                 </Button>
@@ -170,7 +182,7 @@ export function UserAgentChecker() {
                                         variant="outline"
                                         className="gap-2 border-gray-200 hover:bg-gray-50"
                                     >
-                                        <ArrowsClockwise className="w-3.5 h-3.5" />
+                                        <ArrowsClockwise weight="bold" className="w-3.5 h-3.5" />
                                         Reset
                                     </Button>
                                 )}
@@ -192,10 +204,14 @@ export function UserAgentChecker() {
                         className="w-full flex items-center justify-between px-6 py-3 text-xs font-medium text-gray-600 hover:text-gray-600 hover:bg-gray-50 transition-colors"
                     >
                         <span className="flex items-center gap-1.5">
-                            <Info className="w-3.5 h-3.5" />
+                            <Info weight="bold" className="w-3.5 h-3.5" />
                             Raw user agent string
                         </span>
-                        {showRaw ? <CaretUp className="w-3.5 h-3.5" /> : <CaretDown className="w-3.5 h-3.5" />}
+                        {showRaw ? (
+                            <CaretUp weight="bold" className="w-3.5 h-3.5" />
+                        ) : (
+                            <CaretDown weight="bold" className="w-3.5 h-3.5" />
+                        )}
                     </button>
                     {showRaw && (
                         <div className="px-6 pb-5">
@@ -211,36 +227,36 @@ export function UserAgentChecker() {
             {parsed && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <InfoCard
-                        icon={<Globe className="w-3.5 h-3.5 text-brand" />}
+                        icon={<Globe weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Browser"
                         value={`${parsed.browser.name}${parsed.browser.majorVersion ? ` ${parsed.browser.majorVersion}` : ''}`}
                         sub={parsed.browser.version ? `Full version: ${parsed.browser.version}` : undefined}
                     />
                     <InfoCard
-                        icon={<Desktop className="w-3.5 h-3.5 text-brand" />}
+                        icon={<Desktop weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Operating system"
                         value={parsed.os.name}
                         sub={parsed.os.version ? `Version: ${parsed.os.version}` : undefined}
                     />
                     <InfoCard
-                        icon={<DeviceMobile className="w-3.5 h-3.5 text-brand" />}
+                        icon={<DeviceMobile weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Device type"
                         value={parsed.device.type}
                         sub={parsed.device.model || parsed.device.brand || undefined}
                     />
                     <InfoCard
-                        icon={<GearSix className="w-3.5 h-3.5 text-brand" />}
+                        icon={<GearSix weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Rendering engine"
                         value={parsed.engine.name}
                         sub={parsed.engine.version ? `Version: ${parsed.engine.version}` : undefined}
                     />
                     <InfoCard
-                        icon={<Cpu className="w-3.5 h-3.5 text-brand" />}
+                        icon={<Cpu weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="CPU architecture"
                         value={parsed.cpu.architecture}
                     />
                     <InfoCard
-                        icon={<Robot className="w-3.5 h-3.5 text-brand" />}
+                        icon={<Robot weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Bot / crawler"
                         value={parsed.isBot ? 'Detected' : 'No'}
                     />
@@ -251,7 +267,7 @@ export function UserAgentChecker() {
                 <ul className="space-y-1 text-xs text-gray-600">
                     {parsed.notes.map((note) => (
                         <li key={note} className="flex items-start gap-1.5">
-                            <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                            <Info weight="bold" className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                             {note}
                         </li>
                     ))}
@@ -278,7 +294,7 @@ export function UserAgentChecker() {
                             variant="outline"
                             className="gap-2 border-gray-200 hover:bg-gray-50"
                         >
-                            <ArrowsClockwise className="w-3.5 h-3.5" />
+                            <ArrowsClockwise weight="bold" className="w-3.5 h-3.5" />
                             Use my browser
                         </Button>
                     </div>

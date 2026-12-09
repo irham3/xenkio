@@ -79,7 +79,8 @@ Rules, each checkable by looking at a page:
 4. **Mono is for data**: file sizes, counts, hex values, code, numeric readouts. Never for labels, badges, headings or button text. No `uppercase` or tracking on labels.
 5. **Weight**: `font-semibold` on headings and the main button only. Body, labels and secondary buttons use `font-medium` or normal.
 6. **Rows**: lists of settings or files use dashed dividers (`border-b border-dashed border-gray-200`), not nested cards.
-7. **Copy**: plain sentence-case labels. No emoji, no gradient text, no glow.
+7. **Icons**: Phosphor `weight="bold"`, never `duotone` (about 1121 uses today against 4 on the landing). An icon goes in a button only when it explains the action.
+8. **Copy**: plain sentence-case labels. No emoji, no gradient text, no glow.
 
 **Verify**: file exists and is under 70 lines.
 
@@ -97,7 +98,7 @@ Image Compressor and PDF Compressor: panels, rows, the result line (sizes in mon
 
 ### Step 4: Remove mono labels and uppercase across tools
 
-Per feature folder, in batches of about 15: change label and badge uses of `font-mono` to normal type, delete `uppercase` and tracking on labels, replace `rounded-full` on non-filter chips with `rounded-lg`. Keep mono on code, numbers, hex, sizes. Do this by reading each hit, not by blind replace.
+Per feature folder, in batches of about 15: change label and badge uses of `font-mono` to normal type, delete `uppercase` and tracking on labels, change `weight="duotone"` icons to `weight="bold"`, replace `rounded-full` on non-filter chips with `rounded-lg`. Keep mono on code, numbers, hex, sizes. Do this by reading each hit, not by blind replace.
 
 **Verify**: the count command above ends at 0 or a short list that each has a one-line reason in the PR description; `npm run typecheck && npm run lint` exit 0 after every batch.
 
@@ -121,7 +122,7 @@ Image Converter, Image Resizer, Background Remover, Video Compressor, Speech to 
 
 ## Done criteria
 
-- [ ] `docs/tool-design-standard.md` exists with 7 rules and the 10-row audit table
+- [ ] `docs/tool-design-standard.md` exists with 8 rules and the 10-row audit table
 - [ ] Shared primitives match the standard; no export or prop renamed
 - [ ] Image Compressor and PDF Compressor restyled, flow from plan 011 intact
 - [ ] Label-level `font-mono` and `uppercase` in `src/features` at 0 (or listed exceptions)
@@ -138,6 +139,6 @@ Image Converter, Image Resizer, Background Remover, Video Compressor, Speech to 
 
 ## Maintenance notes
 
-- New tools follow `docs/tool-design-standard.md`. A reviewer can check rules 1 to 7 by eye.
+- New tools follow `docs/tool-design-standard.md`. A reviewer can check rules 1 to 8 by eye.
 - The landing page stays the source of truth: if its look changes, update the standard and the primitives first.
 - Reviewer: look at one page on a real phone-size window and in dark mode.

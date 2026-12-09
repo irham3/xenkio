@@ -54,7 +54,7 @@ export function OutputFiles({ files, zipName, onClose }: OutputFilesProps) {
                             onClick={() => save(file.blob, safeName(file.name))}
                             aria-label={`Download ${file.name}`}
                         >
-                            <DownloadSimple className="mr-1.5 size-4" weight="duotone" />
+                            <DownloadSimple className="mr-1.5 size-4" weight="bold" />
                             Download
                         </Button>
                     </li>

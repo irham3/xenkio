@@ -293,7 +293,7 @@ export function ImageCompressor() {
                         )}
                     >
                         <div className="flex flex-col items-center justify-center gap-4 text-center">
-                            <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
+                            <UploadSimple className="h-8 w-8 text-brand" weight="bold" />
                             <div className="space-y-2">
                                 <p className="text-xl font-semibold text-ink">
                                     {isDragActive ? 'Drop images now' : 'Click to upload or drag and drop'}
@@ -311,7 +311,7 @@ export function ImageCompressor() {
                     <div className="col-span-1 lg:col-span-2 space-y-6">
                         <div className="flex items-center justify-between">
                             <Button onClick={open} variant="outline" className="gap-2">
-                                <UploadSimple className="w-4 h-4" weight="duotone" />
+                                <UploadSimple className="w-4 h-4" weight="bold" />
                                 Add more images
                             </Button>
 
@@ -399,7 +399,7 @@ export function ImageCompressor() {
                                                         setComparingId(comparingId === img.id ? null : img.id)
                                                     }
                                                 >
-                                                    <ArrowsLeftRight className="mr-1 h-4 w-4" weight="duotone" />
+                                                    <ArrowsLeftRight className="mr-1 h-4 w-4" weight="bold" />
                                                     Compare
                                                 </Button>
                                             )}
@@ -411,7 +411,7 @@ export function ImageCompressor() {
                                                     onClick={() => downloadImage(img)}
                                                     aria-label={`Download ${img.originalFile.name}`}
                                                 >
-                                                    <DownloadSimple className="w-4 h-4" weight="duotone" />
+                                                    <DownloadSimple className="w-4 h-4" weight="bold" />
                                                 </Button>
                                             )}
 
@@ -425,7 +425,7 @@ export function ImageCompressor() {
                                                 className="text-gray-500 hover:text-error-600 hover:bg-error-50"
                                                 aria-label={`Remove ${img.originalFile.name}`}
                                             >
-                                                <X className="w-4 h-4" weight="duotone" />
+                                                <X className="w-4 h-4" weight="bold" />
                                             </Button>
                                         </div>
 
@@ -447,7 +447,7 @@ export function ImageCompressor() {
                     <div className="col-span-1">
                         <div className="panel p-6 space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                                <Sliders className="w-5 h-5 text-gray-700" weight="duotone" />
+                                <Sliders className="w-5 h-5 text-gray-700" weight="bold" />
                                 <h2 className="font-semibold text-ink">Compression settings</h2>
                             </div>
 
@@ -550,7 +550,7 @@ export function ImageCompressor() {
                                         size="lg"
                                         onClick={() => downloadImage(doneImages[0])}
                                     >
-                                        <DownloadSimple className="mr-2 h-4 w-4" weight="duotone" />
+                                        <DownloadSimple className="mr-2 h-4 w-4" weight="bold" />
                                         Download
                                     </Button>
                                 ) : (
@@ -571,7 +571,7 @@ export function ImageCompressor() {
                                 )}
                                 {settingsChanged && (
                                     <Button variant="ghost" className="w-full text-gray-700" onClick={resetSettings}>
-                                        <ArrowCounterClockwise className="mr-2 h-4 w-4" weight="duotone" />
+                                        <ArrowCounterClockwise className="mr-2 h-4 w-4" weight="bold" />
                                         Reset to defaults
                                     </Button>
                                 )}

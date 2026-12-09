@@ -8,7 +8,8 @@ How a tool page looks. The landing page is the source of truth: tool pages use t
 4. **Mono is for data.** Use `font-mono` for file sizes, counts, hex values, code and numeric readouts. Never for labels, badges, headings or button text. No `uppercase` and no letter-spacing on labels.
 5. **Weight.** `font-semibold` on headings and the main button only. Labels and secondary buttons use `font-medium`. Body text is normal weight.
 6. **Rows, not nested cards.** Lists of settings or files use dashed dividers (`border-b border-dashed border-gray-200`).
-7. **Plain copy.** Sentence-case labels. No emoji, no gradient text, no glow, no filler words.
+7. **Icons.** Phosphor icons use `weight="bold"`, the same as the navbar. No `duotone`. An icon sits in a button only when it explains the action (download, upload, add, reset); a decorative icon is dropped.
+8. **Plain copy.** Sentence-case labels. No emoji, no gradient text, no glow, no filler words.
 
 ## Fonts
 

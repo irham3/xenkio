@@ -92,7 +92,7 @@ export function PDFCompressor() {
                     variant="outline"
                     onClick={() => downloadAll([{ name: outputName(file), blob }], outputName(file))}
                 >
-                    <DownloadSimple className="mr-1.5 size-4" weight="duotone" />
+                    <DownloadSimple className="mr-1.5 size-4" weight="bold" />
                     Download
                 </Button>
             </>
@@ -120,7 +120,7 @@ export function PDFCompressor() {
                         <input {...getInputProps()} />
                         {items.length === 0 ? (
                             <div className="flex flex-col items-center justify-center text-center gap-4">
-                                <UploadSimple className="size-10 text-brand" weight="duotone" />
+                                <UploadSimple className="size-10 text-brand" weight="bold" />
                                 <div className="space-y-2">
                                     <p className="text-lg font-semibold text-ink">
                                         {isDragActive ? 'Drop your PDFs here' : 'Select PDF files'}
@@ -128,7 +128,7 @@ export function PDFCompressor() {
                                     <p className="text-gray-600">or drag and drop as many PDFs as you like</p>
                                 </div>
                                 <Button size="lg" type="button">
-                                    <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                    <Plus className="w-4 h-4 mr-2" weight="bold" />
                                     Select PDF files
                                 </Button>
                             </div>
@@ -158,7 +158,7 @@ export function PDFCompressor() {
                                                 </>
                                             ) : (
                                                 <>
-                                                    <ArrowRight className="mr-2 h-5 w-5" weight="duotone" />
+                                                    <ArrowRight className="mr-2 h-5 w-5" weight="bold" />
                                                     {idleCount === 1
                                                         ? 'Compress 1 file'
                                                         : `Compress ${idleCount} files`}
@@ -172,7 +172,7 @@ export function PDFCompressor() {
                                         </Button>
                                     )}
                                     <Button size="lg" variant="outline" className="h-12" onClick={openFilePicker}>
-                                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                        <Plus className="w-4 h-4 mr-2" weight="bold" />
                                         Add more files
                                     </Button>
                                 </div>
@@ -186,7 +186,7 @@ export function PDFCompressor() {
                 <div className="lg:col-span-1">
                     <div className="panel space-y-6 p-5">
                         <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                            <Sliders className="w-4 h-4 text-gray-700" weight="duotone" />
+                            <Sliders className="w-4 h-4 text-gray-700" weight="bold" />
                             <h2 className="font-semibold text-ink">Settings</h2>
                         </div>
 
@@ -340,7 +340,7 @@ export function PDFCompressor() {
                                     disabled={isProcessing}
                                     onClick={() => updateSettings(DEFAULT_SETTINGS)}
                                 >
-                                    <ArrowCounterClockwise className="mr-2 size-4" weight="duotone" />
+                                    <ArrowCounterClockwise className="mr-2 size-4" weight="bold" />
                                     Reset to defaults
                                 </Button>
                             )}

@@ -32,7 +32,7 @@ export function PasteImportModal({ isOpen, onClose, onImport }: PasteImportModal
             <DialogContent className="sm:max-w-150">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <ClipboardText className="w-5 h-5 text-primary-700" weight="duotone" />
+                        <ClipboardText className="w-5 h-5 text-primary-700" weight="bold" />
                         Paste schedule
                     </DialogTitle>
                 </DialogHeader>

@@ -91,7 +91,7 @@ export default function ImageResizerClient() {
 
                             <div className="pt-6 mt-6 border-t border-gray-200">
                                 <Button className="w-full text-base" onClick={handleDownload} disabled={isCropping}>
-                                    <DownloadSimple className="w-5 h-5 mr-2" weight="duotone" />
+                                    <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
                                     Download image
                                 </Button>
                                 {isCropping && (

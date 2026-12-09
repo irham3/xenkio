@@ -306,7 +306,7 @@ export function LoremIpsumTool() {
                 {/* Options Section */}
                 <div className="border-b border-gray-200 p-4 sm:p-5">
                     <div className="flex items-center gap-2 mb-3">
-                        <NotePencil className="w-4 h-4 text-gray-500" weight="duotone" />
+                        <NotePencil className="w-4 h-4 text-gray-500" weight="bold" />
                         <span className="text-sm font-semibold text-ink">Options</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-4">
@@ -366,7 +366,7 @@ export function LoremIpsumTool() {
                 <div className="p-4 sm:p-5">
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                         <button onClick={handleGenerate} className="btn-primary text-sm">
-                            <ArrowsClockwise className="w-4 h-4" weight="duotone" />
+                            <ArrowsClockwise className="w-4 h-4" weight="bold" />
                             Generate
                         </button>
                         <button
@@ -375,14 +375,14 @@ export function LoremIpsumTool() {
                             className={cn('btn-secondary gap-1.5 text-sm', copied && 'text-success-700')}
                         >
                             {copied ? (
-                                <Check className="w-4 h-4" weight="duotone" />
+                                <Check className="w-4 h-4" weight="bold" />
                             ) : (
-                                <Copy className="w-4 h-4" weight="duotone" />
+                                <Copy className="w-4 h-4" weight="bold" />
                             )}
                             {copied ? 'Copied' : 'Copy'}
                         </button>
                         <button onClick={handleClear} disabled={!output} className="btn-secondary gap-1.5 text-sm">
-                            <Trash className="w-3.5 h-3.5" weight="duotone" />
+                            <Trash className="w-3.5 h-3.5" weight="bold" />
                             Clear
                         </button>
                     </div>

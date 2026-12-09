@@ -155,7 +155,7 @@ export function ColorPaletteGeneratorTool() {
                                 onClick={handleGenerate}
                                 className="font-semibold px-6 h-12 bg-solid hover:bg-solid-hover text-white rounded-xl transition"
                             >
-                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="duotone" />
+                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="bold" />
                                 Generate
                             </Button>
                         </div>
@@ -192,7 +192,7 @@ export function ColorPaletteGeneratorTool() {
                                                 aria-label="About harmony modes"
                                                 className="cursor-help"
                                             >
-                                                <Info className="w-3 h-3 text-gray-600" weight="duotone" />
+                                                <Info className="w-3 h-3 text-gray-600" weight="bold" />
                                             </button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top" className="max-w-xs text-xs">
@@ -239,7 +239,7 @@ export function ColorPaletteGeneratorTool() {
                             onClick={() => copyText(toCssVariables(colors), 'CSS variables copied to clipboard')}
                             className="text-xs font-semibold text-gray-600 hover:text-ink px-3"
                         >
-                            <Copy className="w-3.5 h-3.5 mr-2" weight="duotone" />
+                            <Copy className="w-3.5 h-3.5 mr-2" weight="bold" />
                             CSS
                         </Button>
                         <Button
@@ -247,7 +247,7 @@ export function ColorPaletteGeneratorTool() {
                             onClick={() => copyText(toTailwindTheme(colors), 'Tailwind v4 theme copied to clipboard')}
                             className="text-xs font-semibold text-gray-600 hover:text-ink px-3"
                         >
-                            <Copy className="w-3.5 h-3.5 mr-2" weight="duotone" />
+                            <Copy className="w-3.5 h-3.5 mr-2" weight="bold" />
                             Tailwind
                         </Button>
                         <Button
@@ -255,7 +255,7 @@ export function ColorPaletteGeneratorTool() {
                             onClick={handleDownloadJson}
                             className="text-xs font-semibold text-gray-600 hover:text-ink px-3"
                         >
-                            <DownloadSimple className="w-3.5 h-3.5 mr-2" weight="duotone" />
+                            <DownloadSimple className="w-3.5 h-3.5 mr-2" weight="bold" />
                             JSON
                         </Button>
                     </div>
@@ -275,7 +275,7 @@ export function ColorPaletteGeneratorTool() {
 
                 <div className="flex items-center justify-center gap-2 py-2">
                     <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-600">
-                        <Info className="w-3 h-3" weight="duotone" />
+                        <Info className="w-3 h-3" weight="bold" />
                         Edit a HEX code or lock a color to keep it
                     </div>
                 </div>
@@ -358,7 +358,7 @@ export function ColorPaletteGeneratorTool() {
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <div className="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center">
-                                        <Info className="w-3.5 h-3.5 text-brand" weight="duotone" />
+                                        <Info className="w-3.5 h-3.5 text-brand" weight="bold" />
                                     </div>
                                     <h3 className="text-xs font-semibold text-ink">Seed colors</h3>
                                 </div>
@@ -370,7 +370,7 @@ export function ColorPaletteGeneratorTool() {
                                         aria-label="Add a seed color"
                                     />
                                     <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-brand rounded-lg hover:bg-primary-100 transition-colors border border-primary-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
-                                        <ArrowsClockwise className="w-3 h-3 rotate-45" weight="duotone" />
+                                        <ArrowsClockwise className="w-3 h-3 rotate-45" weight="bold" />
                                         <span className="text-xs font-semibold">Add color</span>
                                     </div>
                                 </label>

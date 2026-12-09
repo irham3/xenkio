@@ -80,7 +80,7 @@ export function TextAffixerTool() {
             <div className="panel overflow-hidden">
                 <div className="border-b border-gray-200 p-4 sm:p-5">
                     <div className="mb-3 flex items-center gap-2">
-                        <BracketsCurly className="h-4 w-4 text-gray-500" weight="duotone" />
+                        <BracketsCurly className="h-4 w-4 text-gray-500" weight="bold" />
                         <span className="text-sm font-semibold text-ink">Affix options</span>
                     </div>
 
@@ -120,7 +120,7 @@ export function TextAffixerTool() {
                             onClick={() => setMode('lines')}
                             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
-                            <TextT className="h-3.5 w-3.5" weight="duotone" />
+                            <TextT className="h-3.5 w-3.5" weight="bold" />
                             Each line
                         </button>
                         <button
@@ -129,7 +129,7 @@ export function TextAffixerTool() {
                             onClick={() => setMode('whole')}
                             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
-                            <BracketsCurly className="h-3.5 w-3.5" weight="duotone" />
+                            <BracketsCurly className="h-3.5 w-3.5" weight="bold" />
                             Whole text
                         </button>
                         <label
@@ -162,7 +162,7 @@ export function TextAffixerTool() {
                                 disabled={!input && !prefix && !suffix}
                                 className="btn-secondary gap-1.5 px-4 text-sm"
                             >
-                                <Trash className="h-3.5 w-3.5" weight="duotone" />
+                                <Trash className="h-3.5 w-3.5" weight="bold" />
                                 Clear
                             </button>
                         </div>
@@ -184,7 +184,7 @@ export function TextAffixerTool() {
                             disabled={!canAffix}
                             className="btn-primary mt-3 w-full text-sm"
                         >
-                            <Play className="h-4 w-4" weight="duotone" />
+                            <Play className="h-4 w-4" weight="bold" />
                             Add prefix/suffix
                         </button>
                     </div>
@@ -208,9 +208,9 @@ export function TextAffixerTool() {
                                 className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
                             >
                                 {copied ? (
-                                    <Check className="h-3.5 w-3.5" weight="duotone" />
+                                    <Check className="h-3.5 w-3.5" weight="bold" />
                                 ) : (
-                                    <Copy className="h-3.5 w-3.5" weight="duotone" />
+                                    <Copy className="h-3.5 w-3.5" weight="bold" />
                                 )}
                                 {copied ? 'Copied' : 'Copy'}
                             </button>

@@ -20,7 +20,7 @@ export function TimerControls({ status, canStart, canPause, onStart, onPause, on
                         onClick={onPause}
                         className="btn-primary px-8 py-4 transition-transform active:scale-95"
                     >
-                        <Pause className="w-5 h-5 fill-current" weight="duotone" />
+                        <Pause className="w-5 h-5 fill-current" weight="bold" />
                         Pause
                     </button>
                 )
@@ -31,7 +31,7 @@ export function TimerControls({ status, canStart, canPause, onStart, onPause, on
                     disabled={!canStart}
                     className="btn-primary px-8 py-4 transition-transform active:scale-95"
                 >
-                    <Play className="w-5 h-5 fill-current" weight="duotone" />
+                    <Play className="w-5 h-5 fill-current" weight="bold" />
                     {status === 'paused' ? 'Resume' : 'Start'}
                 </button>
             )}
@@ -43,7 +43,7 @@ export function TimerControls({ status, canStart, canPause, onStart, onPause, on
                 title="Reset timer (R)"
                 aria-label="Reset timer"
             >
-                <ArrowCounterClockwise className="w-6 h-6" weight="duotone" />
+                <ArrowCounterClockwise className="w-6 h-6" weight="bold" />
             </button>
         </div>
     );

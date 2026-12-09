@@ -40,7 +40,7 @@ export function ConversionControls({
     return (
         <div className="panel space-y-6 p-5">
             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-brand" weight="duotone" />
+                <Sliders className="w-5 h-5 text-brand" weight="bold" />
                 <h2 className="font-semibold text-ink">Conversion settings</h2>
             </div>
 
@@ -166,7 +166,7 @@ export function ConversionControls({
                             </>
                         ) : (
                             <>
-                                <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
+                                <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
                                 {fileCount === 1 ? 'Convert 1 file' : `Convert ${fileCount} files`}
                             </>
                         )}

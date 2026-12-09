@@ -20,7 +20,7 @@ export function WordUploader({ isDragActive, getRootProps, getInputProps }: Word
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <FileText className="size-10 text-brand" weight="duotone" />
+                    <FileText className="size-10 text-brand" weight="bold" />
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your Word file here' : 'Drop a Word file or click to browse'}
@@ -28,7 +28,7 @@ export function WordUploader({ isDragActive, getRootProps, getInputProps }: Word
                         <p className="text-sm text-gray-600">.docx only; save old .doc files as .docx first</p>
                     </div>
                     <Button size="lg" type="button">
-                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                        <Plus className="w-4 h-4 mr-2" weight="bold" />
                         Select Word file
                     </Button>
                 </div>

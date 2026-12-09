@@ -54,7 +54,7 @@ export function ImageSettings({
     return (
         <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:col-span-1">
             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-brand" weight="duotone" />
+                <Sliders className="w-5 h-5 text-brand" weight="bold" />
                 <h2 className="font-semibold text-ink">Settings</h2>
             </div>
 
@@ -86,7 +86,7 @@ export function ImageSettings({
                         className="size-11 text-gray-500 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                         title="Remove all images"
                     >
-                        <Trash className="w-3.5 h-3.5" weight="duotone" />
+                        <Trash className="w-3.5 h-3.5" weight="bold" />
                     </Button>
                 </div>
 
@@ -247,7 +247,7 @@ export function ImageSettings({
                     ) : (
                         <>
                             {options.outputMode === 'single' ? (
-                                <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
+                                <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
                             ) : (
                                 <Archive className="mr-2 h-5 w-5" />
                             )}

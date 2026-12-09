@@ -106,7 +106,7 @@ export function TextCleanerTool() {
                                 disabled={!input}
                                 className="btn-secondary gap-1.5 px-4 text-sm"
                             >
-                                <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                <Trash className="w-3.5 h-3.5" weight="bold" />
                                 Clear
                             </button>
                         </div>
@@ -127,7 +127,7 @@ export function TextCleanerTool() {
                             disabled={!input.trim()}
                             className="btn-primary mt-3 w-full text-sm"
                         >
-                            <Play className="w-4 h-4" weight="duotone" />
+                            <Play className="w-4 h-4" weight="bold" />
                             Clean text
                         </button>
                     </div>
@@ -144,9 +144,9 @@ export function TextCleanerTool() {
                                 className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
                             >
                                 {copied ? (
-                                    <Check className="w-3.5 h-3.5" weight="duotone" />
+                                    <Check className="w-3.5 h-3.5" weight="bold" />
                                 ) : (
-                                    <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                    <Copy className="w-3.5 h-3.5" weight="bold" />
                                 )}
                                 {copied ? 'Copied' : 'Copy'}
                             </button>

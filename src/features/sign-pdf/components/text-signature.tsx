@@ -89,7 +89,7 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
             </div>
 
             <Button type="submit" disabled={!text.trim()} className="h-11 w-full text-base">
-                <Check className="w-4 h-4 mr-2" weight="duotone" />
+                <Check className="w-4 h-4 mr-2" weight="bold" />
                 Use text signature
             </Button>
         </form>

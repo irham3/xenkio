@@ -14,7 +14,7 @@ export function TestPicker({ testType, updateConfig }: TestPickerProps) {
     return (
         <div className="panel p-5">
             <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                <Flask className="w-4 h-4 text-primary-700" weight="duotone" />
+                <Flask className="w-4 h-4 text-primary-700" weight="bold" />
                 Select hypothesis test type
             </h2>
             <Tabs

@@ -482,11 +482,11 @@ export function FlexboxGenerator() {
                             {/* Action Buttons */}
                             <div className="flex gap-2 pt-2">
                                 <Button variant="outline" onClick={handleRandom} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="duotone" />
+                                    <Shuffle className="w-4 h-4" weight="bold" />
                                     Random
                                 </Button>
                                 <Button variant="outline" onClick={addItem} className="flex-1 gap-1.5">
-                                    <Plus className="w-4 h-4" weight="duotone" />
+                                    <Plus className="w-4 h-4" weight="bold" />
                                     Add item
                                 </Button>
                             </div>
@@ -553,7 +553,7 @@ export function FlexboxGenerator() {
                                                 )}
                                                 aria-label={`Remove item ${index + 1}`}
                                             >
-                                                <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                                <Trash className="w-3.5 h-3.5" weight="bold" />
                                             </button>
                                         </div>
                                     ))}
@@ -686,9 +686,9 @@ export function FlexboxGenerator() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

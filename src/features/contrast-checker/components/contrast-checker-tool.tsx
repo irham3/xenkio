@@ -183,7 +183,7 @@ export function ContrastCheckerTool() {
                                     onClick={swapColors}
                                     className="gap-2 text-gray-600 hover:text-ink"
                                 >
-                                    <ArrowsLeftRight className="w-4 h-4" weight="duotone" />
+                                    <ArrowsLeftRight className="w-4 h-4" weight="bold" />
                                     Swap colors
                                 </Button>
                             </div>
@@ -228,9 +228,9 @@ export function ContrastCheckerTool() {
                                             )}
                                         >
                                             {result.pass ? (
-                                                <CheckCircle className="w-4 h-4 shrink-0" weight="duotone" />
+                                                <CheckCircle className="w-4 h-4 shrink-0" weight="bold" />
                                             ) : (
-                                                <Warning className="w-4 h-4 shrink-0" weight="duotone" />
+                                                <Warning className="w-4 h-4 shrink-0" weight="bold" />
                                             )}
                                             <div className="min-w-0">
                                                 <p className="font-medium text-xs leading-tight">{result.label}</p>
@@ -246,9 +246,9 @@ export function ContrastCheckerTool() {
                             {/* Copy Report */}
                             <Button variant="outline" className="w-full gap-2" onClick={copyReport}>
                                 {copied ? (
-                                    <Check className="w-4 h-4" weight="duotone" />
+                                    <Check className="w-4 h-4" weight="bold" />
                                 ) : (
-                                    <Copy className="w-4 h-4" weight="duotone" />
+                                    <Copy className="w-4 h-4" weight="bold" />
                                 )}
                                 {copied ? 'Copied' : 'Copy contrast report'}
                             </Button>

@@ -39,7 +39,7 @@ export function LinkShortenerTool() {
             {/* Main Input Card */}
             <div className="panel p-6 md:p-8 space-y-6">
                 <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Scissors className="h-5 w-5 text-brand" weight="duotone" />
+                    <Scissors className="h-5 w-5 text-brand" weight="bold" />
                     Shorten a URL
                 </h2>
 
@@ -109,9 +109,9 @@ export function LinkShortenerTool() {
                         )}
                     >
                         {isLoading ? (
-                            <CircleNotch className="h-4 w-4 mr-2 animate-spin" weight="duotone" />
+                            <CircleNotch className="h-4 w-4 mr-2 animate-spin" weight="bold" />
                         ) : (
-                            <Scissors className="h-4 w-4 mr-2" weight="duotone" />
+                            <Scissors className="h-4 w-4 mr-2" weight="bold" />
                         )}
                         {isLoading ? 'Shortening…' : 'Shorten URL'}
                     </Button>
@@ -122,7 +122,7 @@ export function LinkShortenerTool() {
                         className="h-11 rounded-xl border-gray-200 hover:bg-gray-50 cursor-pointer"
                         aria-label="Reset form"
                     >
-                        <ArrowCounterClockwise className="h-4 w-4" weight="duotone" />
+                        <ArrowCounterClockwise className="h-4 w-4" weight="bold" />
                     </Button>
                 </div>
 
@@ -132,7 +132,7 @@ export function LinkShortenerTool() {
                         role="alert"
                         className="flex items-start gap-2.5 p-3.5 rounded-xl bg-error-50 border border-red-200 text-error-600 text-sm"
                     >
-                        <WarningCircle className="h-4 w-4 mt-0.5 shrink-0" weight="duotone" />
+                        <WarningCircle className="h-4 w-4 mt-0.5 shrink-0" weight="bold" />
                         <p>{state.error}</p>
                     </div>
                 )}
@@ -141,7 +141,7 @@ export function LinkShortenerTool() {
                 {state.status === 'success' && state.result && (
                     <div className="p-4 rounded-xl bg-success-50 border border-success-100 space-y-3">
                         <div className="flex items-center gap-2 text-success-700">
-                            <CheckCircle className="h-4 w-4 shrink-0" weight="duotone" />
+                            <CheckCircle className="h-4 w-4 shrink-0" weight="bold" />
                             <span className="text-sm font-semibold">Link ready</span>
                         </div>
                         <div className="flex items-center gap-2 bg-surface rounded-lg border border-success-100 px-3 py-2">
@@ -165,7 +165,7 @@ export function LinkShortenerTool() {
                 <div className="panel p-6 md:p-8 space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                            <Clock className="h-5 w-5 text-brand" weight="duotone" />
+                            <Clock className="h-5 w-5 text-brand" weight="bold" />
                             History
                             <span className="text-sm font-normal text-gray-600">({state.history.length})</span>
                         </h2>
@@ -174,7 +174,7 @@ export function LinkShortenerTool() {
                             onClick={clearHistory}
                             className="rounded-xl border-gray-200 hover:bg-error-50 hover:border-red-200 hover:text-error-600 text-gray-600 cursor-pointer transition-colors"
                         >
-                            <Trash className="h-3.5 w-3.5 mr-1.5" weight="duotone" />
+                            <Trash className="h-3.5 w-3.5 mr-1.5" weight="bold" />
                             Clear all
                         </Button>
                     </div>
@@ -197,7 +197,7 @@ export function LinkShortenerTool() {
                                         </a>
                                         <ArrowSquareOut
                                             className="h-3 w-3 text-gray-300 group-hover:text-gray-600 transition-colors"
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                     </div>
                                     <p className="text-xs text-gray-600 truncate">{truncate(item.originalUrl, 70)}</p>
@@ -217,7 +217,7 @@ export function LinkShortenerTool() {
                                         className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                         aria-label="Delete from history"
                                     >
-                                        <Trash className="h-3.5 w-3.5" weight="duotone" />
+                                        <Trash className="h-3.5 w-3.5" weight="bold" />
                                     </button>
                                 </div>
                             </div>

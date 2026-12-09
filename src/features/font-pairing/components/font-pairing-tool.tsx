@@ -18,9 +18,9 @@ const headingStyle = (pair: FontPair) => ({
 });
 
 const LAYOUT_OPTIONS: { value: PreviewLayout; label: string; icon: React.ReactNode }[] = [
-    { value: 'card', label: 'Card', icon: <Layout className="w-3.5 h-3.5" weight="duotone" /> },
-    { value: 'article', label: 'Article', icon: <FileText className="w-3.5 h-3.5" weight="duotone" /> },
-    { value: 'hero', label: 'Hero', icon: <Columns className="w-3.5 h-3.5" weight="duotone" /> },
+    { value: 'card', label: 'Card', icon: <Layout className="w-3.5 h-3.5" weight="bold" /> },
+    { value: 'article', label: 'Article', icon: <FileText className="w-3.5 h-3.5" weight="bold" /> },
+    { value: 'hero', label: 'Hero', icon: <Columns className="w-3.5 h-3.5" weight="bold" /> },
 ];
 
 export function FontPairingTool() {
@@ -70,7 +70,7 @@ export function FontPairingTool() {
                             onClick={handleRandomPair}
                             className="font-semibold px-6 h-12 bg-solid hover:bg-solid-hover text-white rounded-xl transition"
                         >
-                            <Shuffle className="w-4 h-4 mr-2" weight="duotone" />
+                            <Shuffle className="w-4 h-4 mr-2" weight="bold" />
                             Random pair
                         </Button>
 
@@ -122,9 +122,9 @@ export function FontPairingTool() {
                             className="text-xs font-semibold text-gray-600 hover:text-ink px-3"
                         >
                             {copiedId === selectedPair.id ? (
-                                <Check className="w-3.5 h-3.5 mr-2 text-success-600" weight="duotone" />
+                                <Check className="w-3.5 h-3.5 mr-2 text-success-600" weight="bold" />
                             ) : (
-                                <Copy className="w-3.5 h-3.5 mr-2" weight="duotone" />
+                                <Copy className="w-3.5 h-3.5 mr-2" weight="bold" />
                             )}
                             CSS
                         </Button>
@@ -163,7 +163,7 @@ export function FontPairingTool() {
                             </p>
                             <div className="pt-4 border-t border-gray-100 flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center">
-                                    <TextT className="w-4 h-4 text-brand" weight="duotone" />
+                                    <TextT className="w-4 h-4 text-brand" weight="bold" />
                                 </div>
                                 <div>
                                     <p
@@ -295,7 +295,7 @@ export function FontPairingTool() {
                 {/* Font Info Bar */}
                 <div className="flex items-center justify-center gap-2 py-2">
                     <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-600">
-                        <TextT className="w-3 h-3" weight="duotone" />
+                        <TextT className="w-3 h-3" weight="bold" />
                         {selectedPair.heading} + {selectedPair.body}
                     </div>
                 </div>
@@ -306,7 +306,7 @@ export function FontPairingTool() {
                 {/* Category Filter */}
                 <div className="p-4 border-b border-gray-100 space-y-3">
                     <div className="flex items-center gap-2 font-semibold text-ink text-xs">
-                        <TextT className="w-3 h-3 text-brand" weight="duotone" />
+                        <TextT className="w-3 h-3 text-brand" weight="bold" />
                         <span>Font pairs</span>
                     </div>
                     <Select
@@ -372,9 +372,9 @@ export function FontPairingTool() {
                         onClick={() => handleCopyCSS(selectedPair)}
                     >
                         {copiedId === selectedPair.id ? (
-                            <Check className="w-4 h-4 mr-2" weight="duotone" />
+                            <Check className="w-4 h-4 mr-2" weight="bold" />
                         ) : (
-                            <Copy className="w-4 h-4 mr-2" weight="duotone" />
+                            <Copy className="w-4 h-4 mr-2" weight="bold" />
                         )}
                         Copy CSS for {selectedPair.name}
                     </Button>

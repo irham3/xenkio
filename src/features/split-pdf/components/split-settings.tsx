@@ -95,13 +95,13 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
             {/* Right: Gear Panel */}
             <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:col-span-1">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Sliders className="w-5 h-5 text-brand" weight="duotone" />
+                    <Sliders className="w-5 h-5 text-brand" weight="bold" />
                     <h2 className="font-semibold text-ink">Settings</h2>
                 </div>
 
                 <div className="space-y-1 rounded-xl bg-washi-deep p-3">
                     <div className="flex items-center gap-2 text-ink">
-                        <FileText className="w-4 h-4 text-brand" weight="duotone" />
+                        <FileText className="w-4 h-4 text-brand" weight="bold" />
                         <span className="text-sm font-medium truncate" title={pdf.name}>
                             {pdf.name}
                         </span>
@@ -124,7 +124,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                             className="size-11 text-gray-500 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                             title="Remove PDF"
                         >
-                            <Trash className="w-3.5 h-3.5" weight="duotone" />
+                            <Trash className="w-3.5 h-3.5" weight="bold" />
                         </Button>
                     </div>
 
@@ -146,7 +146,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                             />
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <Scissors className="w-4 h-4 text-gray-700" weight="duotone" />
+                                    <Scissors className="w-4 h-4 text-gray-700" weight="bold" />
                                     <p className="font-medium text-sm text-ink">Custom ranges</p>
                                 </div>
                             </div>
@@ -311,7 +311,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                             </>
                         ) : (
                             <>
-                                <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
+                                <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
                                 Split PDF
                             </>
                         )}

@@ -49,7 +49,7 @@ export function ImageSampler({ onPick }: { onPick: (hex: string) => void }) {
     return (
         <div className="space-y-2">
             <Button variant="outline" className="w-full gap-2" onClick={() => inputRef.current?.click()}>
-                <ImageIcon className="w-4 h-4" weight="duotone" />
+                <ImageIcon className="w-4 h-4" weight="bold" />
                 {hasImage ? 'Use another image' : 'Pick from an image'}
             </Button>
             <input

@@ -147,7 +147,7 @@ export function TeleprompterDisplay({
                     className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80"
                     style={{ color: config.textColor, border: `1.5px solid ${config.textColor}44` }}
                 >
-                    <ArrowLeft className="w-4 h-4" weight="duotone" />
+                    <ArrowLeft className="w-4 h-4" weight="bold" />
                     <span className="hidden sm:inline">Setup</span>
                 </button>
 
@@ -157,7 +157,7 @@ export function TeleprompterDisplay({
                         className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl"
                         style={{ border: `1.5px solid ${config.textColor}22`, color: `${config.textColor}88` }}
                     >
-                        <Clock className="w-3.5 h-3.5" weight="duotone" />
+                        <Clock className="w-3.5 h-3.5" weight="bold" />
                         <span ref={timeLeftRef} className="text-xs font-mono" />
                     </div>
 
@@ -173,7 +173,7 @@ export function TeleprompterDisplay({
                             title="Decrease font size (–)"
                             aria-label="Decrease font size"
                         >
-                            <Minus className="w-3.5 h-3.5" weight="duotone" />
+                            <Minus className="w-3.5 h-3.5" weight="bold" />
                         </button>
                         <span
                             className="text-xs font-mono w-10 text-center font-semibold"
@@ -188,7 +188,7 @@ export function TeleprompterDisplay({
                             title="Increase font size (+)"
                             aria-label="Increase font size"
                         >
-                            <Plus className="w-3.5 h-3.5" weight="duotone" />
+                            <Plus className="w-3.5 h-3.5" weight="bold" />
                         </button>
                     </div>
 
@@ -204,7 +204,7 @@ export function TeleprompterDisplay({
                             title="Slow down (↓)"
                             aria-label="Slow down"
                         >
-                            <Minus className="w-3.5 h-3.5" weight="duotone" />
+                            <Minus className="w-3.5 h-3.5" weight="bold" />
                         </button>
                         <span className="text-xs w-6 text-center font-semibold" style={{ color: config.textColor }}>
                             {config.scrollSpeed}
@@ -216,7 +216,7 @@ export function TeleprompterDisplay({
                             title="Speed up (↑)"
                             aria-label="Speed up"
                         >
-                            <Plus className="w-3.5 h-3.5" weight="duotone" />
+                            <Plus className="w-3.5 h-3.5" weight="bold" />
                         </button>
                     </div>
 
@@ -228,7 +228,7 @@ export function TeleprompterDisplay({
                         title="Restart (R)"
                         aria-label="Restart"
                     >
-                        <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                        <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                     </button>
 
                     {/* Fullscreen */}
@@ -241,9 +241,9 @@ export function TeleprompterDisplay({
                             aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                         >
                             {fullscreen.isFullscreen ? (
-                                <ArrowsIn className="w-4 h-4" weight="duotone" />
+                                <ArrowsIn className="w-4 h-4" weight="bold" />
                             ) : (
-                                <ArrowsOut className="w-4 h-4" weight="duotone" />
+                                <ArrowsOut className="w-4 h-4" weight="bold" />
                             )}
                         </button>
                     )}
@@ -306,13 +306,13 @@ export function TeleprompterDisplay({
                 className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none"
                 style={{ color: `${config.textColor}99` }}
             >
-                <CaretRight className="w-8 h-8 -ml-1 flex-shrink-0" weight="duotone" />
+                <CaretRight className="w-8 h-8 -ml-1 flex-shrink-0" weight="bold" />
             </div>
             <div
                 className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none"
                 style={{ color: `${config.textColor}99` }}
             >
-                <CaretLeft className="w-8 h-8 -mr-1 flex-shrink-0" weight="duotone" />
+                <CaretLeft className="w-8 h-8 -mr-1 flex-shrink-0" weight="bold" />
             </div>
 
             {/* Center line indicator */}
@@ -337,12 +337,12 @@ export function TeleprompterDisplay({
                 >
                     {state.isPlaying || state.countdown !== null ? (
                         <>
-                            <Pause className="w-6 h-6" weight="duotone" />
+                            <Pause className="w-6 h-6" weight="bold" />
                             Pause
                         </>
                     ) : (
                         <>
-                            <Play className="w-6 h-6" weight="duotone" />
+                            <Play className="w-6 h-6" weight="bold" />
                             Start
                         </>
                     )}

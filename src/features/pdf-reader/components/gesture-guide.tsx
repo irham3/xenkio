@@ -30,7 +30,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                     className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-washi-deep text-gray-700 transition-colors hover:text-ink"
                     aria-label="Close guide"
                 >
-                    <X className="w-4 h-4" weight="duotone" />
+                    <X className="w-4 h-4" weight="bold" />
                 </button>
 
                 {/* Header */}
@@ -51,7 +51,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                             <div className="relative w-full h-28 flex items-center justify-center mb-3">
                                 {/* Background arrow hint */}
                                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.06]">
-                                    <CaretRight className="w-24 h-24" weight="duotone" />
+                                    <CaretRight className="w-24 h-24" weight="bold" />
                                 </div>
                                 {/* Animated hand SVG */}
                                 <svg viewBox="0 0 120 100" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -141,7 +141,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                             <div className="text-center">
                                 <div className="flex items-center justify-center gap-1.5 mb-1">
                                     <span className="text-sm font-semibold text-ink">Swipe right</span>
-                                    <CaretRight className="w-4 h-4 text-brand" weight="duotone" />
+                                    <CaretRight className="w-4 h-4 text-brand" weight="bold" />
                                 </div>
                                 <p className="text-xs text-gray-600 leading-snug">Next page</p>
                             </div>
@@ -152,7 +152,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                             <div className="relative w-full h-28 flex items-center justify-center mb-3">
                                 {/* Background arrow hint */}
                                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.06]">
-                                    <CaretLeft className="w-24 h-24" weight="duotone" />
+                                    <CaretLeft className="w-24 h-24" weight="bold" />
                                 </div>
                                 {/* Animated hand SVG */}
                                 <svg viewBox="0 0 120 100" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -241,7 +241,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                             </div>
                             <div className="text-center">
                                 <div className="flex items-center justify-center gap-1.5 mb-1">
-                                    <CaretLeft className="w-4 h-4 text-brand" weight="duotone" />
+                                    <CaretLeft className="w-4 h-4 text-brand" weight="bold" />
                                     <span className="text-sm font-semibold text-ink">Swipe left</span>
                                 </div>
                                 <p className="text-xs text-gray-600 leading-snug">Previous page</p>
@@ -334,7 +334,7 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
 function TipCard({ icon: TipIcon, title, description }: { icon: Icon; title: string; description: string }) {
     return (
         <div className="flex flex-col items-center text-center p-3 rounded-xl bg-gray-50 border border-gray-200">
-            <TipIcon className="w-5 h-5 mb-1.5 text-brand" weight="duotone" />
+            <TipIcon className="w-5 h-5 mb-1.5 text-brand" weight="bold" />
             <h3 className="text-xs font-semibold text-ink mb-0.5">{title}</h3>
             <p className="text-xs text-gray-600 leading-snug">{description}</p>
         </div>

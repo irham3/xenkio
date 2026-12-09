@@ -99,7 +99,7 @@ export function MetaTagGenerator() {
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
                         <h2 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <MagnifyingGlass className={ICON_CLASS} weight="duotone" />
+                            <MagnifyingGlass className={ICON_CLASS} weight="bold" />
                             Basic SEO
                         </h2>
                         <div className="space-y-5">
@@ -152,7 +152,7 @@ export function MetaTagGenerator() {
 
                     <CollapsibleCard
                         title="Open Graph (Facebook, LinkedIn)"
-                        icon={<ShareNetwork className={ICON_CLASS} weight="duotone" />}
+                        icon={<ShareNetwork className={ICON_CLASS} weight="bold" />}
                         defaultOpen
                     >
                         <TextField
@@ -196,7 +196,7 @@ export function MetaTagGenerator() {
 
                     <CollapsibleCard
                         title="Twitter card (X)"
-                        icon={<XLogo className={ICON_CLASS} weight="duotone" />}
+                        icon={<XLogo className={ICON_CLASS} weight="bold" />}
                         defaultOpen
                     >
                         <SelectField
@@ -288,7 +288,7 @@ export function MetaTagGenerator() {
                         )}
                     </CollapsibleCard>
 
-                    <CollapsibleCard title="Advanced options" icon={<Globe className={ICON_CLASS} weight="duotone" />}>
+                    <CollapsibleCard title="Advanced options" icon={<Globe className={ICON_CLASS} weight="bold" />}>
                         <TextField
                             label="Viewport"
                             {...bind('viewport')}
@@ -316,7 +316,7 @@ export function MetaTagGenerator() {
                             <h2 className="text-lg font-semibold text-ink">Generated meta tags</h2>
                             <div className="flex items-center gap-2">
                                 <Button onClick={resetConfig} variant="outline">
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="bold" />
                                     Reset
                                 </Button>
                                 <CopyButton value={output} label="Copy" className="min-h-11 rounded-full" />
@@ -336,7 +336,7 @@ export function MetaTagGenerator() {
                             >
                                 {warnings.map((warning) => (
                                     <li key={warning} className="flex items-start gap-2">
-                                        <Warning className="h-4 w-4 shrink-0" weight="duotone" />
+                                        <Warning className="h-4 w-4 shrink-0" weight="bold" />
                                         {warning}
                                     </li>
                                 ))}
@@ -347,7 +347,7 @@ export function MetaTagGenerator() {
                             onClick={downloadFile}
                             className="w-full mt-4 h-12 rounded-xl font-semibold text-base cursor-pointer bg-solid hover:bg-solid-hover text-white transition-colors"
                         >
-                            <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />
+                            <DownloadSimple className="h-5 w-5 mr-2" weight="bold" />
                             Download meta-tags.html
                         </Button>
 

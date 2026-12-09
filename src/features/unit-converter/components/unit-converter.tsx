@@ -65,9 +65,9 @@ function CopyButton({ text, field, copiedField, onCopy }: CopyButtonProps) {
             aria-label={`Copy ${field} value`}
         >
             {copiedField === field ? (
-                <Check className="w-3.5 h-3.5" weight="duotone" />
+                <Check className="w-3.5 h-3.5" weight="bold" />
             ) : (
-                <Copy className="w-3.5 h-3.5" weight="duotone" />
+                <Copy className="w-3.5 h-3.5" weight="bold" />
             )}
         </button>
     );
@@ -186,7 +186,7 @@ export function UnitConverter() {
                                             </select>
                                             <CaretDown
                                                 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                                weight="duotone"
+                                                weight="bold"
                                             />
                                         </div>
                                     </div>
@@ -201,7 +201,7 @@ export function UnitConverter() {
                                         aria-label="Swap units"
                                         className="h-10 w-10 rounded-full border-gray-200 hover:bg-gray-50 hover:border-gray-300"
                                     >
-                                        <ArrowsLeftRight className="w-4 h-4 text-gray-600" weight="duotone" />
+                                        <ArrowsLeftRight className="w-4 h-4 text-gray-600" weight="bold" />
                                     </Button>
                                 </div>
 
@@ -223,7 +223,7 @@ export function UnitConverter() {
                                         </select>
                                         <CaretDown
                                             className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                     </div>
                                 </div>
@@ -320,12 +320,12 @@ export function UnitConverter() {
                                                 >
                                                     {copiedField === 'result' ? (
                                                         <>
-                                                            <Check className="w-4 h-4" weight="duotone" />
+                                                            <Check className="w-4 h-4" weight="bold" />
                                                             Copied
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <Copy className="w-4 h-4" weight="duotone" />
+                                                            <Copy className="w-4 h-4" weight="bold" />
                                                             Copy result
                                                         </>
                                                     )}
@@ -431,7 +431,7 @@ export function UnitConverter() {
                         className="w-full flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition-colors"
                     >
                         <div className="flex items-center gap-2">
-                            <ClockCounterClockwise className="w-4 h-4 text-gray-600" weight="duotone" />
+                            <ClockCounterClockwise className="w-4 h-4 text-gray-600" weight="bold" />
                             <span className="text-sm font-semibold text-ink">Recent conversions</span>
                             <span className="text-xs text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
                                 {history.length}
@@ -439,7 +439,7 @@ export function UnitConverter() {
                         </div>
                         <CaretDown
                             className={cn('w-4 h-4 text-gray-600 transition-transform', showHistory && 'rotate-180')}
-                            weight="duotone"
+                            weight="bold"
                         />
                     </button>
 
@@ -474,7 +474,7 @@ export function UnitConverter() {
                                                     </p>
                                                 </div>
                                             </div>
-                                            <ArrowsLeftRight className="w-4 h-4 text-gray-400" weight="duotone" />
+                                            <ArrowsLeftRight className="w-4 h-4 text-gray-400" weight="bold" />
                                         </button>
                                     ))}
 
@@ -484,7 +484,7 @@ export function UnitConverter() {
                                         onClick={clearHistory}
                                         className="w-full text-gray-600 hover:text-error-600 hover:bg-error-50"
                                     >
-                                        <Trash className="w-4 h-4 mr-2" weight="duotone" />
+                                        <Trash className="w-4 h-4 mr-2" weight="bold" />
                                         Clear history
                                     </Button>
                                 </div>

@@ -80,7 +80,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
                     // Otherwise the card's keyboard drag sensor swallows Enter and Space.
                     onKeyDown={(e) => e.stopPropagation()}
                 >
-                    <Trash className="w-3 h-3" weight="duotone" />
+                    <Trash className="w-3 h-3" weight="bold" />
                 </Button>
             </div>
 

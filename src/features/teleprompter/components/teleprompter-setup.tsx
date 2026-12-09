@@ -108,7 +108,7 @@ export function TeleprompterSetup({
                     disabled={!canStart}
                     className="btn-primary w-full"
                 >
-                    <StartIcon className="h-4 w-4" weight="duotone" />
+                    <StartIcon className="h-4 w-4" weight="bold" />
                     {activeMode.start}
                 </button>
             </div>
@@ -124,7 +124,7 @@ export function TeleprompterSetup({
                                 onClick={() => setActiveTab(m.value)}
                                 className={CHIP}
                             >
-                                <m.icon className="h-4 w-4" weight="duotone" />
+                                <m.icon className="h-4 w-4" weight="bold" />
                                 {m.label}
                             </button>
                         ))}

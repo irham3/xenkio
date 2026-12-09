@@ -92,7 +92,7 @@ export function SymmetricPanel() {
                                     : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                             )}
                         >
-                            <Lock className="w-4 h-4" weight="duotone" /> Encrypt
+                            <Lock className="w-4 h-4" weight="bold" /> Encrypt
                         </button>
                         <button
                             onClick={() => {
@@ -106,7 +106,7 @@ export function SymmetricPanel() {
                                     : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                             )}
                         >
-                            <LockOpen className="w-4 h-4" weight="duotone" /> Decrypt
+                            <LockOpen className="w-4 h-4" weight="bold" /> Decrypt
                         </button>
                     </div>
                 </div>
@@ -200,9 +200,9 @@ export function SymmetricPanel() {
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
                             >
                                 {showSymKey ? (
-                                    <EyeSlash className="w-4 h-4" weight="duotone" />
+                                    <EyeSlash className="w-4 h-4" weight="bold" />
                                 ) : (
-                                    <Eye className="w-4 h-4" weight="duotone" />
+                                    <Eye className="w-4 h-4" weight="bold" />
                                 )}
                             </button>
                         </div>
@@ -228,11 +228,11 @@ export function SymmetricPanel() {
                         )}
                     >
                         {isSymLoading ? (
-                            <ArrowsClockwise className="w-5 h-5 animate-spin mr-2" weight="duotone" />
+                            <ArrowsClockwise className="w-5 h-5 animate-spin mr-2" weight="bold" />
                         ) : symMode === 'encrypt' ? (
-                            <Lock className="w-5 h-5 mr-2" weight="duotone" />
+                            <Lock className="w-5 h-5 mr-2" weight="bold" />
                         ) : (
-                            <LockOpen className="w-5 h-5 mr-2" weight="duotone" />
+                            <LockOpen className="w-5 h-5 mr-2" weight="bold" />
                         )}
                         {symMode === 'encrypt' ? 'Encrypt message' : 'Decrypt message'}
                     </Button>

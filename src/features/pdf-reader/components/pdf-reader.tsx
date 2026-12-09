@@ -102,7 +102,7 @@ export function PdfReader() {
                     className={`dropzone flex cursor-pointer flex-col items-center gap-2 px-6 py-12 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
                 >
                     <input {...getInputProps()} />
-                    <UploadSimple className="mb-2 size-10 text-brand" weight="duotone" />
+                    <UploadSimple className="mb-2 size-10 text-brand" weight="bold" />
                     <p className="text-lg font-semibold text-ink">
                         {isDragActive ? 'Drop your PDF here' : 'Drop a PDF file or click to browse'}
                     </p>
@@ -133,7 +133,7 @@ export function PdfReader() {
     if (isLoading) {
         return (
             <div className="flex flex-col items-center justify-center py-32">
-                <FileText className="mb-3 size-10 animate-pulse text-brand" weight="duotone" />
+                <FileText className="mb-3 size-10 animate-pulse text-brand" weight="bold" />
                 <p className="text-sm font-medium text-gray-600">Loading PDF...</p>
                 {file && <p className="text-xs text-gray-500 mt-1">{file.name}</p>}
             </div>
@@ -146,7 +146,7 @@ export function PdfReader() {
             {/* Header info - Hide in fullscreen to maximize space */}
             {!isFullscreen && (
                 <div className="panel flex items-center gap-3 py-1.5 pl-4 pr-1.5">
-                    <FileText className="w-4 h-4 text-brand shrink-0" weight="duotone" />
+                    <FileText className="w-4 h-4 text-brand shrink-0" weight="bold" />
                     <span className="text-sm font-medium text-ink truncate">{file?.name}</span>
                     <button
                         onClick={toggleFullscreen}
@@ -154,7 +154,7 @@ export function PdfReader() {
                         title="Fullscreen"
                         aria-label="Enter fullscreen"
                     >
-                        <ArrowsOut className="w-4 h-4" weight="duotone" />
+                        <ArrowsOut className="w-4 h-4" weight="bold" />
                     </button>
                 </div>
             )}

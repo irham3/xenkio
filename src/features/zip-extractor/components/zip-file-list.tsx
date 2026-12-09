@@ -57,7 +57,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                             aria-label="Open another archive"
                             className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink"
                         >
-                            <ArrowLeft className="w-5 h-5" weight="duotone" />
+                            <ArrowLeft className="w-5 h-5" weight="bold" />
                         </button>
                         <div className="min-w-0">
                             <h2 className="font-semibold text-ink truncate max-w-[200px] md:max-w-xs" title={zipName}>
@@ -72,7 +72,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                     <div className="group relative flex flex-1 md:max-w-md">
                         <MagnifyingGlass
                             className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-brand transition-colors"
-                            weight="duotone"
+                            weight="bold"
                         />
                         <input
                             type="search"
@@ -93,7 +93,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                             disabled={progress !== null || matches.length === 0}
                             className="flex-1 md:flex-none"
                         >
-                            <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                            <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                             <span aria-live="polite">
                                 {progress
                                     ? `Extracting ${progress.done + 1} of ${progress.total}`
@@ -109,7 +109,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                             aria-label="Close archive"
                             className="shrink-0 text-gray-600 hover:bg-error-50 hover:text-error-600"
                         >
-                            <Trash className="w-4 h-4" weight="duotone" />
+                            <Trash className="w-4 h-4" weight="bold" />
                         </Button>
                     </div>
                 </div>
@@ -128,9 +128,9 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                                 >
                                     <div className="flex min-w-0 items-center gap-3">
                                         {file.isDirectory ? (
-                                            <Folder className="size-6 shrink-0 text-amber-600" weight="duotone" />
+                                            <Folder className="size-6 shrink-0 text-amber-600" weight="bold" />
                                         ) : (
-                                            <File className="size-6 shrink-0 text-brand" weight="duotone" />
+                                            <File className="size-6 shrink-0 text-brand" weight="bold" />
                                         )}
                                         <div className="min-w-0">
                                             <p
@@ -160,7 +160,7 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                                             className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-primary-50 hover:text-brand disabled:cursor-wait md:opacity-0 md:group-hover/file:opacity-100 md:focus-visible:opacity-100"
                                             title="Download this file"
                                         >
-                                            <DownloadSimple className="w-4 h-4" weight="duotone" />
+                                            <DownloadSimple className="w-4 h-4" weight="bold" />
                                         </button>
                                     )}
                                 </div>

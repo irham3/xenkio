@@ -61,11 +61,11 @@ export function DuplicateRemoverTool() {
     }, []);
 
     const optionItems: { key: keyof DedupeOptions; label: string; icon: React.ReactNode }[] = [
-        { key: 'caseSensitive', label: 'Case sensitive', icon: <TextT className="w-3.5 h-3.5" weight="duotone" /> },
+        { key: 'caseSensitive', label: 'Case sensitive', icon: <TextT className="w-3.5 h-3.5" weight="bold" /> },
         {
             key: 'trimWhitespace',
             label: 'Trim whitespace',
-            icon: <TextAlignLeft className="w-3.5 h-3.5" weight="duotone" />,
+            icon: <TextAlignLeft className="w-3.5 h-3.5" weight="bold" />,
         },
         { key: 'removeEmptyLines', label: 'Remove empty lines', icon: <FunnelSimple className="w-3.5 h-3.5" /> },
         { key: 'sortOutput', label: 'Sort output', icon: <SortAscending className="w-3.5 h-3.5" /> },
@@ -110,7 +110,7 @@ export function DuplicateRemoverTool() {
                                 disabled={!input.trim()}
                                 className="btn-primary mt-3 w-full text-sm"
                             >
-                                <Play className="w-4 h-4" weight="duotone" />
+                                <Play className="w-4 h-4" weight="bold" />
                                 Remove duplicates
                             </button>
                         </div>
@@ -128,7 +128,7 @@ export function DuplicateRemoverTool() {
                                         disabled={!input}
                                         className="gap-1.5"
                                     >
-                                        <Trash className="w-3 h-3" weight="duotone" />
+                                        <Trash className="w-3 h-3" weight="bold" />
                                         Clear
                                     </Button>
                                     <Button
@@ -138,9 +138,9 @@ export function DuplicateRemoverTool() {
                                         className={cn('gap-1.5', copied && 'text-success-700')}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy'}
                                     </Button>

@@ -338,7 +338,7 @@ export function GradientGeneratorTool() {
                         className="absolute top-3 right-3 bg-surface/90 hover:bg-surface"
                         aria-label="Show gradient full screen"
                     >
-                        <ArrowsOut className="w-4 h-4" weight="duotone" />
+                        <ArrowsOut className="w-4 h-4" weight="bold" />
                     </Button>
                 </div>
 
@@ -458,7 +458,7 @@ export function GradientGeneratorTool() {
                             {/* Action buttons */}
                             <div className="flex gap-2">
                                 <Button variant="outline" onClick={handleRandomGradient} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="duotone" />
+                                    <Shuffle className="w-4 h-4" weight="bold" />
                                     Random
                                 </Button>
                                 <Button
@@ -466,7 +466,7 @@ export function GradientGeneratorTool() {
                                     onClick={() => setIsFullScreen(true)}
                                     className="flex-1 gap-1.5"
                                 >
-                                    <ArrowsOut className="w-4 h-4" weight="duotone" />
+                                    <ArrowsOut className="w-4 h-4" weight="bold" />
                                     Full screen
                                 </Button>
                             </div>
@@ -485,7 +485,7 @@ export function GradientGeneratorTool() {
                                         onClick={() => addColorStop()}
                                         className="h-11 text-xs gap-1"
                                     >
-                                        <Plus className="w-3 h-3" weight="duotone" />
+                                        <Plus className="w-3 h-3" weight="bold" />
                                         Add stop
                                     </Button>
                                 </div>
@@ -538,7 +538,7 @@ export function GradientGeneratorTool() {
                                                 )}
                                                 aria-label={`Remove stop ${index + 1}`}
                                             >
-                                                <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                                <Trash className="w-3.5 h-3.5" weight="bold" />
                                             </button>
                                         </div>
                                     ))}
@@ -558,9 +558,9 @@ export function GradientGeneratorTool() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

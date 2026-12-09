@@ -286,11 +286,11 @@ export function BoxShadowGenerator() {
                             {/* Action Buttons */}
                             <div className="flex gap-2">
                                 <Button variant="outline" onClick={handleRandom} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="duotone" />
+                                    <Shuffle className="w-4 h-4" weight="bold" />
                                     Random
                                 </Button>
                                 <Button variant="outline" onClick={addLayer} className="flex-1 gap-1.5">
-                                    <Plus className="w-4 h-4" weight="duotone" />
+                                    <Plus className="w-4 h-4" weight="bold" />
                                     Add layer
                                 </Button>
                             </div>
@@ -368,7 +368,7 @@ export function BoxShadowGenerator() {
                                                         )}
                                                         aria-label={`Remove shadow layer ${index + 1}`}
                                                     >
-                                                        <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                                        <Trash className="w-3.5 h-3.5" weight="bold" />
                                                     </button>
                                                 </div>
                                             </div>
@@ -501,9 +501,9 @@ export function BoxShadowGenerator() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

@@ -346,7 +346,7 @@ export function ScientificCalculator() {
                                     title="Toggle history"
                                     aria-label="Toggle history"
                                 >
-                                    <ClockCounterClockwise className="w-4 h-4" weight="duotone" />
+                                    <ClockCounterClockwise className="w-4 h-4" weight="bold" />
                                     {history.length > 0 && (
                                         <span className="absolute -top-1 -right-1 h-5 min-w-5 px-1 bg-solid text-white text-xs font-semibold rounded-full flex items-center justify-center">
                                             {history.length > 9 ? '9+' : history.length}
@@ -400,9 +400,9 @@ export function ScientificCalculator() {
                                     aria-label="Copy result"
                                 >
                                     {copiedField === 'display' ? (
-                                        <Check className="w-4 h-4" weight="duotone" />
+                                        <Check className="w-4 h-4" weight="bold" />
                                     ) : (
-                                        <Copy className="w-4 h-4" weight="duotone" />
+                                        <Copy className="w-4 h-4" weight="bold" />
                                     )}
                                 </button>
                             </div>
@@ -526,7 +526,7 @@ function HistorySidebar({
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/80 shrink-0">
                 <div className="flex items-center gap-2">
-                    <ClockCounterClockwise className="w-4 h-4 text-gray-600" weight="duotone" />
+                    <ClockCounterClockwise className="w-4 h-4 text-gray-600" weight="bold" />
                     <span className="text-sm font-semibold text-ink">History</span>
                     {history.length > 0 && (
                         <span className="text-xs text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded-full">
@@ -539,7 +539,7 @@ function HistorySidebar({
                     aria-label="Close history"
                     className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                 >
-                    <X className="w-4 h-4" weight="duotone" />
+                    <X className="w-4 h-4" weight="bold" />
                 </button>
             </div>
 
@@ -577,9 +577,9 @@ function HistorySidebar({
                                 )}
                             >
                                 {copiedField === 'h-' + entry.id ? (
-                                    <Check className="w-3 h-3" weight="duotone" />
+                                    <Check className="w-3 h-3" weight="bold" />
                                 ) : (
-                                    <Copy className="w-3 h-3" weight="duotone" />
+                                    <Copy className="w-3 h-3" weight="bold" />
                                 )}
                             </button>
                         </div>
@@ -594,7 +594,7 @@ function HistorySidebar({
                         onClick={onClear}
                         className="w-full flex items-center justify-center gap-1.5 p-2 text-xs font-medium text-gray-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-colors"
                     >
-                        <Trash className="w-3 h-3" weight="duotone" />
+                        <Trash className="w-3 h-3" weight="bold" />
                         Clear history
                     </button>
                 </div>

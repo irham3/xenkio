@@ -276,7 +276,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     title={custom ? 'Added fonts have one style. Add the bold file as its own font.' : 'Bold (Ctrl+B)'}
                     onClick={() => editor.updateText(item, { bold: !item.bold })}
                 >
-                    <TextB className="size-4" weight="duotone" />
+                    <TextB className="size-4" weight="bold" />
                 </StyleButton>
                 <StyleButton
                     label="Italic"
@@ -287,7 +287,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     }
                     onClick={() => editor.updateText(item, { italic: !item.italic })}
                 >
-                    <TextItalic className="size-4" weight="duotone" />
+                    <TextItalic className="size-4" weight="bold" />
                 </StyleButton>
                 <StyleButton
                     label="Underline"
@@ -295,7 +295,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     active={Boolean(item.underline)}
                     onClick={() => editor.updateText(item, { underline: !item.underline })}
                 >
-                    <TextUnderline className="size-4" weight="duotone" />
+                    <TextUnderline className="size-4" weight="bold" />
                 </StyleButton>
                 <StyleButton
                     label="Strikethrough"
@@ -303,7 +303,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     active={Boolean(item.strike)}
                     onClick={() => editor.updateText(item, { strike: !item.strike })}
                 >
-                    <TextStrikethrough className="size-4" weight="duotone" />
+                    <TextStrikethrough className="size-4" weight="bold" />
                 </StyleButton>
             </div>
             <Swatches value={item.color} label="Text" onPick={(color) => editor.updateText(item, { color })} />
@@ -340,7 +340,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                             active={(item.align ?? 'left') === value}
                             onClick={() => apply(`align-${value}` as TextCommand)}
                         >
-                            <Icon className="size-4" weight="duotone" />
+                            <Icon className="size-4" weight="bold" />
                         </StyleButton>
                     ))}
                     <StyleButton
@@ -349,7 +349,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         active={hasBullets(item.text)}
                         onClick={() => apply('bullets')}
                     >
-                        <ListBullets className="size-4" weight="duotone" />
+                        <ListBullets className="size-4" weight="bold" />
                     </StyleButton>
                     <StyleButton
                         label="Numbered list"
@@ -357,7 +357,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         active={hasNumbers(item.text)}
                         onClick={() => apply('numbers')}
                     >
-                        <ListNumbers className="size-4" weight="duotone" />
+                        <ListNumbers className="size-4" weight="bold" />
                     </StyleButton>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -411,7 +411,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         active={item.script === 'super'}
                         onClick={() => apply('superscript')}
                     >
-                        <TextSuperscript className="size-4" weight="duotone" />
+                        <TextSuperscript className="size-4" weight="bold" />
                     </StyleButton>
                     <StyleButton
                         label="Subscript"
@@ -419,7 +419,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         active={item.script === 'sub'}
                         onClick={() => apply('subscript')}
                     >
-                        <TextSubscript className="size-4" weight="duotone" />
+                        <TextSubscript className="size-4" weight="bold" />
                     </StyleButton>
                     <Button type="button" variant="outline" size="sm" onClick={() => apply('upper')}>
                         AA
@@ -656,7 +656,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
                         <Button type="button" variant="outline" onClick={editor.duplicate}>
-                            <Copy className="mr-2 size-4" weight="duotone" />
+                            <Copy className="mr-2 size-4" weight="bold" />
                             Duplicate
                         </Button>
                         <Button
@@ -665,7 +665,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                             className="hover:bg-error-50 hover:text-error-600"
                             onClick={editor.removeSelected}
                         >
-                            <Trash className="mr-2 size-4" weight="duotone" />
+                            <Trash className="mr-2 size-4" weight="bold" />
                             Delete
                         </Button>
                     </div>

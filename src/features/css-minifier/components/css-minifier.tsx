@@ -113,7 +113,7 @@ export function CssMinifier() {
                                             onClick={() => loadSample(SAMPLE_CSS)}
                                             className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                                         >
-                                            <FileCode className="w-3 h-3" weight="duotone" />
+                                            <FileCode className="w-3 h-3" weight="bold" />
                                             Load sample
                                         </button>
                                     </div>
@@ -159,7 +159,7 @@ export function CssMinifier() {
                                                     </select>
                                                     <CaretDown
                                                         className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
-                                                        weight="duotone"
+                                                        weight="bold"
                                                     />
                                                 </div>
                                             </div>
@@ -189,7 +189,7 @@ export function CssMinifier() {
                                     onClick={reset}
                                     className="h-11 gap-1.5 text-xs font-medium"
                                 >
-                                    <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
+                                    <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
                                     Reset
                                 </Button>
                             </div>
@@ -249,7 +249,7 @@ export function CssMinifier() {
                                         </div>
                                     ) : result?.error ? (
                                         <div className="flex flex-col items-center justify-center h-full gap-2">
-                                            <WarningCircle className="w-8 h-8 text-error-600 mb-2" weight="duotone" />
+                                            <WarningCircle className="w-8 h-8 text-error-600 mb-2" weight="bold" />
                                             <p className="font-semibold font-sans">Processing failed</p>
                                             <p className="text-xs opacity-80 font-sans">{result.error}</p>
                                         </div>
@@ -273,7 +273,7 @@ export function CssMinifier() {
                                             onClick={handleDownload}
                                             className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-gray-50 transition"
                                         >
-                                            <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
+                                            <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
                                             Download
                                         </Button>
                                         <Button
@@ -286,9 +286,9 @@ export function CssMinifier() {
                                             )}
                                         >
                                             {copied ? (
-                                                <Check className="w-3.5 h-3.5" weight="duotone" />
+                                                <Check className="w-3.5 h-3.5" weight="bold" />
                                             ) : (
-                                                <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                                <Copy className="w-3.5 h-3.5" weight="bold" />
                                             )}
                                             {copied ? 'Copied' : 'Copy'}
                                         </Button>

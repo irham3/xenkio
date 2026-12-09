@@ -67,9 +67,9 @@ export function BinaryConverterTool() {
                         )}
                     >
                         {item.id === 'encode' ? (
-                            <CodeSimple className="w-4 h-4" weight="duotone" />
+                            <CodeSimple className="w-4 h-4" weight="bold" />
                         ) : (
-                            <FileText className="w-4 h-4" weight="duotone" />
+                            <FileText className="w-4 h-4" weight="bold" />
                         )}
                         {item.name}
                     </button>
@@ -134,7 +134,7 @@ export function BinaryConverterTool() {
                                     disabled={!result?.output || !!result.error}
                                     className="flex-1 gap-2 cursor-pointer"
                                 >
-                                    <ArrowsLeftRight className="w-4 h-4" weight="duotone" />
+                                    <ArrowsLeftRight className="w-4 h-4" weight="bold" />
                                     Swap
                                 </Button>
                                 <ClearButton onClick={() => setInput('')} disabled={!input} className="flex-1" />
@@ -166,7 +166,7 @@ export function BinaryConverterTool() {
                                             role="alert"
                                             className="flex flex-col items-center justify-center h-full gap-3 py-8"
                                         >
-                                            <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
+                                            <WarningCircle className="w-10 h-10 text-error-600" weight="bold" />
                                             <p className="font-semibold text-sm">Conversion error</p>
                                             <p className="text-xs opacity-80 text-center max-w-xs">{result.error}</p>
                                         </div>

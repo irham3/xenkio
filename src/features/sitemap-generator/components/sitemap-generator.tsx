@@ -68,7 +68,7 @@ export function SitemapGenerator() {
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
                         <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <Globe className="h-5 w-5 text-brand" weight="duotone" />
+                            <Globe className="h-5 w-5 text-brand" weight="bold" />
                             Website settings
                         </h3>
 
@@ -115,7 +115,7 @@ export function SitemapGenerator() {
                     <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <TreeStructure className="h-5 w-5 text-brand" weight="duotone" />
+                                <TreeStructure className="h-5 w-5 text-brand" weight="bold" />
                                 URL entries
                             </h3>
                             <Button
@@ -123,7 +123,7 @@ export function SitemapGenerator() {
                                 variant="outline"
                                 className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-brand hover:border-primary-200 cursor-pointer"
                             >
-                                <Plus className="h-4 w-4 mr-1" weight="duotone" />
+                                <Plus className="h-4 w-4 mr-1" weight="bold" />
                                 Add URL
                             </Button>
                         </div>
@@ -142,7 +142,7 @@ export function SitemapGenerator() {
                                                 onClick={() => removeUrl(entry.id)}
                                                 className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                             >
-                                                <Trash className="h-3.5 w-3.5" weight="duotone" />
+                                                <Trash className="h-3.5 w-3.5" weight="bold" />
                                             </button>
                                         )}
                                     </div>
@@ -258,7 +258,7 @@ export function SitemapGenerator() {
                             <h3 className="text-lg font-semibold text-ink">Generated sitemap.xml</h3>
                             <div className="flex items-center gap-2">
                                 <Button onClick={resetConfig} variant="outline">
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="bold" />
                                     Reset
                                 </Button>
                                 <CopyButton value={output} label="Copy" className="min-h-11 rounded-full" />
@@ -288,7 +288,7 @@ export function SitemapGenerator() {
                             >
                                 {warnings.map((warning) => (
                                     <li key={warning} className="flex items-start gap-2">
-                                        <Warning className="h-4 w-4 shrink-0" weight="duotone" />
+                                        <Warning className="h-4 w-4 shrink-0" weight="bold" />
                                         {warning}
                                     </li>
                                 ))}
@@ -303,7 +303,7 @@ export function SitemapGenerator() {
                                 'bg-solid hover:bg-solid-hover text-white transition-colors',
                             )}
                         >
-                            <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />
+                            <DownloadSimple className="h-5 w-5 mr-2" weight="bold" />
                             Download sitemap.xml
                         </Button>
                     </div>

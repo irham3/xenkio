@@ -286,7 +286,7 @@ export function GlassmorphismGenerator() {
                             {/* Action Buttons */}
                             <div className="flex gap-2">
                                 <Button variant="outline" onClick={handleRandom} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="duotone" />
+                                    <Shuffle className="w-4 h-4" weight="bold" />
                                     Random
                                 </Button>
                             </div>
@@ -326,7 +326,7 @@ export function GlassmorphismGenerator() {
                                         aria-pressed={useCustomBg}
                                         className="h-11 text-xs gap-1.5"
                                     >
-                                        <Palette className="w-3 h-3" weight="duotone" />
+                                        <Palette className="w-3 h-3" weight="bold" />
                                         {useCustomBg ? 'Active' : 'Use custom'}
                                     </Button>
                                 </div>
@@ -412,9 +412,9 @@ export function GlassmorphismGenerator() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

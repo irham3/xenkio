@@ -16,14 +16,14 @@ export function ZipExtractor() {
                     role="alert"
                     className="p-4 bg-error-50 border border-error-500/40 rounded-2xl flex items-center gap-3 text-error-600"
                 >
-                    <WarningCircle className="w-5 h-5 shrink-0" weight="duotone" />
+                    <WarningCircle className="w-5 h-5 shrink-0" weight="bold" />
                     <p className="text-sm font-medium">{error}</p>
                 </div>
             )}
 
             {isExtracting ? (
                 <div role="status" className="flex flex-col items-center justify-center py-20 space-y-6">
-                    <ArrowsClockwise className="size-10 animate-spin text-brand" weight="duotone" />
+                    <ArrowsClockwise className="size-10 animate-spin text-brand" weight="bold" />
                     <div className="text-center space-y-2">
                         <h2 className="text-lg font-semibold text-ink">Extracting archive...</h2>
                         <p className="text-sm text-gray-600 font-medium">Reading {zipName}</p>

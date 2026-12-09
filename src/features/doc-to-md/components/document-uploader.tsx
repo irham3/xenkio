@@ -21,7 +21,7 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                 className={cn('dropzone cursor-pointer px-6 py-12', isDragActive && 'border-primary bg-primary-50')}
             >
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <UploadSimple className="size-10 text-brand" weight="duotone" />
+                    <UploadSimple className="size-10 text-brand" weight="bold" />
                     <div className="space-y-2">
                         <h2 className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your document here' : 'Select document to convert'}
@@ -30,7 +30,7 @@ export function DocumentUploader({ isDragActive, openDialog, strategy, onStrateg
                     </div>
                     {/* The click bubbles to the drop area, which opens the file dialog once. */}
                     <Button size="lg" type="button">
-                        <FileText className="w-4 h-4 mr-2" weight="duotone" />
+                        <FileText className="w-4 h-4 mr-2" weight="bold" />
                         Choose file
                     </Button>
                 </div>

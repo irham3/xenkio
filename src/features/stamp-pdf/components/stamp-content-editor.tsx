@@ -163,12 +163,12 @@ function ChecklistEditor({ stamp, onUpdate }: StampContentEditorProps) {
                             onClick={() => removeItem(item.id)}
                             className="flex size-11 shrink-0 items-center justify-center text-gray-600 transition-colors hover:text-error-600"
                         >
-                            <Trash className="w-3.5 h-3.5" weight="duotone" />
+                            <Trash className="w-3.5 h-3.5" weight="bold" />
                         </button>
                     </div>
                 ))}
                 <Button variant="outline" onClick={addItem} className="mt-1 w-full">
-                    <Plus className="w-3 h-3 mr-1" weight="duotone" />
+                    <Plus className="w-3 h-3 mr-1" weight="bold" />
                     Add item
                 </Button>
             </div>
@@ -278,7 +278,7 @@ export function StampAppearance({ stamp, pageCount, onRotate, onOpacity, onCopyT
             </label>
             {pageCount > 1 && (
                 <Button type="button" variant="outline" onClick={onCopyToAllPages} className="w-full">
-                    <Copy className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
+                    <Copy className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                     Copy to all pages
                 </Button>
             )}

@@ -38,9 +38,9 @@ export function ResultsPanel({ result, showDesc, onToggleDesc }: ResultsPanelPro
                     variant="outline"
                 >
                     {result.reject ? (
-                        <XCircle className="w-3.5 h-3.5" weight="duotone" />
+                        <XCircle className="w-3.5 h-3.5" weight="bold" />
                     ) : (
-                        <CheckCircle className="w-3.5 h-3.5" weight="duotone" />
+                        <CheckCircle className="w-3.5 h-3.5" weight="bold" />
                     )}
                     {result.reject ? 'Reject H₀' : 'Fail to reject H₀'}
                 </Badge>
@@ -92,7 +92,7 @@ export function ResultsPanel({ result, showDesc, onToggleDesc }: ResultsPanelPro
                     key={warning}
                     className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800"
                 >
-                    <WarningCircle className="w-4 h-4 mt-0.5 shrink-0" weight="duotone" />
+                    <WarningCircle className="w-4 h-4 mt-0.5 shrink-0" weight="bold" />
                     <span>{warning}</span>
                 </div>
             ))}
@@ -178,9 +178,9 @@ export function ResultsPanel({ result, showDesc, onToggleDesc }: ResultsPanelPro
                         className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-ink"
                     >
                         {showDesc ? (
-                            <CaretUp className="w-4 h-4" weight="duotone" />
+                            <CaretUp className="w-4 h-4" weight="bold" />
                         ) : (
-                            <CaretDown className="w-4 h-4" weight="duotone" />
+                            <CaretDown className="w-4 h-4" weight="bold" />
                         )}
                         Descriptive statistics
                     </button>
@@ -200,9 +200,9 @@ export function ResultsPanel({ result, showDesc, onToggleDesc }: ResultsPanelPro
                 className={`flex items-start gap-3 rounded-xl p-4 ${result.reject ? 'bg-primary-50 border border-primary-200' : 'bg-gray-50 border border-gray-200'}`}
             >
                 {result.reject ? (
-                    <XCircle className="w-5 h-5 text-primary-700 shrink-0 mt-0.5" weight="duotone" />
+                    <XCircle className="w-5 h-5 text-primary-700 shrink-0 mt-0.5" weight="bold" />
                 ) : (
-                    <CheckCircle className="w-5 h-5 text-gray-600 shrink-0 mt-0.5" weight="duotone" />
+                    <CheckCircle className="w-5 h-5 text-gray-600 shrink-0 mt-0.5" weight="bold" />
                 )}
                 <p className={`text-sm ${result.reject ? 'text-primary-800' : 'text-ink'}`}>{result.conclusion}</p>
             </div>

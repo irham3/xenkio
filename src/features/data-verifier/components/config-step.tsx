@@ -27,14 +27,14 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
         <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in zoom-in-95 duration-500">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold tracking-tight text-ink flex items-center gap-3">
-                    <Gear className="w-6 h-6 text-brand" weight="duotone" /> Verifier configuration
+                    <Gear className="w-6 h-6 text-brand" weight="bold" /> Verifier configuration
                 </h2>
                 <Button
                     variant="ghost"
                     onClick={() => setSaved((prev) => ({ ...prev, project: null }))}
                     className="h-11 text-gray-600 hover:text-ink"
                 >
-                    <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="duotone" /> Start over
+                    <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="bold" /> Start over
                 </Button>
             </div>
 
@@ -101,14 +101,14 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
 
                 <Card className="p-6 space-y-6">
                     <h3 className="font-semibold text-ink text-lg flex items-center gap-3">
-                        <Database className="w-5 h-5 text-success-600" weight="duotone" /> Source linkage
+                        <Database className="w-5 h-5 text-success-600" weight="bold" /> Source linkage
                     </h3>
                     <div className="space-y-4 max-h-75 overflow-auto pr-2 custom-scrollbar">
                         {project.sources.map((src) => (
                             <div key={src.id} className="border-t border-gray-200 pt-4 flex flex-col gap-3">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-semibold text-ink flex items-center gap-2">
-                                        <Table className="w-3.5 h-3.5" weight="duotone" /> {src.name}
+                                        <Table className="w-3.5 h-3.5" weight="bold" /> {src.name}
                                     </span>
                                 </div>
                                 <div className="grid grid-cols-[1fr_20px_1fr] gap-3 items-center">
@@ -131,7 +131,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                         </Select>
                                     </div>
                                     <div className="pt-4 text-gray-400">
-                                        <ArrowsLeftRight className="w-3 h-3" weight="duotone" />
+                                        <ArrowsLeftRight className="w-3 h-3" weight="bold" />
                                     </div>
                                     <div className="space-y-1">
                                         <span className="text-xs text-gray-600 font-semibold ml-1">Target key</span>
@@ -161,10 +161,10 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
             <Card className="space-y-6 p-4 sm:p-6">
                 <div className="flex flex-wrap justify-between items-center gap-3 border-b border-gray-200 pb-4">
                     <h3 className="font-semibold text-ink text-lg flex items-center gap-3">
-                        <Checks className="w-6 h-6 text-primary-600" weight="duotone" /> Comparison attributes
+                        <Checks className="w-6 h-6 text-primary-600" weight="bold" /> Comparison attributes
                     </h3>
                     <Button onClick={addMapping} variant="outline" size="sm" className="h-11 font-semibold">
-                        <Plus className="w-4 h-4 mr-2" weight="duotone" /> Add column pair
+                        <Plus className="w-4 h-4 mr-2" weight="bold" /> Add column pair
                     </Button>
                 </div>
 
@@ -196,7 +196,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                 </Select>
                             </div>
                             <div className="hidden lg:flex items-center justify-center pb-3.5 text-gray-400">
-                                <ArrowRight className="w-5 h-5" weight="duotone" />
+                                <ArrowRight className="w-5 h-5" weight="bold" />
                             </div>
                             <div className="space-y-2">
                                 <Label className="text-xs font-semibold text-gray-600 ml-1">With source</Label>
@@ -262,7 +262,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                                 onClick={() => removeMapping(i)}
                                 className="h-11 w-11 rounded-full text-gray-500 hover:text-error-600 hover:bg-error-50"
                             >
-                                <Trash className="w-5 h-5" weight="duotone" />
+                                <Trash className="w-5 h-5" weight="bold" />
                             </Button>
                         </motion.div>
                     ))}

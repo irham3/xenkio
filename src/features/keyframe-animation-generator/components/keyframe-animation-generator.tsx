@@ -351,7 +351,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                 Keyframes <span className="text-gray-600 font-normal">({config.keyframes.length})</span>
                             </h2>
                             <Button variant="outline" onClick={addKeyframe} className="h-11 text-xs gap-1">
-                                <Plus className="w-3 h-3" weight="duotone" />
+                                <Plus className="w-3 h-3" weight="bold" />
                                 Add keyframe
                             </Button>
                         </div>
@@ -373,12 +373,12 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                             {expandedKeyframes.has(kf.id) ? (
                                                 <CaretUp
                                                     className="w-3 h-3 text-gray-600 flex-shrink-0"
-                                                    weight="duotone"
+                                                    weight="bold"
                                                 />
                                             ) : (
                                                 <CaretDown
                                                     className="w-3 h-3 text-gray-600 flex-shrink-0"
-                                                    weight="duotone"
+                                                    weight="bold"
                                                 />
                                             )}
                                             <span className="text-xs font-semibold text-gray-700 min-w-[32px]">
@@ -411,7 +411,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                                         : 'text-gray-600 hover:text-error-600 hover:bg-error-50',
                                                 )}
                                             >
-                                                <Trash className="w-3 h-3" weight="duotone" />
+                                                <Trash className="w-3 h-3" weight="bold" />
                                             </button>
                                         </div>
                                     </div>
@@ -454,7 +454,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                                         aria-label={`Remove ${prop.property || 'empty property'}`}
                                                         className="text-gray-600 hover:text-error-600 hover:bg-error-50 p-1 rounded transition-colors flex-shrink-0"
                                                     >
-                                                        <Trash className="w-3 h-3" weight="duotone" />
+                                                        <Trash className="w-3 h-3" weight="bold" />
                                                     </button>
                                                 </div>
                                             ))}
@@ -463,7 +463,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                                 onClick={() => addProperty(kf.id)}
                                                 className="h-6 text-xs text-gray-600 gap-1 px-2"
                                             >
-                                                <Plus className="w-3 h-3" weight="duotone" />
+                                                <Plus className="w-3 h-3" weight="bold" />
                                                 Add property
                                             </Button>
                                         </div>
@@ -491,9 +491,9 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                     )}
                                 >
                                     {isPlaying ? (
-                                        <Pause className="w-3 h-3" weight="duotone" />
+                                        <Pause className="w-3 h-3" weight="bold" />
                                     ) : (
-                                        <Play className="w-3 h-3" weight="duotone" />
+                                        <Play className="w-3 h-3" weight="bold" />
                                     )}
                                     {isPlaying ? 'Pause' : 'Play'}
                                 </button>
@@ -501,7 +501,7 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                     onClick={handleRestart}
                                     className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors"
                                 >
-                                    <ArrowsClockwise className="w-3 h-3" weight="duotone" />
+                                    <ArrowsClockwise className="w-3 h-3" weight="bold" />
                                     Restart
                                 </button>
                             </div>
@@ -547,9 +547,9 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                             <span className="text-sm font-semibold text-gray-700">Generated CSS</span>
                             <Button onClick={handleCopy} variant="outline" className="h-11 text-xs gap-1.5">
                                 {copied ? (
-                                    <Check className="w-3 h-3 text-success-600" weight="duotone" />
+                                    <Check className="w-3 h-3 text-success-600" weight="bold" />
                                 ) : (
-                                    <Copy className="w-3 h-3" weight="duotone" />
+                                    <Copy className="w-3 h-3" weight="bold" />
                                 )}
                                 {copied ? 'Copied' : 'Copy CSS'}
                             </Button>

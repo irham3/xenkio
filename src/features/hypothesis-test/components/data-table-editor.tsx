@@ -164,7 +164,7 @@ export function DataTableEditor({
                                                 title={`Remove ${col.label}`}
                                                 aria-label={`Remove ${col.label}`}
                                             >
-                                                <X className="w-3 h-3" weight="duotone" />
+                                                <X className="w-3 h-3" weight="bold" />
                                             </button>
                                         )}
                                     </div>
@@ -214,7 +214,7 @@ export function DataTableEditor({
                                         title="Remove row"
                                         aria-label={`Remove row ${ri + 1}`}
                                     >
-                                        <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                        <Trash className="w-3.5 h-3.5" weight="bold" />
                                     </button>
                                 </td>
                             </tr>
@@ -232,7 +232,7 @@ export function DataTableEditor({
                     onClick={addRow}
                     className="h-7 text-xs gap-1 text-gray-600"
                 >
-                    <Plus className="w-3 h-3" weight="duotone" />
+                    <Plus className="w-3 h-3" weight="bold" />
                     Add row
                 </Button>
                 {allowAddColumns && (
@@ -245,7 +245,7 @@ export function DataTableEditor({
                         }}
                         className="h-7 text-xs gap-1 text-gray-600"
                     >
-                        <Plus className="w-3 h-3" weight="duotone" />
+                        <Plus className="w-3 h-3" weight="bold" />
                         Add column
                     </Button>
                 )}

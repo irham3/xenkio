@@ -112,7 +112,7 @@ export function AsciiTableGeneratorTool() {
             <div className="panel overflow-hidden">
                 <div className="space-y-4 border-b border-gray-200 p-4 sm:p-5">
                     <div className="flex flex-wrap items-center gap-2">
-                        <SlidersHorizontal className="w-4 h-4 text-gray-500" weight="duotone" />
+                        <SlidersHorizontal className="w-4 h-4 text-gray-500" weight="bold" />
                         <span className="text-sm font-semibold text-ink">Table options</span>
                         <span className="text-xs text-gray-600">Detected: {detectedLabel}</span>
                     </div>
@@ -217,7 +217,7 @@ export function AsciiTableGeneratorTool() {
                                     disabled={!input}
                                     className="btn-secondary gap-1.5 px-4 text-sm"
                                 >
-                                    <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                    <Trash className="w-3.5 h-3.5" weight="bold" />
                                     Clear
                                 </button>
                             </div>
@@ -236,7 +236,7 @@ export function AsciiTableGeneratorTool() {
                     <div className="min-w-0 p-4 sm:p-5">
                         <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
-                                <GridFour className="w-4 h-4 text-brand" weight="duotone" />
+                                <GridFour className="w-4 h-4 text-brand" weight="bold" />
                                 <label htmlFor="ascii-table-output" className="text-sm font-semibold text-ink">
                                     Table output
                                 </label>
@@ -248,7 +248,7 @@ export function AsciiTableGeneratorTool() {
                                     disabled={!tableOutput}
                                     className="btn-secondary gap-1.5 px-4 text-sm"
                                 >
-                                    <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
+                                    <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
                                     TXT
                                 </button>
                                 <button
@@ -258,9 +258,9 @@ export function AsciiTableGeneratorTool() {
                                     className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
                                 >
                                     {copied ? (
-                                        <Check className="w-3.5 h-3.5" weight="duotone" />
+                                        <Check className="w-3.5 h-3.5" weight="bold" />
                                     ) : (
-                                        <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                        <Copy className="w-3.5 h-3.5" weight="bold" />
                                     )}
                                     {copied ? 'Copied' : 'Copy'}
                                 </button>

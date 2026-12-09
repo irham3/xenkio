@@ -310,7 +310,7 @@ export function FaviconGenerator() {
                                                             onClick={() => saveAs(f.blob, f.name)}
                                                             aria-label={`Download ${f.name}`}
                                                         >
-                                                            <DownloadSimple weight="duotone" className="mr-1 size-4" />
+                                                            <DownloadSimple weight="bold" className="mr-1 size-4" />
                                                             Save
                                                         </Button>
                                                     </div>

@@ -51,7 +51,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                             : 'bg-gray-50 border-gray-100 text-gray-400',
                     )}
                 >
-                    <CheckCircle className="w-4 h-4 shrink-0" weight="duotone" />
+                    <CheckCircle className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Valid</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.valid}</p>
@@ -65,7 +65,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                             : 'bg-gray-50 border-gray-100 text-gray-400',
                     )}
                 >
-                    <XCircle className="w-4 h-4 shrink-0" weight="duotone" />
+                    <XCircle className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Invalid</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.invalid}</p>
@@ -79,7 +79,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                             : 'bg-gray-50 border-gray-100 text-gray-400',
                     )}
                 >
-                    <CircleDashed className="w-4 h-4 shrink-0" weight="duotone" />
+                    <CircleDashed className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Unchecked</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.unchecked}</p>
@@ -93,7 +93,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                             : 'bg-gray-50 border-gray-100 text-gray-400',
                     )}
                 >
-                    <Clock className="w-4 h-4 shrink-0" weight="duotone" />
+                    <Clock className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Total time</p>
                         <p className="text-sm font-semibold truncate leading-tight">
@@ -109,7 +109,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                             : 'bg-gray-50 border-gray-100 text-gray-400',
                     )}
                 >
-                    <Timer className="w-4 h-4 shrink-0" weight="duotone" />
+                    <Timer className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
                         <p className="text-xs font-medium opacity-70">Est. remaining</p>
                         <p className="text-sm font-semibold truncate leading-tight">

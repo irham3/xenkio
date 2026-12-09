@@ -366,7 +366,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                     <h2 className="text-xl font-semibold text-ink">Preview & reorder</h2>
                     <div className="flex gap-2">
                         <Button variant="outline" size="sm" onClick={openFileDialog} className="cursor-pointer">
-                            <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                            <Plus className="w-4 h-4 mr-2" weight="bold" />
                             Add images
                         </Button>
                         <Button
@@ -375,7 +375,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                             onClick={handleReset}
                             className="text-error-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                         >
-                            <Trash className="w-4 h-4 mr-2" weight="duotone" />
+                            <Trash className="w-4 h-4 mr-2" weight="bold" />
                             Clear all
                         </Button>
                     </div>

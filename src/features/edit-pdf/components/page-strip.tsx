@@ -57,7 +57,7 @@ export function PageStrip({
                             disabled={disabled}
                             onClick={run}
                         >
-                            <Icon className="size-4" weight="duotone" />
+                            <Icon className="size-4" weight="bold" />
                         </Button>
                     );
                 };

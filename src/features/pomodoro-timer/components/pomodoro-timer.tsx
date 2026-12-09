@@ -162,9 +162,9 @@ export function PomodoroTimer() {
                         aria-label={isActive ? 'Pause' : 'Start'}
                     >
                         {isActive ? (
-                            <Pause className="h-10 w-10 fill-current" weight="duotone" />
+                            <Pause className="h-10 w-10 fill-current" weight="bold" />
                         ) : (
-                            <Play className="h-10 w-10 fill-current ml-1" weight="duotone" />
+                            <Play className="h-10 w-10 fill-current ml-1" weight="bold" />
                         )}
                     </Button>
 
@@ -175,7 +175,7 @@ export function PomodoroTimer() {
                         onClick={resetTimer}
                         aria-label="Reset timer"
                     >
-                        <ArrowCounterClockwise className="h-6 w-6" weight="duotone" />
+                        <ArrowCounterClockwise className="h-6 w-6" weight="bold" />
                     </Button>
                 </div>
             </div>
@@ -205,7 +205,7 @@ export function PomodoroTimer() {
                     className="w-full flex items-center justify-center text-gray-500 hover:text-ink hover:bg-gray-50 rounded-xl"
                     onClick={() => setShowSettings(!showSettings)}
                 >
-                    <Sliders className="h-4 w-4 mr-2" weight="duotone" />
+                    <Sliders className="h-4 w-4 mr-2" weight="bold" />
                     <span>{showSettings ? 'Hide settings' : 'Configure timer'}</span>
                 </Button>
 

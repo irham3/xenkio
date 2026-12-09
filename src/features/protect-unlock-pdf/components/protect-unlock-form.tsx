@@ -105,7 +105,7 @@ export function ProtectUnlockForm() {
             <>
                 <span className="min-w-0 flex-1 text-xs text-gray-700">{formatSize(result.size)}</span>
                 <Button size="sm" variant="outline" onClick={() => downloadAll([{ name, blob: result }], name)}>
-                    <DownloadSimple className="mr-1.5 size-4" weight="duotone" />
+                    <DownloadSimple className="mr-1.5 size-4" weight="bold" />
                     Download
                 </Button>
             </>
@@ -132,9 +132,9 @@ export function ProtectUnlockForm() {
                             className="flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
                         >
                             {mode === 'protect' ? (
-                                <Lock className="size-4" weight="duotone" />
+                                <Lock className="size-4" weight="bold" />
                             ) : (
-                                <LockOpen className="size-4" weight="duotone" />
+                                <LockOpen className="size-4" weight="bold" />
                             )}
                             {mode === 'protect' ? 'Protect' : 'Unlock'}
                         </button>
@@ -157,16 +157,16 @@ export function ProtectUnlockForm() {
                         >
                             <input {...getInputProps()} />
                             {action === 'protect' ? (
-                                <ShieldCheck className="size-10 text-brand" weight="duotone" />
+                                <ShieldCheck className="size-10 text-brand" weight="bold" />
                             ) : (
-                                <FileText className="size-10 text-brand" weight="duotone" />
+                                <FileText className="size-10 text-brand" weight="bold" />
                             )}
                             <div className="space-y-1">
                                 <h2 className="text-lg font-semibold text-ink">Drop your PDFs here</h2>
                                 <p className="text-gray-600">As many PDF files as you like, or click to browse</p>
                             </div>
                             <Button size="lg">
-                                <UploadSimple className="mr-2 size-5" weight="duotone" />
+                                <UploadSimple className="mr-2 size-5" weight="bold" />
                                 Select PDF files
                             </Button>
                         </div>
@@ -216,9 +216,9 @@ export function ProtectUnlockForm() {
                                                     className="absolute right-0 top-0 flex size-11 items-center justify-center text-gray-600 hover:text-ink"
                                                 >
                                                     {showPassword ? (
-                                                        <EyeSlash className="w-4 h-4" weight="duotone" />
+                                                        <EyeSlash className="w-4 h-4" weight="bold" />
                                                     ) : (
-                                                        <Eye className="w-4 h-4" weight="duotone" />
+                                                        <Eye className="w-4 h-4" weight="bold" />
                                                     )}
                                                 </button>
                                             </div>
@@ -261,7 +261,7 @@ export function ProtectUnlockForm() {
                                             <div className="space-y-4">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center space-x-2">
-                                                        <ShieldCheck className="size-5 text-brand" weight="duotone" />
+                                                        <ShieldCheck className="size-5 text-brand" weight="bold" />
                                                         <Label
                                                             htmlFor="advanced"
                                                             className="text-base font-semibold text-ink"
@@ -346,7 +346,7 @@ export function ProtectUnlockForm() {
                                     </Button>
                                 )}
                                 <Button variant="outline" onClick={openFilePicker}>
-                                    <Plus className="mr-2 size-4" weight="duotone" />
+                                    <Plus className="mr-2 size-4" weight="bold" />
                                     Add more files
                                 </Button>
                             </div>

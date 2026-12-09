@@ -86,9 +86,9 @@ export default function UrlEncoderClient() {
                         )}
                     >
                         {m.id === 'encode' ? (
-                            <FileCode className="w-4 h-4" weight="duotone" />
+                            <FileCode className="w-4 h-4" weight="bold" />
                         ) : (
-                            <FileText className="w-4 h-4" weight="duotone" />
+                            <FileText className="w-4 h-4" weight="bold" />
                         )}
                         {m.name}
                     </button>
@@ -184,7 +184,7 @@ export default function UrlEncoderClient() {
                                     >
                                         {error ? (
                                             <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
-                                                <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
+                                                <WarningCircle className="w-10 h-10 text-error-600" weight="bold" />
                                                 <p className="font-semibold text-sm">Decoding error</p>
                                                 <p className="text-xs text-center max-w-62.5">{error}</p>
                                             </div>

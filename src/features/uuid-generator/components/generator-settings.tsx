@@ -24,7 +24,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-6 border-b border-gray-100 gap-4">
                 <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-700" weight="duotone" />
+                    <Sliders className="h-5 w-5 text-primary-700" weight="bold" />
                     Generator settings
                 </h3>
                 <div className="flex items-center gap-3">
@@ -41,7 +41,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     >
                         <ArrowsClockwise
                             className={cn('mr-2 h-4 w-4', 'group-active:rotate-180 transition-transform duration-500')}
-                            weight="duotone"
+                            weight="bold"
                         />
                         Generate
                     </Button>
@@ -52,7 +52,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                 <div className="space-y-6">
                     <div className="space-y-3">
                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 tracking-tight">
-                            <Cpu className="h-4 w-4 text-primary-400" weight="duotone" />
+                            <Cpu className="h-4 w-4 text-primary-400" weight="bold" />
                             UUID version
                         </label>
                         <div className="grid grid-cols-3 gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-100">
@@ -173,7 +173,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     className="mt-10 border-t border-gray-200 pt-6 space-y-5"
                 >
                     <div className="flex items-center gap-2 text-ink font-semibold text-sm">
-                        <Info className="h-4 w-4 text-primary-700" weight="duotone" />
+                        <Info className="h-4 w-4 text-primary-700" weight="bold" />
                         Namespace source for {config.version.toUpperCase()}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

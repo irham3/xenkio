@@ -82,7 +82,7 @@ export function TimeCalculator() {
                                     mode === key ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                                 )}
                             >
-                                <Icon size={16} weight="duotone" />
+                                <Icon size={16} weight="bold" />
                                 {label}
                             </button>
                         ))}

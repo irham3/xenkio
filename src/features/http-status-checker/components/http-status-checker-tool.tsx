@@ -141,7 +141,7 @@ export function HttpStatusCheckerTool() {
                             <div className="relative flex-1">
                                 <Globe
                                     className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                                 <input
                                     id="status-url"
@@ -168,7 +168,7 @@ export function HttpStatusCheckerTool() {
                                     </span>
                                 ) : (
                                     <>
-                                        <MagnifyingGlass className="w-4 h-4" weight="duotone" />
+                                        <MagnifyingGlass className="w-4 h-4" weight="bold" />
                                         Check
                                     </>
                                 )}
@@ -238,7 +238,7 @@ export function HttpStatusCheckerTool() {
             {hasError && !isLoading && (
                 <div role="alert" className="panel border-red-200 p-6 md:p-8">
                     <div className="flex flex-col items-center gap-4 text-center py-4">
-                        <Warning className="w-10 h-10 text-error-600" weight="duotone" />
+                        <Warning className="w-10 h-10 text-error-600" weight="bold" />
                         <div className="space-y-1">
                             <p className="text-sm font-semibold text-error-600">Check failed</p>
                             <p className="text-sm text-gray-600 max-w-md">{state.error}</p>
@@ -248,7 +248,7 @@ export function HttpStatusCheckerTool() {
                             variant="outline"
                             className="gap-2 border-gray-200 hover:bg-gray-50"
                         >
-                            <ArrowsClockwise className="w-3.5 h-3.5" weight="duotone" />
+                            <ArrowsClockwise className="w-3.5 h-3.5" weight="bold" />
                             Try again
                         </Button>
                     </div>
@@ -297,7 +297,7 @@ export function HttpStatusCheckerTool() {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <FileText className="w-3.5 h-3.5 text-brand" weight="duotone" />
+                                <FileText className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Content-Type
                             </div>
                             <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
@@ -307,7 +307,7 @@ export function HttpStatusCheckerTool() {
 
                         <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <Clock className="w-3.5 h-3.5 text-brand" weight="duotone" />
+                                <Clock className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Response time
                             </div>
                             <p className="font-semibold text-ink text-sm leading-snug font-mono">
@@ -322,7 +322,7 @@ export function HttpStatusCheckerTool() {
 
                         <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <ArrowSquareOut className="w-3.5 h-3.5 text-brand" weight="duotone" />
+                                <ArrowSquareOut className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Final URL
                             </div>
                             <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
@@ -338,7 +338,7 @@ export function HttpStatusCheckerTool() {
                     {result.redirects.length > 0 && (
                         <div className="panel overflow-hidden">
                             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
-                                <GitBranch className="w-4 h-4 text-brand" weight="duotone" />
+                                <GitBranch className="w-4 h-4 text-brand" weight="bold" />
                                 <h3 className="text-sm font-semibold text-ink">Redirect chain</h3>
                             </div>
                             <div className="divide-y divide-gray-100">
@@ -380,9 +380,9 @@ export function HttpStatusCheckerTool() {
                                 className="gap-2 border-gray-200 hover:bg-gray-50"
                             >
                                 {copiedHeaders ? (
-                                    <Check className="w-3.5 h-3.5" weight="duotone" />
+                                    <Check className="w-3.5 h-3.5" weight="bold" />
                                 ) : (
-                                    <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                    <Copy className="w-3.5 h-3.5" weight="bold" />
                                 )}
                                 {copiedHeaders ? 'Copied' : 'Copy'}
                             </Button>
@@ -425,7 +425,7 @@ export function HttpStatusCheckerTool() {
                                     key={`${warning}-${index}`}
                                     className="flex items-start gap-2 text-sm text-amber-800"
                                 >
-                                    <Warning className="w-4 h-4 mt-0.5 shrink-0" weight="duotone" />
+                                    <Warning className="w-4 h-4 mt-0.5 shrink-0" weight="bold" />
                                     <span>{warning}</span>
                                 </div>
                             ))}
@@ -438,7 +438,7 @@ export function HttpStatusCheckerTool() {
                             variant="outline"
                             className="gap-2 border-gray-200 hover:bg-gray-50"
                         >
-                            <ArrowsClockwise className="w-3.5 h-3.5" weight="duotone" />
+                            <ArrowsClockwise className="w-3.5 h-3.5" weight="bold" />
                             Check another URL
                         </Button>
                     </div>

@@ -94,7 +94,7 @@ export function ActiveDisplay({
         >
             {/* Wall Clock — always visible top-right */}
             <div className="absolute top-4 right-4 flex items-center gap-1.5 text-gray-400">
-                <Clock className="w-3.5 h-3.5" weight="duotone" />
+                <Clock className="w-3.5 h-3.5" weight="bold" />
                 <span className="text-sm font-mono">{wallClock}</span>
             </div>
 
@@ -146,7 +146,7 @@ export function ActiveDisplay({
                 {isOvertime ? (
                     <div className="text-center">
                         <p className="flex items-center justify-center gap-1.5 text-xs font-semibold text-error-600 mb-2 motion-safe:animate-pulse">
-                            <Warning className="w-4 h-4" weight="duotone" />
+                            <Warning className="w-4 h-4" weight="bold" />
                             Overtime
                         </p>
                         <div
@@ -205,7 +205,7 @@ export function ActiveDisplay({
                         onClick={onStart}
                         className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
                     >
-                        <Play className="w-6 h-6 fill-current" weight="duotone" />
+                        <Play className="w-6 h-6 fill-current" weight="bold" />
                         {isFinished ? 'Restart' : 'Start'}
                     </button>
                 ) : (
@@ -216,7 +216,7 @@ export function ActiveDisplay({
                             title="Previous session (P)"
                             aria-label="Previous session"
                         >
-                            <SkipBack className="w-6 h-6" weight="duotone" />
+                            <SkipBack className="w-6 h-6" weight="bold" />
                         </button>
 
                         {isPaused ? (
@@ -224,7 +224,7 @@ export function ActiveDisplay({
                                 onClick={onResume}
                                 className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
                             >
-                                <Play className="w-6 h-6 fill-current" weight="duotone" />
+                                <Play className="w-6 h-6 fill-current" weight="bold" />
                                 Resume
                             </button>
                         ) : (
@@ -232,7 +232,7 @@ export function ActiveDisplay({
                                 onClick={onPause}
                                 className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
                             >
-                                <Pause className="w-6 h-6 fill-current" weight="duotone" />
+                                <Pause className="w-6 h-6 fill-current" weight="bold" />
                                 Pause
                             </button>
                         )}
@@ -243,7 +243,7 @@ export function ActiveDisplay({
                             title="Next session"
                         >
                             Next
-                            <SkipForward className="w-6 h-6" weight="duotone" />
+                            <SkipForward className="w-6 h-6" weight="bold" />
                         </button>
 
                         <button
@@ -252,7 +252,7 @@ export function ActiveDisplay({
                             title="Stop all"
                             aria-label="Stop and reset the schedule"
                         >
-                            <Square className="w-6 h-6 fill-current" weight="duotone" />
+                            <Square className="w-6 h-6 fill-current" weight="bold" />
                         </button>
                     </>
                 )}
@@ -262,7 +262,7 @@ export function ActiveDisplay({
             {nextEvent && isRunning && (
                 <div className="mt-6 pt-4 border-t border-gray-100">
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
-                        <SkipForward className="w-3.5 h-3.5" weight="duotone" />
+                        <SkipForward className="w-3.5 h-3.5" weight="bold" />
                         <span>
                             Next: <strong className="text-gray-600">{nextEvent.title}</strong>
                         </span>

@@ -46,7 +46,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                         variant="outline"
                         className="h-9 border-primary-200 hover:bg-primary-50 hover:text-primary-700 font-semibold"
                     >
-                        <ShareNetwork className="w-4 h-4 mr-2" weight="duotone" />
+                        <ShareNetwork className="w-4 h-4 mr-2" weight="bold" />
                         Share
                     </Button>
                     <Button
@@ -55,7 +55,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                         variant="outline"
                         className="h-9 border-primary-200 hover:bg-primary-50 hover:text-primary-700 font-semibold"
                     >
-                        <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                        <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                         {isExporting ? 'Exporting' : 'Export PDF'}
                     </Button>
                 </div>
@@ -160,7 +160,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
                                                 aria-label="Total breakdown"
                                                 className="text-gray-400 hover:text-gray-200"
                                             >
-                                                <Info className="w-4 h-4" weight="duotone" />
+                                                <Info className="w-4 h-4" weight="bold" />
                                             </button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top" className="text-xs max-w-xs">

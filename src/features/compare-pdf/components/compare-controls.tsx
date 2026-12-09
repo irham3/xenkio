@@ -103,9 +103,9 @@ export function CompareControls({
                     )}
                 >
                     {diffPercentage === 0 ? (
-                        <CheckCircle className="w-4 h-4 shrink-0" weight="duotone" />
+                        <CheckCircle className="w-4 h-4 shrink-0" weight="bold" />
                     ) : (
-                        <WarningCircle className="w-4 h-4 shrink-0" weight="duotone" />
+                        <WarningCircle className="w-4 h-4 shrink-0" weight="bold" />
                     )}
                     {diffPercentage === 0 ? 'No visible differences' : `${diffPercentage.toFixed(2)}% pixels differ`}
                 </div>
@@ -123,7 +123,7 @@ export function CompareControls({
                             disabled={currentPage <= 1}
                             onClick={() => onPageChange(currentPage - 1)}
                         >
-                            <CaretLeft className="w-4 h-4" weight="duotone" />
+                            <CaretLeft className="w-4 h-4" weight="bold" />
                         </Button>
                         <span className="flex-1 text-center text-sm font-medium text-ink">
                             {currentPage} / {maxPages}
@@ -135,7 +135,7 @@ export function CompareControls({
                             disabled={currentPage >= maxPages}
                             onClick={() => onPageChange(currentPage + 1)}
                         >
-                            <CaretRight className="w-4 h-4" weight="duotone" />
+                            <CaretRight className="w-4 h-4" weight="bold" />
                         </Button>
                     </div>
                 </div>

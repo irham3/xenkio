@@ -189,7 +189,7 @@ export function ColorBlindnessTool() {
                     >
                         <input {...getInputProps()} />
                         <div className="flex flex-col items-center justify-center text-center space-y-6">
-                            <UploadSimple className="w-10 h-10 text-brand" weight="duotone" />
+                            <UploadSimple className="w-10 h-10 text-brand" weight="bold" />
                             <div className="space-y-2">
                                 <h3 className="text-xl font-semibold text-ink">
                                     {isDragActive ? 'Drop your image here' : 'Upload an image'}
@@ -203,7 +203,7 @@ export function ColorBlindnessTool() {
                                 className="mt-4 rounded-xl px-8 bg-solid hover:bg-solid-hover transition-colors cursor-pointer"
                                 type="button"
                             >
-                                <Eye className="w-4 h-4 mr-2" weight="duotone" />
+                                <Eye className="w-4 h-4 mr-2" weight="bold" />
                                 Choose image
                             </Button>
                         </div>
@@ -225,7 +225,7 @@ export function ColorBlindnessTool() {
                                     onClick={handleDownload}
                                     className="rounded-lg text-xs cursor-pointer"
                                 >
-                                    <DownloadSimple className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
+                                    <DownloadSimple className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                                     Download
                                 </Button>
                                 <Button
@@ -233,7 +233,7 @@ export function ColorBlindnessTool() {
                                     onClick={handleReset}
                                     className="rounded-lg text-xs cursor-pointer"
                                 >
-                                    <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
+                                    <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                                     New image
                                 </Button>
                             </div>
@@ -268,7 +268,7 @@ export function ColorBlindnessTool() {
                     {/* Info Banner */}
                     {currentSimulation && (
                         <div className="flex items-start gap-3 bg-primary-50 border border-primary-100 rounded-xl px-4 py-3">
-                            <Info className="w-4 h-4 text-brand mt-0.5 shrink-0" weight="duotone" />
+                            <Info className="w-4 h-4 text-brand mt-0.5 shrink-0" weight="bold" />
                             <div>
                                 <p className="text-sm font-semibold text-primary-900">{currentSimulation.label}</p>
                                 <p className="text-xs text-primary-800 mt-0.5">

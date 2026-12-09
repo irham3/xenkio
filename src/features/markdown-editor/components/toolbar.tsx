@@ -63,7 +63,7 @@ export const Toolbar = ({
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                     title="Undo (Ctrl+Z)"
                 >
-                    <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                    <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                 </button>
                 <button
                     onClick={redo}
@@ -71,7 +71,7 @@ export const Toolbar = ({
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                     title="Redo (Ctrl+Y/Ctrl+Shift+Z)"
                 >
-                    <ArrowClockwise className="w-4 h-4" weight="duotone" />
+                    <ArrowClockwise className="w-4 h-4" weight="bold" />
                 </button>
             </div>
 
@@ -206,21 +206,21 @@ export const Toolbar = ({
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Inline code"
                 >
-                    <Code className="w-4 h-4" weight="duotone" />
+                    <Code className="w-4 h-4" weight="bold" />
                 </button>
                 <button
                     onClick={() => applyFormatting('\n```javascript\n', '\n```\n', '// code here')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Code block"
                 >
-                    <Code className="w-4 h-4" weight="duotone" />
+                    <Code className="w-4 h-4" weight="bold" />
                 </button>
                 <button
                     onClick={() => applyFormatting('\n' + tableTemplate + '\n', '', '')}
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Insert table"
                 >
-                    <Table className="w-4 h-4" weight="duotone" />
+                    <Table className="w-4 h-4" weight="bold" />
                 </button>
             </div>
 
@@ -231,7 +231,7 @@ export const Toolbar = ({
                     className="flex h-11 w-11 items-center justify-center text-gray-600 hover:text-ink hover:bg-washi-deep rounded-xl transition cursor-pointer"
                     title="Horizontal rule"
                 >
-                    <Minus className="w-4 h-4" weight="duotone" />
+                    <Minus className="w-4 h-4" weight="bold" />
                 </button>
 
                 <div className="relative group">
@@ -243,7 +243,7 @@ export const Toolbar = ({
                         )}
                         title="Advanced tools"
                     >
-                        <DotsThree className="w-4 h-4" weight="duotone" />
+                        <DotsThree className="w-4 h-4" weight="bold" />
                     </button>
 
                     {showTools && (

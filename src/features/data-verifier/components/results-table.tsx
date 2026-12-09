@@ -156,7 +156,7 @@ export function ResultsTable({
                                                             className="absolute top-1 right-6 z-10 scale-90 opacity-0 group-hover:opacity-100 transition pointer-events-none"
                                                         >
                                                             <div className="bg-affirm text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-soft flex items-center gap-2 border border-white/20">
-                                                                <ArrowRight className="w-3 h-3" weight="duotone" />{' '}
+                                                                <ArrowRight className="w-3 h-3" weight="bold" />{' '}
                                                                 Correct: {sVal || '(empty)'}
                                                             </div>
                                                         </div>
@@ -171,17 +171,17 @@ export function ResultsTable({
                                                     onClick={() => onFixRow(r)}
                                                     className="h-11 px-5 border border-gray-300 bg-surface text-ink hover:bg-washi-deep font-semibold text-xs"
                                                 >
-                                                    <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="duotone" />{' '}
+                                                    <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="bold" />{' '}
                                                     Repair
                                                 </Button>
                                             ) : r.status === 'identical' ? (
                                                 <div className="flex items-center justify-center gap-2.5 text-success-600 bg-success-50/80 py-2 rounded-2xl border border-success-100">
-                                                    <CheckCircle className="w-5 h-5 shrink-0" weight="duotone" />
+                                                    <CheckCircle className="w-5 h-5 shrink-0" weight="bold" />
                                                     <span className="text-xs font-semibold ">Verified</span>
                                                 </div>
                                             ) : (
                                                 <div className="flex flex-col items-center justify-center gap-1 opacity-20">
-                                                    <Info className="w-5 h-5" weight="duotone" />
+                                                    <Info className="w-5 h-5" weight="bold" />
                                                     <span className="text-xs font-semibold">Skip</span>
                                                 </div>
                                             )}

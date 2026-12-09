@@ -73,9 +73,9 @@ export default function Base64EncoderClient() {
                         )}
                     >
                         {mode.id === 'encode' ? (
-                            <FileCode className="w-4 h-4" weight="duotone" />
+                            <FileCode className="w-4 h-4" weight="bold" />
                         ) : (
-                            <FileText className="w-4 h-4" weight="duotone" />
+                            <FileText className="w-4 h-4" weight="bold" />
                         )}
                         {mode.name}
                     </button>
@@ -119,7 +119,7 @@ export default function Base64EncoderClient() {
                                     disabled={!result?.output || !!result.error || !!result.fullOutput}
                                     className="flex-1 gap-2 cursor-pointer"
                                 >
-                                    <ArrowsLeftRight className="w-4 h-4" weight="duotone" />
+                                    <ArrowsLeftRight className="w-4 h-4" weight="bold" />
                                     Swap
                                 </Button>
                                 <ClearButton onClick={clear} disabled={!options.input} className="flex-1" />
@@ -137,7 +137,7 @@ export default function Base64EncoderClient() {
                                         URL-safe alphabet, no padding
                                     </label>
                                     <label className="field flex items-center justify-center gap-2 h-10 text-sm font-medium focus-within:ring-2 focus-within:ring-primary-500 cursor-pointer">
-                                        <UploadSimple className="w-4 h-4" weight="duotone" />
+                                        <UploadSimple className="w-4 h-4" weight="bold" />
                                         {isEncoding ? 'Encoding file...' : 'Encode a file'}
                                         <input
                                             type="file"
@@ -191,7 +191,7 @@ export default function Base64EncoderClient() {
                                             onClick={downloadEncoded}
                                             className="gap-2 cursor-pointer"
                                         >
-                                            <DownloadSimple className="w-4 h-4" weight="duotone" />
+                                            <DownloadSimple className="w-4 h-4" weight="bold" />
                                             Download .txt
                                         </Button>
                                     </div>
@@ -203,7 +203,7 @@ export default function Base64EncoderClient() {
                                         onClick={downloadDecoded}
                                         className="gap-2 cursor-pointer"
                                     >
-                                        <DownloadSimple className="w-4 h-4" weight="duotone" />
+                                        <DownloadSimple className="w-4 h-4" weight="bold" />
                                         Download file
                                     </Button>
                                 )}
@@ -229,7 +229,7 @@ export default function Base64EncoderClient() {
                                     >
                                         {result?.error ? (
                                             <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
-                                                <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
+                                                <WarningCircle className="w-10 h-10 text-error-600" weight="bold" />
                                                 <p className="font-semibold text-sm">
                                                     {result.mode === 'encode' ? 'Encoding error' : 'Decoding error'}
                                                 </p>

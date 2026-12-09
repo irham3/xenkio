@@ -23,7 +23,7 @@ export function InfoDialog({ title, label, children }: { title: string; label: s
                     aria-label={label}
                     title={label}
                 >
-                    <Info className="size-5" weight="duotone" />
+                    <Info className="size-5" weight="bold" />
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md">

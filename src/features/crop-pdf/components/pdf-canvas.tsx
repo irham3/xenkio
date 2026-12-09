@@ -57,7 +57,7 @@ export function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
     if (hasError) {
         return (
             <div className="w-full h-full flex items-center justify-center bg-error-50 rounded-xl">
-                <FileText className="w-10 h-10 text-error-600" weight="duotone" />
+                <FileText className="w-10 h-10 text-error-600" weight="bold" />
             </div>
         );
     }

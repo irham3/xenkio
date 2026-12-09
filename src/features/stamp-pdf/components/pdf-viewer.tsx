@@ -75,7 +75,7 @@ export function PdfViewer({
                                         )}
                                         onClick={() => onEditStamp(stamp.id)}
                                     >
-                                        <Pencil className="h-3.5 w-3.5" weight="duotone" />
+                                        <Pencil className="h-3.5 w-3.5" weight="bold" />
                                     </button>
                                 }
                             >

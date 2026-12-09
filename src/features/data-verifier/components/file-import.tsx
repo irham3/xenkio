@@ -67,7 +67,7 @@ export function FileImport({
                     className,
                 )}
             >
-                <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
+                <UploadSimple className="w-3.5 h-3.5" weight="bold" />
                 Upload CSV or Excel
             </button>
             <input

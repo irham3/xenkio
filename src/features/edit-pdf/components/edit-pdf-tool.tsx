@@ -72,7 +72,7 @@ export function EditPdfTool() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="size-10 text-brand" weight="duotone" />
+                        <UploadSimple className="size-10 text-brand" weight="bold" />
                         <div className="space-y-2">
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
@@ -80,7 +80,7 @@ export function EditPdfTool() {
                             <p className="text-gray-600">or drag and drop it here</p>
                         </div>
                         <Button size="lg" type="button" disabled={editor.isLoading}>
-                            <Plus className="mr-2 h-4 w-4" weight="duotone" />
+                            <Plus className="mr-2 h-4 w-4" weight="bold" />
                             {editor.isLoading ? 'Loading PDF...' : 'Select PDF file'}
                         </Button>
                         {editor.error && (

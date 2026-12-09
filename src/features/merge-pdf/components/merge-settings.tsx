@@ -37,7 +37,7 @@ export function MergeSettings({
     return (
         <div className="panel space-y-5 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                <Sliders className="w-5 h-5 text-brand" weight="duotone" />
+                <Sliders className="w-5 h-5 text-brand" weight="bold" />
                 <h2 className="font-semibold text-ink">Settings</h2>
             </div>
 
@@ -160,7 +160,7 @@ export function MergeSettings({
                         </>
                     ) : (
                         <>
-                            <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
+                            <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
                             Merge PDF
                         </>
                     )}

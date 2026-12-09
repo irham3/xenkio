@@ -44,9 +44,9 @@ function CopyButton({ text, field, copiedField, onCopy }: CopyButtonProps) {
             aria-label="Copy"
         >
             {copiedField === field ? (
-                <Check className="w-3.5 h-3.5" weight="duotone" />
+                <Check className="w-3.5 h-3.5" weight="bold" />
             ) : (
-                <Copy className="w-3.5 h-3.5" weight="duotone" />
+                <Copy className="w-3.5 h-3.5" weight="bold" />
             )}
         </button>
     );
@@ -123,9 +123,9 @@ export function TimestampConverter() {
                         )}
                     >
                         {copiedField === 'live' ? (
-                            <Check className="w-3.5 h-3.5" weight="duotone" />
+                            <Check className="w-3.5 h-3.5" weight="bold" />
                         ) : (
-                            <Copy className="w-3.5 h-3.5" weight="duotone" />
+                            <Copy className="w-3.5 h-3.5" weight="bold" />
                         )}
                         {copiedField === 'live' ? 'Copied' : 'Copy'}
                     </Button>
@@ -141,7 +141,7 @@ export function TimestampConverter() {
                         activeTab === 'timestamp-to-date' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <Clock className="w-4 h-4" weight="duotone" />
+                    <Clock className="w-4 h-4" weight="bold" />
                     Timestamp → Date
                 </button>
                 <button
@@ -151,7 +151,7 @@ export function TimestampConverter() {
                         activeTab === 'date-to-timestamp' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <Calendar className="w-4 h-4" weight="duotone" />
+                    <Calendar className="w-4 h-4" weight="bold" />
                     Date → Timestamp
                 </button>
             </div>
@@ -181,7 +181,7 @@ export function TimestampConverter() {
                                                 onClick={toggleUnit}
                                                 className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium"
                                             >
-                                                <ArrowsLeftRight className="w-3 h-3" weight="duotone" />
+                                                <ArrowsLeftRight className="w-3 h-3" weight="bold" />
                                                 {options.unit === 'seconds' ? 'Seconds' : 'Milliseconds'}
                                             </button>
                                         </div>
@@ -231,7 +231,7 @@ export function TimestampConverter() {
                                     {/* Timezone Select */}
                                     <div className="space-y-2 pt-4 border-t border-gray-100">
                                         <Label className="text-sm font-semibold text-ink flex items-center gap-2">
-                                            <Globe className="w-4 h-4 text-gray-500" weight="duotone" />
+                                            <Globe className="w-4 h-4 text-gray-500" weight="bold" />
                                             Timezone
                                         </Label>
                                         <div className="relative">
@@ -249,7 +249,7 @@ export function TimestampConverter() {
                                             </select>
                                             <CaretDown
                                                 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
-                                                weight="duotone"
+                                                weight="bold"
                                             />
                                         </div>
                                     </div>
@@ -273,7 +273,7 @@ export function TimestampConverter() {
                                                 onClick={handleSetNowDate}
                                                 className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium"
                                             >
-                                                <ArrowsClockwise className="w-3 h-3" weight="duotone" />
+                                                <ArrowsClockwise className="w-3 h-3" weight="bold" />
                                                 Set to now
                                             </button>
                                         </div>
@@ -477,7 +477,7 @@ export function TimestampConverter() {
                                                 <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded-lg">
                                                     <WarningCircle
                                                         className="inline w-4 h-4 mr-1 align-text-bottom"
-                                                        weight="duotone"
+                                                        weight="bold"
                                                     />
                                                     {result.error}
                                                 </p>
@@ -522,9 +522,9 @@ export function TimestampConverter() {
                                                     )}
                                                 >
                                                     {copiedField === 'result-seconds' ? (
-                                                        <Check className="w-4 h-4" weight="duotone" />
+                                                        <Check className="w-4 h-4" weight="bold" />
                                                     ) : (
-                                                        <Copy className="w-4 h-4" weight="duotone" />
+                                                        <Copy className="w-4 h-4" weight="bold" />
                                                     )}
                                                     {copiedField === 'result-seconds' ? 'Copied' : 'Copy timestamp'}
                                                 </Button>

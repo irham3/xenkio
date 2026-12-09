@@ -16,7 +16,7 @@ export function NextExecutions({ dates, isUtc, onUtcChange, emptyText }: NextExe
         <div className="panel p-6 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-primary-700" weight="duotone" />
+                    <Calendar className="h-5 w-5 text-primary-700" weight="bold" />
                     Next executions
                 </h3>
                 <div className="flex gap-1 p-1 bg-washi-deep rounded-full">

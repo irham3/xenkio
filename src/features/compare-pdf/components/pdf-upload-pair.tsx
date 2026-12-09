@@ -44,7 +44,7 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
                         accentClass,
                     )}
                 >
-                    <FileText className="size-8 shrink-0 text-brand" weight="duotone" />
+                    <FileText className="size-8 shrink-0 text-brand" weight="bold" />
                     <div className="flex-1 min-w-0">
                         <p className="font-semibold text-ink truncate text-sm" title={pdfInfo.name}>
                             {pdfInfo.name}
@@ -53,7 +53,7 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
                             {pdfInfo.numPages} page{pdfInfo.numPages !== 1 ? 's' : ''} · {formatSize(pdfInfo.size)}
                         </p>
                     </div>
-                    <CheckCircle className="w-5 h-5 text-success-600 shrink-0" weight="duotone" />
+                    <CheckCircle className="w-5 h-5 text-success-600 shrink-0" weight="bold" />
                     <button
                         type="button"
                         onClick={onClear}
@@ -61,7 +61,7 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
                         aria-label={`Remove ${pdfInfo.name}`}
                         className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors"
                     >
-                        <X className="w-3.5 h-3.5" weight="duotone" />
+                        <X className="w-3.5 h-3.5" weight="bold" />
                     </button>
                 </div>
             ) : (
@@ -73,7 +73,7 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
                     )}
                 >
                     <input {...getInputProps()} />
-                    <UploadSimple className="size-8 text-brand" weight="duotone" />
+                    <UploadSimple className="size-8 text-brand" weight="bold" />
                     <p className="text-sm font-semibold text-ink">{isDragActive ? 'Drop PDF here' : 'Select PDF'}</p>
                 </div>
             )}

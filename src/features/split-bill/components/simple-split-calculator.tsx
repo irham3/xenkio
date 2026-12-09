@@ -89,7 +89,7 @@ export function SimpleSplitCalculator() {
                         </label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                                <Users className="w-5 h-5" weight="duotone" />
+                                <Users className="w-5 h-5" weight="bold" />
                             </span>
                             <NumberInput
                                 id="simple-people"

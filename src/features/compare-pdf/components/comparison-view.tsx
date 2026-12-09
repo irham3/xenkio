@@ -75,7 +75,7 @@ export function ComparisonView({ viewMode, opacity, currentPage, diffPage, getRe
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-100 text-gray-500">
-                <CircleNotch className="w-10 h-10 animate-spin mb-4 text-brand" weight="duotone" />
+                <CircleNotch className="w-10 h-10 animate-spin mb-4 text-brand" weight="bold" />
                 <p className="text-sm font-medium">Loading page…</p>
             </div>
         );

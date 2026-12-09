@@ -68,7 +68,7 @@ export function CaseConverterTool() {
                 {/* Case Type Selector */}
                 <div className="border-b border-gray-200 p-4 sm:p-5">
                     <div className="flex items-center gap-2 mb-3">
-                        <TextT className="w-4 h-4 text-gray-500" weight="duotone" />
+                        <TextT className="w-4 h-4 text-gray-500" weight="bold" />
                         <span className="text-sm font-semibold text-ink">Select case</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -98,7 +98,7 @@ export function CaseConverterTool() {
                                 disabled={!input}
                                 className="btn-secondary gap-1.5 px-4 text-sm"
                             >
-                                <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                <Trash className="w-3.5 h-3.5" weight="bold" />
                                 Clear
                             </button>
                         </div>
@@ -118,7 +118,7 @@ export function CaseConverterTool() {
                             disabled={!input.trim()}
                             className="btn-primary mt-3 w-full text-sm"
                         >
-                            <Play className="w-4 h-4" weight="duotone" />
+                            <Play className="w-4 h-4" weight="bold" />
                             Convert
                         </button>
                     </div>
@@ -138,9 +138,9 @@ export function CaseConverterTool() {
                                 className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
                             >
                                 {copied ? (
-                                    <Check className="w-3.5 h-3.5" weight="duotone" />
+                                    <Check className="w-3.5 h-3.5" weight="bold" />
                                 ) : (
-                                    <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                    <Copy className="w-3.5 h-3.5" weight="bold" />
                                 )}
                                 {copied ? 'Copied' : 'Copy'}
                             </button>

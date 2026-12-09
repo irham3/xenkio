@@ -53,9 +53,9 @@ export function TimerClient() {
                             title={config.soundEnabled ? 'Disable alarm' : 'Enable alarm'}
                         >
                             {config.soundEnabled ? (
-                                <Bell className="w-5 h-5" weight="duotone" />
+                                <Bell className="w-5 h-5" weight="bold" />
                             ) : (
-                                <BellSlash className="w-5 h-5" weight="duotone" />
+                                <BellSlash className="w-5 h-5" weight="bold" />
                             )}
                         </button>
                     </div>
@@ -99,9 +99,9 @@ export function TimerClient() {
                         aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     >
                         {isFullscreen ? (
-                            <ArrowsIn className="w-5 h-5" weight="duotone" />
+                            <ArrowsIn className="w-5 h-5" weight="bold" />
                         ) : (
-                            <ArrowsOut className="w-5 h-5" weight="duotone" />
+                            <ArrowsOut className="w-5 h-5" weight="bold" />
                         )}
                     </button>
 

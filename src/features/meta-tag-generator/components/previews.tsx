@@ -14,7 +14,7 @@ function RemoteImage({ src, alt, isPlayer = false }: { src: string; alt: string;
     if (!src || failed) {
         return (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-600">
-                <Placeholder className="h-8 w-8" weight="duotone" />
+                <Placeholder className="h-8 w-8" weight="bold" />
                 {failed && <span className="text-xs px-2 text-center">Image could not be loaded</span>}
             </div>
         );
@@ -52,7 +52,7 @@ function TwitterPreview({ config, domain }: { config: MetaTagConfig; domain: str
         return (
             <div className="rounded-xl border border-gray-200 overflow-hidden theme-fixed bg-white flex items-center gap-3 p-3">
                 <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
-                    <DeviceMobile className="h-7 w-7 text-gray-600" weight="duotone" />
+                    <DeviceMobile className="h-7 w-7 text-gray-600" weight="bold" />
                 </div>
                 <CardText domain="App card" title={config.appNameIphone.trim() || title} description={description} />
             </div>

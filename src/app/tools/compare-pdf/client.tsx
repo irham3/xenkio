@@ -73,7 +73,7 @@ export default function ComparePdfClient() {
                                     exit={{ opacity: 0, height: 0 }}
                                     className="panel mt-4 p-5 flex flex-col items-center gap-3"
                                 >
-                                    <CircleNotch className="w-8 h-8 text-brand animate-spin" weight="duotone" />
+                                    <CircleNotch className="w-8 h-8 text-brand animate-spin" weight="bold" />
                                     <p className="text-sm font-medium text-gray-700">Comparing PDFs: {progress}%</p>
                                     <div
                                         role="progressbar"
@@ -103,7 +103,7 @@ export default function ComparePdfClient() {
                                     role="alert"
                                     className="mt-4 flex items-center gap-3 p-4 bg-error-50 text-error-600 rounded-xl border border-error-500/30 text-sm"
                                 >
-                                    <WarningCircle className="w-5 h-5 shrink-0" weight="duotone" />
+                                    <WarningCircle className="w-5 h-5 shrink-0" weight="bold" />
                                     {error}
                                 </motion.div>
                             )}

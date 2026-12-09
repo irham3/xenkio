@@ -37,9 +37,9 @@ export function TextInput({ value, onChange, disabled }: TextInputProps) {
                 <div className="flex gap-2">
                     <Button variant="outline" onClick={handleCopy} disabled={!value}>
                         {copied ? (
-                            <Check className="h-4 w-4 mr-2" weight="duotone" />
+                            <Check className="h-4 w-4 mr-2" weight="bold" />
                         ) : (
-                            <Copy className="h-4 w-4 mr-2" weight="duotone" />
+                            <Copy className="h-4 w-4 mr-2" weight="bold" />
                         )}
                         {copied ? 'Copied' : 'Copy'}
                     </Button>
@@ -49,7 +49,7 @@ export function TextInput({ value, onChange, disabled }: TextInputProps) {
                         disabled={!value}
                         className="text-error-600 hover:bg-error-50 hover:text-error-600"
                     >
-                        <Trash className="h-4 w-4 mr-2" weight="duotone" />
+                        <Trash className="h-4 w-4 mr-2" weight="bold" />
                         Clear
                     </Button>
                 </div>

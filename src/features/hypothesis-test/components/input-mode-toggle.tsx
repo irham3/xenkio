@@ -14,7 +14,7 @@ export function InputModeToggle({ mode, onModeChange }: { mode: InputMode; onMod
                     mode === 'form' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700'
                 }`}
             >
-                <Table className="w-3.5 h-3.5" weight="duotone" />
+                <Table className="w-3.5 h-3.5" weight="bold" />
                 Form
             </button>
             <button
@@ -23,7 +23,7 @@ export function InputModeToggle({ mode, onModeChange }: { mode: InputMode; onMod
                     mode === 'paste' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700'
                 }`}
             >
-                <ClipboardText className="w-3.5 h-3.5" weight="duotone" />
+                <ClipboardText className="w-3.5 h-3.5" weight="bold" />
                 Paste
             </button>
         </div>

@@ -14,7 +14,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-700" weight="duotone" />
+                    <Sliders className="h-5 w-5 text-primary-700" weight="bold" />
                     Customize
                 </h3>
 
@@ -26,7 +26,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                             config.type === 'random' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
-                        <Lock className="h-4 w-4" weight="duotone" />
+                        <Lock className="h-4 w-4" weight="bold" />
                         Random
                     </button>
                     <button

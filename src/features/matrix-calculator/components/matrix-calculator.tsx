@@ -180,7 +180,7 @@ function MatrixGrid({
                         aria-label={`Fill ${label} with random numbers`}
                         className="p-1.5 rounded text-gray-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
                     >
-                        <Shuffle className="w-3.5 h-3.5" weight="duotone" />
+                        <Shuffle className="w-3.5 h-3.5" weight="bold" />
                     </button>
                     <button
                         onClick={onClear}
@@ -188,7 +188,7 @@ function MatrixGrid({
                         aria-label={`Clear ${label}`}
                         className="p-1.5 rounded text-gray-400 hover:text-error-600 hover:bg-error-50 transition-colors"
                     >
-                        <Trash className="w-3.5 h-3.5" weight="duotone" />
+                        <Trash className="w-3.5 h-3.5" weight="bold" />
                     </button>
                 </div>
             </div>
@@ -469,9 +469,9 @@ export function MatrixCalculator() {
                                     className="flex items-center gap-1.5 text-xs text-gray-600 hover:text-primary-600 transition-colors"
                                 >
                                     {copied ? (
-                                        <Check className="w-3.5 h-3.5 text-success-600" weight="duotone" />
+                                        <Check className="w-3.5 h-3.5 text-success-600" weight="bold" />
                                     ) : (
-                                        <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                        <Copy className="w-3.5 h-3.5" weight="bold" />
                                     )}
                                     {copied ? 'Copied' : 'Copy'}
                                 </button>
@@ -484,7 +484,7 @@ export function MatrixCalculator() {
                             role="alert"
                             className="flex items-start gap-2 text-error-600 bg-error-50 border border-red-100 rounded-xl px-4 py-3 text-sm"
                         >
-                            <WarningCircle className="w-4 h-4 mt-0.5 shrink-0" weight="duotone" />
+                            <WarningCircle className="w-4 h-4 mt-0.5 shrink-0" weight="bold" />
                             <span>{result.error}</span>
                         </div>
                     ) : result.type === 'scalar' ? (

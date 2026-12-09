@@ -169,7 +169,7 @@ export function BoxOverlay({
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={onRemove}
                     >
-                        <X className="h-3.5 w-3.5" weight="duotone" />
+                        <X className="h-3.5 w-3.5" weight="bold" />
                     </button>
                     {action && (
                         <div className="absolute -left-3 -top-3 z-20" onPointerDown={(e) => e.stopPropagation()}>
@@ -181,7 +181,7 @@ export function BoxOverlay({
                         className="absolute -bottom-3 -right-3 z-20 flex h-6 w-6 cursor-se-resize touch-none items-center justify-center rounded-full border-2 border-primary bg-surface shadow-sm"
                         onPointerDown={(e) => start('resize', e)}
                     >
-                        <ArrowsOut className="h-3 w-3 rotate-90 text-brand" weight="duotone" />
+                        <ArrowsOut className="h-3 w-3 rotate-90 text-brand" weight="bold" />
                     </div>
                 </>
             )}

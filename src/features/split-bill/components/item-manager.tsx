@@ -150,13 +150,13 @@ export function ItemManager({
                             aria-label="Add Item"
                             className="w-full sm:w-auto h-10 px-5 rounded-full bg-solid hover:bg-solid-hover text-white shadow-sm"
                         >
-                            <Plus className="w-4 h-4 sm:mr-1.5" weight="duotone" />
+                            <Plus className="w-4 h-4 sm:mr-1.5" weight="bold" />
                             <span className="hidden sm:inline">Add item</span>
                         </Button>
                     </div>
                 </div>
                 <p className="text-xs text-gray-400 mt-2 flex items-center gap-1.5">
-                    <Money className="w-3.5 h-3.5" weight="duotone" />
+                    <Money className="w-3.5 h-3.5" weight="bold" />
                     Unit price, multiplied by quantity
                 </p>
             </div>
@@ -215,7 +215,7 @@ export function ItemManager({
                                         title="Remove item"
                                         aria-label={`Remove item ${index + 1}`}
                                     >
-                                        <Trash className="w-4 h-4" weight="duotone" />
+                                        <Trash className="w-4 h-4" weight="bold" />
                                     </button>
                                 </div>
                             </div>
@@ -224,7 +224,7 @@ export function ItemManager({
                             <div className="p-3 sm:px-4">
                                 <div className="flex items-center justify-between mb-2.5">
                                     <p className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
-                                        <Users className="w-3.5 h-3.5" weight="duotone" />
+                                        <Users className="w-3.5 h-3.5" weight="bold" />
                                         Split among
                                     </p>
 
@@ -276,7 +276,7 @@ export function ItemManager({
                                                         )}
                                                     >
                                                         {isSelected ? (
-                                                            <Check className="w-3.5 h-3.5" weight="duotone" />
+                                                            <Check className="w-3.5 h-3.5" weight="bold" />
                                                         ) : (
                                                             person.name.substring(0, 2).toUpperCase()
                                                         )}

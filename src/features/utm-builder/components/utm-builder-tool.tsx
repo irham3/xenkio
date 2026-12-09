@@ -122,7 +122,7 @@ export function UTMBuilderTool() {
                             <h2 className="text-lg font-semibold text-ink">Generated URL</h2>
                             <div className="flex items-center gap-2">
                                 <Button onClick={reset} variant="outline">
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="bold" />
                                     Reset
                                 </Button>
                                 <CopyButton value={fullUrl} label="Copy" className="min-h-11 rounded-full" />
@@ -143,7 +143,7 @@ export function UTMBuilderTool() {
                                 'bg-solid hover:bg-solid-hover text-white transition-colors',
                             )}
                         >
-                            <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
+                            <DownloadSimple className="h-4 w-4 mr-2" weight="bold" />
                             Download URL (.txt)
                         </Button>
                     </div>
@@ -156,7 +156,7 @@ export function UTMBuilderTool() {
 
                         {missingFields.length > 0 && (
                             <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
-                                <Info className="h-4 w-4 mt-0.5 shrink-0" weight="duotone" />
+                                <Info className="h-4 w-4 mt-0.5 shrink-0" weight="bold" />
                                 <p>
                                     Still needed: {missingFields.join(', ')}. Existing utm_ parameters in the base URL
                                     are replaced.

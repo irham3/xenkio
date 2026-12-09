@@ -239,7 +239,7 @@ export function TimeComplexityCalculator() {
                     {/* Explanation */}
                     <div className="bg-primary-50 border border-primary-100 rounded-lg p-4 space-y-1.5">
                         <p className="text-xs font-semibold text-primary-700 flex items-center gap-1.5">
-                            <Info className="w-3.5 h-3.5" weight="duotone" /> Explanation
+                            <Info className="w-3.5 h-3.5" weight="bold" /> Explanation
                         </p>
                         <ul className="space-y-1">
                             {result.explanation.map((line, i) => (
@@ -284,9 +284,9 @@ export function TimeComplexityCalculator() {
                 >
                     <span>Big O complexity reference</span>
                     {showTable ? (
-                        <CaretUp className="w-4 h-4 text-gray-400" weight="duotone" />
+                        <CaretUp className="w-4 h-4 text-gray-400" weight="bold" />
                     ) : (
-                        <CaretDown className="w-4 h-4 text-gray-400" weight="duotone" />
+                        <CaretDown className="w-4 h-4 text-gray-400" weight="bold" />
                     )}
                 </button>
 

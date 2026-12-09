@@ -35,7 +35,7 @@ export default function TextToSpeechClient() {
         <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
             {error && (
                 <Alert variant="destructive" className="mb-6">
-                    <WarningCircle className="h-4 w-4" weight="duotone" />
+                    <WarningCircle className="h-4 w-4" weight="bold" />
                     <AlertTitle>Error</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>

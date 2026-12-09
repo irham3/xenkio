@@ -126,7 +126,7 @@ export function ColorPicker() {
                                 </div>
                                 {hasEyeDropper && (
                                     <Button variant="outline" className="w-full gap-2" onClick={handleEyeDropper}>
-                                        <Eyedropper className="w-4 h-4" weight="duotone" />
+                                        <Eyedropper className="w-4 h-4" weight="bold" />
                                         Pick from screen
                                     </Button>
                                 )}
@@ -159,9 +159,9 @@ export function ColorPicker() {
                                         )}
                                     >
                                         {copiedFormat === 'hex' ? (
-                                            <Check className="w-4 h-4" weight="duotone" />
+                                            <Check className="w-4 h-4" weight="bold" />
                                         ) : (
-                                            <Copy className="w-4 h-4" weight="duotone" />
+                                            <Copy className="w-4 h-4" weight="bold" />
                                         )}
                                     </Button>
                                 </div>
@@ -193,7 +193,7 @@ export function ColorPicker() {
                             {recentColors.length > 0 && (
                                 <div className="space-y-2">
                                     <Label className="text-sm font-semibold text-ink flex items-center gap-2">
-                                        <Palette className="w-4 h-4" weight="duotone" />
+                                        <Palette className="w-4 h-4" weight="bold" />
                                         Recent colors
                                     </Label>
                                     <div className="flex flex-wrap gap-2">
@@ -234,9 +234,9 @@ export function ColorPicker() {
                                         )}
                                     >
                                         {copiedFormat === 'rgb' ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {rgbString}
                                     </Button>
@@ -306,9 +306,9 @@ export function ColorPicker() {
                                         )}
                                     >
                                         {copiedFormat === 'hsl' ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {hslString}
                                     </Button>
@@ -425,9 +425,9 @@ export function ColorPicker() {
                                             )}
                                         >
                                             {copiedFormat === label ? (
-                                                <Check className="w-3 h-3 shrink-0" weight="duotone" />
+                                                <Check className="w-3 h-3 shrink-0" weight="bold" />
                                             ) : (
-                                                <Copy className="w-3 h-3 shrink-0" weight="duotone" />
+                                                <Copy className="w-3 h-3 shrink-0" weight="bold" />
                                             )}
                                             {value}
                                         </Button>

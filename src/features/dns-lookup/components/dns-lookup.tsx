@@ -95,7 +95,7 @@ export function DnsLookup() {
                             <div className="relative flex-1">
                                 <Database
                                     className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                                 <input
                                     id="dns-name"
@@ -122,7 +122,7 @@ export function DnsLookup() {
                                     </span>
                                 ) : (
                                     <>
-                                        <MagnifyingGlass className="w-4 h-4" weight="duotone" />
+                                        <MagnifyingGlass className="w-4 h-4" weight="bold" />
                                         Lookup
                                     </>
                                 )}
@@ -166,7 +166,7 @@ export function DnsLookup() {
                                     onClick={() => handleQuickExample(example)}
                                     className="inline-flex items-center gap-1 text-xs text-brand hover:text-primary-800 font-medium"
                                 >
-                                    <CaretRight className="w-3 h-3" weight="duotone" />
+                                    <CaretRight className="w-3 h-3" weight="bold" />
                                     {example}
                                 </button>
                             ))}
@@ -179,7 +179,7 @@ export function DnsLookup() {
             {hasError && (
                 <div role="alert" className="panel border-red-200 p-6 flex items-start gap-4">
                     <div className="w-10 h-10 rounded-full bg-error-50 flex items-center justify-center shrink-0">
-                        <Warning className="w-5 h-5 text-error-600" weight="duotone" />
+                        <Warning className="w-5 h-5 text-error-600" weight="bold" />
                     </div>
                     <div className="flex-1 min-w-0">
                         <p className="font-semibold text-ink text-sm">Lookup failed</p>
@@ -190,7 +190,7 @@ export function DnsLookup() {
                         variant="outline"
                         className="gap-2 border-gray-200 hover:bg-gray-50 shrink-0"
                     >
-                        <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
+                        <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
                         Reset
                     </Button>
                 </div>
@@ -234,7 +234,7 @@ export function DnsLookup() {
                             variant="ghost"
                             className="gap-1.5 text-gray-600 hover:text-gray-700 h-11 px-3"
                         >
-                            <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
+                            <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
                             Clear
                         </Button>
                     </div>
@@ -260,7 +260,7 @@ export function DnsLookup() {
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 w-24">
                                             <span className="flex items-center gap-1">
-                                                <Clock className="w-3 h-3" weight="duotone" />
+                                                <Clock className="w-3 h-3" weight="bold" />
                                                 TTL
                                             </span>
                                         </th>
@@ -296,12 +296,9 @@ export function DnsLookup() {
                                                     aria-label="Copy value"
                                                 >
                                                     {copiedIndex === index ? (
-                                                        <Check
-                                                            className="w-3.5 h-3.5 text-success-600"
-                                                            weight="duotone"
-                                                        />
+                                                        <Check className="w-3.5 h-3.5 text-success-600" weight="bold" />
                                                     ) : (
-                                                        <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                                        <Copy className="w-3.5 h-3.5" weight="bold" />
                                                     )}
                                                 </button>
                                             </td>

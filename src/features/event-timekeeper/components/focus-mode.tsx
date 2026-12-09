@@ -81,9 +81,9 @@ export function FocusMode({
                         aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     >
                         {fullscreen.isFullscreen ? (
-                            <ArrowsIn className="w-6 h-6" weight="duotone" />
+                            <ArrowsIn className="w-6 h-6" weight="bold" />
                         ) : (
-                            <ArrowsOut className="w-6 h-6" weight="duotone" />
+                            <ArrowsOut className="w-6 h-6" weight="bold" />
                         )}
                     </button>
                 )}
@@ -94,7 +94,7 @@ export function FocusMode({
                     title="Exit focus mode (Esc)"
                     aria-label="Exit focus mode"
                 >
-                    <X className="w-6 h-6" weight="duotone" />
+                    <X className="w-6 h-6" weight="bold" />
                 </button>
             </div>
 
@@ -156,9 +156,9 @@ export function FocusMode({
                         className="p-4 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
                     >
                         {isPaused ? (
-                            <Play className="w-6 h-6 fill-current" weight="duotone" />
+                            <Play className="w-6 h-6 fill-current" weight="bold" />
                         ) : (
-                            <Pause className="w-6 h-6 fill-current" weight="duotone" />
+                            <Pause className="w-6 h-6 fill-current" weight="bold" />
                         )}
                     </button>
                     <button
@@ -167,7 +167,7 @@ export function FocusMode({
                         aria-label="Next session"
                         className="p-4 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
                     >
-                        <SkipForward className="w-6 h-6" weight="duotone" />
+                        <SkipForward className="w-6 h-6" weight="bold" />
                     </button>
                 </div>
             )}

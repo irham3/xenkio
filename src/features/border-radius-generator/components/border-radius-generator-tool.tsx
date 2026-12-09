@@ -257,7 +257,7 @@ export function BorderRadiusGeneratorTool() {
                             {/* Action buttons */}
                             <div className="flex gap-2">
                                 <Button variant="outline" onClick={handleReset} className="flex-1 gap-1.5">
-                                    <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                                    <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                                     Reset
                                 </Button>
                             </div>
@@ -326,9 +326,9 @@ export function BorderRadiusGeneratorTool() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

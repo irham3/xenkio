@@ -18,12 +18,12 @@ const MODES: ModeOption[] = [
     {
         id: 'space-to-newline',
         label: 'Space → Newline',
-        icon: <ArrowDown className="w-4 h-4" weight="duotone" />,
+        icon: <ArrowDown className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'newline-to-space',
         label: 'Newline → Space',
-        icon: <ArrowRight className="w-4 h-4" weight="duotone" />,
+        icon: <ArrowRight className="w-4 h-4" weight="bold" />,
     },
 ];
 
@@ -92,7 +92,7 @@ export function LinebreakSwapTool() {
                             <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
                                 <Label className="text-sm font-semibold text-ink">Input</Label>
                                 <Button variant="outline" onClick={handleClear} disabled={!input} className="gap-1.5">
-                                    <Trash className="w-3 h-3" weight="duotone" />
+                                    <Trash className="w-3 h-3" weight="bold" />
                                     Clear
                                 </Button>
                             </div>
@@ -118,7 +118,7 @@ export function LinebreakSwapTool() {
                                 disabled={!input.trim()}
                                 className="btn-primary mt-3 w-full text-sm"
                             >
-                                <ArrowsDownUp className="w-4 h-4" weight="duotone" />
+                                <ArrowsDownUp className="w-4 h-4" weight="bold" />
                                 Swap
                             </button>
                         </div>
@@ -136,9 +136,9 @@ export function LinebreakSwapTool() {
                                     className={cn('gap-1.5', copied && 'text-success-700')}
                                 >
                                     {copied ? (
-                                        <Check className="w-3 h-3" weight="duotone" />
+                                        <Check className="w-3 h-3" weight="bold" />
                                     ) : (
-                                        <Copy className="w-3 h-3" weight="duotone" />
+                                        <Copy className="w-3 h-3" weight="bold" />
                                     )}
                                     {copied ? 'Copied' : 'Copy'}
                                 </Button>

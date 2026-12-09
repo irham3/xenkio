@@ -62,7 +62,7 @@ export function PasteZone({
                                 className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-error-600 hover:bg-error-50 rounded-xl transition-colors"
                                 title="Clear all"
                             >
-                                <X className="w-4 h-4" weight="duotone" />
+                                <X className="w-4 h-4" weight="bold" />
                             </button>
                         )}
                     </div>
@@ -93,7 +93,7 @@ export function PasteZone({
                             disabled={!text.trim()}
                             className="w-full sm:w-auto flex min-h-11 items-center justify-center gap-2 btn-primary text-sm"
                         >
-                            <ChartBar className="w-4 h-4" weight="duotone" />
+                            <ChartBar className="w-4 h-4" weight="bold" />
                             Analyze and visualize data
                         </button>
                     </div>
@@ -101,7 +101,7 @@ export function PasteZone({
 
                 {text.length > 0 && (
                     <p className="mt-4 text-xs text-gray-400 flex items-center gap-1">
-                        <Check className="w-3 h-3 text-success-600" weight="duotone" />
+                        <Check className="w-3 h-3 text-success-600" weight="bold" />
                         {text.split(/\r\n|\r|\n/).filter((l) => l.trim()).length} lines in editor
                     </p>
                 )}

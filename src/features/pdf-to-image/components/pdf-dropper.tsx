@@ -24,7 +24,7 @@ export function PdfDropper({ onFilesSelect }: PdfDropperProps) {
                 <input {...getInputProps()} />
 
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <FileText className="size-10 text-brand" weight="duotone" aria-hidden="true" />
+                    <FileText className="size-10 text-brand" weight="bold" aria-hidden="true" />
 
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
@@ -34,7 +34,7 @@ export function PdfDropper({ onFilesSelect }: PdfDropperProps) {
                     </div>
 
                     <Button size="lg">
-                        <Plus className="w-5 h-5 mr-2" weight="duotone" />
+                        <Plus className="w-5 h-5 mr-2" weight="bold" />
                         Select PDF files
                     </Button>
                 </div>

@@ -18,7 +18,7 @@ export function TimekeeperSettings({ config, onChange, totalDuration, estimatedE
     return (
         <div className="space-y-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                <Gear className="w-4 h-4" weight="duotone" />
+                <Gear className="w-4 h-4" weight="bold" />
                 Settings
             </div>
 

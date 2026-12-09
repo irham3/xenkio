@@ -37,7 +37,7 @@ export function StampsDialog({ stamps, onChange }: StampsDialogProps) {
                     aria-label="Page numbers and watermark"
                     title="Page numbers and watermark"
                 >
-                    <Stamp className="size-5" weight="duotone" />
+                    <Stamp className="size-5" weight="bold" />
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md">

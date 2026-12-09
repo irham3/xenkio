@@ -68,7 +68,7 @@ export function SignPdfTool() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center text-center gap-4">
-                        <UploadSimple className="size-10 text-brand" weight="duotone" />
+                        <UploadSimple className="size-10 text-brand" weight="bold" />
                         <div className="space-y-2">
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
@@ -76,7 +76,7 @@ export function SignPdfTool() {
                             <p className="text-gray-600">or drag and drop it here</p>
                         </div>
                         <Button size="lg" type="button" disabled={isLoading}>
-                            <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                            <Plus className="w-4 h-4 mr-2" weight="bold" />
                             {isLoading ? 'Loading PDF...' : 'Select PDF file'}
                         </Button>
                         {error && (
@@ -125,7 +125,7 @@ export function SignPdfTool() {
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                            <Palette className="w-4 h-4" weight="duotone" />
+                            <Palette className="w-4 h-4" weight="bold" />
                             Signature color
                         </div>
                         <span className="text-xs text-gray-600">New and edited only</span>
@@ -168,11 +168,11 @@ export function SignPdfTool() {
                                 Draw
                             </TabsTrigger>
                             <TabsTrigger value="type" className="gap-2">
-                                <TextT className="w-4 h-4" weight="duotone" />
+                                <TextT className="w-4 h-4" weight="bold" />
                                 Type
                             </TabsTrigger>
                             <TabsTrigger value="upload" className="gap-2">
-                                <UploadSimple className="w-4 h-4" weight="duotone" />
+                                <UploadSimple className="w-4 h-4" weight="bold" />
                                 Upload
                             </TabsTrigger>
                         </TabsList>
@@ -197,7 +197,7 @@ export function SignPdfTool() {
                 {signatures.length > 0 && (
                     <div className="space-y-3 mt-2">
                         <div className="flex items-center gap-2 text-sm font-medium text-gray-700 pb-2 border-b">
-                            <Gear className="w-4 h-4" weight="duotone" />
+                            <Gear className="w-4 h-4" weight="bold" />
                             Manage signatures ({signatures.length})
                         </div>
                         <div className="space-y-2 max-h-56 overflow-y-auto pr-2 no-scrollbar">
@@ -259,7 +259,7 @@ export function SignPdfTool() {
                                             aria-label={`Remove signature on page ${sig.pageIndex + 1}`}
                                             title="Remove"
                                         >
-                                            <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                            <Trash className="w-3.5 h-3.5" weight="bold" />
                                         </Button>
                                     </div>
                                 </div>
@@ -283,7 +283,7 @@ export function SignPdfTool() {
                             'Processing...'
                         ) : (
                             <>
-                                <DownloadSimple className="w-5 h-5 mr-2" weight="duotone" />
+                                <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
                                 Sign and download PDF
                             </>
                         )}

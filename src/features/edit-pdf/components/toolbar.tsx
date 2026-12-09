@@ -137,10 +137,10 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
             className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-surface px-2 py-1.5"
         >
             <Tool label="Undo" hint="Ctrl+Z" disabled={!editor.canUndo} onClick={editor.undo}>
-                <ArrowArcLeft className={icon} weight="duotone" />
+                <ArrowArcLeft className={icon} weight="bold" />
             </Tool>
             <Tool label="Redo" hint="Ctrl+Shift+Z" disabled={!editor.canRedo} onClick={editor.redo}>
-                <ArrowArcRight className={icon} weight="duotone" />
+                <ArrowArcRight className={icon} weight="bold" />
             </Tool>
             <Divider />
             <Tool
@@ -153,10 +153,10 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                     editor.setCropMode(false);
                 }}
             >
-                <CursorText className={icon} weight="duotone" />
+                <CursorText className={icon} weight="bold" />
             </Tool>
             <Tool label="Add text" hint="or double-click the page" onClick={() => editor.addText()}>
-                <TextT className={icon} weight="duotone" />
+                <TextT className={icon} weight="bold" />
             </Tool>
             <Tool
                 label="Find"
@@ -164,13 +164,13 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 pressed={editor.find.open}
                 onClick={editor.find.open ? editor.find.hide : editor.find.show}
             >
-                <MagnifyingGlass className={icon} weight="duotone" />
+                <MagnifyingGlass className={icon} weight="bold" />
             </Tool>
             <Tool label="Add image" onClick={onPickImage}>
-                <ImageIcon className={icon} weight="duotone" />
+                <ImageIcon className={icon} weight="bold" />
             </Tool>
             <Tool label="Highlight" onClick={() => editor.addShape('highlight')}>
-                <HighlighterCircle className={icon} weight="duotone" />
+                <HighlighterCircle className={icon} weight="bold" />
             </Tool>
             <Tool label="White box" onClick={() => editor.addShape('cover')}>
                 <Square className={icon} weight="regular" />
@@ -180,7 +180,7 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
             </Tool>
             <Divider />
             <Tool label="Sticky note" onClick={editor.addNote}>
-                <ChatCircleText className={icon} weight="duotone" />
+                <ChatCircleText className={icon} weight="bold" />
             </Tool>
             <Tool
                 label="Highlight text"
@@ -196,7 +196,7 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 pressed={editor.markup === 'underline'}
                 onClick={() => toggleMarkup('underline')}
             >
-                <TextUnderline className={icon} weight="duotone" />
+                <TextUnderline className={icon} weight="bold" />
             </Tool>
             <Tool
                 label="Strike through text"
@@ -204,7 +204,7 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 pressed={editor.markup === 'strikeout'}
                 onClick={() => toggleMarkup('strikeout')}
             >
-                <TextStrikethrough className={icon} weight="duotone" />
+                <TextStrikethrough className={icon} weight="bold" />
             </Tool>
             <Divider />
             <Tool label="Rectangle outline" onClick={() => editor.addFigure('rect')}>
@@ -229,11 +229,11 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                     editor.setCropMode(false);
                 }}
             >
-                <PencilSimpleLine className={icon} weight="duotone" />
+                <PencilSimpleLine className={icon} weight="bold" />
             </Tool>
             <Divider />
             <Tool label="Redact" hint="removes what is under the box" onClick={editor.addRedaction}>
-                <EyeSlash className={icon} weight="duotone" />
+                <EyeSlash className={icon} weight="bold" />
             </Tool>
             <Tool
                 label="Crop page"
@@ -246,23 +246,23 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                     editor.setMarkup(null);
                 }}
             >
-                <CropIcon className={icon} weight="duotone" />
+                <CropIcon className={icon} weight="bold" />
             </Tool>
             <StampsDialog stamps={editor.stamps} onChange={editor.setStamps} />
             <SignatureDialog onAdd={editor.addSignature} />
             <Tool label="Add link" hint="to a web address or a page" onClick={editor.addLink}>
-                <LinkSimple className={icon} weight="duotone" />
+                <LinkSimple className={icon} weight="bold" />
             </Tool>
             <PasswordDialog password={editor.password} onChange={editor.setPassword} />
             <Divider />
             <Tool label="Rotate page" onClick={() => editor.rotatePage(editor.pageKey)}>
-                <ArrowClockwise className={icon} weight="duotone" />
+                <ArrowClockwise className={icon} weight="bold" />
             </Tool>
             <Tool label="Insert blank page after this one" onClick={editor.addBlankPage}>
-                <FilePlus className={icon} weight="duotone" />
+                <FilePlus className={icon} weight="bold" />
             </Tool>
             <Tool label="Insert pages from another PDF" onClick={onPickPdf}>
-                <FileArrowUp className={icon} weight="duotone" />
+                <FileArrowUp className={icon} weight="bold" />
             </Tool>
             <Divider />
             <Tool
@@ -271,7 +271,7 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 disabled={position === 0}
                 onClick={() => editor.goToPosition(position)}
             >
-                <CaretLeft className={icon} weight="duotone" />
+                <CaretLeft className={icon} weight="bold" />
             </Tool>
             <PageInput key={position} position={position} total={refs.length} onGo={editor.goToPosition} />
             <Tool
@@ -280,11 +280,11 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 disabled={position >= refs.length - 1}
                 onClick={() => editor.goToPosition(position + 2)}
             >
-                <CaretRight className={icon} weight="duotone" />
+                <CaretRight className={icon} weight="bold" />
             </Tool>
             <Divider />
             <Tool label="Zoom out" hint="Ctrl -" disabled={zoom <= 0.25} onClick={() => onZoom(zoom - 0.25)}>
-                <MagnifyingGlassMinus className={icon} weight="duotone" />
+                <MagnifyingGlassMinus className={icon} weight="bold" />
             </Tool>
             <button
                 type="button"
@@ -296,7 +296,7 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 {Math.round(zoom * 100)}%
             </button>
             <Tool label="Zoom in" hint="Ctrl +" disabled={zoom >= 4} onClick={() => onZoom(zoom + 0.25)}>
-                <MagnifyingGlassPlus className={icon} weight="duotone" />
+                <MagnifyingGlassPlus className={icon} weight="bold" />
             </Tool>
             <InfoDialog title="How this editor works" label="Help and shortcuts">
                 <Help />
@@ -308,11 +308,11 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                     className="h-10 text-error-600 hover:bg-error-50 hover:text-error-600"
                     onClick={editor.reset}
                 >
-                    <ArrowCounterClockwise className="mr-2 size-4" weight="duotone" />
+                    <ArrowCounterClockwise className="mr-2 size-4" weight="bold" />
                     Close
                 </Button>
                 <Button type="button" className="h-10" onClick={editor.download} disabled={editor.isSaving}>
-                    <DownloadSimple className="mr-2 size-5" weight="duotone" />
+                    <DownloadSimple className="mr-2 size-5" weight="bold" />
                     {editor.isSaving ? 'Saving...' : 'Download'}
                 </Button>
             </div>

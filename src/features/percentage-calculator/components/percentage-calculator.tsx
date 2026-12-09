@@ -143,10 +143,10 @@ const INCOMPLETE_RESULT: CalculationResult = {
 };
 
 function getResultIcon(tone: CalculationResult['tone']) {
-    if (tone === 'positive') return <TrendUp className="h-5 w-5" weight="duotone" />;
-    if (tone === 'negative') return <TrendDown className="h-5 w-5" weight="duotone" />;
-    if (tone === 'neutral') return <Calculator className="h-5 w-5" weight="duotone" />;
-    return <Percent className="h-5 w-5" weight="duotone" />;
+    if (tone === 'positive') return <TrendUp className="h-5 w-5" weight="bold" />;
+    if (tone === 'negative') return <TrendDown className="h-5 w-5" weight="bold" />;
+    if (tone === 'neutral') return <Calculator className="h-5 w-5" weight="bold" />;
+    return <Percent className="h-5 w-5" weight="bold" />;
 }
 
 function CopyButton({
@@ -172,11 +172,7 @@ function CopyButton({
                     : 'border-gray-200 bg-surface text-gray-600 hover:bg-gray-50 hover:text-gray-700',
             )}
         >
-            {copied ? (
-                <Check className="h-3.5 w-3.5" weight="duotone" />
-            ) : (
-                <Copy className="h-3.5 w-3.5" weight="duotone" />
-            )}
+            {copied ? <Check className="h-3.5 w-3.5" weight="bold" /> : <Copy className="h-3.5 w-3.5" weight="bold" />}
             {copied ? 'Copied' : 'Copy'}
         </button>
     );
@@ -576,7 +572,7 @@ export function PercentageCalculator() {
                                     onClick={handleReset}
                                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 transition-colors hover:text-gray-600"
                                 >
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5" weight="duotone" />
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5" weight="bold" />
                                     Reset
                                 </button>
                                 <CopyButton
@@ -607,7 +603,7 @@ export function PercentageCalculator() {
                                     label={result.secondaryLabel}
                                     value={result.secondaryValue}
                                     detail={result.secondaryDetail}
-                                    icon={<Calculator className="h-5 w-5" weight="duotone" />}
+                                    icon={<Calculator className="h-5 w-5" weight="bold" />}
                                 />
                                 <div className="panel p-4">
                                     <p className="text-xs font-semibold text-gray-600">Formula</p>
@@ -624,7 +620,7 @@ export function PercentageCalculator() {
 
                             <div className="mt-auto rounded-xl border border-gray-200 bg-surface p-4">
                                 <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
-                                    <Percent className="h-4 w-4 text-primary-600" weight="duotone" />
+                                    <Percent className="h-4 w-4 text-primary-600" weight="bold" />
                                     Common calculations
                                 </div>
                                 <div className="flex flex-wrap gap-2">

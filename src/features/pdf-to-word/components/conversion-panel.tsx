@@ -64,7 +64,7 @@ export function ConversionPanel({
             <div className="panel p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                        <FileText className="size-8 shrink-0 text-brand" weight="duotone" />
+                        <FileText className="size-8 shrink-0 text-brand" weight="bold" />
                         <div className="min-w-0">
                             <h2 className="max-w-xs truncate text-lg font-semibold text-ink">{file.name}</h2>
                             <p className="font-mono text-sm text-gray-600">
@@ -189,7 +189,7 @@ export function ConversionPanel({
 
                 {isCompleted && result && (
                     <div className="text-center py-4">
-                        <CheckCircle className="mx-auto mb-4 size-12 text-success-600" weight="duotone" />
+                        <CheckCircle className="mx-auto mb-4 size-12 text-success-600" weight="bold" />
 
                         <h3 className="text-lg font-semibold text-ink mb-2">Conversion complete</h3>
                         <p className="text-gray-600 text-sm mb-6">
@@ -211,11 +211,11 @@ export function ConversionPanel({
 
                         <div className="flex flex-wrap items-center justify-center gap-3">
                             <Button size="lg" onClick={onDownload} className="px-8">
-                                <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                                <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                                 Download Word file
                             </Button>
                             <Button variant="outline" size="lg" onClick={onReset}>
-                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="duotone" />
+                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="bold" />
                                 Convert another
                             </Button>
                         </div>
@@ -224,7 +224,7 @@ export function ConversionPanel({
 
                 {isError && (
                     <div className="text-center py-4" role="alert">
-                        <WarningCircle className="mx-auto mb-4 size-12 text-error-600" weight="duotone" />
+                        <WarningCircle className="mx-auto mb-4 size-12 text-error-600" weight="bold" />
 
                         <h3 className="text-lg font-semibold text-ink mb-2">Conversion failed</h3>
                         <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
@@ -233,7 +233,7 @@ export function ConversionPanel({
 
                         <div className="flex flex-wrap items-center justify-center gap-3">
                             <Button size="lg" onClick={convert}>
-                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="duotone" />
+                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="bold" />
                                 Try again
                             </Button>
                             <Button variant="outline" size="lg" onClick={onReset}>

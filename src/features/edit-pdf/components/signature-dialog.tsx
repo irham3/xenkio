@@ -35,7 +35,7 @@ export function SignatureDialog({ onAdd }: { onAdd: (image: SignatureImage) => v
                     aria-label="Add signature"
                     title="Add signature"
                 >
-                    <Signature className="size-5" weight="duotone" />
+                    <Signature className="size-5" weight="bold" />
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-xl">
@@ -66,11 +66,11 @@ export function SignatureDialog({ onAdd }: { onAdd: (image: SignatureImage) => v
                             Draw
                         </TabsTrigger>
                         <TabsTrigger value="type" className="gap-2">
-                            <TextT className="size-4" weight="duotone" />
+                            <TextT className="size-4" weight="bold" />
                             Type
                         </TabsTrigger>
                         <TabsTrigger value="upload" className="gap-2">
-                            <UploadSimple className="size-4" weight="duotone" />
+                            <UploadSimple className="size-4" weight="bold" />
                             Upload
                         </TabsTrigger>
                     </TabsList>

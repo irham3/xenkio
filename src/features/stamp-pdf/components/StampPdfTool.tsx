@@ -83,7 +83,7 @@ export function StampPdfTool() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center gap-4">
-                        <UploadSimple className="size-10 text-brand" weight="duotone" />
+                        <UploadSimple className="size-10 text-brand" weight="bold" />
                         <div>
                             <p className="text-lg font-semibold text-ink">
                                 {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
@@ -93,13 +93,13 @@ export function StampPdfTool() {
                     </div>
                     {isLoading && (
                         <div className="mt-4 flex items-center justify-center gap-2 text-brand">
-                            <CircleNotch className="w-4 h-4 animate-spin" weight="duotone" />
+                            <CircleNotch className="w-4 h-4 animate-spin" weight="bold" />
                             <span className="text-sm font-medium">Loading PDF...</span>
                         </div>
                     )}
                     {error && (
                         <div role="alert" className="mt-4 flex items-center justify-center gap-2 text-error-600">
-                            <WarningCircle className="w-4 h-4" weight="duotone" />
+                            <WarningCircle className="w-4 h-4" weight="bold" />
                             <span className="text-sm">{error}</span>
                         </div>
                     )}
@@ -116,7 +116,7 @@ export function StampPdfTool() {
             {/* Toolbar */}
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" weight="duotone" />
+                    <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" weight="bold" />
                     <span className="max-w-[200px] truncate text-sm font-medium text-ink">{pdf.file.name}</span>
                     <span className="font-mono text-xs text-gray-600">
                         ({pdf.pages.length} {pdf.pages.length === 1 ? 'page' : 'pages'})
@@ -124,18 +124,18 @@ export function StampPdfTool() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" onClick={openFilePicker} disabled={isLoading}>
-                        <ArrowsClockwise className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
+                        <ArrowsClockwise className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                         Switch PDF
                     </Button>
                     <Button variant="outline" onClick={reset}>
-                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
+                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                         Reset
                     </Button>
                     <Button onClick={download} disabled={stamps.length === 0 || isSaving || isLoading}>
                         {isSaving || isLoading ? (
-                            <CircleNotch className="w-3.5 h-3.5 mr-1.5 animate-spin" weight="duotone" />
+                            <CircleNotch className="w-3.5 h-3.5 mr-1.5 animate-spin" weight="bold" />
                         ) : (
-                            <DownloadSimple className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
+                            <DownloadSimple className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                         )}
                         Download
                     </Button>
@@ -144,7 +144,7 @@ export function StampPdfTool() {
 
             {error && (
                 <div role="alert" className="flex items-center gap-2 text-error-600 bg-error-50 rounded-xl p-3 text-sm">
-                    <WarningCircle className="w-4 h-4 flex-shrink-0" weight="duotone" />
+                    <WarningCircle className="w-4 h-4 flex-shrink-0" weight="bold" />
                     {error}
                 </div>
             )}

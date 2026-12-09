@@ -50,7 +50,7 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
                     aria-pressed={config.mode === 'countdown'}
                     className={tabClass(config.mode === 'countdown')}
                 >
-                    <Clock className="w-4 h-4" weight="duotone" />
+                    <Clock className="w-4 h-4" weight="bold" />
                     Countdown
                 </button>
                 <button
@@ -59,7 +59,7 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
                     aria-pressed={config.mode === 'deadline'}
                     className={tabClass(config.mode === 'deadline')}
                 >
-                    <Calendar className="w-4 h-4" weight="duotone" />
+                    <Calendar className="w-4 h-4" weight="bold" />
                     By target time
                 </button>
             </div>

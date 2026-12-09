@@ -32,61 +32,61 @@ const MODES: ModeOption[] = [
         id: 'alpha-asc',
         label: 'A → Z',
         description: 'Alphabetical order, ascending',
-        icon: <SortAscending className="w-4 h-4" weight="duotone" />,
+        icon: <SortAscending className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'alpha-desc',
         label: 'Z → A',
         description: 'Alphabetical order, descending',
-        icon: <SortDescending className="w-4 h-4" weight="duotone" />,
+        icon: <SortDescending className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'natural-asc',
         label: 'Natural ↑',
         description: 'Natural order (e.g. item2 before item10), ascending',
-        icon: <ListNumbers className="w-4 h-4" weight="duotone" />,
+        icon: <ListNumbers className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'natural-desc',
         label: 'Natural ↓',
         description: 'Natural order (e.g. item10 before item2), descending',
-        icon: <ListNumbers className="w-4 h-4" weight="duotone" />,
+        icon: <ListNumbers className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'numeric-asc',
         label: 'Numeric ↑',
         description: 'Sort by the first number in each entry, smallest first',
-        icon: <Hash className="w-4 h-4" weight="duotone" />,
+        icon: <Hash className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'numeric-desc',
         label: 'Numeric ↓',
         description: 'Sort by the first number in each entry, largest first',
-        icon: <Hash className="w-4 h-4" weight="duotone" />,
+        icon: <Hash className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'length-asc',
         label: 'Length ↑',
         description: 'Shortest entries first',
-        icon: <Ruler className="w-4 h-4" weight="duotone" />,
+        icon: <Ruler className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'length-desc',
         label: 'Length ↓',
         description: 'Longest entries first',
-        icon: <Ruler className="w-4 h-4" weight="duotone" />,
+        icon: <Ruler className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'reverse',
         label: 'Reverse',
         description: 'Reverse the current order of entries',
-        icon: <ArrowsDownUp className="w-4 h-4" weight="duotone" />,
+        icon: <ArrowsDownUp className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'shuffle',
         label: 'Shuffle',
         description: 'Random order (Fisher–Yates shuffle)',
-        icon: <Shuffle className="w-4 h-4" weight="duotone" />,
+        icon: <Shuffle className="w-4 h-4" weight="bold" />,
     },
 ];
 
@@ -198,7 +198,7 @@ export function TextSorterTool() {
                                     className="h-5 w-5 shrink-0 accent-primary"
                                 />
                                 <span className="inline-flex items-center gap-1">
-                                    <TextAa className="w-3 h-3" weight="duotone" /> Case sensitive
+                                    <TextAa className="w-3 h-3" weight="bold" /> Case sensitive
                                 </span>
                             </label>
                             <label className="flex min-h-11 cursor-pointer select-none items-center gap-2 text-sm text-ink">
@@ -240,7 +240,7 @@ export function TextSorterTool() {
                             <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
                                 <Label className="text-sm font-semibold text-ink">Input</Label>
                                 <Button variant="outline" onClick={handleClear} disabled={!input} className="gap-1.5">
-                                    <Trash className="w-3 h-3" weight="duotone" />
+                                    <Trash className="w-3 h-3" weight="bold" />
                                     Clear
                                 </Button>
                             </div>
@@ -267,7 +267,7 @@ export function TextSorterTool() {
                                 disabled={!input.trim()}
                                 className="btn-primary mt-3 w-full text-sm"
                             >
-                                <SortAscending className="w-4 h-4" weight="duotone" />
+                                <SortAscending className="w-4 h-4" weight="bold" />
                                 Sort
                             </button>
                         </div>
@@ -285,9 +285,9 @@ export function TextSorterTool() {
                                     className={cn('gap-1.5', copied && 'text-success-700')}
                                 >
                                     {copied ? (
-                                        <Check className="w-3 h-3" weight="duotone" />
+                                        <Check className="w-3 h-3" weight="bold" />
                                     ) : (
-                                        <Copy className="w-3 h-3" weight="duotone" />
+                                        <Copy className="w-3 h-3" weight="bold" />
                                     )}
                                     {copied ? 'Copied' : 'Copy'}
                                 </Button>

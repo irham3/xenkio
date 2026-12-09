@@ -135,7 +135,7 @@ export function AddSubtractInputs({
                         </select>
                         <CaretDown
                             className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                            weight="duotone"
+                            weight="bold"
                         />
                     </div>
                 </div>
